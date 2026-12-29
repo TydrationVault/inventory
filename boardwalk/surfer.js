@@ -136,7 +136,7 @@ function boardWake652(base){
      const edge=Math.max(0,sign*lean),width=(.301+.046*rand())*sign;
      const tail=dir*(.12+.39*rand());
      const ax=px+(x-px)*u+c*width-s*tail,az=pz+(z-pz)*u-s*width-c*tail;
-     const power=riding?pace*(.76+.24*edge):pace*.36;
+     const power=riding?pace*(motion?.gliding ? .46+.41*edge:.60+.32*edge):pace*.36;
      const birth=t-dt*(1-u);
      emit(birth,ax,az,c*sign,-s*sign,power,edge,false);
      if(edge>.09&&pace>.4){

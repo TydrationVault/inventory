@@ -126,6 +126,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   for(const [label,cb] of actions)tip.append(button(label,()=>{removeTip();cb()}));
   parent.append(tip)
  }
+ const kaiStop="kaiGuide";
  const stops=[
   ["prize","wheel516","Spin the Prize Wheel","Walk forward and follow the arrows. Win tickets and your first vault."],
   ["vault","vaultlive","Open your free vault","Choose Normal Item, then Open saved. Watch your first prize appear."],
@@ -195,7 +196,10 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    if(!ctrl)return;
    const stop=stops.find(([k])=>!f[k]);
    const guide=f.intro&&enabled();
-   const route=guide&&stop?stop[1]:null;
+   const story=ctrl.quest();
+   const kaiStarted=f.kai||story?.id==="kai-01"&&["active","ready","done"].includes(story.state);
+   const findingKai=!kaiStarted&&seen("findKai")&&!seen("kaiVisit");
+   const route=guide?(stop?.[1]||(findingKai?kaiStop:null)):null;
    if(t.step!==route||t.ctrl!==ctrl){ctrl.route(route);t.step=route;t.ctrl=ctrl;if(route)track("stop",route)}
    if(!f.intro||blocked||document.hidden){removeTip();return}
    if(!guide){removeTip();return}
@@ -212,14 +216,13 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
     const [k,id,title,info]=stop;
     return say(id,title,ctrl.at(id)?(touch()?"Tap the station button. ":"Press E to interact. ")+info:info)
    }
-   if(!seen("controller")&&!f.kai)return say("controller","Controller support","Playing on PC? You can plug in and play with a controller anytime!",[["Start my first quest",()=>{mark("controller");t.changed()}]]);
+   if(!seen("controller")&&!f.kai)return say("controller","Controller support","Playing on PC? You can plug in and play with a controller anytime!",[["Find Kai",()=>{mark("controller");mark("findKai");t.changed()}],["Dismiss",()=>mark("controller")]]);
    if(!f.kai){
-    if(!t.started&&typeof guest.beginKai==="function"){
-     t.started=true;guest.beginKai().then(t.changed).catch(()=>{if(live())setTimeout(()=>t.started=false,6000)})
-    }
+    if(findingKai&&ctrl.at(kaiStop))mark("kaiVisit");
     const mobile=touch()&&!isPad();
     if(!seen("move"))return say("move","On your way to Kai",isPad()?"Move the left stick to walk.":mobile?"Hold the joystick forward for 3 seconds to auto-run. Lift your finger to keep running.":"Press W, A, S or D to walk.",[["Skip",()=>mark("move")]],null,mobile?"drag":"");
     if(!seen("look"))return say("look","Look around",isPad()?"Turn with the right stick.":mobile?"Swipe on the right to turn the camera.":"Drag with the mouse to turn your camera.",[["Skip",()=>mark("look")]],null,mobile?"swipe":"");
+    if(findingKai&&!seen("kaiVisit"))return say("meetKai","Meet Kai at Surf School","Talk to Kai and choose Accept when you’re ready.",[["Dismiss",()=>mark("kaiVisit")]]);
     removeTip();return
    }
    if(!f.mack&&!seen("settings"))return say("menufalse","On your way to Mack","Choose Settings to adjust voice, sound and controls.",[["Dismiss",()=>mark("settings")]],'[data-feature="settings"]');

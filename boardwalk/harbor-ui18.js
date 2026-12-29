@@ -97,7 +97,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  add('account6','My Account',()=>window.BW6.account(),'Account',tools)
  // Keep temporary pier stops separate from tracked stories. Releasing one
  // resumes the underlying objective without resetting progress or settings.
- const stops=new Set(['wheel516','vaultlive','itemwheel517'])
+ const stops=new Set(['wheel516','vaultlive','itemwheel517','kaiGuide'])
  const routeControl=s.town.questPath27=window.BWTutorial={
   get on(){return !s.navOff},
   enabled:()=>!s.navOff,

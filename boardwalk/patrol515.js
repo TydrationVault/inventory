@@ -364,7 +364,7 @@ export function patrol515(env){
  const lineup652={};
  function surfStatus652(s){
   if(!s||s.hand61)return 'Run';
-  if(s.mode===1)return 'Carve';
+  if(s.mode===1)return s.gliding?'Gliding':'Carve';
   if(s.mode===2)return 'Recover';
   if(s.x< -12&&s.x> -41){
    if(s.z<129&&cos(s.yaw)<-.4)return 'Break '+Math.ceil(129-s.z)+' m';

@@ -148,16 +148,16 @@ export function actions(v,r,group){
    }
   }
   function boardLeg(side,g,sit,pulse){
-   // Sweep the knees out over the rails before lowering the shins.
-   // Directions are in board space so changing the pitch of the torso
-   // cannot drag either leg through the deck. Preserve both bone lengths.
+   // Swing the knees around the rails. At rest the thighs run forward
+   // beside the board and the shins hang nearly vertical in the water.
    const c=cos(group.rotation.x),s=sin(group.rotation.x);
    const local=(x,y,z)=>[g*x,y*c+z*s,z*c-y*s];
-   const swing=2.03*sit,lower=smooth((sit-.32)/.68);
-   const kick=.04*g*pulse;
-   direct(side+'UpLeg',side+'Leg',local(sin(swing),.05+kick*.45-.082*sit,-cos(swing)));
-   direct(side+'Leg',side+'Foot',local(.12*lower+.28*sin(Math.PI*sit),.145+kick-1.13*lower,-1+.73*lower+kick));
-   direct(side+'Foot',side+'ToeBase',local(.04,.13-.94*lower,-1+1.52*lower))
+   const bend=Math.PI*.91*sit;
+   const hang=smooth((sit-.19)/.81);
+   const kick=.04*g*pulse*(1-hang);
+   direct(side+'UpLeg',side+'Leg',local(.56*sin(bend)+.56*hang/group.scale.y,.05+kick*.45-.22*sit,-cos(bend)));
+   direct(side+'Leg',side+'Foot',local(.19*hang+.23*sin(Math.PI*sit),.145+kick-1.27*hang,-1+.84*hang));
+   direct(side+'Foot',side+'ToeBase',local(.04,.13-.68*hang,-1+1.88*hang))
   }
   // Slide each foot forward at deck height as the rider pops up. Targets
   // in the pitching torso frame would put the ankles through the board.

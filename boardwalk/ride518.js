@@ -201,7 +201,7 @@ const face61={};
 function leaveWave(s){
  // Preserve the world velocity and heading through the handoff. The wave
  // can pass under us during recovery without causing a second pop-up.
- s.mode=0;s.recover=.85;s.lip61=false;s.hop=false;s.carve=0;s.edgeTime=0
+ s.mode=0;s.gliding=false;s.recover=.85;s.lip61=false;s.hop=false;s.carve=0
 }
 function surf(s,gas,boost,t){
  if(s.mode===2){
@@ -214,51 +214,63 @@ function surf(s,gas,boost,t){
  const pressing=gas>.15,turning=abs(s.steer);
  if(!s.mode&&s.z>65&&s.recover<=0&&gas>.23&&-s.vz>.45&&cos(s.yaw)>.39&&
     f.offset<.24&&f.offset>-.68*f.span&&f.height>.55){
-  s.mode=1;s.rest=0;s.hop=false;s.edgeTime=0;s.pump65=0;s.carve=0;s.release=0
+  s.mode=1;s.gliding=false;s.rest=0;s.hop=false;s.carve=0
  }
  if(s.mode===1){
   s.rest+=STEP;
-  s.release=pressing?0:s.release+STEP;
-  s.edgeTime=(f.height<.11&&s.z>64.8||f.offset>.72||f.offset< -f.span)?s.edgeTime+STEP:0;
-  if(!s.air&&(s.edgeTime>.16||s.release>.38||gas<-.25))leaveWave(s)
+  const pastCrest=f.offset>.78,offFace=f.offset< -f.span||f.height<.12;
+  if(pastCrest||offFace)s.gliding=true;
+  if(!s.air&&(hypot(s.vx,s.vz)<1.35&&s.rest>.7||gas<-.3))leaveWave(s)
  }
- // Provide time for hands to brace and the rear foot to tuck under the hips.
+ // Let the rider finish the push-up while the wave picks up the board.
  s.stance=toward(s.stance,s.mode,STEP*(s.mode?1.78:2.02));
  s.boosting=!!boost;
  const pull=stroke65(s,STEP,s.mode?0:gas,boost);
  if(s.mode===1){
   if(s.air)return;
-  // Releasing forward immediately removes wave drive. Allow a short
-  // re-grip while drag slows the board and the crest overtakes it.
-  if(!pressing){
-   s.vx=close(s.vx,0,1.66);s.vz=close(s.vz,0,1.66);
-   s.rate=close(s.rate,s.steer*.93,6);s.yaw+=STEP*s.rate;
-   s.lean=close(s.lean,.22*s.steer,6);s.lip61=false;return
-  }
-  // A short turn climbs the face. A sustained hard turn progressively
-  // releases the rail and cuts over the shoulder in either direction.
-  // Accumulate signed pressure so switching rails cancels a cutback.
+  const draw=clamp((gas-.15)/.85,0,1);
+  const pace=hypot(s.vx,s.vz);
+  const onFace=!s.gliding&&f.offset<=.78&&f.offset> -f.span&&f.height>.12;
+  // Turn the board with the rail and ease the velocity around behind it.
+  // On the face, a committed turn can aim across the slope and out
+  // through the shoulder. On flat water the same board drifts farther.
   if(turning>.56&&s.steer*s.carve>=0)s.carve+=Math.sign(s.steer)*STEP;
   else s.carve=toward(s.carve,0,STEP*3.35);
-  const u=clamp((abs(s.carve)-.89)/.90,0,1),peel=u*u*(3-2*u);
-  const drive=clamp((gas-.15)/(.71-.36*turning),0,1);
-  const trim=-f.span*(.29+drive*(boost?.33:.219)-.154*turning-.24*peel);
-  const drop=clamp((f.offset-trim)*1.77,-3.84,3.21);
-  const weight=clamp(f.height/2.1,0,1);
-  s.pump65=close(s.pump65,max(0,drop)*weight,drop>0?3.7:1.1);
-  const rail=s.steer*(5.7+3.34*weight+.48*s.pump65+(boost?1.13:0));
-  const across=rail/Math.sqrt(1+f.slope*f.slope);
-  s.vx=close(s.vx,across,4.4);
-  // d(offset)/dt = vz + waveSpeed - grade * vx. Use the actual
-  // lateral velocity so carving does not pull the board into the crest.
-  const forward=f.speed*(.58+.42*drive)-f.slope*s.vx+drop;
-  s.vz=close(s.vz,-forward*(1-peel)+peel*1.42,6.5);
-  const heading=atan2(s.vx,-s.vz);
-  s.rate=close(s.rate,clamp(turn(s.yaw,heading)*6.9,-2.45,2.45),10);
-  s.lean=close(s.lean,s.steer*.49+.35*signed(s.rate*.64),8);
+  const cut=clamp((abs(s.carve)-.55)/1.0,0,1);
+  const heading=Math.sign(s.steer)*(1.27+.68*cut)*turning;
+  const yawRate=onFace?2.12:1.02;
+  const desiredYaw=s.gliding?s.yaw+s.steer*.76 : heading;
+  s.rate=close(s.rate,clamp(turn(s.yaw,desiredYaw)*5,-yawRate,yawRate),9);
   s.yaw+=STEP*s.rate;
-  s.lip61=boost&&!s.hop&&peel>.66&&f.offset>-1.6&&f.height>.83&&s.z>65;
-  if(peel===1&&!s.lip61)leaveWave(s)
+  let vx=s.vx,vz=s.vz;
+  const S=sin(s.yaw),C=cos(s.yaw);
+  if(onFace&&pressing){
+   // The moving swell gives the board its initial push. After that,
+   // forward speed comes from the face slope and the rider's trim.
+   const takeoff=max(0,1-s.rest/.74);
+   vz-=STEP*takeoff*max(0,f.speed+1.65+vz)*8.3;
+   const face=clamp(1+f.offset/f.span,0,1);
+   const slope=6*face*(1-face)*f.height/f.span;
+   const downhill=3.15+min(3.2,slope*9.81);
+   vx+=STEP*S*draw*(boost?3.75:2.88);
+   vz-=STEP*max(-.34,C)*draw*(downhill+(boost?1.55:0));
+  }
+  // Standing over the board keeps it planing after it outruns the
+  // crest. Releasing forward settles the board into the water again.
+  const drag=s.gliding? (pressing?.035+.009*pace:.83+.058*pace)
+   :(pressing?.23:1.5)+.047*pace;
+  const remain=Math.exp(-STEP*drag);
+  // A carve redirects momentum. Projecting velocity onto the board's
+  // nose here would brake it even when the rider has a clean rail.
+  const drift=atan2(vx,-vz);
+  const edge=turn(drift,s.yaw);
+  const course=drift+clamp(edge*(s.gliding?3.6:4.6),-2.7,2.7)*STEP;
+  const carry=hypot(vx,vz)*remain;
+  s.vx=sin(course)*carry;
+  s.vz=-cos(course)*carry;
+  s.lean=close(s.lean,s.steer*.53+.27*signed(s.rate*.66),8);
+  s.lip61=onFace&&boost&&!s.hop&&cut>.68&&f.offset>-1.6&&f.height>.83&&s.z>65;
+  if(onFace&&cut>.96&&turning>.56&&!s.lip61)s.gliding=true;
  }else{
   const power=gas*(gas<0?1.40:rentalSpeed('surfboard',boost));
   // Stroke timing is independent of speed. Water drag eases a released

@@ -456,7 +456,7 @@ export async function coast(scene,renderer,signal){
  float opacity=mix(.28,1.,smoothstep(.15,3.85,optical));
  opacity=min(1.,opacity+.21*night518+.21*(1.-clarity)+.38*min(1.,shine)*solar);
  float face61=smoothstep(.04,.7,surf61.w);
- float roller=(1.-face61)*smoothstep(.30,.68,wp.y+.112*(n+w-1.));
+ float roller=(1.-face61)*smoothstep(.44,.82,wp.y+.113*(n+w-1.));
  vec3 spray=mix(mix(vec3(.925,1.,.998),vec3(1.,.792,.667),twilight518),vec3(.404,.62,.756),night518);
  if(surf61.w>.001||surf61.z>.001){
   // The lip is lit from above. The longer face scatters turquoise light,
@@ -464,16 +464,16 @@ export async function coast(scene,renderer,signal){
   vec2 drift=vec2(q.x,q.y+.37*wp.y);
   vec3 web=texture2D(foam65,drift*vec2(.25,.156)+fract(t*vec2(.037,.81))+.059*swell.rg+.026*broad.ba).rgb;
   vec3 mist=texture2D(foam65,drift*vec2(.79,.334)+fract(t*vec2(-.123,1.45))+.031*fineWater.ba+.045*web.b).rgb;
-  float wall=smoothstep(.07,.49,surf61.y);
+  float wall=smoothstep(.06,.36,surf61.y);
   float top=smoothstep(-.31,1.71,wp.y);
-  float light=clamp(.08+.66*top+.18*web.b+.078*mist.b+.13*n,0.,1.);
-  vec3 glass=mix(vec3(.005,.20,.32),vec3(.032,.825,.748),light);
+  float light=clamp(.045+.74*top+.063*web.b+.038*mist.b+.11*n,0.,1.);
+  vec3 glass=mix(vec3(.008,.17,.26),vec3(.042,.58,.53),light);
   glass*=mix(vec3(1.),vec3(.23,.41,.50),night518);
   glass*=mix(vec3(1.),vec3(1.,.85,.76),twilight518);
-  color=mix(color,glass,face61*(.22+.59*wall));
+  color=mix(color,glass,face61*(.21+.44*wall));
   float broken=.57*web.b+.29*mist.b+.14*(w+n-.5);
   float froth=smoothstep(.31,.85,surf61.z*(.16+broken));
-  float lace=smoothstep(.06,.62,surf61.z)*(.53*web.r+.37*mist.r+.43*mist.g);
+  float lace=smoothstep(.05,.66,surf61.z)*smoothstep(.31,.87,.57*web.r+.39*mist.r+.38*mist.g);
   float rush=clamp(froth*(.56+.28*web.b+.18*n)+lace*(.19+.60*broken),0.,1.);
   roller=max(roller,rush);
  }

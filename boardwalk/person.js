@@ -465,7 +465,7 @@ export async function person(avatar,signal,visitor=false){
    if((ride?.effort65||0)>.055||drift>.29)settling=false;
    else if(drift<.16)settling=true;
   }else settling=false;
-  seated=onBoard||lesson?Math.min(1,Math.max(0,seated+dt*(settling?1.58:-2.24))):0;
+  seated=onBoard||lesson?Math.min(1,Math.max(0,seated+dt*(settling?1.58:-2.08))):0;
   const sit=group.userData.straddle651=ease(seated);
   if(surfStage==='surfboard'){
    // The board and rider share the waterline pivot. Rotate about the
