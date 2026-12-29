@@ -455,10 +455,16 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   // Afloat, W controls effort and A/D control the rail independently.
   // The sticks are already radial. Keep walk/carry diagonals normalized.
   const surfing=vehicle==='surfboard'&&!boardStep;
-  if(surfing){x=clamp(x,-1,1);y=clamp(y,-1,1)}
-  const n=padCarve||surfing?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
+  const ski=vehicle==='ski';
+  if(ski&&thumb&&!padCarve){
+   // A full diagonal thumb drag reaches both controls, just like W+A.
+   const gate=1+.4142*Math.min(1,Math.min(Math.abs(x),Math.abs(y))/.7071);
+   x*=gate;y*=gate
+  }
+  if(surfing||ski){x=clamp(x,-1,1);y=clamp(y,-1,1)}
+  const n=padCarve||surfing||ski?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   if(x||y||rx||ry)window.BW6?.input(!!(x||y),autoRun,Math.abs(rx)+Math.abs(ry)>.0005);rx=ry=0;return result
  }
- return {swim,poll,get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;
+ return {swim,poll,get freeLook(){return freeLook},get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;
   boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

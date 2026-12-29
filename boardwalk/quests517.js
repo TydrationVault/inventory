@@ -612,7 +612,7 @@ export function quests517(kit,first){
   const how=s.how,way=s.ways?.[0],match=way?.match||{},event=s.event||way?.event;
   const menu=(row,shortcut)=>pad&&shortcut?shortcut:(touch?'Tap ':'Choose ')+row;
   const bag=menu('Backpack','Press {bag}'),book=menu('Quests','Press {menu} → Quick → Harbor Book');
-  const wallet=menu('Wallet → Boardwalk wallet','Press {menu} → Quick → Activities & wallet → Boardwalk wallet');
+  const wallet=menu('Wallet','Press {menu} → Quick → Wallet');
   const raw=typeof how==='string'?how:how?.[pad?'pad':touch?'touch':'kb']||how?.kb||how?.touch||'';
   const more=event==='shown'?(list(s.ways).length>5?' Themes: sea, beach, food, sports, toys, animals, garden or yellow.':'')+' Already on display? Put it up once more and it counts.':s.tip||'';
   if(s.lesson){

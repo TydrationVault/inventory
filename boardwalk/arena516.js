@@ -1727,7 +1727,7 @@ export function arenaFacade(env){
  }
  function fight(){if(!inside)return;fightLens=0;hide();stage.clear();retire(podium?.id);podium=null;openId="";fighting=true;env.audio?.arena516?.('fight');doc.classList.add('acombat516');eye=null;hall.masks.visible=true}
  function leave(force=false){
-  if(!inside||(!force&&fighting))return;
+  if(!inside||(!force&&(fighting||observer)))return;
   refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
   release();stands?.close();stands=null;env.audio?.arena516?.('');doc.classList.remove('ah516','acombat516');
   api.leave();layer?.remove();stage?.clear();free(hall.room);models.clear();
@@ -2087,7 +2087,7 @@ export function arenaFacade(env){
   if(inside&&!fighting&&pose==='walk'&&!air.flying&&air.land<=0&&menu.hidden&&!mounted())queued=true
  }
  function shortcut(e){
-  if(!inside||fighting||blocked()||e.ctrlKey||e.metaKey||e.altKey||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open'))return;
+  if(observer||!inside||fighting||blocked()||e.ctrlKey||e.metaKey||e.altKey||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open'))return;
   if(doc.classList.contains('ashop516')){if(e.key==='Escape'){e.stopImmediatePropagation();api.back()}return}
   if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)menu.hidden?leave():hide();return}
   if(!menu.hidden){
@@ -2247,7 +2247,7 @@ export function arenaFacade(env){
   const wear={...(rec.wear??rec.avatar?.wear)},cape=/Mastery Cape|^(Manta|Eclipse|Phoenix|Tidefinder) Cape$/.test(wear.back)?wear.back:null;
   if(cape)delete wear.back;for(const k of ['bubble','rodskin','title'])delete wear[k];
   function attach(model){
-   if(!inside||models.get(id)!==o){free(model.group);return}
+   if(models.get(id)!==o){free(model.group);return}
    pivot.add(model.group);o.model=model;
    if(cape){
     // Keep the resident, already uploaded embroidered map. Exterior and
@@ -2258,7 +2258,7 @@ export function arenaFacade(env){
    }
    if(id!=='local'&&!id.startsWith('npc'))o.label=board(pivot,0,2.14,0,1.47,.29,String(rec.username||'Guest').slice(0,26),'',0,'#fff7c8',384)
   }
-  person({...rec.avatar,wear},signal).then(attach).catch(()=>{if(!inside||signal.aborted)return;person({},signal).then(attach).catch(()=>{if(inside)hint('Avatar unavailable. Reconnect to reload.')})});return o
+  person({...rec.avatar,wear},signal).then(attach).catch(()=>{if(models.get(id)!==o||signal.aborted)return;person({},signal).then(attach).catch(()=>{if(inside)hint('Avatar unavailable. Reconnect to reload.')})});return o
  }
  // Motor whirr and latch, routed through the existing unlocked effects mix.
  function mechanism(open){
@@ -2300,7 +2300,7 @@ export function arenaFacade(env){
   }
  }
  function start(){
-  if(inside||ended||!api||arrival)return;
+  if(observer||inside||ended||!api||arrival)return;
   // Reconnect and duel returns have no exterior walk-in.
   if(env.m.z>=-22||Math.abs(env.m.x-22)>4.2)return enterHall();
   const origin=player.pivot.position.clone(),distance=Math.hypot(origin.x-22,origin.z+28.685);
@@ -2449,6 +2449,56 @@ export function arenaFacade(env){
   }
   camera.lookAt(goal);camera.updateProjectionMatrix()
  }
+ // An outside observer borrows the rendering path only. Do not enter the
+ // hall, create a local avatar, send positions, or change voice proximity.
+ let observer=null;
+ function canObserve(id){
+  const p=peers.get(id);
+  if(!api||ended||arrival||fighting||api.run||!others.has(id)||!p||p.off||p.until<=performance.now())return false;
+  // Practice and unverified bouts intentionally have no public fighters.
+  return p.busy ? !!p.duel&&!p.duel.end&&!completed.has(p.duel.id) : !p.duel
+ }
+ function observe(id){
+  if(observer||!canObserve(id)||inside&&(!menu.hidden||air.flying))return false;
+  if(!inside){
+   try{hall=bowl();stage=spectator(hall,api,camera)}
+   catch{free(hall?.room);hall=stage=null;return false}
+  }
+  observer={id,viewId,yaw:peers.get(id).yaw,width:0};
+  release();boom=0;padIndex=null;return true
+ }
+ function stopObserving(){
+  if(!observer)return;
+  viewId=observer.viewId;observer=null;boom=0;padIndex=null;release();
+  if(!inside){
+   stage.clear();free(hall.room);models.clear();hall=stage=null
+  }
+ }
+ function follow(p,dt){
+  camera.aspect=env.root.clientWidth/env.root.clientHeight||innerWidth/innerHeight;
+  camera.near=.07;
+  if(p.busy){
+   // Use the selected bout even when another match is on the main screen.
+   // Hold the widest framing to avoid zooming on each individual strike.
+   const w=observer;
+   if(w.bout!==p.duel.id){w.width=0;w.bout=p.duel.id}
+   for(const f of p.duel.fighters)w.width=Math.max(w.width,(Math.hypot(f.x,f.z||0)+.61*f.size)*scale);
+   goal.set(0,deck+1.4,0);
+   camera.position.set(0,6.4,12.5);
+   camera.fov=cut(360/pi*Math.atan(Math.max(5.36,w.width/camera.aspect)/camera.position.distanceTo(goal)),46,131);
+   boom=0
+  }else{
+   const d=p.yaw-observer.yaw;
+   observer.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-8*dt));
+   const seat=p.pose==='sit',yaw=observer.yaw;
+   goal.copy(models.get(observer.id)?.pivot.position||origin.set(p.x,p.y,p.z));
+   goal.y+=seat?.98:1.24;
+   direction.set(-Math.sin(yaw),seat?.55:.33,-Math.cos(yaw)).normalize();
+   camera.position.copy(goal).addScaledVector(direction,orbitDistance(camera.aspect<.9?5:4.1,dt));
+   camera.fov=58
+  }
+  camera.lookAt(goal);camera.updateProjectionMatrix()
+ }
  function tick(time,dt){
   const now=performance.now();
   for(const [id,o] of peers){
@@ -2456,15 +2506,17 @@ export function arenaFacade(env){
    if(o.until<now||o.off){peers.delete(id);if(a?.pivot){a.pivot.visible=true;if(a.tag)a.tag.style.display=''}continue}
    if(a?.pivot){a.pivot.visible=false;if(a.tag)a.tag.style.display='none'}
   }
-  if(!inside){building.userData.tick(time);approach(dt);if(!inside)return false}
-  roster12(now);refreshDuel?.(now);
+  if(!inside&&!observer){building.userData.tick(time);approach(dt);if(!inside)return false}
+  if(inside){roster12(now);refreshDuel?.(now)}
   if(fighting&&!api.run)ground()
 
-  const streams=fighting?[]:live(),watched=streams.find(x=>x.id===viewId)||streams[0];
+  const streams=fighting?[]:live(),target=observer&&peers.get(observer.id);
+  if(observer&&(!target||!canObserve(observer.id)))return false;
+  const watched=target?.duel||streams.find(x=>x.id===viewId)||streams[0];
   if(watched)viewId=watched.id;
   locked=!!(fighting||watched);
   hall.gate.visible=locked;
-  if(!fighting){
+  if(!fighting&&!observer){
    const p=local.pivot.position;
    if(locked&&(path||ringFloor(p.x,p.z)!==null)){
     actedAt=0;pose='walk';localPos(0,0,spawnZ,pi);hint('A bout is starting. Watch from ringside.')
@@ -2472,10 +2524,10 @@ export function arenaFacade(env){
    move(dt);if(!inside)return false
   }
   const run=fighting?api.run:null;
-  if(!fighting&&!mounted()&&api.run===null&&menu.hidden)layer.style.pointerEvents='auto';
+  if(inside&&!observer&&!fighting&&!mounted()&&api.run===null&&menu.hidden)layer.style.pointerEvents='auto';
   const event=watched||run&&{id:run.id,fighters:run.act,end:run.over,fx:run.v?.el},happening=!!(fighting||watched);
   const key=event?.end||!fighting&&podium?.ceremony12&&now-podium.ceremony12<2200?'finish':event?.fighters?.some(a=>a?.name==='ultimate'||a?.name==='ko')?'power':event?.fx?.length?'element':event?.fighters?.some(a=>a?.name==='hit')?'hit':now<actedAt?'cheer':happening?'fight':'';
-  const label=watched?labels(watched):!fighting&&podium?'Champion  ·  '+api.name(podium.fighters[0].hero).split(',')[0]:'';if(summary.textContent!==label)summary.textContent=label;
+  const label=watched?labels(watched):!fighting&&podium?'Champion  ·  '+api.name(podium.fighters[0].hero).split(',')[0]:'';if(inside&&summary.textContent!==label)summary.textContent=label;
   if(key!==lastBeat){
    lastBeat=key;
    if(key){mood=key==='finish'?1.5:key==='power'?1:key==='element'?.72:key==='cheer'?.93:.5;
@@ -2483,7 +2535,7 @@ export function arenaFacade(env){
   }
   stands?.update(watched,happening,key,fighting);
   mood=Math.max(0,mood-dt*.5);
-  pointCamera(fighting,dt,watched);
+  if(observer)follow(target,dt);else pointCamera(fighting,dt,watched);
   const localFinal=run?.v?.finish5166;
   let ceremony=localFinal?run.v:null;
   if(!fighting&&podium?.ceremony12&&now-podium.ceremony12<3400){
@@ -2534,7 +2586,7 @@ export function arenaFacade(env){
      env.audio?.step?.('street',Math.min(4.36,dist/Math.max(.001,dt)))
    }
   }
-  const objective=!fighting&&pose==='walk'&&menu.hidden&&!mounted()&&api.questPath27?.on!==false&&window.quests517?.indoor24?.('arena');
+  const objective=!observer&&!fighting&&pose==='walk'&&menu.hidden&&!mounted()&&api.questPath27?.on!==false&&window.quests517?.indoor24?.('arena');
   if(objective){
    hall.way24??=arenaWalk24(ok,elevation,{counterX,counterZ,seatX,seatZ,rowZ,duelZ,upperY,stepZ,stepX,upperX,stepCentre,stairEnd,deck});
    hall.line24??=goldLine24(hall.room);
@@ -2542,10 +2594,10 @@ export function arenaFacade(env){
    hall.line24.draw(time,from,hall.way24(from,objective,locked))
   }else hall.line24?.hide();
   env.renderer.render(hall.room,camera);
-  for(const [id,o] of models)if(!id.startsWith('npc'))talkBadge(id,o);
+  if(!observer)for(const [id,o] of models)if(!id.startsWith('npc'))talkBadge(id,o);
   return true
  }
- function dispose(){ended=true;if(arrival){arrival=null;holdDoor(false)}leave(true);active.abort();free(building);if(window.openArena516===start){delete window.openArena516;delete window.hall516}}
+ function dispose(){ended=true;stopObserving();if(arrival){arrival=null;holdDoor(false)}leave(true);active.abort();free(building);if(window.openArena516===start){delete window.openArena516;delete window.hall516}}
  try{
   const k='arenaResume516:'+api?.user, r=JSON.parse(sessionStorage.getItem(k));if(r)sessionStorage.removeItem(k);
   if(r&&Date.now()-r.time<1800000)setTimeout(async()=>{
@@ -2575,7 +2627,7 @@ export function arenaFacade(env){
   },
   hallMenu,showPlayers12,emotes517,leave:()=>leave(),hide,get menuOpen(){return !!inside&&!menu.hidden},
   zoomFight,place12,get inside(){return inside},get pose(){return pose},get fighting(){return fighting},get heading(){return angle},emote517,start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
- return {tick,dispose,get entrySpeed(){return arrival?.speed||0},voiceRange,hasVisitor:id=>peers.has(id)}
+ return {tick,dispose,canObserve,observe,stopObserving,get entrySpeed(){return arrival?.speed||0},voiceRange,hasVisitor:id=>peers.has(id)}
 }
 
 // Voice level comes only from the local analyser of a live audio stream.

@@ -33,23 +33,30 @@ async function display(where,mode,options={}){
    const res=await rpc(kind,args);if(!wrap.isConnected)return;
    h=res;options.balance?.(h.tickets);draw();
    if(kind==='sell'){note.textContent='Sold for '+fmt(h.value)+' tickets.';return}
-   const cape=kind==='claim';if(cape)options.onClaim?.()
-   if(!res.replayed&&(!cape||res.newCape))window.BWBag.celebrate10({kind:cape?'New skill cape':'Pier Supply',title:cape?'Tidefinder Cape':kitName(h.tier),art:cape?'tidefinder-cape':'finder'+h.tier,tryOn:cape?'tidefinder-cape':'',detail:cape?'You searched both shores. Equip to glide five feet.':'Open My bag → Gear on the beach to start a sweep.'})
+   // The shared purchase receipt survives the player closing Pier Supply.
+   if(kind==='claim'){
+    options.onClaim?.();
+    if(!res.replayed&&res.newCape)window.BWBag.celebrate10({kind:'New skill cape',title:'Tidefinder Cape',art:'tidefinder-cape',tryOn:'tidefinder-cape',detail:'You searched both shores. Equip to glide five feet.'})
+   }
   }
   if(shop){
    for(const t of [1,2]){
     const price=t===1?2500:5000,owned=tier>=t;
     const el=card(wrap,'finder'+t,kitName(t)+(owned?'  ✓':''),t===1?'Sweep either beach for coins, keys and rings. Listen for faster pulses.':'Upgrade for more range and a second tone over deep finds, including gold chains and diamond rings. Still finds shallow targets.');
-    if(!owned)act(el,(tier<t-1?'Scout required · ':t===1?'Buy · ':'Upgrade · ')+fmt(price)+' tickets',()=>trade('buy',{tier:t,price}),tier<t-1||h.tickets<price,true)
+    if(!owned)act(el,(tier<t-1?'Scout required · ':t===1?'Buy · ':'Upgrade · ')+fmt(price)+' tickets',()=>trade('buy',{tier:t,price}),tier<t-1||h.tickets<price,true);
+    else if(tier===t&&options.openGear){
+     const view=node('button','View in Backpack → Gear','t2-btn gold');
+     view.type='button';view.onclick=()=>options.openGear('finder'+t);el.append(view)
+    }
    }
   }
   if(bag){
-   const el=card(wrap,'finder'+tier,kitName(tier),'Walk on dry sand. Sweep with the mouse, a swipe or the right stick. Drag with the mouse to look around. Hold steady at the fastest tone, then tap Dig or press Jump.');
-   act(el,'Start sweep',()=>options.start(h),h.today>=500)
+   const el=card(wrap,'finder'+tier,kitName(tier),'Stand on dry sand. Point at the sand, swipe or use the right stick or arrow keys to sweep up to 3 feet in front of you. At the fastest tone, hold steady and tap Dig or press Jump.');
+   act(el,h.today>=500?'Daily limit reached':'Equip & start sweep',()=>options.start(h),h.today>=500)
   }
   if((bag||shop)&&tier){
    wrap.append(node('small','Daily finds · '+fmt(h.today)+' / 500 tickets · Resets at midnight Eastern'));
-   const el=card(wrap,'ticket','Finds pouch · '+fmt(h.owed)+' tickets',Object.entries(h.bag).map(([k,n])=>k+' × '+n).join('  ·  ')||(bag?'Sell your finds at Pier Supply.':'On the sand, open My bag → Gear and select your detector.'));
+   const el=card(wrap,'ticket','Finds pouch · '+fmt(h.owed)+' tickets',Object.entries(h.bag||{}).map(([k,n])=>k+' × '+n).join('  ·  ')||(bag?'Sell your finds at Pier Supply.':'On the sand, open Backpack → Gear and select your detector.'));
    if(shop&&h.owed)act(el,'Sell all · '+fmt(h.owed)+' tickets',()=>trade('sell',{price:h.owed}),false,true);
    if(bag&&h.owed)wrap.append(node('small','Sell at Pier Supply → Treasure.'))
   }
@@ -140,8 +147,13 @@ function buildRig(scene,tier,local){
   },dispose(){group.removeFromParent();group.children.forEach(o=>{o.geometry.dispose();o.material.dispose()})}}
 }
 
+// Metres. Keep the existing two signed channels for multiplayer. u is now
+// the angle in quarter turns and v interpolates from close to full reach.
+const near=.58,reach=.9144,sweepRate=2.35/2;
+const moveToward=(a,b,max)=>a+clip(b-a,-max,max);
 export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,available,report,owner173,send518,landAvatar14}){
- let hunt=null,flight=null,mouseX=0,mouseY=0,seq=0,looking=false;
+ let hunt=null,flight=null,seq=0,looking=false;
+ const ray=new T.Vector3();
  const peers=new Map(),rigs=new Map(),held=new Set();
  const hud=node('div','','shore173'),status=node('span'),stop=node('button','Stop'),dig=node('button','Dig');
  const spawn=node('button','Spawn Avatar Here','spawn14');
@@ -181,7 +193,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   if(message)report(message)
  }
  function show(mode){
-  input.resetRide();root.dataset.shore173=mode;hud.hidden=false;spawn.hidden=mode!=='flight';dig.hidden=mode!=='hunt';dig.disabled=true;stop.textContent=mode==='hunt'?'Stow':'Return';mouseX=mouseY=0;
+  input.resetRide();root.dataset.shore173=mode;hud.hidden=false;spawn.hidden=mode!=='flight';dig.hidden=mode!=='hunt';dig.disabled=true;stop.textContent=mode==='hunt'?'Stow':'Return';
  }
  async function fly(){
   if(flight){end();return}
@@ -220,19 +232,42 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  canvas.addEventListener('pointerdown',e=>{if(hunt&&e.pointerType==='mouse'&&e.button===0)looking=true},{signal});
  for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{looking=false},{signal});
  canvas.addEventListener('pointermove',e=>{
-  if(!hunt||e.pointerType!=='mouse'||e.buttons)return;
-  mouseX+=clip(e.movementX,-50,50);mouseY+=clip(e.movementY,-50,50)
+  if(!hunt||e.pointerType!=='mouse'||e.buttons||input.freeLook||looking||hunt.digging)return;
+  hunt.pointer=true;hunt.x=e.clientX;hunt.y=e.clientY
  },{signal});
+ function aim(g){
+  // Intersect the cursor ray with the sand, then constrain its lateral
+  // position to the forward semicircle. Both sides remain reachable on
+  // narrow screens. An upward ray uses the far edge of the sweep.
+  const b=canvas.getBoundingClientRect(),p=player.position,o=cam.position;
+  if(!b.width||!b.height)return;
+  ray.set(2*(g.x-b.left)/b.width-1,1-2*(g.y-b.top)/b.height,.5).unproject(cam).sub(o).normalize();
+  // Cap ray depth at the far side of the arc so moving the mouse above
+  // the horizon doesn't turn a one-pixel nudge into a full sweep.
+  const dx=p.x-o.x,dz=p.z-o.z,depth=Math.hypot(dx,dz),along=ray.x*dx+ray.z*dz;
+  const far=along>0?depth*(depth+reach)/along:100;
+  const d=ray.y<-.001?clip((p.y-o.y)/ray.y,0,far):far;
+  const x=o.x+ray.x*d-p.x,z=o.z+ray.z*d-p.z,s=Math.sin(player.face),c=Math.cos(player.face);
+  const side=clip(x*c+z*s,-reach,reach),front=clip(x*s-z*c,0,Math.sqrt(Math.max(0,reach*reach-side*side)));
+  if(front||Math.abs(side)>.02)g.toU=Math.atan2(side,front)*2/Math.PI;
+  g.toV=clip(2*(Math.hypot(side,front)-near)/(reach-near)-1,-1,1)
+ }
  function coords(a,g){
-  const right=g.u*.94-.09,forward=.99+g.v*.41,s=Math.sin(a.face),c=Math.cos(a.face);
+  const angle=g.u*Math.PI/2,radius=near+(reach-near)*(g.v+1)/2;
+  const right=Math.sin(angle)*radius,forward=Math.cos(angle)*radius,s=Math.sin(a.face),c=Math.cos(a.face);
   g.cx=a.position.x+right*c+forward*s;g.cz=a.position.z+right*s-forward*c;
   const fl=surface(g.cx,g.cz);g.ground=fl?.[1]==='sand'?fl[0]:a.position.y;
   return {x:a.position.x,z:a.position.z,cx:g.cx,cz:g.cz,session:g.session}
  }
+ const onTarget=(g,data)=>data&&Math.hypot(g.cx-data.cx,g.cz-data.cz)<=.31;
  async function sample(action){
   const g=hunt;if(!g||g.busy)return;
   const data=coords(player,g),start=performance.now();g.busy=true;
-  if(action==='dig'){g.ready=false;dig.disabled=true;status.textContent='Digging…'}
+  if(action==='dig'){
+   g.ready=false;dig.disabled=true;
+   if(!onTarget(g,g.last)){g.busy=false;return}
+   g.digging=true;g.toU=g.u;g.toV=g.v;status.textContent='Digging…'
+  }
   try{
    if(action==='dig'){
     const valid=()=>hunt===g&&ok()&&Math.hypot(g.cx-data.cx,g.cz-data.cz)<.35;
@@ -243,36 +278,43 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
    else if(action==='dig'){
     scene.userData.find25?.();
     g.tone=0;g.msg=performance.now()+2400;status.textContent=r.found+' · '+r.value+' tickets in pouch';audio.ping173?.(g.tier,6,false)
-   }else if(!r.skip){g.tone=r.tone;g.deep=r.deep;g.cooldown=r.cooldown;g.ready=r.ready;g.last=data}
+   }else if(!r.skip){g.tone=r.tone;g.deep=r.deep;g.cooldown=r.cooldown;g.ready=r.ready&&onTarget(g,data);g.last=data}
   }catch(e){
    if(hunt!==g)return;
    if(e.why==='miss')g.ready=false;else end(e.message)
   }finally{
-   g.busy=false;g.nextScan=start+480;
+   g.busy=g.digging=false;g.nextScan=start+480;
    if(g.queued&&hunt===g){g.queued=false;if(g.ready)sample('dig')}
   }
  }
  function digNow(){if(!hunt?.ready)return;if(hunt.busy)hunt.queued=true;else sample('dig')}
  function start(h){
-  end();if(!ok()||m.y>.25||!sand(m.x,m.z))return report('Stand on dry beach sand, then choose your detector in Gear.');
+  end();if(!ok()||m.y>.25||!sand(m.x,m.z))return report('Stand on dry beach sand, then choose your detector in Backpack → Gear.');
   show('hunt');status.textContent='Starting sweep…';
-  hunt={tier:h.tier,u:.67,v:0,tone:0,next:0,msg:0,seq:++seq};sample('begin')
+  hunt={tier:h.tier,u:0,v:1,toU:0,toV:1,tone:0,next:0,msg:0,seq:++seq};sample('begin')
  }
  function step(dt,x,z,dx,dy,jog,jump){
   if(!flight&&!hunt)return;
   if(!ok()){end();return}
   if(flight){flyStep(dt,x,z,dx,dy,jog,jump);return}
   if(m.y>.25||!sand(m.x,m.z)){end('Detector stowed. Return to the sand to sweep.');return}
-  const g=hunt,now=performance.now();if(looking)dx=dy=0;
-  g.u=clip(g.u+mouseX*.009+dx*2.35,-1,1);g.v=clip(g.v-mouseY*.012-dy*3,-1,1);
-  mouseX=mouseY=0;coords(player,g);
+  const g=hunt,now=performance.now();
+  if(!looking&&!input.freeLook&&!g.digging){
+   if(g.pointer)aim(g);
+   // Match half the previous sensitivity for touch, arrow keys and pad.
+   // Limit cursor motion to the same default full-stick speed.
+   g.toU=clip(g.toU+dx*sweepRate,-1,1);g.toV=clip(g.toV-dy*1.5,-1,1);
+   g.u=moveToward(g.u,g.toU,dt*2.3*sweepRate);g.v=moveToward(g.v,g.toV,dt*2.25)
+  }
+  g.pointer=false;coords(player,g);
   if(!g.session)return;
-  if(g.last&&Math.hypot(g.last.cx-g.cx,g.last.cz-g.cz)>.31)g.ready=false;
+  if(g.last&&!onTarget(g,g.last))g.ready=false;
+  if(g.digging)return;
   if(jump)digNow();
   if(!g.busy&&now>=g.nextScan)sample('scan');
   if(now>=g.next){audio.ping173?.(g.tier,g.tone,g.deep);g.next=now+[1140,820,572,375,220,128][g.tone]}
   dig.disabled=!g.ready;
-  if(now>g.msg){const message=g.ready?'Signal locked':g.tone===5?(g.cooldown?'Hold · '+g.cooldown+'s':'Hold steady'):g.tone?(g.deep?'Deep ':'')+'Signal '+'▰'.repeat(g.tone)+'▱'.repeat(5-g.tone):'Sweep slowly';
+  if(now>g.msg){const message=g.ready?(matchMedia('(pointer:fine)').matches?'Locked · Space to dig':'Signal locked'):g.tone===5?(g.cooldown?'Hold · '+g.cooldown+'s':'Hold steady'):g.tone?(g.deep?'Deep ':'')+'Signal '+'▰'.repeat(g.tone)+'▱'.repeat(5-g.tone):'Sweep slowly';
    if(status.textContent!==message)status.textContent=message
   }
  }
@@ -301,7 +343,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  }
  signal.addEventListener('abort',()=>{end();hud.remove();for(const r of rigs.values())r.dispose();rigs.clear();peers.clear()},{once:true});
  return {start,fly,end,ack14,display,step,camera,pose,visual,resetVisual,receive,
-  get looking(){return looking},get flying(){return !!flight},get scanning(){return !!hunt},
+  get looking(){return looking||!!input.freeLook},get flying(){return !!flight},get scanning(){return !!hunt},
   get packet(){return hunt?.session?{tier:hunt.tier,u:hunt.u,v:hunt.v}:null},
   zoom(n){if(!flight)return false;cam.zoom=clip(cam.zoom*Math.exp(-n),.66,5);cam.updateProjectionMatrix();return true}
  }

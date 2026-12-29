@@ -3,7 +3,6 @@ import {pierPlan} from './layout.js?v=0728212e06';
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Keep the original IDs through the boat and pavement extraction passes.
 import {lift517} from './land.js?v=2612271115';
-import {sandBall} from './beach.js?v=7f56554600';
 
 
 export function upgradeCoast(p,color,norm,idx){
@@ -44,11 +43,7 @@ export function upgradeCoast(p,color,norm,idx){
  move(264151,265634,3.63-pierPlan.stem,13);
  for(let i=262668;i<265634;i++)p[3*i+1]+=lift517(p[3*i+2]);
  // The coastal kit builds the replacement tower on its braced stilts.
- // All western parasols now use the instanced beach kit. Keep the
- // beach ball at the picnic spot with its matching collision radius.
- move(314089,315125,sandBall[0]+36,sandBall[1]-24.5);
  move(312725,314089,19,21);
- move(315125,316161,50,1); // beach ball clear of the sand passage
  // Move floor, ramp, roof, shell, stock and stools as one unit.
  // The deck and six stools now share the Tiki roof batch.
  for(const [a,b] of [[312725,314089]])raise(a,b,.25,1.4,1);
@@ -79,7 +74,10 @@ export function upgradeCoast(p,color,norm,idx){
   if(a>=11980&&a<=135455&&Math.max(p[a*3+2],p[b*3+2],p[c*3+2])< -25.1 && Math.max(p[a*3+1],p[b*3+1],p[c*3+1])>.034)continue;
   // Rails, posts, braces and lamps on the prebuilt wide stem are
   // replaced together. Never leave an old piling in the ATV crossing.
-  if(a>=188321&&a<243711||a>=317197&&a<318233)continue;
+  if(a>=188321&&a<243711)continue;
+  // Four original gulls, each baked onto a raised sand disk. The fourth
+  // was retired earlier. The others now belong to the animated flock.
+  if(a>=314089&&a<318233)continue;
   idx[end++]=a;idx[end++]=b;idx[end++]=c
  }
  return idx.subarray(0,end)

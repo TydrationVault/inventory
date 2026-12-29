@@ -223,7 +223,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
     removeTip();return
    }
    if(!f.mack&&!seen("settings"))return say("menufalse","On your way to Mack","Choose Settings to adjust voice, sound and controls.",[["Dismiss",()=>mark("settings")]],'[data-feature="settings"]');
-   if(f.mack&&!seen("avatar"))return say("avatarfalse","Make your look your own","Choose Avatar at the top left. Pick a style and save it.",[["Later",()=>mark("avatar")]],'[data-feature="edit6"]');
+   if(f.mack&&!seen("avatar"))return say("avatarfalse","Make your look your own","Choose Avatar on the right. Pick a style and save it.",[["Later",()=>mark("avatar")]],'[data-feature="edit6"]');
    if(t.upsell)return say("outfits","New looks and décor","Did you know you can buy Normal & Premium Vaults anytime in the Shop, on the pier, or from your inventory for new outfits and house decor?",[["Shop",()=>{t.upsell=false;shop("Vaults")}],["Got it",()=>t.upsell=false]]);
    if(f.mack&&!f.decor&&!seen("home"))return say("home","Meet Juniper on Shore Street","Your Starter Home is free. Enter and open Displays to place your first item.",[["Preview homes",()=>{mark("home");shop("Homes")}],...dismiss("home")]);
    if(f.decor&&!f.hustle&&f.quests?.["dot-01"]&&!seen("tickets"))return say("hustle","Ticket Hustle","Did you know you can buy Tickets anytime in the Shop—starting at $0.99?",[["Ticket Shop",()=>{mark("tickets");shop("Tickets")}],["Keep earning",()=>mark("tickets")]]);

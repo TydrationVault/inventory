@@ -2,7 +2,7 @@ import {restBases,restShades} from './coast-rest.js';
 import {amenitySolids,amenityRoofs} from './amenity-layout.js';
 import {stringSolids} from './light-layout.js';
 import {pierY,flights,promenadeY,rampHeight} from './promenade-layout.js';
-import {sandSolids,sandSign,marquee,pierPiles,rentals,welcome,welcomeRise,welcomeWidth,sandBall} from "./beach.js?v=7f56554600";
+import {sandSolids,sandSign,marquee,pierPiles,rentals,welcome,welcomeRise,welcomeWidth} from "./beach.js?v=7f56554600";
 import {fairSolids,vaultCenter,pierPlan} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 import {hubBoxes,hubRoofs} from './hub-layout.js';
@@ -23,6 +23,14 @@ const streetBench=x=>[
 ];
 export const wayposts=[-22,34.95];
 const [marqueeX,marqueeZ]=sandSign;
+// Match the two rental display hulls in coast-rescue. Each keel tapers
+// independently, and a level landing surface lets feet clear the coaming
+// and walk back off the bow without snagging on a taller adjacent slice.
+const rentalHull=(dx,dz)=>{
+ const x=rentals.x+dx,z=rentals.z+dz;
+ return [[-1.97,-1.56,.17],[-1.56,-.96,.35],[-.96,.96,.45],[.96,1.56,.35],[1.56,1.963,.18]]
+  .map(([a,b,w])=>[x-w,x+w,z+a,z+b,0,.53,'wood'])
+};
 export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.12,2.48,5.8],[-7.17,2.1,6],[9.9,2.54,0],[13.84,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
 export default [
  ...[...floods.slice(0,-2),...gantry].map(([x,z])=>[x-.155,x+.155,z-.155,z+.155,0,4.8]),
@@ -93,9 +101,8 @@ export default [
  ...[-marquee.post,marquee.post].map(t=>[marqueeX+t-.12,marqueeX+t+.12,marqueeZ-.12,marqueeZ+.12,0,marquee.y+marquee.height/2+.184]),
  [rentals.x-2.5,rentals.x+2.5,rentals.z-1.65,rentals.z+1.65,0,3.3],
  [rentals.x-4.33,rentals.x-2.88,rentals.z-1.6,rentals.z+1.6,0,2.37],
- [rentals.x+2.94,rentals.x+5.17,rentals.z-2.13,rentals.z+2.13,0,.63],
+ ...rentalHull(3.421,-.136),...rentalHull(4.699,.117),
  ...hubBoxes,
- ...[sandBall,[54,16],[48,31]].map(([x,z])=>[x-.3,x+.3,z-.3,z+.3,0,.4,'sand']),
  [10.45,12.18,20.35,21.01,0,1.74],
  // Umbrella poles
  [51.96,52.38,47.54,47.66,0,3.19],

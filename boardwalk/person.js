@@ -443,7 +443,7 @@ export async function person(avatar,signal,visitor=false){
  let landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
  const calm516=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  let surfStage='',surfTime=0,prone=false,standing173=false,duneOffset=0;
- let seated=0,settling=false;
+ let seated=0,settling=false,boardStance=0;
  // The actor's pivot stays at the waterline. Roll only the rig into the
  // prone pose so its heading, follow camera and board share one origin.
  function surf(stage,time){
@@ -470,9 +470,13 @@ export async function person(avatar,signal,visitor=false){
   if(surfStage==='surfboard'){
    // The board and rider share the waterline pivot. Rotate about the
    // pelvis when popping up, then keep the soles planted on the deck.
-   // A wave can arrive on the first stroke. Clear the rails before
-   // tucking the feet and use the same weight for torso and limbs.
-   v.boardUpright651=Math.max(ease(ride?.stance??1)*(1-ease(sit/.33)),ease(hand61/.45));
+   // A wave can arrive on the first stroke. Let both knees clear the
+   // rails, then play the full push-off instead of skipping straight to
+   // the current stance. The board and its input stay fully responsive.
+   const stance=ride?.stance??1;
+   if(!standing173||hand61||ride?.wipe)boardStance=stance;
+   else boardStance=sit>.11?0:Math.min(stance,boardStance+dt*1.82);
+   v.boardUpright651=Math.max(ease(boardStance),ease(hand61/.45));
    const lowBoard=1-v.boardUpright651,spill=Math.min(1,Math.max(0,Math.min((ride?.wipe||0)*3,(1.57-(ride?.wipe||0))*5)));
    const rock=lowBoard*(1-sit)*Math.PI*.5;
    const hip=.976*scale,seat=.105+.155*scale+.06*Math.sin(Math.PI*sit);

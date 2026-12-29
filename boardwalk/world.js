@@ -266,6 +266,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   desired=clamp((desired||from||baseRadius())*Math.exp(amount),1.65,9)
  }
  const meter=document.createElement('div');
+ meter.className='fps652';
  meter.style.cssText='position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:1px solid #ffffff45;border-radius:9px;padding:6px 9px;background:#071f39dd;color:#acefda;pointer-events:none;font:bold 13px/16px monospace';
  let meterStart=0,frames=0;
  applyMeter=()=>{
@@ -788,7 +789,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   if(landed&&a.air.glide){a.air.land=0;a.air.glide=false}
   p.y=a.air.y;a.lastX=p.x;a.lastZ=p.z;
-  a.face+=delta(a.face,t.yaw)*(1-Math.exp(-dt*15));a.pivot.rotation.y=Math.PI-a.face;
+  a.face+=delta(a.face,t.yaw)*(1-Math.exp(-dt*(self&&tools173.scanning?7.5:15)));a.pivot.rotation.y=Math.PI-a.face;
   const step=self&&town?.entering?town.entrySpeed*dt:self&&facade516?.entrySpeed?facade516.entrySpeed*dt:dist>(isRide12(pose)?11:.75)?0:dist;
   const speed=dt>0?Math.min(step/dt,isRide12(pose)?13.4:JOG_SPEED*1.2):0;
   a.speed=approach(a.speed,speed,1-Math.exp(-dt*(self?22:12)));
@@ -1106,6 +1107,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }
    const p=player.pivot.position;
    const watching=watch518.frame(dt);
+   const aboard=surf.patrol.vehicle==='surfboard'&&!surf.patrol.state?.boardStep;
+   water.boardView652(aboard&&!watching?p:null);
    for(const a of views.values()){a.pivot.visible=false;a.tag.style.display="none"}
    if(watching){
     player.pivot.visible=true;tags();bubbles()
@@ -1137,7 +1140,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     eye518=approach(eye518,surf.patrol.level518,1-Math.exp(-dt*(surf.patrol.vehicle==='atv'?7:3.9)));
     D.y=eye518
    }
-   D.y+=surf.sea.wading?1.1:surf.sea.depth>.3?.16:surf.voyage.riding?2.1:surf.patrol.riding?1.32:surf.wet?.68:1.23-.5*player.air.lift-.34*player.low;
+   D.y+=surf.sea.wading?1.1:surf.sea.depth>.3?.16:surf.voyage.riding?2.1:surf.patrol.riding?(aboard ? .85+.21*surf.patrol.state.stance : 1.32):surf.wet?.68:1.23-.5*player.air.lift-.34*player.low;
    if(player.tide14?.active&&!surf.patrol.riding&&!surf.voyage.riding)D.y=player.tide14.eye;
    if(!radius)radius=baseRadius();
    // Preserve explicit pinch zoom, add camera distance while accelerating.
@@ -1151,15 +1154,28 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
      clamp((.69-cam.aspect)*7,0,1)*clamp((c-.48)*2.6,0,1)*clamp(3.28-Math.abs(q.x-p.x),0,1)*clamp(3.92+q.z-p.z,0,1))
    }
    const normal=room?baseRadius():seatRadius651(p,seated,baseRadius());
-   if(!paused)radius=approach(radius,desired||normal+1.095*shopView+(surf.voyage.riding?4.32:surf.patrol.riding?1.55+velocityZoom12*1.9:0),1-Math.exp(-dt*14));
+   if(!paused)radius=approach(radius,desired||normal+1.095*shopView+(surf.voyage.riding?4.32:surf.patrol.riding?aboard ? .51+velocityZoom12*1.04:1.55+velocityZoom12*1.9:0),1-Math.exp(-dt*14));
    // At full pinch zoom leave room for the phone cutout, prompts and tall hats.
    if(touchPrompt?.matches&&!room&&!surf.wet)D.y+=.14*clamp((2.25-radius)/.6,0,1);
    // Keep the desired distance while a wall shortens the actual boom.
    let tilt=surf.sea.depth>.42?pitch:Math.max(pitch,-Math.asin((surf.wet?.42:1)/radius));
-   // See over the lip when following a rider down the face. Do not
-   // write to the player's stored pitch or manual rear-view angle.
-   const aboard=surf.patrol.vehicle==='surfboard'&&!surf.patrol.state?.boardStep;
-   if(aboard)tilt+=.223*surf.patrol.state.stance*Math.max(0,c)*clamp((.68-pitch)*2.5,0,1);
+   // Keep the board visible over the wave face. Only adjust the boom's
+   // elevation, leaving free-look yaw, stored pitch and zoom untouched.
+   if(aboard){
+    const clock=roomTime518()%86400;
+    tilt+=.208*surf.patrol.state.stance*Math.max(0,c)*clamp((.68-pitch)*2.5,0,1);
+    let grade=0;
+    for(let d=.48;d<radius;d+=.42){
+     const h=waterHeight(p.x-s*d,p.z+c*d,clock);
+     grade=Math.max(grade,(h-p.y)/d)
+    }
+    // The sightline from the tail to the eye starts lower than the
+    // torso pivot. Reserve clearance for the rail, not just the camera.
+    if(grade>.04){
+     const a=Math.atan(grade+.095);
+     tilt=Math.max(tilt,a-Math.asin(clamp((D.y-p.y)*Math.cos(a)/radius,0,1)))
+    }
+   }
    if(traffic)tilt+=traffic.tilt(D,-s,c,radius,tilt,dt);
    B.set(-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)).multiplyScalar(radius).add(D);
    if(aboard&&B.z>60.1)B.y=Math.max(B.y,waterHeight(B.x,B.z,roomTime518()%86400)+.29);
@@ -1372,9 +1388,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});
   watch518=watchPlayers({root,cam,others,signal,owner:showOwner518,authorize:owner173,freeze:freeze518,notice:notice173,
-   publicActor:a=>!room&&!window.hall516?.inside&&!window.hall516?.place12?.(a.id)&&!facade516?.hasVisitor(a.id)&&present(a),
-   available:()=>!dead&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
-     !player.air.flying&&!player.kind&&!surf.wet&&surf.pose==='idle'&&!town.entering&&!window.hall516?.inside});
+   arena:facade516,publicActor:a=>!room&&present(a)&&(!window.hall516?.inside||facade516.hasVisitor(a.id)),
+   available:ringside=>!dead&&(window.hall516?.inside?ringside:!hostPaused)&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
+     !player.air.flying&&!player.kind&&!surf.wet&&surf.pose==='idle'&&!town.entering});
   position(player,0,true,false);for(const a of others.values())position(a,0,false);
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();

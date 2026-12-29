@@ -51,12 +51,138 @@ function board(parent,rental=false){
  for(let i=0;i<3;i++)b.box(0,.075,.645+.024*i,.206+.016*i,.005,.012,i===2?white:coral);
  weather(b.mesh(obj),'paint');return obj
 }
+// A single, bounded mesh per rental. Each footprint stays at its world
+// position as the rider turns. Only spray is camera-facing. The foam
+// patches follow the same moving surface and lighting as the break.
+function boardWake652(base){
+ const n=176,pool=Array.from({length:n},()=>({life:0})),geometry=new T.BufferGeometry();
+ const xyz=new T.BufferAttribute(new Float32Array(n*12),3),style=new T.BufferAttribute(new Float32Array(n*12),3);
+ xyz.setUsage(35048);style.setUsage(35048); // DYNAMIC_DRAW
+ const uv=new Float32Array(n*8),indices=new Uint16Array(n*6);
+ for(let i=0;i<n;i++){
+  const k=i*4;
+  uv.set([-1,-1,1,-1,1,1,-1,1],i*8);
+  indices.set([k,k+1,k+2,k,k+2,k+3],i*6)
+ }
+ geometry.setAttribute('position',xyz);geometry.setAttribute('details',style);
+ geometry.setAttribute('uv',new T.BufferAttribute(uv,2));
+ geometry.setIndex(new T.BufferAttribute(indices,1));
+ // Borrow the ocean's existing mipmapped texture. No additional texture
+ // or detached scene nodes remain when the board is returned.
+ let root=base;
+ while(root.parent)root=root.parent;
+ const sea=root.children.find(c=>c.material?.uniforms?.foam65)?.material.uniforms;
+ const mat=new T.ShaderMaterial({
+  uniforms:{lace:sea?.foam65||{value:null},night:sea?.night518||{value:0},dusk:sea?.twilight518||{value:0}},
+  side:T.DoubleSide,transparent:true,depthWrite:false,
+  vertexShader:`
+   attribute vec3 details;
+   varying vec2 p; varying vec3 info;
+   void main(){
+    p=uv;info=details;
+    vec4 eye=viewMatrix*vec4(position,1.);
+    eye.xy+=uv*details.y;
+    gl_Position=projectionMatrix*eye;
+   }`,
+  fragmentShader:`
+   varying vec2 p; varying vec3 info;
+   uniform sampler2D lace; uniform float night,dusk;
+   void main(){
+    float ring=dot(p,p);
+    float edge=1.-smoothstep(.02,1.,ring);
+    vec3 grain=texture2D(lace,p*.127+vec2(info.z,info.z*.43)).rgb;
+    float froth=.11+.54*grain.b+.55*grain.r+.58*grain.g;
+    float strength=info.y>0.?.86:clamp(froth,0.,1.);
+    vec3 tint=mix(mix(vec3(.88,.987,1.),vec3(.96,.84,.75),dusk),vec3(.39,.61,.75),night);
+    gl_FragColor=vec4(tint,edge*strength*info.x);
+   }`
+ });
+ mat.forceSinglePass=true;
+ const mesh=new T.Mesh(geometry,mat);mesh.name='Surf foam and spray';
+ mesh.frustumCulled=false;mesh.renderOrder=1;mesh.visible=false;base.add(mesh);
+ let last=-1,px=0,pz=0,heading=0,travel=0,index=0,expire=0;
+ const rand=Math.random;
+ function emit(t,x,z,dx,dz,power,side,drop){
+  const a=pool[index];index=(index+1)%n;
+  a.time=t;a.seed=rand()*6;a.x=x;a.z=z;a.drop=drop;
+  a.radius=drop?.017+.033*rand():.106+.115*power+.066*rand();
+  a.v=drop?1.12+side*(.75+1.36*rand()):0;
+  a.life=drop?2*a.v/10.4:.38+.27*power+.17*rand();
+  a.alpha=drop?.55+.41*rand():power*(.76+.24*rand());
+  const drift=drop?.51+side*(.76+1.56*rand()):.08+.34*rand()+.48*side;
+  a.vx=dx*drift;a.vz=dz*drift;
+  expire=Math.max(expire,t+a.life)
+ }
+ return (t,speed,motion,held)=>{
+  const pivot=base.parent;
+  if(!pivot)return;
+  const {x,z}=pivot.position,yaw=pivot.rotation.y,dt=t-last;
+  let distance=Math.hypot(x-px,z-pz);
+  const active=speed>.28&&!held&&!motion?.air&&motion?.mode!==2;
+  if(last<0||dt<0||dt>.3||distance>3.4){
+   for(const a of pool)a.life=0;
+   travel=expire=distance=0;px=x;pz=z;heading=yaw
+  }
+  if(active){
+   const riding=motion?.mode===1,pace=Math.min(1,speed/7.2);
+   const lean=riding?Math.max(-1,Math.min(1,(motion.lean||0)*1.63)):0;
+   const stride=riding?Math.max(.145,speed/56):.225,turn=Math.atan2(sin(yaw-heading),cos(yaw-heading));
+   const dir=motion?.speed<0?-1:1;
+   // Emit by distance, interpolating the previous pose across slow frames.
+   // Positive steering loads the right rail. Local +X is the outside rail.
+   for(let d=stride-travel;d<=distance;d+=stride){
+    const u=d/distance,angle=heading+turn*u,c=cos(angle),s=sin(angle);
+    for(let sign=-1;sign<=1;sign+=2){
+     const edge=Math.max(0,sign*lean),width=(.301+.046*rand())*sign;
+     const tail=dir*(.12+.39*rand());
+     const ax=px+(x-px)*u+c*width-s*tail,az=pz+(z-pz)*u-s*width-c*tail;
+     const power=riding?pace*(.76+.24*edge):pace*.36;
+     const birth=t-dt*(1-u);
+     emit(birth,ax,az,c*sign,-s*sign,power,edge,false);
+     if(edge>.09&&pace>.4){
+      const count=Math.floor(edge*pace*3.3+rand());
+      for(let j=0;j<count;j++)emit(birth,ax,az,c*sign,-s*sign,power,edge,true)
+     }
+    }
+   }
+   travel=(travel+distance)%stride
+  }else travel=0;
+  px=x;pz=z;heading=yaw;last=t;
+  if(t>=expire){mesh.visible=false;return}
+  const clock=roomTime518()%86400;
+  let count=0;
+  for(const a of pool){
+   const age=t-a.time;
+   if(!a.life||age>=a.life)continue;
+   const u=age/a.life,r=a.radius*(a.drop?1-.55*u:1+1.38*u);
+   const cx=a.x+age*a.vx,cz=a.z+age*a.vz,level=waterHeight(cx,cz,clock);
+   const y=level+.023+(a.drop?age*(a.v-5.2*age):0);
+   const sx=a.drop?0:waterHeight(cx+r,cz,clock)-level;
+   const sz=a.drop?0:waterHeight(cx,cz+r,clock)-level;
+   const alpha=a.alpha*(1-u*u)*(1-.64*u);
+   for(let k=0;k<4;k++){
+    const i=count*4+k,dx=uv[2*i],dz=uv[2*i+1];
+    xyz.setXYZ(i,a.drop?cx:cx+r*dx,y+sx*dx+sz*dz,a.drop?cz:cz+r*dz);
+    style.setXYZ(i,alpha,a.drop?r:0,a.seed)
+   }
+   count++
+  }
+  mesh.visible=count>0;
+  geometry.setDrawRange(0,count*6);
+  if(count){
+   xyz.clearUpdateRanges();style.clearUpdateRanges();
+   xyz.addUpdateRange(0,count*12);style.addUpdateRange(0,count*12);
+   xyz.needsUpdate=style.needsUpdate=true
+  }
+ }
+}
+
 // A separate rental board leaves Kai’s mission rack and its quest state alone.
 export function rentalBoard173(parent,display=false){
  const base=group(parent,'Sunbreak surfboard');
  const deck=board(base,true);deck.scale.set(1.1,1,1.08);
  if(display)return base;
- const foam=trail(base,true);
+ const wake=boardWake652(base);
  deck.position.y=.056;
  const palm61=new T.Vector3(),rail61=new T.Vector3(),held61=deck.quaternion.clone().setFromEuler(deck.rotation.clone().set(-.073,0,PI/2-.165));
  return {base,board:true,boat:true,animate(t,speed,passenger,motion,actor){
@@ -71,14 +197,7 @@ export function rentalBoard173(parent,display=false){
    rail61.set(-.204*deck.scale.x,.035,.055).applyQuaternion(held61);
    deck.position.set(-.25*Math.sin(Math.PI*lift),.056,.14*Math.sin(Math.PI*lift)).lerp(palm61.sub(rail61),lift);
   }
-  const v=Math.min(1,speed/5.8),edge=motion?.lean||0;
-  foam.visible=speed>.1&&!h&&!motion?.air;
-  if(foam.visible){
-   foam.scale.set(1+v*.31+.04*sin(9*t),.27+1.91*Math.abs(edge),1.1+v*.55);
-   foam.position.set(-.23*edge,.035,-.26+.073*cos(10*t));
-   foam.rotation.z=-(motion?.bank||0)*.87;
-   foam.children[0].material.opacity=v*(.71+.12*sin(13*t))
-  }
+  wake(t,speed,motion,h)
  }}
 }
 function medallion(parent){
@@ -116,18 +235,13 @@ function ring(parent,radius){
  for(let i=0;i<40;i++)if(i%5!==4)b.panel(p(i,radius),p(i+1,radius),p(i+1,radius-.066),p(i,radius-.066),i%5===0?white:sun);
  weather(b.mesh(obj),'glow');return markerLayer(obj,810)
 }
-function trail(parent,carve=false){
+function trail(parent){
  const obj=group(parent,'Wake'),b=batch();
  // Broken curls of foam on either side of the active swimmer.
  for(const g of [-1,1])for(let i=0;i<14;i++){
   const x=(.295+.028*i+.045*cos(i*17))*g,z=.46-.128*i;
   const w=.026+.015*sin(i*9),d=.075+.038*cos(i*11);
   b.panel([x-w,0,z],[x,0,z+d],[x+w,0,z],[x+.026*g,0,z-d],i%3?0xc7ffff:0xfbfff2)
- }
- // Rental-board rail spray shares a draw with the wake.
- if(carve)for(const g of [-1,1])for(let i=0;i<22;i++){
-  const a=i/22,x=g*(.29+.22*a+.065*sin(41*i)),z=.26-1.35*a,h=.075+.43*a*(1-a)*(1+.94*cos(17*i));
-  b.tri([x,.03,z],[x+g*.034,h,z-.058],[x+.015,.02,z-.12],0xf1ffff)
  }
  const foam=b.mesh(obj);weather(foam,'glow');
  foam.material.transparent=true;foam.material.depthWrite=false;

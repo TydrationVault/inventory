@@ -1,4 +1,6 @@
 import {beachBeds} from './seat-layout.js';
+import {shoreGulls} from './beach.js?v=7f56554600';
+import {sandRise} from './coast-tide.js';
 import {signCanvas} from './sign-resolution.js';
 import {letter} from './label-art.js';
 import {weather} from './coast-finish.js';
@@ -75,17 +77,51 @@ function beachGuests(scene,signal,person,dispose,contact){
  return tick
 }
 
-function gull(scene){
+// A rounded breast and turning head keep the close-up birds readable at
+// ground level. Batch the webbed feet together so they can tuck in flight.
+function perched(g,b){
+ const legs=batch(),head=batch(),white=0xfffdf5,orange=0xf4ac2a;
+ function oval(m,y,z,rx,ry,rz,tint){
+  let ring;
+  for(let j=0;j<=8;j++){
+   const a=Math.PI*(j/8-.5),r=Math.cos(a);
+   const next=Array.from({length:12},(_,i)=>[rx*r*Math.cos(i*tau/12),y+ry*Math.sin(a),z+rz*r*Math.sin(i*tau/12)]);
+   if(ring)for(let i=0;i<12;i++){
+    const k=(i+1)%12;
+    m.panel(ring[i],next[i],next[k],ring[k],tint)
+   }
+   ring=next
+  }
+ }
+ oval(b,0,0,.094,.089,.206,white);
+ oval(b,.028,-.045,.103,.072,.183,0x96a7b6);
+ oval(head,.031,.019,.066,.069,.076,white);
+ head.tube(0,.029,.079,0,.023,.157,.02,.009,orange);
+ head.tube(0,.023,.157,0,.01,.162,.009,.002,0xf27929);
+ for(const s of [-1,1]){
+  head.tube(.054*s,.048,.049,.065*s,.048,.049,.011,.01,0x182834);
+  const x=.043*s;
+  legs.tube(x,-.05,-.02,x,-.173,-.004,.009,.008,orange);
+  legs.tri([x,-.169,-.02],[x-.029,-.18,.058],[x+.029,-.18,.058],orange)
+ }
+ const face=head.mesh(g);face.position.set(0,.057,.14);
+ return {face,feet:legs.mesh(g)}
+}
+function gull(scene,landed=false){
  const g=new T.Group(),white=0xfffdf5,grey=0xb5c2c8,b=batch();
- g.name='Herring gull';
- b.tube(0,0,-.21,0,0,.112,.041,.082,white);
- b.tube(0,0,.112,0,.061,.20,.082,.059,white);
- b.tube(0,.061,.20,0,.062,.253,.059,.039,white);
- b.tube(0,.061,.248,0,.047,.357,.022,.003,0xffbc35,6);
- b.panel([-.032,0,-.12],[.032,0,-.12],[.129,.016,-.306],[-.129,.016,-.306],white);
+ g.name='Herring gull';g.visible=false;
+ const detail=landed?perched(g,b):null;
+ if(!landed){
+  b.tube(0,0,-.21,0,0,.112,.041,.082,white);
+  b.tube(0,0,.112,0,.061,.20,.082,.059,white);
+  b.tube(0,.061,.20,0,.062,.253,.059,.039,white);
+  b.tube(0,.061,.248,0,.047,.357,.022,.003,0xffbc35,6)
+ }
+ const fan=landed?.082:.129;
+ b.panel([-.032,0,-.12],[.032,0,-.12],[fan,.016,-.306],[-fan,.016,-.306],white);
  const wings=[];
  for(const s of [-1,1]){
-  b.tube(.052*s,.08,.205,.06*s,.08,.205,.009,.009,0x1e2936,5);
+  if(!landed)b.tube(.052*s,.08,.205,.06*s,.08,.205,.009,.009,0x1e2936,5);
   const w=batch(),p=batch(),ink=0x273646;
   w.panel([0,.032,.11],[.337*s,.024,.108],[.38*s,0,-.064],[0,0,-.133],grey);
   w.panel([0,0,-.133],[.38*s,0,-.064],[.34*s,0,-.104],[0,0,-.158],white);
@@ -96,7 +132,41 @@ function gull(scene){
   p.tri([.032*s,0,-.06],[.19*s,-.041,-.118],[.237*s,-.062,-.151],white);
   const tip=p.mesh(inner);tip.position.x=.337*s;wings.push({inner,tip,s})
  }
- b.mesh(g);scene.add(g);return {g,wings}
+ b.mesh(g);scene.add(g);return {g,wings,...detail}
+}
+// These are only scenery. No collision box, camera blocker, or buried
+// treasure exclusion follows them. Circle again if the landing is occupied.
+export function tidelineGulls(scene,contact){
+ const lap=6.4,flock=shoreGulls.map(([x,z,yaw,turn])=>{
+  const sand=sandRise(x,z),shadow=contact(.44,.64,.38);
+  shadow.visible=false;shadow.position.set(x,sand+.004,z);shadow.rotation.z=yaw;scene.add(shadow);
+  return {...gull(scene,true),shadow,x,z,yaw,turn,sand,left:0,lift:0}
+ });
+ return (t,dt,cam,me)=>flock.forEach((bird,i)=>{
+  const {g,face,feet,wings,shadow,x,z,yaw,turn,sand}=bird;
+  const near=me&&Math.abs(me.y)<2.8&&(me.x-x)**2+(me.z-z)**2<3.6**2;
+  if(near&&bird.left<1.5)bird.left+=lap;
+  const left=bird.left=Math.max(0,bird.left-dt);
+  const lift=bird.lift=Math.min(1,bird.lift+dt/1.07,left/1.42);
+  const h=lift*(2-lift),open=Math.min(1,6*lift),fold=1-open;
+  const heading=yaw-turn*tau*left/lap;
+  g.position.set(x+turn*2.64*(Math.cos(yaw)-Math.cos(heading)),sand+.18+h*5.1,
+                 z+turn*2.64*(Math.sin(heading)-Math.sin(yaw)));
+  g.visible=cam.position.y>-.04&&cam.position.distanceToSquared(g.position)<40*40;
+  shadow.visible=g.visible&&h<.12;
+  if(!g.visible)return;
+  shadow.scale.setScalar(1-Math.min(1,h/.12));
+  const beat=t*13+i*2;
+  g.rotation.set((left<1.42?.19:-.24)*(1-h)*open,heading,-turn*.35*h,'YXZ');
+  face.rotation.set(fold*(.07+.08*Math.sin(t*3+i)),fold*.64*Math.sin(1.72*t+i),0);
+  feet.scale.y=1-.88*open;
+  for(const {inner,tip,s} of wings){
+   inner.scale.set(1-.45*fold,1,1-.46*fold);
+   inner.position.set(s*.057*fold,.06*fold,.073*fold);
+   inner.rotation.set(.54*fold,s*1.56*fold,s*open*(.18+.64*Math.sin(beat)),'YXZ');
+   tip.rotation.z=s*open*(-.22+.49*Math.sin(beat-.8))
+  }
+ })
 }
 function flock(scene){
  const birds=Array.from({length:6},()=>gull(scene));
@@ -202,6 +272,7 @@ export function wayfinding(scene){
 
 export function seaside(scene,signal,person,dispose,contact){
  const guests=beachGuests(scene,signal,person,dispose,contact),birds=flock(scene);wayfinding(scene);
- const update=(t,dt,cam,me,aim,quiet)=>{guests(t,dt,cam,me,quiet);birds(t,cam)};
+ const beachBirds=tidelineGulls(scene,contact);
+ const update=(t,dt,cam,me,aim,quiet)=>{guests(t,dt,cam,me,quiet);birds(t,cam);beachBirds(t,dt,cam,me)};
  update.talk=guests.talk;return update
 }

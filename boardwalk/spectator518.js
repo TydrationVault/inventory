@@ -5,8 +5,8 @@ import {fraction,entranceWidth} from './land.js?v=2612271115';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
 const turns=[0,.78,-.78,1.56,-1.56,2.35,-2.35,Math.PI];
-export function watchPlayers({root,cam,others,signal,owner,authorize,publicActor,available,freeze,notice}){
- let who=null,serial=0,yaw=0,height=0,reach=0,offset=0,priorX=0,priorZ=0;
+export function watchPlayers({root,cam,others,signal,owner,authorize,publicActor,available,freeze,notice,arena}){
+ let who=null,ringside=false,serial=0,yaw=0,height=0,reach=0,offset=0,priorX=0,priorZ=0;
  const bw=root.closest('#bw'),focus=new T.Vector3(),eye=new T.Vector3(),trial=new T.Vector3();
  const cover=document.createElement('div'),bar=document.createElement('div');
  const caption=document.createElement('span'),name=document.createElement('bdi'),stop=document.createElement('button');
@@ -16,12 +16,14 @@ export function watchPlayers({root,cam,others,signal,owner,authorize,publicActor
  const peer=id=>{
   if(!owner()||signal.aborted)return null;
   const a=others.get(String(id));
-  return a&&!a.removed&&!a.touring&&publicActor(a)?a:null
+  if(!a||a.removed||a.touring||!publicActor(a))return null;
+  return arena?.hasVisitor(a.id)&&!arena.canObserve(a.id)?null:a
  };
  function end(message){
   ++serial;
   if(!who)return;
-  who=null;cover.remove();bw?.classList.remove('spectating518');
+  who=null;cover.remove();bw?.classList.remove('spectating518','ringside652');
+  if(ringside){ringside=false;arena.stopObserving()}
   if(!signal.aborted){freeze(false);if(message)notice(message)}
  }
  stop.onclick=()=>end();
@@ -35,14 +37,19 @@ export function watchPlayers({root,cam,others,signal,owner,authorize,publicActor
   if(who||signal.aborted||!owner())return false;
   const a=peer(id);
   if(!a){notice('That player is no longer on this Boardwalk.');return false}
-  if(!available()){notice('Stand on the Boardwalk or beach and finish your activity first.');return false}
+  const hall=!!arena?.hasVisitor(a.id);
+  if(!available(hall)){notice('Finish your current activity before watching.');return false}
   const n=++serial;
   let ok=false;
-  try{ok=await authorize()}catch{}
+  try{ok=await authorize(hall?'ringside652':undefined)}catch{}
   if(n!==serial||signal.aborted)return false;
   if(ok!==true||!owner()){notice('Could not confirm owner access.');return false}
-  if(a!==peer(id)||!available()||document.hidden){
+  if(a!==peer(id)||hall!==!!arena?.hasVisitor(a.id)||!available(hall)||document.hidden){
    notice('This player is no longer available to watch.');return false
+  }
+  if(hall){
+   if(!arena.observe(a.id)){notice('Arena view unavailable. Try again in a moment.');return false}
+   ringside=true;bw?.classList.add('ringside652')
   }
   who=a;reach=offset=0;name.textContent=who.username||'Player';
   freeze(true);bw?.classList.add('spectating518');root.append(cover);
@@ -70,7 +77,11 @@ export function watchPlayers({root,cam,others,signal,owner,authorize,publicActor
  }
  function frame(dt){
   if(!who)return null;
-  if(!available()||peer(who.id)!==who){end('Stopped watching.');return null}
+  if(!available(ringside)||peer(who.id)!==who||ringside!==!!arena?.hasVisitor(who.id)){
+   end('Stopped watching.');return null
+  }
+  // The Arena renders its own camera. Keep the exterior viewpoint intact.
+  if(ringside)return who.position;
   const p=who.position,pose=who.sea;
   const vehicle=pose==='ski'||pose==='atv'||pose==='rescue'||pose==='sail'||pose==='surfboard'||pose==='kayak';
   const swim=pose==='swim'||pose==='paddle';

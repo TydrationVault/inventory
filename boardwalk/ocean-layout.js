@@ -6,10 +6,11 @@ export const lightStation={x:70,z:164,r:3.8};
 export const openSeaLimit=340;
 export const sloops=[
  ['Eastern sloop',80,89,3.66319,'east'],
- ['Western sloop',-10,148,2.44169,'west']
+ ['Western sloop',-20,172,2.44169,'west']
 ];
-// Moor broadside between the outer wave bank and the jet ski return.
-export const houseboat={x:-23,z:149,yaw:1.42};
+// Moor both western craft beyond the extended surf bank, in the open
+// water between the two jet ski straightaways.
+export const houseboat={x:-5,z:177,yaw:1.42};
 export const flags=[[-43,130,-.616],[24,112,1.014]];
 const hull=([name,x,z,yaw])=>{
  const dx=1.39*Math.sin(yaw),dz=1.39*Math.cos(yaw);

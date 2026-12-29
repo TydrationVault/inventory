@@ -100,141 +100,118 @@ html.bwon #vaultmodal.open{z-index:2147483000}
  #bw.tidy18 .tracker18 .step18 .meters18{font-size:16px}
  #bw.tidy18 .tracker18 .step18 .line18{font-size:12px}
 }
-/* Keep navigation and rental controls in the same sizing system. Scale
-   each dock exactly once. The three-dimensional world keeps its own zoom. */
+/* One six-row grid, mirrored at the screen edges. Account and preference
+   actions stay opposite gameplay. Only the dock owns the user's zoom. */
 #bw.tidy18{
- --ui63:var(--hud63,1);--tile65:60px;--gap65:7px;
+ --ui63:var(--hud63,1);--tile65:62px;--gap65:8px;
  --left65:max(14px,env(safe-area-inset-left));--right65:max(14px,env(safe-area-inset-right));
- --mobileRide65:0px;--start65:calc(var(--top18) / var(--ui63));
- --row65:calc(var(--start65) + var(--tile65) + var(--gap65));
- --rail65:calc(var(--row65) + 9px);
+ --mobileRide65:0px;--start65:calc(var(--top18) / var(--ui63) + var(--mobileRide65));
+ --row65:calc(var(--start65) + var(--tileH65) + var(--gap65));
+ --railEnd65:calc(80px + env(safe-area-inset-bottom));
+ --tileH65:clamp(calc(44px / var(--ui63)),calc((100dvh - var(--railEnd65)) / var(--ui63) / 6 - var(--start65) / 6 - var(--gap65)),var(--tile65));
  --surface65:linear-gradient(155deg,#103955f5,#061e35ed);
+ --footScale65:var(--ui63);--footY65:calc(15px + env(safe-area-inset-bottom))
 }
-#bw.tidy18 :is(.crew20,.shell18,.bw6-shop,.quick63,.tools65,button.mic5164,.rideHUD12,.tracker18,button.chat515){zoom:var(--ui63)}
+#bw.tidy18 :is(.shell18,.quick63,.tools65,.rideHUD12,.tracker18){zoom:var(--ui63)}
+#bw.tidy18 :is(.crew20,button.mic5164,button.chat515){zoom:var(--footScale65)}
 #bw.tidy18 .bw-use > button{zoom:calc(var(--cue21,1.15) * var(--ui63))}
-#bw.tidy18 :is(.tools65,.quick63)[hidden],#bw.tidy18 .shortcut63[hidden],
+#bw.tidy18 :is(.tools65,.quick63,.shell18)[hidden],#bw.tidy18 .shortcut63[hidden],
 #bw:is(.clear515,.lens518,.vl-on,:has(.bw-win,.bw-pan,.bw-pad-keys,.bw512-tour,.bw511-arcade,.bw-note:not([hidden]),.vcHelp12,.t14-lesson)) :is(.quick63,.tools65),
 html:is(.acombat516,.ashop516) #bw.tidy18 :is(.tools65,.quick63){display:none!important}
-#bw.tidy18 .crew20,#bw.tidy18 :is(.tools65,.quick63){
- position:absolute;z-index:6;display:flex;align-items:center;gap:var(--gap65);
+#bw.tidy18 :is(.tools65,.quick63){
+ position:absolute;z-index:6;display:flex;align-items:center;gap:var(--gap65);flex-direction:column;
  pointer-events:auto;touch-action:manipulation
 }
-#bw.tidy18 .crew20{top:var(--start65);left:calc(var(--left65) / var(--ui63));flex-direction:row}
 #bw.tidy18 .shell18:has(.toggle18){top:var(--start65);right:calc(var(--right65) / var(--ui63))}
-#bw.tidy18 button.bw6-shop{top:var(--start65);right:calc(var(--right65) / var(--ui63) + var(--tile65) + var(--gap65))}
-#bw.tidy18 :is(.tools65,.quick63){top:var(--rail65);flex-direction:column}
-#bw.tidy18 .tools65{left:calc(var(--left65) / var(--ui63))}
-#bw.tidy18 .quick63{right:calc(var(--right65) / var(--ui63));gap:13px}
-#bw.tidy18 :is(.shell18,.crew20,.tools65,.quick63) button.shortcut63[data-feature],
-#bw.tidy18 .crew20 button:is(.online20,.owner20),
-#bw.tidy18 button.bw6-shop{
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- position:relative;box-sizing:border-box;padding:1px;gap:4px;cursor:pointer;overflow:visible;
- width:var(--tile65);min-width:var(--tile65);height:var(--tile65);min-height:var(--tile65);
- border-radius:15px;font:750 11px/1.05 system-ui,sans-serif;letter-spacing:-.015em;touch-action:manipulation;
+#bw.tidy18 .tools65{top:var(--row65);right:calc(var(--right65) / var(--ui63));left:auto}
+#bw.tidy18 .quick63{top:var(--start65);left:calc(var(--left65) / var(--ui63));right:auto}
+#bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature],
+#bw.tidy18 .tools65 button.bw6-shop{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;
+ position:relative;inset:auto;box-sizing:border-box;padding:1px;gap:4px;cursor:pointer;overflow:visible;
+ width:var(--tile65);min-width:var(--tile65);height:var(--tileH65);min-height:var(--tileH65);
+ border-radius:15px;font:750 11px/1.06 system-ui,sans-serif;letter-spacing:-.015em;touch-action:manipulation;
  box-shadow:0 4px 12px #00162938,inset 0 1px 0 #ffffff13
 }
-#bw.tidy18 button.bw6-shop{position:absolute}
-#bw.tidy18 :is(.shell18,.crew20,.tools65,.quick63) button.shortcut63[data-feature],
-#bw.tidy18 .crew20 button:is(.online20,.owner20){
+#bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature]{
  color:#f4fbff;background:var(--surface65);border:1px solid #87c8e299
 }
-#bw.tidy18 .crew20 button.online20{flex-direction:row;font-variant-numeric:tabular-nums}
-#bw.tidy18 .crew20 .online20 b{font-size:15px}
-#bw.tidy18 .crew20 button.online20 span,#bw.tidy18 .crew20 button.owner20 span{display:none}
-#bw.tidy18 :is(.shell18,.crew20,.tools65,.quick63) button.shortcut63[data-feature] svg,
-#bw.tidy18 button.bw6-shop svg{width:24px;height:24px}
+#bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature] svg,
+#bw.tidy18 .tools65 button.bw6-shop svg{width:24px;height:min(24px,calc(var(--tileH65) - 20px))}
 #bw.tidy18 button.shortcut63 svg{color:var(--gold18)}
-#bw.tidy18 .quick63 button.shortcut63[data-feature]{padding-top:7px}
-#bw.tidy18 .shortcut63 kbd{
- display:grid;place-content:center;position:absolute;top:-10px;left:50%;transform:translateX(-50%);
- min-width:21px;height:17px;border:1px solid #9fc8db;border-bottom-width:2px;border-radius:6px;
- font:850 12px/1 system-ui;color:#e9f9ff;background:#143f5b;box-shadow:0 2px 4px #02152673
+#bw.tidy18 .quick63 button.online20[data-feature] b,
+#bw.tidy18 .quick63 button.shortcut63 kbd{
+ display:grid;place-content:center;position:absolute;top:3px;right:3px;
+ min-width:15px;height:15px;border:1px solid #83b6ce9c;border-radius:5px;
+ font:800 10px/1 system-ui;color:#e9f9ff;background:#154462;font-variant-numeric:tabular-nums
 }
+#bw.tidy18 .quick63 button.online20[data-feature] b{color:#9df7dd;min-width:16px;padding:0 2px}
 #bw.tidy18 .tools65 button[aria-pressed]::after{content:'';position:absolute;top:6px;right:6px;background:#8499ab;border:1px solid #051c30;border-radius:50%;width:8px;height:8px}
 #bw.tidy18 .tools65 button[aria-pressed=true]::after{background:#76f4b0;box-shadow:0 0 6px #76f4b0aa}
-#bw.tidy18 :is(.shell18,.crew20,.tools65,.quick63) button.shortcut63[data-feature]:is(:hover,:focus-visible,:active){background:#18516d;border-color:#ffdf8c}
+#bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature]:is(:hover,:focus-visible,:active){background:#18516d;border-color:#ffdf8c}
 #bw.tidy18 button.shortcut63:focus-visible{outline:2px solid #ffe199;outline-offset:-2px}
-#bw.tidy18:has(.shell18) .tracker18{
+#bw.tidy18:has(.shell18):has(.tracker18) .tracker18{
  top:var(--start65);left:50%;transform:translateX(-50%);
- max-width:min(590px,calc(100% - 8 * (var(--tile65) + var(--gap65)) - 32px));border-radius:18px
+ max-width:min(590px,calc(100% - 2 * (var(--tile65) + var(--gap65)) - (var(--left65) + var(--right65)) / var(--ui63)));border-radius:18px
 }
-#bw.tidy18 .tracker18 .step18{box-sizing:border-box;min-height:calc(var(--tile65) - 2px)}
-#bw.tidy18 button.chat515{left:calc(var(--left65) / var(--ui63));bottom:calc(var(--foot18) / var(--ui63))}
+#bw.tidy18 .tracker18 .step18{box-sizing:border-box;min-height:calc(var(--tileH65) - 2px)}
+#bw.tidy18 .crew20:has(.owner20){top:auto;left:auto;right:calc(var(--right65) / var(--footScale65));bottom:calc(var(--footY65) / var(--footScale65))}
+#bw.tidy18 .crew20 button.owner20,#bw.tidy18 button.chat515{box-sizing:border-box;min-height:45px;height:45px;border-radius:15px}
+#bw.tidy18:has(.shell18) button.chat515{left:calc(var(--left65) / var(--footScale65));bottom:calc(var(--footY65) / var(--footScale65))}
+html body #bw.tidy18:has(.shell18) button.mic5164{top:auto;left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--footY65) / var(--footScale65));min-height:45px}
 #bw.tidy18:has(.shell18) .rideHUD12:not([hidden]){
- top:auto!important;left:calc(var(--left65) / var(--ui63))!important;right:auto!important;
- bottom:calc(var(--foot18) / var(--ui63) + var(--tile65) + var(--gap65));
- transform:none!important;width:min(326px,calc(100% - 24px));max-width:none;
- border-radius:15px;gap:4px;grid-template-columns:.95fr 1.06fr 1.1fr
+ top:auto!important;left:50%!important;right:auto!important;
+ bottom:calc(var(--footY65) / var(--ui63) + 55px);transform:translateX(-50%)!important;
+ width:min(348px,calc(100% - 24px));max-width:none;
+ border-radius:15px;gap:4px;grid-template-columns:.98fr 1fr 1.05fr
 }
-#bw.tidy18 .rideHUD12 button{height:calc(var(--tile65) - 12px)}
-#bw.tidy18 .rideHUD12 .exitRace19{height:36px}
+#bw.tidy18 .rideHUD12 button{height:46px}
+#bw.tidy18 .rideHUD12 .exitRace19{height:38px}
 @media(pointer:coarse),(max-width:880px),(max-height:630px){
- #bw.tidy18{--tile65:max(44px / var(--ui63),46px);--gap65:5px;--left65:max(8px,env(safe-area-inset-left));--right65:max(8px,env(safe-area-inset-right))}
- #bw.tidy18 :is(.shell18,.crew20,.tools65,.quick63) button.shortcut63[data-feature],
- #bw.tidy18 button.bw6-shop,#bw.tidy18 .crew20 button:is(.online20,.owner20){gap:2px;font-size:9px;border-radius:12px}
- #bw.tidy18 :is(.shell18,.crew20,.tools65,.quick63) button.shortcut63[data-feature] svg,
- #bw.tidy18 button.bw6-shop svg{width:21px;height:21px}
- #bw.tidy18 .crew20 .online20 b{font-size:13px}
+ #bw.tidy18{--tile65:max(44px / var(--ui63),48px);--gap65:5px;--left65:max(8px,env(safe-area-inset-left));--right65:max(8px,env(safe-area-inset-right))}
+ #bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature],
+ #bw.tidy18 .tools65 button.bw6-shop{gap:2px;font-size:9.5px;border-radius:12px}
+ #bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature] svg,
+ #bw.tidy18 .tools65 button.bw6-shop svg{width:21px;height:min(21px,calc(var(--tileH65) - 16px))}
  #bw.tidy18 .quick63 [data-open=bag] span{display:none}
  #bw.tidy18 .quick63 [data-open=bag]::after{content:"Bag"}
- #bw.tidy18 .crew20 .online20 svg{width:16px;height:16px}
  #bw.tidy18 .tools65 button[aria-pressed]::after{top:4px;right:4px;width:6px;height:6px}
- #bw.tidy18 .rideHUD12 button,#bw.tidy18 .rideHUD12 .exitRace19{height:var(--tile65)}
  #bw.tidy18 .rideHUD12 .rideDial12{display:none}
+ #bw.tidy18 .quick63 button.online20[data-feature] b,#bw.tidy18 .quick63 button.shortcut63 kbd{top:1px;right:1px;font-size:9px;min-width:12px;height:13px}
 }
-@media(pointer:coarse){
- #bw.tidy18{--mobileRide65:var(--rental65,0px);--rail65:calc(var(--row65) + var(--mobileRide65))}
- #bw.tidy18 .quick63{gap:var(--gap65)}
- #bw.tidy18 .quick63 button.shortcut63[data-feature]{padding-top:1px}
- #bw.tidy18 .shortcut63 kbd{display:none}
+@media(pointer:coarse),(max-width:620px){
+ #bw.tidy18{--mobileRide65:var(--rental65,0px);--railEnd65:var(--joy18,calc(203px + env(safe-area-inset-bottom)));--footScale65:clamp(1,var(--ui63),1.18);--footY65:calc(7px + env(safe-area-inset-bottom))}
+ #bw.tidy18 .quick63 button.shortcut63 kbd{display:none}
  #bw.tidy18:has(.shell18) .rideHUD12:not([hidden]){
-  top:var(--row65)!important;bottom:auto;right:calc(var(--right65) / var(--ui63))!important;left:auto!important;
-  width:min(306px,calc(100% - (var(--left65) + var(--right65)) / var(--ui63)));font-size:12px
+  top:calc(var(--top18) / var(--ui63))!important;bottom:auto;
+  width:min(316px,calc(100% - (var(--left65) + var(--right65)) / var(--ui63)));font-size:12px
  }
  #bw.tidy18 .rideHUD12 button svg{display:none}
-}
-@media(max-width:880px) and (min-height:511px){
- #bw.tidy18{--rail65:calc(var(--row65) + var(--mobileRide65) + var(--track65,0px) + 8px)}
- #bw.tidy18:has(.shell18):has(.tracker18) .tracker18{
-  top:calc(var(--row65) + var(--mobileRide65));left:50%;transform:translateX(-50%);
-  max-width:calc(100% - (var(--left65) + var(--right65)) / var(--ui63))
- }
-}
-@media(max-width:370px){
- #bw.tidy18{--gap65:3px;--tile65:max(44px / var(--ui63),min(46px,(100vw - 38px) / 6 / var(--ui63)))}
-}
-
-@media(pointer:fine) and (max-height:630px){
- #bw.tidy18 .quick63 button.shortcut63 span{display:none}
-}
-@media(pointer:coarse) and (max-height:510px){
- #bw.tidy18{--land65:calc(var(--left65) / var(--ui63));--row265:calc(var(--row65) + var(--tile65) + var(--gap65))}
- #bw.tidy18 .tools65,#bw.tidy18 .quick63{flex-direction:row;top:var(--row65);left:var(--land65);right:auto}
- #bw.tidy18 .quick63{top:var(--row265)}
- #bw.tidy18:has(.shell18) .rideHUD12:not([hidden]){width:min(306px,calc(100% - 5 * (var(--tile65) + var(--gap65)) - (var(--left65) + var(--right65)) / var(--ui63)))}
- #bw.tidy18:has(.shell18) .rideHUD12 button{font-size:11px;white-space:normal;line-height:1.1}
- #bw.tidy18:has(.shell18) .rideHUD12 .rideStatus12 b{font-size:14px}
- #bw.tidy18:has(.shell18) .rideHUD12 .rideStatus12 small{font-size:9px}
- #bw.tidy18:has(.shell18):has(.tracker18) .tracker18{left:calc(var(--land65) + 4 * (var(--tile65) + var(--gap65)));transform:none;max-width:calc(100% - 6 * (var(--tile65) + var(--gap65)) - (var(--left65) + var(--right65)) / var(--ui63))}
- #bw.tidy18:has(.shell18) button.chat515{bottom:calc((8px + env(safe-area-inset-bottom)) / var(--ui63));left:calc(var(--stickRight18,170px) / var(--ui63))}
-}
-@media(pointer:coarse) and (min-height:511px) and (max-height:730px){
- #bw.tidy18:has(.rideHUD12:not([hidden])) .quick63{
-  top:calc(var(--rail65) - 5px);flex-direction:row;left:50%;right:auto;transform:translateX(-50%)
- }
- #bw.tidy18:has(.rideHUD12:not([hidden])) .tools65{
-  top:calc(var(--rail65) + var(--tile65) + var(--gap65) - 5px);flex-direction:row;left:auto;right:calc(var(--right65) / var(--ui63))
- }
-}
-
-@media(pointer:coarse){
+ #bw.tidy18 .rideHUD12 button,#bw.tidy18 .rideHUD12 button.exitRace19{height:max(36px,44px / var(--ui63));padding:2px}
+ #bw.tidy18 .rideHUD12 .rideStatus12{min-width:0}
+ #bw.tidy18 .rideHUD12 .rideStatus12 b{font-size:16px}
+ #bw.tidy18 .rideHUD12 .rideStatus12 small{font-size:10px;white-space:normal;overflow-wrap:anywhere;line-height:1.1}
  #bw.tidy18 .rideHUD12:has(.exitRace19:not([hidden])) .race518[data-mode]{grid-column:1/3;line-height:1.2;font-size:11px;padding:3px}
  #bw.tidy18 .rideHUD12:has(.race518:not([hidden])) button.exitRace19:not([hidden]){grid-column:3;line-height:1.1;white-space:normal}
+ #bw.tidy18 .tracker18 .route27 .step18{display:grid;grid-template-columns:1fr auto;gap:1px 4px;padding:3px 2px 3px 5px}
+ #bw.tidy18 .tracker18 .step18 .meters18{font-size:14px}
+ #bw.tidy18 .tracker18 .step18 .line18{font-size:12px;grid-column:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:normal}
+ #bw.tidy18 .tracker18 .step18>svg{grid-row:1/3;grid-column:2;width:14px}
+ #bw.tidy18:has(.shell18):has(.tracker18) .tracker18:has(.step18[aria-expanded=true]){z-index:10;max-width:calc(100% - 20px);max-height:calc(100% - var(--start65) - 12px);overflow:auto}
 }
-@media(pointer:coarse) and (max-width:760px){
- #bw.tidy18 .tracker18:has(.step18[aria-expanded=true]){max-height:calc(100% - var(--row65) - 12px - env(safe-area-inset-bottom))}
- #bw.tidy18:has(.step18[aria-expanded=true]) .tracker18{top:var(--row65)!important;z-index:10}
+@media(max-width:438px){
+ #bw.tidy18{--footScale65:1}
+ #bw.tidy18:has(.shell18) button.chat515,#bw.tidy18 .crew20 button.owner20{font-size:12px;padding:4px 7px;gap:4px}
+}
+@media(max-width:365px){
+ #bw.tidy18 .crew20 button.owner20 span{display:none}
+ #bw.tidy18 .crew20 button.owner20{width:45px}
+ #bw.tidy18:has(.shell18) button.chat515{padding:4px;width:55px;flex-direction:column;gap:1px}
+ #bw.tidy18 .rideHUD12 button{font-size:11px;white-space:normal}
+}
+@media(max-height:510px) and (min-width:540px){
+ #bw.tidy18{--railEnd65:62px;--mobileRide65:0px;--gap65:3px;--ui63:min(1,var(--hud63,1))}
+ #bw.tidy18:has(.shell18) .rideHUD12:not([hidden]){width:min(310px,calc(100% - 2 * var(--tile65) - 28px))}
 }
 /* The same geographic chart appears at the sign, on the HUD and in homes. */
 #bw.tidy18 .chart64 .filters18{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
@@ -268,3 +245,30 @@ html:is(.acombat516,.ashop516) #bw.tidy18 :is(.tools65,.quick63){display:none!im
 #bw.tidy18 .tracker18 .route27 :is(.toggle65,.closed65):focus-visible{outline:2px solid #fff;outline-offset:1px}
 #bw.tidy18 .tracker18 .toggle65 .t14-arrow{transition:none}
 @media(max-width:740px),(pointer:coarse){#bw.tidy18 .tracker18 .route27 .toggle65{margin:2px 0 2px 4px;min-width:40px;min-height:40px}}
+
+#bw.tidy18:has(.owner20:not([hidden])) .fps652{right:calc(24px + 112px * var(--footScale65))!important;bottom:calc(var(--footY65) + 7px)!important}
+@media(pointer:coarse),(max-width:760px){
+ #bw.tidy18:is(:has(.owner20:not([hidden])),:has(.shell18)) .fps652{
+  left:calc((100% + var(--stickRight18,144px) - 8vw - 78px) / 2)!important;right:auto!important;
+  transform:translateX(-50%);white-space:nowrap;bottom:calc(var(--footY65) + 50px * var(--footScale65))!important;padding:1px 4px!important;font-size:10px!important;line-height:12px!important}
+}
+/* Keep the quest's distance, action and disclosure arrow in the center
+   gap even on a narrow phone at maximum zoom. */
+@media(max-width:380px){
+ #bw.tidy18:has(.shell18):has(.tracker18) .tracker18{
+  --panelZoom:min(1.1,var(--ui63));zoom:var(--panelZoom);
+  top:calc((var(--top18) + var(--mobileRide65) * var(--ui63)) / var(--panelZoom));
+  max-width:calc(100% - (2 * (var(--tile65) + var(--gap65)) * var(--ui63) + var(--left65) + var(--right65)) / var(--panelZoom))
+ }
+ #bw.tidy18 .tracker18 .step18 .meters18{font-size:13px}
+ #bw.tidy18 .tracker18 .step18 .line18{font-size:11px}
+ #bw.tidy18 .tracker18 .route27 .step18{padding:3px 0 3px 4px;gap:2px}
+ #bw.tidy18 .tracker18 .route27 .step18>svg{width:12px}
+}
+@media(max-height:620px) and (pointer:coarse){
+ #bw.tidy18{--gap65:calc(3px / var(--ui63))}
+ #bw.tidy18:has(.rideHUD12:not([hidden])) .tracker18:not(:has(.step18[aria-expanded=true])) .route27{padding-right:3px}
+ #bw.tidy18:has(.rideHUD12:not([hidden])) .rideHUD12{zoom:1;top:var(--top18)!important;width:calc(100% - 16px)}
+ #bw.tidy18:has(.rideHUD12:not([hidden])){--mobileRide65:calc(var(--rental65,0px) / var(--ui63))}
+ #bw.tidy18:has(.rideHUD12:not([hidden])) .rideHUD12 button{height:44px}
+}

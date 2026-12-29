@@ -1,7 +1,8 @@
 import {pierPlan} from './layout.js?v=0728212e06';
-// One backshore toy moved clear of both courts. The companion beach
-// ball is packed separately from the towel and its accessories.
-export const sandBall=[-19.6,45.2],picnic=[-15.4,44.3];
+export const picnic=[-15.4,44.3];
+// Ground birds and their takeoff headings. Keep the middle bird's
+// flight path clear of both the canopy and the rental loungers.
+export const shoreGulls=[[-19.6,45.2,.38,1],[54,16,Math.PI,-1],[48,31,-.98,-1]];
 // Ten feet inland. Keep the two waterline launch pads at their established coordinates.
 export const rentals={x:-26,z:53.552},welcome={x:7.65,z:-1.78};
 // The dry interaction spots double as dismount points. The corresponding

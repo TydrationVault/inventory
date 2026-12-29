@@ -33,10 +33,10 @@ function el(tag,cls,label=''){
  return x
 }
 function set(n,t){if(n.textContent!==t)n.textContent=t}
-export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
+export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,updateHUD}){
  const root=s.v.el,find=sel=>root.querySelector(sel),click=sel=>find(sel)?.click()
  const shell=el('div','shell18'),quick=el('nav','quick63'),tools=el('nav','tools65')
- quick.setAttribute('aria-label','Quick access');tools.setAttribute('aria-label','Boardwalk tools')
+ quick.setAttribute('aria-label','Gameplay');tools.setAttribute('aria-label','Shop, profile and preferences')
  const panel=el('div','tracker18'),head=el('button','step18'),range=el('b','meters18'),label=el('span','line18'),arrow=el('button','needle18 toggle65'),details=el('div','more18'),sub=el('strong',''),how=el('span',''),go=el('button','','Open Harbor Book')
  arrow.append(s.arrow);head.append(range,label,icon('more'));details.append(sub,how,go)
  head.setAttribute('aria-controls','routeDetails18');details.id='routeDetails18'
@@ -72,26 +72,29 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
  }
  const hall=()=>window.hall516?.inside?window.hall516:null
  const status=el('div','crew20'),online=el('button','online20'),total=el('b',''),admin=el('button','owner20')
- online.append(icon('players'),total,el('span','','Players Online'))
+ online.classList.add('shortcut63')
+ online.append(icon('players'),total,el('span','','Players'))
  online.dataset.feature='players';online.title='Players online';online.setAttribute('aria-haspopup','dialog')
  online.onclick=()=>{closeChat();expand(false);if(hall())hall().showPlayers12();else click('.bw-room')}
- admin.title='Owner Controls';admin.append(icon('owner'),el('span','','Owner Controls'))
+ admin.title='Owner Controls';admin.append(icon('owner'),el('span','','Owner'))
  admin.setAttribute('aria-label','Owner Controls');admin.setAttribute('aria-haspopup','dialog')
  admin.onclick=()=>{closeChat();expand(false);if(canManage?.())manage()}
- admin.hidden=true;status.append(online,admin);root.append(status)
+ admin.hidden=true;status.append(admin);root.append(status)
  const settings=add('settings','Settings',()=>click('.bw-top [data-a="menu"]'),'Settings',shell)
  settings.classList.add('toggle18');settings.setAttribute('aria-haspopup','dialog')
- add('edit6','Edit Your Avatar',()=>window.BW6.avatar(),'Avatar',status)
- add('account6','My Account',()=>window.BW6.account(),'Account',status)
- add('map','Map',()=>openMap())
- add('bag','Backpack',()=>click('.bb-launch'))
- add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'))
- add('dogs','Dogs',()=>s.paw.click())
+ // Six matching slots per edge. Swap contextual actions in place.
+ add('map','Map',openMap)
  add('book','Quests',book)
- add('activities','Activities & wallet',guide,'Wallet',tools)
+ add('bag','Backpack',()=>click('.bb-launch'))
+ add('dogs','Dogs',()=>s.paw.click())
+ add('arena','Arena activities',()=>hall()?.hallMenu(),'Arena')
+ add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'))
+ quick.append(online)
+ add('activities','Wallet',openWallet,'Wallet',tools)
  add('home','Home menu',guide,'Home',tools)
- add('arena','Arena activities',()=>hall()?.hallMenu(),'Arena',tools)
  add('exit','Exit Arena',()=>hall()?.leave(),'Exit',tools)
+ add('edit6','Edit Your Avatar',()=>window.BW6.avatar(),'Avatar',tools)
+ add('account6','My Account',()=>window.BW6.account(),'Account',tools)
  // Keep temporary pier stops separate from tracked stories. Releasing one
  // resumes the underlying objective without resetting progress or settings.
  const stops=new Set(['wheel516','vaultlive','itemwheel517'])
@@ -182,6 +185,8 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
  function sync(){
   scaleHud()
   if(!rental65?.isConnected){rental65=find(".rideHUD12");if(rental65)resizer.observe(rental65)}
+  const store=find('button.bw6-shop')
+  if(store&&store.parentNode!==tools)tools.prepend(store)
   const chatting=!!find('.bws-chat:not([hidden])')
   const arena=hall(),inside=!!s.town.room,free=arena?(!arena.fighting&&!arena.menuOpen&&!s.v.win&&!s.v.menu):A.free()||chatting
   const busy=!!find('.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan,#hall516 .hcard:not([hidden])')
@@ -197,7 +202,7 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
   if(quick.hidden!==tucked){quick.hidden=tucked;tools.hidden=tucked}
   if(!tucked){
    const hide=(id,v)=>{if(rows[id].hidden!==v)rows[id].hidden=v}
-   hide('book',!s.quests);hide('home',!inside)
+   hide('book',!s.quests);hide('home',!inside||!!arena)
    hide('arena',!arena);hide('exit',!arena);hide('activities',!!(arena||inside))
    hide('dogs',!!arena)
    const active=String(!s.navOff)
@@ -237,6 +242,7 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
  return {sync,dispose(){if(s.town.questPath27===routeControl)delete s.town.questPath27
   if(window.BWTutorial===routeControl)delete window.BWTutorial
   s.town.minimized65=false;s.town.tourGuide=s.town.questPerson=null
+  const store=tools.querySelector('button.bw6-shop');if(store)root.append(store)
   quickLife.abort();quick.remove();tools.remove();resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')
   document.removeEventListener('pointerdown',outside,true);window.removeEventListener('keydown',keys,true);window.visualViewport?.removeEventListener('resize',chatSize)}}
 }

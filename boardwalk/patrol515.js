@@ -10,7 +10,7 @@ import {tracks,tireDust} from './coast-trails.js';
 import {vehicleBody} from './coast-vehicles.js';
 import {rideWater,rentalGo} from './seas.js';
 import {createRide,driveRide,packRide,readRide,rentalSpeed} from './ride518.js';
-import {waveHeight,roomTime518} from './waves518.js';
+import {waveHeight,roomTime518,surfFace} from './waves518.js';
 export {rentalSpeed};
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
@@ -361,6 +361,25 @@ export function patrol515(env){
   }
   return respawn()
  }
+ const lineup652={};
+ function surfStatus652(s){
+  if(!s||s.hand61)return 'Run';
+  if(s.mode===1)return 'Carve';
+  if(s.mode===2)return 'Recover';
+  if(s.x< -12&&s.x> -41){
+   if(s.z<129&&cos(s.yaw)<-.4)return 'Break '+Math.ceil(129-s.z)+' m';
+   if(s.z>=129&&s.z<=145&&cos(s.yaw)<.4)return 'Face shore';
+   if(s.z>=125&&s.z<=145&&cos(s.yaw)>=.4){
+    // Time a moving start for the next actual swell. Two slots per
+    // set are empty, so paddling blindly can waste most of the ride.
+    const f=surfFace(s.x,s.z,roomTime518()%86400,lineup652);
+    let delay=-f.offset/f.speed,slot=f.slot;
+    while(delay<-.02||slot>2){delay+=36/f.speed;slot=(slot+1)%5}
+    return delay<=1.9?'Paddle in':'Wait '+Math.ceil(delay-1.9)+' s'
+   }
+  }
+  return 'Paddle'
+ }
  function remaining62(){
   return rental?Math.min(rental.end-performance.now(),rental.clock-Date.now()):0
  }
@@ -583,6 +602,7 @@ export function patrol515(env){
   get beaching19(){return !!(rental&&state?.beaching)},
   get stranded19(){return rental&&state?.stranded?mount:null},
   get boosting(){return !!rental?.held},
+  get surfStatus(){return mount==='surfboard'?surfStatus652(state):''},
   get boostLabel(){return !rental?'':mount==='surfboard'?(state?.hand61?'Run':state?.mode===1?'Carve':'Paddle faster'):rental.held?'Boosting':'Boost'},
   get speed(){return rentalSpeed(mount,true)},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},

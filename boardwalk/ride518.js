@@ -41,12 +41,39 @@ function clear(s,x,z,canGo,ramps){
  if(s.kind==='atv'&&ramps===tables)return bridgeClear(x,z,s.y)&&terrain(x,z,s.y)<=s.y+.28;
  return s.kind!=='atv'||rampHeight(x,z,ramps)<=s.y+.28
 }
+// A watercraft has no front axle. Find a clear course along the actual
+// hull or dock, including diagonal edges, instead of resolving X and Z
+// separately. Probe the immediate step and a short look-ahead so a
+// head-on approach glides round the bow without sticking at its tip.
+function glance652(s,dt,canGo,ramps){
+ const speed=hypot(s.vx,s.vz);
+ if(!speed)return false;
+ const heading=atan2(s.vx,-s.vz),reverse=s.speed<0?-1:1;
+ const hand=abs(s.steer)>.08?Math.sign(s.steer)*reverse:s.escape652||1;
+ for(let i=1;i<=18;i++)for(let side=0;side<2;side++){
+  const bend=(side?-hand:hand)*i*PI/18,angle=heading+bend;
+  const dx=sin(angle),dz=-cos(angle);
+  const retained=.54+.46*max(0,cos(bend)),pace=speed*retained;
+  const x=s.x+dt*pace*dx,z=s.z+dt*pace*dz;
+  if(!clear(s,x,z,canGo,ramps)||!clear(s,s.x+.14*dx,s.z+.14*dz,canGo,ramps))continue;
+  s.x=x;s.z=z;s.vx=pace*dx;s.vz=pace*dz;
+  // Ease the bow onto the new course independently of the camera.
+  s.escape652=Math.sign(bend);s.guide652=angle+(reverse<0?PI:0);
+  s.deflect652=.24;
+  return speed*sin(min(PI/2,abs(bend)))
+ }
+ return false
+}
 function contact(s,canGo,ramps){
  const distance=hypot(s.vx,s.vz)*STEP,n=max(1,Math.ceil(distance/.058)),dt=STEP/n;
  let hit=0;
  for(let i=0;i<n;i++){
   const x=s.x+s.vx*dt,z=s.z+s.vz*dt;
   if(clear(s,x,z,canGo,ramps)){s.x=x;s.z=z;continue}
+  if(s.kind==='ski'&&!s.beaching){
+   const glancing=glance652(s,dt,canGo,ramps);
+   if(glancing!==false){hit=max(hit,glancing);continue}
+  }
   // Keep the component tangent to a contact, never advance through a
   // corner, and allow the next reverse input to release the front axle.
   const slideX=clear(s,x,s.z,canGo,ramps),slideZ=clear(s,s.x,z,canGo,ramps);
@@ -75,21 +102,25 @@ function motor(s,gas,boost,jet){
 function powered(s,gas,boost,jet){
  if(s.air)return;
  const v=motor(s,gas,boost,jet),pace=abs(v);
- // Water-jet steering is thrust limited. An ATV's wheelbase and reduced
- // high-speed lock determine its turn circle, including in reverse.
- // A thumb sliding from forward to sideways loses throttle on a
- // circular gate. Preserve rudder authority during the coast without
- // supplying engine thrust, adding speed or turning a stationary hull.
- const thrust=max(.063+.937*abs(gas),s.padCarve?.62*min(1,pace/3):0);
- const rate=jet?s.steer*thrust*1.74*v/(1.35+pace):
+ // Steering and throttle are independent. A moving ski keeps rudder
+ // authority with the throttle released. The same lock is available
+ // with and without boost, including when accelerating out of contact.
+ const authority=max(min(1,abs(gas)*1.55),.82*min(1,pace/.65));
+ const rate=jet?s.steer*2.50*authority*Math.sign(v||gas):
   v*Math.tan(.596*s.steer/(1+(pace/6.36)**1.53))/1.27;
- s.rate=close(s.rate,rate,s.padCarve?13.4:jet?6.65:13.8);
- if(pace<.01)s.rate=0;
+ s.rate=close(s.rate,rate,jet?15.8:13.8);
+ if(pace<.01&&!gas)s.rate=0;
  s.yaw+=STEP*s.rate;
+ if(jet&&s.deflect652>0){
+  s.deflect652-=STEP;
+  const adjust=turn(s.yaw,s.guide652);
+  if(abs(adjust)<.038||s.speed*gas<-.01)s.deflect652=0;
+  else s.yaw+=clamp(adjust*.145,-.068,.068)
+ }else if(jet)s.escape652=0;
  const S=sin(s.yaw),C=cos(s.yaw);
  // Preserve lateral momentum in the new local frame. Tires bite again
  // as the handlebars straighten; a hull sheds lateral speed more slowly.
- const grip=jet?2.23:(s.dirt?12.1:15.2)-(s.dirt?6.12:6.23)*min(1,abs(s.rate)*pace/9);
+ const grip=jet?(s.deflect652>0?1.8:5.65):(s.dirt?12.1:15.2)-(s.dirt?6.12:6.23)*min(1,abs(s.rate)*pace/9);
  const drift=(s.vx*C+s.vz*S)*Math.exp(-grip*STEP);
  s.vx=S*v+C*drift;s.vz=-C*v+S*drift;
  const turnLoad=signed(s.rate*v/(jet?9:10));
@@ -182,7 +213,7 @@ function surf(s,gas,boost,t){
  const f=surfFace(s.x,s.z,t,face61);
  const pressing=gas>.15,turning=abs(s.steer);
  if(!s.mode&&s.z>65&&s.recover<=0&&gas>.23&&-s.vz>.45&&cos(s.yaw)>.39&&
-    f.offset<-.04&&f.offset>-.64*f.span&&f.height>.55){
+    f.offset<.24&&f.offset>-.68*f.span&&f.height>.55){
   s.mode=1;s.rest=0;s.hop=false;s.edgeTime=0;s.pump65=0;s.carve=0;s.release=0
  }
  if(s.mode===1){
@@ -191,7 +222,8 @@ function surf(s,gas,boost,t){
   s.edgeTime=(f.height<.11&&s.z>64.8||f.offset>.72||f.offset< -f.span)?s.edgeTime+STEP:0;
   if(!s.air&&(s.edgeTime>.16||s.release>.38||gas<-.25))leaveWave(s)
  }
- s.stance=close(s.stance,s.mode,5.7);
+ // Provide time for hands to brace and the rear foot to tuck under the hips.
+ s.stance=toward(s.stance,s.mode,STEP*(s.mode?1.78:2.02));
  s.boosting=!!boost;
  const pull=stroke65(s,STEP,s.mode?0:gas,boost);
  if(s.mode===1){
@@ -206,15 +238,15 @@ function surf(s,gas,boost,t){
   // A short turn climbs the face. A sustained hard turn progressively
   // releases the rail and cuts over the shoulder in either direction.
   // Accumulate signed pressure so switching rails cancels a cutback.
-  if(turning>.57&&s.steer*s.carve>=0)s.carve+=s.steer*STEP;
+  if(turning>.56&&s.steer*s.carve>=0)s.carve+=Math.sign(s.steer)*STEP;
   else s.carve=toward(s.carve,0,STEP*3.35);
-  const u=clamp((abs(s.carve)-.43)/.61,0,1),peel=u*u*(3-2*u);
+  const u=clamp((abs(s.carve)-.89)/.90,0,1),peel=u*u*(3-2*u);
   const drive=clamp((gas-.15)/(.71-.36*turning),0,1);
-  const trim=-f.span*(.26+drive*(boost?.33:.204)-.16*turning-.21*peel);
+  const trim=-f.span*(.29+drive*(boost?.33:.219)-.154*turning-.24*peel);
   const drop=clamp((f.offset-trim)*1.77,-3.84,3.21);
   const weight=clamp(f.height/2.1,0,1);
   s.pump65=close(s.pump65,max(0,drop)*weight,drop>0?3.7:1.1);
-  const rail=s.steer*(6.66+4.5*weight+.63*s.pump65+(boost?1.13:0));
+  const rail=s.steer*(5.7+3.34*weight+.48*s.pump65+(boost?1.13:0));
   const across=rail/Math.sqrt(1+f.slope*f.slope);
   s.vx=close(s.vx,across,4.4);
   // d(offset)/dt = vz + waveSpeed - grade * vx. Use the actual
@@ -389,7 +421,7 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  if(s.kind==='surfboard'&&!s.boardStep){
   const axis=signed(steer),amount=max(0,(abs(axis)-.035)/.965);
   s.steer=close(s.steer,Math.sign(axis)*amount*(.62+.38*amount),8.5)
- }else s.steer=close(s.steer,signed(steer),s.padCarve?21:11.55);
+ }else s.steer=close(s.steer,signed(steer),s.kind==='ski'?21:11.55);
  s.throttle=gas=signed(gas);s.contact*=.957;
  const jet=s.kind==='ski',board=s.kind==='surfboard',kayak=s.kind==='kayak';
  if(s.kind==='atv')s.dirt=ramps===tables&&dirt(s.x,s.z);

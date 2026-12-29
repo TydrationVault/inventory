@@ -309,7 +309,9 @@ export async function coast(scene,renderer,signal){
  // A fine grid where swimmers are, with longer intervals out to the skyline.
  const waterGrid=oceanGrid(T);
  const swell14={...uniform,foam65:{value:foamPrint65(signal)},waterNormal14:{value:waterPrint(signal,renderer)}};
- scene.add(breakingLip61(T,swell14));
+ const boardView=new T.Vector3();
+ update.boardView652=p=>{if(p)boardView.set(p.x,p.y+.35,p.z);else boardView.z=0};
+ scene.add(breakingLip61(T,{...swell14,boardView652:{value:boardView}}));
  const ocean=new T.Mesh(waterGrid,new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:true,
  uniforms:swell14,vertexShader:`
  varying vec3 wp;varying vec4 surf61;uniform float time;
