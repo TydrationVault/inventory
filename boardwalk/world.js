@@ -46,7 +46,7 @@ import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech
 import {icon} from './catch-art.js?v=2612271115';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {playful25} from './playful25.js';
+import {playful25,bindPunch658,punchKey658,punchPad658} from './playful25.js';
 import {life} from './life.js?v=2612271115';
 import {aboveStreet21} from './street-surf21.js';
 import {flyGround} from './fly-ground.js';
@@ -166,17 +166,19 @@ function shadow(){
 function fittingFrames517(renderer,signal){
  let pending,loading=Promise.resolve();
  const source=renderer.domElement,copy={copy:rect=>rect.clone()};
+ let itemJob=null;
  function flush(){
-  const job=pending;pending=null;
-  if(!job||signal.aborted||!job.canvas.isConnected)return;
+  const job=pending||itemJob;
+  if(pending)pending=null;else itemJob=null;
+  if(!job||signal.aborted||!job.art&&!job.canvas.isConnected)return;
   const {scene,camera,canvas,done}=job;
   let ok=false;
   try{
    const ctx=canvas.getContext('2d');
    if(!ctx||renderer.getContext().isContextLost())throw Error('Preview unavailable');
-   const w=canvas.clientWidth,h=canvas.clientHeight;
+   const w=job.art?canvas.width:canvas.clientWidth,h=job.art?canvas.height:canvas.clientHeight;
    if(!w||!h)return;
-   const density=Math.min(1.5,pixelRatio(),source.width/w,source.height/h,Math.sqrt(210000/(w*h)));
+   const density=job.art?Math.min(1,source.width/w,source.height/h):Math.min(1.5,pixelRatio(),source.width/w,source.height/h,Math.sqrt(210000/(w*h)));
    const x=Math.max(1,Math.floor(w*density)),y=Math.max(1,Math.floor(h*density));
    if(canvas.width!==x)canvas.width=x;
    if(canvas.height!==y)canvas.height=y;
@@ -202,12 +204,65 @@ function fittingFrames517(renderer,signal){
    loading=task.then(()=>{},()=>{});return task
   },
   queue(canvas,scene,camera,done){pending={canvas,scene,camera,done}},
-  cancel(canvas){if(pending?.canvas===canvas)pending=null}
+  art(canvas,scene,camera,done){
+   if(itemJob){done(false);return}
+   itemJob={canvas,scene,camera,done,art:true}
+  },
+  cancel(canvas){if(pending?.canvas===canvas)pending=null;if(itemJob?.canvas===canvas)itemJob=null}
  }
 }
 
-// WebKit can temporarily evict a canvas. Three.js already restores the
-// context and its upload caches. Allow that to finish before offering retry.
+// Retain the fitted wardrobe dyes and embroidery when a prize has only a
+// small catalogue icon. Capture one isolated garment on the existing GPU.
+function wardrobePrize658(fitting,signal){
+ const cache=new Map();
+ const focus={bottom:[.61,1.40],top:[1.21,1.15],shoes:[.12,.65],hat:[1.69,.72],glasses:[1.61,.62],
+  neck:[1.36,.78],earrings:[1.55,.64],head:[1.68,.73],back:[1.08,1.61],watch:[.87,1.61]};
+ const background=new T.Color(0x00f408);
+ return (item,slot)=>{
+  if(!focus[slot]||signal.aborted)return null;
+  if(cache.has(item))return cache.get(item);
+  const result=(async()=>{
+   const model=await fitting.person({body:'masc',wear:{[slot]:item}},()=>!signal.aborted);
+   if(!model)return null;
+   try{
+    const piece=model.dayRig().pieces.find(p=>p.x.slot===slot&&(p.x.design516||p.x.pierId||p.x.k.startsWith('premium/')));
+    if(!piece)return null;
+    const photo=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.01,13);
+    photo.background=background;
+    photo.add(new T.HemisphereLight(0xfff9ec,0xabbde4,2.2));
+    for(const [color,power,x,y,z] of [[0xfff2db,3,1,4,3],[0xaac9ff,2.1,-1,3,-2]]){
+     const lamp=new T.DirectionalLight(color,power);lamp.position.set(x,y,z);photo.add(lamp)
+    }
+    photo.add(model.group);
+    for(const mesh of model.group.children)mesh.visible=mesh===piece.mesh;
+    const [height,size]=focus[slot],behind=slot==='back'?-1:1;
+    camera.position.set((slot==='watch'?-.28:0)+.31*size,height+size*.12,behind*2.37*size);
+    camera.lookAt(slot==='watch'?-.3:0,height,0);
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
+    if(!await new Promise(resolve=>{
+     const timer=setTimeout(()=>{fitting.cancel(canvas);resolve(false)},1800);
+     fitting.art(canvas,photo,camera,ok=>{clearTimeout(timer);resolve(ok)})
+    })||signal.aborted)return null;
+    const ctx=canvas.getContext('2d'),frame=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const pixels=frame.data;
+    const [r,g,b]=pixels;
+    for(let i=0;i<pixels.length;i+=4){
+     const d=Math.abs(pixels[i]-r)+Math.abs(pixels[i+1]-g)+Math.abs(pixels[i+2]-b);
+     if(d<85)pixels[i+3]=Math.round(255*Math.min(1,Math.max(0,(d-6)/70)))
+    }
+    ctx.putImageData(frame,0,0);
+    return canvas.toDataURL('image/png')
+   }finally{dispose(model.group)}
+  })().catch(()=>null);
+  if(cache.size>=4)cache.delete(cache.keys().next().value);
+  cache.set(item,result);
+  result.then(art=>{if(!art&&cache.get(item)===result)cache.delete(item)});
+  return result
+ }
+}
+
+// Wait for Three.js to restore the context before offering a retry.
 function watchGraphics517(canvas,signal,fail,resume,timeout=10000){
  let pending=false,timer=0;
  const note=document.createElement('div');
@@ -240,7 +295,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
- let watch518,hostPaused=false,tools173,refreshQuality,applyMeter,fitting517,recovering517;
+ let watch518,hostPaused=false,tools173,refreshQuality,applyMeter,fitting517,previewFrames,recovering517;
  function configure(patch){
   const wasLight=prefs.light,wasMeter=prefs.showFps;
   for(const k of Object.keys(defaults)){
@@ -563,7 +618,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
  let nudge25;
- const self517={get nudge25(){return nudge25},get kind(){return player?.kind},get wet(){return !!surf?.wet},get cape(){return hasCape(player?.wear)},
+ const self517={celebration658:()=>vaultStation?.legendaryNear?.(m),get nudge25(){return nudge25},get kind(){return player?.kind},get wet(){return !!surf?.wet},get cape(){return hasCape(player?.wear)},
   get dog(){const g=town?.dogs?.mine;return !!g?.visible&&!!g.position&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<4},
   get busy(){return !!(room||current||tour||paused||arcade||town?.entering||window.hall516?.inside)},demo:request=>vaultStation?.demo(request)??false,rare:q=>vaultStation?.dance(q,false)??-1};
  function say(id,text){
@@ -1309,7 +1364,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    course?.tick(time,cam,p,!town?.guideOff17&&!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
    stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying);race.prepareView();const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
-   if(!arcade){fitting517?.flush();vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
+   if(!arcade){previewFrames.flush();vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
    if(restore517){restore517();restore517=null}
    if(prefs.showFps)countFrame(now);
    frame=requestAnimationFrame(tick)
@@ -1321,8 +1376,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // framebuffer without a second full-resolution colour/depth target.
   renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
   signRenderer(renderer);
+  previewFrames=fittingFrames517(renderer,signal);
   if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))
-   fitting517=fittingFrames517(renderer,signal);
+   fitting517=previewFrames;
   const canvas=renderer.domElement;canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none';root.append(canvas);
   if(fitting517&&(/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<650))
    recovering517=watchGraphics517(canvas,signal,fail,()=>size(true));
@@ -1353,7 +1409,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   window.addEventListener('resize',size,{signal});
   applyMeter();
   refreshQuality=()=>{if(!dead){size();water?.setLight(prefs.light)}};
-  input=controls(canvas,root,signal,prefs,onMenu,zoom);audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
+  input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>nudge25?.holds(button));audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
   wheel516=mountWheel516(scene,{signal});
@@ -1405,7 +1461,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   canSummon26,arrival26,play25:nudge25.pad,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
+   canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;
@@ -1432,7 +1488,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(id===meId)return;
     if(Number.isInteger(n)&&n>=1&&n<=9)peerRods.set(id,n);else peerRods.delete(id)
    },
-   town,surf,vaultStation,harborUI18,setRodLevel:n=>{rodTier=Math.max(1,Math.min(9,Math.trunc(Number(n))||1))},
+   town,surf,vaultStation,wardrobePrize658:wardrobePrize658(previewFrames,signal),harborUI18,setRodLevel:n=>{rodTier=Math.max(1,Math.min(9,Math.trunc(Number(n))||1))},
    tour(host,close){
     if(dead||tour||room||surf.wet)return;
     const current=tour=tourPanel(host,close,()=>{tour=null});
@@ -1461,3 +1517,5 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    relocate:at=>!room&&relocate(at)}
  }catch(e){destroy();throw e}
 }
+
+export {bindPunch658};

@@ -30,7 +30,7 @@ export function sprintLatch(){
  }
  return {update,reset,get active(){return active}}
 }
-export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
+export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved=()=>false){
  let paused=false,blurred=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),atvKeys=new Set(),atvButtons=new Set(),stick=document.createElement('div');
  let onAtv=false,noBoost=false,atvRevision=atvBindingsVersion();
@@ -428,7 +428,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
   padIndex=index;padRevision=BWPad.revision;
   if(pad){
-   const live=name=>!(atv&&atvPad(BWPad.button(name)))&&BWPad.pressed(name,pad);
+   const live=name=>{const button=BWPad.button(name);return !(atv&&atvPad(button))&&!punchReserved(button)&&BWPad.pressed(name,pad)};
    const b=!atv&&live('menu'),south=live('jump'),j=live('jog'),low=live('crouch');
    const closer=live('zoomin'),farther=live('zoomout');
    if(!blocked){

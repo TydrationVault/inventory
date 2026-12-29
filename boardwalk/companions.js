@@ -31,7 +31,7 @@ export function lesson({scene,m,signal,audio,refresh}){
    const r=Math.hypot(m.x-tx,m.z-tz);
    if(r>30||!trainer){treat.visible=false;return}
    const old=clock;clock=(clock+dt)%12;
-   if(petArc.near(m,2.02,2.86)&&!quiet&&time-last>35&&(old>clock||old===0)&&audio.trainer?.())last=time;
+   if(petArc.near(m,1.06,1.52)&&!quiet&&time-last>35&&(old>clock||old===0)&&audio.trainer?.())last=time;
    // Run each free demonstration on its own cue, independent of the idle loop.
    const phase=demo?Math.max(0,(performance.now()-demo.started)/1000):0;
    if(demo){

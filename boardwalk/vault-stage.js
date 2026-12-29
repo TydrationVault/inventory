@@ -1,5 +1,5 @@
 import {pierY} from './promenade-layout.js';
-import {signCanvas} from './sign-resolution.js';
+import {signCanvas,signTexture} from './sign-resolution.js';
 // This is a renderer only. The server decides whose opening is public and
 // which item was won. There is no award or wallet operation in this module.
 import * as T from './three.js?v=18a1fb25';
@@ -54,33 +54,40 @@ function marquee(layer,who,own,visitor=false){
  text(g,own?'Your vault':who||'Open or watch',512,146,92,782,'#fff6df');
  layer.commit()
 }
-function paintPrize(card,item,tier,art,premium=false,wardrobe=false){
+function paintPrize(card,item,tier,art,premium=false,wardrobe=false,player=''){
  const {g}=card,rim=colors[tier];
  g.clearRect(0,0,768,768);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  const glow=g.createRadialGradient(384,305,15,384,305,343);
  glow.addColorStop(0,'#465581');glow.addColorStop(1,'#061832');
- badge(g,134,24,500,500,52,glow,rim,10);
+ if(player){
+  badge(g,154,9,460,70,22,'#0a1b35',rim,5);
+  text(g,'PULLED BY '+player,384,45,31,412,'#fff5d4')
+ }
+ badge(g,134,96,500,448,48,glow,rim,10);
  g.save();g.clip();
  g.fillStyle=rim+'28';
  for(let i=0;i<22;i++){
-  const a=tau*i/22;g.beginPath();g.moveTo(384,276);
-  for(const r of [a,a+.107])g.lineTo(384+386*Math.cos(r),276+386*Math.sin(r));
+  const a=tau*i/22;g.beginPath();g.moveTo(384,320);
+  for(const r of [a,a+.107])g.lineTo(384+386*Math.cos(r),320+386*Math.sin(r));
   g.fill()
  }
  if(art){
-  const k=Math.min(434/art.naturalWidth,434/art.naturalHeight);
-  const w=k*art.naturalWidth,h=k*art.naturalHeight;
-  g.drawImage(art,384-w/2,276-h/2,w,h)
- }else text(g,'✦',384,302,283,402,rim);
+  const image=art.image||art;
+  const [x,y,sw,sh]=art.crop||[0,0,image.naturalWidth||image.width,image.naturalHeight||image.height];
+  const k=Math.min(414/sw,353/sh);
+  const w=k*sw,h=k*sh;
+  g.drawImage(image,x,y,sw,sh,384-w/2,(premium||wardrobe?338:319)-h/2,w,h)
+ }else text(g,'✦',384,329,232,376,rim);
  g.restore();
  if(premium||wardrobe){
   const label=wardrobe?(premium?'PREMIUM · WARDROBE':'WARDROBE'):'PREMIUM';
   const w=premium&&wardrobe?405:284;
-  badge(g,384-w/2,40,w,66,32,premium?'#341957':'#0a344d',premium?'#ffda84':'#8feadd',5);
-  text(g,label,384,74,36,w-32,premium?'#ffecab':'#9dffec')
+  badge(g,384-w/2,109,w,55,26,premium?'#341957':'#0a344d',premium?'#ffda84':'#8feadd',5);
+  text(g,label,384,137,32,w-32,premium?'#ffecab':'#9dffec')
  }
- badge(g,190,499,388,93,39,'#0b1933',rim,7);
- text(g,tier.toUpperCase(),384,550,47,352,rim);
+ badge(g,190,528,388,74,31,'#0b1933',rim,7);
+ text(g,tier.toUpperCase(),384,567,44,352,rim);
  badge(g,16,613,736,127,23,'#0b1933',rim,7);
  text(g,item,384,682,70,670,'#fff');card.commit()
 }
@@ -161,12 +168,18 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  const slot=personal=>{
   const anchor=group(root,personal?coords.x-2.76:coords.x,personal?baseY+.60:baseY,personal?coords.z-1.17:coords.z);
   anchor.name=personal?'Private opening':'Featured opening';
-  const billboard=group(anchor,0,0,-.928);
+  const billboard=group(anchor,0,0,-1.14);
   const model=vaultMachine(kit,anchor,personal);
-  if(!personal)entranceTitle(model.stage);
+  if(!personal){
+   model.stage.scale.set(1.14,1.13,1);
+   entranceTitle(model.stage)
+  }
   const label=sheet(model.stage,personal?4.014:4.002,personal?.884:.705,0,5.081,.337,1024,230);
   marquee(label,'',personal);
-  const card=sheet(billboard,3.21,3.21,0,2.30,.07,768,768);
+  const res=prefs.light||matchMedia('(pointer:coarse)').matches?1024:1536;
+  const card=sheet(billboard,3.27,3.27,0,2.58,.31,res,res);
+  card.g.setTransform(res/768,0,0,res/768,0,0);
+  signTexture(card.mat.map);
   card.mesh.visible=false;card.mesh.renderOrder=3;
   label.mesh.renderOrder=4;
   const pop=fireworks(anchor,prefs.light?100:180);
@@ -208,7 +221,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  // synchronously, before switching the shared player to the other look.
  function makeScreen(row){
   const c=document.createElement('canvas'),light=prefs.light||matchMedia('(pointer:coarse)').matches;
-  c.width=light?536:804;c.height=light?576:864;
+  c.width=light?670:1005;c.height=light?720:1080;
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
   map.generateMipmaps=false;map.minFilter=map.magFilter;
   const mat=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,fog:false});
@@ -267,21 +280,30 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   let tier=String(e.tier||'').trim().toLowerCase();
   if(tier==='gold')tier='legendary';
   if(!Object.hasOwn(colors,tier))tier='common';
-  const event=row.event={id:String(e.id),tier,visitor:!!e.visitor,wardrobe:!!e.wardrobe,item:String(e.item||'Vault prize').slice(0,110),
+  const event=row.event={id:String(e.id),name:String(e.name||'A player').slice(0,36),tier,visitor:!!e.visitor,wardrobe:!!e.wardrobe,item:String(e.item||'Vault prize').slice(0,110),
    start:performance.now()/1000-(Number.isFinite(e.age)?e.age:0),
    rare:tier==='legendary'||tier==='mythic',look:e.premium?'premium':'normal'};
   if(e.visitor&&idlePlayer)event.player=idlePlayer;
   row.anchor.visible=true;
   if(!e.private&&!e.visitor&&e.name)setHost(e.name);
   prepare(row,event);
-  paintPrize(row.card,event.item,tier,null,event.look==='premium',event.wardrobe);
-  Promise.resolve(e.art).then(src=>{
-   if(over||row.event!==event||!src)return;
+  paintPrize(row.card,event.item,tier,null,event.look==='premium',event.wardrobe,event.name);
+  const current=()=>!over&&row.event===event;
+  const quality=art=>Math.max(art.crop?.[2]||art.image.naturalWidth,art.crop?.[3]||art.image.naturalHeight);
+  let best=0;
+  for(const source of [e.art,e.hd])Promise.resolve(source).then(src=>{
+   if(!current()||!src)return;
    const url=new URL(src,document.baseURI);
    if(url.origin!==location.origin&&!['blob:','data:'].includes(url.protocol))return;
-   const art=new Image();art.decoding='async';
-   art.onload=()=>{if(!over&&row.event===event&&art.naturalWidth&&art.naturalHeight)paintPrize(row.card,event.item,tier,art,event.look==='premium',event.wardrobe)};
-   art.src=url.href
+   const image=new Image();image.decoding='async';
+   image.onload=()=>{
+    if(!current()||!image.naturalWidth)return;
+    const crop=showcase?.bounds?.(image,url.href);
+    const art={image,crop},score=quality(art);
+    if(score<=best)return;
+    best=score;paintPrize(row.card,event.item,tier,art,event.look==='premium',event.wardrobe,event.name)
+   };
+   image.src=url.href
   }).catch(()=>{})
  }
  function clear(which=false){
@@ -321,11 +343,13 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   }
   card.mesh.visible=u>0;
   if(u>0){
-   card.mesh.scale.setScalar(.1+.9*(1+2.1*(u-1)**3+1.1*(u-1)**2));
-   card.mesh.position.y=2.36-(1-sat(u*1.5))*.71+(reducing.matches?0:.046*Math.sin(3*age));
+   card.mesh.scale.setScalar(.1+.9*smooth(u));
+   card.mesh.position.y=2.58-(1-sat(u*1.5))*.71+(reducing.matches?0:.046*Math.sin(3*age));
    card.mat.opacity=sat(u*5)
   }
-  row.pop(event?.rare&&!reducing.matches?age-reveal:-1)
+  const shared=row===main?legendaryNear(coords):-1;
+  const burst=event?.rare&&!event.visitor&&age>=reveal?age-reveal:shared;
+  row.pop(!reducing.matches&&(row===main||shared<0)?burst:-1)
  }
  // The same server clock drives every avatar. Private awards carry only
  // a timestamp, never the owner's name, item or request identifier.
@@ -346,17 +370,18 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   if(main.event?.visitor&&now-main.event.start>=7.5)endDemo();
   const e=main.event;
   if(!e?.visitor&&e?.rare&&now<e.start+reveal+4.2)enqueue(e.start+reveal);
+  const local=own?.event;
+  if(local?.rare&&now<local.start+reveal+4.2)enqueue(local.start+reveal);
+ }
+ function legendaryNear(p){
+  if(!allowed()||Math.hypot(p.x-coords.x,p.z-coords.z)>15)return -1;
+  let age=Infinity;
+  for(const t of parties)if(now>=t)age=Math.min(age,now-t);
+  return age<4.2?age:-1
  }
  function dance(p,self){
-  if(!allowed()||reducing.matches||Math.hypot(p.x-coords.x,p.z-coords.z)>14)return -1;
-  let elapsed=Infinity;
-  for(const t of parties)if(now>=t)elapsed=Math.min(elapsed,now-t);
-  // Retain local feedback on a lost party poll.
-  if(self&&own?.event?.rare){
-   const age=now-own.event.start-reveal;
-   if(age>=0&&age<4.2)elapsed=Math.min(elapsed,age)
-  }
-  return elapsed<4.2?elapsed:-1
+  if(reducing.matches)return -1;
+  return legendaryNear(p)
  }
  const target=new T.Vector3(),point=new T.Vector3(),normal=new T.Vector3(),rotation=cam.quaternion.clone(),look=cam.matrix.clone(),up=new T.Vector3(0,1,0);
  function camera(dt){
@@ -370,8 +395,8 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
    if(allowed()&&m.z>60){
     const dx=coords.x-m.x,dz=coords.z-m.z,dist=Math.hypot(dx,dz);
     const facing=-(dx*cam.matrixWorld.elements[8]+dz*cam.matrixWorld.elements[10])/Math.max(dist,.1);
-    const factor=smooth((facing-.67)/.23)*smooth((9-dist)/5)*smooth(1-Math.abs(cam.matrixWorld.elements[9]-.157)/.17);
-    if(factor>.0001){cam.rotateX(.205*factor);cam.updateMatrixWorld()}
+    const factor=smooth((facing-.67)/.23)*smooth((13-dist)/6.5)*smooth(1-Math.abs(cam.matrixWorld.elements[9]-.157)/.17);
+    if(factor>.0001){cam.rotateX(.26*factor);cam.updateMatrixWorld()}
    }
    return false
   }
@@ -379,10 +404,10 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const v=cam.aspect<.9;
   // Both the local avatar and bystanders stay in the foreground. In
   // portrait mode leave a clean margin for the player controls.
-  const span=pair?8.66:7.68;
+  const span=pair?9.14:8.25;
   const focal=Math.tan(cam.fov*Math.PI/360)/cam.zoom;
-  const range=Math.max(4.57/focal,span*.5/focal/cam.aspect/(1-(desk?.435:0)*side),7.15,Math.hypot(m.x-coords.x,m.z-coords.z)+5.15);
-  target.set(pair?coords.x-.57:coords.x,baseY+2.868+(pair?.18:0),pair?coords.z-.3:coords.z);
+  const range=Math.max(4.91/focal,span*.5/focal/cam.aspect/(1-(desk?.435:0)*side),7.15,Math.hypot(m.x-coords.x,m.z-coords.z)+5.15);
+  target.set(pair?coords.x-.57:coords.x,baseY+3.05+(pair?.18:0),pair?coords.z-.3:coords.z);
   if(pair)normal.set(-.105,0,-.994);
   else{
    const a=yaw+.1;
@@ -409,5 +434,5 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   render(main,visible);if(own?.event)render(own,visible)
  }
  signal.addEventListener('abort',()=>{endDemo();over=true;showcase=idlePlayer=null;main.event=null;if(own)own.event=null},{once:true});
- return {coords,near,warm,demo,setDemoMedia(v){showcase=v},focus(b=true,view=''){focused=!!b;if(focused)warm();menu=view==='menu'||view==='review'},setHost,play,clear,begin,camera,frame,dance,party}
+ return {coords,near,warm,demo,setDemoMedia(v){showcase=v},focus(b=true,view=''){focused=!!b;if(focused)warm();menu=view==='menu'||view==='review'},setHost,play,clear,begin,camera,frame,dance,party,legendaryNear}
 }

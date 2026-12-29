@@ -187,7 +187,8 @@ export function visitors16(scene,signal,speech,requestVault){
     root.position.copy(g.previous).lerp(g.position,alpha);
     m.x=root.position.x;m.z=root.position.z;
     m.yaw=g.before+alpha*(g.heading-g.before);m.phase=g.stride;
-    m.walk=g.gait;m.browse=g.activity
+    m.walk=g.nudge25?0:g.gait;m.browse=g.nudge25?0:g.activity;
+    m.celebrate=g.celebrate658&&t<g.celebrate658.end?t-g.celebrate658.start:-1
    }
    if(ball){
     onCourt(rallyPlayer(ball,g.team,m),g.x,g.z)

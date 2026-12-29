@@ -1,177 +1,151 @@
-// A local-only sight gag. Targets come exclusively from the two walking
-// visitor pools; no social, combat, reward or network action is emitted.
-import * as T from './three.js?v=18a1fb25';
-const ease=u=>(u=Math.max(0,Math.min(1,u)),u*u*(3-2*u));
-const reach=1.48;
-const stamp=()=>performance.timeOrigin+performance.now();
-export function chargePool25(saved){
- // A full bucket earns nothing. Regeneration and the rolling quota are
- // independent: a quick three-tap burst cannot buy a fourth hit at 20s.
- let count=3,next=0,hits=[];
- if(saved&&Number.isInteger(saved.count)&&saved.count>=0&&saved.count<=3&&
-   Number.isFinite(saved.next)&&Array.isArray(saved.hits)&&saved.hits.every(Number.isFinite)){
-  count=saved.count;next=saved.next;hits=saved.hits.slice(-3)
- }
- function read(t){
-  while(count<3&&t>=next){count++;next=count===3?0:next+20000}
-  while(hits.length&&t-hits[0]>=60000)hits.shift();
-  const blocked=hits.length>=3?hits[0]+60000:0;
-  const wait=Math.max(blocked,count===0?next:0);
-  return {count,ready:wait<=t,seconds:Math.ceil(Math.max(0,(wait||next)-t)/1000)}
- }
- return {read,spend(t){
-  if(!read(t).ready)return false;
-  if(count===3)next=t+20000;
-  count--;hits.push(t);return true
- },snapshot:()=>({count,next,hits:[...hits]})}
+import {BWPad} from './pad.js?v=430d7eecf9';
+
+const key='bw.punch.controls';
+const defaults={code:'KeyF',pad:11};
+const keyAllowed=code=>/^(?:Key[A-Z]|Digit\d|Numpad(?:\d|Add|Subtract|Multiply|Decimal|Divide)|Bracket(?:Left|Right)|Backquote|Backslash|Comma|Period|Slash|Semicolon|Quote|Equal|Minus|Space)$/.test(code);
+const keyName=code=>code.replace(/^Key|^Digit/,'');
+export const contactTime658=.29;
+export const recoveryTime658=2.24;
+let binding={...defaults};
+try{
+ const saved=JSON.parse(localStorage.getItem(key));
+ if(keyAllowed(saved?.code))binding.code=saved.code;
+ if(Number.isInteger(saved?.pad)&&saved.pad>=0&&saved.pad<16)binding.pad=saved.pad;
+}catch{}
+export const punchKey658=code=>code===binding.code;
+export const punchPad658=button=>button===binding.pad;
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(binding))}catch{}
+ window.dispatchEvent(new Event('bwinputchange'))
 }
-export function playful25({root,canvas,signal,player,m,meId,others,cam,town,audio,allowed,valid,clock=stamp}){
- const store='bw:visitor25:'+meId;
- let saved;
- try{saved=JSON.parse(localStorage.getItem(store))}catch{}
- const pool=chargePool25(saved);
- const point=new T.Vector3(),ray=new T.Vector3();
- let walkers=[],press,active=null,previous='',coolAt=0,promptAt=0;
- const reduce=matchMedia('(prefers-reduced-motion:reduce)');
- const layer=document.createElement('div');
- layer.className='visitor25';
- layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6;color:white;font:700 14px/1.2 system-ui';
- layer.innerHTML='<div hidden style="position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom));background:#072038e8;border-radius:18px;border:1px solid #adc6d855;padding:7px 11px;font-size:13px;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px #0527422b"><span style="color:#ffdc73;letter-spacing:2px"></span><span></span></div>'+
-  '<svg hidden viewBox="0 0 120 92" width="112" height="86" style="position:absolute;overflow:visible"><path d="M22 40 5 12 37 22 40 2 60 19 79 3 79 23 112 17 93 39 118 54 88 59 99 85 69 69 54 88 47 68 16 83 27 59 2 54Z" stroke="#0d2d4b" stroke-width="4" stroke-linejoin="round" fill="#ffbd28"/><path d="M18 24 48 35 53 17 67 34 95 27 83 45 99 53 75 55 70 70 59 57 35 71 40 54 17 49 34 40Z" fill="#fff6b8"/></svg>';
- const [pill,burst]=layer.children;
- burst.style.display='none';root.append(layer);
- const text=msg=>{if(previous!==msg){pill.lastChild.textContent=msg;previous=msg}};
- function meter(now,force=false){
-  if(!force&&now<coolAt)return;
-  coolAt=now+160;
-  const {count,ready,seconds}=pool.read(now);
-  pill.hidden=!allowed()||count===3&&ready&&now>=promptAt;
-  if(pill.hidden)return;
-  pill.firstChild.textContent='●'.repeat(count)+'○'.repeat(3-count);
-  text(!ready?' Wait '+seconds+'s':count<3?' Shove · +1 in '+seconds+'s':' Playful shove')
+export function bindPunch658(panel){
+ const section=document.createElement('section');section.className='vc5164';
+ const title=document.createElement('h3');title.textContent='Punch a visitor';
+ const help=document.createElement('p');help.textContent='Face a nearby adult AI visitor. Each landed punch has a 30-second cooldown.';
+ const row=document.createElement('div');row.className='atvBindRow655';
+ const name=document.createElement('strong');name.textContent='Punch';
+ const keyboard=document.createElement('button');keyboard.type='button';keyboard.className='bw-b';keyboard.setAttribute('aria-label','Punch keyboard');
+ const pad=document.createElement('select');pad.className='bw-b';pad.setAttribute('aria-label','Punch controller');
+ const note=document.createElement('p');note.setAttribute('role','status');
+ row.append(name,keyboard,pad);section.append(title,help,row,note);panel.prepend(section);
+ const paint=()=>{
+  keyboard.textContent=keyName(binding.code);keyboard.removeAttribute('aria-pressed');
+  pad.replaceChildren(...Array.from({length:16},(_,i)=>new Option(BWPad.prompt(i,BWPad.current()),i)));
+  pad.value=binding.pad
+ };
+ keyboard.onclick=()=>{keyboard.setAttribute('aria-pressed','true');keyboard.textContent='Press a key';note.textContent='Press a letter, number, punctuation key or Space. Escape cancels.'};
+ keyboard.onblur=()=>{keyboard.textContent=keyName(binding.code);keyboard.removeAttribute('aria-pressed');note.textContent=''};
+ keyboard.onkeydown=e=>{
+  if(!keyboard.hasAttribute('aria-pressed')||e.key==='Tab')return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.code==='Escape')return keyboard.onblur();
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||!keyAllowed(e.code))return;
+  binding.code=e.code;save();paint();note.textContent='Punch keyboard binding saved.'
+ };
+ pad.onchange=()=>{binding.pad=Number(pad.value);save();note.textContent='Punch controller binding saved.'};
+ paint();
+ return ()=>{binding={...defaults};save();paint();note.textContent=''}
+}
+
+export function playableTarget658(g,m,yaw,valid,peers){
+ if(!g.root.visible||!g.model||!g.placed||!g.route||g.s<.87||g.bench||g.ball||g.duck>.15||g.task>0||g.motion?.seat||g.busy25||g.nudge25)return false;
+ const p=g.root.position,dx=p.x-m.x,dz=p.z-m.z,d2=dx*dx+dz*dz;
+ if(Math.abs(p.y-m.y)>.39||d2<.25*.25||d2>1.22*1.22||(dx*Math.sin(yaw)+dz*Math.cos(yaw))<.71*Math.sqrt(d2))return false;
+ for(let i=1;i<=7;i++){
+  const deck=valid(m.x+dx*i/8,m.z+dz*i/8,m.y);
+  if(!deck||Math.abs(deck[0]-m.y)>.34)return false
  }
- function end(){
-  if(active){
-   const {g,rig}=active;
-   if(rig)delete rig.nudge25;
-   if(g.motion)delete g.motion.nudge25;
-   if(g.model?.group)delete g.model.group.userData.nudge25;
-   delete g.nudge25;active=null
-  }
-  burst.style.display='none'
+ for(const a of peers.values()){
+  const q=a.pivot?.position;
+  if(!q||!a.pivot.visible||Math.abs(q.y-p.y)>1.1)continue;
+  const u=((q.x-m.x)*dx+(q.z-m.z)*dz)/d2;
+  if(u>0&&u<1.16&&Math.hypot(q.x-m.x-u*dx,q.z-m.z-u*dz)<.42)return false
  }
+ return true
+}
+export function playful25({root,signal,player,m,meId,others,town,audio,allowed,valid,clock=Date.now}){
+ const storage='bw.punch.cooldown:'+meId;
+ let deadline=0,walkers=[],active=null,nearby=null,nextCheck=0,reply=null;
+ try{deadline=Math.min(Number(localStorage.getItem(storage))||0,clock()+30000)}catch{}
+ const button=document.createElement('button');button.type='button';button.className='punch658';button.hidden=true;root.append(button);
  function available(){
-  const target=document.activeElement;
   return !signal.aborted&&!document.hidden&&allowed()&&player.model?.group&&
-   !target?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')&&
+   !document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')&&
    !town.petLesson&&!town.training&&!town.demo&&!town.people517?.near?.()
  }
- function canSee(g){
-  if(!g.root.visible||!g.placed||!g.route||g.bench||g.ball||g.duck>.15||g.task>0||g.motion?.seat||g.busy25)return false;
-  const p=g.root.position,dx=p.x-m.x,dz=p.z-m.z,d=Math.hypot(dx,dz);
-  if(Math.abs(p.y-m.y)>.46||d<.28||d>reach)return false;
-  const angle=player.pivot.rotation.y;
-  if((dx*Math.sin(angle)+dz*Math.cos(angle))<.64*d)return false;
-  // Only across a continuous walkable lane, not through a wall, rail or
-  // another person. No player data is passed to the reaction system.
-  for(let i=1;i<8;i++){
-   const floor=valid(m.x+dx*i/8,m.z+dz*i/8,m.y);
-   if(!floor||Math.abs(floor[0]-m.y)>.47)return false
+ const eligible=g=>playableTarget658(g,m,player.pivot.rotation.y,valid,others);
+ function target(){
+  let best=Infinity,which=null;
+  if(!available())return null;
+  const a=player.pivot.rotation.y;
+  for(const g of walkers)if(eligible(g)){
+   const dx=g.root.position.x-m.x,dz=g.root.position.z-m.z;
+   const score=Math.hypot(dx,dz)+1.6*Math.abs(dx*Math.cos(a)-dz*Math.sin(a));
+   if(score<best){best=score;which=g}
   }
-  for(const other of others.values()){
-   const q=other.pivot?.position;
-   if(!q||other.pivot.visible===false||Math.abs(q.y-p.y)>1.2)continue;
-   const u=((q.x-m.x)*dx+(q.z-m.z)*dz)/(d*d);
-   if(u>0&&u<1.18&&Math.hypot(q.x-m.x-u*dx,q.z-m.z-u*dz)<.42)return false
-  }
+  return which
+ }
+ function choose(){
+  if(active)return available()?true:false;
+  const g=target();
+  if(!g)return false;
+  const now=clock();nextCheck=0;
+  if(now<deadline)return true;
+  const rig=player.model.group.userData;
+  const p=g.root.position,a=player.pivot.rotation.y;
+  rig.nudge25={age:0,punch:true,side:Math.sin(Math.atan2(p.x-m.x,p.z-m.z)-a)};
+  g.punchWindup=true;
+  active={g,rig,time:now,hit:false};
   return true
  }
- function choose(e){
-  if(!available()||active)return false;
-  const lock=document.pointerLockElement===canvas;
-  if(e){
-   const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return false;
-   if(town.dogs?.pick24(e,rect))return false;
-   ray.set(lock?0:(e.clientX-rect.left)*2/rect.width-1,lock?0:1-(e.clientY-rect.top)*2/rect.height,.5).unproject(cam).sub(cam.position).normalize()
-  }
-  let best=Infinity,pick;
-  for(const g of walkers){
-   if(!canSee(g))continue;
-   const p=g.root.position,h=g.s*(g.model.height||1.8);
-   let score;
-   if(e){
-    // Intersect a vertical body capsule, clamping to both end caps.
-    const o=cam.position,x=p.x-o.x,z=p.z-o.z;
-    const along=(x*ray.x+z*ray.z)/Math.max(.0001,ray.x*ray.x+ray.z*ray.z);
-    const y=Math.max(p.y+h*.21,Math.min(o.y+along*ray.y,p.y+h*.86))-o.y;
-    score=x*ray.x+y*ray.y+z*ray.z;
-    if(score<=0||x*x+y*y+z*z-score*score>.12*g.s*g.s)continue
-   }else{
-    const dx=p.x-m.x,dz=p.z-m.z,a=player.pivot.rotation.y;
-    score=Math.hypot(dx,dz)+1.45*Math.abs(dx*Math.cos(a)-dz*Math.sin(a))
-   }
-   if(score<best){best=score;pick=g}
-  }
-  if(!pick)return false;
-  const now=clock();
-  if(!pool.read(now).ready){meter(now,true);return true}
-  const p=pick.root.position,dx=p.x-m.x,dz=p.z-m.z,len=Math.hypot(dx,dz);
-  const rig=player.model.group.userData;
-  active={g:pick,rig,time:now,hit:false,dx:dx/len,dz:dz/len};
-  rig.nudge25={age:0,shove:true,side:Math.sin(Math.atan2(dx,dz)-player.pivot.rotation.y)};
-  return true
+ button.addEventListener('pointerdown',e=>{
+  e.stopPropagation();
+  if(e.pointerType==='touch'&&e.isPrimary){e.preventDefault();button.blur();choose()}
+ },{signal});
+ button.onclick=()=>{button.blur();choose()};
+ function end(){
+  if(!active)return;
+  const {g,rig}=active;active=null;
+  delete rig.nudge25;delete g.nudge25;delete g.punchWindup;
+  if(g.motion)delete g.motion.nudge25;
+  if(g.model?.group)delete g.model.group.userData.nudge25
  }
  function tick(){
-  const now=clock();meter(now);
-  if(!active)return;
-  const {g,time,rig,dx,dz}=active,age=(now-time)/1000;
-  if(age>2.15||signal.aborted||!allowed()||!g.placed)return end();
-  if(rig.nudge25){
-   if(age>.49)delete rig.nudge25;
-   else rig.nudge25.age=age
-  }
-  if(!active.hit&&age>=.126){
-   if(age>.45||!canSee(g)||!pool.spend(now))return end();
-   try{localStorage.setItem(store,JSON.stringify(pool.snapshot()))}catch{}
-   active.hit=true;
-   const response=g.nudge25={age:0,dx,dz,pushed:0};
-   if(g.motion)g.motion.nudge25=response;
-   if(g.model.group)g.model.group.userData.nudge25=response;
-   promptAt=now+3500;meter(now,true)
-  }
-  if(g.nudge25){
-   g.nudge25.age=age-.126;
-   if(age>1.73){
-    delete g.nudge25;
-    if(g.motion)delete g.motion.nudge25;
-    if(g.model.group)delete g.model.group.userData.nudge25
+  const now=clock();
+  if(now>=nextCheck){
+   nextCheck=now+100;
+   nearby=active?active.g:target();
+   button.hidden=!nearby||!available();
+   if(!button.hidden){
+    const mode=BWPad.mode(),hint=mode==='pad'?BWPad.prompt(binding.pad,BWPad.current()):mode==='touch'?'':keyName(binding.code);
+    const label=now<deadline?'Punch in '+Math.ceil((deadline-now)/1000)+'s':'Punch'+(hint?' · '+hint:'');
+    if(button.textContent!==label)button.textContent=label;
+    button.disabled=now<deadline||!!active
    }
   }
- }
- function draw(){
-  if(!active?.hit)return;
-  const {g,time}=active,age=(clock()-time)/1000-.126;
-  const p=g.root.position,h=g.s*(g.model.height||1.8);
-  point.copy(p);point.y+=h+.36;point.project(cam);
-  const pop=g.root.visible&&Math.abs(point.x)<1.1&&Math.abs(point.z)<1&&point.y>-.95&&age<.43;
-  burst.style.display=pop?'block':'none';
-  const w=canvas.clientWidth,H=canvas.clientHeight;
-  if(pop){
-   point.copy(p);point.y+=h*.62;point.project(cam);
-   burst.style.left=(1+point.x)*.5*w+'px';burst.style.top=(1-point.y)*.5*H+'px';
-   burst.style.transform='translate(-50%,-50%) rotate(-10deg) scale('+(reduce.matches?1:.6+.53*ease(age/.106)-.2*ease((age-.11)/.26))+')';
-   burst.style.opacity=1-ease((age-.23)/.2)
+  if(!active)return;
+  const {g,rig,time}=active,age=(now-time)/1000;
+  if(!active.hit&&!available())return end();
+  if(rig.nudge25){if(age>.66)delete rig.nudge25;else rig.nudge25.age=age}
+  if(!active.hit&&age>=contactTime658){
+   if(age>.46||!eligible(g)||now<deadline)return end();
+   const p=g.root.position,dx=p.x-m.x,dz=p.z-m.z,len=Math.hypot(dx,dz);
+   delete g.punchWindup;
+   const response=g.nudge25={age:0,fall:true,dx:dx/len,dz:dz/len,pushed:0};
+   if(g.motion)g.motion.nudge25=response;
+   if(g.model.group)g.model.group.userData.nudge25=response;
+   active.hit=true;deadline=now+30000;nextCheck=0;
+   try{localStorage.setItem(storage,String(deadline))}catch{}
+   audio.punch658?.()
+  }
+  if(active.hit){
+   g.nudge25.age=age-contactTime658;
+   if(g.nudge25.age>=recoveryTime658){reply=g;end()}
   }
  }
- canvas.addEventListener('pointerdown',e=>{
-  press=e.pointerType==='mouse'&&e.button===0&&e.isPrimary!==false&&available()?{id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp}:null
- },{signal});
- canvas.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>5)press=null},{signal});
- canvas.addEventListener('pointercancel',()=>press=null,{signal});
- canvas.addEventListener('pointerup',e=>{
-  const a=press;press=null;
-  if(a&&a.id===e.pointerId&&e.button===0&&e.timeStamp-a.t<475&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<=5)choose(e)
- },{signal});
- signal.addEventListener('abort',()=>{end();layer.remove()},{once:true});
- return {attach:a=>{walkers=a},tick,draw,pad:()=>choose(null),get reacting(){return !!active?.hit}}
+ signal.addEventListener('abort',()=>{end();button.remove()},{once:true});
+ return {attach:a=>{walkers=a},tick,draw(){},pad:choose,
+  holds:button=>punchPad658(button)&&!!(nearby||active)&&available(),
+  reply(){const g=reply;reply=null;return g},
+  get reacting(){return !!active?.hit}}
 }

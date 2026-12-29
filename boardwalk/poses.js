@@ -253,6 +253,33 @@ export function actions(v,r,group){
    // Open hands, two alternating footfalls, then brush each shoulder.
    // Do not touch movement, jump state or the equipped item transforms.
    const age=nudge25.age;
+   if(nudge25.punch){
+    const wind=smooth(age/.182)*(1-smooth((age-.183)/.103));
+    const strike=smooth((age-.165)/.125)*(1-smooth((age-.321)/.285));
+    k=smooth(age/.078)*(1-smooth((age-.49)/.17));
+    body(-.14*wind+.23*strike,.32*wind-.37*strike,-.031);
+    for(let i=0;i<v.body.n;i++)W[16*i+14]+=.143*strike;
+    arm('Right',[-.34+.18*strike+nudge25.side*.53*strike,1.27+.068*strike,.19-.44*wind+.74*strike],[-.03,.01,.8],.98,X);
+    arm('Left',[.245,1.16+.17*wind,.29+.067*strike],[.06,.72,.51],.63);
+    return
+   }
+   if(nudge25.fall){
+    const tip=smooth(age/.55),rise=smooth((age-1.07)/1.17);
+    const down=tip*(1-rise);
+    const curl=smooth((age-.93)/.54)*(1-smooth((age-1.58)/.55));
+    const lift=.63*Math.sin(Math.PI*Math.min(age/.60,1));
+    k=1;
+    for(const [side,sign] of both){
+     arm(side,[sign*(.34+.22*down-.18*curl),1.19-.10*down,.26+.26*curl],[sign*.27,.32,1],.22);
+     const foot=pos(side+'Foot');
+     reach(side+'UpLeg',side+'Leg',side+'Foot',[foot[0]+sign*.085*curl,foot[1]+.33*curl,foot[2]+.26*curl],[sign*.13,.10,1])
+    }
+    const hip=pos('Hips');
+    turn(W,r.kids[r.i.Hips],hip,X,-1.54*down);
+    const height=.11+lift+hip[1]*(1-down)-hip[1]-.11*(1-down);
+    for(let i=0;i<v.body.n;i++)W[16*i+13]+=height;
+    return
+   }
    if(nudge25.shove){
     const extend=smooth(age/.135)*(1-smooth((age-.185)/.259));
     k=extend;

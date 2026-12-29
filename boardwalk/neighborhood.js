@@ -172,8 +172,9 @@ export function neighborhood(env){
    skipEntry()
   }
   const approach=!room&&!b&&supplyArc.near(m,2.46,3.55);
+  const greeting=approach&&supplyArc.near(m,1.04,1.42);
   let spoke=false;
-  if(approach&&!hello){
+  if(greeting&&!hello){
    if(t<nextHello)hello=true;
    else if(env.audio?.pip?.()){nextHello=t+28;hello=true;spoke=true}
   }

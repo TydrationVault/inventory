@@ -612,14 +612,15 @@ export async function person(avatar,signal,visitor=false){
    const phase=m.phase/tau+.25;
    stride(actor,phase-Math.floor(phase),walk,0,1.54/scale,pace);
    request.motion=m;request.age=actor.life;
-   poses.apply(1/60,walk>0);
+   if(m.celebrate>=0&&!m.nudge25){root.userData.beachPose=null;poses.act(g.celebrate658.kind,m.celebrate);poses.apply(1/60,false);root.userData.beachPose=request}
+   else poses.apply(1/60,walk>0);
   }
   function palm(side,out){
    const a=at(actor.W,r.i[side+'Hand']),b=at(actor.W,r.i[side+'HandMiddle4']);
    for(let k=0;k<3;k++)out[k]=mix(a[k],b[k],.63);
    return out
   }
-  return {pieces,scale,floorY,sample,palm,
+  return {pieces,scale,floorY,sample,palm,skin:cfg.skin,hair:cfg.c.hairColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255),
    bones:x=>joints(actor,x.A),rigid:x=>seat(actor,x)}
  }
  return {group,dayRig,voice153:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,hand25:gestures.hand25,surf};

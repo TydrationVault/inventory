@@ -53,8 +53,9 @@ export default [
   for(let i=0;i<=500;i++){
    const angle=(i/500-.5)*Math.PI;
    for(const [x,z] of [[3.68*Math.sin(angle),-1.54+3.61*Math.cos(angle)],[(i/500-.5)*7.36,-2.08]]){
-    const X=c*x+s*z,Z=vaultCenter.z+c*z-s*x,k=Math.floor(X*10);
-    const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,pierY,pierY+6.5];
+    const width=1.14;
+    const X=c*x*width+s*z,Z=vaultCenter.z+c*z-s*x*width,k=Math.floor(X*10);
+    const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,pierY,pierY+7.35];
     r[2]=Math.min(r[2],Z);r[3]=Math.max(r[3],Z);
     bounds.set(k,r)
    }

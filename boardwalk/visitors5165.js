@@ -10,6 +10,8 @@ import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {kiosks,market149} from './layout.js?v=0728212e06';
 import {leisureCraft} from './patrol515.js?v=2612271115';
+import {punchReplies,pullReplies,legendaryReplies,shuffledLines} from './visitor-dialogue.js';
+import {surfVisitors} from './visitor-surf.js';
 import {overheard,actorVoice} from './conversation64.js';
 export {overheard};
 import {transport} from './traffic5165.js?v=2612271115';
@@ -329,6 +331,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
     act={kind:turn%3===1?'laugh':pitcher?'cheer':'clap',t:phase-1.77}
    }
    if(r&&!moving){act={kind:r.kind,t:t-r.start};if(r.say&&speech.say(g,r.say,r.urgent)){r.used?.();r.say=null}}
+   if(!g.nudge25&&g.celebrate658&&t<g.celebrate658.end)act={kind:g.celebrate658.kind,t:Math.max(0,t-g.celebrate658.start)};
    if(update)animate(g,t,moving,act);
    if(cup&&social.glass(g,rig.showCup149,root.rotation.y))cup=false;
    if(!active&&((pitcher&&phase<1.86)||carry||flight)){
@@ -456,6 +459,42 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
  const drive=transport(scene,contact,parties);
  const riders=[rider(scene,signal,contact,10,1,true),rider(scene,signal,contact,9,-1,true),
   rider(scene,signal,contact,11,-1,false),rider(scene,signal,contact,12,1,false)];
+ const surfing=surfVisitors(scene,i=>character(scene,signal,[10,5,3][i]),visible,animate);
+ const clapLines=shuffledLines(legendaryReplies),ordinaryLines=shuffledLines(pullReplies),taunts=shuffledLines(punchReplies);
+ let pending=[],lastParty=-Infinity,localPraise=-Infinity;
+ function queue(g,lines,t,delay=0){
+  if(!g)return;
+  pending.push({g,lines,at:t+delay,until:t+delay+3.1});
+  if(pending.length>3)pending=pending.slice(-3)
+ }
+ function nearbyAdults(me,range){
+  const distance=g=>(g.root.position.x-me.x)**2+(g.root.position.z-me.z)**2;
+  return walkers.filter(g=>g.placed&&g.root.visible&&g.model&&!g.nudge25&&actorVoice(g)>=0&&
+   Math.abs(g.root.position.y-me.y)<1.8&&distance(g)<range*range).sort((a,b)=>distance(a)-distance(b))
+ }
+ function react(time,me,self){
+  const hit=self?.nudge25?.reply();
+  if(hit)queue(hit,taunts,time);
+  const age=self?.celebration658?.()??-1,beat=time-age;
+  if(age>=0&&age<2.5&&Math.abs(lastParty-beat)>.60){
+   lastParty=beat;
+   const people=nearbyAdults(me,13).filter(g=>g.root.position.z>98);
+   people.slice(0,9).forEach((g,i)=>{
+    const start=time+i*.075;
+    g.celebrate658={kind:i%2?'clap':'cheer',start,end:start+2.83}
+   });
+   queue(people[0],clapLines,time,.37)
+  }
+  while(pending.length){
+   const q=pending[0];
+   const p=q.g.root.position;
+   const d=Math.hypot(me.x-p.x,me.z-p.z);
+   if(time>q.until||d>13||Math.abs(p.y-me.y)>2){pending.shift();continue}
+   if(time<q.at)return;
+   if(audio?.sayVisitor658?.(actorVoice(q.g),Math.max(.29,.84-.046*d),q.lines,true))pending.shift();
+   return
+  }
+ }
  const delta=1/60;
  let remainder=0;
  // Keep a short pair of simulation samples for rendering at 90/120/240 Hz.
@@ -485,39 +524,21 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
    g.root.position.copy(g.src).lerp(g.dest,alpha);g.root.rotation.y=g.py+alpha*(g.ry-g.py)
   }
   for(const ride of riders)ride(time,dt,cam,locals);
+  surfing(time,dt,cam,roomTime518()%86400);
   extras(time,dt,cam,locals,crowd,quiet,self?.kind==='sit',alpha);
   shoreTalk?.(speech,time,me,quiet);
   for(const g of crowd)if(g.placed)speech.say(g,'pass');
-  speech.draw(cam);self?.nudge25?.draw()
+  react(time,me,self);
+  if(!pending.length)speech.draw(cam);
  }
- const lines=['Nice pull!','That’s a good one!','Hey, look at that!','That belongs on display!'];
- const rareLines=['Whoa, that’s a rare one!','Now that’s a pull!','Look what you just pulled!'];
- let lastCheer=0,currentLine,index=0;
- advance.vaultCheer654=(position,tier,prefs)=>{
-  if(prefs.muted||!prefs.master||!prefs.effects||document.hidden||!window.speechSynthesis||
-     !window.SpeechSynthesisUtterance||currentLine||performance.now()-lastCheer<2300)return false;
-  let nearby=null,closest=9*9;
-  for(const actor of walkers){
-   const p=actor.root.position;
-   if(!actor.model||!actor.placed||Math.abs(position.y-p.y)>2||actorVoice(actor)<0)continue;
-   const distance=(position.x-p.x)**2+(position.z-p.z)**2;
-   if(distance<closest){closest=distance;nearby=actor}
-  }
-  const voices=speechSynthesis.getVoices().filter(voice=>voice.lang.startsWith('en'));
-  const voice=nearby?actorVoice(nearby):index%4;
-  const bank=['mythic','legendary','epic','rare'].includes(tier)?rareLines:lines;
-  const line=new SpeechSynthesisUtterance(bank[index++%bank.length]);
-  line.lang='en-US';
-  line.voice=voices[voice%voices.length]||null;
-  line.rate=1.01+.035*(voice%3);
-  line.pitch=.92+.078*(voice%4);
-  line.volume=Math.min(.82,(prefs.master*prefs.effects/10000)*(.88-.043*Math.sqrt(closest)));
-  currentLine=line;
-  line.onend=line.onerror=()=>{if(currentLine===line)currentLine=null};
-  try{speechSynthesis.speak(line);lastCheer=performance.now();return true}
-  catch{currentLine=null;return false}
+ advance.vaultCheer654=(position,tier)=>{
+  const t=performance.now()/1000;
+  if(t-localPraise<3.5||['legendary','mythic'].includes(tier))return false;
+  const actor=nearbyAdults(position,11)[0];if(!actor)return false;
+  const d=Math.hypot(position.x-actor.root.position.x,position.z-actor.root.position.z);
+  if(!audio?.sayVisitor658?.(actorVoice(actor),Math.max(.31,.83-.05*d),ordinaryLines,true))return false;
+  localPraise=t;return true
  };
- signal.addEventListener('abort',()=>{if(currentLine)window.speechSynthesis.cancel();currentLine=null},{once:true});
  return advance
 
 }

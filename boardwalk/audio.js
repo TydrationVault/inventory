@@ -1,4 +1,5 @@
 import {voiceLines64} from './conversation64.js';
+import {boardwalkLines,shuffledLines} from "./visitor-dialogue.js";
 import {voiceBank,voiceDirector} from './visitor-chatter20.js';
 import {centerZ,radius} from './dock.js?v=7f56554600';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
@@ -98,13 +99,13 @@ export function soundscape(signal,settings,ctx,places=null){
  const zones=[],add=(key,x,z,inner,outer)=>zones.push({key,x,z,inner,outer});
  if(places){
   const {shop,spots,kiosks}=places;
-  add('tackle-shop',shop.x,shop.z,3.8,6.5);
-  for(const p of spots)if(!p.retired)add('tackle-shop',p.x,p.z,1.53,2.30);
+  add('tackle-shop',shop.x,shop.z+.45,.54,1.38);
+  for(const p of spots)if(!p.retired)add('tackle-shop',p.x,p.z,.49,1.08);
   // Beach sound fades in from the edge of Coco's stools. Keep the
   // approach to the stairs and the other counters on their own tracks.
-  add('tiki-reggae',19.5,6.3,4.3,8.1);
-  add('pet-lesson',...petArc.at(0,1.22),1.92,2.84);
-  for(const k of kiosks)if(k.id!=='prizes')add('pier-'+k.id,k.x+k.s*.90,k.z+k.c*.90,1.67,2.61)
+  add('tiki-reggae',19.5,6.3,1.65,3.18);
+  add('pet-lesson',...petArc.at(0,.90),.65,1.37);
+  for(const k of kiosks)if(k.id!=='prizes')add('pier-'+k.id,k.x+k.s*1.03,k.z+k.c*1.03,.53,1.24)
  }
  let nearby=null,amount=0,menu=null,radio147=false;
  // Brief passes through another booth's fringe stay on the map mix.
@@ -112,12 +113,12 @@ export function soundscape(signal,settings,ctx,places=null){
  let candidate=null,presentAt=0,focusKey=null,voiceFree=0;
  function settle(key,t,active){
   if(active){candidate=active;presentAt=t;return active}
-  if(candidate!==key){candidate=key;presentAt=t+.27}
+  if(candidate!==key){candidate=key;presentAt=t+.72}
   return t>=presentAt?key:null
  }
  function sayOnce(key,volume){
   if(dead||!clips[key]||settings.muted||document.hidden||!settings.effects||!settings.master||
-     ac.state!=='running'||voiceFree>ac.currentTime||focusKey)return false;
+     ac.state!=='running'||Math.max(voiceFree,voiceEnd,visitorEnd)>ac.currentTime||!!spokenVisitor||focusKey)return false;
   const len=clips[key].duration;
   voiceFree=ac.currentTime+len+.24;
   play(key,feet,0,len,.008,.04,1,volume);return true
@@ -405,6 +406,22 @@ export function soundscape(signal,settings,ctx,places=null){
   play(kind,feet,0,clips[kind].duration,.005,.025,kind==='catch'?.78:kind==='miss'?1.3:kind==='accent'?1.7:kind==='land'?1.14:1,kind==='miss'||kind==='land'||kind==='accent'?.42:1)
  }
  const lastImpact=new Map();
+ function punch658(){
+  if(dead||settings.muted||!settings.effects||document.hidden||ac.state!=='running')return;
+  const name='visitor-punch';
+  if(!clips[name]){
+   const rate=ac.sampleRate,buffer=ac.createBuffer(1,Math.ceil(rate*.185),rate),data=buffer.getChannelData(0);
+   let low=0;
+   for(let i=0;i<data.length;i++){
+    const t=i/rate;low=.83*low+.17*(Math.random()*2-1);
+    const thud=Math.sin(2*Math.PI*(102*t-127*t*t))*Math.exp(-33*t);
+    const smack=low*Math.exp(-72*t);
+    data[i]=Math.min(1,t/.002)*(.72*thud+.54*smack)
+   }
+   clips[name]=buffer
+  }
+  const buf=clips[name];play(name,feet,0,buf.duration,.002,.025,1,.67)
+ }
  function fairCue(key){
   if(dead||settings.muted||document.hidden||ac.state!=='running'||!Object.hasOwn(impacts,key))return;
   if(ac.currentTime-(lastImpact.get(key)??-10)<.045)return;
@@ -419,7 +436,7 @@ export function soundscape(signal,settings,ctx,places=null){
  function greet(p,shop){
   const dx=shop.x-p.x,dz=shop.z+.45-p.z,dist=Math.hypot(dx,dz);
   if(dist>3.65){welcomed=false;return}
-  if(welcomed||dead||dx<0||dx>2.38||Math.abs(dz)>1.32||dist>2.56)return;
+  if(welcomed||dead||dx<0||dx>1.23||Math.abs(dz)>.81||dist>1.33)return;
   if((Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)<.32*dist&&dx>1.18)return;
   if(!clips['angler-hello']||document.hidden||ac.state!=='running')return;
   if(focusKey||voiceFree>ac.currentTime)return;
@@ -454,8 +471,37 @@ export function soundscape(signal,settings,ctx,places=null){
  // Ambient dialogue is optional. A game, cutscene or room change can
  // immediately silence a line already in progress. No delayed playback.
  let visitorOpen=false,visitorEnd=0,unmuteAt=0;
+ const line658=shuffledLines(boardwalkLines);
+ let spokenVisitor=null,voiceTimeout=0;
+ function stopVisitor(){
+  if(!spokenVisitor)return;
+  clearTimeout(voiceTimeout);spokenVisitor=null;
+  globalThis.speechSynthesis?.cancel()
+ }
+ signal.addEventListener('abort',stopVisitor,{once:true});
+ function sayVisitor658(voice,volume,words,priority=false){
+  const synth=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance,t=ac.currentTime;
+  if(!synth||!Utterance||dead||signal.aborted||document.hidden||settings.muted||
+   !settings.effects||!settings.master||ac.state!=='running'||arenaMode||
+   spokenVisitor||(!priority&&!visitorOpen)||focusKey||
+   t<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat))return false;
+  const voices=synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith('en'));
+  if(!voices.length)return false;
+  const english=voices.filter(v=>v.localService);
+  const options=english.length>=3?english:voices;
+  const utterance=new Utterance(typeof words==='function'?words():words||line658());
+  utterance.voice=options[(voice>=0?voice:0)%options.length];utterance.lang=utterance.voice.lang;
+  utterance.rate=.95+(voice%3)*.045;utterance.pitch=.91+(voice%4)*.074;
+  utterance.volume=Math.min(.85,volume*settings.effects*settings.master*.0001);
+  spokenVisitor={utterance,priority};
+  const stop=()=>{if(spokenVisitor?.utterance===utterance){clearTimeout(voiceTimeout);spokenVisitor=null;nextChat=ac.currentTime+.95}};
+  utterance.onend=utterance.onerror=stop;
+  voiceTimeout=setTimeout(()=>{if(spokenVisitor?.utterance===utterance)stopVisitor()},9500);
+  try{synth.speak(utterance);return true}catch{stop();return false}
+ }
  function hushVisitors(quiet){
   quiet=quiet||voiceFree>ac.currentTime||!!focusKey||arenaMode;
+  if(spokenVisitor&&(settings.muted||!settings.effects||!settings.master||document.hidden||quiet&&!spokenVisitor.priority))stopVisitor();
   if(dead||visitorOpen===!quiet)return;
   if(quiet)unmuteAt=visitorEnd;
   visitorOpen=!quiet;
@@ -476,6 +522,8 @@ export function soundscape(signal,settings,ctx,places=null){
  function passerby64(voice,volume){
   if(!visitorOpen||dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
      ac.state!=='running'||focusKey||arenaMode||ac.currentTime<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat))return false;
+  if(sayVisitor658(voice,volume))return true;
+  if(spokenVisitor)return false;
   const key=line64(voice);
   if(!key)return false;
   if(!clips[key]){
@@ -503,7 +551,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end
  }
- return {happyDog24,ping173,chatter,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {happyDog24,ping173,chatter,punch658,sayVisitor658,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;
