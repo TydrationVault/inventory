@@ -130,7 +130,12 @@ export function recline651(view,p,seat,yaw,pitch,dt,looking){
  if(view.manual||!surfSeat651(p,seat)||view.elapsed>=.73)return;
  if(!view.elapsed){view.startYaw=yaw;view.startPitch=pitch}
  const u=Math.min(1,(view.elapsed+=dt)/.73),k=u*u*(3-2*u);
- view.yaw=view.startYaw+delta(view.startYaw,Math.PI-seat.angle)*k;
+ // Look across the break from the chairs nearest the pier. Orient
+ // from the headrest, independent of which side the player sat from.
+ const sn=Math.sin(seat.angle),cs=Math.cos(seat.angle);
+ const x=p.x+seat.dx*cs+seat.dz*sn,z=p.z+seat.dz*cs-seat.dx*sn;
+ const focus=x> -21?Math.atan2(-23.6-x,z-76):Math.PI-seat.angle;
+ view.yaw=view.startYaw+delta(view.startYaw,focus)*k;
  view.pitch=approach(view.startPitch,.055,k);
  return view
 }
