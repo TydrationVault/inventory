@@ -1065,6 +1065,10 @@ export function quests517(kit,first){
    const ok=await A.world().job517(start?'story_start':'story_finish',start?3050:3300,
     start?'Reading the story map':'Handing in the story',atDesk,target&&[target[0],target[2]]);
    return ok&&atDesk()
+  }catch(error){
+   console.warn('Story interaction interrupted',error);
+   if(atDesk())tell('That interaction was interrupted. Try again.');
+   return false
   }finally{busy=false;w.el.style.visibility=''}
  }
  async function accept(q,b){

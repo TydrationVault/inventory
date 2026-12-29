@@ -339,3 +339,58 @@ html body #bw.tidy18:has(.shell18) button.mic5164{top:auto;left:50%;right:auto;t
 @media(min-width:601px){
  #bw .bw6-tip:not([data-key^=settings]):not([data-key^=menu]):not([data-key^=avatar]){margin-bottom:28px}
 }
+
+/* 6.8.6 · Keep tutorial cards clear of the route and touch controls. */
+@media (pointer: coarse) and (orientation: portrait) {
+  #bw.tidy18 .tracker18 .route27 .toggle65 {
+    min-inline-size: calc(44px / var(--panelZoom, var(--ui63, 1)));
+    min-block-size: calc(44px / var(--panelZoom, var(--ui63, 1)));
+    flex-shrink: 0;
+  }
+
+  #bw.tidy18 .bw6-tip[data-key="menufalse"],
+  #bw.tidy18 .bw6-tip[data-key="avatarfalse"] {
+    bottom: calc(205px + env(safe-area-inset-bottom));
+  }
+
+  #bw.tidy18 .bw6-tip:not(:has(button)) {
+    pointer-events: none;
+  }
+}
+@media (pointer: coarse) and (max-height: 640px) {
+  #bw.tidy18 .bw6-tip[data-key="controller"] {
+    max-height: min(126px, 24dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+}
+.bw6-dialog button.bw6-x {
+  inline-size: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+
+@media (pointer: coarse) and (orientation: portrait) {
+  #bw.tidy18:has(.bf510-use[data-station]:not([hidden]):not([data-station=""]))
+  .bw6-tip:is([data-key="menufalse"], [data-key="avatarfalse"]) {
+    visibility: hidden;
+  }
+
+  dialog.bw6-dialog[open]:not(.bw6-soft) {
+    max-height: calc(100dvh - max(8px, env(safe-area-inset-top))
+      - max(8px, env(safe-area-inset-bottom)));
+    max-width: calc(100vw - max(8px, env(safe-area-inset-left))
+      - max(8px, env(safe-area-inset-right)));
+  }
+}
+html body #bw.tidy18 .bw-settings .bw-scroll > .bw6-tip[data-key^="settings"] {
+  position: static;
+  inset: auto;
+  width: auto;
+  max-width: none;
+  margin: 0 0 12px;
+  transform: none;
+  pointer-events: auto;
+}

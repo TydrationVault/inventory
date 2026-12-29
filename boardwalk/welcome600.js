@@ -122,8 +122,10 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
  }
  function say(key,title,copy,actions=[],target,animate){
   const parent=visit()?.el;if(!parent||!enabled())return;
-  if(tip?.dataset.key===key&&tip.isConnected&&tip.querySelector("b + span")?.textContent===copy)return;
-  removeTip();tip=node("aside",null,"bw6-tip");tip.dataset.key=key;tip.setAttribute("aria-live","polite");
+  const actionLabels=JSON.stringify(actions.map(([label])=>label));
+  if(tip?.dataset.key===key&&tip.isConnected&&tip.dataset.actions===actionLabels&&
+     tip.querySelector("b + span")?.textContent===copy)return;
+  removeTip();tip=node("aside",null,"bw6-tip");tip.dataset.key=key;tip.dataset.actions=actionLabels;tip.setAttribute("aria-live","polite");
   if(target)tour?.point("instruction",target,key);
   if(animate){
    const hand=node("span",null,"bw6-hand "+animate);
@@ -132,7 +134,8 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   }
   tip.append(node("b",title),node("span",copy));
   for(const [label,cb] of actions)tip.append(button(label,()=>{removeTip();cb()}));
-  parent.append(tip)
+  const panel=key.startsWith("settings")?parent.querySelector(".bw-settings .bw-scroll"):null;
+  if(panel)panel.prepend(tip);else parent.append(tip)
  }
  const kaiStop="kaiGuide";
  const stops=[
@@ -186,7 +189,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   }
   function ctrlAvailable(){
    const ctrl=window.BWTutorial,quest=ctrl?.quest();
-   return seen("findKai")&&!t.flags.kai&&(!quest||quest.id!=="kai-01"||quest.state==="open")&&ctrl?.at(kaiStop)
+   return stops.every(([key])=>t.flags[key])&&!t.flags.kai&&(!quest||quest.id!=="kai-01"||quest.state==="open")&&ctrl?.at(kaiStop)
   }
 
   const shopButton=button("Shop",()=>shop(),"bw6-shop");
@@ -204,15 +207,16 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    if(!live())return;
    const rev=++t.rev;
    try{
-    const data=await guest.status();if(!live()||rev!==t.rev||!data)return;
+    const data=await guest.status();if(!live()||rev!==t.rev)return;
+    if(!data){t.next=performance.now()+5000;return}
     t.flags=data;t.next=performance.now()+12000;
     if(!data.intro||data.hustle&&!data.guest)t.next=Infinity;
     update()
-   }catch{if(live())t.next=performance.now()+5000}
+   }catch{if(live()&&rev===t.rev)t.next=performance.now()+5000}
   };
   t.input=(moving,run,looking)=>{
    if(!enabled()||!live()||!t.flags.intro||!api.free()||!tip)return;
-   if(tip.dataset.key==="move"&&(touch()&&!isPad()?run:moving)){mark("move");track("move");return}
+   if(tip.dataset.key==="move"&&moving){mark("move");track("move");return}
    if(tip.dataset.key==="look"&&looking){mark("look");track("look")}
   };
   t.saved=()=>{if(t.flags.mack){mark("avatar");t.upsell=true}};
@@ -238,8 +242,10 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    const stop=stops.find(([k])=>!f[k]);
    const guide=f.intro&&enabled();
    const story=ctrl.quest();
-   const kaiStarted=f.kai||story?.id==="kai-01"&&["active","ready","done"].includes(story.state);
-   const findingKai=!kaiStarted&&seen("findKai")&&!seen("kaiVisit");
+   const startedStates=["active","ready","done"];
+   const kaiStarted=f.kai||startedStates.includes(f.quests?.["kai-01"])||
+     (story?.id==="kai-01"&&startedStates.includes(story.state));
+   const findingKai=!stop&&!kaiStarted;
    const route=guide?(stop?.[1]||(findingKai?kaiStop:null)):null;
    if(t.step!==route||t.ctrl!==ctrl){ctrl.route(route);t.step=route;t.ctrl=ctrl;if(route)track("stop",route)}
    welcomeCue(stop,guide&&!document.hidden,blocked);
@@ -251,20 +257,23 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    }
    if(t.menu){mark("settings");t.menu=0}
    if(!api.free()){removeTip();return}
-   if(f.guest&&!seen("save")&&(f.kai||now()-t.start>=180000)){
+   if(!stop&&f.guest&&!seen("save")&&(f.kai||now()-t.start>=180000)){
     mark("save");track("save_shown");account("save");return
    }
    if(stop){
     const [k,id,title,info]=stop;
-    return say(id,title,ctrl.at(id)?(touch()?"Tap the station button. ":"Press E to interact. ")+info:info)
+    const binding=window.BWPad?.hint?.("interact","E")||"E";
+    const prefix=!ctrl.at(id)?"":isPad()?"Press "+binding+" to interact. ":
+      touch()?"Tap the station button. ":"Press "+binding+" to interact. ";
+    return say(id,title,prefix+info)
    }
-   if(!seen("controller")&&!f.kai)return say("controller","Controller support","Playing on PC? You can plug in and play with a controller anytime!",[["Find Kai",()=>{mark("controller");mark("findKai");t.changed()}],["Dismiss",()=>mark("controller")]]);
+   if(!seen("controller")&&!f.kai)return say("controller","Controller support","Playing on PC? You can plug in and play with a controller anytime!",[["Find Kai",()=>{mark("controller");t.changed()}],["Dismiss",()=>mark("controller")]]);
    if(!f.kai){
-    if(findingKai&&ctrl.at(kaiStop))mark("kaiVisit");
     const mobile=touch()&&!isPad();
-    if(!seen("move"))return say("move","On your way to Kai",isPad()?"Move the left stick to walk.":mobile?"Hold the joystick forward for 3 seconds to auto-run. Lift your finger to keep running.":"Press W, A, S or D to walk.",[["Skip",()=>mark("move")]],null,mobile?"drag":"");
+    if(!seen("move"))return say("move","On your way to Kai",isPad()?"Move the left stick to walk.":mobile?"Drag the left joystick to walk.":"Press W, A, S or D to walk.",[["Skip",()=>mark("move")]],null,mobile?"drag":"");
     if(!seen("look"))return say("look","Look around",isPad()?"Turn with the right stick.":mobile?"Swipe on the right to turn the camera.":"Drag with the mouse to turn your camera.",[["Skip",()=>mark("look")]],null,mobile?"swipe":"");
-    if(findingKai&&!seen("kaiVisit"))return say("meetKai","Meet Kai at Surf School","Talk to Kai and choose Accept when you’re ready.",[["Dismiss",()=>mark("kaiVisit")]]);
+    if(findingKai)return say("meetKai","Meet Kai at Surf School",ctrl.at(kaiStop)?
+      "Choose Talk to Kai, then Accept First Footprints.":"Follow the gold route to Surf School.");
     removeTip();return
    }
    if(!f.mack&&!seen("settings")){

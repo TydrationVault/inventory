@@ -25,11 +25,10 @@ export function work({action,ms,title,root,m,scene,course,player,audio,dive,sign
  const angle=Math.hypot(dx,dz)>.08?Math.atan2(dx,dz):Math.PI-m.yaw;
  ms=Math.min(5000,Math.max(3000,ms||3450));
  const pose={key:action,kind,progress:0,t:0,x,z,angle};
- if(!dive)window.bwActionPose=pose;
  const box=document.createElement('div'),bar=document.createElement('progress'),label=document.createElement('div');
  box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.dataset.mission=action;
  box.style.cssText='position:absolute;left:50%;transform:translate(-50%,-50%);top:33%;width:min(85%,308px);box-sizing:border-box;z-index:90;text-align:center;padding:10px 14px;color:#ffe7ac;background:#071d36f7;border:1px solid #efba56a6;box-shadow:0 6px 30px #07182c55;border-radius:15px;font:700 clamp(13px,3.7vw,16px)/1.26 system-ui;pointer-events:none';
- bar.setAttribute('aria-label',title);bar.style.cssText='display:block;margin-top:6px;width:100%;height:10px;accent-color:#ffbf42';bar.max=1;bar.value=0;box.append(label,bar);root.append(box);
+ bar.setAttribute('aria-label',title);bar.style.cssText='display:block;margin-top:6px;width:100%;height:10px;accent-color:#ffbf42';bar.max=1;bar.value=0;box.append(label,bar);
  if(kind==='rigging'||kind==='shove')box.style.top='83%';
  const wet=['recovery','rescue','scuba','fish','compass','beacon','boardLaunch'].includes(kind),hot=kind==='key';
  const builder=coastalKit(new T.Group()).build('Action spray',0,0,0,true);
@@ -37,6 +36,11 @@ export function work({action,ms,title,root,m,scene,course,player,audio,dive,sign
  const mat=avatarFinish().material.clone();mat.userData.coastShared=true;mat.emissiveIntensity=wet?.64:1.35;
  const fx=new InstancedMesh(builder.finish(),mat,12),orb=new T.Group();
  fx.name='Mission • '+action;fx.frustumCulled=false;fx.castShadow=false;fx.receiveShadow=false;scene.add(fx);
+ try{root.append(box)}catch(error){
+  fx.removeFromParent();fx.dispose();fx.geometry.dispose();mat.dispose();
+  throw error
+ }
+ if(!dive)window.bwActionPose=pose;
 
  const nautical=['rigging','shove','helm'].includes(kind);
  const cue=hot?'metal':wet?'swish':kind==='dig'?'woodHit':'toss';
