@@ -849,7 +849,7 @@ export function quests517(kit,first){
    const n=box('q517-story q517-errand');n.dataset.state=errand.state==='offer'?'open':'active';
    n.append(box('q517-head',box('q517-name',el('small','','First errand'),el('b','','A spool for the sail'))),
     text(errand.state==='purchased'?'You have the twine. Give it to Kai for 15 tickets.':'Bring Kai sail twine. Pip sells it for 10 tickets, Kai pays you 15.'),
-    btn(errand.state==='purchased'?'Give Kai the twine':errand.state==='offer'?'Start the errand':'Continue the errand',errand.open,'primary'));
+    btn(errand.state==='purchased'?'Give Kai the twine':errand.state==='offer'?'Review the errand':'Continue the errand',errand.open,'primary'));
    parts.push(n)
   }
   for(const q of all)if(q!==firstHere&&q.state!=='ready')parts.push(story(q,here));
