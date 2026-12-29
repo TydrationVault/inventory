@@ -927,13 +927,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // Full opacity from the Boardwalk arch to the far dock, including
  // the camera boom. Private rooms and balcony projections keep their limits.
  const labels=[],tagOrder11=[];
- function tags(){
+ function tags(onlyLaser=false){
   const w=width,h=height;labels.length=0;tagOrder11.length=0;
   const sign=beach?.signBounds(cam,w,h);if(sign)labels.push(sign);
   // A single conservative bound for each remote rig including equipped pieces.
   const sx=1/cam.projectionMatrix.elements[0],sy=1/cam.projectionMatrix.elements[5];
   const padX=1.9*Math.hypot(1,sx),padY=1.9*Math.hypot(1,sy);
   for(const a of crowd){
+   if(onlyLaser&&!a.laserVisible)continue;
    // Include the badge in label measurement and bubble collision handling.
    const talking=!a.view&&!window.hall516?.inside&&!!window.vSpeaking66?.(a===player?'local':a.id);
    if(talking!==!!a.talking){a.talking=talking;nameplate(a)}
@@ -972,6 +973,37 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(a.speech)a.anchor=[x,t,d];
    labels.push({l,r,t,b});tag.style.transform='translate3d('+Math.round(l)+'px,'+Math.round(t)+'px,0)' 
   }
+ }
+ function laserPeer661(id,v){
+  const a=others.get(String(id));
+  if(!a)return;
+  if(!v){a.laser661=null;return}
+  if(!Array.isArray(v)||v.length!==10||!v.every(Number.isInteger))return;
+  const old=a.laser661;
+  a.laser661={v,since:time,p:old?.p??null};
+ }
+ function projectLaser661(dt){
+  const stand=fair?.stand('laser');if(!stand)return;
+  const near=!room&&Math.hypot(m.x-stand.position.x,m.z-stand.position.z)<28;
+  let beam=null;
+  for(const a of others.values()){
+   a.laserVisible=false;
+   const sample=a.laser661;
+   if(!near||!sample||time-sample.since>.8||!a.model||!present(a))continue;
+   const [x,z,lift,face,low,moving,wave,beamZ,type,lane]=sample.v;
+   const p=sample.p??=new T.Vector3(x/1000,.143+lift/1000,z/1000);
+   const weight=1-Math.exp(-dt*25);
+   p.x=approach(p.x,x/1000,weight);p.y=approach(p.y,.143+lift/1000,weight);p.z=approach(p.z,z/1000,weight);
+   const pos=a.pivot.position,prev=pos.clone(),rot=a.pivot.rotation.y,visible=a.pivot.visible,shadow=a.spot.visible,previous=restore517;
+   restore517=()=>{pos.copy(prev);a.pivot.rotation.y=rot;a.pivot.visible=visible;a.spot.visible=shadow;previous?.()};
+   stand.localToWorld(pos.copy(p));a.pivot.rotation.y=stand.rotation.y+face/100;
+   a.spot.visible=lift<24;a.pivot.visible=true;a.laserVisible=true;
+   const air=lift>0?{age:.37,lift:lift/1000,v:0,land:0,flying:true}:null;
+   a.model.act(null,0);a.model.update(dt,moving?dt*2.9:0,moving?2.9:0,air,low/100);
+   if(!crowd.includes(a))crowd.push(a);
+   if(!beam&&wave)beam=[x,z,lift,face,low,moving,wave,Math.min(-90,beamZ+Math.round((time-sample.since)*3300)),type,lane]
+  }
+  stand.userData.laser.watch(beam)
  }
  const touchPrompt=window.matchMedia?.('(pointer:coarse)');
  function bubbles(){
@@ -1165,6 +1197,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const moved=walking&&displaced;
    if(moved&&!surf.patrol.riding&&!surf.sea.climbing&&!climbing)m.yaw=Math.atan2(m.x-oldX,oldZ-m.z);
    const landed=body(player,dt,true);for(const a of crowd)if(a!==player){body(a,dt,false);surf.peer(a,a.sea||'idle',time)}
+   projectLaser661(dt);
    shoreline.step(dt);surf.tick(time,dt);if(!pool)town.publicDeck20.tick(time);
    delay-=dt;
    if(changedPose||tookOff||landed||swimming!==!!pool?.wet(m)||climbing!==!!pool?.climbing||displaced&&!walking||moved!==m.moving||((moved||car21?.carrier||pool&&poolY!==m.y||surf.patrol.riding||surf.sea.climbing||beforeDepth!==surf.sea.depth||player.air.flying)&&delay<=0)){
@@ -1181,14 +1214,15 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null}
     layoutSpeech(crowd,width,height,[])
    }else if(current){
-    current.frame();
+    current.frame(dt);
     for(const a of crowd){
      // Do not let a passing player or chat bubble cover the throwing lane.
-     if(a!==player)a.pivot.visible=Math.hypot(a.position.x-cam.position.x,a.position.z-cam.position.z)>6;
+     if(a!==player)a.pivot.visible=!!a.laserVisible||Math.hypot(a.position.x-cam.position.x,a.position.z-cam.position.z)>6;
      if(a.tag)a.tag.style.display='none';
      a.anchor=null
     }
     layoutSpeech(crowd,width,height,[])
+    if(cam.userData.activeBooth==='laser')tags(true);
    }else{
    D.copy(p);
    const seated=player.model?.group.userData.bench;
@@ -1494,9 +1528,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     const current=tour=tourPanel(host,close,()=>{tour=null});
     return ()=>current.cancel()
    },
+   laserPeer661,
    court(id){
     if(dead||tour||current||arcade||surf.wet)throw Error('Station busy');
-    return current=enterCourt(id,fair.stand(id),player,cam,()=>{current=null;boom=0})
+    return current=enterCourt(id,fair.stand(id),player,cam,()=>{current=null;boom=0},v=>send518({t:'laser661',v}))
    },
    itemSpin517(id,slot,age,name,view){
     if(id!=null){

@@ -5,7 +5,7 @@ import * as T from './three.js?v=18a1fb25';
 import {laserMachine} from './coast-laser.js';
 import {amount,radial} from './controls.js';
 // Meter dimensions. The collision slab is centred on the same mark as the feet.
-const HALF=1.38,DEPTH=7,LANE=.92,FLOOR=.143,MARK=-.80,EMIT=-6.65;
+const HALF=1.86,DEPTH=7,LANE=1.24,FLOOR=.143,MARK=-.80,EMIT=-6.65;
 const JUMP=810,SLIDE=210,LAST=60,STEP=8;
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),unit=t=>clamp(t,0,1);
 const ease=t=>(t=unit(t),t*t*(3-2*t));
@@ -29,13 +29,23 @@ export function laserStand517(scene,k){
  let passed;
  const shadow=new T.Mesh(new T.CircleGeometry(.33,20),new T.MeshBasicMaterial({color:0x001321,transparent:true,opacity:.64,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.visible=false;root.add(shadow);
- let active=false,previous=null,cleared=null;
+ let active=false,previous=null,cleared=null,watching=false;
  root.userData.laser={
-  shadow,score:machine.score,active(v){active=v;shadow.visible=v;machine.active(v);current.hide();passed?.hide();previous=cleared=null},
+  shadow,score:machine.score,active(v){active=v;watching=false;shadow.visible=v;machine.active(v);current.hide();passed?.hide();previous=cleared=null},
   idle(time){
-   if(active)return;
+   if(active||watching)return;
    // The display resets just inside the front rail.
    current.draw({height:.31,duration:1,start:0},time*.305%1,1.83)
+  },
+  watch(view){
+   if(active)return;
+   if(!view){if(watching){machine.active(false);watching=false}return}
+   const n=view[6],duck=view[8]===1;
+   if(!watching)machine.active(true);
+   watching=true;
+   machine.score(Math.max(0,n-1),n);
+   if(n)current.draw({n,start:0,duration:5850,gate:view[8]===2,duck,lane:view[9],height:duck?1.61:(160+6*(n-1))/1000},view[7]+6650,1.83);
+   else current.hide()
   },
   show(w,t,height){
    if(w!==previous){
@@ -52,25 +62,25 @@ export function laserStand517(scene,k){
  root.userData.laser.idle(0);
  return root
 }
-export function laserCourt517(stand,player,cam,leave){
+export function laserCourt517(stand,player,cam,leave,share){
  if(!stand?.userData.laser||!player?.model)throw Error('The laser deck is not ready.');
- const rig=stand.userData.laser,body=add(stand,'Challenger'),focus=new T.Vector3();
- let last=0,done=false,air=null,crouched=0,orbit=0,tilt=0,magnify=1;
+ const rig=stand.userData.laser,body=add(stand,'Challenger'),focus=new T.Vector3(),corner=new T.Vector3();
+ let last=0,done=false,air=null,crouched=0,orbit=0,tilt=0,magnify=1,shared=-Infinity;
  const fov=cam.fov,zoom=cam.zoom,originalAspect=cam.aspect;
  rig.active(true);body.rotation.y=Math.PI;body.position.set(0,FLOOR,MARK);
  function view(dx=0,dy=0,dz=0,reset=false){
   if(done)return;
   if(reset){orbit=tilt=0;magnify=1}
   else{
-   const limit=cam.aspect<.9?.30:.43;
+   const limit=cam.aspect<.9?.86:1.14;
    orbit=clamp(orbit+dx,-limit,limit);
-   tilt=clamp(tilt+dy,-.13,.15);
-   magnify=clamp(magnify*Math.exp(dz),.82,cam.aspect<.9?1.13:1.22)
+   tilt=clamp(tilt+dy,-.19,.44);
+   magnify=clamp(magnify*Math.exp(dz),.68,cam.aspect<.9?1.33:1.50)
   }
   last=0;
   frame()
  }
- function frame(){
+ function frame(dt=0){
   if(done)return;
   if(last!==cam.aspect){
    last=cam.aspect;
@@ -79,34 +89,48 @@ export function laserCourt517(stand,player,cam,leave){
    const desktop=unit((last-.67)/.65),y=5.60-1.34*desktop,z=3.1-.7*desktop;
    const a=Math.atan((y-2.60)/(z-EMIT)),b=Math.atan((y-FLOOR)/(z+.32));
    const pitch=(a+b)*.5-.018;
-   const tan=Math.max(Math.tan((b-a)/2)/.679,1.69/(Math.hypot(y-FLOOR,z+.40)*last));
+   let tan=Math.max(Math.tan((b-a)/2)/.679,2.03/(Math.hypot(y-FLOOR,z+.40)*last));
    const eye=pitch+tilt,h=5*Math.cos(eye);
-   focus.set(0,y-5*Math.sin(pitch),z-5*Math.cos(pitch));
+   focus.set(0,y-5*Math.sin(pitch),z-5*Math.cos(pitch)-.95*Math.abs(Math.sin(orbit)));
    cam.position.set(Math.sin(orbit)*h,focus.y+5*Math.sin(eye),focus.z+Math.cos(orbit)*h);
    stand.localToWorld(focus);stand.localToWorld(cam.position);
+   cam.lookAt(focus);cam.updateMatrixWorld();
+   for(const x of [-HALF,HALF])for(const [y,z] of [[FLOOR,-.48],[FLOOR,-6.92],[3.32,-6.92]]){
+    stand.localToWorld(corner.set(x,y,z)).applyMatrix4(cam.matrixWorldInverse);
+    if(corner.z<-.3)tan=Math.max(tan,Math.abs(corner.x)/(last*-.94*corner.z),Math.abs(corner.y)/(-.90*corner.z));
+   }
    cam.zoom=magnify;cam.fov=360/Math.PI*Math.atan(tan);
-   cam.lookAt(focus);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+   cam.updateProjectionMatrix()
   }
   if(player.model.group.parent!==body)body.add(player.model.group);
   player.pivot.visible=false;
   // Restore the exact stance after the world advances the actor per frame.
-  if(air||crouched){player.model.act(null,0);player.model.update(0,0,0,air,crouched)}
+   if(air||crouched||walk){player.model.act(null,0);player.model.update(dt,walk*dt,walk,air,crouched)}
  }
+ let walk=0;
  function pose(state,w,t){
   if(done)return;
-  const {lift,x,low}=motion(state,t),phase=unit((t-state.jump)/JUMP);
+  const {lift,x,z,low}=motion(state,t),phase=unit((t-state.jump)/JUMP);
   const v=4*.86*(1-2*phase)/.81,age=(t-state.jump)/1000,land=clamp(.96-age,0,.15);
-  const lean=(state.lane-state.from)*Math.sin(Math.PI*unit((t-state.shift)/SLIDE));
+  const lean=state.free?0:(state.lane-state.from)*Math.sin(Math.PI*unit((t-state.shift)/SLIDE));
   crouched=low;
   air=lift>0||land>0?{age,lift,flying:lift>0,v,land}:null;
-  body.position.set(x,FLOOR+lift,MARK);
-  body.rotation.set(0,Math.PI-.35*lean,.13*lean,'YXZ');
-  rig.shadow.position.set(x,FLOOR+.012,MARK);rig.shadow.scale.set(1-lift*.3,.72-lift*.21,1);
+  walk=state.speed||0;
+  body.position.set(x,FLOOR+lift,z);
+  body.rotation.set(0,state.free?state.face:Math.PI-.35*lean,.13*lean,'YXZ');
+  rig.shadow.position.set(x,FLOOR+.012,z);rig.shadow.scale.set(1-lift*.3,.72-lift*.21,1);
   rig.score(state.score,w?.n||0);rig.show(w,t,player.model.height||1.83)
+  if(share&&performance.now()-shared>=106){
+   shared=performance.now();
+   share([Math.round(x*1000),Math.round(z*1000),Math.round(lift*1000),Math.round(body.rotation.y*100),
+    Math.round(low*100),state.moved?1:0,w?.n||0,w?clamp(-6650+Math.floor(5850*(t-w.start)/w.duration),-6650,-90):-6650,
+    w?.gate?2:w?.duck?1:0,w?.lane||0])
+  }
  }
  function dispose(){
   if(done)return;
   done=true;rig.active(false);body.removeFromParent();
+  share?.(null);
   player.pivot.add(player.model.group);player.pivot.visible=true;
   player.model.act(null,0);player.model.update(0,0,0);
   if(cam.userData.activeBooth==='laser')delete cam.userData.activeBooth;
@@ -115,6 +139,31 @@ export function laserCourt517(stand,player,cam,leave){
  }
  cam.userData.activeBooth='laser';frame();
  return {frame,state:null,pose,dispose,view,cam,score:rig.score}
+}
+
+export const LASER_TICK=20;
+const XMAX=1630,ZMIN=-5680,ZMAX=-480,START_Z=-800;
+export function runner661(){
+ return {...runner5172(),free:true,x:0,z:START_Z,dx:0,dz:0,face:Math.PI,moved:false}
+}
+export function walkLaser661(s){
+ const speed=s.rise===Infinity?11:18;
+ const stride=s.dx&&s.dz?Math.floor(speed*71/100):speed;
+ const x=clamp(s.x+s.dx*stride,-XMAX,XMAX),z=clamp(s.z+s.dz*stride,ZMIN,ZMAX);
+ s.speed=Math.hypot(x-s.x,z-s.z)/(LASER_TICK);
+ s.moved=!!s.speed;
+ if(s.moved)s.face=Math.atan2(x-s.x,z-s.z);
+ s.x=x;s.z=z
+}
+export function laserSweep661(seed,n,start){
+ const w=laserWave517(seed,n,start,2);
+ // Send each beam across the entire playable deck.
+ w.end=start+Math.ceil(6540*w.duration/5850/LASER_TICK)*LASER_TICK;
+ return w
+}
+export function laserContact661(s,w,t){
+ const beamZ=-6650+Math.floor(5850*(t-w.start)/w.duration);
+ return Math.abs(beamZ-s.z)<=185&&bodyHit(s,w,t)
 }
 
 // The avatar and the replay both use metre coordinates. No reaction cue
@@ -151,16 +200,19 @@ function motion(s,t){
  const phase=unit((t-s.jump)/JUMP);
  const lift=.86*4*phase*(1-phase),shift=ease((t-s.shift)/SLIDE);
  const low=Math.min(unit((t-s.duck)/140),1-unit((t-s.rise)/150));
- return {lift,x:LANE*(s.from+(s.lane-s.from)*shift),low}
+ return {lift,x:s.free?s.x/1000:.92*(s.from+(s.lane-s.from)*shift),z:s.free?s.z/1000:MARK,low}
 }
 export function laserHit5172(s,w,t){
  if(t<w.enter||t>w.end)return false;
+ return bodyHit(s,w,t)
+}
+function bodyHit(s,w,t){
  const {lift,x,low}=motion(s,t);
  if(w.gate){
   // Two rods in each blocked lane. Both remain solid above jump height.
   for(let lane=-1;lane<=1;lane++)if(lane!==w.lane){
-   const dx=Math.abs(Math.round(x*1000)-lane*920);
-   if(Math.abs(dx-200)<=270)return true
+   const dx=Math.abs(Math.round(x*1000)-lane*(s.free?1240:920));
+   if(Math.abs(dx-(s.free?230:200))<=270)return true
   }
   return false
  }
@@ -191,6 +243,12 @@ header b{font:800 clamp(15px,4.6cqw,22px)/1.2 Georgia,serif;color:var(--gold)}
 #quit{min-width:44px;font-size:24px;line-height:1}
 #view{min-width:44px;padding:0 6px;font-size:12px;line-height:1.1}
 #view svg{display:block;width:19px;height:19px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ranking{padding:0 10px}
+#leaderboard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,410px);max-height:72%;overflow:auto;touch-action:pan-y;z-index:2;padding:16px;background:var(--navy);border:var(--edge);border-radius:20px;box-shadow:0 12px 36px #031c3e88}
+#leaderboard header{position:static;width:auto;transform:none;background:none;border:0;box-shadow:none;padding:0;margin-bottom:8px}
+#leaderboard h1{margin:0;flex:1}#leaderboard button{padding:0 12px}#leaderboard ol{list-style:none;margin:12px 0 0;padding:0}
+#leaderboard li{display:grid;grid-template-columns:2.1em 1fr auto;gap:8px;padding:7px 4px;border-top:1px solid #9defff2e;font-variant-numeric:tabular-nums}
+#leaderboard li[aria-current]{color:var(--mint)}#leaderboard li span{overflow-wrap:anywhere}
 #look{font-size:12px;text-align:center;padding:4px 8px;background:var(--navy);border:var(--edge);border-radius:11px;justify-self:center;pointer-events:none}
 main[data-look]{cursor:grab}main[data-look="free"]{cursor:crosshair}
 #score{font-size:22px;line-height:1.15;color:var(--mint);display:block;text-align:center}
@@ -206,6 +264,13 @@ footer{display:grid;gap:8px;bottom:var(--margin);width:min(96%,464px)}
 #buttons svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #buttons small{font-size:10px;margin-top:2px}
 #buttons .gold small{color:#263f55}
+#stick661{position:relative;width:98px;height:98px;border-radius:50%;touch-action:none;background:#081e35b5;border:var(--edge);color:#e7f1fa}
+#stick661 i{position:absolute;left:50%;top:50%;width:39px;height:39px;border-radius:50%;background:#d0f0fc;transform:translate(calc(-50% + var(--x,0px)),calc(-50% + var(--y,0px)));box-shadow:0 0 0 1px #4890ab}
+[data-free] #buttons{display:flex;justify-content:space-between;align-items:end}
+[data-free] #buttons button{width:76px}
+[data-free] #buttons #L,[data-free] #buttons #R{display:none}
+#jumpPair{display:contents}[data-free] #jumpPair{display:flex;gap:6px;margin-left:auto}
+@media(pointer:fine){#stick661{display:none}}
 #sheet{width:min(92%,394px);bottom:max(8%,var(--margin));padding:clamp(14px,3.5cqh,25px);background:linear-gradient(158deg,#0e3a57f7,#08182ffc);border-radius:22px;border:var(--edge);box-shadow:0 12px 36px #031c3e55}
 h1{font:800 clamp(25px,6cqw,32px)/1.1 Georgia,serif;margin:5px 0 12px;color:var(--gold)}
 p{margin:0}
@@ -234,16 +299,20 @@ const html=`<style>${styles}</style>
 <header><div><b id="laserTitle">Laser Challenger</b><div id="laserGoal26" hidden>Quest · Finish one run<span>0/1</span></div>
 <div id="laserProgress26" hidden role="progressbar" aria-label="Quest · Finish one run of Laser Challenger" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><i></i></div><span id="stage">60 waves · 3 lanes</span></div>
 <div><small>Cleared</small><span id="score">0</span></div>
+<button id="ranking" title="Leaderboard" aria-label="Leaderboard" hidden>🏆</button>
 <button id="view" title="Reset camera" aria-label="Reset camera">${arrow('M3 12a9 9 0 1 1 3 7m-3-7v-6m0 6h6')}</button>
 <button id="quit" aria-label="Leave game">×</button></header>
 <div id="count" hidden aria-live="assertive"></div>
 <footer hidden>
  <div id="look">Drag the play area to look</div>
  <div id="buttons">
+  <div id="stick661" role="group" aria-label="Movement joystick" hidden><i></i></div>
   <button id="L">${arrow('M21 12H3m8-8-8 8 8 8')}Left<small>A</small></button>
   <button id="R">${arrow('M3 12h18m-8-8 8 8-8 8')}Right<small>D</small></button>
+  <div id="jumpPair">
   <button id="C">${arrow('M12 2v14m-6-6 6 6 6-6M4 21h16')}Crouch<small>C / S</small></button>
   <button id="J" class="gold">${arrow('M12 21V3M4 11l8-8 8 8')}Jump<small>Space</small></button>
+  </div>
  </div>
 </footer>
 <section id="sheet">
@@ -252,13 +321,15 @@ const html=`<style>${styles}</style>
  <div id="tips">
   <p><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 31H37" stroke="#ff3854" stroke-width="5" stroke-linecap="round"/><path d="M7 26Q22-5 37 26M29 23L37 26 39 18" fill="none" stroke="#fed272" stroke-width="3" stroke-linecap="round"/></svg><span><b>Jump</b> over the low red bars.</span></p>
   <p><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 9H37" stroke="#ff3854" stroke-width="5" stroke-linecap="round"/><path d="M22 16V33m-8-8 8 8 8-8" fill="none" stroke="#77f7cc" stroke-width="3" stroke-linecap="round"/></svg><span><b>Crouch</b> under high beams. Hold to stay low.</span></p>
-  <p><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 8v28M35 8v28" stroke="#ff3854" stroke-width="5" stroke-linecap="round"/><path d="M22 9v26m-5-7 5 7 5-7" fill="none" stroke="#77f7cc" stroke-width="3" stroke-linecap="round"/></svg><span><b>Move left or right</b> through the gap between upright lasers.</span></p>
+  <p><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 8v28M35 8v28" stroke="#ff3854" stroke-width="5" stroke-linecap="round"/><path d="M22 9v26m-5-7 5 7 5-7" fill="none" stroke="#77f7cc" stroke-width="3" stroke-linecap="round"/></svg><span><b>Move around the deck</b> with WASD, the left stick, or the touch joystick.</span></p>
  </div>
  <p id="result" role="status" hidden></p>
  <p id="note" role="status">Each wave gets faster. Earn 3 tickets per wave and 5 extra every 5 waves. One hit ends your run.</p>
  <div id="cta"><button id="exit">Leave</button><button id="play" class="gold">Start run</button></div>
-</section></main>`;
-export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,setting=()=>undefined}){
+</section>
+<section id="leaderboard" aria-labelledby="boardTitle" hidden><header><h1 id="boardTitle">Laser leaderboard</h1><button id="boardClose">Close</button></header><p id="boardNote" role="status"></p><ol id="boardRows"></ol></section>
+</main>`;
+export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoard,court,setting=()=>undefined}){
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),ac=new AbortController();
  host.style.cssText='position:absolute;inset:0;pointer-events:auto';
  container.append(host);root.innerHTML=html;
@@ -266,6 +337,9 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
  const score=$('#score'),stage=$('#stage'),footer=$('footer');
  const goal=$('#laserGoal26'),progress=$('#laserProgress26');
  const surface=$('main'),lookHint=$('#look');
+ const board=$('#leaderboard'),rank=$('#ranking'),stick=$('#stick661');
+ rank.hidden=!onBoard;
+ if(onBoard)stage.textContent='60 waves · Free movement';
  surface.dataset.look='ready';
  function showGoal(active,verified=false){
   $('#laserTitle').hidden=active;goal.hidden=progress.hidden=!active;
@@ -279,14 +353,35 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
  const sound=k=>{try{cue?.(k)}catch{}};
  const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
  let state=runner5172(),mode='intro',seed=0,pace=1,wave=null,log=[],go=0,frame=0,pause=null,best=0,pad=null,practice=false;
- let previousFrame=0,freeLook=false,drag=null;
+ let previousFrame=0,freeLook=false,drag=null,stickId=null,stickX=0,stickZ=0,padX=0,padZ=0;
+ const directions=new Set();
  const dead=()=>ac.signal.aborted;
  const cleanup=()=>{if(!dead()){ac.abort();cancelAnimationFrame(frame);host.remove()}};
  const leave=()=>{if(!dead()){cleanup();close?.()}};
  const status=s=>{if(!dead())put(note,String(s))};
  const receipt=s=>{if(!dead())put(result,String(s))};
- function event(a,ms){
-  log.push({a,ms});onShot?.(log)
+ function event(a,ms,change){
+  log.push({a,ms,...change});onShot?.(log)
+ }
+ const waveAt=(n,t)=>state.free?laserSweep661(seed,n,t):laserWave517(seed,n,t,pace);
+ function hideBoard(){board.hidden=true;sheet.hidden=false;rank.focus({preventScroll:true})}
+ async function showBoard(){
+  if(!onBoard||!['intro','over'].includes(mode))return;
+  sheet.hidden=true;board.hidden=false;$('#boardRows').replaceChildren();put($('#boardNote'),'Loading standings…');
+  $('#boardClose').focus({preventScroll:true});
+  try{
+   const rows=await onBoard();
+   if(dead()||board.hidden)return;
+   for(const row of Array.isArray(rows)?rows:[]){
+    const li=document.createElement('li');
+    if(row.you)li.setAttribute('aria-current','true');
+    for(const value of [row.position,row.name,row.waves+' waves']){
+     const span=document.createElement('span');span.textContent=String(value);li.append(span)
+    }
+    $('#boardRows').append(li)
+   }
+   put($('#boardNote'),$('#boardRows').children.length?'All-time · Most waves cleared':'No verified runs yet.')
+  }catch{if(!dead())put($('#boardNote'),'Standings are unavailable. Try again shortly.')}
  }
  function view(t){
   put(stage,(practice?'Practice ':'Wave ')+wave.n+' / '+LAST+' · '+((MARK-EMIT)*1000/wave.duration).toFixed(1)+' m/s');
@@ -297,7 +392,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
   count.hidden=false
  }
  async function start(){
-  if(dead()||!['intro','over'].includes(mode)||button.disabled)return;
+  if(dead()||!board.hidden||!['intro','over'].includes(mode)||button.disabled)return;
   mode='loading';button.disabled=true;status('Getting the deck ready…');
   let d;
   try{d=onStart?await onStart(status):{}}catch(e){
@@ -305,15 +400,16 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
   }
   if(dead())return;
   if(!d){mode='intro';button.disabled=false;status('Could not start. Try again.');return}
-  state=runner5172();log=[];seed=Number.isInteger(d.seed)?d.seed:0;
+  state=d.pace===3?runner661():runner5172();log=[];seed=Number.isInteger(d.seed)?d.seed:0;
   pace=d.pace===2||!onStart?2:1;
-  wave=laserWave517(seed,1,0,pace);sample=wave.enter;pause=null;
+  wave=waveAt(1,0);sample=state.free?0:wave.enter;pause=null;
+  surface.toggleAttribute('data-free',!!state.free);stick.hidden=!state.free;labels();
   practice=/practice|limit reached/i.test(d.note||'');
   const q=window.quests517?.round26?.('laser');
   showGoal(!!(q?.game==='laser'&&q.metric==='round'&&onFinish&&!practice));
   note.textContent=d.note||'';score.textContent='0';score.classList.remove('bonus');
-  put(stage,practice?'Practice · No tickets':'60 waves · 3 lanes');
-  sheet.hidden=true;footer.hidden=false;clearHeld();
+  put(stage,practice?'Practice · No tickets':state.free?'60 waves · Free movement':'60 waves · 3 lanes');
+  sheet.hidden=true;footer.hidden=false;rank.hidden=true;clearHeld();
   court.pose(state,null,0);
   go=performance.now()+3000;mode='counting';
   if(document.hidden)pause=performance.now();
@@ -340,16 +436,27 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
    court.score?.(d.score,w.n);put(score,String(d.score));put(title,d.score+' waves cleared')
   }
   receipt(typeof d==='string'?d:d?.message||(Number.isInteger(d?.tickets)?'+'+d.tickets+' tickets':'Practice round · No tickets'));
-  mode='over';button.disabled=false;
+  mode='over';button.disabled=false;rank.hidden=!onBoard;
   button.focus({preventScroll:true})
  }
  function advance(t){
   if(mode==='counting'){
-   if(t<0){showCount(String(Math.ceil(-t/1000)));return}
+   if(t<0){showCount(String(Math.ceil(-t/1000)));court.pose(state,null,0);return}
    mode='play';showCount('GO')
   }
   if(mode!=='play')return;
   if(t>=320)count.hidden=true;
+  if(state.free){
+   for(;sample<=t;sample+=LASER_TICK){
+    walkLaser661(state);
+    if(laserContact661(state,wave,sample)){finish(wave,true,sample);return}
+    if(sample<wave.end)continue;
+    state.score++;put(score,String(state.score));score.classList.toggle('bonus',state.score%5===0);
+    if(wave.n===LAST){finish(wave,false,sample);return}
+    sound(state.score%5?'point':'finish');wave=waveAt(wave.n+1,sample)
+   }
+   view(t);return
+  }
   while(sample<=t){
    if(laserHit5172(state,wave,sample)){finish(wave,true,sample);return}
    if(sample<wave.end){sample=Math.min(sample+STEP,wave.end);continue}
@@ -365,8 +472,9 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
   const ms=Math.max(0,Math.floor(performance.now()-go));
   // An input never changes a collision the beams have already crossed.
   advance(ms);
-  if(mode!=='play'||!laserAction517(state,a,ms))return;
-  event(a,ms);
+  const inputTime=state.free?sample-LASER_TICK:ms;
+  if(mode!=='play'||!laserAction517(state,a,inputTime))return;
+  event(a,inputTime);
   if(a!=='U')sound(a==='J'?'toss':'woodHit');
   view(ms)
  }
@@ -383,6 +491,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
  }
  function clearHeld(){
   held.clear();
+  directions.clear();stickX=stickZ=padX=padZ=0;stickId=null;stick.style.removeProperty('--x');stick.style.removeProperty('--y');
   for(const b of Object.values(controls))b.classList.remove('held')
  }
  const sensitivity=key=>{const value=setting(key);return amount(Number.isFinite(value)?value:50)};
@@ -395,21 +504,25 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
   const bindings=window.BWPad,g=bindings?.current();
   if(!g){
    if(pad){release('padC');release('padJ');release('padLR')}
-   pad=null;return
+   pad=null;padX=padZ=0;return
   }
   const button=i=>!!g.buttons?.[i]?.pressed;
   const deadzone=clamp(Number.isFinite(setting('deadzone'))?setting('deadzone'):16,0,40)/100;
   const [x,y]=radial(g.axes?.[0]||0,g.axes?.[1]||0,deadzone);
   const horizontal=Math.abs(x)>=Math.abs(y);
   const j=bindings.pressed?.('jump',g)??button(0),b=bindings.pressed?.('back',g)??button(1);
-  const c=bindings.pressed?.('crouch',g)||!j&&button(13)||!horizontal&&y>0;
+  const c=bindings.pressed?.('crouch',g)||!state.free&&(!j&&button(13)||!horizontal&&y>0);
   const d=!j&&button(14)?-1:!j&&button(15)?1:horizontal?Math.sign(x):0;
+  padX=button(14)?-1:button(15)?1:x;
+  padZ=button(12)?-1:button(13)?1:y;
   const [u,v]=radial(g.axes?.[2]||0,g.axes?.[3]||0,deadzone);
   const zoom=Number(!!bindings.pressed?.('zoomin',g))-Number(!!bindings.pressed?.('zoomout',g));
   if(u||v||zoom)aimView(-u*dt*1.85*sensitivity('stick'),-v*dt*1.36*sensitivity('stick'),zoom*dt*.78);
   const a=['intro','over'].includes(mode)?button(0):j;
+  const records=!!bindings.pressed?.('bag',g);
   if(pad&&g.index===pad.id){
-   if(b&&!pad.b){leave();return}
+   if(b&&!pad.b){if(board.hidden)leave();else hideBoard();return}
+   if(records&&!pad.records&&!rank.hidden){if(board.hidden)showBoard();else hideBoard()}
    if(!a)release('padJ');
    if(!c)release('padC');
    const playReady=mode==='play'&&!pad.play;
@@ -420,20 +533,20 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
    if(c&&(!pad.c||playReady))press('padC','C');
    if(pad.d!==d||!d)release('padLR');
    const elapsed=Math.floor(now-go);
-   if(d&&(playReady||pad.d!==d||!held.has('padLR')||elapsed>=state.shift+SLIDE&&Math.abs(state.lane+d)<=1)){
+   if(!state.free&&d&&(playReady||pad.d!==d||!held.has('padLR')||elapsed>=state.shift+SLIDE&&Math.abs(state.lane+d)<=1)){
     release('padLR');press('padLR',d>0?'R':'L')
    }
   }else if(pad){
    release('padC');release('padJ');release('padLR')
   }
-  pad={id:g.index,d,a,b,c,play:mode==='play'}
+  pad={id:g.index,d,a,b,c,records,play:mode==='play'}
  }
  function labels(){
   const input=window.BWPad,g=input?.active?.();
-  const labels=g?['Stick ←','Stick →',input.prompt('crouch',g),input.prompt('jump',g)]:['A','D','C / S','Space'];
+  const labels=g?['Stick ←','Stick →',input.prompt('crouch',g),input.prompt('jump',g)]:['A','D',state.free?'C':'C / S','Space'];
   ['L','R','C','J'].forEach((k,i)=>put(controls[k].querySelector('small'),labels[i]));
   put(lookHint,g?'Right stick to look · '+input.prompt('zoomin',g)+' / '+input.prompt('zoomout',g)+' to zoom':
-   input?.mode?.()==='touch'?'Drag the play area to look':'Drag to look · Scroll to zoom')
+   input?.mode?.()==='touch'?'Drag the play area to look':(state.free?'WASD to move · ':'')+'Drag to look · Scroll to zoom')
  }
  listen(window,'bwinputchange',labels);labels();
  function tick(){
@@ -442,13 +555,21 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
    const now=performance.now();
    const dt=previousFrame?clamp((now-previousFrame)/1000,0,.05):1/60;
    previousFrame=now;
-   advance(Math.floor(now-go));gamepad(now,dt)
+   advance(Math.floor(now-go));gamepad(now,dt);
+   if(state.free&&mode==='play'){
+    const down=(a,b)=>Number(directions.has(a)||directions.has(b));
+    const x=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z=down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
+    const axis=v=>v?Math.sign(v)*Math.max(1,Math.round(Math.abs(clamp(v,-1,1))*4)):0;
+    const dx=axis(x||stickX||padX),dz=axis(z||stickZ||padZ);
+    if(dx!==state.dx||dz!==state.dz){state.dx=dx;state.dz=dz;event('M',sample-LASER_TICK,{x:dx,z:dz})}
+   }
   }
   if(!dead())frame=requestAnimationFrame(tick)
  }
  function releaseAll(){
   for(const k of [...held.keys()])release(k);
   if(mode==='play'&&state.rise===Infinity)action('U')
+  directions.clear();padX=padZ=stickX=stickZ=0
  }
  listen(window,'blur',()=>{endLook();releaseAll()});
  listen(document,'visibilitychange',()=>{
@@ -457,9 +578,15 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
   else if(pause!==null){go+=performance.now()-pause;pause=null;releaseAll()}
  });
  const keys={KeyA:'L',ArrowLeft:'L',KeyD:'R',ArrowRight:'R',Space:'J',ArrowUp:'J',KeyW:'J',Enter:'J',KeyC:'C',KeyS:'C',ArrowDown:'C'};
+ const moveKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
  listen(window,'keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
-  if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();return leave()}
+  if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();return board.hidden?leave():hideBoard()}
+  if(e.code==='KeyL'&&!e.repeat&&!rank.hidden){
+   e.preventDefault();e.stopImmediatePropagation();return board.hidden?showBoard():hideBoard()
+  }
+  if(!board.hidden)return;
+  if(state.free&&mode==='play'&&moveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();directions.add(e.code);return}
   const a=keys[e.code];
   if(!a)return;
   if(['Space','Enter'].includes(e.code)&&root.activeElement?.matches('button')&&(!root.activeElement.closest('footer')||mode!=='play'))return;
@@ -468,7 +595,17 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
   if(a==='J'&&(mode==='intro'||mode==='over'))start();
   else press(e.code,a)
  },{capture:true});
- listen(window,'keyup',e=>release(e.code),{capture:true});
+ listen(window,'keyup',e=>{directions.delete(e.code);release(e.code)},{capture:true});
+ function stickMove(e){
+  const p=stick.getBoundingClientRect(),x=(e.clientX-p.x-p.width/2)/32,z=(e.clientY-p.y-p.height/2)/32;
+  [stickX,stickZ]=radial(x,z,.10);
+  stick.style.setProperty('--x',32*stickX+'px');stick.style.setProperty('--y',32*stickZ+'px')
+ }
+ listen(stick,'pointerdown',e=>{if(stickId!==null||e.button!==0)return;e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e)});
+ listen(stick,'pointermove',e=>{if(stickId===e.pointerId)stickMove(e)});
+ for(const k of ['pointerup','pointercancel','lostpointercapture'])listen(stick,k,e=>{
+  if(stickId!==e.pointerId)return;stickId=null;stickX=stickZ=0;stick.style.removeProperty('--x');stick.style.removeProperty('--y')
+ });
  listen(surface,'contextmenu',e=>{if(e.target===surface)e.preventDefault()});
  listen(surface,'pointerdown',e=>{
   if(e.target!==surface||document.hidden)return;
@@ -507,10 +644,11 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,
   listen(b,'click',e=>{if(!e.detail){press('tap',a);release('tap')}})
  }
  listen($('#quit'),'click',leave);listen($('#exit'),'click',leave);listen(button,'click',start);
+ listen(rank,'click',showBoard);listen($('#boardClose'),'click',hideBoard);
  listen(host,'keydown',e=>{
   if(e.key!=='Tab')return;
   e.preventDefault();
-  const buttons=[...root.querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetWidth);
+  const buttons=[...(board.hidden?root:board).querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetWidth);
   const i=buttons.indexOf(root.activeElement);
   buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length]?.focus()
  });

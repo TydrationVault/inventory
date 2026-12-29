@@ -240,7 +240,7 @@ function crew(env,onReady,town){
 const CALLS={
  fish_cast:'fish_cast',fish_reel:'fish_landed',fish_recover:'fish_landed',fish_kit:'fish_kit kit_taken',bait_daily:'bait_free',
  fish_sell_pearls:'fish_sold gear_level',order_pearl_claim:'goal_claimed gear_level',fish_upgrade:'gear_level gear_bought bait_bought',
- game_finish:'round_done',bw_laser_finish517:'round_done',bw_laser_finish5172:'round_done',bw_wheel516:'wheel',bw_purchase:'prize_bought bait_bought gear_bought',bw_claim_cape515:'cape_claimed prize_bought',
+ game_finish:'round_done',bw_laser_finish517:'round_done',bw_laser_finish5172:'round_done',bw_laser_finish661:'round_done',bw_wheel516:'wheel',bw_purchase:'prize_bought bait_bought gear_bought',bw_claim_cape515:'cape_claimed prize_bought',
  trainer_lesson:'dog_lesson',dog_train:'trick',dog_practice:'trick trick_practice',dog_feed:'dog_fed',dog_name:'dog_named collar',
  collar_ticket_buy:'collar dog_named',hm_ticket_buy:'dog_adopted home_owned',treat_give153:'treat_given',treat_buy153:'treat_bought treats_bought',
  food_daily:'dog_food food_taken',food_buy:'dog_food food_taken',home_show:'shown unshown',home_armor515:'statue',home_armor524:'statue',home_prefs:'home_style',home_use:'home_moved home_owned',

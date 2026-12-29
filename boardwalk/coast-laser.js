@@ -1,8 +1,7 @@
 import {pierY} from './promenade-layout.js';
 import {signCanvas} from './sign-resolution.js';
 import {letter} from './label-art.js';
-// The emitter deck lives in the original 3.10 × 7 m collision envelope.
-// Only the visual equipment moves. Laser Challenger owns time and hit tests.
+// The runway, gantry and beams share the playable bounds.
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {avatarFinish} from './coast-atlas.js';
@@ -30,7 +29,7 @@ function screen(parent,name,g,w,h,y,z,power){
  face.name=name;face.position.set(0,y,z);parent.add(face);
  return ink
 }
-function marquee(arch){
+function marquee(arch,width){
  const g=signCanvas(768,240).getContext('2d'),bg=g.createLinearGradient(0,0,0,240);
  bg.addColorStop(0,'#340f68');bg.addColorStop(.6,'#120f39');bg.addColorStop(1,'#101932');
  g.fillStyle=bg;g.fillRect(0,0,768,240);
@@ -52,10 +51,10 @@ function marquee(arch){
  shine.addColorStop(0,'white');shine.addColorStop(.56,'#79fcff');shine.addColorStop(.57,'#2ca1fc');shine.addColorStop(1,'#9cf4ff');
  g.fillStyle=shine;letter(g,'LASER',384,78,460,103,g.fillStyle);
  g.font='italic 1000 81px sans-serif';g.fillStyle='#fff4ba';letter(g,'CHALLENGER',384,185,666,59,g.fillStyle);
- screen(arch,'Laser Challenger • entry',g,2.56,.80,3.01,-.047,.83)
+ screen(arch,'Laser Challenger • entry',g,width,.80,3.01,-.047,.83)
 }
-function scorePanel(root){
- const c=signCanvas(640,152).getContext('2d'),ink=screen(root,'Laser Challenger • live scores',c,2.54,.606,2.947,-6.735,.98);
+function scorePanel(root,width){
+ const c=signCanvas(640,152).getContext('2d'),ink=screen(root,'Laser Challenger • live scores',c,width,.606,2.947,-6.735,.98);
  let last=-1,number=-1;
  return (score,wave)=>{
   if(last===score&&number===wave)return;
@@ -76,7 +75,7 @@ function scorePanel(root){
 // A single textured epoxy surface. Project the beam into the floor from
 // the current eye, without a mirror camera, extra scene pass or frame buffer.
 function floor(root,{HALF,DEPTH,FLOOR}){
- const g=canvas(432,1092),w=g.canvas.width,h=g.canvas.height,dx=w/3;
+ const g=canvas(684,1092),w=g.canvas.width,h=g.canvas.height,dx=w/3;
  g.fillStyle='#122b55';g.fillRect(0,0,w,h);
  for(let lane=0;lane<3;lane++){
   g.save();g.translate((lane+.5)*dx,0);
@@ -85,9 +84,7 @@ function floor(root,{HALF,DEPTH,FLOOR}){
    g.fillStyle=(i+lane)%2?'#151c43':'#1b2951';g.fillRect(-dx/2+2,y+1,dx-4,v-2);
    g.fillStyle='#36608f';g.fillRect(-dx/2,y,dx,1.5);
    for(const sign of both)g.fillRect(sign*59-2.5,y+8,5,3);
-   if(i%2||i>11)continue;
-   g.beginPath();g.moveTo(-28,y+48);g.lineTo(0,y+33);g.lineTo(28,y+48);
-   g.strokeStyle='#258aae';g.lineWidth=6;g.stroke()
+
   }
   g.restore()
  }
@@ -122,9 +119,9 @@ function floor(root,{HALF,DEPTH,FLOOR}){
     }else{
      float t=(q.x-viewer.z)/(deck.y-viewer.z+.0001);
      float x=mix(viewer.x,deck.x,t);
-     float lane=clamp(floor(x/.92+.5),-1.,1.);
-     float d=abs(x-lane*.92)-.2;
-     if(lane!=q.z&&t>=1.&&abs(x)<1.38)
+     float lane=clamp(floor(x/${(HALF*2/3).toFixed(3)}+.5),-1.,1.);
+     float d=abs(x-lane*${(HALF*2/3).toFixed(3)})-.23;
+     if(lane!=q.z&&t>=1.&&abs(x)<${HALF.toFixed(2)})
       shine+=.32*(1.-smoothstep(0.,2.38,(t-1.)*viewer.y))/(1.+d*d*128.);
     }
    }
@@ -137,13 +134,14 @@ function floor(root,{HALF,DEPTH,FLOOR}){
  return mirror
 }
 
-function portal(b,entry){
+function portal(b,entry,half){
+ const w=half*2;
  // Split satin-steel trusses outside the play lanes. The entry gantry
  // folds out of the overhead play view along with its cabinet marquee.
  const z=entry?-.225:-6.862,h=entry?3.45:3.36;
  b.caster(false);
  for(const side of both){
-  const x=side*1.452;
+  const x=side*(half+.065);
   for(const j of both){
    b.tube(x,.16,z+j*.094,x,h,z+j*.094,.041,.041,steel,8);
    b.tube(x-side*.053,.35,z+j*.09,x-side*.053,2.55,z+j*.09,.014,.014,j<0?lilac:cyan,6)
@@ -158,18 +156,18 @@ function portal(b,entry){
    b.box(x,y+.018,z,.182,.034,.269,y===.244?amber:cyan)
   }
   for(let j=0;j<3;j++)b.box(x,1.114+j*.121,z+.126,.118,.044,.033,pink,0,0,.36*side);
-  const arm=side*1.23;
+  const arm=side*(half-.18);
   b.tube(x,2.182,z,arm,2.583,z,.07,.07,cobalt,6);
   b.tube(x,2.182,z+.076,arm,2.583,z+.076,.021,.021,lilac,6)
  }
  b.caster(!entry);
- b.box(0,3.01,z,2.888,.916,.19,navy);
+ b.box(0,3.01,z,w+.14,.916,.19,navy);
  b.caster(false);
  for(const d of both){
-  b.box(0,3.01+.433*d,z+.103,2.721,.055,.075,cobalt);
-  b.box(0,3.01+.439*d,z+.146,2.59,.024,.022,d>0?lilac:cyan);
-  b.box(d*1.317,3.005,z+.13,.078,.816,.082,gunmetal);
-  for(let i=0;i<7;i++)b.box(d*1.318,2.697+i*.107,z+.177,.05,.061,.018,i%2?cyan:lilac)
+  b.box(0,3.01+.433*d,z+.103,w-.03,.055,.075,cobalt);
+  b.box(0,3.01+.439*d,z+.146,w-.18,.024,.022,d>0?lilac:cyan);
+  b.box(d*(half-.064),3.005,z+.13,.078,.816,.082,gunmetal);
+  for(let i=0;i<7;i++)b.box(d*(half-.064),2.697+i*.107,z+.177,.05,.061,.018,i%2?cyan:lilac)
  }
  if(!entry)return;
  for(const d of both){
@@ -199,53 +197,37 @@ function rail(b){
   b.box(0,.033,.197*d,.179,.061,.038,gunmetal)
  }
 }
-function emitter(b){
- // A lens, gimbal rings, cooling vanes and illuminated alignment marks.
- b.box(0,0,0,.776,1.048,.105,navy);
- for(const d of both){
-  b.box(d*.355,0,.077,.042,.92,.076,gunmetal);
-  for(let j=0;j<5;j++)b.box(d*.336,(j-2)*.148,.12,.047,.068,.022,j%2?cyan:lilac);
-  b.box(0,d*.476,.064,.626,.043,.064,cobalt)
- }
- b.tube(0,0,.066,0,0,.122,.307,.265,gunmetal,12);
- b.torus(0,0,.126,.237,.031,steel,0,0,0,14);
- b.torus(0,0,.151,.177,.018,lilac,0,0,0,14);
- b.tube(0,0,.124,0,0,.158,.138,.092,black,12);
- b.ball(0,0,.157,.084,.084,.037,cyan,10);
- for(let i=0;i<8;i++){
-  const a=i*pi/4;
-  b.box(.214*Math.sin(a),.214*Math.cos(a),.158,.048,.084,.038,i%2?gold:steel,0,0,-a)
- }
-}
-function staticDeck(b,{LANE,FLOOR,MARK}){
- b.box(0,.06,-3.5,3.072,.12,6.992,navy);
+function staticDeck(b,{HALF,LANE,FLOOR,MARK}){
+ const width=2*HALF;
+ b.box(0,.06,-3.5,width+.27,.12,6.992,navy);
  b.caster(false);
- b.box(0,.13,-3.5,3.049,.019,6.981,gunmetal);
+ b.box(0,.13,-3.5,width+.22,.019,6.981,gunmetal);
  for(let i=-1;i<=1;i++){
   const x=i*LANE;
   for(const d of both){
    b.box(x+d*.36,FLOOR+.003,MARK,.021,.004,.432,gold);
    for(const j of both)b.box(x+d*.285,FLOOR+.004,MARK+.21*j,.176,.005,.023,amber)
   }
-  b.repeat('Emitter',x,1.32,-6.865,0,emitter)
  }
  for(const d of both)for(let i=0;i<13;i++){
-  b.repeat('Magnetic guide',d*1.458,FLOOR,-.334-.528*i,0,rail)
+  b.repeat('Magnetic guide',d*(HALF+.065),FLOOR,-.334-.528*i,0,rail)
  }
  b.box(0,.076,-.021,2.739,.079,.035,gold);
  for(let i=-12;i<=12;i++)b.box(i*.107,.078,-.012,.044,.073,.022,black,0,0,-.392);
- b.caster(true);b.box(0,1.362,-6.941,2.842,2.504,.112,gunmetal);
+ // Flush laser slit and a backlit glass wall behind the court.
+ b.caster(true);
+ b.box(0,1.31,-6.941,width+.12,2.37,.10,navy);
  b.caster(false);
- for(const d of both){
-  for(let i=0;i<5;i++){
-   const y=1.318+d*(.598+i*.095);
-   b.box(0,y,-6.873,2.678,.058,.061,navy);
-   b.box(0,y,-6.836,(i+1)*.448,.023,.016,(i%2)?purple:cobalt)
-  }
-  b.box(0,1.32+d*1.085,-6.832,2.68,.071,.043,lilac);
-  b.box(d*.461,1.32,-6.832,.027,1.109,.045,cyan)
+ for(let row=0;row<12;row++){
+  const y=.25+row*.17,fade=1-row/14;
+  b.box(0,y,-6.875,width-.26,.13,.013,row<4?gunmetal:cobalt);
+  if(row%3===0)b.box(0,y+.055,-6.854,width*(.96-.15*fade),.011,.012,row<5?lilac:cyan)
  }
- portal(b,false)
+ for(const h of [.34,1.65]){
+  b.box(0,h,-6.826,width-.16,.087,.103,black);
+  b.box(0,h,-6.771,width-.36,.027,.009,red)
+ }
+ portal(b,false,HALF)
 }
 
 // One four-slot batch covers either one full-width horizontal beam or the
@@ -304,7 +286,7 @@ function beamKit(kit,{HALF,LANE}){
     beams.setMatrixAt(n,cursor.matrix);mist.setMatrixAt(n++,cursor.matrix)
    }
    if(!w.gate)rod(-HALF,y,2*HALF,-pi/2);
-   else for(let i=-1;i<=1;i++)if(i!==w.lane)for(const s of both)rod(i*LANE+s*.2,0,2.38,0);
+   else for(let i=-1;i<=1;i++)if(i!==w.lane)for(const s of both)rod(i*LANE+s*.23,0,2.38,0);
    beams.count=mist.count=n;beams.instanceMatrix.needsUpdate=mist.instanceMatrix.needsUpdate=true;
    stands.visible=!!w.duck;
    if(w.duck){
@@ -321,8 +303,8 @@ function beamKit(kit,{HALF,LANE}){
 export function laserMachine(scene,root,k,bounds){
  const state=scene[bay]??={},front=new T.Group();
  front.name='Laser Challenger • gateway';root.add(front);
- const reflections=floor(root,bounds),score=scorePanel(root);
- score(0,0);marquee(front);
+ const reflections=floor(root,bounds),score=scorePanel(root,2*bounds.HALF-.35);
+ score(0,0);marquee(front,2*bounds.HALF-.29);
  const mounts=[];let build;
  function mount(){
   const kit=state.kit,finishes=new Map();
@@ -346,7 +328,7 @@ export function laserMachine(scene,root,k,bounds){
    mesh.material=finishes.get(base);
    mesh.onBeforeRender=()=>{mesh.material.emissiveIntensity=base.emissiveIntensity}
   }
-  for(const [key,parent,make] of [['runway',root,staticDeck],['entry arch',front,b=>portal(b,true)]]){
+  for(const [key,parent,make] of [['runway',root,staticDeck],['entry arch',front,b=>portal(b,true,bounds.HALF)]]){
    const b=kit.build('Laser Challenger • '+key,k.x,pierY,k.z);
    make(b,bounds);
    const part=b.finish();part.traverse(neon);part.position.set(0,0,0);parent.add(part)
