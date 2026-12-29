@@ -3,6 +3,7 @@ import {aim673,inside673} from './cannon-zone673.js';
 import {cannonArt673} from './cannon-art673.js';
 import {soaked673} from './soaked673.js';
 import {parasailArt673,frameSail673} from './parasail-art673.js';
+import {roomTime518} from './waves518.js';
 import {parasailPath673} from './parasail-path673.js';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -36,6 +37,8 @@ const css=`
 .rent673{color:#e2f6ff;line-height:1.45;display:grid;gap:16px}
 .rent673 .price{background:#102f4d;border:1px solid #45879988;color:#ffdf86;text-align:center;font-size:18px;padding:13px;border-radius:14px;font-weight:700}
 .rent673 .gold{min-height:52px}
+.rent673 .rider674{overflow-wrap:anywhere;text-align:center;font-size:16px}
+.rent673 .timer674{color:#ffde86;font-variant-numeric:tabular-nums;text-align:center}
 @media(max-width:650px){.ws673 .cluster{top:max(72px,calc(env(safe-area-inset-top) + 42px));min-width:192px;gap:4px 12px;padding:9px 13px}.ws673 .cluster strong{font-size:14px}.ws673 time{font-size:15px}.ws673 .hint{bottom:26%;width:max-content;max-width:72vw;font-size:12px}.ws673 .open{bottom:28%;font-size:14px;padding:8px 13px}.ws673 .open span{display:block}.ws673 .leave{bottom:118px}.ws673 .action{bottom:113px}}
 @media(max-height:680px){.ws673 .hint{bottom:194px}.ws673 .cluster{top:max(10px,env(safe-area-inset-top))}}
 @media(max-height:590px){.ws673 .hint{bottom:auto;top:max(96px,calc(env(safe-area-inset-top) + 82px))}}
@@ -50,6 +53,8 @@ export function waterSports673(opts){
  const open=get('.open'),live=get('.live'),trigger=get('.action'),leave=get('.leave'),surface=get('.aim'),hint=get('.hint'),detail=get('.detail'),dot=get('.dot');
  const states={},keys=new Set(),undo=[];
  let local=null,pending=null,pendingAt=0,mount=null,drag=null,flight,orbit=0,pitch=.28,fireAt=0,aimAt=0,lastPad=false,lastBack=false,hitUntil=0,prevUI='',syncAt=0,dirty=false;
+ let invitation=null,requested=null,coastUntil=0,ambientAfter=0;
+ const seat674=.77;
  const packet=(op,side,more)=>send({t:'water673',op,side,...more});
  const on=(el,ev,fn)=>el.addEventListener(ev,fn,{signal});
  const active=()=>local!=null;
@@ -59,8 +64,14 @@ export function waterSports673(opts){
   if(manual)packet('leave',side);
   if(!side){
    const end=parasailPath673(120).rider;
-   relocate({x:end.x,z:end.z,y:0,yaw:0});
+   const s=states[0];
+   const slot=s?.guest?(s.id===meId?-1:1):0;
+   relocate({x:end.x+slot*seat674,z:end.z,y:0,yaw:0});
+   audio.tour674?.(false,0);
+   ambientAfter=roomTime518()+8;
   }
+  // A held stick or radial selection must return to centre before walking.
+  BWPad.finishWheel((prefs.deadzone||0)/100);
   delete states[side];live.hidden=true;drag=null;keys.clear();lock(false);
   notice(side===0?'Back on the beach':manual?'Cannon released':'Turn complete')
  };
@@ -69,9 +80,64 @@ export function waterSports673(opts){
   const side=Math.sign(m.x);
   return Math.abs(m.y-3.15)<.27&&Math.abs(m.x)>.15&&Math.hypot(m.x-side*2.4,m.z-29)<2.24?side:null
  }
- function start(side){
+ function invitable(){
+  return Array.from(others.values()).filter(a=>a.id&&a.id!==meId&&!a.removed&&!a.view&&!a.ride518&&
+   (!a.sea||a.sea==='idle')&&!Object.values(states).some(s=>s.id===a.id||s.guest===a.id))
+   .map(a=>({id:a.id,name:a.username||'Player'})).sort((a,b)=>a.name.localeCompare(b.name))
+ }
+ function clearOffer(sendReply=false){
+  const req=invitation,waiting=pending!=null;
+  invitation=requested=null;pending=null;
+  // Closing with X or gamepad Back releases the dialog before onClose runs.
+  // Re-evaluate movement now that this reservation no longer holds input.
+  if(waiting&&!active())lock(false);
+  if(!req)return;
+  req.win?.close();
+  if(sendReply)packet(req.host?'cancel':'decline',0,{token:req.token})
+ }
+ function showOffer(msg){
+  const host=msg.op==='invited';
+  if(!msg.token||!msg.guest||!(msg.ms>0)||!(host?msg.id===meId:msg.guest===meId))return;
+  if(invitation?.token===msg.token)return;
+  if(active()||invitation||!host&&(pending!=null||!ready()||Date.now()<coastUntil)||host&&requested!==msg.guest){
+   packet(host?'cancel':'decline',0,{token:msg.token});return
+  }
+  const name=host?others.get(msg.guest)?.username||'your friend':String(msg.name||'A friend');
+  const req=invitation={host,token:msg.token,until:Date.now()+msg.ms};
+  pending=0;pendingAt=req.until;
+  const panel=document.createElement('div');panel.className='rent673';
+  panel.innerHTML='<div class="price"></div><div class="rider674"></div><div class="timer674"></div><button class="gold" data-primary654>Join for free</button><button></button>';
+  panel.querySelector('.price').textContent=host?'Tandem · 500 tickets total':'Two minutes · Free for you';
+  panel.querySelector('.rider674').textContent=host?
+   'Waiting for '+name+' to join. You only pay if they accept.':
+   name+' invited you to parasail. Joining takes you to the beach now. '+name+' pays for both of you.';
+  req.timer=panel.querySelector('.timer674');
+  req.timer.textContent=Math.ceil(msg.ms/1000)+'s left';
+  const [yes,no]=panel.querySelectorAll('button');
+  no.textContent=host?'Cancel invitation':'Decline';if(host)yes.remove();
+  no.onclick=()=>{if(invitation===req)clearOffer(true)};
+  const safeAt=performance.now()+500;
+  yes.onclick=()=>{
+   if(invitation!==req||performance.now()<safeAt||host)return;
+   if(Date.now()>=req.until||Date.now()<coastUntil)return clearOffer(true);
+   const {token}=req;clearOffer();
+   if(!ready()||active()){packet('decline',0,{token});return}
+   pending=0;pendingAt=Date.now();
+   if(!packet('accept',0,{token})){pending=null;notice('Reconnect to join your friend.');return}
+   notice('Getting the boat ready…')
+  };
+  req.win=openWin({title:'Tandem parasailing',node:panel,onClose:()=>{if(invitation===req)clearOffer(true)}});
+  if(!req.win)clearOffer(true)
+ }
+ function start(side,guest=null){
   if(pending!=null||active())return;
+  if(!side&&Date.now()<coastUntil){notice('After firing, wait '+Math.ceil((coastUntil-Date.now())/1000)+'s to parasail.');return}
   pending=side;pendingAt=Date.now();
+  if(guest){
+   requested=guest;
+   if(!packet('invite',0,{guest})){clearOffer();notice('Reconnect to send an invitation.');return}
+   notice('Sending invitation…');return
+  }
   if(!packet('buy',side)){pending=null;notice('Reconnect to the Boardwalk to book this ride.');return}
   notice(side?'Checking your tickets…':'Checking boat availability…')
  }
@@ -84,7 +150,7 @@ export function waterSports673(opts){
    return true
   }
   const panel=document.createElement('div');panel.className='rent673';
-  panel.innerHTML='<div class="price">10 tickets · 6 bursts · 30 seconds</div><div>Spray the sand on '+label(side)+'. A hit knocks someone down, then protects them from both cannons for 30 seconds.</div><div>One turn per minute. Leaving ends your turn.</div><button class="gold" data-primary654>Start for 10 tickets</button><button>Cancel</button>';
+  panel.innerHTML='<div class="price">10 tickets · 6 bursts · 30 seconds</div><div>Spray the sand on '+label(side)+'. A hit knocks someone down, then protects them from both cannons for 30 seconds.</div><div>One turn per minute. Wait 20 seconds after firing to parasail.</div><button class="gold" data-primary654>Start for 10 tickets</button><button>Cancel</button>';
   const win=openWin({title:'Water cannon',node:panel});
   if(!win)return false;
   const [yes,no]=panel.querySelectorAll('button');
@@ -97,11 +163,12 @@ export function waterSports673(opts){
   local=s.side;
   orbit=0;pitch=.28;hitUntil=0;aimAt=0;fireAt=0;dirty=false;prevUI='';
   live.hidden=false;trigger.hidden=dot.hidden=!local;open.hidden=true;
-  get('strong').textContent=label(local);
+  get('strong').textContent=s.guest?'Tandem flight':label(local);
   lock(true);document.activeElement?.blur?.();
   if(local===0){
    const a=parasailPath673(0).rider;
    relocate({x:a.x,z:a.z,y:0,yaw:Math.PI-a.yaw});
+   audio.tour674?.(true,clamp(120-(s.until-Date.now())/1000,0,120));
    detail.textContent='Fitting harness';leave.textContent='End tour';
   }else{
    detail.innerHTML='<span></span>'+('<i></i>'.repeat(6));leave.textContent='Exit';
@@ -110,20 +177,34 @@ export function waterSports673(opts){
  }
  function receive(msg){
   const {op,side,id,x,z,ms}=msg;
-  if(op==='error'){pending=null;notice(msg.message);return}
+  if(op==='error'){
+   if(invitation&&msg.token&&msg.token!==invitation.token)return;
+   clearOffer();notice(msg.message);return
+  }
+  if(op==='invited'||op==='offer'){showOffer(msg);return}
+  if(op==='solo'&&side===0&&id&&ms>0){
+   const old=states[0],seat=old?.guest===id?seat674:-seat674;
+   if(local===0&&msg.exited===meId)close();
+   else if(local===0&&id===meId){get('strong').textContent='Parasailing';notice('Your friend returned to shore. Enjoy the rest of the flight!')}
+   states[0]={side:0,id,until:Date.now()+ms,seat,soloAt:Date.now()};
+   return
+  }
   if(![-1,0,1].includes(side))return;
   if(op==='end'){
-   if(local===side)close();delete states[side];return
+   if(local===side)close();
+   if(!side)ambientAfter=roomTime518()+8;
+   delete states[side];return
   }
   if(op==='aim'){
    if(states[side]?.id===id&&inside673(side,x,z)&&local!==side)states[side].target={x,y:.85,z};
    return
   }
   if(!['state','start','burst'].includes(op)||!Number.isFinite(ms)||!id)return;
-  const now=Date.now(),old=states[side],mine=id===meId;
-  const s=states[side]={side,id,left:msg.left,until:now+ms,occupied:true,target:old&&local===side?old.target:{x,y:.85,z}};
+  const now=Date.now(),old=states[side],mine=id===meId||!side&&msg.guest===meId;
+  if(op==='burst'&&mine)coastUntil=now+20000;
+  const s=states[side]={side,id,guest:msg.guest||null,left:msg.left,until:now+ms,occupied:true,target:old&&local===side?old.target:{x,y:.85,z}};
   if(mine&&(op==='start'||op==='state'&&(pending===side||side===0&&!active()))){
-   pending=null;enter(s);
+   clearOffer();enter(s);
    if(op==='start'){
     if(Number.isInteger(msg.tickets))notice(msg.tickets.toLocaleString()+' tickets left');
     window.BWBag?.refresh?.()
@@ -147,7 +228,7 @@ export function waterSports673(opts){
   if(!local||!ready(true)||Date.now()<fireAt)return;
   const s=states[local];if(!s||s.left<1||s.until<=Date.now())return;
   const {x,z}=s.target;
-  const crowd=soaked.targets().filter(a=>Math.hypot(x-a.x,z-a.z)<=1.55).slice(0,10).map(a=>[a.slot,a.x,a.z]);
+  const crowd=soaked.targets().filter(a=>Math.hypot(x-a.x,z-a.z)<=2.35).slice(0,10).map(a=>[a.slot,a.x,a.z]);
   if(packet('fire',local,{x,z,crowd}))fireAt=Date.now()+1220
  }
  function steer(dx,dy){
@@ -188,9 +269,15 @@ export function waterSports673(opts){
   const now=Date.now();
   soaked.tick();
   if(syncAt===0&&packet('sync',0))syncAt=now;
-  if(pending!=null&&now-pendingAt>15500){pending=null;notice('Connection interrupted. Check your booking.');packet('sync',0)}
+  if(invitation){
+   const seconds=Math.ceil((invitation.until-now)/1000);
+   if(seconds<=0){clearOffer(true);notice('Invitation expired.')}
+   else if(invitation.seconds!==seconds){invitation.seconds=seconds;invitation.timer.textContent=seconds+'s left'}
+  }
+  if(pending!=null&&now-pendingAt>15500){clearOffer();notice('Connection interrupted. Check your booking.');packet('sync',0)}
   for(const s of Object.values(states))if(s.until<=now){
-   if(s.side===local)close();else delete states[s.side]
+   if(s.side===local)close();else delete states[s.side];
+   if(!s.side)ambientAfter=roomTime518()+8
   }
   const pad=BWPad.current(),gp=BWPad.mode()==='pad',touch=BWPad.mode()==='touch'||!gp&&matchMedia('(pointer:coarse)').matches;
   const pressed=!!pad?.buttons?.[7]?.pressed,back=!!pad&&BWPad.pressed('back',pad);
@@ -221,7 +308,7 @@ export function waterSports673(opts){
    if(ui!==prevUI){
     prevUI=ui;get('time').textContent=time;
     const backKey=gp?BWPad.prompt('back'):touch?'':'Esc';
-    leave.textContent=(local?'Exit':'End tour')+(backKey?' · '+backKey:'');
+    leave.textContent=(local?'Exit':s.guest?'Leave tour':'End tour')+(backKey?' · '+backKey:'');
     hint.hidden=local===0&&left<113;
     hint.textContent=local?(gp?'Right stick to aim · RT / R2 to fire':touch?'Drag to aim · Tap Fire':'Mouse or WASD to aim · Click or Space to fire'):(gp?'Right stick to look around':touch?'Drag to look around':'Move the mouse to look around');
     if(local){
@@ -233,29 +320,39 @@ export function waterSports673(opts){
     }else detail.textContent=flight?.phase||'Fitting harness'
    }
   }
-  flight=parasailPath673(states[0]?clamp(120-(states[0].until-now)/1000,0,120):-1);
+  // Idle tours follow the room epoch, without consuming a reservation.
+  // A paid state immediately swaps the NPC out of this same physical rig.
+  const ride=states[0],clock=roomTime518(),phase=clock%146;
+  const ambient=!ride&&clock>=ambientAfter&&phase<120;
+  flight=parasailPath673(ride?clamp(120-(ride.until-now)/1000,0,120):ambient?phase:-1);
+  flight.ambient=ambient;flight.duo=!!ride?.guest;
+  flight.seat=flight.duo?-seat674:ride?.soloAt?ride.seat*(1-clamp((now-ride.soloAt)/570,0,1))**2:0;
   tour.tick(dt,flight);art.tick(dt,states)
  }
  function pose(a){
   const data=a.model?.group?.userData;if(!data)return;
   delete data.mount673;
-  for(const s of Object.values(states))if(s.id===a.id&&(s.side!==0||flight?.active)){
+  for(const s of Object.values(states))if((s.id===a.id||s.guest===a.id)&&(s.side!==0||flight?.active)){
    data.mount673=s.side?{side:s.side}:{side:0,lift:flight.inflate,bank:flight.rider.bank};
    break
   }
  }
  function place(cam,inside){
   if(inside)return false;
-  for(const s of Object.values(states)){
-   const a=s.id===meId?player:others.get(s.id);
+  for(const s of Object.values(states))for(const id of (s.guest?[s.id,s.guest]:[s.id])){
+   const a=id===meId?player:others.get(id);
    if(!a||a.removed||a.punchRecoil669||!s.side&&!flight?.active)continue;
-   const p=a.pivot,old=p.position.clone(),rotation=p.quaternion.clone(),vis=p.visible,shadow=a.spot.visible;
-   undo.push(()=>{p.position.copy(old);p.quaternion.copy(rotation);p.visible=vis;a.spot.visible=shadow});
+   // Restoring a quaternion can re-express XYZ yaw using π on X and Z.
+   // Ordinary locomotion only updates Y, so preserve the exact Euler frame.
+   const p=a.pivot,old=p.position.clone(),rotation=p.rotation.clone(),vis=p.visible,shadow=a.spot.visible;
+   undo.push(()=>{p.position.copy(old);p.rotation.copy(rotation);p.visible=vis;a.spot.visible=shadow});
    p.visible=true;
    if(!s.side){
     const r=flight.rider;
-    p.position.set(r.x,r.y,r.z);p.rotation.set(0,r.yaw,r.bank,'YXZ');a.spot.visible=r.y<.16;
-    if(local===0){
+    const off=id===s.id?flight.seat:-flight.seat,span=off*Math.cos(r.bank);
+    p.position.set(r.x+span*Math.cos(r.yaw),r.y+off*Math.sin(r.bank),r.z-span*Math.sin(r.yaw));
+    p.rotation.set(0,r.yaw,r.bank,'YXZ');a.spot.visible=r.y<.16;
+    if(local===0&&id===meId){
      frameSail673(cam,flight,orbit,pitch)
     }
    }else{
@@ -271,6 +368,6 @@ export function waterSports673(opts){
   art.view?.(cam,local);return active()
  }
  function restore(){while(undo.length)undo.pop()()}
- on(signal,'abort',()=>{restore();div.remove();style.remove()});
- return {update,receive,pose,place,restore,ask,active,flying:()=>local===0,reset:()=>{syncAt=0},bookTour:()=>start(0),busy:()=>pending!=null||active()}
+ on(signal,'abort',()=>{if(local===0)audio.tour674?.(false,0);restore();div.remove();style.remove()});
+ return {update,receive,pose,place,restore,ask,active,flying:()=>local===0,reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:guest=>start(0,guest),bookTour:()=>start(0),busy:()=>pending!=null||active()}
 }

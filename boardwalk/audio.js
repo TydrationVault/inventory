@@ -159,6 +159,90 @@ export function soundscape(signal,settings,ctx,places=null){
   loops.clear();
   if(mode==='hall')resume()
  }
+ // Only passengers enter this music state. Synchronize to the elapsed
+ // trip time even if the first decode finishes after the boat leaves.
+ let tourAt674=null,windSource674=null,listener674=[0,0,0,1,0];
+ const tourKey674='sea-breeze674';
+ function tour674(active,elapsed=0){
+  if(active){
+   // A quick rejoin needs the boat's current music position, not the
+   // fading source from a previous trip.
+   if(tourAt674===null&&loops.has(tourKey674)){
+    const old=loops.get(tourKey674),t=ac.currentTime;
+    loops.delete(tourKey674);
+    old.bus.gain.setTargetAtTime(0,t,.036);
+    old.src.stop(t+.18)
+   }
+   tourAt674=Date.now()/1000-elapsed;resume()
+  }else tourAt674=null
+ }
+ const fxKey674='launcher674';
+ load(fxKey674).catch(()=>{});
+ function listenerView674(cam){
+  const e=cam.matrixWorld.elements,p=cam.position;
+  listener674=[p.x,p.y,p.z,e[0],e[2]]
+ }
+ function ears674(p,self,reach){
+  if(self)return [1,0];
+  const [x,y,z,u,v]=listener674,a=p.x-x,b=p.z-z,d=Math.hypot(a,b,(p.y-y)*.52);
+  return [Math.min(1,Math.max(0,1-d/reach)*1.18),Math.max(-.93,Math.min(.93,(u*a+v*b)/Math.max(3,d)))]
+ }
+ function stereo674(pan){
+  const out=ac.createStereoPanner?.()||ac.createGain();
+  if(out.pan)out.pan.value=pan;
+  out.connect(feet);return out
+ }
+ function wind674(level,pan){
+  if(dead||!level&&!windSource674)return;
+  if(!windSource674){
+   const len=ac.sampleRate*4,b=ac.createBuffer(1,len,ac.sampleRate),v=b.getChannelData(0);
+   let lp=0;
+   for(let i=0;i<len;i++){
+    const n=2*Math.random()-1;
+    lp+=.16*(n-lp);
+    v[i]=(.39*lp+.034*n)*(.87+.13*Math.sin(i*8*Math.PI/len))
+   }
+   const out=stereo674(pan),bus=gain(out,0),src=ac.createBufferSource();
+   src.buffer=b;src.loop=true;src.connect(bus);src.start();playing.add(src);windSource674={src,bus,out}
+  }
+  const {src,bus,out}=windSource674,t=ac.currentTime;
+  bus.gain.setTargetAtTime(level*.69,t,.12);
+  if(out.pan)out.pan.setTargetAtTime(pan,t,.11);
+  src.playbackRate.setTargetAtTime(.71+.39*level,t,.14);
+  if(!level){
+   windSource674=null;
+   src.onended=()=>{playing.delete(src);src.disconnect();bus.disconnect();out.disconnect()};
+   src.stop(t+.75)
+  }
+ }
+ function launch674(cue,where,self){
+  if(dead||signal.aborted||ac.state!=='running'||settings.muted||document.hidden||!settings.effects)return;
+  const [level,pan]=ears674(where,self,cue==='boom'||cue==='snap'?61:35);
+  if(level<=.001)return;
+  const out=stereo674(pan),bus=gain(out,level),t=ac.currentTime+.01;
+  // Keep the motor and charge envelopes independent of the recordings,
+  // so a quiet switch press never gets the gain of the launch transient.
+  function tone(wave,start,end,duration,volume,delay=0){
+   const o=ac.createOscillator(),g=gain(bus,0),at=t+delay;
+   o.type=wave;o.frequency.setValueAtTime(start,at);o.frequency.exponentialRampToValueAtTime(end,at+duration);
+   g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(volume,at+Math.min(.033,.2*duration));
+   g.gain.setValueAtTime(volume,at+duration*.66);g.gain.exponentialRampToValueAtTime(.0001,at+duration);
+   o.connect(g);o.start(at);o.stop(at+duration);o.onended=()=>{o.disconnect();g.disconnect()}
+  }
+  const clips674={press:[.18,.4,.82,.68],open:[4.93,1.48,1.11,2.15],close:[4.95,1.58,1.26,1.98],boom:[6.92,2.23,1,.69],snap:[1.94,.6,1.04,1.22]};
+  const hit=clips674[cue];
+  if(hit&&clips[fxKey674])play(fxKey674,bus,...hit.slice(0,2),.005,.068,hit[2],hit[3]);
+  if(cue==='paid'){tone('sine',781,786,.15,.12);tone('sine',1176,1174,.38,.11,.095)}
+  if(cue==='down'){tone('sine',148,70,1.16,.167);tone('triangle',321,175,1.1,.048)}
+  if(cue==='open'||cue==='close'){
+   tone('triangle',cue==='open'?82:122,cue==='open'?124:77,1.22,.136);
+   tone('sine',130,47,.22,.221,1.12)
+  }
+  if(cue==='charge'){tone('triangle',142,813,.95,.073);tone('sine',55,186,.95,.19)}
+  if(cue==='boom')tone('sine',119,41,.69,.246);
+  if(cue==='snap'){tone('sine',218,81,.18,.29);tone('triangle',136,47,.28,.087,.065)}
+  setTimeout(()=>{bus.disconnect();out.disconnect()},3000)
+ }
  function mix(key,volume,t){
   if(key&&!clips[key]&&!loading.has(key)&&t>=(retryAt.get(key)||0)){
    loading.add(key);
@@ -171,10 +255,11 @@ export function soundscape(signal,settings,ctx,places=null){
    const src=ac.createBufferSource(),bus=gain(arcade,0);
    src.buffer=clips[key];src.loop=true;src.connect(bus);playing.add(src);
    src.onended=()=>{playing.delete(src);src.disconnect();bus.disconnect()};
-   loops.set(key,{src,bus,target:0,until:t+4});src.start()
+   loops.set(key,{src,bus,target:0,until:t+4});
+   src.start(0,key===tourKey674?Math.min(Math.max(0,Date.now()/1000-tourAt674),src.buffer.duration-.01):0)
   }
   for(const [id,l] of loops){
-   const target=id===key?volume*(key==='tiki-reggae'?.84:key===hallTheme?.5:key===atvTheme?.74:key==='surf-session655'?.70:1):0;
+   const target=id===key?volume*(key===tourKey674?.72:key==='tiki-reggae'?.84:key===hallTheme?.5:key===atvTheme?.74:key==='surf-session655'?.70:1):0;
    if(target!==l.target){
     l.target=target;
     l.bus.gain.setTargetAtTime(target,t,.54);
@@ -235,7 +320,7 @@ export function soundscape(signal,settings,ctx,places=null){
   const booth=['rings','cans','hoops'].includes(game);
   const near=vicinity(x,z,outside,trainer);
   const activityTheme=activity==='atv'?atvTheme:activity==='surfboard'?'surf-session655':null;
-  const active=booth?'pier-'+game:fishing?'tackle-shop':menu||activityTheme;
+  const active=tourAt674!==null?tourKey674:booth?'pier-'+game:fishing?'tackle-shop':menu||activityTheme;
   const level=settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100:0;
   focusKey=active;
   const zone=settle(near,t,active);
@@ -244,7 +329,7 @@ export function soundscape(signal,settings,ctx,places=null){
   set(arcade,level);
   set(feet,settings.effects*.007);
   // On the track keep only a faint coast bed under the engine.
-  const oceanScale=activity==='atv'?.085:activity==='surfboard'?.68:1;
+  const oceanScale=tourAt674!==null?.42:activity==='atv'?.085:activity==='surfboard'?.68:1;
   set(surf,baseTrim63*settings.ocean*.01*oceanLevel(z,booth,x)*oceanScale);
   if(ac.state!=='running')return;
   if(clips.surf&&t>=wave){
@@ -569,7 +654,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {water673,happyDog24,ping173,chatter,punch658,punchLine667,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

@@ -255,14 +255,28 @@ function roundDeck(b){
   return Math.max(z<=99.5?pierPlan.stem:0,x)
  }
  b.caster(true);
- b.tube(0,pierY-.50,centerZ,0,pierY-.079,centerZ,radius,radius,dark,steps);
+ // The apron and its underside must both leave the lift well open. The
+ // ring here is structural. Its outer vertices still meet the original rim.
+ for(let i=0;i<steps;i++){
+  const a=i*turn,t=a+turn;
+  for(const h of [pierY-.50,pierY-.079]){
+   b.quad(polar(3.27,a,h),polar(3.27,t,h),polar(radius,t,h),polar(radius,a,h),dark)
+  }
+  b.quad(polar(radius,a,pierY-.5),polar(radius,t,pierY-.5),polar(radius,t,pierY-.079),polar(radius,a,pierY-.079),dark)
+ }
  b.box(0,pierY-.275,97.696,2*pierPlan.stem,.397,3.392,dark);
  b.caster(false);
  const length=centerZ+radius-96,n=Math.round(length/.366);
  for(let i=0;i<n;i++){
   const z=96+length*i/n+.004,Z=96+length*(i+1)/n-.004;
   const w=edge(z),W=edge(Z),cut=Math.max(0,Math.min(w,W)-1.257-i%3*.18);
-  if(cut>.01)course(b,-cut,cut,z-.004,Z+.004,pierY,pierY,i);
+  const dz=Math.max(0,z-centerZ,centerZ-Z);
+  // Clip each run to the aperture, leaving its cut ends under the brass rim.
+  if(dz<3.255){
+   const w=Math.sqrt(3.255**2-dz*dz);
+   course(b,-cut,-w,z-.004,Z+.004,pierY,pierY,i);
+   course(b,w,cut,z-.004,Z+.004,pierY,pierY,i)
+  }else if(cut>.01)course(b,-cut,cut,z-.004,Z+.004,pierY,pierY,i);
   for(const s of sides){
    const a=[s*(cut+.005),pierY,z],A=[s*(cut+.005),pierY,Z];
    const c=[s*w,pierY,z],C=[s*W,pierY,Z];
@@ -291,44 +305,90 @@ function roundDeck(b){
  for(const [x,y,z] of planterPositions)b.repeat('Flower barrels',x,y,z,Math.atan2(x,z-centerZ),planter);
 }
 
-// Marquetry at the original quest origin. The inner surface is cut into
-// timber sectors around the sixteen rays. Metal ticks follow the bezel.
-function compass(b){
+// Four sectors around a hydraulic centre cap. Keep the original compass
+// rose, tick spacing, bearings and palette so it remains a navigation cue.
+function compass(kit,b){
  const teal='paint:#12928e',pale='paint:#97dfce',goldLeaf='metal:#ffda72';
- const dot=(r,a,h=pierY+.018)=>polar(r,a,h);
- function ring(r,R,m,h=pierY+.016,n=64){
-  for(let i=0;i<n;i++){
-   const a=2*pi*i/n,t=2*pi*(i+1)/n;
-   b.quad(dot(r,a,h),dot(r,t,h),dot(R,t,h),dot(R,a,h),m)
+ const shell='metal:#102338',chrome='metal:#a8cee0',lamp='glow:#32ebff';
+ const point=(r,a,y)=>polar(r,a,pierY+y);
+ const disc=(o,y,Y,r,R,m,n=48)=>o.tube(0,pierY+y,centerZ,0,pierY+Y,centerZ,r,R,m,n);
+ function strip(o,r,R,h,H,m,start=0,end=64){
+  for(let i=start;i<end;i++){
+   const a=i*pi/32,t=(i+1)*pi/32;
+   o.quad(point(r,a,h),point(r,t,h),point(R,t,H),point(R,a,H),m)
   }
  }
- b.tube(0,pierY+.002,centerZ,0,pierY+.009,centerZ,3.606,3.606,dark,64);
- ring(3.529,3.6,gold);ring(3.326,3.529,navy);ring(3.275,3.326,goldLeaf);
- ring(2.966,3.275,teal);ring(2.926,2.966,cream);
+ strip(b,3.27,3.632,.006,.006,shell);
+ strip(b,3.529,3.60,.016,.016,gold);
+ strip(b,3.326,3.529,.016,.016,navy);
+ strip(b,3.274,3.326,.016,.016,goldLeaf);
  for(let i=0;i<64;i++){
   const a=i*pi/32,len=i%4?.069:.138;
-  b.quad(dot(3.437-len/2,a-.005,pierY+.021),dot(3.437-len/2,a+.005,pierY+.021),
-   dot(3.437+len/2,a+.005,pierY+.021),dot(3.437+len/2,a-.005,pierY+.021),i%4?gold:amber);
-  if(i%2===0&&i%16)b.tri(dot(3.248,a-.024,pierY+.021),dot(i%4?3.091:3.003,a,pierY+.021),
-   dot(3.248,a+.024,pierY+.021),i%4?cream:goldLeaf)
+  b.quad(point(3.437-len/2,a-.005,.021),point(3.437-len/2,a+.005,.021),
+   point(3.437+len/2,a+.005,.021),point(3.437+len/2,a-.005,.021),i%4?gold:amber)
  }
+ // Recessed bronze race, hydraulic guides, spring bed and illuminated well.
+ // The walls are split at the pocket into which the four doors retract.
+ strip(b,3.265,3.265,.013,-.213,iron);
+ strip(b,3.30,3.30,-.20,-.48,'metal:#071424');
+ strip(b,3.265,3.265,-.46,-2.56,shell);
+ for(const [y,m] of [[-.08,gold],[-.186,chrome],[-.523,gold],[-.634,lamp],[-1.86,teal],[-2.232,lamp]]){
+  strip(b,3.24,3.24,y,y-.052,m)
+ }
+ disc(b,-2.66,-2.57,3.30,3.30,shell,64);
+ for(const r of [1.125,1.31,2.50])strip(b,r,r+.065,-2.56,-2.56,r===1.31?lamp:gold);
  for(let i=0;i<16;i++){
-  const a=i*pi/8,d=pi/16,h=pierY+.014;
-  const r=i%2?1.438:i%4?2.146:2.835;
-  const o=[0,h,centerZ],tip=dot(r,a,h),left=dot(.798,a-d,h),right=dot(.798,a+d,h);
-  const m=i%2?blue:i%4?teal:navy;
-  b.tri(o,tip,left,m);
-  b.tri(o,right,tip,i%2?pale:i%4?cream:i===0?'paint:#df6936':goldLeaf);
-  for(const s of sides){
-   const point=dot(2.926,a,h),quarter=dot(2.926,a+s*d/2,h),edge=dot(2.926,a+s*d,h);
-   const root=s<0?left:right;
-   b.tri(root,tip,point,i%2?pine:'wood:#f6cd8b');
-   b.tri(root,point,quarter,i%2?pine:'wood:#f6cd8b');
-   b.tri(root,quarter,edge,i%2?pine:'wood:#f6cd8b')
-  }
+  const a=pi*i/8,[x,,z]=point(3.005,a,0);
+  b.tube(x,pierY-2.55,z,x,pierY-.55,z,.12,.12,iron,8);
+  b.tube(x,pierY-2.13,z,x,pierY-1.91,z,.138,.138,gold,8);
+  b.tube(x,pierY-.88,z,x,pierY-.58,z,.134,.134,teal,8);
+  const [u,,v]=point(2.878,a,0);
+  b.tube(u,pierY-1.79,v,u,pierY-.95,v,.031,.031,lamp,6);
+  strip(b,1.39,2.44,-2.554,-2.554,iron,i*4,i*4+3)
  }
- // Cardinal letters are individual brass inlays in the enamel ring.
- // The joints leave the dial legible even when the texture atlas downsizes.
+ // Each quarter is independent. Split the cardinal rays at their centre
+ // and terminate each half against its own brass-edged centre cutout.
+ const sections=[];
+ for(let q=0;q<4;q++){
+  const leaf=kit.build('Pier • compass sector '+(q+1)),j=q*16;
+  leaf.caster(false);
+  for(const [r,R,h,H,m] of [[.66,3.259,-.168,-.168,iron],[3.259,3.259,-.168,.009,gold],
+    [.66,.66,-.168,.01,gold],[.66,3.259,.007,.007,navy],
+    [2.966,3.259,.016,.016,teal],[2.926,2.966,.016,.016,cream]]){
+   strip(leaf,r,R,h,H,m,j,j+16)
+  }
+  for(let i=j+2;i<j+16;i+=2){
+   const a=i*pi/32;
+   leaf.tri(point(3.227,a-.024,.021),point(i%4?3.091:3.003,a,.021),
+    point(3.227,a+.024,.021),i%4?cream:goldLeaf)
+  }
+  for(let i=q*4;i<=q*4+4;i++){
+   const a=i*pi/8,d=pi/16,p=r=>point(r,a,.014);
+   const r=i%2?1.438:i%4?2.146:2.835,tip=p(r);
+   for(const s of sides){
+    if(s<0&&i===q*4||s>0&&i===q*4+4)continue;
+    const root=point(.798,a+s*d,.014),base=point(.661,a+s*d,.014);
+    const m=i%2?blue:i%4?teal:navy;
+    const tint=s<0?m:i%2?pale:i%4?cream:i%16===0?'paint:#df6936':goldLeaf;
+    if(s<0)leaf.quad(p(.661),tip,root,base,tint);
+    else leaf.quad(base,root,tip,p(.661),tint);
+    const wood=i%2?pine:'wood:#f6cd8b';
+    const quarter=point(2.926,a+s*d/2,.014);
+    leaf.tri(root,tip,p(2.926),wood);
+    leaf.tri(root,p(2.926),quarter,wood);
+    leaf.tri(root,quarter,point(2.926,a+s*d,.014),wood)
+   }
+  }
+  for(const a of [q*pi/2,(q+1)*pi/2]){
+   leaf.quad(point(.657,a,-.17),point(.657,a,.016),point(3.259,a,.016),point(3.259,a,-.17),iron);
+   leaf.quad(point(.669,a,-.064),point(.669,a,-.028),point(3.247,a,-.028),point(3.247,a,-.064),gold);
+   const right=a===q*pi/2?1:-1;
+   leaf.quad(point(.657,a,.022),point(.657,a+right*.016,.022),point(3.259,a+right*.0035,.022),point(3.259,a,.022),shell)
+  }
+  sections.push(leaf)
+ }
+ // Brass compass labels straddle the two halves of a bearing. Clip their
+ // strokes to either side so no lettering floats above the open well.
  const letters=[
   [[-1,-1],[-1,1],[1,-1],[1,1]],
   [[1,1],[-1,1],[-1,-1],[1,-1],null,[-1,0],[.62,0]],
@@ -336,25 +396,47 @@ function compass(b){
   [[-1.29,1],[-.83,-1],[0,.33],[.83,-1],[1.29,1]]
  ];
  for(let i=0;i<4;i++){
-  const a=i*pi/2,line=letters[i];
-  const vertex=([u,v],x,z)=>[3.118*Math.sin(a)-.097*u+x,pierY+.025,centerZ-3.118*Math.cos(a)+.119*v+z];
+  const a=i*pi/2,line=letters[i],u=Math.sin(a),v=Math.cos(a);
   for(let k=1;k<line.length;k++){
    const p=line[k-1],q=line[k];if(!p||!q)continue;
    const side=Math.atan2(.119*(q[1]-p[1]),-.097*(q[0]-p[0]));
    const x=.024*Math.sin(side),z=-.024*Math.cos(side);
-   b.quad(vertex(p,x,z),vertex(q,x,z),vertex(q,-x,-z),vertex(p,-x,-z),cream)
+   const edge=([h,j],sign)=>[3.118*u-.097*h+x*sign,-3.118*v+.119*j+z*sign];
+   const corners=[edge(p,1),edge(q,1),edge(q,-1),edge(p,-1)];
+   for(const sign of sides){
+    const poly=[],leaf=sections[sign===1?i:(i+3)%4];
+    for(let j=0;j<4;j++){
+     const [x,z]=corners[j],[X,Z]=corners[(j+1)%4];
+     const d=sign*(x*v+z*u),D=sign*(X*v+Z*u);
+     if(d>=0)poly.push([x,pierY+.025,centerZ+z]);
+     if(d*D<0)poly.push([x+(X-x)*d/(d-D),pierY+.025,centerZ+z+(Z-z)*d/(d-D)])
+    }
+    for(let j=2;j<poly.length;j++)leaf.tri(poly[0],poly[j-1],poly[j],cream)
+   }
   }
  }
- b.tube(0,pierY+.014,centerZ,0,pierY+.027,centerZ,.308,.299,gold,24);
- b.tube(0,pierY+.027,centerZ,0,pierY+.031,centerZ,.216,.215,navy,24);
- b.tube(0,pierY+.031,centerZ,0,pierY+.036,centerZ,.117,.113,amber,12)
+ const lift=kit.build('Pier • compass piston');
+ lift.caster(false);
+
+ disc(lift,-.264,-.162,.335,.625,iron);
+ disc(lift,-.162,-.065,.627,.627,teal);
+ disc(lift,-.066,-.04,.63,.63,lamp);
+ disc(lift,-.041,.016,.631,.647,gold);
+ disc(lift,.017,.021,.594,.594,navy);
+ disc(lift,.022,.025,.526,.512,teal);
+ disc(lift,.025,.028,.428,.421,navy);
+ disc(lift,.028,.031,.298,.289,goldLeaf);
+ disc(lift,.031,.033,.207,.202,navy);
+ disc(lift,.033,.036,.117,.112,amber,12);
+ return {lift:lift.finish(),doors:sections.map(leaf=>leaf.finish())}
 }
 
 export function buildPier(kit){
  approach(kit);
  arcade(kit);
  const plaza=kit.build('Pier • compass landing');
- roundDeck(plaza);compass(plaza);
- plaza.finish();
+ roundDeck(plaza);
+ const mechanism=compass(kit,plaza);
+ plaza.finish().userData.compass674=mechanism;
  buildHarbor(kit);buildLadders(kit);hangLights(kit)
 }

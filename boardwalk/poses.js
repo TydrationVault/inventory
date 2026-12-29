@@ -376,7 +376,24 @@ export function actions(v,r,group){
    k=1;
    const sc=group.scale,o=group.position;
    const local=(x,y,z)=>[(x-o.x)/sc.x,(y-o.y)/sc.y,(z-o.z)/sc.z];
-   if(mount.side){
+   if(mount.launch!=null){
+    const age=mount.launch,hold=smooth(mount.open),fly=smooth((age-6.16)/.19);
+    const load=smooth((age-4.6)/1.47)*(1-fly);
+    if(!fly){
+     crouch(.24*load);
+     body(.29*load,0,0,-.24*load);
+     if(age<.32)arm('Right',local(-.18,1.11,.52),[0,-.91,.42],.26);
+     if(load>.01)for(const [side,g] of both)arm(side,local(.28*g,1.04-.21*load,-.4*load),[g*.12,-.94,-.36],.7)
+    }else{
+     body(.10*fly-.25*hold,mount.bank*.16,-mount.bank*.11,-.25+.37*hold);
+     for(const [side,g] of both){
+      arm(side,local(g*(.65-.22*hold),1.05+.99*hold,.13*hold-.24*(1-hold)),[g*.62*(1-hold),-.25+hold,.54],.21+1.02*hold,X);
+      const leg=.12+.15*hold+.035*sin(age*3+g);
+      reach(side+'UpLeg',side+'Leg',side+'Foot',local(g*.165,leg,-.22+.16*g*hold),[g*.18,.1,1]);
+      direct(side+'Foot',side+'ToeBase',[g*.1,-.62,.74])
+     }
+    }
+   }else if(mount.side){
     crouch(.046);body(.186,0,0,-.115);
     for(const [side,g] of both)arm(side,local(.176*g,1.207,.425),[.07*g,.12,1],1.2,Y)
    }else{

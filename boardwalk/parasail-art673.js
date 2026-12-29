@@ -249,9 +249,9 @@ function rigging(parent){
   }
  }
  const v=()=>new T.Vector3(),tip=v(),left=v(),right=v(),reel=v(),rope=v(),part=v(),last=v();
- return {cable,update(rider,boat,canopy,tow){
-  left.fromArray(riser(-1)).applyMatrix4(rider.matrixWorld);
-  right.fromArray(riser(1)).applyMatrix4(rider.matrixWorld);
+ return {cable,update(rider,boat,canopy,tow,first,second){
+  left.fromArray(riser(-1)).applyMatrix4(first.matrixWorld);
+  right.fromArray(riser(1)).applyMatrix4(second.matrixWorld);
   for(let i=0;i<panels;i++){
    tip.copy(canopy.points[i]).applyMatrix4(canopy.sail.matrixWorld);
    line(i,i>=panels/2?left:right,tip)
@@ -280,12 +280,28 @@ export function parasailArt673(scene,signal){
  const root=rig(scene,'Parasailing'),hull=rig(root,'Parasail speedboat'),water=rig(root,'Water trail');
  const rider=rig(root,'Suspended rider'),pilot=rig(hull,'Skipper');
  const wake=motorWake(water),lines=rigging(root),chute=canopy(rider);
- towboat(hull);harness(rider);
+ const seat=rig(rider,'Port harness'),mate=rig(rider,'Starboard harness');
+ const cross=rig(rider,'Tandem spreader bar'),bar=batch();
+ rod(bar,[-.28,2.20,.16],[.28,2.20,.16],.037,ink,12);
+ rod(bar,[-.14,2.20,.16],[.14,2.20,.16],.042,mango,12);
+ for(const side of sides)rod(bar,[side*.12,2.2,.16],[side*.18,2.2,.16],.045,silver,12);
+ bar.staticMesh(cross);
+ towboat(hull);harness(seat);harness(mate);
  pilot.position.set(0,.25,-.16);
  // The towline contains world-space positions, so it cannot be parented
  // to the banked rider. The hull and the wake have separate roll angles.
  root.visible=false;
- let clock=0,skipper,loading=false;
+ let clock=0,skipper,loading=false,guest,boarding=false;
+ function visitor(){
+  if(guest||boarding)return;
+  boarding=true;
+  person({body:'fem',build:'average',skin:'#d99264',hair:'ponytail',hairColor:'#34241a',
+   top:'tee',topColor:'#ffc145',bottom:'shorts',bottomColor:'#1762ad',
+   shoes:'runners',shoeColor:'#fff8dd'},signal,true).then(m=>{
+    if(signal?.aborted){dispose(m.group);return}
+    guest=m;seat.add(m.group);m.group.visible=false
+   }).catch(()=>{})
+ }
  function crew(){
   if(loading||skipper)return;
   loading=true;
@@ -306,7 +322,18 @@ export function parasailArt673(scene,signal){
   hull.rotation.set(pitch,b.yaw,b.bank||0,'YXZ');
   water.position.copy(hull.position);water.rotation.y=b.yaw;wake(clock,b);
   rider.visible=active;lines.cable.visible=active;pilot.visible=active;
+  if(guest)guest.group.visible=!!(active&&s.ambient);
   if(!active)return;
+  seat.position.x=s.seat??0;
+  cross.visible=mate.visible=!!s.duo;
+  mate.position.x=-seat.position.x;
+  if(s.ambient){
+   visitor();
+   if(guest){
+    guest.group.userData.mount673={side:0,lift:f,bank:p.bank||0};
+    guest.update(dt,0,0)
+   }
+  }
   crew();
   if(skipper){
    const state=skipper.group.userData.ride518;
@@ -321,7 +348,7 @@ export function parasailArt673(scene,signal){
   sail.position.set(.081*sin(clock*1.4)*open,2.68+3.79*f+.043*flutter*open,-.19-.63*open);
   sail.rotation.set(-.52*open+.022*sin(clock*1.91),0,.023*sin(clock*1.45),'YXZ');
   hull.updateMatrixWorld(true);rider.updateMatrixWorld(true);
-  lines.update(rider,hull,chute,s.tow??1)
+  lines.update(rider,hull,chute,s.tow??1,seat,s.duo?mate:seat)
  }
  signal?.addEventListener('abort',()=>dispose(root),{once:true});
  return {tick}
