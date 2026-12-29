@@ -207,6 +207,39 @@ export function actions(v,r,group){
    rot('Spine',X,lean);rot('Spine1',Y,yaw);rot('Spine2',Z,tilt);
    rot('Neck',X,nod-lean*.55);rot('Neck',Y,-yaw*.55)
   }
+  if(group.userData.cycle682){
+   // All contact points follow the same rolled frame and fork pivot as
+   // the e-bike, independent of avatar proportions and animation clock.
+   k=1;
+   const cycle=group.userData.cycle682,scale=group.scale;
+   const steer=-.49*(cycle.steer||0),phase=cycle.crank||0;
+   const lean=cycle.lean||0,pitch=cycle.pitch||0;
+   const fit=smooth((1.036-(v.cfg?.h||1))/.27);
+   const local=(x,y,z)=>{
+    const X=x*cos(lean)-y*sin(lean),Y=y*cos(lean)+x*sin(lean);
+    return [(X-group.position.x)/scale.x,(Y*cos(pitch)-z*sin(pitch)-group.position.y)/scale.y,
+     (Y*sin(pitch)+z*cos(pitch)-group.position.z)/scale.z]
+   };
+   const offset=sub(local(0,.827+.106*scale.y,-.153+.057*fit),pos('Hips'));
+   for(let j=0;j<v.body.n;j++){
+    W[16*j+12]+=offset[0];W[16*j+13]+=offset[1];W[16*j+14]+=offset[2]
+   }
+   rot('Hips',Z,lean);rot('Hips',X,pitch);
+   body(.327+.142*fit+.09*Math.abs(steer)+.087*Math.min(1,Math.abs(cycle.speed||0)/13.5),
+     steer*.61,-lean*.18,-.132);
+   for(const [side,g] of both){
+    const foot=side+'Foot';
+    const ankle=local(g*.16,.345+g*.144*cos(phase)+.107*scale.y,.016+g*.144*sin(phase)-.072*scale.z);
+    reach(side+'UpLeg',side+'Leg',foot,ankle,[g*.182,-.08,1]);
+    direct(foot,side+'ToeBase',[.037*g,-.46-pitch,.889]);
+    const grip=local(.297*g*cos(steer)-.083*sin(steer),1.063,.499-.297*g*sin(steer)-.083*cos(steer));
+    const forward=unit([sin(steer),-.39,cos(steer)]),thumb=[-g*cos(steer),0,g*sin(steer)];
+    const wrist=sub(grip,mul(forward,.09/scale.x));
+    arm(side,wrist,forward,1.38,thumb);
+    arm(side,plus(wrist,sub(grip,palm(side))),forward,1.38,thumb)
+   }
+   return
+  }
   // Anchor the pelvis in the furniture frame, independently of avatar
   // size. Inclined seats support the back and heels, upright ones the feet.
   // Use the same joint targets on remote players and instanced visitors.

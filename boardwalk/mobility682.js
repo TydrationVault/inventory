@@ -1,0 +1,292 @@
+import {bikeStand682,bikeNear682,createCycle682,installCycleStand682,moveCycle682,poseCycle682} from './cycle682.js';
+import {berths682,cruiser682,drive682,deck682,deckMove682,seat682,poseBoat682,board682,swimExit682} from './cruiser682.js';
+
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const heading=s=>s.kind==='boat'?Math.PI-s.yaw:s.yaw;
+const by=(s,id)=>s?.riders.find(r=>r.id===id);
+const spare=s=>[1,2,3].filter(i=>!s.riders.some(r=>r.seat===i));
+const names=['Take helm','Co-pilot','Rear right','Rear left'];
+const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+export function mobility682(o){
+ const {scene,root,signal,openWin,meId,player,others,m,send,notice}=o;
+ const rides=new Map(),art=new Map(),restoreList=[],jumps=new Map();
+ installCycleStand682(scene,signal);
+ const hulls=berths682.map(()=>cruiser682(scene,signal));
+ const boats=()=>berths682.map((p,i)=>[...rides.values()].find(s=>s.berth===i)||{...p,berth:i,speed:0,steer:0});
+ const aboard=id=>{for(const s of rides.values())if(by(s,id))return s};
+ const own=()=>rides.get(meId),on=()=>aboard(meId),seat=()=>by(on(),meId)?.seat;
+ let sync=0,wait=0,sent=0,pending='',snap=false,prev='',lastTag='',near=null;
+ const busy=()=>!!(on()||pending==='start'||pending==='board'||pending==='water');
+ const style=document.createElement('style'),hud=document.createElement('div');
+ style.textContent=`
+ #bw:has(.mob682[data-active]:not([hidden])) .bw-use{visibility:hidden}
+ .mob682{position:absolute;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;z-index:24;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));width:max-content;max-width:min(70%,670px);padding:6px 8px;background:#051e36ed;border:1px solid #80c8db80;border-radius:17px;box-shadow:0 4px 18px #03172c52;color:white;font:700 14px/1.25 system-ui;text-align:center}
+ .mob682[hidden]{display:none!important}.mob682 span{padding:0 6px;color:#ffde8c}
+ .mob682 button,.mobPick682 button{font:inherit;padding:10px 13px;min-height:42px;border:1px solid #84dbdd77;border-radius:11px;background:#12495f;color:white;cursor:pointer;touch-action:manipulation}
+ .mob682 .go,.mobPick682 .gold{color:#092949;background:linear-gradient(#fff1b2,#ffc958);border-color:#ffeaad}
+ .mob682 .end{background:#552d40;border-color:#ef99ab99}.mob682 small{flex-basis:100%;color:#c0e3ee;font-size:12px}
+ .mob682.prompt{padding:0;border-radius:24px}.mob682.prompt button{border-radius:24px;font-size:16px;padding:12px 22px}
+ .mobPick682{display:grid;gap:12px;padding:8px;line-height:1.45}.mobPick682 .price{font-size:19px;color:#ffdb7f}
+ @media(max-width:740px),(pointer:coarse){.mob682{top:var(--top18,calc(8px + env(safe-area-inset-top)));bottom:auto;gap:4px;max-width:min(444px,calc(100% - 18px));box-sizing:border-box;font-size:12px;padding:5px}.mob682 button{min-height:44px;padding:7px 9px}.mob682.prompt{top:auto;bottom:32%;max-width:80%} #bw.tidy18:has(.mob682:not([hidden],.prompt)){--mobileRide65:calc(var(--mobH682,61px) / var(--ui63))!important}.mob682 small{font-size:11px}.mob682 span{padding:0 3px}}
+ `;
+ hud.className='mob682';hud.hidden=true;root.append(style,hud);
+ const packet=(op,extra={})=>send({t:'mobility682',op,...extra});
+ function request(op,extra){
+  if(pending)return;
+  pending=op;wait=Date.now()+14500;
+  if(!packet(op,extra)){pending='';notice('Reconnect to the Boardwalk to continue.');sync=0}
+ }
+ function choose(title,details,actions){
+  const panel=document.createElement('div');panel.className='rent673 mobPick682';
+  for(const [i,text] of details.entries()){const p=document.createElement('div');p.textContent=text;if(!i)p.className='price';panel.append(p)}
+  const win=openWin({title,node:panel});if(!win)return false;
+  [...actions,['Cancel',()=>{}]].forEach(([label,fn],i)=>{
+   const b=document.createElement('button');b.textContent=label;
+   if(!i){b.className='gold';b.setAttribute('data-primary654','')}
+   b.onclick=()=>{if(panel.isConnected&&!b.disabled){b.disabled=true;win.close();fn()}};
+   panel.append(b)
+  });
+  return true
+ }
+ function rent(kind){
+  const bike=kind==='bike',fee=bike?25:100;
+  return choose(bike?'E-Bike Rentals':'Marina cruiser',[
+    fee+' tickets · 5 minutes',
+    bike?'Ride anywhere on land. Deep water ends your ride and costs 10 extra tickets. You need 35 to start. Any unpaid penalty is collected at your next e-bike or boat rental.':
+    'Take the helm and bring up to three passengers for free. Stop to walk around, swim or pick up friends. Everyone returns to the marina when the rental ends.',
+    'Extend for '+fee+' tickets per 5 minutes. You decide each time.'
+  ],[[bike?'Unlock for 25 tickets':'Board for 100 tickets',()=>request('start',{kind})]])
+ }
+ function find(){
+  if(on()||pending||!o.outside())return null;
+  const s=own();
+  if(!s&&bikeNear682(m)&&o.ready())return 'bike';
+  if(!o.ready()&&!o.swimming())return null;
+  for(const b of rides.values())if(b.kind==='boat'&&b.until>Date.now()&&(!s||s===b)&&board682(b,m.x,m.z)&&
+     (s===b||b.riders.length< (by(b,b.owner)?4:3)&&spare(b).length))return b;
+  return null
+ }
+ function ask(){
+  const k=find();
+  if(!k)return false;
+  if(k==='bike')return rent(k);
+  if(k.owner===meId){request('board',{owner:meId,seat:0});return true}
+  return choose('Join the boat',['Passenger · Free',clock(Math.ceil((k.until-Date.now())/1000))+' left on this rental. Pick your seat.'],
+   spare(k).map(i=>[names[i],()=>request('board',{owner:k.owner,seat:i})]))
+ }
+ function swim(){
+  const s=on(),r=by(s,meId);if(!r||s.kind!=='boat')return;
+  const p=swimExit682(s,r.u??(r.seat%2?.8:-.8),r.v??(r.seat>=2?-1.92:0),boats());
+  if(p)request('swim',p);else notice('No clear water here. Try the other end of the boat.')
+ }
+ function command(action){
+  const s=on()||own();if(action==='ask')return ask();
+  if(!s||pending)return;
+  if(action==='end'&&s!==own())return Math.abs(s.speed)<.8?swim():notice('Wait for the boat to stop.');
+  if(action==='extend'&&(s!==own()||s.until-Date.now()>60000))return;
+  if(action==='swim')return on()&&Math.abs(s.speed)<.8?swim():notice('Stop the boat first.');
+  if(action==='aux'){
+   if(s.kind!=='boat'||!on())return;
+   if(s===own()&&seat()===0&&s.riders.some(q=>q.seat===-1))return request('seatCrew');
+   return hud.querySelector('[data-action="dock"]')?.click()
+  }
+  if(action==='sit')return request('sit',{seat:s.owner===meId?0:spare(s)[0]});
+  if(action==='extend')return choose('Extend rental',['5 more minutes · '+(s.kind==='bike'?25:100)+' tickets','Unused time carries over.'],[['Pay and extend',()=>request('extend')]]);
+  if(action==='end'&&s.kind==='boat')return choose('Return boat?',['End this cruise','Everyone on board will return to the marina.'],[['Return boat',()=>request('end')]]);
+  request(action)
+ }
+ function primary(){
+  if(!on())return ask();
+  const s=on();
+  if(s.until<=Date.now()){if(s===own())command('extend');return true}
+  if(s!==own()&&seat()!==-1&&by(s,s.owner)?.seat===0){notice('The driver needs to leave the helm first.');return true}
+  command(s.kind==='bike'?'end':seat()===-1?'sit':'deck');return true
+ }
+ const shell=root.closest('#bw');
+ const size=new ResizeObserver(()=>shell?.style.setProperty('--mobH682',(hud.offsetHeight+6)+'px'));size.observe(hud);
+ signal.addEventListener('abort',()=>{size.disconnect();shell?.style.removeProperty('--mobH682')},{once:true});
+ hud.onclick=e=>{const b=e.target.closest('button');if(b)command(b.dataset.action)};
+ function panel(now){
+  near=find();
+  const s=on()||own(),r=by(s,meId),mine=s?.owner===meId,bike=s?.kind==='bike';
+  const n=s?Math.ceil((s.until-now)/1000):0,stopped=s&&Math.abs(s.speed)<.8,moored=s&&!bike&&Math.hypot(s.x-berths682[s.berth].x,s.z-berths682[s.berth].z)<1.8;
+  const walking=s?.riders.some(q=>q.seat===-1);
+  const tag=[s?.owner,r?.seat,!!near,n,stopped,moored,pending,walking,o.outside(),o.pad()].join('/');
+  if(tag===lastTag)return;lastTag=tag;
+  hud.toggleAttribute('data-active',!!(near||r||pending));hud.hidden=!(near||s||pending)||!o.outside();hud.className='mob682';hud.replaceChildren();
+  if(hud.hidden)return;
+  const label=(text,el='span')=>{const b=document.createElement(el);b.textContent=text;hud.append(b);return b};
+  const button=(op,text,cl='')=>{const b=label(text,'button');b.dataset.action=op;b.className=cl};
+  if(pending){label(pending==='water'?'Bike lost · 10 ticket penalty':'One moment…');return}
+  const key=o.pad()?(window.BWPad?.prompt?.(window.BWPad?.button?.('interact')??2)||'X')+' · ':matchMedia('(pointer:coarse)').matches?'':'E · ';
+  if(!s&&near){hud.classList.add('prompt');button('ask',key+(near==='bike'?'Rent e-bike · 25 tickets':'Board as passenger'),'go');return}
+  if(!s)return;
+  label((bike?'E-bike':mine?'Cruiser':'Passenger')+' · '+(n>0?clock(n):'Time up · '+Math.max(0,n+30)+'s'));
+  if(near)button('ask',key+'Reboard','go');
+  if(n>0&&r&&!bike){
+   if(r.seat===-1)button('sit',key+(mine?'Take helm':'Sit down'),'go');
+   else if(mine||stopped&&by(s,s.owner)?.seat!==0)button('deck',key+(stopped?'Walk deck':'Stop & walk'),'go');
+   if(stopped)button('swim',o.pad()?'A · Jump in':'Jump in');
+   if(mine&&r.seat===0&&walking)button('seatCrew','Seat passengers');
+   if(moored&&stopped)button('dock','Step ashore');
+  }
+  if(mine&&n<=60)button('extend','+5 min · '+(bike?25:100)+' tickets','go');
+  if(mine)button('end',bike?(n>0?key:'')+'End ride':o.pad()?'B · Return boat':'Return boat','end');
+  if(n<=0)label(mine?'Extend to keep riding.':'Waiting for the driver to renew.','small');
+  else if(r?.seat===0&&walking)label('Waiting for passengers to sit down','small');
+  else if(!r&&!near)label('Swim to the boat to reboard · '+Math.round(Math.hypot(m.x-s.x,m.z-s.z))+' m','small');
+  else if(r?.seat===0&&n>286)label(o.pad()?'RT accelerate · LT brake · Left stick steer':matchMedia('(pointer:coarse)').matches?'Use the joystick to drive':'W accelerate · S brake / reverse · A D steer','small')
+ }
+ function remove(id){
+  rides.delete(id);art.get(id)?.dispose();art.delete(id);lastTag=''
+ }
+ function receive(msg){
+  const now=Date.now(),was=on(),role=seat();
+  if(msg.op==='error'){notice(msg.message);pending='';sync=now+1800}
+  if(msg.op==='paid'){
+   if(msg.action==='water')notice(msg.due?'Bike lost · '+msg.due+' tickets due next rental.':'Bike lost in deep water · 10 tickets');
+   if(msg.recovered)notice(msg.recovered+' tickets collected for an earlier water loss.');
+   pending=''
+  }
+  if(msg.op==='remove'){if(own()?.owner===msg.owner)pending='';remove(msg.owner)}
+  if(msg.op==='land'){
+   if(msg.wet&&was?.kind==='boat'){
+    const r=by(was,meId),p=r.seat<0?deck682(was,r.u,r.v):seat682(was,r.seat);
+    jumps.set(meId,{p,at:now})
+   }
+   if(was)was.riders=was.riders.filter(r=>r.id!==meId);
+   // Look back at the launch from outside its hull on splashdown.
+   if(msg.wet&&was?.kind==='boat')o.land({...msg,yaw:Math.atan2(was.x-msg.x,msg.z-was.z)});
+   else o.land(msg);
+   pending=''
+  }
+  if(msg.op==='sync')for(const id of rides.keys())if(!msg.states.some(s=>s.owner===id))remove(id);
+  for(const raw of msg.states||[msg.s]){
+   if(!raw)continue;
+   const b=rides.get(raw.owner),s={...raw,until:now+raw.ms};
+   if(b&&s.kind==='boat')for(const a of b.riders){
+    if(a.id!==meId&&!by(s,a.id)&&others.get(a.id)?.target?.z>62)
+     jumps.set(a.id,{p:a.seat<0?deck682(b,a.u,a.v):seat682(b,a.seat),at:now});
+   }
+   const a=by(b,meId),r=by(s,meId);
+   if(b&&b.kind===s.kind&&!msg.correct&&s.ms>0){
+    if(a?.seat===0&&r?.seat===0&&!s.riders.some(q=>q.seat<0)){
+     for(const k of ['x','y','z','yaw','speed','lean','steer','roll','crank','pitch','wet','deep'])s[k]=b[k]
+    }else if(r?.seat!==0&&a?.seat!==0&&Math.hypot(s.x-b.x,s.z-b.z)<5){
+     s.goal={x:s.x,y:s.y,z:s.z,yaw:b.yaw+Math.atan2(Math.sin(s.yaw-b.yaw),Math.cos(s.yaw-b.yaw))};
+     for(const k of ['x','y','z','yaw','roll','crank'])s[k]=b[k];
+    }
+    if(a?.seat===-1&&r?.seat===-1)Object.assign(r,a)
+   }
+   rides.set(s.owner,s);
+   if(r&&pending!=='extend'&&pending!=='end'&&pending!=='water'&&(!a||r.seat!==a.seat))pending=''
+  }
+  if((msg.correct&&pending==='water')||(msg.op==='state'&&pending==='seatCrew'))pending='';
+  if(!!was!==!!on()||role!==seat()){
+   snap=!!on()&&seat()!==-1;sent=0;prev='';o.transition()
+  }
+  panel(now)
+ }
+ function step(dt,x,z,jump,yaw){
+  const now=Date.now();
+  if(wait&&pending&&now>=wait){pending='';sync=0}
+  if(now>=sync&&o.outside())sync=now+(packet('sync')?8500:1400);
+  for(const s of rides.values()){
+   if(s.until+30000<=now&&sync-now>900)sync=now+500;
+   if(s.goal)for(const k of ['x','y','z','yaw'])s[k]+=(s.goal[k]-s[k])*(1-Math.exp(-dt*18));
+   if(s.kind==='bike'){
+    if(s.owner!==meId){s.roll=(s.roll||0)+dt*s.speed/.35;s.crank=(s.crank||0)+dt*Math.max(0,s.speed)}
+    if(!art.has(s.owner))art.set(s.owner,createCycle682(scene,signal));
+   }
+  }
+  const s=on(),r=by(s,meId),all=boats();
+  if(r&&snap){yaw=heading(s);snap=false}
+  if(r&&now<s.until&&!pending&&o.outside()){
+   let move;
+   if(r.seat===0&&!s.riders.some(q=>q.seat<0)){
+    const was=heading(s);
+    if(s.kind==='bike')moveCycle682(s,dt,x,-z,Math.max(0,z));
+    else drive682(s,dt,x,-z,z,all);
+    yaw+=heading(s)-was;
+    s.yaw%=Math.PI*2;
+    const {x:X,y,z:Z,yaw:angle,speed,steer,lean,wet}=s;
+    move={x:X,y,z:Z,yaw:angle,speed,steer,lean,wet};
+   }else if(r.seat===-1){
+    const c=Math.cos(yaw),d=Math.sin(yaw),vx=(x*c-z*d)*2.35,vz=(x*d+z*c)*2.35;
+    const {u,v}=r;deckMove682(s,r,dt,vx,vz);
+    r.walk=Math.hypot(u-r.u,v-r.v)/Math.max(.001,dt);
+    if(r.walk>.05)r.yaw=Math.atan2(vx,-vz);
+    move={u:r.u,v:r.v,walk:r.walk>.05,yaw:r.yaw};
+    if(jump)swim()
+   }
+   if(move&&(now>=sent||s.deep)){
+    const k=JSON.stringify(move);
+    if(prev!==k||s.deep){
+     if(packet('move',move)){
+      prev=k;sent=now+95;
+      if(s.deep){pending='water';wait=now+14500}
+     }
+    }
+   }
+  }
+  all.forEach((b,i)=>hulls[i].update(b));
+  for(const [id,b] of art)b.update(rides.get(id));
+  panel(now);return yaw
+ }
+ function pre(a){
+  const s=aboard(a.id),r=by(s,a.id);
+  poseCycle682(a,s?.kind==='bike'?s:null);
+  if(!r||s.kind==='bike')return;
+  a.model?.surf?.('idle',0);
+  return {walk:r.seat===-1?r.walk||0:0}
+ }
+ function pose(a){
+  const b=aboard(a.id),r=by(b,a.id),j=jumps.get(a.id);if(!r&&!j)return;
+  const pos=a.position.clone(),rot=a.pivot.quaternion.clone(),face=a.face,visible=a.spot.visible;
+  restoreList.push(()=>{a.position.copy(pos);a.pivot.quaternion.copy(rot);a.face=face;a.spot.visible=visible});
+  a.spot.visible=false;
+  if(!r){
+   const u=clamp((Date.now()-j.at)/590,0,1);a.position.lerp(j.p,1-u);a.position.y+=Math.sin(Math.PI*u)*.88;
+   if(u>=1)jumps.delete(a.id);return
+  }
+  if(b.kind==='bike'){a.position.set(b.x,b.y,b.z);a.pivot.rotation.y=Math.PI-b.yaw}
+  else if(r.seat>=0)poseBoat682(a,b,r.seat);
+  else{const p=deck682(b,r.u,r.v);a.position.set(p.x,p.y,p.z);a.pivot.rotation.y=Math.PI-r.yaw}
+ }
+ function restore(){while(restoreList.length)restoreList.pop()()}
+ function place(cam,yaw,pitch,radius){
+  const s=on();
+  if(!s){
+   if(!o.swimming())return false;
+   // Shorten the camera boom when orbiting a swimmer near either hull.
+   const target=player.position.clone();target.y+=.61;
+   const end=cam.position,dx=end.x-target.x,dz=end.z-target.z;
+   let clear=1;
+   for(const b of boats()){
+    if(Math.hypot(b.x-target.x,b.z-target.z)>15)continue;
+    const c=Math.cos(b.yaw),d=Math.sin(b.yaw);
+    for(let i=1;i<=32*clear;i++){
+     const t=i/32,x=target.x+dx*t-b.x,z=target.z+dz*t-b.z;
+     const u=x*c-z*d,v=x*d+z*c;
+     if(Math.abs(u)<1.62&&v> -3.31&&v<3.54&&target.y+(end.y-target.y)*t<2.08){
+      clear=Math.max(.08,t-.075);break
+     }
+    }
+   }
+   if(clear>=1)return false;
+   end.lerp(target,1-clear);end.y+=1.6*(1-clear);
+   cam.lookAt(target);cam.updateMatrixWorld();return true
+  }
+  const p=player.position.clone(),bike=s.kind==='bike',walk=seat()===-1;
+  if(!bike&&!walk){p.x=s.x;p.z=s.z}
+  p.y+=bike?1.08:walk?1.05:.64;
+  const range=clamp((radius||4)*(bike?1.28:walk?1.02:2.12)*(cam.aspect<.88?1.22:1),2,13);
+  const tilt=clamp(pitch+(walk?.15:.13),-.12,1.28),d=Math.cos(tilt)*range;
+  const eye=p.clone();eye.x-=Math.sin(yaw)*d;eye.z+=Math.cos(yaw)*d;eye.y+=Math.sin(tilt)*range;
+  if(bike)eye.lerp(p,1-clamp(o.fraction(p,eye),.16,1));
+  cam.position.copy(eye);cam.lookAt(p);cam.updateMatrixWorld();return true
+ }
+ signal.addEventListener('abort',()=>{restore();hud.remove();style.remove()},{once:true});
+ return {step,pre,pose,place,restore,busy,ask,primary,command,receive,driving:()=>seat()===0,
+  reset:()=>{sync=0;pending='';prev=''},rentBoat:()=>rent('boat'),interacting:()=>!!near||busy()}
+}

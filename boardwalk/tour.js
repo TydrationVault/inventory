@@ -91,7 +91,7 @@ export const tourStops=[
   'Launch the repaired sailboat by the mast. Steer through three gold pennants around the striped beacon. Mark Mack’s lost gear and sail home.',
   shot(missionSea.buoy.x,1.36,missionSea.buoy.z,pi-.41,9.25,2.72,10.28),'350 tickets'),
  stop('rentals','Beach Rentals','Ride the shoreline',
-  'At Beach Rentals, try Hot Dog tubing or parasailing solo or with a friend. Rent a kayak, surfboard or jet ski here. Board jet skis at the first marina slip to explore the ocean. ATVs are at the track garage. Mack’s mission rides are free.',
+  'At Beach Rentals, try Hot Dog tubing or parasailing solo or with a friend. Rent a kayak or surfboard here. Visit the marina for jet skis and four-seat cruisers. ATVs are at the track garage. Mack’s mission rides are free.',
   shot(rentals.x,1.91,rentals.z,Math.PI,11.1,1.37,10.2)),
  stop('buoys','Mack · Quest 1','Light the way',
   'Meet Mack at the tower on the far side of the marina. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',

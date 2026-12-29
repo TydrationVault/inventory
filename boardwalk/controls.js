@@ -433,14 +433,14 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   });
  }
  function poll(dt,vehicle=null,boardStep=''){
-  const atv=vehicle==='atv',ski=vehicle==='ski';
+  const atv=vehicle==='atv',road=vehicle==='road682',ski=vehicle==='ski'||road;
   syncAtvPrefs();
   if(onAtv!==atv){resetAtv();pressed.clear();zoomReady=false}
   onAtv=atv;noBoost=atv;
   let stickX=0;
   padCarve=analog=false;
   const blocked=paused||blurred||document.hidden||!!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');
-  const trimVisible=touch&&ski&&!blocked;
+  const trimVisible=touch&&ski&&!road&&!blocked;
   if((pitchKeys.style.display==='grid')!==trimVisible)pitchKeys.style.display=trimVisible?'grid':'none';
   if(!trimVisible&&trimFinger!==null)resetPitch();
   weightAxis=0;
@@ -476,7 +476,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   let [x,y]=radial(dx,dy,.08);
   const key=k=>+pressed.has(k);
   let mx=key('KeyD')-key('KeyA'),my=key('KeyS')-key('KeyW');
-  rx+=dt*1.85*(key('ArrowRight')-key('ArrowLeft'));if(ski)weightAxis=trimValue||key('ArrowUp')-key('ArrowDown');
+  rx+=dt*1.85*(key('ArrowRight')-key('ArrowLeft'));if(ski&&!road)weightAxis=trimValue||key('ArrowUp')-key('ArrowDown');
   else ry+=dt*(key('ArrowDown')-key('ArrowUp'));
   if(pad){
    const a=BWPad.movementAxes(pad),d=s.deadzone/100;
@@ -512,7 +512,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   }
   const look=clamp(rx,-1,1);
   if((mx||my)&&thumb&&dy<-.85){cancelRun();x=y=0}
-  checkHold();
+  if(road)disarm();else checkHold();
   const sprinting=autoRun||!!thumb&&dy<-.85;
   if(autoRun){x=0;y=-1}else{x+=mx;y+=my}
   if(jump||sprinting)crouch=false;

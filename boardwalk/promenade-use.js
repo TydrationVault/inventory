@@ -66,7 +66,8 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
      guide('Outfits & collectibles · Prize Shop','prizes'),
      guide('Decor & gifts · Pier Supply','market')]);
    case 'rack':
-    return show('Bike rack',[text('Parked bikes stay here. Find your next ride on the beach.'),
+    return show('Bike rack',[text('Find E-Bike Rentals on Shore Street, behind the bike rack near Souvenirs.'),
+     guide('E-Bike Rentals · Shore Street','ebike'),
      guide('ATV Rentals','atvShop'),guide('Jet skis · Marina','marina'),
      guide('Kayaks & surfboards · Beach Rentals','rentals'),guide('Surfboards · Surf School','surfSchool')]);
    case 'bin':

@@ -142,7 +142,7 @@ function canopy(b){
   // counter so the player and both hanging lanterns stay clear.
   const row=s>0?2.347:2.372;
   b.box(0,row,z,3.279,.445,.108,blue);
-  b.sign('BOARDS • KAYAKS • TOW RIDES',0,row,z+s*.073,3.19,.39,'#164764','#fff1cc',s>0?0:pi);
+  b.sign('SURFBOARDS • KAYAKS • TOW RIDES',0,row,z+s*.073,3.19,.39,'#164764','#fff1cc',s>0?0:pi);
   const x=s*2.047;
   for(const Z of [-1.686,1.627]){
    b.tube(x,2.826,Z,x,y(x,Z)-.071,Z,.018,.018,iron,5);

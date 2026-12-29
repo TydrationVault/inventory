@@ -32,23 +32,23 @@ const pages=[
  ['Town',[-64,-47,129,65],[
   ['cottage','Cottage',14,14],['beach_house','Beach House',41,13],['arena','Arena',64,16],['starter','Starter Home',87,13],
   ['juniperGuide','Juniper',85,42],['snacks64','Sundaes & Snacks',21,54],['souvenirs64','Souvenirs',56,54],
-  ['welcome','Welcome Center',42,84],['telescope64','Telescope',79,79]
+  ['ebike','E-Bikes',18,81],['welcome','Welcome Center',42,84],['telescope64','Telescope',79,79]
  ]],
  ['Rides',[-174,-21,284,235],[
   ['atvShop','ATV Rentals',31,10],['atvTrack64','ATV start',16,39],['quad','ATV pickup',55,21],
-  ['marina','Marina',52,34],['skiLaunch','Jet ski pickup',45,49],
+  ['ebike','E-Bikes',69,7],['marina','Marina',52,34],['skiLaunch','Jet ski pickup',45,49],
   ['rentals','Beach Rentals',82,19],['light64','Lighthouse',82,64],['redBoat','Red boat',62,84]
  ]]
 ]
 const directory=[
  ['Pier & games',['rings','cans','hoops','laser','prizes','market','dotGuide','trainer','wheel516','itemwheel517','vaultlive','bait','compassRose','jumpSpot','pierMiddle',...bayPoints.flatMap(({retired},i)=>retired?[]:['bay'+(i+1)])]],
  ['Beach & ocean',['rentals','marina','atvShop','surfSchool','kaiGuide','mackGuide','sand','tiki','coconut64','volley64','quad','skiLaunch','surfWest','surfLaunch','kayakLaunch','mooredBoat','sailboat','beachEast','beachWest','beachFarWest','buoy1','redBoat','beacon','pierBack','westMark','gearEast','gearMid','gearFar']],
- ['Shore Street & promenade',['welcome','starter','cottage','beach_house','arena','juniperGuide','snacks64','souvenirs64','telescope64']],
- ['Rides & tours',['atvTrack64','rentals','light64','atvShop','marina','quad','skiLaunch','redBoat']]
+ ['Shore Street & promenade',['welcome','ebike','starter','cottage','beach_house','arena','juniperGuide','snacks64','souvenirs64','telescope64']],
+ ['Rides & tours',['ebike','atvTrack64','rentals','light64','atvShop','marina','quad','skiLaunch','redBoat']]
 ]
 const names={
  beachEast:'East beach',beachWest:'West beach',beachFarWest:'Far west beach',bait:'Bait & Tackle · Marlow',market:'Pier Supply · Pip',
- trainer:'Pet Trainer · Rosie',tiki:'Tiki Bar · Coco',arena:'The Arena · Coach Rook',marina:'Marina · Jet ski rentals',
+ trainer:'Pet Trainer · Rosie',tiki:'Tiki Bar · Coco',arena:'The Arena · Coach Rook',ebike:'E-Bike Rentals · Shore Street',marina:'Marina · Jet skis & boats',
  rentals:'Beach Rentals · Tubing, parasailing & more',surfSchool:'Surf School · Boards',surfWest:'Board pickup · Beach Rentals',surfLaunch:'Surf launch · Kai’s lessons',coconut64:'Coconut palm · Coco #4',
  atvTrack64:'ATV track · Start & finish'
 }
@@ -146,7 +146,7 @@ export function chart(s,{pick,title,area,extra,tourAction}){
     if(u!==x||v!==y)me.classList.add('edge64')
    }
   }
-  if(i===4)list.append(el('p','trackNote64','Orange dots mark ATV jumps. Choose Beach Rentals for Hot Dog tubing and parasailing, or pick up your jet ski at the marina.'))
+  if(i===4)list.append(el('p','trackNote64','Orange dots mark ATV jumps. Choose Beach Rentals for Hot Dog tubing and parasailing, visit the marina for jet skis and cruisers, or ride an e-bike from Shore Street.'))
   for(const [n,[title,places]] of directory.entries()){
    if(i&&n!==i-1)continue
    const group=el('section','group64')

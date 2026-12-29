@@ -17,7 +17,8 @@ export function onSea(x,z){
  return Number.isFinite(x+z)&&x>=-124.01&&x<=110.01&&z>=shore-.16&&z<=far+.01
 }
 // Waterline capsules shared with the fleet's placement plan.
-const hulls=[...charterHulls,...marinaHulls,...oceanHulls];
+// The service ski sits east of the working launch. Reserve just its cradle.
+const hulls=[...charterHulls,...marinaHulls,...oceanHulls,[-48.65,64,-46.55,64,.67]];
 const hullFree=(x,z,pad)=>!hulls.some(([a,b,c,d,r])=>{
  const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
  return (x-a-t*u)**2+(z-b-t*v)**2<(r+pad)**2

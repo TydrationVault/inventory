@@ -1,9 +1,11 @@
+import * as T from './three.js?v=18a1fb25';
+import {vehicleBody} from './coast-vehicles.js';
 import {buildGarage} from './coast-garage.js';
 import {marinaOrigin,wharfRailLines} from './public-rails.js';
 
 // The harbormaster office is set into an L, with the wider gable towards
 // the beach and the projecting service wing looking east down the slips.
-// Dimensions below are local to (-68.30, 58.65). Heights are above sea level.
+// Dimensions below are local to marinaOrigin. Heights are above sea level.
 const pi=Math.PI,tau=2*pi,sides=[-1,1],floor=.86;
 const navy='paint:#113851',blue='paint:#1d678b',sea='paint:#18888c',teal='paint:#46adac';
 const ivory='paint:#fff3d5',cream='wood:#ffeac4',gold='paint:#f5b746',coral='paint:#df4e33';
@@ -313,22 +315,31 @@ function serviceHatch(b){
  }
  b.repeat('Coils of line',1.798,1.97,1.383,0,coil);
  b.repeat('Coils of line',1.067,1.944,.229,.513,coil);
+ // Matching ignition fobs hang from the chart desk at the rental counter.
+ for(const [i,c] of [teal,gold,coral].entries()){
+  const z=1.04+i*.184;
+  b.tube(1.58,1.96,z,1.58,2.294,z,.015,.015,brass,6);
+  b.tube(1.58,2.293,z,1.698,2.293,z,.015,.015,brass,6);
+  b.torus(1.672,2.253,z,.043,.007,brass,0,pi/2,0,10);
+  b.box(1.672,2.152,z,.038,.142,.078,c);
+  b.box(1.695,2.158,z,.01,.019,.055,ivory)
+ }
  // A brass bell and its press button.
  b.tube(2.031,1.973,.505,2.031,1.994,.505,.091,.095,navy);
  b.ball(2.031,2.019,.505,.08,.061,.08,brass,10);
  b.tube(2.031,2.067,.505,2.031,2.105,.505,.013,.031,brass);
  // Cast nameboard across the hatch and matching lettering over both gables.
  b.box(2.552,3.596,.75,.14,.597,2.422,navy);
- b.sign('MARINA',2.636,3.596,.75,2.309,.512,'#0f3a51','#ffe4ac',pi/2);
+ b.sign('MARINA RENTALS',2.636,3.596,.75,2.309,.512,'#0f3a51','#ffe4ac',pi/2);
  // Match the rental panels on the beach. All three faces share one
  // engraving and remain above the lanterns and service opening.
  b.box(2.552,3.074,.75,.117,.398,2.35,navy);
- b.sign('JET SKI RENTALS',2.622,3.074,.75,2.26,.35,'#125354','#fff1cc',pi/2);
+ b.sign('JET SKIS • BOATS',2.622,3.074,.75,2.26,.35,'#125354','#fff1cc',pi/2);
  for(const s of sides){
   b.box(-1.32,3.439,s*2.502,2.962,.569,.124,navy);
-  b.sign('MARINA',-1.32,3.439,s*2.577,2.776,.482,'#0f3a51','#ffe4ac',s>0?0:pi);
+  b.sign('MARINA RENTALS',-1.32,3.439,s*2.577,2.776,.482,'#0f3a51','#ffe4ac',s>0?0:pi);
   b.box(-1.32,2.934,s*2.502,2.35,.398,.117,navy);
-  b.sign('JET SKI RENTALS',-1.32,2.934,s*2.572,2.26,.35,'#125354','#fff1cc',s>0?0:pi);
+  b.sign('JET SKIS • BOATS',-1.32,2.934,s*2.572,2.26,.35,'#125354','#fff1cc',s>0?0:pi);
   for(const d of sides){
    b.box(-1.32+d*1.184,3.439,s*2.408,.131,.416,.116,oak);
    b.box(-1.32+d*1.089,3.791,s*2.499,.072,.255,.084,bronze)
@@ -348,5 +359,18 @@ export function buildServices(kit){
  buildGarage(kit);
  const b=kit.build('Marina',marinaOrigin[0],0,marinaOrigin[1]);
  wharf(b);shell(b);roof(b);serviceHatch(b);
- b.finish()
+ // Retain the first active ski at (-51,64). The second ski is on a
+ // lift cradle inside the same slip, clear of the bow-out lane.
+ const u=-47.6-marinaOrigin[0],v=64-marinaOrigin[1];
+ for(const x of [-.91,.91]){
+  b.box(u+x,-.096,v,.175,.248,1.455,navy);
+  for(const s of sides)b.box(u+x,.043,v+s*.631,.158,.36,.126,gold)
+ }
+ for(const s of sides)b.box(u,-.006,v+s*.321,2.45,.08,.123,steel);
+ const wharfGroup=b.finish(),rack=new T.Group();
+ rack.name='Marina • jet ski service cradle';
+ rack.position.set(u,.168,v);
+ rack.rotation.y=-pi/2;wharfGroup.add(rack);
+ const display=vehicleBody(rack,true,kit.signal,0x00a29f);
+ display.animate(0,0,false,{beaching:true})
 }
