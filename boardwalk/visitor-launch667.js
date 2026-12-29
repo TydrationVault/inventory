@@ -1,10 +1,14 @@
 import * as land from './land.js?v=2612271115';
 import {directions} from './directions.js';
 import {swimLane24} from './seas.js?v=2612271115';
+import {swimPath24} from './mission-route24.js';
 
-export const flightSeconds=2.05;
-export const launchChance=.60;
+export const flightSeconds=3.55;
+export const chaseSpeed670=8.20;
+export const swimSpeed670=3.6;
 const tide=.045;
+const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const exits=[-95,-82,-75,-47,-41,-34,-29,-22,-15,-9,9,16,25,38,47,55,59,72,79,86];
 export function landing(x,z){
  if(x>89.6||x< -123.6||z< -26.8||z>178)return;
  const ground=land.valid(x,z);
@@ -12,19 +16,49 @@ export function landing(x,z){
  if(z>=60.18&&!land.surface(x,z)&&swimLane24(x,z))return {x,y:tide,z,swim:true}
 }
 export function findLaunch(from,yaw){
- for(let distance=42;distance>=9;distance--){
-  const end=landing(from.x+distance*Math.sin(yaw),from.z+distance*Math.cos(yaw));
-  if(end)return end
+ for(const offset of [0,.5,-.5,1,-1,1.6,-1.6,Math.PI]){
+  for(let distance=42;distance>=9;distance--){
+   const end=landing(from.x+distance*Math.sin(yaw+offset),from.z+distance*Math.cos(yaw+offset));
+   if(end)return end
+  }
  }
 }
 export function returnPath(){
  const guide=directions(land);
+ const distance=(from,path)=>{
+  let length=0;
+  for(const p of path){length+=gap(from,p);from=p}
+  return length
+ };
  return (from,to,swimming)=>{
-  const dist=Math.hypot(to.x-from.x,to.z-from.z);
+  const dist=gap(from,to);
   const x=to.x+(from.x-to.x)*Math.min(1,1.19/(dist||1));
   const z=to.z+(from.z-to.z)*Math.min(1,1.19/(dist||1));
   const floor=land.valid(x,z,to.y);
-  const goal=floor&&Math.abs(floor[0]-to.y)<.25?{x,z}:to;
-  return guide(from,'',goal.x,goal.z,false,swimming).path24.slice(1)
+  const goal=floor&&Math.abs(floor[0]-to.y)<.25?{x,y:floor[0],z}:to;
+  if(!swimming)return guide.shortest(from,goal)||[];
+  const candidates=exits.map(x=>({x,z:59.76,y:0})).filter(q=>land.valid(q.x,q.z)?.[1]==='sand'&&swimLane24(q.x,60.5));
+  const estimate=q=>gap(from,q)/swimSpeed670+gap(q,goal)/chaseSpeed670;
+  candidates.sort((a,b)=>estimate(a)-estimate(b));
+  let best=Infinity,path=[];
+  for(const shore of candidates){
+   if(estimate(shore)>=best)break;
+   const landPath=guide.shortest(shore,goal);
+   if(!landPath)continue;
+   const waterPath=swimPath24(from,shore);
+   if(!waterPath.length)continue;
+   const duration=distance(from,waterPath)/swimSpeed670+distance(shore,landPath)/chaseSpeed670;
+   if(duration<best){best=duration;path=[...waterPath,...landPath]}
+  }
+  return path
+ }
+}
+export function escapePoint670(from,away,valid){
+ for(const angle of [0,.5,-.5,1,-1,1.55,-1.55,2.1,-2.1]){
+  for(const range of [12,7,3]){
+   const x=from.x+range*Math.sin(away+angle),z=from.z+range*Math.cos(away+angle);
+   const ground=valid(x,z,from.y);
+   if(ground&&Math.abs(ground[0]-from.y)<1)return {x,y:ground[0],z}
+  }
  }
 }

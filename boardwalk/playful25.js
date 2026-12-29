@@ -1,6 +1,7 @@
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry} from './three.js?v=18a1fb25';
-import {findLaunch,flightSeconds,landing,launchChance,returnPath} from './visitor-launch667.js';
+import {escapePoint670,findLaunch,flightSeconds,landing,returnPath} from './visitor-launch667.js';
+import {visitorFlame670} from './visitor-flame670.js';
 
 const key='bw.punch.controls';
 const defaults={code:'KeyF',pad:11};
@@ -10,10 +11,8 @@ const keyName=code=>code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ').rep
  .replace(/([a-z])([A-Z])/g,'$1 $2');
 export const contactTime658=.29;
 export const recoveryTime658=2.34;
-const cooldown=10000;
-const superCooldown=120000;
-const tumbleAt=.23;
-const tumbleDuration=event=>event.launch?.swim?flightSeconds+.19:recoveryTime658+(event.launch?flightSeconds-.78:0);
+const cooldown=120000;
+const tumbleDuration=event=>event.launch.swim?flightSeconds+.19:recoveryTime658+flightSeconds-.78;
 let binding={...defaults};
 try{
  const saved=JSON.parse(localStorage.getItem(key));
@@ -28,8 +27,8 @@ function save(){
 }
 export function bindPunch658(panel){
  const section=document.createElement('section');section.className='vc5164';
- const title=document.createElement('h3');title.textContent='Punch a visitor';
- const help=document.createElement('p');help.textContent='Face an adult visitor to punch. Normal punches have a 10-second cooldown. When ready, a super punch has a 60% chance and takes two minutes to recharge. Quest characters are protected.';
+ const title=document.createElement('h3');title.textContent='Super Punch';
+ const help=document.createElement('p');help.textContent='Face a nearby adult visitor to Super Punch. A landed hit takes two minutes to recharge. Quest characters are protected.';
  const row=document.createElement('div');row.className='atvBindRow655';
  const name=document.createElement('strong');name.textContent='Punch';
  const keyboard=document.createElement('button');keyboard.type='button';keyboard.className='bw-b';keyboard.setAttribute('aria-label','Punch keyboard');
@@ -56,7 +55,7 @@ export function bindPunch658(panel){
 }
 
 export function playableTarget658(g,m,yaw,valid,peers,reach=1.22){
- if(!g.root.visible||!g.model||!g.placed||!g.route||g.s<.87||g.bench||g.ball||g.duck>.15||g.task>0||g.motion?.seat||g.busy25||g.nudge25||g.punchReturn667)return false;
+ if(g.superPunch668!==true||!g.root.visible||!g.model||!g.placed||!g.route||g.s<.87||g.bench||g.ball||g.duck>.15||g.task>0||g.motion?.seat||g.busy25||g.nudge25||g.punchReturn667)return false;
  const p=g.root.position,dx=p.x-m.x,dz=p.z-m.z,d2=dx*dx+dz*dz;
  if(Math.abs(p.y-m.y)>.39||d2<.25*.25||d2>reach*reach||(dx*Math.sin(yaw)+dz*Math.cos(yaw))<.71*Math.sqrt(d2))return false;
  for(let i=1;i<=7;i++){
@@ -136,16 +135,30 @@ function savedDeadline(storage,now,max){
  }catch{return 0}
 }
 export function playful25({root,scene,signal,player,m,meId,others,town,audio,allowed,valid,send,canWatch=()=>true,clock=Date.now}){
- const storage='bw.punch.cooldown:'+meId;
- const superStorage='bw.punch.superCooldown:'+meId,started=clock();
- let deadline=savedDeadline(storage,started,cooldown),superDeadline=savedDeadline(superStorage,started,superCooldown);
+ const storage='bw.punch.superCooldown:'+meId;
+ let deadline=savedDeadline(storage,clock(),cooldown);
  let walkers=[],active=null,nearby=null,nextCheck=0;
  const dust=punchDust(scene);
+ const fire=visitorFlame670(scene);
  const remote=new Map(),returning=new Map();
  const button=document.createElement('button');button.type='button';button.className='punch658';button.hidden=true;root.append(button);
  const title=document.createElement('span'),bindHint=document.createElement('kbd');
  button.append(title,bindHint);
  window.addEventListener('bwinputchange',()=>{nextCheck=0},{signal});
+ function saveCooldown(until){
+  deadline=Math.max(deadline,until);nextCheck=0;
+  try{localStorage.setItem(storage,String(deadline))}catch{}
+ }
+ function syncCooldown(remain,rejected=false){
+  if(!Number.isFinite(remain)||remain<=0)return;
+  // The room shares the same cooldown across reconnects and devices.
+  if(rejected&&active?.hit){
+   const {g}=active,p=g.nudge25.from;
+   for(const v of [g.root.position,g.position,g.previous,g.src,g.dest,g.last])v?.copy(p);
+   end();deadline=0
+  }
+  saveCooldown(clock()+Math.min(cooldown,remain))
+ }
  function available(){
   return !signal.aborted&&!document.hidden&&allowed()&&player.model?.group&&
    !document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')&&
@@ -168,6 +181,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   const g=available()&&nearby&&eligible(nearby,1.34)?nearby:target();
   if(!g)return false;
   const now=clock();nextCheck=0;
+  deadline=Math.max(deadline,savedDeadline(storage,now,cooldown));
   if(now<deadline)return true;
   const rig=player.model.group.userData;
   const p=g.root.position,a=player.pivot.rotation.y;
@@ -196,25 +210,19 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   const {g}=event;
   delete g.punchWindup;
   const response=g.nudge25={age:0,fall:true,dx,dz,pushed:0};
-  if(event.launch){
-   response.from=g.root.position.clone();response.launch=event.launch;
-   response.lift=0;
-  }
+  response.from=g.root.position.clone();response.launch=event.launch;
+  response.lift=0;
   if(g.motion)g.motion.nudge25=response;
   if(g.model.group)g.model.group.userData.nudge25=response;
   event.hit=true;
   dust?.play(now,g.root.position,g.s,dx,dz);
   if(volume>0){
    audio.punch658?.(volume);
-   if(event.launch)audio.punchLine667?.('launch',g,volume);
+   audio.punchLine667?.('launch',g,volume);
   }
  }
- function fall(event,age,volume=1){
+ function fall(event,age){
   event.g.nudge25.age=age;
-  if(!event.launch&&volume>0&&!event.tumbled&&age>=tumbleAt&&age<tumbleAt+.24){
-   event.tumbled=true;
-   audio.punchFall667?.(volume)
-  }
   if(event.launch?.swim&&!event.splashed&&age>=flightSeconds){
    event.splashed=true;
    if(Math.hypot(event.launch.x-m.x,event.launch.z-m.z)<17)audio.splash?.()
@@ -237,12 +245,18 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
  function retaliation(g,entry,p,q,now){
   const {victim,attack}=entry,age=(now-attack.at)/1000;
   const anim=g.nudge25;
-  if(age>.71)return false;
-  anim.age=age;
+  if(age>.71&&(!attack.hit||age>2.08))return false;
+  anim.age=Math.min(age,.71);
+  if(attack.hit&&!attack.spoke&&age>=contactTime658+.12){
+   attack.spoke=true;
+   const distance=Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z);
+   if(distance<22)audio.punchLine667?.('counter',g,Math.max(.18,1-distance/23))
+  }
   if(attack.checked||age<contactTime658)return true;
   attack.checked=true;
   const dx=q.x-p.x,dz=q.z-p.z,gap=Math.hypot(dx,dz);
   if(victim.air?.flying||!canReach(p,q,gap)||dx*Math.sin(attack.heading)+dz*Math.cos(attack.heading)<gap*.71)return true;
+  attack.hit=true;
   victim.punchRecoil669={at:now,dx:dx/gap,dz:dz/gap};
   dust?.play(now,q,1,dx/gap,dz/gap);
   const ear=Math.hypot(m.x-q.x,m.y-q.y,m.z-q.z);
@@ -256,8 +270,17 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    if(canWatch()&&q){
     const gap=Math.hypot(p.x-q.x,p.z-q.z);
     const ear=Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z);
-    if(entry.attack){
-     if(retaliation(g,entry,p,q,now))continue
+    if(entry.depart){
+     while(entry.path[0]&&Math.hypot(p.x-entry.path[0].x,p.z-entry.path[0].z)<.25)entry.path.shift();
+     route.goal=entry.path[0]||null;
+     if(route.goal&&now<entry.depart)continue
+    }else if(entry.attack){
+     if(retaliation(g,entry,p,q,now))continue;
+     const away=Math.atan2(q.x-p.x,q.z-p.z)+Math.PI;
+     clearFall(g);entry.attack=null;entry.depart=now+2600;
+     const exit=escapePoint670(p,away,valid);
+     entry.path=exit?entry.plan(p,exit,false):[];
+     if(entry.path.length){route.goal=entry.path[0];continue}
     }else if(!route.swim&&!victim.air?.flying&&canReach(p,q,gap)){
      const heading=Math.atan2(q.x-p.x,q.z-p.z);
      g.heading=g.before=g.py=g.ry=heading;
@@ -267,18 +290,17 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
      const pose=g.nudge25={age:0,punch:true,side:0};
      if(g.motion)g.motion.nudge25=pose;
      if(g.model.group)g.model.group.userData.nudge25=pose;
-     if(ear<19)audio.punchLine667?.('return',g,Math.max(.18,1-ear/20));
      continue
     }else{
      while(entry.path[0]&&Math.hypot(p.x-entry.path[0].x,p.z-entry.path[0].z)<.18)entry.path.shift();
-     if(now>=entry.recheck&&(!entry.path.length||!entry.last||Math.hypot(q.x-entry.last.x,q.z-entry.last.z)>.9)){
-      entry.recheck=now+650;entry.last={x:q.x,z:q.z};
+     if(now>=entry.recheck&&(!entry.path.length||!entry.last||Math.hypot(q.x-entry.last.x,q.z-entry.last.z)>.7)){
+      entry.recheck=now+440;entry.last={x:q.x,z:q.z};
       entry.path=entry.plan(p,q,route.swim);
       if(!entry.path.length)entry.path=entry.plan(p,entry.from,route.swim);
      }
      route.goal=entry.path[0]||null;
      if(route.goal&&!route.swim&&ear<19&&now>=entry.nextYell){
-      entry.nextYell=now+5300;
+      entry.nextYell=now+3850;
       audio.punchLine667?.('chase',g,Math.max(.16,1-ear/21))
      }
      continue
@@ -290,9 +312,9 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
  }
  function receive(id,v){
   const actor=others.get(String(id));
-  if(!canWatch()||!actor||actor.removed||remote.has(actor)||!Array.isArray(v)||![6,9].includes(v.length)||!v.every(Number.isFinite)||!Number.isInteger(v[0]))return;
+  if(!canWatch()||!actor||actor.removed||remote.has(actor)||!Array.isArray(v)||v.length!==9||!v.every(Number.isFinite)||!Number.isInteger(v[0]))return;
   const [slot,x,y,z,dx,dz]=v,g=walkers[slot];
-  if(!g?.model||!g.placed||!g.route||g.s<.87||g.nudge25||g.punchReturn667||g===active?.g)return;
+  if(g?.superPunch668!==true||!g.model||!g.placed||!g.route||g.s<.87||g.nudge25||g.punchReturn667||g===active?.g)return;
   const floor=valid(x,z,y);
   if(!floor||Math.abs(floor[0]-y)>.20)return;
   const span=Math.hypot(dx,dz);
@@ -300,7 +322,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   const p=actor.target;
   if(!p||Math.hypot(p.x-x,p.z-z)>3.1)return;
   const facing=Math.atan2(dx,dz),view={punch:true,age:0,side:0,facing};
-  const launch=v.length===9&&g.superPunch668===true?landing(v[6],v[8]):null;
+  const launch=landing(v[6],v[8]);if(!launch)return;
   actor.punchPose667=view;
   remote.set(actor,{g,time:clock(),view,x,y:floor[0],z,dx:dx/span,dz:dz/span,hit:false,launch})
  }
@@ -318,14 +340,13 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
       g.heading=g.before=g.ry=g.py=Math.atan2(-dx,-dz);
       hit(event,now,dx,dz,volume)
      }
-     if(event.hit)fall(event,age-contactTime658,volume)
+     if(event.hit)fall(event,age-contactTime658)
     }
     continue
    }
    delete actor.punchPose667;
    if(event.hit){
-    if(canWatch()&&!actor.removed&&event.launch)startReturn(event,actor);
-    else if(canWatch()&&!actor.removed&&!event.launch&&volume>0)audio.punchLine667?.('quip',g,volume);
+    if(canWatch()&&!actor.removed)startReturn(event,actor);
     clearFall(g)
    }
    remote.delete(actor)
@@ -341,7 +362,8 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    button.hidden=!nearby||!available();
    if(!button.hidden){
     const mode=BWPad.mode(),hint=mode==='pad'?BWPad.prompt(binding.pad,BWPad.current()):mode==='touch'?'':keyName(binding.code);
-    const label=now<deadline?'Punch in '+Math.ceil((deadline-now)/1000)+'s':'Punch';
+    const left=Math.ceil((deadline-now)/1000);
+    const label=left>0?'Super Punch in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Super Punch';
     if(title.textContent!==label)title.textContent=label;
     if(bindHint.textContent!==hint)bindHint.textContent=hint;
     bindHint.hidden=!hint;
@@ -356,25 +378,15 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    if(age>.46||!eligible(g,1.34)||now<deadline)return end();
    const p=g.root.position,dx=p.x-m.x,dz=p.z-m.z,len=Math.hypot(dx,dz);
    const slot=walkers.indexOf(g);
-   superDeadline=Math.max(superDeadline,savedDeadline(superStorage,now,superCooldown));
-   if(g.superPunch668===true&&now>=superDeadline&&Math.random()<launchChance)
-    active.launch=findLaunch(p,player.pivot.rotation.y);
-   const launch=active.launch;
-   if(slot>=0)send?.({t:'punch667',v:[slot,p.x,p.y,p.z,...(launch?[launch.x,launch.y,launch.z]:[])]});
+   const launch=findLaunch(p,player.pivot.rotation.y);
+   if(slot<0||!launch)return end();
+   active.launch=launch;
+   send?.({t:'punch667',v:[slot,p.x,p.y,p.z,launch.x,launch.y,launch.z]});
    hit(active,now,dx/len,dz/len);
-   deadline=now+cooldown;nextCheck=0;
-   if(launch)superDeadline=now+superCooldown;
-   try{
-    localStorage.setItem(storage,String(deadline));
-    if(launch)localStorage.setItem(superStorage,String(superDeadline))
-   }catch{}
+   saveCooldown(now+cooldown)
   }
   if(active.hit&&fall(active,age-contactTime658)){
-   if(active.launch&&canWatch())startReturn(active,player);
-   else if(!active.launch&&canWatch()){
-    const p=g.root.position,volume=Math.max(0,1-Math.hypot(p.x-m.x,p.y-m.y,p.z-m.z)/18);
-    if(volume>0)audio.punchLine667?.('quip',g,volume)
-   }
+   if(canWatch())startReturn(active,player);
    end()
   }
  }
@@ -382,9 +394,12 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   end();
   for(const [actor,event] of remote){delete actor.punchPose667;if(event.hit)clearFall(event.g)}
   for(const [g,entry] of returning){if(entry.attack)clearFall(g);delete g.punchReturn667}
-  returning.clear();remote.clear();button.remove();dust?.dispose()
+  returning.clear();remote.clear();button.remove();dust?.dispose();fire?.dispose()
  },{once:true});
- return {attach:a=>{walkers=a},tick,draw(cam){dust?.draw(clock(),cam,canWatch())},pad:choose,receive,
+ return {attach:a=>{walkers=a},tick,draw(cam){
+  const now=clock(),shown=canWatch();
+  dust?.draw(now,cam,shown);fire?.draw(now,cam,returning,shown)
+ },pad:choose,receive,syncCooldown,
   holds:button=>punchPad658(button)&&!!(nearby||active)&&available(),
   get flight(){
    const n=active?.g.nudge25;

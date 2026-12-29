@@ -878,7 +878,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(a.model?.group){
    const data=a.model.group.userData;
    const recoil=a.punchRecoil669,recoilAge=recoil&&(Date.now()-recoil.at)/1000;
-   if(recoil&&recoilAge<1.03&&!wet&&!a.air.flying){
+   if(recoil&&recoilAge<1.92&&!wet&&!a.air.flying){
     const y=a.pivot.rotation.y;
     data.recoil669={age:recoilAge,retaliation:true,
      forward:recoil.dx*Math.sin(y)+recoil.dz*Math.cos(y),
@@ -1102,6 +1102,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
    let [x,z,dx,dy,jog,jump]=input.poll(dt,surf.patrol.vehicle,surf.patrol.state?.boardStep);
+   if(player.punchRecoil669&&Date.now()-player.punchRecoil669.at<1500){
+    x=z=jog=jump=drive=0;input.cancelRun?.()
+   }
    if(job?.palm){
     if(jump)job.cancel();
     input.stand();x=z=dx=dy=jog=jump=drive=0
@@ -1572,7 +1575,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     const current=tour=tourPanel(host,close,()=>{tour=null});
     return ()=>current.cancel()
    },
-   laserPeer661,punchPeer667:nudge25.receive,
+   laserPeer661,punchPeer667:nudge25.receive,syncSuper670:nudge25.syncCooldown,
    laserLeader662:leader=>fair.stand('laser').userData.laser.leader(leader),
    court(id){
     if(dead||tour||current||arcade||surf.wet)throw Error('Station busy');

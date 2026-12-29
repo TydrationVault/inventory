@@ -2,7 +2,7 @@
 // individually rigged walkers. Steering uses simulation positions, never a
 // projected position, render visibility or the player's camera swing.
 import {valid,surface} from './land.js?v=2612271115';
-import {flightSeconds} from './visitor-launch667.js';
+import {chaseSpeed670,flightSeconds,swimSpeed670} from './visitor-launch667.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const fan=[0,.25,-.25,.55,-.55,.92,-.92,1.29,-1.29,1.64,-1.64];
@@ -73,11 +73,12 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
   g.heading+=clamp(turn,-dt*(n.fall?19:6.7),dt*(n.fall?19:6.7));
   g.speed=g.vx=g.vz=0;return 0
  }
- if(g.punchReturn667){
+ const chase=!!g.punchReturn667;
+ if(chase){
   const route=g.punchReturn667,{goal}=route;
   if(!goal){g.speed=g.vx=g.vz=0;return 0}
   if(route.swim){
-   const dx=goal.x-p.x,dz=goal.z-p.z,len=Math.hypot(dx,dz),speed=Math.min(2.67,len/dt);
+   const dx=goal.x-p.x,dz=goal.z-p.z,len=Math.hypot(dx,dz),speed=Math.min(swimSpeed670,len/dt);
    if(len>.001){
     p.x+=dx/len*speed*dt;p.z+=dz/len*speed*dt;
     g.heading+=clamp(delta(Math.atan2(dx,dz),g.heading),-dt*7,dt*7)
@@ -88,13 +89,13 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
    }else p.y=.045;
    g.speed=speed;g.vx=g.vz=0;return speed
   }
-  X=goal.x;Z=goal.z;limit=4.35
+  X=goal.x;Z=goal.z;limit=chaseSpeed670
  }
  const dx=X-p.x,dz=Z-p.z,d=Math.hypot(dx,dz);
  // Align before starting a step. Slow at a destination and face the
  // counter only after the last planted foot, even on a reversed route.
  const heading=g.heading,aim=d>.022?Math.atan2(dx,dz):look;
- const speed=Math.min(limit,Math.sqrt(10*d),d/dt,g.speed+dt*6.2);
+ const speed=Math.min(limit,Math.sqrt((chase?24:10)*d),d/dt,g.speed+dt*(chase?15:6.2));
  let desired=aim,travel=0;
  if(d>.022){
   collect(g,p,crowd,locals);
@@ -122,7 +123,8 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
   if(Number.isFinite(best))travel=speed
  }
  const turn=delta(desired,heading);
- g.heading=heading+clamp(turn,-dt*4.95,dt*4.95);
+ const turnStep=(chase?11:4.95)*dt;
+ g.heading=heading+clamp(turn,-turnStep,turnStep);
  // The body travels where its feet face. Abrupt changes of course or a
  // blocked tangent become a pivot in place, never a lateral glide.
  const step=travel*dt*clamp(1.48-Math.abs(turn),0,1);

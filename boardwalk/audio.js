@@ -418,10 +418,8 @@ export function soundscape(signal,settings,ctx,places=null){
  }
  const lastImpact=new Map();
  const punchImpact='visitor-impact668';
- const tumbleClip='visitor-tumble667';
- const quips={f:['visitor-quip-f1-668','visitor-quip-f2-668'],m:['visitor-quip-m1-668','visitor-quip-m2-668']};
- const punchClips=new Map([punchImpact,tumbleClip,'visitor-launch667','visitor-return-f667','visitor-return-m667',
-  'visitor-chase-f669','visitor-chase-m669',...quips.f,...quips.m]
+ const punchClips=new Map([punchImpact,'visitor-launch667','visitor-chase-f669','visitor-chase-m669',
+  'visitor-counter-f670','visitor-counter-m670']
   .map(key=>[key,load(key).catch(()=>{})]));
  function punchAudio668(key,volume,playClip){
   const audible=()=>!dead&&!signal.aborted&&volume>0&&!settings.muted&&settings.effects>0&&settings.master>0&&!document.hidden&&ac.state==='running';
@@ -438,21 +436,13 @@ export function soundscape(signal,settings,ctx,places=null){
  function punchLine667(line,g,volume){
   const feminine=g.model.voice153?g.model.voice153==='female':[0,3,4,6,8,10,12].includes(g.style??g.id);
   const voice=feminine?'f':'m';
-  let key;
-  if(line==='quip'){
-   const last=g.punchQuip668??((g.id||0)%2);
-   const next=g.punchQuip668=1-last;
-   key=quips[voice][next]
-  }else if(line==='chase')key='visitor-chase-'+voice+'669';
-  else key=line==='launch'?'visitor-launch667':'visitor-return-'+voice+'667';
+  const key=line==='launch'?'visitor-launch667':line==='chase'?'visitor-chase-'+voice+'669':'visitor-counter-'+voice+'670';
   punchAudio668(key,volume,clip=>{
-   const fade=line==='launch'?clip.duration*.79:.08;
-   voiceFree=Math.max(voiceFree,play(key,feet,0,clip.duration,.008,fade,1,volume*1.15)+.08);
+   const rate=line==='launch'?.75:1;
+   const fade=line==='launch'?clip.duration*.77/rate:.08;
+   voiceFree=Math.max(voiceFree,play(key,feet,0,clip.duration,.008,fade,rate,volume*1.15)+.08);
    hushVisitors(true)
   })
- }
- function punchFall667(volume=1){
-  punchAudio668(tumbleClip,volume,clip=>play(tumbleClip,feet,0,clip.duration,.004,.042,.965+Math.random()*.07,1.04*volume))
  }
  function fairCue(key){
   if(dead||settings.muted||document.hidden||ac.state!=='running'||!Object.hasOwn(impacts,key))return;
@@ -552,7 +542,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {happyDog24,ping173,chatter,punch658,punchFall667,punchLine667,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {happyDog24,ping173,chatter,punch658,punchLine667,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

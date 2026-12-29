@@ -255,15 +255,21 @@ export function actions(v,r,group){
    // Do not touch movement, jump state or the equipped item transforms.
    let age=nudge25.age;
    if(nudge25.retaliation){
-    const stagger=smooth(age/.09)*(1-smooth((age-.17)/.63));
-    k=smooth(age/.064)*(1-smooth((age-.79)/.24));
-    body(.42*nudge25.forward*stagger,.18*nudge25.side*stagger,-.31*nudge25.side*stagger,-.16*stagger);
+    const fall=smooth(age/.43),rise=smooth((age-1.04)/.79),onDeck=fall*(1-rise);
+    const flail=smooth(age/.08)*(1-smooth((age-.34)/.39));
+    const tuck=smooth((age-.86)/.43)*(1-smooth((age-1.4)/.45));
+    k=smooth(age/.065)*(1-smooth((age-1.72)/.18));
+    body(.36*tuck-.18*flail,.17*nudge25.side*flail,-.22*nudge25.side*flail,-.12);
     for(const [side,sign] of both){
-     const beat=Math.max(0,sin(Math.PI*Math.min(1,Math.max(0,(age-(sign>0?.1:0))/.37))));
      const f=pos(side+'Foot');
-     reach(side+'UpLeg',side+'Leg',side+'Foot',[f[0]+.14*nudge25.side*beat,f[1]+.14*beat,f[2]+.23*nudge25.forward*beat],[sign*.10,.13,1]);
-     arm(side,[sign*(.32+.25*stagger),1.19+.43*stagger,.12+.31*stagger],[sign*.18,.36,1],.10)
+     const beat=flail*Math.max(0,sin(age*18+(sign>0?Math.PI:0)));
+     reach(side+'UpLeg',side+'Leg',side+'Foot',[f[0]+.08*sign*tuck,f[1]+.17*beat+.24*tuck,f[2]+.28*beat+.31*tuck],[sign*.10,.13,1]);
+     arm(side,[sign*(.34+.34*flail+.24*onDeck-.25*tuck),1.15+.42*flail,-.06+.32*tuck],[sign*.16,.41,1],.10)
     }
+    const hip=pos('Hips'),axis=[nudge25.forward,0,-nudge25.side];
+    turn(W,r.kids[r.i.Hips],hip,axis,1.48*onDeck);
+    const offset=(.155-hip[1])*onDeck+.11*sin(Math.PI*smooth(age/.44));
+    for(let i=0;i<v.body.n;i++)W[16*i+13]+=offset;
     return
    }
    if(nudge25.punch){

@@ -245,7 +245,7 @@ export function directions(land){
   const leg=swimPath24(shore,t);
   return leg.length&&path&&[...path,...leg]
  }
- return function(self,id,x,z,allowUnder=true,forceWet=false,depth=gearDepth24[id]||0){
+ function route(self,id,x,z,allowUnder=true,forceWet=false,depth=gearDepth24[id]||0){
   if(x===-38&&z===48.3)z=54.24; // reachable landing just below Mack
   const t=point(x,z),sea=z>=60.09&&!land.surface(x,z);
   if(sea&&depth)t.depth=depth;
@@ -302,4 +302,12 @@ export function directions(land){
   memo={id,x,z,depth,allow,wet,path,origin:m,start:same&&path===memo.path?memo.start:m,result};
   return result
  }
+ // Moving characters use the walkable graph without the tutorial
+ // arrows' right-angle presentation.
+ route.shortest=(from,to)=>{
+  allow=false;
+  if(changed()){rebuild();memo=null}
+  return walkable(from,to)
+ };
+ return route
 }
