@@ -1,3 +1,4 @@
+import { atvBindingsVersion,atvKey,atvMouse,atvPad,readAtvInput } from './atv-input655.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {clamp} from './land.js?v=2612271115';
 export const amount=v=>Math.pow(2,(v-50)/32);
@@ -31,7 +32,8 @@ export function sprintLatch(){
 }
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,blurred=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
- const pressed=new Set(),stick=document.createElement('div');
+ const pressed=new Set(),atvKeys=new Set(),atvButtons=new Set(),stick=document.createElement('div');
+ let onAtv=false,atvBoost=false,atvRevision=atvBindingsVersion();
  stick.style.cssText='position:absolute;left:max(clamp(16px,7%,66px),env(safe-area-inset-left));--floor:calc(clamp(12px,25vh - 88px,40px) + env(safe-area-inset-bottom));bottom:var(--floor);--size:clamp(96px,54vh - 64px - var(--floor),146px);width:var(--size);height:var(--size);box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
  const dot=document.createElement('div');
  dot.style.cssText='width:42px;height:42px;border-radius:50%;position:absolute;left:50%;top:50%;margin:-22px;box-sizing:content-box;background:#fffc;border:1px solid white;box-shadow:0 3px 9px #09264544';
@@ -196,7 +198,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  });
  on(canvas,'contextmenu',e=>{if(!paused||freeLook)e.preventDefault()});
  on(canvas,'mousedown',e=>{
-  if(e.button!==2||paused||blurred||document.hidden)return;
+  if(e.button!==2||onAtv&&atvMouse(e.button)||paused||blurred||document.hidden)return;
   e.preventDefault();
   if(freeLook){releaseLook();return}
   endLook();freeLook=true;previousCursor=canvas.style.cursor;canvas.style.cursor='none';root.append(hint);
@@ -248,7 +250,22 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  },{capture:true,signal});
  on(window,'mouseup',e=>{if(e.button===0&&drag&&!drag.touch)endLook()});
  on(window,'gamepaddisconnected',e=>{if(e.gamepad?.index===padIndex)releasePad()});
- const reset=()=>{boostTap=false;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();releaseLook();rx=ry=0};
+ function resetAtv(){
+  atvKeys.clear();atvButtons.clear();atvBoost=false
+ }
+ function syncAtvPrefs(){
+  const version=atvBindingsVersion();
+  if(atvRevision!==version){resetAtv();zoomReady=false;atvRevision=version}
+ }
+ on(canvas,'mousedown',e=>{
+  if(!onAtv||paused||blurred||document.hidden||!atvMouse(e.button))return;
+  e.preventDefault();syncAtvPrefs();
+  atvButtons.add(e.button)
+ });
+ on(window,'mouseup',e=>atvButtons.delete(e.button));
+ on(canvas,'pointercancel',resetAtv);
+ on(canvas,'auxclick',e=>{if(onAtv&&atvMouse(e.button))e.preventDefault()});
+ const reset=()=>{resetAtv();boostTap=false;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();releaseLook();rx=ry=0};
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
  window.addEventListener('wheel',e=>{
@@ -265,6 +282,12 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  on(window,'blur',()=>{blurred=true;reset()});on(window,'focus',()=>{blurred=false});on(window,'pagehide',reset);on(document,'visibilitychange',reset);
  on(document,'focusin',e=>{if(e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]'))reset()});
  signal.addEventListener('abort',()=>{paused=true;reset();stick.remove();button.remove()},{once:true});
+ window.addEventListener('keydown',e=>{
+  if(!onAtv||paused||blurred||document.hidden||e.metaKey||e.altKey||e.ctrlKey||
+     e.target.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')||!atvKey(e.code))return;
+  e.preventDefault();e.stopImmediatePropagation();syncAtvPrefs();atvKeys.add(e.code)
+ },{capture:true,signal});
+ on(window,'keyup',e=>atvKeys.delete(e.code));
  on(window,'keydown',e=>{
   if(paused||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
   if(e.code==='Space'){
@@ -355,7 +378,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   e.preventDefault();beginMove(e,stick.getBoundingClientRect(),true)
  });
  on(canvas,'pointerdown',e=>{
-  if(paused||e.button!==0)return;
+  if(paused||e.button!==0||onAtv&&e.pointerType==='mouse'&&atvMouse(e.button))return;
   const t=e.pointerType!=='mouse';
   if(freeLook){if(!t)return;releaseLook()}
   if(t){touch=true;show()}
@@ -388,6 +411,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   });
  }
  function poll(dt,vehicle=null,boardStep=''){
+  const atv=vehicle==='atv';
+  syncAtvPrefs();
+  if(onAtv!==atv){resetAtv();pressed.clear();zoomReady=false}
+  onAtv=atv;
+  let stickX=0,stickY=0;
   padCarve=analog=false;
   const blocked=paused||blurred||document.hidden||!!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');
   let jogClick=false;
@@ -395,9 +423,9 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
   padIndex=index;padRevision=BWPad.revision;
   if(pad){
-   const b=BWPad.pressed('menu',pad),south=BWPad.pressed('jump',pad),j=BWPad.pressed('jog',pad);
-   const low=BWPad.pressed('crouch',pad);
-   const closer=BWPad.pressed('zoomin',pad),farther=BWPad.pressed('zoomout',pad);
+   const live=name=>!(atv&&atvPad(BWPad.button(name)))&&BWPad.pressed(name,pad);
+   const b=live('menu'),south=live('jump'),j=live('jog'),low=live('crouch');
+   const closer=live('zoomin'),farther=live('zoomout');
    if(!blocked){
     if(b&&!menu){cancelRun();endLook();onMenu()}
     else if(!b){
@@ -430,7 +458,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
     crouch=false;holdStart=null;autoRun=true;indicate();
     visit()?.say?.('Auto-sprint on · Steer with the right stick. Move the left stick or press '+BWPad.prompt('jog',pad)+' to cancel.',2800)
    }
-   if(!running){
+   if(atv){stickX=j;stickY=k}
+   else if(!running){
     if(wasRunning||!centred||jogHeld)disarm();
     analog=!vehicle&&!thumb&&!mx&&!my&&!centred;
     if(vehicle==='ski'&&!thumb&&!mx&&!my&&(!centred||BWPad.mode()==='pad')){
@@ -444,6 +473,13 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
     }else{mx+=j;my+=k}
    }
    rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
+  }
+  if(atv){
+   const drive=readAtvInput(atvKeys,atvButtons,pad,stickX,stickY,x,y);
+   atvBoost=drive.boost;
+   const values=[drive.steer,-drive.gas,clamp(rx,-1,1),clamp(ry,-1,1)*(s.invertY?-1:1),+atvBoost,0];
+   rx=ry=0;jump=false;
+   return values
   }
   const look=clamp(rx,-1,1);
   if((mx||my)&&thumb&&dy<-.85){cancelRun();x=y=0}
@@ -465,6 +501,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const n=padCarve||surfing||ski?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   if(x||y||rx||ry)window.BW6?.input(!!(x||y),autoRun,Math.abs(rx)+Math.abs(ry)>.0005);rx=ry=0;return result
  }
- return {swim,poll,get freeLook(){return freeLook},get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;
+ return {swim,poll,get freeLook(){return freeLook},get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=onAtv?atvBoost||jumpID!==null:
+   boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;
   boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

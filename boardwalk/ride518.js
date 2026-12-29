@@ -92,7 +92,7 @@ function motor(s,gas,boost,jet){
  const v=s.speed,goal=gas<0?gas*(jet?1.56:1.96):gas*rentalSpeed(s.kind,boost);
  let force;
  if(abs(gas)<.024)force=jet?.16+abs(v)*.21:.47+abs(v)*.34;
- else if(gas*v<-.01)force=jet?5.35:7.15;
+ else if(gas*v<-.01)force=jet?5.35:7.15*(.25+.75*abs(gas));
  else if(abs(v)>abs(goal))force=jet?1.45:2.62;
  else force=gas<0?1.83:jet?(boost?4.9:3.36):(boost?5.32:2.74);
  const speed=toward(v,goal,force*STEP);

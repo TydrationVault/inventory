@@ -1,3 +1,5 @@
+import { atvPad } from './atv-input655.js';
+export { bindAtv655,atvHint655 } from './atv-input655.js';
 import {stroke65,waterHeight,roomTime518} from './waves518.js';
 import {pierY} from './promenade-layout.js';
 import {shoreDepth,shoreSpeed,swimDepth} from './shore-depth20.js';
@@ -861,7 +863,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(landed&&a.car21?.carrier)input.cancelRun?.();
    if(landed&&wet)audio.splash?.();
    if(!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
-   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear);
+   const ride=surf?.patrol;
+   const activity=!room&&!tour&&(ride?.vehicle==='atv'||ride?.vehicle==='surfboard'&&!ride.state?.boardStep)?ride.vehicle:null;
+   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,activity);
   }
   return landed
  }
@@ -1448,6 +1452,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    spin517,nearWheel11,wheelPacket11,job517,palm64,supplies25,wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
+   usesAtvPad655:button=>surf.patrol.vehicle==='atv'&&atvPad(button),
    vaultCheer654:tier=>ambient?.vaultCheer654?.(player.pivot.position,tier,prefs),
    wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
    correctHome:at=>!!room&&!room.preview&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&relocate(town.world({x:at.x,y:at.y,z:at.z,yaw:at.r})),

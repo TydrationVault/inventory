@@ -315,3 +315,15 @@ html body #bw.tidy18:has(.shell18) button.mic5164{top:auto;left:50%;right:auto;t
   background:radial-gradient(ellipse at center,#06132c89,transparent 77%)
  }
 }
+
+#bw .atvBinds655 .atvBindRow655{
+ display:grid;grid-template-columns:minmax(90px,1.25fr) repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-block:6px
+}
+#bw .atvBinds655 .atvBindRow655 .bw-b{width:100%;min-width:0;padding:5px 7px;font-size:13px}
+#bw .atvBinds655 .atvBindRow655 select{display:block}
+#bw .rideHUD12 .atvHint655{grid-column:1/-1;margin:0;padding:4px;text-align:center;font-size:11px;line-height:1.2;color:#def3ff}
+#bw .rideHUD12 .atvHint655[hidden]{display:none}
+@media(max-width:540px){
+ #bw .atvBinds655 .atvBindRow655{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #bw .atvBinds655 .atvBindRow655 strong{grid-column:1/-1}
+}

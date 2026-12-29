@@ -174,7 +174,7 @@ export function soundscape(signal,settings,ctx,places=null){
    loops.set(key,{src,bus,target:0,until:t+4});src.start()
   }
   for(const [id,l] of loops){
-   const target=id===key?volume*(key==='tiki-reggae'?.84:key===hallTheme?.5:1):0;
+   const target=id===key?volume*(key==='tiki-reggae'?.84:key===hallTheme?.5:key==='atv-course655'?.74:key==='surf-session655'?.70:1):0;
    if(target!==l.target){
     l.target=target;
     l.bus.gain.setTargetAtTime(target,t,.54);
@@ -220,7 +220,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextBreath=play('diveBubbles',bubbles,0,breath.duration,.028,.12,.83+Math.random()*.24)+
    (gear?1.27:2.45)+Math.random()*.71
  }
- function tick(x,z,game=null,fishing=false,outside=true,trainer=true,depth=0,gear=false){
+ function tick(x,z,game=null,fishing=false,outside=true,trainer=true,depth=0,gear=false,activity=null){
   if(dead||signal.aborted)return;
   const t=ac.currentTime;
   const set=(g,v)=>g.gain.setTargetAtTime(v,t,.12);
@@ -234,7 +234,8 @@ export function soundscape(signal,settings,ctx,places=null){
   }
   const booth=['rings','cans','hoops'].includes(game);
   const near=vicinity(x,z,outside,trainer);
-  const active=booth?'pier-'+game:fishing?'tackle-shop':menu;
+  const activityTheme=activity==='atv'?'atv-course655':activity==='surfboard'?'surf-session655':null;
+  const active=booth?'pier-'+game:fishing?'tackle-shop':menu||activityTheme;
   const level=settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100:0;
   focusKey=active;
   const zone=settle(near,t,active);
@@ -242,7 +243,9 @@ export function soundscape(signal,settings,ctx,places=null){
   music.gain.setTargetAtTime(level*(1-theme),t,level?.54:.12);
   set(arcade,level);
   set(feet,settings.effects*.007);
-  set(surf,baseTrim63*settings.ocean*.01*oceanLevel(z,booth,x));
+  // On the track keep only a faint coast bed under the engine.
+  const oceanScale=activity==='atv'?.085:activity==='surfboard'?.68:1;
+  set(surf,baseTrim63*settings.ocean*.01*oceanLevel(z,booth,x)*oceanScale);
   if(ac.state!=='running')return;
   if(clips.surf&&t>=wave){
    wave=play('surf',surf,Math.random()*3,28+Math.random()*4,2.4,2.5,.96+Math.random()*.08)-2.42;
