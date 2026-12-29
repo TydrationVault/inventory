@@ -110,6 +110,13 @@ function jumpable(s,q,u,w){
    const prev=surface(x-side*u*.35,z-side*w*.35,s.y);
    if(!prev||top[0]-prev[0]<.25)continue
   }
+  // No hop under a low roof. The rider needs headroom above the landing.
+  let low683=false;
+  for(let t=0;t<=2.6&&!low683;t+=.4){
+   const X=s.x+side*t*u,Z=s.z+side*t*w,g=surface(X,Z,s.y);
+   low683=!!g&&g[0]+headroom(X,Z,s.y+.07)<top[0]+1.95
+  }
+  if(low683)continue;
   // Front-wheel lift at walking pace, then a longer arc with speed.
   const lift=(height+.10)/.245+gravity*.245*.5;
   launch(q,speed,.428+height*.235);
@@ -245,6 +252,11 @@ export function moveCycle682(s,dt,steer=0,gas=0,brake=0){
     }
     f=surface(x,z,s.y)
    }
+  }
+  // A roof over an airborne rider ends the climb, never the fall.
+  if(!f&&q.air){
+   q.vy=Math.min(0,q.vy);q.rail=q.hop=false;
+   f=surface(x,z,s.y)||(z>=waterline?[-shoreDepth(z),'wash']:null)
   }
   // When creeping into a railing the centre waits for the front wheel
   // to rise, then resumes at its preserved approach speed.

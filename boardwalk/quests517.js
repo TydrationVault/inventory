@@ -281,7 +281,7 @@ export function quests517(kit,first){
    .replace(/(?:behind the round pier|behind the Vault|past the round pier)/gi,'beyond the fishing pier')
    .replace(/Beach Rentals (?:by|next to|beside) (?:Mack|the lifeguard tower)/gi,'Beach Rentals beside Surf School')
    .replace(/(?:the )?third dock/gi,'the last marina slip')
-   .replace(/(?:under|beneath) the pier/gi,'across the central beach path')
+   .replace(/(?:under|beneath) the pier/g,'across the central beach path')
    .replace(/Open the Map\b/g,'Open Map')
    .replace(/([Oo])pen your bag\b/g,(_,c)=>c+'pen Backpack')
    .replace(/\byour bag\b/gi,'your Backpack').replace(/the bag\b/gi,'the Backpack')
@@ -419,7 +419,7 @@ export function quests517(kit,first){
    const mine=[led,aim(o),folk[t.person].key,...targets(current(o))];
    // A finished step always points again, also when the next one is at the
    // same place. A step without a place takes the old arrow away.
-   if(moved&&(!S.target||mine.includes(S.target)))lead517(aim(t))
+   if(moved&&!S.surf?.active&&(!S.target||mine.includes(S.target)))lead517(aim(t))
   }
  }
  function speakUp(){
@@ -455,7 +455,7 @@ export function quests517(kit,first){
   const on=!!S.surf?.active;if(on===riding)return;
   const first=riding===null;riding=on;if(first)return;
   const t=tracked(),s=t?.state==='active'?current(t):null;
-  if(s?.event==='story_step'&&(!S.target||S.target===led||S.target==='surfer'))lead517(aim(t));
+  if((s?.event==='story_step'||!on&&t?.state==='ready')&&(!S.target||S.target===led||S.target==='surfer'))lead517(aim(t));
   shownKey=''
  }
  function visited(q,s,k){

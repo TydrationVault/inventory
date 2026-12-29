@@ -100,7 +100,7 @@ export function coach(root,s){
     const tab=match(pattern)
     if(tab?.getAttribute('aria-selected')!=='true')return tab
     // Only a slider. The first switch here turns nearby voice chat on.
-    return find('[role=tabpanel]:not([hidden]) input[type=range]',overlay)
+    return find('[role=tabpanel]:not([hidden]) input[type=range]:not([aria-label="Voice chat volume"])',overlay)
    }
    const exact=key||first(m.field)||({lie:'Lie down',paw:'Shake'})[m.trick]||m.trick||m.kind||m.tag||m.slot
    if(exact){

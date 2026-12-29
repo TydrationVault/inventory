@@ -7,7 +7,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
  const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
  const remember=(k,t="1")=>{try{localStorage.setItem(k,t)}catch{}};
  let pointerModule;
- const guidePointer=()=>pointerModule??=import("./boardwalk/point654.js");
+ const guidePointer=()=>pointerModule??=import("./point654.js");
  const prefs=k=>"bw6."+api.me()+"."+k;
  const enabled=()=>window.BWTutorial?.enabled()===true;
  const active=new Set();

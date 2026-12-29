@@ -67,7 +67,7 @@ export function surface(x,z,level=0){
  if(Math.abs(x+69.5)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
  if(x>=-54.1&&x<=-44.6&&z>=55&&z<=63)return [.86,'wood'];
  if(fishingDeck(x,z))return [pierY,"wood"];
- if(marinaDeck(x,z)||charterDeck(x,z,level>1.55))return [deckLevel(z),'wood'];
+ if(marinaDeck(x,z)||charterDeck(x,z,level>deckLevel(z)-.1))return [deckLevel(z),'wood'];
  if(mooringLimits(x,z)){
   // The gangway rail is still a barrier at walking height.
   if(level<deckLevel(z)+.78)return null;
@@ -259,7 +259,8 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
  const standing=player&&support(p.x,p.z,feet);
  const step=standing&&Math.abs(standing[0]-feet)<.04 ? .123 : 0;
  const clear=(x,z)=>{
-  const floor=valid(x,z,feet+step,height);
+  // Under a low umbrella the extra step must not count as headroom.
+  const floor=valid(x,z,feet+step,height)||step&&valid(x,z,feet,height-.05);
   return floor&&(!player||floor[0]<=feet+(step ? .17 : .076))
  };
  if(step&&standing[2]){
