@@ -551,6 +551,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
  }
  function upsert(p){
+  if(p.crouching&&p.y===-2)p={...p,y:undefined};
   const id=idOf(p);if(!id||dead||id===meId)return;
   let rec=others.get(id);
   if(!rec){
@@ -588,7 +589,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.username=String(p.username).slice(0,36);nameplate(rec)
   }
   if(p.avatar||p.wear!==undefined)attach(rec,p).catch(()=>{});
-  if((rec.sea==='wade'||rec.sea==='surfboard')&&inMap518(p)||(room&&!room.preview?valid:rec.sea==='atv'?quadRideFloor:street.support)(p.x,p.z,Number.isFinite(p.y)?p.y:0)||waterPose(rec.sea)&&(rec.sea==='ski'?skiFloor:seaFloor)(p.x,p.z)){
+  if((rec.sea==='wade'||rec.sea==='surfboard')&&inMap518(p)||(room&&!room.preview?valid:rec.sea==='atv'?quadRideFloor:street.support)(p.x,p.z,Number.isFinite(p.y)?p.y:p.crouching?(rec.deckY518??rec.position.y):0)||waterPose(rec.sea)&&(rec.sea==='ski'?skiFloor:seaFloor)(p.x,p.z)){
    // Spread moves over one measured packet interval. Using an exponential
    // approach for each packet made arms surge and stop at the room tick rate.
    const elapsed=time-rec.received;

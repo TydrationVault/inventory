@@ -4,8 +4,10 @@ import {findLaunch,flightSeconds,landing,launchChance,returnPath} from './visito
 
 const key='bw.punch.controls';
 const defaults={code:'KeyF',pad:11};
-const keyAllowed=code=>/^(?:Key[A-Z]|Digit\d|Numpad(?:\d|Add|Subtract|Multiply|Decimal|Divide)|Bracket(?:Left|Right)|Backquote|Backslash|Comma|Period|Slash|Semicolon|Quote|Equal|Minus|Space)$/.test(code);
-const keyName=code=>code.replace(/^Key|^Digit/,'');
+const reservedKeys=new Set(['Escape','Tab','Unidentified','Process','MetaLeft','MetaRight','ControlLeft','ControlRight','AltLeft','AltRight']);
+const keyAllowed=code=>typeof code==='string'&&/^[A-Za-z][A-Za-z0-9]{0,24}$/.test(code)&&!reservedKeys.has(code);
+const keyName=code=>code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ').replace(/^Arrow/,'')
+ .replace(/([a-z])([A-Z])/g,'$1 $2');
 export const contactTime658=.29;
 export const recoveryTime658=2.34;
 const cooldown=10000;
@@ -38,7 +40,7 @@ export function bindPunch658(panel){
   pad.replaceChildren(...Array.from({length:16},(_,i)=>new Option(BWPad.prompt(i,BWPad.current()),i)));
   pad.value=binding.pad
  };
- keyboard.onclick=()=>{keyboard.setAttribute('aria-pressed','true');keyboard.textContent='Press a key';note.textContent='Press a letter, number, punctuation key or Space. Escape cancels.'};
+ keyboard.onclick=()=>{keyboard.setAttribute('aria-pressed','true');keyboard.textContent='Press a key';note.textContent='Press a key to bind it. Escape cancels. Browser and system shortcuts stay reserved.'};
  keyboard.onblur=()=>{keyboard.textContent=keyName(binding.code);keyboard.removeAttribute('aria-pressed');note.textContent=''};
  keyboard.onkeydown=e=>{
   if(!keyboard.hasAttribute('aria-pressed')||e.key==='Tab')return;
@@ -135,6 +137,9 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
  const dust=punchDust(scene);
  const remote=new Map(),returning=new Map();
  const button=document.createElement('button');button.type='button';button.className='punch658';button.hidden=true;root.append(button);
+ const title=document.createElement('span'),bindHint=document.createElement('kbd');
+ button.append(title,bindHint);
+ window.addEventListener('bwinputchange',()=>{nextCheck=0},{signal});
  function available(){
   return !signal.aborted&&!document.hidden&&allowed()&&player.model?.group&&
    !document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')&&
@@ -292,8 +297,10 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    button.hidden=!nearby||!available();
    if(!button.hidden){
     const mode=BWPad.mode(),hint=mode==='pad'?BWPad.prompt(binding.pad,BWPad.current()):mode==='touch'?'':keyName(binding.code);
-    const label=now<deadline?'Punch in '+Math.ceil((deadline-now)/1000)+'s':'Punch'+(hint?' · '+hint:'');
-    if(button.textContent!==label)button.textContent=label;
+    const label=now<deadline?'Punch in '+Math.ceil((deadline-now)/1000)+'s':'Punch';
+    if(title.textContent!==label)title.textContent=label;
+    if(bindHint.textContent!==hint)bindHint.textContent=hint;
+    bindHint.hidden=!hint;
     button.disabled=now<deadline||!!active
    }
   }
