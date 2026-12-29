@@ -16,43 +16,56 @@ function ring(b,r,R,y,c,n=64){
  for(let i=0;i<n;i++)b.panel(p(r,i),p(R,i),p(R,i+1),p(r,i+1),c)
 }
 
-// High contrast in daylight, self-lit after sunset. Bake the type and
-// light matrix once so an array of small lamps costs a single draw call.
-function marquee676(post,b){
- const c=document.createElement('canvas');c.width=768;c.height=252;
- const a=c.getContext('2d');
- a.fillStyle='#031729';a.fillRect(0,0,768,252);
- a.strokeStyle='#00cfdb';a.lineWidth=9;a.strokeRect(8,8,752,236);
- a.fillStyle='#134160';
- for(let y=24;y<236;y+=9)for(let x=23;x<751;x+=9)a.fillRect(x,y,3,3);
- a.textAlign='center';a.font='1000 113px Arial, sans-serif';a.lineJoin='round';
- a.shadowColor='#ff8800';a.shadowBlur=14;a.lineWidth=3;
- a.strokeStyle='#ffbd24';a.fillStyle='#fff09b';
- a.strokeText('CATAPULT',384,145,646);a.fillText('CATAPULT',384,145,646);
- a.shadowColor='#17dffa';a.shadowBlur=10;a.fillStyle='#b9fdff';
- a.font='bold 51px Arial, sans-serif';a.fillText('PUSH TO LAUNCH',384,210,532);
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
- const face=new T.Mesh(new T.PlaneGeometry(1.706,.56),new T.MeshBasicMaterial({map}));
- face.position.set(0,2.107,-.189);post.add(face);
- b.box(0,2.107,-.29,1.831,.685,.166,ink);
- b.box(0,2.107,-.275,1.758,.616,.16,brass);
- for(const s of sides){
-  b.box(s*.242,1.253,-.303,.071,1.134,.069,ink);
-  b.box(s*.242,1.653,-.301,.078,.095,.078,gold);
-  b.box(s*.242,.722,-.19,.071,.079,.278,brass)
+// Two pulsing orbital traces under a suspended launch glyph. Draw
+// the vector art once. Keep normal depth testing against the pier.
+function launchHologram(post){
+ const c=document.createElement('canvas');c.width=c.height=768;
+ const a=c.getContext('2d'),cyan='#36d8ff',hot='#ff1940';
+ a.translate(384,384);
+ const glow=a.createRadialGradient(0,-64,55,0,-64,318);
+ glow.addColorStop(0,'#012352ea');glow.addColorStop(.72,'#030f36ba');glow.addColorStop(1,'#1a85ff00');
+ a.fillStyle=glow;a.fillRect(-384,-384,768,768);a.lineJoin='round';
+ function stroke(tint,w){
+  a.shadowColor=tint;a.shadowBlur=24;a.strokeStyle=tint;a.lineWidth=w;a.stroke();
+  a.shadowBlur=0;a.strokeStyle='#fff9f6';a.lineWidth=w*.19;a.stroke()
  }
-}
-function marqueeChase676(post){
- const runs=[];
- for(let i=0;i<3;i++){
-  const dots=batch();
-  for(const y of [1.802,2.412])for(let k=i;k<21;k+=3){
-   const x=(k-10)*.084;
-   dots.tube(x,y,-.204,x,y,-.181,.017,.016,0xfff4ae,7)
+ for(const [r,k,col] of [[233,3,cyan],[259,9,'#366bff']]){
+  for(let i=0;i<k;i++){
+   a.beginPath();a.arc(0,-66,r,tau*i/k+.043,tau*(i+1)/k-.043);stroke(col,k===3?14:8)
   }
-  runs.push(dots.staticMesh(post,true))
  }
- return time=>runs.forEach((run,i)=>run.material.color.setScalar(.22+1.19*(.5+.5*sin(time*6.4+i*tau/3))))
+ for(const y of [-112,5]){
+  a.beginPath();a.moveTo(-132,y+33);a.lineTo(0,y-99);a.lineTo(132,y+33);
+  a.lineTo(132,y+87);a.lineTo(0,y-12);a.lineTo(-132,y+87);a.closePath();
+  a.fillStyle=hot;a.fill();stroke(hot,12)
+ }
+ a.shadowBlur=24;a.shadowColor='#006bff';a.fillStyle='#fff';
+ a.font='900 103px Arial,sans-serif';a.textAlign='center';
+ a.strokeStyle='#011738';a.lineWidth=22;a.strokeText('CATAPULT',0,313,680);a.fillText('CATAPULT',0,313,680);
+ a.shadowBlur=0;a.globalCompositeOperation='source-atop';a.fillStyle='#05a4ff28';
+ for(let i=0;i<768;i+=8)a.fillRect(-384,i-384,768,2);
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+ const mat=new T.MeshBasicMaterial({map,transparent:true,toneMapped:false,depthWrite:false,fog:false});
+ const glyph=new T.Mesh(new T.PlaneGeometry(1.83,1.83),mat);
+ glyph.name='Catapult • launch hologram';post.add(glyph);
+ const beam=batch();
+ for(const h of [0,.082]){
+  for(let j=0;j<36;j++){
+   const xyz=(r,i)=>[r*sin(i*tau/36),h,r*cos(i*tau/36)];
+   if(j%6!==0)beam.panel(xyz(.287+h,j),xyz(.313+h,j),xyz(.313+h,j+1),xyz(.287+h,j+1),h?0x19d9ff:0xff183b)
+  }
+ }
+ const orbit=beam.staticMesh(post,true),minimal=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ orbit.position.y=1.535;
+ return {face(cam){
+  glyph.rotation.y=Math.atan2(cam.position.x-post.position.x,cam.position.z-post.position.z)-post.rotation.y
+ },update(t,clock){
+  const pulse=minimal?0:sin(clock*2.35);
+  glyph.position.y=2.71+pulse*.071;
+  mat.opacity=1-.95*ease(t/.16)*(1-ease((t-7.4)/.45));
+  glyph.visible=mat.opacity>.08;
+  orbit.rotation.y=minimal?0:clock*1.36
+ }}
 }
 function callPost(parent){
  const post=group(parent,'Compass • launch switch');
@@ -87,14 +100,16 @@ function callPost(parent){
  ring(head,.113,.134,1.433,white,24);
  tube(light,1.087,1.129,.258,.258,0xffe393);
  ring(light,.212,.264,1.199,gold,24);
- marquee676(post,body);const chase=marqueeChase676(post);
+ const hologram=launchHologram(post);
  const mesh=body.staticMesh(post),button=head.staticMesh(post),beacon=light.staticMesh(post,true);
  mesh.receiveShadow=true;mesh.castShadow=true;
- return (t,clock)=>{
-  chase(clock);
+ return {face:hologram.face,update(t,clock){
+  hologram.update(t,clock);
+  // Retract the pedestal before a rear approach can cross its axis.
+  post.scale.y=1-.997*ease((t-.1)/.2)*(1-ease((t-7.36)/.47));
   button.position.y=-.096*ease(t/.1)*(1-ease((t-.12)/.19));
   beacon.material.color.setScalar(t>=0?.34:.78+.21*sin(clock*4))
- }
+ }}
 }
 
 function charge(parent){
@@ -241,7 +256,7 @@ export function compassArt674(scene,signal){
  function tick(dt,seq,flights=[]){
   clock+=dt;
   const t=seq?.age??-1;
-  press(t,clock);
+  press.update(t,clock);
   const inPocket=ease((t-2.80)/.24)*(1-ease((t-7.61)/.24));
   const open=ease((t-2.985)/1.115)*(1-ease((t-6.55)/1.115));
   const lift=t<4.1?pierY:t<=6.255?Math.min(seq.y,pierY+.16):
@@ -263,8 +278,8 @@ export function compassArt674(scene,signal){
   for(;n<pool.length;n++)pool[n].frame.visible=false
  }
  signal?.addEventListener('abort',()=>{
-  root.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
+  root.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});
   root.removeFromParent()
  },{once:true});
- return {tick}
+ return {tick,face:press.face}
 }

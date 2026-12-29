@@ -8,7 +8,7 @@ import {coastInk} from './coast-finish.js';
 import {axis,vaultMachine} from './coast-vault.js';
 import {roomTime518} from './waves518.js';
 
-import {vaultCenter as coords} from './layout.js?v=0728212e06';
+import {vaultCenter as coords,atLaunchPost} from './layout.js?v=0728212e06';
 const tau=Math.PI*2,baseY=pierY;
 const colors={common:'#ADBBD0',uncommon:'#26DD8C',rare:'#248BFF',epic:'#CD86FF',legendary:'#FFB844',mythic:'#FFD45C'};
 const sat=x=>Math.min(1,Math.max(0,x));
@@ -92,34 +92,48 @@ function paintPrize(card,item,tier,art,premium=false,wardrobe=false,player=''){
  text(g,item,384,682,70,670,'#fff');card.commit()
 }
 const yaw=coords.yaw,orientation=yaw+Math.PI;
+// A single transparent optical layer rather than a marquee box.
+// Gold iris marks bookend the title, each with a cutout keyhole.
 function entranceTitle(stage){
- const title=sheet(stage,5.287,1.007,0,5.859,.29,1536,315);
- title.g.scale(1536/1800,315/369);
- const g=title.g;
- const paint=(stops,a=30,b=320)=>{
-  const fill=g.createLinearGradient(0,a,0,b);
-  for(const [n,c] of stops)fill.addColorStop(n,c);
-  return fill
+ const w=1800,h=384,c=document.createElement('canvas');c.width=w;c.height=h;
+ const g=c.getContext('2d');
+ const stroke=(col,width)=>{
+  g.shadowBlur=23;g.shadowColor=col;g.strokeStyle=col;g.lineWidth=width;g.stroke();
+  g.shadowBlur=0;g.strokeStyle='#fffad7';g.lineWidth=width*.19;g.stroke()
  };
- const edge=paint([[0,'#fffacc'],[.46,'#ffc245'],[.5,'#ffec9b'],[1,'#cb6f18']]);
- badge(g,10,39,1780,293,95,'#081635',edge,16);
- badge(g,33,58,1734,253,79,paint([[0,'#204c70'],[.48,'#092249'],[1,'#0d1534']]),'#de9235',5);
+ const aura=g.createLinearGradient(0,0,0,h);
+ aura.addColorStop(0,'#0620a900');aura.addColorStop(.35,'#001441df');
+ aura.addColorStop(.59,'#020f39ee');aura.addColorStop(1,'#1541ed00');
+ g.fillStyle=aura;g.fillRect(170,0,1460,h);
  for(const s of [-1,1]){
-  g.save();g.translate(900+721*s,185);
-  for(let i=0;i<8;i++){
-   g.rotate(Math.PI/4);
-   g.beginPath();g.moveTo(0,0);g.lineTo(-19,-27);g.lineTo(0,i%2?-85:-57);g.fillStyle='#fff4b9';g.fill();
-   g.beginPath();g.moveTo(0,0);g.lineTo(19,-27);g.lineTo(0,i%2?-85:-57);g.fillStyle='#f1a32e';g.fill()
+  g.beginPath();g.moveTo(900+625*s,116);g.lineTo(900+559*s,49);
+  g.lineTo(900+178*s,49);g.lineTo(900+148*s,19);g.lineTo(900+s*8,19);stroke('#008dff',15);
+  g.beginPath();g.moveTo(900+610*s,280);g.lineTo(900+574*s,316);
+  g.lineTo(900+304*s,316);stroke('#52eaff',10);
+  g.save();g.translate(900+s*723,187);
+  for(let j=0;j<3;j++){
+   g.rotate(tau/3);g.beginPath();g.arc(0,0,139,.052,tau/3-.052);stroke('#0dbaff',18);
+   g.beginPath();g.moveTo(91,0);g.lineTo(125,0);stroke('#ffb22e',11)
   }
-  g.restore()
+  g.beginPath();g.arc(0,0,87,0,tau);g.fillStyle='#021a47ed';g.fill();stroke('#ffb426',10);
+  g.beginPath();g.arc(0,-17,28,0,tau);g.moveTo(-19,47);g.lineTo(0,-45);g.lineTo(19,47);
+  g.fillStyle='#ffef95';g.shadowColor='#ff8b00';g.shadowBlur=22;g.fill();g.restore()
  }
- const gleam=paint([[0,'#fffdee'],[.22,'#fff6b1'],[.48,'#ffdc62'],[.53,'#ffb334'],[.92,'#ffd361'],[1,'#fff3ad']],96,260);
- g.shadowBlur=18;g.shadowColor='#130918';g.shadowOffsetY=9;
- text(g,'THE VAULT',900,198,220,1204,'#33181b');g.shadowBlur=g.shadowOffsetY=0;
- for(let i=14;i>0;i-=2)text(g,'THE VAULT',900,185+i,220,1204,'#9c4f17');
- text(g,'THE VAULT',900,185,220,1204,gleam);
- title.commit();
- const reverse=new T.Mesh(title.mesh.geometry,title.mesh.material);reverse.rotation.y=Math.PI;reverse.position.set(0,5.859,-1.145);stage.add(reverse)
+ g.font='900 215px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const grad=g.createLinearGradient(0,94,0,276);
+ grad.addColorStop(0,'#ffffd7');grad.addColorStop(.54,'#ffe879');grad.addColorStop(1,'#ffad26');
+ g.strokeStyle='#010c2d';g.lineWidth=16;g.strokeText('THE VAULT',900,202,1138);
+ g.fillStyle=grad;g.shadowColor='#ff9500';g.shadowBlur=19;g.fillText('THE VAULT',900,202,1138);
+ g.shadowBlur=0;g.globalCompositeOperation='source-atop';g.fillStyle='#0195ff21';
+ for(let i=1;i<h;i+=7)g.fillRect(0,i,w,2);
+ const map=signTexture(new T.CanvasTexture(c));map.colorSpace=T.SRGBColorSpace;
+ const mat=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,fog:false});
+ const title=group(stage,0,6.065,.337);title.name='The Vault • optical beacon';
+ const geo=new T.PlaneGeometry(5.19,5.19*h/w);
+ for(const side of [0,Math.PI]){
+  const display=new T.Mesh(geo,mat);display.rotation.y=side;display.renderOrder=4;title.add(display)
+ }
+ return title
 }
 
 // Deterministic ribbons travel on ballistic paths, then drift and flutter.
@@ -175,7 +189,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const model=vaultMachine(kit,anchor,personal);
   if(!personal){
    model.stage.scale.set(1.14,1.13,1);
-   entranceTitle(model.stage)
+   model.title=entranceTitle(model.stage)
   }
   const label=sheet(model.stage,personal?4.014:4.002,personal?.884:.705,0,5.081,.337,1024,230);
   marquee(label,'',personal);
@@ -191,7 +205,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  };
  const main=slot(false);
  let own=null;
- const near=()=>!over&&allowed()&&coords.near(m,2.92,4.72)&&Math.hypot(m.x-coords.x,m.z-coords.z)<4.72;
+ const near=()=>!over&&allowed()&&!atLaunchPost(m)&&coords.near(m,2.92,4.72)&&Math.hypot(m.x-coords.x,m.z-coords.z)<4.72;
  // The website owns the original artwork, shader, smoke, lighting,
  // door projection and timing. Reuse its warmed player and its clock.
  function warm(){
@@ -326,9 +340,15 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const age=event?now-event.start:-1,t=age<0?-1:clock?.media(age)??age;
   const u=sat((t-4.51)/.62);
   billboard.rotation.y=Math.atan2(cam.position.x-anchor.position.x,cam.position.z-anchor.position.z)-orientation;
-  label.mesh.visible=t<0||t>.51;
+  // Keep the falling original and the fallback clear of all text
+  // on every frame, including the last few centimetres of the drop.
+  label.mesh.visible=t<0||t>=.58;
+  if(model.title){
+   model.title.visible=label.mesh.visible;
+   model.title.position.y=6.065+(reducing.matches?0:.052*Math.sin(now*1.9))
+  }
   model.halo.rotation.z=reducing.matches?0:(roomTime518()%12)*tau/12;
-  // Keep the complete falling safe in view above the arch. Use the
+  // Keep the complete falling safe in view between the rails. Use the
   // supplied trajectory in world space until the first impact frame.
   const q=sat(t/.58),drop=event?7.4*(1-.14*q-.86*q*q):0;
   const original=visible&&project(row,event,t,drop);
@@ -345,7 +365,13 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   }
   card.mesh.visible=u>0;
   if(u>0){
-   card.mesh.scale.setScalar(.1+.9*smooth(u));
+   // With the physical fallback, fit the prize INSIDE the open
+   // case. The projected version carries both art and door on
+   // parallel, camera-facing layers and can use the full card.
+   if(!original)billboard.rotation.y=Math.PI;
+   card.mesh.position.x=original?0:-.18;
+   card.mesh.position.z=original?.31:-.154;
+   card.mesh.scale.setScalar((.1+.9*smooth(u))*(original?1:row===main?.751:.655));
    card.mesh.position.y=2.58-(1-sat(u*1.5))*.71+(reducing.matches?0:.046*Math.sin(3*age));
    card.mat.opacity=sat(u*5)
   }

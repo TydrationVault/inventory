@@ -80,24 +80,6 @@ function buoy(b){
  }
 }
 
-function grass(b,x,z,scale){
- b.repeat('Surf School • grass',x,0,z,x,tuft,scale)
-}
-function tuft(b){
- const x=0,z=0,scale=1;
- b.ball(x,-.033,z,.472*scale,.11*scale,.346*scale,'sand:#eac181',9);
- b.ball(x+.173,-.027,z+.051,.251*scale,.092*scale,.173*scale,'sand:#ffda97',7);
- for(let i=0;i<21;i++){
-  const a=i*2.416,d=.117+.065*Math.sin(17*a);
-  const h=(.282+.153*Math.cos(a*3))*scale;
-  const p=(r,y,w)=>[x+Math.cos(a)*r-Math.sin(a)*w,y,z+Math.sin(a)*r+Math.cos(a)*w];
-  const m=['leaf:#469448','leaf:#7da646','leaf:#c2c85b','leaf:#8aba64'][i%4];
-  const l=p(d+.052,h*.69,-.031),r=p(d+.052,h*.69,.031);
-  b.quad(p(d*.75,0,-.021),p(d*.75,0,.022),r,l,m);
-  b.tri(l,r,p(d+.184,h,0),m)
- }
-}
-
 const navy='paint:#0e3655',mint='paint:#80dfc4',rose='paint:#eb4468';
 const gold='fabric:#f4b649',stripe='fabric:#fff5d8',raisin='rubber:#1a2641';
 
@@ -138,8 +120,7 @@ function decking(b){
    for(let j=1;j<=5;j++)b.box(x,.562,v+.198*j,.056,.644,.053,ivory)
   }
  }
- for(const [x,z,s] of [[-4.56,-1.26,1.08],[-4.7,.44,.81],[-4.61,2.77,1.24],[10.06,-1.86,1.18],[10.17,-1.22,.81],[10.21,1.33,1.18],[9.32,3.25,1.1],[4.2,3.31,.81],[-1.94,3.34,.94]])
-  grass(b,x,z,s)
+
 }
 
 function joinery(b){

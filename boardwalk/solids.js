@@ -14,7 +14,7 @@ import {bay,parked} from './garage-layout.js';
 // The iron posts are centred on the handrail where it crosses the arch.
 export const entranceWidth=beachWidth;
 const gateBase=rampHeight(gateZ);
-export const pierGate={z:gateZ,x:3.72,sill:gateBase+5.18};
+export const pierGate={z:gateZ,x:3,sill:gateBase+5.18};
 const {x:gx,z:gz,sill}=pierGate;
 const streetBench=x=>[
  [x-.9,x+.9,-17.235,-16.75,0,.45,'wood'],
@@ -78,8 +78,9 @@ export default [
  // Only the edges of the three shallow stairways are solid.
  ...flights.flatMap(([l,r,a,b])=>[l+.085,r-.085].map(x=>[x-.074,x+.074,a-.064,b+.064,0,1.38,'wood'])),
  // Telescopes, beach prop and gate
- [2.39,2.99,57.74,58.26,.027,1.697],
- [-2.99,-2.39,49.74,50.26,0,1.67],
+ ...pierPiles.map(([x,z])=>[x-.18,x+.18,z-.18,z+.18,0,2.81]),
+ [2.39,2.99,53.74,54.26,pierY,pierY+1.67],
+ [-2.99,-2.39,49.74,50.26,pierY,pierY+1.67],
  // Slim timber posts, open-deck footings and the pier strings.
  ...stringSolids,
  // The raised observation deck is accessed via the central stairs.
@@ -98,19 +99,14 @@ export default [
  ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,gateBase-.05,sill]),
  [welcome.x-welcomeWidth/2,welcome.x+welcomeWidth/2,welcome.z-.10,welcome.z+.10,promenadeY,promenadeY+2.08+welcomeRise],
  // Posts line up with the edge of the sculpture sign.
- ...[-marquee.post,marquee.post].map(t=>[marqueeX-.12,marqueeX+.12,marqueeZ+t-.12,marqueeZ+t+.12,0,marquee.y+marquee.height/2+.184]),
+ ...[-marquee.post,marquee.post].map(t=>[marqueeX+t-.12,marqueeX+t+.12,marqueeZ-.12,marqueeZ+.12,0,marquee.y+marquee.height/2+.184]),
  [rentals.x-4.2,rentals.x+4.2,rentals.z-2.41,rentals.z+2.41,0,3.76],
  [rentals.x-6.88,rentals.x-4.58,rentals.z-1.67,rentals.z+1.67,0,2.37],
  ...rentalHull(3.421,-.136),...rentalHull(4.699,.117),
  ...hubBoxes,
  [10.45,12.18,20.35,21.01,0,1.74],
- // Umbrella poles
- [74.96,75.38,52.54,52.66,0,3.19],
- // Beach furniture and dinghy.
+ // Kai’s shoreline dinghy.
  [74.16,75.84,59.55,64.18,0,7.7],
- 
- [73.84,74.56,53.05,54.95,0.0,0.48,'wood'],
- [75.44,76.16,53.05,54.95,0.0,0.48,'wood'],
 ];
 
 // Overhangs stop the camera and constrain jumps while leaving the floor clear.
@@ -128,7 +124,5 @@ export const roofs=[
  ...bay(-4.75,4.75,-2.44,2.44,2.78,5.03),
  [-53.07,-48.37,55.82,61.48,3.55,5.85],[-48.86,-46.76,57.7,61.10,3.27,4.5],
  // Sand marquee and pennants
- [marqueeX-.12,marqueeX+.12,marqueeZ-marquee.width/2,marqueeZ+marquee.width/2,marquee.y-marquee.height/2-.322,marquee.y+marquee.height/2],
- // Umbrella fabric
- [74.33,76.33,51.6,53.6,2.61,3.19],
+ [marqueeX-marquee.width/2,marqueeX+marquee.width/2,marqueeZ-.12,marqueeZ+.12,marquee.y-marquee.height/2-.322,marquee.y+marquee.height/2],
 ];

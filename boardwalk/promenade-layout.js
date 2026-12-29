@@ -3,22 +3,23 @@
 export const promenadeY=.32,curbZ=-9.4,sidewalkEdge=65.5;
 // Main deck, attractions and fishing docks share a single high-water datum.
 export const pierY=3.15;
-export const underpassStart=66,rampEnd=66,risers=3;
+export const underpassStart=12,rampEnd=15,risers=3;
 export const flights=[[-60,-50,-1,1.2],[-12,-5.3,-1,1.2],[31,41,-1,1.2]];
 export const rails=[[-124,-60],[-50,-12],[-5.3,-5],[5,31],[41,90]];
-// Shore-level timber paths cross at z=17.56. Only the final staircase is raised.
-export const beachY=.027,gateZ=58.4,stepStart=59;
-export const cannonPad=(x,z)=>Math.abs(x)<=3.88&&Math.abs(z-29)<=1.62;
-export const beachWidth=z=>z<2?5-(5-1.83)*Math.max(0,(z+1)/3):
- z<52?1.83:z<56?1.83+(z-52)*.65:z<59?4.43:3.1;
-export const onPierStairs=(x,z,pad=0)=>z>=stepStart-pad&&z<=rampEnd+pad&&Math.abs(x)<=3.1+pad;
+// Both wood paths have a dedicated pair of stairs. Match the guard
+// breaks, visual treads, route graph and vehicle contact at each landing.
+export const gateZ=58.4,beachY=pierY;
+export const beachWidth=z=>5-1.90*Math.max(0,Math.min(1,(z-1)/6));
+export const stairPairs=[17.56,34.96].map(z=>Object.freeze({z,half:1.4,from:3.10,to:9.10,risers:16}));
+export const onPierStairs=(x,z,pad=0)=>stairPairs.some(s=>Math.abs(z-s.z)<=s.half+pad&&
+ Math.abs(x)>=s.from-pad&&Math.abs(x)<=s.to+pad);
+export const stepsAt=(x,z)=>stairPairs.find(s=>Math.abs(z-s.z)<=s.half&&Math.abs(x)>=s.from&&Math.abs(x)<=s.to);
+export const stepHeight=(s,x)=>pierY*Math.min(1,Math.max(0,(s.to-Math.abs(x))/(s.to-s.from)));
 export function promenadeBack(x){
  return -8.2+3*Math.max(0,(-88-x)/36,(x-66)/24)
 }
 export function rampHeight(z){
- if(z<2)return promenadeY+(beachY-promenadeY)*Math.min(1,Math.max(0,(z+1)/3));
- if(z<=stepStart)return beachY;
- return z>=rampEnd?pierY:beachY+(pierY-beachY)*(z-stepStart)/(rampEnd-stepStart)
+ return z>=rampEnd?pierY:promenadeY+(pierY-promenadeY)*Math.max(0,(z+1)/(rampEnd+1))
 }
 export function onPromenade(x,z){
  if(x< -123.55||x>89.55||z> -1.38)return null;

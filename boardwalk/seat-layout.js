@@ -8,13 +8,11 @@ import {pierPlan} from './layout.js?v=0728212e06';
 export const pierBenches=[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*pierPlan.bench,z,-s*Math.PI/2]));
 const anchor=([x,z,angle],y,label,seatHeight,half,recline=false)=>
  ({kind:'bench',x,y,z,angle,label,seatHeight,half,recline});
-export const loungers=beds.map(b=>anchor(b,0,'Recline',.418,0,true));
-// Four flat canvas beds from life.bin and three slatted sidewalk
-// seats from coast.bin do not belong to the procedural furniture batch.
-export const beachBeds=[[74.2,54,0],[75.8,54,0]]
- .map(b=>({...anchor(b,0,'Recline',.416,0,true),flat:true}));
+// Reserve a chair in each cabana for the two ambient sunbathers.
+export const beachBeds=[beds[0],beds[3]].map(b=>({...anchor(b,0,'Recline',.418,0,true),dz:-.271}));
+export const loungers=beds.filter((_,i)=>i!==0&&i!==3).map(b=>anchor(b,0,'Recline',.418,0,true));
 export const sidewalkSeats=[-32,16.5,32.5].map(x=>anchor([x,-17,0],0,'Sit by the sea',.45,.476));
-export const seatAnchors=[...loungers,...beachBeds,...sidewalkSeats,
+export const seatAnchors=[...loungers,...sidewalkSeats,
  ...courtBenches.map(b=>anchor(b,0,'Watch volleyball',.465,.825)),
  ...pierBenches.map(b=>anchor(b,pierY,'Sit on the pier',.525,.344))];
 

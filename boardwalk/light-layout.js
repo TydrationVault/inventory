@@ -22,7 +22,7 @@ export const keepOpen=[
  ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>footprint(pierPlan.bench*s,z,pierY,.22,.83,.95))),
  ...[...viewers,...pierScopes].map(p=>footprint(p.x,p.z,p.y,.672,.974,2)),
  footprint(welcome.x,welcome.z,0,1.516,1.595,4.3),
- footprint(sandSign[0],sandSign[1],0,2.196,marquee.width/2+.68,marquee.y+marquee.height/2+.27),
+ footprint(sandSign[0],sandSign[1],0,marquee.width/2+.68,.41,marquee.y+marquee.height/2+.27),
  footprint(vaultCenter.x,vaultCenter.z,pierY,3.81,2.38,6.75),
  // Canopy valances extend past the solid back corners.
  ...[-1,1].flatMap(s=>(s<0?[69,77,85,93]:[69,77,83,93]).map(z=>
@@ -49,10 +49,8 @@ export const eastStrings=[
 ];
 // Tie the street strings into the path at the south timber threshold.
 export const entryHooks=[-1,1].map(s=>[s*4.36,.08,promenadeY,5.96]);
-export const pierStrings=[
- ...[4.8,12.5,21.5,25,33,41.5,48.6,54.2].map(z=>[-1,1].map(s=>[s*(z<52?1.99:3.64),z,rampHeight(z),5.26])),
- [-1,1].map(s=>[s*2.87,63,rampHeight(63),7.42])
-];
+export const pierStrings=[4.8,10.7,15,21.5,25.5,32,39.5,46.7,51.9,56.1,63].map(z=>
+ [-1,1].map(s=>[s*(z<7?3.48:2.96),z,rampHeight(z),rampHeight(z)+5.26]));
 const fair=(s,z,x=pierPlan.edge-.31)=>reserve('Carnival '+s+' '+z,d=>z+d>=66.217&&z+d<=99.156&&[s*x,z+d,pierY,pierY+5.881],3);
 export const gameStrings=[
  [fair(-1,66.326),fair(1,66.326)],

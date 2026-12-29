@@ -28,7 +28,7 @@ export function lettering(g,text,x,y,width,px,family='Arial',min=.74){
 }
 function print(parent,name,x,y,z,w,h,W,H){
  const canvas=signCanvas(W,H,W>1024);
- const panel=new T.Mesh(new T.PlaneGeometry(w,h),coastInk(canvas,{emissiveIntensity:.43}));
+ const panel=new T.Mesh(new T.PlaneGeometry(w,h),coastInk(canvas,{emissiveIntensity:.64}));
  panel.name=name;panel.position.set(x,y,z);parent.add(panel);
  return panel
 }
@@ -68,13 +68,6 @@ function stanchion(p){
  for(const s of sides){
   p.box(0,1.719,s*.073,.083,1.122,.031,aqua);
   p.box(0,1.719,s*.093,.026,.883,.01,brass)
- }
- for(let i=0;i<19;i++){
-  const c=Math.cos(i*2.4),s=Math.sin(i*2.4),r=.205+.151*Math.abs(c),h=.24+.315*Math.abs(s);
-  const a=[c*r*.465-.034*s,0,s*r*.465+.034*c],d=[c*r*.465+.034*s,0,s*r*.465-.034*c];
-  const u=[c*r*.713-.023*s,h*.66,s*r*.713+.023*c],v=[c*r*.713+.023*s,h*.66,s*r*.713-.023*c];
-  const m=['leaf:#92bb58','leaf:#bdcb68','leaf:#639754'][i%3];
-  p.quad(a,d,v,u,m);p.tri(u,v,[c*r,h,s*r],m)
  }
 }
 // Keep the Welcome Center interaction at its existing landmark. Both
@@ -120,8 +113,8 @@ export function exhibit(scene){
  const b=kit.build('Sand Sculptures · Podiums and leaderboard',X,0,Z);b.caster(false);
  for(let i=0;i<sandDisplays.length;i++){
   const [x,z]=sandDisplays[i];
-  if(i)b.repeat('Sand display stands',Z-z,0,x-X,0,p=>plinth(p,1.16,.19,false));
-  else b.repeat('Champion plinth',Z-z,0,x-X,0,championBase)
+  if(i)b.repeat('Sand display stands',x-X,0,z-Z,0,p=>plinth(p,1.16,.19,false));
+  else b.repeat('Champion plinth',x-X,0,z-Z,0,championBase)
  }
  for(const x of [-post,post])b.repeat('Stone-footed cedar posts',x,0,0,0,stanchion);
  bevel(b,Y,0,W,H,.171,.107);
@@ -133,7 +126,7 @@ export function exhibit(scene){
  // Slim warm lights along the crown only. Nothing crosses the printed face.
  const pearl=p=>p.ball(0,0,0,.046,.046,.046,brass,7);
  for(let i=-10;i<=10;i++)b.repeat('Sand crown lamps',i*.294,Y+H/2+.019,0,0,pearl);
- const middle=Z-sandDisplays[0][1],ground=sandDisplays[0][0]-X;
+ const middle=sandDisplays[0][0]-X,ground=sandDisplays[0][1]-Z;
  const flute=p=>{
   p.box(0,.65,0,.085,.753,.072,navy);
   p.box(0,.65,.042,.019,.721,.032,gold);
@@ -151,7 +144,7 @@ export function exhibit(scene){
    b.box(middle+x,.112,z-side*.125,.19,.224,.304,bronze)
   }
  }
- const fixtures=b.finish();fixtures.rotation.y=Math.PI/2;
+ const fixtures=b.finish();
  const panel=print(fixtures,'Sand Sculptures · Live standings',0,Y,panelZ,W-.336,H-.336,1536,390);
  const champion=print(fixtures,'Champion',middle,.62,ground+dais.offset+.097,dais.width-.151,.99,960,313);
  const h=kit.build('Welcome Center',welcome.x,promenadeY,welcome.z);h.caster(false);
@@ -171,8 +164,8 @@ export function exhibit(scene){
   mesh.position.z=side*z;mesh.rotation.y=side<0?Math.PI:0
  }
  return {panel,greeting,champion,orient(cam){
-  turn(panel,cam.position.x<X?-1:1,panelZ);
-  turn(champion,cam.position.x<X+ground?-1:1,dais.offset+.097);
+  turn(panel,cam.position.z<Z?-1:1,panelZ);
+  turn(champion,cam.position.z<Z+ground?-1:1,dais.offset+.097);
   champion.position.z+=ground
  }}
 }

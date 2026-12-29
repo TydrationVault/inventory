@@ -1,6 +1,7 @@
 import {pierGate,roofs} from './solids.js';
 import {circuit} from './terrain518.js';
-import {Vector3} from './three.js?v=18a1fb25';
+const {Vector3}=T;
+import * as T from './three.js?v=18a1fb25';
 import {schoolSpot} from './school-layout.js';
 import {rentals} from './beach.js';
 import {marinaOrigin} from './public-rails.js';
@@ -15,32 +16,64 @@ const places=[
  ['E-Bikes',12,3.5,-13.43,'#13705e','M9 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m13 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 16l4-7h7l-5 7H5m6 0L8 6H6m12 10L15 5h3'],
  ['Arena',22,9.45,-27.48,'#784392','M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8']
 ];
-export function buildSky683(root,signal){
+// One shared turned brass profile. Front, bevel and illuminated rim
+// share a single draw call per visible destination and no shadow pass.
+function coinGeometry(){
+ const pos=[],uv=[],indices=[],count=48;
+ const rings=[[0,.12,0],[.846,.12,.415],[.91,.163,.45],[.969,.132,.473],[1,.073,.489],[1,-.08,.493],[.93,-.143,.49],[0,-.143,0]];
+ for(const [r,z,t] of rings)for(let j=0;j<count;j++){
+  const a=Math.PI*2*j/count,x=Math.cos(a),y=Math.sin(a);
+  pos.push(r*x,r*y,z);uv.push(.5+t*x,.5+t*y)
+ }
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<count;j++){
+  const a=i*count+j,b=i*count+(j+1)%count;
+  indices.push(a,a+count,b,b,a+count,b+count)
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
+ g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(indices);return g
+}
+function enamel(tint,path){
+ const c=document.createElement('canvas');c.width=c.height=192;
+ const g=c.getContext('2d');
+ const ring=g.createLinearGradient(35,6,146,180);
+ ['#fffadc','#ffc656','#fff7ab','#e58722','#78420e'].forEach((col,i)=>ring.addColorStop(i*.25,col));
+ g.fillStyle=ring;g.fillRect(0,0,192,192);
+ const disc=(r,col)=>{g.beginPath();g.arc(96,96,r,0,Math.PI*2);g.fillStyle=col;g.fill()};
+ disc(82,'#513413');disc(79,tint);
+ const glass=g.createLinearGradient(96,18,96,171);
+ glass.addColorStop(0,'#ffffff73');glass.addColorStop(.43,'#ffffff06');glass.addColorStop(1,'#00123985');
+ disc(79,glass);
+ g.translate(96,96);
+ for(let i=0;i<32;i++){
+  g.fillStyle=i%8?'#fff8c9b8':'#fff';g.fillRect(-1.5,-78,3,i%8?4:8);g.rotate(Math.PI/16)
+ }
+ g.scale(5.7,5.7);g.translate(-12,-12);
+ g.strokeStyle='white';g.shadowColor='#00112d98';g.shadowBlur=4;g.shadowOffsetY=3;
+ g.lineCap='round';g.lineJoin='round';g.lineWidth=1.85;g.stroke(new Path2D(path));
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+ return new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,depthTest:false,toneMapped:false,fog:false})
+}
+export function buildSky683(root,signal,scene){
+ const geo=coinGeometry(),beacons=new T.Group(),still=matchMedia('(prefers-reduced-motion:reduce)');
+ beacons.name='Coastal wayfinding';beacons.renderOrder=800;scene.add(beacons);
  const layer=document.createElement('div');
  layer.className='sky683';layer.setAttribute('aria-hidden','true');
  layer.innerHTML=`<style>
  .sky683{position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;z-index:2;contain:strict}
  .sky683 [hidden],.sky683[hidden]{display:none!important}
- .sky683 .beacon683{position:absolute;width:128px;text-align:center;left:-64px;top:0;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(0 2px 4px #00183275)}
- .beacon683 b{position:relative;display:block;width:41px;height:41px;transform-style:preserve-3d;animation:spin683 9s linear infinite}
- .beacon683 b:before,.beacon683 b:after{content:"";background:#e9ac36;border-radius:50%;position:absolute;inset:0;transform:translateZ(1px)}
- .beacon683 b:after{transform:translateZ(-1px)}
- .beacon683 i{position:absolute;inset:0;background:linear-gradient(135deg,#fff9c9,#e9ac36 55%,#fff3ac);border-radius:50%;box-shadow:0 0 0 1px #673900;transform:translateZ(2px);backface-visibility:hidden}
- .beacon683 i+i{transform:rotateY(180deg) translateZ(2px)}
- .beacon683 svg{position:absolute;inset:3px;width:calc(100% - 16px);height:calc(100% - 16px);padding:5px;border-radius:50%;background:linear-gradient(#ffffff32,transparent 49%,#09213740),var(--enamel);box-sizing:content-box}
- .beacon683 span{margin-top:3px;background:linear-gradient(#163859,#06213b);border:1.5px solid #ffda83;border-radius:22px;padding:3px 10px;font:700 14px/18px system-ui,sans-serif;white-space:nowrap;color:white;text-shadow:0 1px 2px #001733}
- .beacon683 em{position:absolute;left:63px;top:69px;width:2px;background:linear-gradient(#ffd066,#fff3b8);box-shadow:0 0 2px #4a3319;border-radius:2px;transform-origin:center top}
- .beacon683 em:after{content:"";position:absolute;left:-4px;bottom:-5px;border:5px solid transparent;border-top:7px solid #ffdc72;filter:drop-shadow(0 1px 1px #53360c)}
- @keyframes spin683{0%{transform:rotateY(-18deg)}32%{transform:rotateY(24deg)}50%{transform:rotateY(162deg)}82%{transform:rotateY(204deg)}100%{transform:rotateY(342deg)}}
- @media(max-width:650px),(max-height:535px){.beacon683 em{top:59px}.beacon683 b{width:34px;height:34px}.beacon683 span{font-size:12px;line-height:16px;padding:2px 7px}}
- @media(prefers-reduced-motion:reduce){.beacon683 b{animation:none}}
+ .sky683 .beacon683{position:absolute;left:0;top:0;display:flex;align-items:center;flex-direction:column;width:0;filter:drop-shadow(0 3px 3px #00183280)}
+ .sky683 .beacon683 span{background:linear-gradient(#174565,#041b33);box-shadow:inset 0 1px #97dfff73,0 2px #583712;border:2px solid #ffdb83;border-radius:24px;padding:4px 13px;font:800 17px/21px system-ui,sans-serif;white-space:nowrap;color:white;text-shadow:0 1px 2px #001733}
+ .sky683 .beacon683 em{position:absolute;top:100%;width:3px;background:#ffe996;box-shadow:0 0 2px #4a3319;border-radius:2px}
+ .sky683 .beacon683 em:after{content:"";position:absolute;left:-5.5px;bottom:-6px;border:7px solid transparent;border-top:9px solid #ffdf78;filter:drop-shadow(0 1px 1px #53360c)}
+ @media(max-width:650px),(max-height:535px){.sky683 .beacon683 span{font-size:14px;line-height:18px;padding:3px 9px}}
  </style>`;
  const markers=places.map(([name,x,y,z,tint,path],n)=>{
   const tag=document.createElement('div');tag.hidden=true;tag.className='beacon683';
-  const face=`<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></i>`;
-  tag.innerHTML=`<b style="--enamel:${tint};animation-delay:-${n*1.33}s">${face}${face}</b><span>${name}</span><em></em>`;
-  layer.append(tag);
-  return {tag,stem:tag.lastElementChild,x,y,z,half:Math.ceil(13+name.length*4.1),px:-1,py:-1}
+  tag.innerHTML='<span>'+name+'</span><em></em>';layer.append(tag);
+  const coin=new T.Mesh(geo,enamel(tint,path));coin.visible=false;coin.name=name;coin.renderOrder=801;
+  beacons.add(coin);
+  return {tag,coin,n,stem:tag.lastElementChild,x,y,z,half:0,px:-1,py:-1}
  });
  root.append(layer);
  // Measure only when the HUD changes size. The pinned quest and side
@@ -50,7 +83,9 @@ export function buildSky683(root,signal){
  const observer=new ResizeObserver(()=>layout=true);
  const tracker=hud.querySelector('.tracker18'),tile=hud.querySelector('.quick63 button'),ride=hud.querySelector('.mob682');
  for(const el of [layer,tracker,tile,ride])if(el)observer.observe(el);
- const dispose=()=>{observer.disconnect();layer.remove();signal.removeEventListener('abort',dispose)};
+ const dispose=()=>{observer.disconnect();layer.remove();beacons.removeFromParent();geo.dispose();
+  for(const {coin} of markers){coin.material.map.dispose();coin.material.dispose()}
+  signal.removeEventListener('abort',dispose)};
  signal.addEventListener('abort',dispose,{once:true});
  const p=new Vector3(),used=[];
  // A roof line is a poor pointer if the viewer is on the opposite side
@@ -72,10 +107,11 @@ export function buildSky683(root,signal){
   if(start===undefined){if(!show)return true;start=now}
   const fade=(now-start-300000)/3000;
   if(fade>=1){dispose();return false}
-  if(layer.hidden===show)layer.hidden=!show;
+  beacons.visible=show;if(layer.hidden===show)layer.hidden=!show;
   if(!show)return true;
   if(fade>0)layer.style.opacity=1-fade*fade*(3-2*fade);
-  const small=w<=650||h<=535,step=small?73:84;
+  const small=w<=650||h<=535,diameter=small?46:60,label=small?28:33,head=diameter+label+2;
+  const alpha=fade<=0?1:1-fade*fade*(3-2*fade);
   if(layout){
    const nav=(tile?.isConnected?tile:hud.querySelector('.quick63 button'))?.getBoundingClientRect();
    const box=(tracker?.isConnected?tracker:hud.querySelector('.tracker18'))?.getBoundingClientRect();
@@ -85,6 +121,9 @@ export function buildSky683(root,signal){
    if(rental?.width&&rental.top<h*.25){
     top=Math.max(top,Math.ceil(rental.bottom)+10);track=Math.max(track,rental.width/2)
    }
+   // One measurement per resize, including the actual typeface.
+   for(const b of markers)b.tag.hidden=false;
+   for(const b of markers)b.half=Math.ceil(b.tag.firstElementChild.offsetWidth*.5)+2;
    layout=false
   }
   cam.updateMatrixWorld();
@@ -92,7 +131,7 @@ export function buildSky683(root,signal){
   // Each icon is tethered to the *projected roof*, not the projection
   // of a point high in the air. Pitch and camera roll otherwise introduce
   // substantial parallax. Never move a pin sideways or pin it to a HUD edge.
-  const head=small?59:69;
+
   for(let i=0;i<markers.length;i++){
    const mark=markers[i];
    p.set(mark.x,mark.y,mark.z).project(cam);
@@ -105,15 +144,16 @@ export function buildSky683(root,signal){
   }
   for(const mark of markers){
    const {tag,stem,half,sx:px,tip,depth}=mark;
-   const safe=small?Math.ceil(half*.88):half;
+   const safe=half;
    const ceiling=Math.max(gliding?Math.min(100,h*.16):8,track&&Math.abs(px-w/2)<track+safe?top:8);
    // Never draw a line through the pilot or their wing. Keep destinations
    // visible off to the sides and restore the others as the pilot turns.
    const inFront=gliding&&tip>h*.31&&Math.abs(px-w*.5)<Math.min(w*.49,h*.32)+safe;
-   const maxY=Math.floor(h*(Math.abs(px-.5*w)<half+60 ? .39 : .52))-step;
-   const ideal=Math.min(maxY,tip-head-Math.round(h*.085));
-   let py=Math.max(ceiling,ideal),visible=false;
-   if(!inFront&&depth>=-1&&depth<1&&px-safe>=edge&&px+safe<=w-edge&&tip<=h*.78&&py<=maxY&&tip-py>head+9&&!occluded(cam.position,mark)){
+   // A short pointer sits just above the feature. Never strand a
+   // badge against the skyline when the target is below the player.
+   const py=tip-head-(small?14:18);
+   let visible=false;
+   if(!inFront&&depth>=-1&&depth<1&&px-safe>=edge&&px+safe<=w-edge&&tip<=h*.69&&py>=ceiling&&!occluded(cam.position,mark)){
     visible=true;
     for(const q of used){
      // Never stack two pointers in the same column. The closest to
@@ -122,8 +162,18 @@ export function buildSky683(root,signal){
     }
    }
    if(tag.hidden===visible)tag.hidden=!visible;
+   const coin=mark.coin;
+   coin.visible=visible;
    if(!visible)continue;
-   if(px!==mark.px||py!==mark.py){mark.px=px;mark.py=py;tag.style.transform='translate3d('+px+'px,'+py+'px,0)'}
+   // Keep the 3D face at the destination depth. Use its projected size
+   // to maintain legibility at every zoom and portrait aspect ratio.
+   const d=Math.max(cam.near*2,Math.min(cam.far*.92,cam.projectionMatrix.elements[14]/(depth+cam.projectionMatrix.elements[10])));
+   const scale=d/(h*cam.projectionMatrix.elements[5]),phase=still.matches?0:now*.0016+mark.n*1.71;
+   coin.position.set((2*px-w)*d/(w*cam.projectionMatrix.elements[0]),(h-2*py-diameter)*scale,-d).applyQuaternion(cam.quaternion).add(cam.position);
+   coin.scale.setScalar(diameter*scale);coin.quaternion.copy(cam.quaternion);
+   coin.rotateY(.48*Math.sin(phase));coin.rotateX(.13*Math.cos(phase*.75));
+   coin.material.opacity=alpha;
+   if(px!==mark.px||py!==mark.py){mark.px=px;mark.py=py;tag.style.transform='translate3d('+px+'px,'+(py+diameter+2)+'px,0)'}
    const len=tip-py-head;
    if(len!==mark.len){stem.style.height=len+'px';mark.len=len}
    mark.safe=safe;

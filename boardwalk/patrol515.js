@@ -41,16 +41,16 @@ function buoy(b,x,y,z,r,flat=false){
 }
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
-const road=[atv,[-62,18.6],[-59.4,24.8],[-58.1,34],[-57.7,36.7],[-54,36.5],
- [-43,36.5],[-29,36.8],[-23,37],[-18,39.3],[-16,42.8],[-12,46.1],
+const road=[atv,[-62,29.5],[-59.4,32.8],[-58.1,37],[-57.7,40],[-54,40],
+ [-43,40],[-29,40],[-23,40],[-18,40.9],[-16,42.8],[-12,46.1],
  [-4,46.1],[5.5,46.1],[10,44],[15,42.3],kai];
 const channel=[dock,[-57,64],[-61,78],[-61,103],[-27,123],[-18,152],[15,154],swimmer];
 const points=route=>route.map(p=>Array.isArray(p)?{x:p[0],z:p[1]}:p);
 const bikeLane=(x,z)=>street.quadClear(x,z);
 // Prefer the aisle behind the courts and the broad opening beyond the
 // sand sculptures. Keep detours possible without routing through a plinth.
-const tightApproach=(x,z)=>x> -57.3&&x< -26.4&&z>16.5&&z<35.6||
- x> -9&&x< -4&&z>9&&z<44.94;
+const tightApproach=(x,z)=>x> -52&&x< -31&&z>12.5&&z<39.3||
+ x> -48&&x< -20&&z>1&&z<8;
 const channelLane=(x,z)=>rideWater(x,z,'ski');
 export function pilot516(){
  let last;
@@ -114,7 +114,7 @@ export function pilot516(){
    for(const p of path24){best+=distance(prev,p);prev=p}
   }
   const hint=water?stage==='swimmer'?'Round the pier to the swimmer':'Head back to the marina':
-   Math.abs(aim.x)<12?'Cross the central beach path':stage==='kit'?'Collect the kit from Kai':'Deliver the kit at the tower steps';
+   Math.abs(aim.x)<12?'Ride under the pier':stage==='kit'?'Collect the kit from Kai':'Deliver the kit at the tower steps';
   const path=[origin,...path24];
   const dest={...aim,hint,path24:water?path:path.map((p,i)=>layer(p,path[i+1])),meters24:best||distance(m,goal)};last={x:m.x,z:m.z,stage,dest};
   return dest

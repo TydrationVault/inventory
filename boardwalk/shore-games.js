@@ -20,7 +20,7 @@ function checkPlacements(){
  const own=new Set([...hubBoxes,...hubRoofs]);
  reserve('Existing buildings and furniture',[...solids,...roofs].filter(b=>!own.has(b)&&b[3]>0&&b[2]<60));
  reserve('Walkway',paths.map(b=>b.concat([.01,2.27])));
- for(const [i,[x,z]]of courts.entries())reserve('Court '+i,[footprint(x,z,0,4.54,8.04,2.94)]);
+ for(const [i,[x,z]]of courts.entries())reserve('Court '+i,[footprint(x,z,0,6.81,12.06,2.94)]);
  for(const [i,[x,z]]of courtBenches.entries())reserve('Court bench '+i,[footprint(x,z,0,.425,1.36,1)]);
  for(const [i,[x,z,a]]of cabins.entries())reserve('Cabana '+i,[footprint(x,z,0,1.59,1.46,3.35,a)]);
  for(const [i,[x,z]]of umbrellas.entries())reserve('Parasol '+i,[footprint(x,z,0,1.51,1.51,2.92)]);
@@ -35,7 +35,7 @@ const pine='wood:#f0c47f',teak='wood:#a05c37',oak='wood:#ce8550',silver='metal:#
 const sides=[-1,1],tau=Math.PI*2;
 const rod=(b,p,q,r,m,n=6)=>b.tube(...p,...q,r,r,m,n);
 function court(b){
- // Full 16 × 8 metre court. The sideline rope and its thin white inner
+ // A 16 × 8 template scaled on XZ to 24 × 12 m. The sideline rope and its thin white inner
  // piping sit on the sand, so runners step over them without collision.
  for(const s of sides){
   rod(b,[-8,.026,4*s],[8,.026,4*s],.033,line);
@@ -47,6 +47,9 @@ function court(b){
    b.tube(x,-.029,z,x,.073,z,.067,.058,teak,8);
    b.tube(x,.073,z,x,.087,z,.058,.037,sun,8)
   }
+  // Attack lines, team-coloured end tapes and striped side antennas.
+  rod(b,[s*2.65,.018,-3.96],[s*2.65,.018,3.96],.017,tape);
+  rod(b,[s*7.9,.019,-3.96],[s*7.9,.019,3.96],.032,s>0?navy:coral);
   const z=4.36*s;
   b.tube(0,-.057,z,0,2.724,z,.139,.112,oak,10);
   b.tube(0,.002,z,0,.292,z,.18,.158,teak,10);
@@ -156,8 +159,8 @@ const noGrass=[...paths,...solids.filter(q=>q[4]<.59&&q[2]<60&&q[3]>0),
 const onSand=(x,z)=>!noGrass.some(([l,r,t,b])=>x>l-.22&&x<r+.22&&z>t-.22&&z<b+.22);
 export function sportsAndDunes(kit,tuft){
  checkPlacements();
- const west=kit.build('Beach walk • Twin volleyball courts');
- for(const [x,z] of courts)west.repeat('Beach volleyball nets and lines',x,0,z,courtYaw,court);
+ const west=kit.build('Beach walk • 6v6 volleyball');
+ for(const [x,z] of courts)west.repeat('Beach volleyball nets and lines',x,0,z,courtYaw,court,[1.5,1,1.5]);
  for(const [x,z,a] of courtBenches)west.repeat('Courtside timber benches',x,0,z,a,courtBench);
  west.finish();
  const b=kit.build('Beach walk • Dune islands');
@@ -166,28 +169,13 @@ export function sportsAndDunes(kit,tuft){
  };
  for(const [x,z,a,k] of dunePalms)add('Coconut palms',x,z,a,fanPalm,k);
  for(const [x,z,a,k] of driftwood)add('Salt-worn driftwood',x,z,a,sunbleachedLog,k);
- // Grass follows the rendered triangles. Open spaces between arcs stay
- // available for digging and are not marked as solid obstacles.
- for(const [n,[u,v]] of duneCenters.entries()){
-  for(let j=0;j<18;j++){
-   const a=.18*j+.91*n,r=2.24+.64*Math.sin(j*7.86+n);
-   add('Sea oat arcs',u+1.12*r*Math.cos(a),v+.693*r*Math.sin(a),a,tuft,.744+.312*Math.sin(j*1.72))
-  }
- }
+ // Grass is planted only in compact collars. Keep Coco’s climb and
+ // pickup clear on the seaward side of the two matching beds.
  for(const [x,z] of dunePalms){
-  for(let i=0;i<6;i++){
-   const a=tau*i/6;
-   add('Sea oat arcs',x+.469*Math.cos(a),z+.469*Math.sin(a),a,tuft,.646+.142*Math.cos(i*1.8))
+  for(let i=0;i<5;i++){
+   const a=Math.PI*(1+i/4);
+   add('Palm borders',x+.49*Math.cos(a),z+.49*Math.sin(a),a,tuft,.64)
   }
- }
- // Salt-tolerant grass takes root on the lee side of the logs, along
- // court sidelines and beyond the three stair landings. Same draw batch.
- const beds=[...driftwood.map(([x,z,a,k])=>[x+.58*Math.sin(a),z+.58*Math.cos(a),a,k]),
-  ...courts.flatMap(([x,z])=>sides.flatMap(s=>[[x-1.14,z+s*8.73,.12,.81],[x+4.82,z+s*7.42,1.42,.7],[x-4.84,z+s*7.47,-1.14,.68]])),
-  ...[-55,-8.65,36].flatMap(x=>sides.map(s=>[x+3.87*s,2.73,.93*s,.87]))];
- for(const [i,[x,z,yaw,size]] of beds.entries())for(let j=-3;j<=3;j++){
-  const u=j*.27*size,v=.185*Math.sin(1.91*j+i);
-  add('Sea oat arcs',x+u*Math.cos(yaw)+v*Math.sin(yaw),z-u*Math.sin(yaw)+v*Math.cos(yaw),i+.768*j,tuft,size*(.78+.206*Math.sin(i+j)))
  }
  return b.finish()
 }

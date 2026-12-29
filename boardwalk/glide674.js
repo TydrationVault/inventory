@@ -1,7 +1,9 @@
 import {surface,valid,support,headroom,airClear671} from './land.js?v=2612271115';
 import {clearWater,swimLane24} from './seas.js';
 
-export const switch674={x:9.03,z:107.32,y:3.15},peak674=9.2,close674=7.85;
+import {launchPost as switch674} from './layout.js?v=0728212e06';
+export {switch674};
+export const peak674=9.2,close674=7.85;
 export const limit674=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function smooth674(a,b,t){
  const u=limit674((t-a)/(b-a),0,1);return u*u*(3-2*u)

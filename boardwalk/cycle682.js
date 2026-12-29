@@ -2,7 +2,7 @@
 // Display and peer models consume the same steering, crank and wheel angles.
 import {sandRise} from './coast-tide.js';
 import {valid,surface,clamp,headroom,railSupport,railBlocks,airClear671} from './land.js';
-import {rampHeight} from './promenade-layout.js';
+import {stepsAt,stepHeight} from './promenade-layout.js';
 import {swimLane24,onSea} from './seas.js';
 import {shoreDepth,waterline,swimDepth} from './shore-depth20.js';
 export {createCycle682,installCycleStand682} from './cycle-art682.js';
@@ -38,20 +38,25 @@ const damping=(a,b,h,rate)=>a+(b-a)*(-Math.expm1(-h*rate));
 const maxSpeed=13.5;
 
 const gravity=17.6;
-// Actual treads on the main pier are 7/18 m long. Use their upper envelope
-// for tyres while the walking capsule uses the smoother line under it.
+// Follow the high side of a transverse stair tread with the tyre.
 function roadY(x,z,f){
  // The rendered dunes are triangulated above the old flat navigation
  // plane. Sample the exact grid beneath each wheel, including its diagonal.
  if(f[1]==='sand')return Math.max(f[0],sandRise(x,z));
  if(f[1]==='dirt')return f[0]+.019;
- if(Math.abs(x)>3.1||z<58.61||z>=66||f[1]!=='wood'||f[2])return f[0];
- return Math.max(f[0],rampHeight(z+7/18))
+ const stair=stepsAt(x,z);
+ return stair&&!f[2]?Math.max(f[0],stepHeight(stair,Math.abs(x)-(stair.to-stair.from)/(2*stair.risers))):f[0]
+}
+function underDeck687(x,z,y,f){
+ return z>=waterline&&y<.42&&f?.[1]==='wood'&&f[0]>=2.85&&swimLane24(x,z)
 }
 function footprint(x,z,y,air){
  const f=valid(x,z,y+.07,1.83,true);
  if(f&&f[0]<=y+.26)return f;
- if(z<waterline||surface(x,z,y))return null;
+ if(z<waterline)return null;
+ const deck=surface(x,z,y);
+ if(underDeck687(x,z,y,deck))return [-shoreDepth(z),'wash'];
+ if(deck)return null;
  // Ladder and mooring margins apply to a swimmer at water level, not
  // to a bicycle coasting off the deck above them.
  if(air||y>.05?(!onSea(x,z)||!airClear671(x,z,y)):!swimLane24(x,z))return null;
@@ -63,7 +68,7 @@ function sweep(s,x,z,u,w,y){
  // A wheel can overhang the water; loss is assessed at the frame.
  const lead=s.speed<0?-.575:.562;
  const a=x+u*lead,b=z+w*lead,road=surface(a,b,y);
- if(road&&(!valid(a,b,Math.max(y,f[0],road[0])+.07,.71,true)||road[0]>Math.max(y,f[0])+.39)){
+ if(road&&!underDeck687(a,b,y,road)&&(!valid(a,b,Math.max(y,f[0],road[0])+.07,.71,true)||road[0]>Math.max(y,f[0])+.39)){
   if(!s.suspension683.rail||!railBlocks(a,b,y)||!airClear671(a,b,y+1.34))return null
  }
  s.x=x;s.z=z;
@@ -80,7 +85,7 @@ function jumpable(s,q,u,w){
  // On a narrow pier there isn't always a full run-up. Find the rail at
  // the predicted wheel contact, even when starting beside it. A small
  // hop clears the cap and speed determines the remaining range.
- if(s.z>53&&Math.abs(s.x)<56&&Math.abs(v)>.025){
+ if(s.z>1&&Math.abs(s.x)<56&&Math.abs(v)>.025){
   const side=Math.sign(v),d=.59+Math.abs(v)*.236;
   const fence=D=>{
    const x=s.x+u*D*side,z=s.z+w*D*side;

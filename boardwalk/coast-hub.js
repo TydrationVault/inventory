@@ -1,8 +1,7 @@
 // One atlas for timber, hardware, woven canvas, plants and the warm shade
 // lamps. Each repeated assembly has its own shared instance buffer.
 import {sportsAndDunes} from './shore-games.js';
-import {sandRise} from './coast-tide.js';
-import {paths,stairLink,mainWalk,pathLamps,pathStuds,cabins,umbrellas,seats} from './hub-layout.js';
+import {paths,stairLink,mainWalk,pathLamps,pathStuds,cabins,umbrellas,seats,towels687} from './hub-layout.js';
 const pi=Math.PI,tau=pi*2,sides=[-1,1];
 const pine='wood:#eeb475',blond='wood:#f6cd8b',teak='wood:#a96943',oak='wood:#cc8651';
 const brass='metal:#d49e55',iron='metal:#384958',mint='paint:#1ab7a6',marine='paint:#134861';
@@ -163,32 +162,18 @@ function tuft(b){
   b.tri(o,l,m,main);b.tri(o,m,q,main);b.tri(l,tip,m,main);b.tri(m,tip,q,main)
  }
 }
-function fringes(b){
- let seed=1513;
- const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- function patch(x,z,n,dx,dz){
-  for(let j=0;j<n;j++){
-   const v=j/(n-1)-.5;
-   const X=x+dx*v+.22*(rand()-.5),Z=z+dz*v+.22*(rand()-.5),yaw=tau*rand(),scale=.66+.52*rand();
-   if(paths.some(([l,r,a,b])=>X>=l-.34&&X<=r+.34&&Z>=a-.34&&Z<=b+.34))continue;
-   b.repeat('Beach oat clusters',X,sandRise(X,Z),Z,yaw,tuft,scale)
-  }
+// Woven cotton with double selvage, contrasting bands and short tassels.
+// Two shared geometries keep the textile details out of per-frame work.
+function towel687(b,main){
+ b.box(0,.004,0,.904,.019,1.89,main);
+ for(const s of sides){
+  b.box(s*.426,.014,0,.028,.009,1.89,cream);
+  for(const [z,w,m] of [[.66,.035,cream],[.76,.112,cream],[.832,.026,saffron],[.9,.039,cream]])
+   b.box(0,.015,s*z,.86,.009,w,m);
+  for(let i=-8;i<=8;i++)b.box(i*.051,.006,s*.986,.023,.013,.102,cream)
  }
- for(const [x,z,a] of cabins){
-  const c=Math.cos(a),s=Math.sin(a);
-  patch(x-1.59*s,z-1.59*c,8,2.88*c,-2.88*s);
-  for(const d of sides)patch(x+d*1.61*c,z-d*1.61*s,5,1.871*s,1.871*c)
- }
- for(const [x,z,a] of umbrellas){
-  const c=Math.cos(a),s=Math.sin(a);
-  patch(x-.873*s,z-.873*c,5,1.802*c,-1.802*s)
- }
- for(const [x,z,dx,dz] of [
-  [27.1,9.283,.14,2.49],[25.592,15.741,2.361,.16],[17.1,14.3,1.427,.072],
-  [20.32,24.9,.13,2.63],[23.67,28.1,.16,2.8],[20.41,37.4,.22,3.67],
-  [34.11,11.382,.08,3.14],[37.99,9.432,.06,2.722],[30.7,19.23,3.64,.249],
-  [60.84,49.52,1.38,.16]
- ])patch(x,z,6,dx,dz)
+ b.tube(-.39,.068,-.793,.39,.068,-.793,.073,.073,cream,10);
+ for(const s of sides)b.tube(s*.274,.068,-.793,s*.321,.068,-.793,.076,.076,main,10)
 }
 function basket(b){
  const post=(y,h,r,R,m)=>b.tube(0,y,0,0,y+h,0,r,R,m,10);
@@ -221,10 +206,12 @@ export function buildHub(kit){
  beachLink(b);
  for(const [x,z,a] of seats)b.repeat('Folding loungers',x,0,z,a,recliner);
  for(const [x,z,a,k] of cabins)b.repeat(['Cabana','Lagoon arches','Mango shades'][k],x,0,z,a,p=>cabana(p,k));
- for(const [i,[x,z,a]] of umbrellas.entries()){
-  const cool=i%3===0||i===2;
+ for(const [x,z,a,,cool] of umbrellas){
   b.repeat(cool?'Lagoon parasols':'Sunset parasols',x,0,z,a,p=>parasol(p,cool?turquoise:coral))
  }
- fringes(b);
+ for(const [i,[x,z]] of towels687.entries()){
+  const cool=i===1||i===2;
+  b.repeat(cool?'Lagoon linen':'Sunset linen',x,0,z,0,p=>towel687(p,cool?turquoise:coral))
+ }
  return b.finish()
 }

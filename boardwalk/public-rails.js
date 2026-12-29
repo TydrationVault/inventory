@@ -1,5 +1,5 @@
 import {pierPlan,arcadeRails} from './layout.js?v=0728212e06';
-import {pierY,beachY,rampHeight,rampEnd,promenadeY,rails} from './promenade-layout.js';
+import {pierY,stairPairs,rampHeight,rampEnd,promenadeY,rails} from './promenade-layout.js';
 import {entranceWidth} from './solids.js?v=0728212e06';
 import {railR,steps,turn,polar} from './dock.js?v=7f56554600';
 import {swimLadders} from './courses518.js';
@@ -38,7 +38,17 @@ export const charterRailStations=[moor.stern,moor.stern+.85,moor.stern+2.21,moor
  moor.bow-2.51,moor.bow-2,moor.bow-1.57,moor.bow-1.09,moor.bow-.72,moor.bow-.382,moor.bow-.147,moor.bow-.05,moor.bow];
 const heightAt=v=>moor.height+.143+.664+Math.max(0,v-(moor.bow-2.32))*.076;
 const boatRail=(side,v)=>moor.z-side*hullWidth(v)*1.02*.982;
-const walkway=[-1,1].map(s=>[3*s,59,3*s,66,beachY,pierY]);
+const walkway=[-1,1].flatMap(s=>{
+ const x=s*pierPlan.rail;
+ const lines=[...[[ -1,1],[1,7]].map(([a,b])=>[s*(entranceWidth(a)-.1),a,s*(entranceWidth(b)-.1),b,rampHeight(a),rampHeight(b)]),
+  [x,7,x,rampEnd,rampHeight(7),pierY]];
+ let start=rampEnd;
+ for(const {z,half,from,to} of stairPairs){
+  lines.push([x,start,x,z-half+.09],...[-1,1].map(t=>[s*from,z+t*(half-.09),s*to,z+t*(half-.09),pierY,0]));
+  start=z+half-.09
+ }
+ return [...lines,[x,start,x,59],[x,59,x,66]]
+});
 const round=Array.from({length:steps},(_,i)=>i<3||i>=steps-3||i===12||i===37||i>=23&&i<27?null:
  [polar(railR,i*turn,0),polar(railR,(i+1)*turn,0)]).filter(Boolean)
  .map(([[x,,z],[X,,Z]])=>[x,z,X,Z,pierY,pierY]);

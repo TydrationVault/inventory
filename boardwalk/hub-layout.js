@@ -1,7 +1,6 @@
 import {schoolSpot,schoolDeck,schoolSolids,schoolRoof,instructor} from './school-layout.js';
-import {picnic} from './beach.js?v=7f56554600';
 import {footprint} from './placement.js';
-import {shoreSolid,boundaryStrips} from './shore-layout.js';
+import {shoreSolid,boundaryStrips,dunePalms} from './shore-layout.js';
 export {sandClearings,duneCenters,duneTrees,duneLogs} from './shore-layout.js';
 // East beach hangout. Shared by the scenery, movement, treasure mask and
 // camera. The main path starts at the foot of the 36 m stairway.
@@ -10,8 +9,8 @@ export {schoolSpot};
 // The tread axis turns only once from the stair landing to the bar.
 // A single straight walk joins Coco’s ramp to Kai’s open school porch.
 export const stairLink=[34.74,37.26,1.2,16.4],porchLink=schoolDeck;
-export const mainWalk=[[1.83,44.17,16.4,18.72],[20.76,23.24,18.72,33.74],[41.43,44.17,18.72,33.74],
- [1.83,44.17,33.74,36.18],[20.76,23.24,36.18,44.7],[41.43,44.17,36.18,42.8],[38.42,47.18,42.8,45.37]];
+export const mainWalk=[[9.10,44.17,16.4,18.72],[20.76,23.24,18.72,33.74],[41.43,44.17,18.72,33.74],
+ [9.10,44.17,33.74,36.18],[20.76,23.24,36.18,44.7],[41.43,44.17,36.18,42.8],[38.42,47.18,42.8,45.37]];
 export const paths=[stairLink,...mainWalk,porchLink];
 // Flush guide lights between the two rows of wicker lanterns.
 export const pathStuds=[stairLink,...mainWalk].flatMap(([l,r,t,b])=>{
@@ -19,33 +18,27 @@ export const pathStuds=[stairLink,...mainWalk].flatMap(([l,r,t,b])=>{
  const n=Math.ceil((b-t)/3.68);
  return Array.from({length:n},(_,i)=>t+(b-t)*(i+.5)/n).flatMap(z=>[[l+.18,z],[r-.18,z]])
 });
-// Groups open to the sea, with pairs of loungers facing different views.
-// Cabin style 0 = pinstriped ridge, 1 = curved canvas, 2 = hipped fabric.
-export const cabins=[
- [14.58,21.1,.315,2],[51.25,15.9,-.27,1],
- [60.4,37.4,.314,2],[71.8,22.8,.298,1]
-];
-// Shelters open to the water beyond the courts. Leave the entire
-// sculpture row and stairs unobstructed. Each shade owns two loungers.
+// A central pedestrian lane at x=22 bisects the resort garden. Mirror
+// the shade structures and their textile palette across this axis.
+export const cabins=[[14,23,0,1],[30,23,0,1]];
+export const towels687=[[11.8,26],[16.2,26],[27.8,26],[32.2,26]];
+// The fourth value is the seat setback from its pole. These waterfront
+// bays leave the marina access, surf launches and rescue lane unobstructed.
 export const beachPairs=[
- [-56.1,48.31,-.316],[-44.86,45.48,.282],
- [-17.25,53.47,-.269],[-11.18,54.19,-.41]
+ [-59.8,47.3,0,.72,0],[-54.2,47.3,0,.72,1],
+ [-24,53.5,0,3.38,1],[-18,53.5,0,3.38,0],[-12,53.5,0,3.38,1],
+ [59,53.8,0,2.15,0],[71,53.8,0,2.15,0]
 ];
 export const umbrellas=[
- [10.31,24.56,.229],[16.36,25.22,-.238],
- [55.91,18.52,-.312],[64.2,41.1,.377],[56.65,40.39,.124],
- [68.67,26.31,.272],[75.92,25.47,-.462],
- [13.21,38.2,.305],[32.1,21.99,.392],...beachPairs
+ [11.6,30,0,.58,1],[16.4,30,0,.58,0],
+ [27.6,30,0,.58,0],[32.4,30,0,.58,1],...beachPairs
 ];
-// Move the obstructed pair out from behind Rentals. No pole or
-// canopy between a reclining player and the west bank. Keep both
-// launch paths and a walkable stretch of sand along the waterline.
-export const seats=[[61.21,53.41,0],[62.83,53.41,0],
- [-27.06,58.04,.129],[-24.94,58.04,.066]];
+export const seats=[];
 export const hubBoxes=[...shoreSolid],hubRoofs=[];
 // Low basket lanterns stay outside the travel lanes, including both junctions.
+const palmBeds687=dunePalms.map(([x,z])=>[x-.7,x+.7,z-.7,z+.21]);
 export const pathLamps=[17.56,34.96].flatMap(z=>
- [4.72,11.08,17.77,26.27,32.18,39].flatMap(x=>[-1,1].map(d=>[x,z+d*1.49])));
+ [10.18,13.88,17.77,26.27,32.18,39].flatMap(x=>[-1,1].map(d=>[x,z+d*1.49])));
 for(const [x,z] of pathLamps)hubBoxes.push([x-.103,x+.103,z-.103,z+.103,0,.92,'wood']);
 const point=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z+v*Math.cos(a)-u*Math.sin(a)];
 const {x:t,z:d}=tikiSpot;
@@ -76,13 +69,12 @@ for(const [x,z,a,k] of cabins){
  }
  hubRoofs.push(footprint(x,z,2.33,1.59,1.46,[.64,.86,1.006][k],a))
 }
-for(const [x,z,a] of umbrellas){
+for(const [x,z,a,setback] of umbrellas){
  hubBoxes.push([x-.083,x+.083,z-.083,z+.083,0,2.92]);
  hubRoofs.push([x-1.507,x+1.507,z-1.507,z+1.507,2.235,2.92]);
  // The watching pairs sit in front of the poles, including space for
  // the camera at the headrest. Leave the waterline free for walking.
- const front=x<0&&x>-20&&z>53;
- for(const s of [-1,1])seats.push([...point(x,z,a,s*(front?.81:.731),front?3.52:.429),a])
+ for(const s of [-1,1])seats.push([...point(x,z,a,s*.819,setback),a])
 }
 for(const [x,z,a] of seats){
  const [u,v]=point(x,z,a,0,-.628);
@@ -94,4 +86,6 @@ export function onHubWalk(x,z){
  for(const [l,r,t,b] of paths)if(x>=l&&x<=r&&z>=t&&z<=b)return true;
  return false
 }
-export const beachToys=[...boundaryStrips,[instructor.x-.48,instructor.x+.48,instructor.z-.54,instructor.z+.54],[picnic[0]-1,picnic[0]+1,picnic[1]-.9,picnic[1]+.9],[27.3,29.3,20.5,22.3],[37.3,39.3,27.5,29.3]];
+export const beachToys=[...boundaryStrips,[instructor.x-.48,instructor.x+.48,instructor.z-.54,instructor.z+.54],
+ ...palmBeds687,...towels687.map(([x,z])=>[x-.48,x+.48,z-1.06,z+1.06]),
+ [-49.92,-48.66,4.48,5.22]];

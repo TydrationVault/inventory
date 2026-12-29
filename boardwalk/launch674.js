@@ -1,3 +1,4 @@
+import {atLaunchPost} from './layout.js?v=0728212e06';
 import {compassArt674} from './compass-art674.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {script674,glide674,clearance684,landing674,peak674,close674,switch674 as post,limit674 as clamp,smooth674 as smooth,turn674 as turn} from './glide674.js';
@@ -25,7 +26,7 @@ export function launcher674(opts){
  let seq=null,pending=0,synced=false,joy=null,px=0,py=0,rx=0,ry=0,lastUI='',lastStick=false;
  const mine=()=>flights.get(meId),busy=()=>!!(mine()||pending),active=()=>!!mine();
  const packet=(op,more)=>send({t:'launch674',op,...more});
- const near=()=>!busy()&&ready()&&Math.abs(m.y-3.15)<.25&&Math.hypot(m.x-post.x,m.z-post.z)<2.25;
+ const near=()=>!busy()&&ready()&&atLaunchPost(m);
  function ask(){
   if(!near())return false;
   if(seq){notice('The compass is closing. Try again in a moment.');return true}
@@ -166,7 +167,14 @@ export function launcher674(opts){
   const radius=3.83*smooth(0,.85,seq.age);
   if(d>=radius)return;
   const a=d?dx/d:0,b=d?dz/d:-1;
-  p.x=a*radius;p.z=109+b*radius
+  p.x=a*radius;p.z=109+b*radius;
+  // Slide around the switch instead of wedging a spectator against
+  // its foot when the safety disc expands.
+  if(Math.hypot(p.x-post.x,p.z-post.z)<.88){
+   const dir=(dx*(post.z-109)-dz*post.x)>0?-1:1;
+   const angle=Math.atan2(post.z-109,post.x)+dir*.25;
+   p.x=radius*Math.cos(angle);p.z=109+radius*Math.sin(angle)
+  }
  }
  function guardCrowd(){
   if(!seq)return;
@@ -184,6 +192,7 @@ export function launcher674(opts){
  }
  function place(cam,inside){
   if(inside)return false;
+  rig.face(cam);
   for(const r of flights.values()){
    const a=r.id===meId?player:others.get(r.id);
    if(!a||a.removed)continue;

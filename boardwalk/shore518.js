@@ -15,7 +15,7 @@ const tau=2*Math.PI;
 const people=[
  ['lounger',46.2,25,0,{body:'fem',height:1.01,skin:'#b07650',hair:'bob',hairColor:'#381e17',top:'tank',topColor:'#10b5ba',bottomColor:'#fff9e1',glasses:'shades'}],
  ['lounger',47.8,25,0,{body:'fem',height:.99,skin:'#ebad80',hair:'ponytail',hairColor:'#e0aa5a',topColor:'#fff4cd',bottomColor:'#34668e',glasses:'shades'}],
- ['builder',-10,25.98,0,{body:'masc',height:.94,skin:'#cf8f64',hair:'short',hat:'cap',hatColor:'#009396',topColor:'#ffd95e',bottomColor:'#1b597a'}],
+ ['builder',-49.5,4.8,0,{body:'masc',height:.94,skin:'#cf8f64',hair:'short',hat:'cap',hatColor:'#009396',topColor:'#ffd95e',bottomColor:'#1b597a'}],
  ['talk',-17.8,-14.6,1.16,{body:'masc',top:'hoodie',hair:'short',topColor:'#205977',bottomColor:'#f1d6ab',skin:'#94583c'}],
  ['talk',-16.46,-14.48,-1.15,{body:'fem',hair:'wavy',hairColor:'#713a21',topColor:'#f1674c',bottom:'jeans',bottomColor:'#294464',skin:'#e1ab80'}],
  ['talk',10.7,20.8,1.88,{body:'fem',hair:'ponytail',hairColor:'#492a27',topColor:'#fe8b51',bottomColor:'#fdf2c8',skin:'#c28971'}],
@@ -44,11 +44,11 @@ function beachGuests(scene,signal,person,dispose,contact){
   }catch(e){if(!signal.aborted)console.warn('Beach guest unavailable',e.message)}
  });
  const kit=batch(),rust=0xb53a31;
- kit.tube(-9.37,0,26.18,-9.37,.255,26.18,.105,.15,0xe1492f,16);
- kit.tube(-9.37,.24,26.18,-9.37,.27,26.18,.162,.162,0xffbd4a,16);
- kit.tube(-9.37,.27,26.18,-9.37,.272,26.18,.14,.14,0xd29250,16);
+ kit.tube(-48.98,0,5,-48.98,.255,5,.105,.15,0xe1492f,16);
+ kit.tube(-48.98,.24,5,-48.98,.27,5,.162,.162,0xffbd4a,16);
+ kit.tube(-48.98,.27,5,-48.98,.272,5,.14,.14,0xd29250,16);
  for(let j=0;j<8;j++){
-  const pt=i=>[-9.37+.16*Math.cos(i*Math.PI/8),.225+.178*Math.sin(i*Math.PI/8),26.18];
+  const pt=i=>[-48.98+.16*Math.cos(i*Math.PI/8),.225+.178*Math.sin(i*Math.PI/8),5];
   kit.tube(...pt(j),...pt(j+1),.009,.009,rust,5)
  }
  kit.mesh(scene);

@@ -167,7 +167,7 @@ function harborLights(scene,night,legacy,signal){
  }
  for(const s of [-1,1]){
   pool(2.4*s,29,3.32,.95);
-  pool(3.72*s,pierGate.z,5.2,.74);
+  pool(pierGate.x*s,pierGate.z,5.2,.74);
   for(const z of [119.32,125.70,132.12,138.14])pool(s*1.91,z,5.8,.53);
   for(const x of [3,6,9])pool(s*x,143.25,3.91,.54);
  }
@@ -192,7 +192,7 @@ function harborLights(scene,night,legacy,signal){
     if(harborNight>.001&&harborPoint.y>=-.02&&harborPoint.y<6.){
      vec2 pierUV=(harborPoint.xz+vec2(64.,8.))/vec2(128.,160.);
      float glow=texture2D(harborMap,pierUV).r;
-     float deckHeight=3.15*smoothstep(59.,66.,harborPoint.z)*(1.-smoothstep(13.,14.,abs(harborPoint.x)));
+     float deckHeight=(.32+2.83*clamp((harborPoint.z+1.)/16.,0.,1.))*(1.-smoothstep(3.1,5.,abs(harborPoint.x))*(1.-smoothstep(65.,66.,harborPoint.z)))* (1.-smoothstep(13.,14.,abs(harborPoint.x)));
      glow*=1.-smoothstep(1.36,3.6,harborPoint.y-deckHeight);
      outgoingLight+=diffuseColor.rgb*vec3(.82,.49,.22)*glow*harborNight;
     }

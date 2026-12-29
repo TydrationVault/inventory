@@ -1,3 +1,4 @@
+import {dunePalms} from './shore-layout.js';
 // 6.4: geometry, routes, and the visitor dot all use the same world metres.
 // Label anchors are percentages, with leader lines to the actual landmarks.
 import {rentals,sandDisplays} from './beach.js?v=7f56554600'
@@ -23,7 +24,7 @@ const pages=[
  ]],
  ['Beach',[-98,-9,194,121],[
   ['atvShop','ATV Rentals',15,11],['sand','Sand contest',41,12],['tiki','Tiki Bar',72,11],
-  ['quad','ATV pickup',12.5,27],['volley64','Volleyball',37.5,29],['coconut64','Coco #4 · Palm',87.5,26],
+  ['quad','ATV pickup',12.5,27],['volley64','6v6 Volleyball',37.5,29],['coconut64','Coco #4 · Palm',87.5,26],
   ['mackGuide','Mack',13,43],['kaiGuide','Kai',40,43],['surfSchool','Surf School',62.5,33],
   ['marina','Marina',13,58],['rentals','Beach Rentals',87,42],['surfLaunch','Surf launch',85,71],
   ['skiLaunch','Jet skis',13,74],['surfWest','Board hire',55,72],['kayakLaunch','Kayaks',54,55],
@@ -75,6 +76,7 @@ function atlas(box){
  '<g stroke="#8f5c36" stroke-width=".5" fill="url(#plank64)"><path d="M-2-4H2V59H3V66H8.35V96H3V101H-3V96H-8.35V66H-3V59H-2Z"/><circle cx="0" cy="109" r="10"/><path d="M-2 118.5H2V138.34H11V143.34H-11V138.34H-2Z"/>'+
  marinaFloors.map(deck).join('')+
  '<path d="M20-1H24V16H44.2V47H41.4V36.36H24V47H20V36.36H2V33.56H20V19H2V16H20ZM24 19V33.56H41.4V19Z" fill-rule="evenodd"/></g>'+
+ '<g fill="#ffe7ae" stroke="#c86635" stroke-width=".56"><rect x="-47.5" y="14" width="12" height="24"/><path d="M-48 26H-35" stroke="#154064" stroke-width=".94"/></g>'+
  sandDisplays.map(([x,z],i)=>'<circle cx="'+x+'" cy="'+z+'" r="'+(i?1.65:2.15)+'" stroke="#97673a" stroke-width=".42" fill="#fff2ac"/>').join('')+
  [wheelStand,itemWheelStand,vaultCenter].map(({x,z},i)=>'<circle cx="'+x+'" cy="'+z+'" r="'+(i===2?2.4:1.7)+'" fill="'+['#d95843','#198495','#213e75'][i]+'" stroke="#ffe08e" stroke-width=".6"/>').join('')+
  boat(moor.x,moor.z,'#286784',moor.yaw)+boat(missionSea.recovery.x,missionSea.recovery.z,'#d43734',-.52)+boat(houseboat.x,houseboat.z,'#148882',houseboat.yaw)+
@@ -82,8 +84,8 @@ function atlas(box){
  flags.map(([x,z])=>'<path transform="translate('+x+' '+z+')" fill="#e63732" stroke="#fff3cc" stroke-width=".53" d="M0 0V-5H4L3-3.5 4-2H0Z"/>').join('')+
  '<circle cx="0" cy="109" r="4" fill="#f3d78c" stroke="#765331" stroke-width=".65"/>'+
  [[-3.7,69],[3.7,69],[-3.7,77],[3.7,77],[-3.7,85],[3.7,83],[-3.7,93],[3.7,93]].map(([x,z],i)=>'<rect x="'+(x-1.8)+'" y="'+(z-2.4)+'" width="3.6" height="4.8" rx=".65" fill="'+['#ba504b','#654983','#168e86','#9f6745'][i%4]+'" stroke="#fff4c7" stroke-width=".4"/>').join('')+
- [[-69,26],[-49.1,58.65],[-69.5,55.2],[rentals.x,rentals.z],[22,11],[22,47]].map(([x,z])=>house(x,z)).join('')+
- [[-58,40],[-15,12],[-26,39],[14,31],[35,40],[47,22],[65,45],[70,28],[80,13]].map(([x,z])=>'<use href="#palm64" x="'+x+'" y="'+z+'"/>').join('')+
+ [[-69,35.5],[-49.1,58.65],[-69.5,55.2],[rentals.x,rentals.z],[22,11],[22,47]].map(([x,z])=>house(x,z)).join('')+
+ dunePalms.map(([x,z])=>'<use href="#palm64" x="'+x+'" y="'+z+'"/>').join('')+
  '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+trace(dirt)+'" stroke="#9a6345" stroke-width="9"/><path d="'+trace(dirt)+'" stroke="#ffd17d" stroke-width=".9" stroke-dasharray="3 3"/><path d="M-107 37L-89 23" stroke="#663f30" stroke-width="8"/><path d="M-107 37L-89 23" stroke="#e6ad64" stroke-width="6"/>'+
  '<path d="M44 81q24 4 45 0M44 98q27 4 50 0M43 116q27 4 55 0" stroke="#b1ffef" stroke-width="1.3"/></g>'+
  tables.map(({x,z})=>'<circle cx="'+x+'" cy="'+z+'" r="2.1" fill="#ff953d" stroke="#fff1bd" stroke-width=".85"/>').join('')+

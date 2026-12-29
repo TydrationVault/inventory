@@ -18,24 +18,68 @@ export function sandBeach(scene){
  let drawn='',faces,leaders=[],headshots=[];
  function display(){
   const g=canvas.getContext('2d'),{width:W,height:H}=signSize(canvas);
-  const background=g.createLinearGradient(0,0,0,H);
-  background.addColorStop(0,'#0b4658');background.addColorStop(1,'#04182f');
-  g.fillStyle=background;g.fillRect(0,0,W,H);
-  g.strokeStyle='#f9bd60';g.lineWidth=4;g.strokeRect(19,19,W-38,H-38);
-  g.save();g.shadowColor='#010819';g.shadowBlur=7;g.shadowOffsetY=5;
-  g.fillStyle='#ffe194';lettering(g,'SAND SCULPTURES',W/2,84,1062,105,'Georgia');
-  g.restore();
+  // Sunset, twin sand forts and curling breakers stay in the cached
+  // standings texture. The image is refreshed only on a contest change.
+  const grad=(y,h,...colors)=>{
+   const q=g.createLinearGradient(0,y,0,y+h);
+   colors.forEach((c,i)=>q.addColorStop(i/(colors.length-1),c));return q
+  };
+  const fill=(x,y,w,h,r,tint)=>{
+   g.fillStyle=tint;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()
+  };
+  const poly=(tint,...pts)=>{
+   g.fillStyle=tint;g.beginPath();pts.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.fill()
+  };
+  const circle=(x,y,r,tint)=>{g.fillStyle=tint;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()};
+  fill(0,0,W,H,0,grad(0,H,'#006494','#092457','#02152d'));
+  fill(11,11,W-22,H-22,26,grad(0,H,'#fff6b2','#fcb438','#ff7951'));
+  fill(18,18,W-36,H-36,19,grad(0,180,'#009bba','#043869','#071e43'));
   for(const side of [-1,1]){
-   const x=W/2+side*629;
-   g.fillRect(x-75,77,150,4);
-   g.save();g.translate(x,79);g.rotate(Math.PI/4);g.fillRect(-14,-14,28,28);g.restore()
+   g.save();g.translate(side<0?145:W-145,121);g.scale(-side,1);
+   circle(0,-4,79,'#064f79');circle(0,-4,73,grad(-75,145,'#fff6b1','#ff9962','#fc3961'));
+   for(let j=0;j<3;j++)fill(-67,7+j*10,134,3,1,'#ffedb4');
+   fill(-3,-79,5,60,2,'#fff5c8');
+   poly('#ff3956',[1,-80],[42,-70],[1,-59]);
+   for(const x of [0,-40,40]){
+    const y=x?-13:-40,r=x?17:21;
+    poly('#d35e30',[x-r-6,43],[x-r,y],[x+r,y],[x+r+6,43]);
+    poly('#ffca55',[x-r-6,43],[x-r,y],[x+r-7,y],[x+r,43]);
+    fill(x-r-3,y,2*r+6,8,1,'#fff0ad');
+    for(const i of [-1,0,1])fill(x+i*(r-2)-5,y-8,10,10,1,'#ffdf7b');
+    fill(x-5,y+15,9,17,4,'#8f3f34')
+   }
+   fill(-12,9,24,45,12,'#582b3a');
+   for(let k=0;k<3;k++){
+    const y=38+k*9;
+    g.beginPath();g.moveTo(-106,y-4);
+    g.bezierCurveTo(-63,y+40,25,y-37,112,y+3);
+    g.bezierCurveTo(18,y-12,-63,y+57,-106,y-4);
+    g.fillStyle=['#fffddd','#2befe0','#118dbf'][k];g.fill()
+   }
+   for(const [x,y,r] of [[-88,-56,8],[86,-42,12],[95,-62,5],[-78,-37,4]]){
+    poly('#fff7c7',[x-r,y],[x-r*.24,y-r*.24],[x,y-r*1.28],[x+r*.24,y-r*.24],[x+r,y],[x+r*.24,y+r*.24],[x,y+r*1.28],[x-r*.24,y+r*.24])
+   }
+   g.restore()
   }
-  g.fillStyle='#88f1da';lettering(g,faces,W/2,159,W-90,41);
+  g.save();
+  const title='SAND SCULPTURES';
+  g.font='1000 107px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.lineJoin='round';g.strokeStyle='#031631';g.lineWidth=13;
+  g.strokeText(title,W/2,91,1020);
+  g.fillStyle='#d6562e';g.fillText(title,W/2,94,1020);
+  g.fillStyle=grad(45,79,'#fffdec','#ffe578','#ffb427');g.fillText(title,W/2,86,1020);
+  g.restore();
+  fill(W/2-247,137,494,55,27,'#44f3da');
+  g.fillStyle='#002544';lettering(g,faces,W/2,167,455,39);
+  if(!leaders.length){
+   for(const side of [-1,1])for(let i=0;i<3;i++)
+    circle(W/2+side*(510+i*28),277,8-2*i,i?'#ff9266':'#ffdc8b')
+  }
   leaders.forEach((row,i)=>{
    const w=Math.min(644,(W-64)/leaders.length),x=W/2+w*(i-leaders.length/2);
    const gold=i===0?'#ffde88':'#d1f2f7';
-   g.fillStyle=i===0?'#785129':'#143c54';
-   g.beginPath();g.roundRect(x+10,194,w-20,157,18);g.fill();
+   g.fillStyle=i===0?'#824124':'#064366';
+   g.beginPath();g.roundRect(x+10,205,w-20,148,18);g.fill();g.lineWidth=4;g.strokeStyle=i===0?'#ffce64':'#2bc5cc';g.stroke();
    g.fillStyle=gold;lettering(g,row.rank,x+50,276,56,61,'Georgia');
    drawFace(g,x+136,272,56,row,headshots[i]);
    // Centre the two lines in the same padded text column. Keep portrait
@@ -46,7 +90,7 @@ export function sandBeach(scene){
   });
   if(!leaders.length){
    const empty=faces==='CONTEST PAUSED'?'Check back soon':faces==='VOTING OPEN'?'Cast the first vote':faces==='NEW ROUND'?'Build the first sculpture':'Build & vote';
-   g.fillStyle='#fff5dc';lettering(g,empty,W/2,270,W-125,71,'Georgia')
+   g.fillStyle='#fff7db';lettering(g,empty,W/2,280,957,73,'Arial')
   }
   ink.map.needsUpdate=true
  }
@@ -128,7 +172,7 @@ export function sandBeach(scene){
   if(p.distanceToSquared(cam.position)>38*38)return;
   let l=1,r=-1,t=1,b=-1;
   for(const [i,j] of corners){
-   view.set(p.x+(cam.position.x<p.x?-.12:.12),p.y+panel.position.y+j*(marquee.height/2+.01),p.z-i*(marquee.width/2+.01)).project(cam);
+   view.set(p.x+i*(marquee.width/2+.01),p.y+panel.position.y+j*(marquee.height/2+.01),p.z+(cam.position.z<p.z?-.12:.12)).project(cam);
    if(view.z>1||view.z< -1)return;
    l=Math.min(l,view.x);r=Math.max(r,view.x);t=Math.min(t,-view.y);b=Math.max(b,-view.y)
   }
@@ -201,7 +245,7 @@ export function sandBeach(scene){
    const score=places.get(entry?.id);
    const username=(score?.rank?'#'+score.rank+'  ':'')+String(entry?.username||'').trim().slice(0,36)+(score?.rank?'  ·  '+votes(score.votes):'');
    // Preserve the rotation chosen by the builder relative to the +Z approach.
-   const front=Math.PI/2+(entry?.facing??0)*Math.PI/8;
+   const front=(entry?.facing??0)*Math.PI/8;
    if(last[i]?.key===key&&last[i].username===username){
     if(key&&last[i].obj)last[i].obj.rotation.y=front;
     continue
@@ -212,7 +256,7 @@ export function sandBeach(scene){
    // Unclaimed slots carry a tiny shell or turtle, never a username or vote action.
    if(!key){
     const mini=sculpture(i%2?[[10,0,0,6,8,1,i===1?4:1]]:[[6,-2,-1,4,6,15,5],[8,3,4,2,4,2,2]]);
-    const [x,z]=sandDisplays[i];mini.position.set(x,.25,z);mini.rotation.y=Math.PI/2+(i%2?1:-1)*.15;
+    const [x,z]=sandDisplays[i];mini.position.set(x,.25,z);mini.rotation.y=(i%2?1:-1)*.15;
     displayHeight(i,mini);last[i].obj=mini;art.add(mini);continue
    }
    // An example, never a vote target, on an otherwise empty feature platform.

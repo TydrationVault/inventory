@@ -1,5 +1,5 @@
 import {pierY} from './promenade-layout.js';
-import {pierPlan,compassZ} from './layout.js?v=0728212e06';
+import {pierPlan,compassZ,launchPost as post} from './layout.js?v=0728212e06';
 // The new timber deck shares these origins with collision and the six active bays.
 export const centerZ=compassZ, radius=10, walkRadius=radius-.70, pileR=radius-.52;
 export const railR=radius-.19, steps=50, turn=2*Math.PI/steps;
@@ -48,6 +48,7 @@ function curvedBounds(q){
 }
 export const hubStringSolids=stringAnchors.map(([x,h,z])=>[x-.125,x+.125,z-.125,z+.125,pierY,h+.136]);
 export const dockSolids=[
+ [post.x-.245,post.x+.245,post.z-.245,post.z+.245,pierY,pierY+1.43,'wood'],
  [counter.x-.07,counter.x+pierPlan.depth,counter.z-1.4,counter.z+1.4,pierY,pierY+3.04],
  ...hubStringSolids,
  ...[-1,1].flatMap(s=>[119.32,125.70,132.12,138.14].map(z=>{

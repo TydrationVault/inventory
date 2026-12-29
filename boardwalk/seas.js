@@ -183,6 +183,11 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   // landing for clearance before the swim controller claims this step.
   if(air.flying&&air.y>=.86&&x>=-54.1&&x<=-41&&m.z>=59&&m.z<=60.26&&z>=shore&&z<=61.75&&
     land.valid(x,z,air.y)?.[1]==='wood')return false;
+  // A dry spawn under the approach has no lower-lane flag yet.
+  if(!air.flying&&m.y<.55&&m.z>=land.underpassStart&&m.z<=60.16&&z>=shore&&dz>0&&
+     Math.abs(m.x)<=pierPlan.stem+.38&&land.surface(m.x,m.z,m.y)?.[1]==='sand'&&swimLane24(x,z)){
+   m.x=x;m.z=z;enter();return true
+  }
   if(m.z<shore&&m.y<.65&&passage(x,z)&&land.surface(m.x,m.z)?.[1]==='sand'&&land.surface(x,z)?.[1]!=='sand'){
    landward=true;enter();lower(dx,dz);return true
   }

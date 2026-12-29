@@ -245,31 +245,9 @@ function stock(b){
  for(const s of sides)b.repeat('Coconut',s*2.689,1.547,.245,s*.67,coconut)
 }
 
-function grasses(b){
- // Bent blades and broader split leaves gather at the shaded deck edge.
- function tuft(b){
-  const x=0,z=0,k=1;
-  for(let i=0;i<11;i++){
-   const a=i*2.399+k,s=Math.sin(a),c=Math.cos(a),r=.138+.142*(.5+.5*Math.sin(i*11+k));
-   const h=.25+.42*(1-r/.319)+.087*Math.sin(k+i*5),w=i%3?.029:.069;
-   const p=[x+.026*s,-.012,z+.026*c];
-   const l=[x+r*.49*s-c*w,h*.733,z+r*.49*c+s*w];
-   const m=[x+r*.37*s,h*.782,z+r*.37*c];
-   const d=[x+r*.49*s+c*w,h*.733,z+r*.49*c-s*w];
-   const t=[x+r*s,h,z+r*c],color=['leaf:#7baa41','leaf:#bcca4c','leaf:#268d67'][i%3];
-   b.tri(p,l,m,color);b.tri(p,m,d,color);b.tri(l,t,m,color);b.tri(m,t,d,color)
-  }
- }
- for(const s of sides){
-  for(const [x,z,k] of [[3.972,2.909,1],[3.681,3.045,2],[4.033,1.666,5],[4.025,-2.62,6],
-   [3.793,-3.034,3],[2.581,-3.011,4],[2.201,-3.06,2],[4.046,-.18,5]])
-   b.repeat('Tiki grass',s*x,0,z,k*s,tuft,.85+k*.052)
- }
-}
-
 export function buildTiki(kit){
  const b=kit.build('Tiki Bar',tikiSpot.x,0,tikiSpot.z);
- deck(b);posts(b);thatch(b);bar(b);stock(b);grasses(b);
+ deck(b);posts(b);thatch(b);bar(b);stock(b);
  for(const s of sides){
   for(const [x,y,z] of [[3.47,3.302,3.051],[3.132,3.345,-2.957],[2.67,3.498,.082]]){
    b.tube(s*x,y+.22,z,s*x,4.303,z,.014,.014,rope,5);

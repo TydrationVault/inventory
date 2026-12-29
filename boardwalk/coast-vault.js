@@ -40,56 +40,42 @@ function footing(b){
  }
  b.box(0,.359,-1.644,6.94,.714,.097,navy)
 }
-function fins(b){
- for(const side of both){
-  // Receding stepped wings, folded art-deco ribs and copper sill caps.
-  for(let j=0;j<4;j++){
-   const x=side*(2.128+.319*j),top=4.424-.562*j,z=.023-.292*j;
-   b.caster(true);b.box(x,(top+.329)/2,z-.39,.367,top-.329,.782,j%2?navy:blue);b.caster(false);
-   b.box(x,top,z-.372,.422,.157,.835,gold);
-   b.box(x,top-.166,z-.363,.382,.119,.851,dark);
-   b.box(x,(top+.639)/2,z+.022,.172,top-.998,.087,bronze);
-   b.box(x,(top+.571)/2,z+.068,.05,top-1.13,.032,j%2?pink:aqua);
-   for(const h of [.673,.962,top-.482])b.box(x,h,z+.04,.282,.044,.117,gold)
+// Open sky between two swept induction rails. No lintel crosses
+// the safe's drop path. The full front edge stays behind the screen,
+// even when its far edge swings toward the rail at an oblique angle.
+function gate(b,personal){
+ const ion='glow:#29ceff',goldRay='glow:#ffbd32',alloy='metal:#3a586c',black='metal:#0a1c35';
+ const lane=(p,q,r,R,m)=>b.tube(...p,...q,r,R,m,8);
+ for(const sign of both){
+  const p=(x,y,z)=>[sign*x,y,z];
+  const rail=(x,y,X,Y,z,r,R,m)=>lane(p(x,y,z),p(X,Y,z),r,R,m);
+  const span=personal?2.55:2.80;
+  const foot=personal?1.62:2.65;
+  // The first two links are splayed at the sill, the third cants
+  // back up to the outer edge. Each light follows the metal fold.
+  const points=[[foot,.69],[span,1.56],[span,3.89],[span-.395,4.53]];
+  for(let j=0;j<3;j++){
+   const [x,y]=points[j],[X,Y]=points[j+1];
+   rail(x,y,X,Y,-.846,.137,.137,black);
+   rail(x,y,X,Y,-.727,.075,.075,alloy);
+   rail(x,y,X,Y,-.649,.036,.036,ion);
+   rail(x+.156,y,X+.156,Y,-.804,.031,.031,goldRay)
   }
-  // Fluted column and cut keystone under the upper marquee.
-  const x=2.643*side;
-  b.box(x,3.04,-.96,.429,4.772,.416,steel);
-  for(const j of [-1,0,1])b.box(x+j*.117,2.96,-.736,.06,4.282,.101,j?dark:gold);
-  for(const [y,w,m] of [[.847,.638,dark],[1.024,.58,gold],[4.412,.529,bronze],[4.656,.626,gold],[4.826,.715,blue],[5.09,.81,dark]])
-   b.box(x,y,-.957,w,.17,.592,m)
- }
- b.caster(true);
- b.box(0,5.867,-.464,6.12,1.013,1.282,navy);
- b.caster(false);
- for(const y of [5.395,6.336])b.box(0,y,-.448,6.255,.108,1.373,gold);
- for(const side of both){
-  b.box(side*3.027,5.864,-.439,.213,1.023,1.371,bronze);
-  for(let j=0;j<3;j++)b.box(side*(2.923-.12*j),5.859,.221,.053,.793-j*.157,.079,gold);
-  for(let j=0;j<6;j++)circle(b,side*3.021,5.492+j*.15,.192,.131,.038,.029,light,7)
- }
- // Recessed backing for the dynamic live/opening status.
- b.box(0,5.081,-.027,4.467,.699,.634,navy);
- for(const s of both)b.box(0,5.081+s*.351,.287,4.517,.048,.084,bronze)
-}
-function shell(b){
- // Keep the existing three neon traces, stage and chaser positions. The
- // arch is now open around the original rectangular safe, with no drum.
- for(const [j,r] of [1.813,1.976,2.119].entries()){
-  for(let i=0;i<34;i++){
-   const point=(k,z)=>[sin(k)*r,axis+cos(k)*r,z-.072*j];
-   const a=(i/34-.5)*3.927,da=3.927/34;
-   b.tube(...point(a,.127),...point(a+da,.127),.114,.114,j===1?steel:dark,7);
-   b.tube(...point(a,.264),...point(a+da,.264),.044,.044,[gold,aqua,pink][j],7)
+  for(const [x,y] of points){
+   circle(b,sign*x,y,-.986,.328,.164,.164,black,8);
+   circle(b,sign*x,y,-.658,.047,.114,.099,gold,8);
+   circle(b,sign*x,y,-.611,.031,.055,.046,ion,8)
   }
+  for(let i=0;i<5;i++){
+   const y=1.87+i*.14;
+   rail(span+.125,y,span+.32,y+.099,-.824,.028,.028,i===4?goldRay:ion)
+  }
+  b.box(sign*foot,.782,-.857,.56,.124,.554,black);
+  b.box(sign*foot,.858,-.857,.472,.033,.455,goldRay)
  }
- for(const side of both)for(let i=0;i<3;i++){
-  const x=side*(1.749+i*.147);
-  b.box(x,1.285,.149,.114,1.238,.167,bronze);
-  b.box(x,1.285,.246,.055,1.243,.045,[gold,aqua,pink][i])
- }
- b.box(0,.839,-.091,2.537,.23,1.88,dark);
- b.box(0,.956,-.091,2.616,.055,1.93,gold);
+ b.box(0,.842,-.228,2.49,.224,1.67,black);
+ b.box(0,.958,-.228,2.607,.055,1.737,gold);
+ b.box(0,.839,.616,2.147,.052,.038,ion)
 }
 const pinX=1.178,lockRing='Vault • sliding deadbolts';
 const gunmetal='metal:#424658',polished='metal:#fff8e5',enamel='metal:#252b3a';
@@ -206,14 +192,14 @@ function deadboltDrive(door){
  };
  move(0);pins.computeBoundingSphere();return move
 }
+// A low-profile backlight behind the lock. The whole ring sits
+// aft of the rear panel, leaving the working hinges unobstructed.
 function chase(b){
- b.torus(0,0,-.048,1.702,.061,dark,0,0,0,64);
- for(let i=0;i<36;i++){
-  const a=tau*i/36;
-  b.repeat('Vault • chaser pearls',1.702*sin(a),1.702*cos(a),0,0,p=>{
-   circle(p,0,0,-.036,.079,.063,.06,bronze,6);
-   circle(p,0,0,.043,.018,.047,.046,light,6)
-  },i%6===0?1:.68)
+ for(let i=0;i<60;i++){
+  if(i%10===0)continue;
+  const a=tau*i/60,t=a+tau*.014,r=1.83;
+  b.tube(r*sin(a),r*cos(a),0,r*sin(t),r*cos(t),0,.028,.028,
+    i%10===1?'glow:#ffc64b':'glow:#129dff',6)
  }
 }
 // Both public and personal pier openings use identical articulated hardware.
@@ -240,12 +226,11 @@ export function vaultMachine(kit,anchor,personal){
     [-.697,.49,2.074,1.894,blue],[-.207,.132,1.892,2.07,aqua],[-.075,.081,2.07,2.14,gold],
     [0,.667,2.14,1.917,navy]])b.tube(0,y,0,0,y+h,0,r,R,m,32);
    b.tube(0,.658,0,0,.736,0,1.988,1.941,gold,32)
-   b.box(0,5.081,-.027,3.924,.842,.634,navy)
-  }else{footing(b);fins(b)}
-  shell(b)
+  }else footing(b);
+  gate(b,personal)
  },stage);
  const body=new T.Group();body.position.y=axis;stage.add(body);
  const lock=vaultLock(part,body);
- const halo=part('Vault • running lights',chase,stage,0,axis,.349);
+ const halo=part('Vault • running lights',chase,stage,0,axis+.184,-1.24);
  return {stage,body,...lock,halo}
 }

@@ -23,7 +23,7 @@ const keys=['','starter','cottage','beach_house'];
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
 export const points={
- snacks64:[-34,-4.7],souvenirs64:[18,-4.7],telescope64:[28,-2.8],volley64:[-41.5,26],
+ snacks64:[-34,-4.7],souvenirs64:[18,-4.7],telescope64:[28,-2.8],volley64:[-41.5,12.5],
  atvTrack64:circuit[0],light64:[lightStation.x-7,lightStation.z],
  arena:[22,-26.2],kaiGuide:meetKai,mackGuide:[-69.5,48.3],rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:[12,-10.95],marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:vaultCenter.at(0,2.88),

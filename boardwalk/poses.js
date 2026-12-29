@@ -697,8 +697,13 @@ export function actions(v,r,group){
      }
      k=m.ready;
      const follow=Math.max(-1,Math.min(1,-m.tap*4.1));
-     body(m.spike?-.037+.214*follow:.219,m.spike?.084*follow:.009,0,m.spike?-.35:-.103);
-     if(m.spike){
+     body(m.spike?-.037+.214*follow:m.setter?-.084:.219,m.spike?.084*follow:.009,0,m.spike?-.35:-.103);
+     if(m.setter){
+      // Cushion the ball above the forehead and extend both wrists.
+      for(const [s,g] of both){
+       arm(s,[g*(.136+.044*follow),1.938+.145*follow,.274+.115*follow],[-g*.35,.94,.33],.41)
+      }
+     }else if(m.spike){
       const swing=follow*1.17;
       rot('LeftShoulder',Z,.32);
       arm('Left',[.218,2.06-.36*follow*follow,.155+swing],[0,1-.53*follow,swing+.31],.13);

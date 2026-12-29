@@ -1,11 +1,11 @@
 import {circuit} from './terrain518.js';
 // The open face looks down the sand toward the courts, across the
 // promenade-to-marina footpath. The pickup leads into the near gantry.
-export const garage={x:-69,z:26,yaw:Math.PI/2};
-export const pickup=[-66.525,20];
+export const garage={x:-69,z:35.5,yaw:Math.PI/2};
+export const pickup=[-66.525,29.5];
 // One cubic joins the bay to the +Z start tangent. The tread, arrows,
 // pickup orientation and race approach corridor use this same geometry.
-const a1=[-67.5,12.4],a2=[-78,6.4];
+const a1=[-67.5,15.4],a2=[-78,6.4];
 export const pitYaw=Math.atan2(a1[0]-pickup[0],pickup[1]-a1[1]);
 export function pitCurve(t,d=0){
  const [x,z]=pickup,[u,v]=a1,[m,n]=a2,[X,Z]=circuit[0],a=1-t;

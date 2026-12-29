@@ -1,5 +1,4 @@
 import {pierPlan} from './layout.js?v=0728212e06';
-export const picnic=[-15.4,44.3];
 // Ground birds and their takeoff headings. Keep the middle bird's
 // flight path clear of both the canopy and the rental loungers.
 export const shoreGulls=[[-19.6,45.2,.38,1],[54,16,Math.PI,-1],[48,31,-.98,-1]];
@@ -13,19 +12,18 @@ export function atRentalDesk(m){
 // hulls float offshore at z=61.2, past the wading transition.
 export const surfLaunch=[65,59.04],surfWest=[54,59.04],kayakLaunch=[44,59.04];
 // Two groups of three sculptures open onto a viewing lane by the champion.
-export const podiums=[12,17,22,32,37,42].map(z=>[-6.5,z]);
-// The last winner is separate from the six current entries. Preserve the
-// full cross-beach aisle in front of their row, including for rescue ATVs.
-export const showcase=[-11.75,27];
+export const podiums=[-46,-42,-38,-30,-26,-22].map(x=>[x,4.8]);
+// Centred on the ice cream stand. Keep a seaward aisle for visitors.
+export const showcase=[-34,5.4];
 export const sandDisplays=[showcase,...podiums];
 // Keep a player's avatar clear of the portrait and champion name.
-export const sandApproach=[showcase[0]+3.47,showcase[1]];
-export const sandSign=[-15.8,showcase[1]],welcomeRise=.86,welcomeWidth=2.84;
+export const sandApproach=[showcase[0],showcase[1]+3.47];
+export const sandSign=[showcase[0],1.9],welcomeRise=.86,welcomeWidth=2.84;
 export const marquee={width:7.68,height:2.198,y:4.66,post:3.255};
 export const dais={radius:2.01,top:1.235,offset:1.963,width:3.19};
 // Paired bents under the two outer girders, with an extra-wide beach
 // crossing for the rescue run near z=55. Shared by geometry and collision.
-export const pierPiles=[60,62.4,64.81].flatMap(z=>[[-pierPlan.pile,z],[pierPlan.pile,z]]);
+export const pierPiles=[15,21,25,32,38,45,53,59].flatMap(z=>[[-pierPlan.pile,z],[pierPlan.pile,z]]);
 // Display stands carry different live sculptures. Use the model's actual
 // height for bike takeoffs without moving any pedestrian or quest obstacles.
 export const sandTops684=sandDisplays.map((_,i)=>({y:i%2?.705:.619}));
@@ -42,8 +40,8 @@ export const sandSolids=sandDisplays.flatMap(([x,z],i)=>{
 });
 // Both framed faces project a little beyond the circular stone base.
 for(const s of [-1,1]){
- const [x,z]=showcase,d=x+s*dais.offset;
- sandSolids.push([d-.1,d+.1,z-dais.width/2,z+dais.width/2,0,dais.top])
+ const [x,z]=showcase,d=z+s*dais.offset;
+ sandSolids.push([x-dais.width/2,x+dais.width/2,d-.1,d+.1,0,dais.top])
 }
 export function shoreAction(p){
  if(!p)return null;

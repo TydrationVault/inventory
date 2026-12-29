@@ -31,8 +31,8 @@ export const dayTrips=[
  ['dock',1.63,1.12,[marinaX+.48,77.12],[marinaX+.48,fingers[4][0]],[-33.1,fingers[4][0]]],
  ['dock',.14,-1.34,[-58.9,51.5],[-54.56,50.24],[-45.89,50.24]],
  ['view',-1.27,pi,[-35.18,51.65],[-31.9,51.41],[-20.15,51.65]],
- ['sand',pi,.13,[-37.82,6.12],[-31,6.12],[-19.75,6.31]],
- ['volley',.92,-.61,...courts.map(([x,z])=>[x,z-10.24])],
+ ['sand',pi,.13,[-46,9.5],[-34,9.5],[-21,9.5]],
+ ['volley',.92,-.61,[-47.5,12],[-35.5,12]],
  ['view',1.19,-.94,[-47.15,-3.42],[-27.14,-3.42]],
  ['snack',pi,-.44,[-32.32,-4.15],[-19.38,-4.15],[-12.57,-4.33]],
  ['talk',.68,-1.19,[-14.61,-3.38],[-2.94,-3.38],[8.64,-3.66]],
@@ -40,7 +40,7 @@ export const dayTrips=[
  ['watch',-.8,-pi/2,[1.08,65.5],[.28,67.01],[.32,76.41]],
  ['surf',-.48,pi,[24.7,42.61],[31.37,42.91],[38,41.81]],
  ['dock',.17,-pi/2,[-54.92,54.25],[-59.22,54.41],[-62.19,52.41]],
- ['view',.32,-.7,[-16.67,51.74],[-9.72,55.45]]
+ ['view',.32,-.7,[-16.67,50.48],[-9.72,50.48]]
 ];
 export const benches=[...seats.filter(p=>[9,-46,27,-18.3,51.79,-65].includes(p.x)).map(p=>[p.x,p.z,0]),...courtBenches];
 const step=1/60;
@@ -89,7 +89,7 @@ const entry={stop:[.11,97.42],topic:'view'};
 const circuit=[
  [prize.stop,7,prize],[wheelStand.at(.62,2.24)],[[ -4.36,112.8]],
  [item.stop,7,item],[itemWheelStand.at(.62,2.24)],[[.06,114.2]],
- [vault.stop,11.5,vault],[[3.57,111.02]],[[4.31,109]],[[3.78,105.16]],[[1.04,101.16]],
+ [vault.stop,11.5,vault],[[3.57,111.02]],[[5.14,109.66]],[[5.18,107.26]],[[3.78,105.16]],[[1.04,101.16]],
  [entry.stop,1.3,entry],[[-1.18,100.65]],[[-4.07,105.66]],[[-4.91,109.2]],[wheelStand.at(.62,2.24)]
 ];
 let period=0;
@@ -117,42 +117,57 @@ export const hubTrips=[0,1,2].map(i=>({
  }
 }));
 
-// Two doubles teams trade a forearm pass and an overhead kill. The ball
-// follows a ballistic arc to each timed contact. Attackers get a 0.60 m
-// vertical jump, time their approach and absorb the landing.
-const taps=[
- [-5.18,1.11,1.25,1.29],[-1.67,2.63,-1.51,.96],[5.15,1.11,-.84,1.37],[1.67,2.63,1.66,1.06],
- [-4.47,1.11,-.25,1.41],[-1.67,2.63,-.69,.99],[4.27,1.11,.34,1.32],[1.67,2.63,.64,1.02]
-];
-export const rallyLength=taps.reduce((len,p)=>len+p[3],0);
+// Room-clock 6v6. Each side has three back-row passers, a middle
+// setter and two outside hitters. Rotate coverage, not the team identities.
+// Mirrored local X becomes world -Z when onCourt rotates the batch.
+export const roles687=['Bumper','Bumper','Bumper','Spiker','Setter','Spiker'];
+const taps=[];
+let clock687=0;
+for(let r=0;r<12;r++){
+ const side=r%2,sgn=side?1:-1,player=side*6;
+ const back=(Math.floor(r/2)+side)%3,wing=(Math.floor(r/2)+side)%2;
+ const put=(id,x,y,z,flight)=>{
+  taps.push({id:player+id,x:sgn*x,y,z,flight,start:clock687});
+  clock687+=flight
+ };
+ put(back,7.64+.47*Math.sin(r*2.1),1.10,(back-1)*3.65+.48*Math.cos(2.6*r),1.19+.035*back);
+ put(4,2.65,2.065,.53*Math.sin(2.57*r),1.27+.08*Math.cos(2.5*r));
+ put(wing?5:3,1.29,2.81,(wing?3.72:-3.72)+.34*Math.cos(r*1.63),.94+.07*Math.sin(r))
+}
+export const rallyLength=clock687;
 export function rally(t,index,out={}){
- let sec=(t+index*2.14)%rallyLength,n=0;
- while(n<taps.length-1&&sec>=taps[n][3])sec-=taps[n++][3];
- const [x,y,z,flight]=taps[n],[X,Y,Z]=taps[(n+1)%8],u=sec/flight;
- out.x=x+(X-x)*u;out.z=z+(Z-z)*u;
- out.y=y+(Y-y)*u+4.905*sec*(flight-sec);
- out.n=n;out.sec=sec;out.flight=flight;
+ const time=((t+index*2.14)%rallyLength+rallyLength)%rallyLength;
+ let n=0;
+ while(n<taps.length-1&&time>=taps[n+1].start)n++;
+ const a=taps[n],b=taps[(n+1)%taps.length],sec=time-a.start,u=sec/a.flight;
+ out.x=a.x+(b.x-a.x)*u;out.z=a.z+(b.z-a.z)*u;
+ out.y=a.y+(b.y-a.y)*u+4.905*sec*(a.flight-sec);
+ out.n=n;out.sec=sec;out.flight=a.flight;out.time687=time;
+ out.localX=out.x;out.localZ=out.z;
  return out
 }
 export function rallyPlayer(ball,id,out={}){
- const {n,sec}=ball,spike=!!(id%2);
- const remaining=(id-n+8)%4;
- const j=(n+remaining)%8,prev=(j+4)%8;
- let approach=-sec;
- for(let p=n;p<n+remaining;p++)approach+=taps[p%8][3];
- // Complete the follow-through before shuffling to the next mark.
- const t=approach;
- const u=ease((2.34-t)/1.87),end=taps[j],last=taps[prev];
- const x=last[0]+(end[0]-last[0])*u,z=last[2]+(end[2]-last[2])*u;
- const side=sign(x),ready=ease((.65-Math.abs(t))/.48);
- const jump=spike?Math.max(0,.6-4.905*t*t):0;
- const crouch=spike?.14*ease((.17-Math.abs(Math.abs(t)-.42))/.12):.21*ready;
- out.x=x+side*(spike?.279+.676*(1-ready):.59);
- out.z=z+(spike?-side*.214:0);
- out.yaw=-side*pi*.5;
- out.jump=jump;out.crouch=crouch;out.spike=spike;out.ready=ready;out.tap=t;
- out.walk=Math.max(Math.sin(pi*u),spike&&t>0?Math.sin(pi*ready):0)*.67;
- out.phase=t*7.3;
+ const slot=id%6,role=roles687[slot],side=id<6?-1:1;
+ const spike=role==='Spiker',setter=role==='Setter';
+ const now=ball.time687,a=taps[ball.n],b=taps[(ball.n+1)%taps.length];
+ const target=id===a.id?a:id===b.id?b:null;
+ const t=id===a.id?-ball.sec:id===b.id?a.flight-ball.sec:4;
+ const approach=target?ease((.86-Math.abs(t))/.70):0;
+ const ready=target?ease((.63-Math.abs(t))/.49):0;
+ // Get underneath the ball, with the arm contact point in front of
+ // the body. Athletes away from play track the ball in their own lane.
+ const line=slot<3?slot-1:slot-4;
+ const sway=.52*ball.localZ/5+.14*Math.sin(now*turn*15/rallyLength+id);
+ const homeX=side*((spike?3.21:setter?3.64:8.41)+.075*ball.localX*side);
+ const homeZ=line*3.65+sway;
+ const x=target?target.x+side*(spike?.22:setter?.28:.57):homeX;
+ const z=target?target.z+(spike?-side*.214:0):homeZ;
+ out.x=homeX+(x-homeX)*approach;out.z=homeZ+(z-homeZ)*approach;
+ out.yaw=-side*pi*.5+side*(1-approach)*.075*(ball.localZ-homeZ);
+ out.jump=spike?Math.max(0,.71-4.905*t*t):0;
+ out.crouch=spike?.14*ease((.17-Math.abs(Math.abs(t)-.45))/.12):setter?.10*ease((.25-Math.abs(t-.22))/.23):.21*ready;
+ out.spike=spike;out.setter=setter;out.role687=role;out.ready=ready;out.tap=t;
+ out.walk=.10+.49*Math.sin(pi*approach);out.phase=now*turn*48/rallyLength+id;
  return out
 }
 

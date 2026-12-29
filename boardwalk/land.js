@@ -2,14 +2,14 @@ import {sandCaps684} from './beach.js?v=7f56554600';
 import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
 import {terrain,bridgeClear,bridgeUV,bermEdge} from './terrain518.js';
-import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,beachY,cannonPad} from './promenade-layout.js';
+import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,stairPairs,stepsAt,stepHeight} from './promenade-layout.js';
 import {pierPlan,trainerDeck} from './layout.js?v=0728212e06';
 import {ramps518,swimLadders,courses,beside} from "./courses518.js";
 import {marinaDeck,marinaFloors,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius,hubStringSolids} from './dock.js?v=7f56554600';
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
 import {driftwood,duneLogs} from './shore-layout.js';
-import {tikiSpot,onHubWalk,beachToys} from './hub-layout.js';
+import {tikiSpot,onHubWalk,beachToys,paths,sandClearings} from './hub-layout.js';
 import {railBlocks,railSupport,balanceOnRail672} from './public-rails.js';
 export {railBlocks,railSupport};
 const barX=tikiSpot.x,barZ=tikiSpot.z;
@@ -83,10 +83,15 @@ export function surface(x,z,level=0){
   // Keep the camera on a continuous ramp rather than snapping at every riser.
   return [promenadeY*clamp(1-t,0,1),'wood']
  }
- if(cannonPad(x,z))return [beachY,'wood'];
- const edge=z<59||level>=rampHeight(z)-.075?entranceWidth(z):walkEdge(z);
+ const steps=stepsAt(x,z);
+ if(steps)return [stepHeight(steps,x),'wood'];
+ const edge=entranceWidth(z);
+ // Only low, explicitly grounded actors use the lower passage. Navigation
+ // without a height continues to travel along the upper path.
+ if(z>=underpassStart&&z<60.15&&Math.abs(x)<=edge&&Number.isFinite(level)&&level<rampHeight(z)-.56&&arguments.length>=3)
+  return [0,'sand'];
  if(z>=-1.4&&((Math.abs(x)<=edge&&z<=centerZ)||arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=ring**2)))return [rampHeight(z),'wood'];
- if(z>-.63&&z<60.15&&Math.abs(x)>entranceWidth(z)+(z<59?0:.38)){
+ if(z>-.63&&z<60.15&&Math.abs(x)>edge){
   if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
   if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.36,'wood'];
   if(onHubWalk(x,z))return [.027,'wood'];
@@ -126,7 +131,7 @@ export function headroom(x,z,feet=0){
   if(Math.abs(u)<6.5&&Math.abs(v)<4.75)return 3.44
  }
  const g=walkSurface(x,z,feet)||railSupport(x,z,feet);if(!g)return 0;
- let h=Infinity;
+ let h=z>=underpassStart&&z<60.15&&Math.abs(x)<=entranceWidth(z)+.24&&g[0]<.3?rampHeight(z)-.43:Infinity;
  for(const [l,r,t,b,y] of roofs)if(x>l-.32&&x<r+.32&&z>t-.32&&z<b+.32)h=Math.min(h,y-g[0]);
  return h
 }
@@ -178,6 +183,7 @@ export function valid(x,z,feet=-Infinity,height=1.7,cycling=false){
  const surfaceHere=walkSurface(x,z,feet);
  const y0=Math.max(feet,surfaceHere?.[0]??-Infinity);
  if(railBlocks(x,z,y0))return null;
+ if(surfaceHere?.[1]==='sand'&&z>=underpassStart&&Math.abs(x)<=entranceWidth(z)+.12&&y0+height>rampHeight(z)-.4)return null;
  const rail=railSupport(x,z,y0);
  const floor=rail&&rail[0]>(surfaceHere?.[0]??-Infinity)?rail:surfaceHere;
  if(!floor)return null;
@@ -278,7 +284,10 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
 }
 // Clip the camera segment to solids including the underside of the raised walkway.
 // The camera skips only the overhead deck during a beach crossing.
-const crossing516=Array.from({length:7},(_,j)=>[-3.1,3.1,59+j,60+j,0,rampHeight(60+j)-.01]);
+const crossing516=[
+ ...Array.from({length:rampEnd+1},(_,i)=>[-entranceWidth(i-1),entranceWidth(i-1),i-1,i,
+    i<underpassStart?.007:rampHeight(i-1)-.37,rampHeight(i)-.01]),
+ [-pierPlan.stem,pierPlan.stem,rampEnd,66,pierY-.39,pierY-.01]];
 const overhead=new Set(crossing516.filter(box=>box[2]>=underpassStart));
 // Short boxes follow the keel; a single rotated bounding rectangle
 // obscures too much of the water for the third-person camera.
@@ -304,6 +313,10 @@ for(const [l,r,a,b] of flights){
   const z=a+(b-a)*i/risers,Z=z+(b-a)/risers;
   cameraBoxes.push([l,r,Math.min(z,Z),Math.max(z,Z),.01,promenadeY*(1-(i+.5)/risers)])
  }
+}
+for(const {z,half,from,to,risers:n} of stairPairs)for(const s of [-1,1])for(let i=0;i<n;i++){
+ const a=s*(from+(to-from)*i/n),b=s*(from+(to-from)*(i+1)/n);
+ cameraBoxes.push([Math.min(a,b),Math.max(a,b),z-half,z+half,.01,pierY*(1-(i+.5)/n)])
 }
 export const quadRamps=ramps518;
 export function fraction(a,b,pad=.13,under=false){
@@ -355,8 +368,8 @@ const axes=[['x',0],['z',2],['y',4]];
 // Use the lower layer here, even where the deck is directly overhead.
 const shoreBoxes=boxes.filter(b=>b[3]>-.7&&b[2]<60.2&&b[4]<1.95);
 const stairs=flights;
-const platform=[[-70.33,-68.67,49.4,54.8],barDeck,barRamp,[-44.6,-41,54,61],[-3.1,3.1,59,66],
- ...[-1,1].map(side=>[side*2.4-.53,side*2.4+.53,28.47,29.53])];
+const platform=[[-70.33,-68.67,49.4,54.8],barDeck,barRamp,[-44.6,-41,54,61],
+ ...stairPairs.flatMap(({from,to,z,half})=>[[from,to,z-half,z+half],[-to,-from,z-half,z+half]])];
 // The rescue pilot probes thousands of positions when a rider leaves the
 // marked route. Index the same static shore geometry once with a full ATV
 // radius. Late pedestrian-only addSolid517 footprints never enter this layer.
@@ -378,13 +391,16 @@ function sandClear(x,z,r){
 }
 export function quadClear(x,z,rounding=0,extended=false){
  return Number.isFinite(x+z)&&x>=(extended?-159.3:-123)-rounding&&x<=89+rounding&&z>=(x< -76?.95:2.85)-rounding&&z<=59.82+rounding&&
-  (z>2.78-rounding||Math.abs(x)>entranceWidth(z)+.84-rounding)&&sandClear(x,z,.86-rounding)
+  (z>=underpassStart+.78-rounding||Math.abs(x)>entranceWidth(z)+.84-rounding)&&sandClear(x,z,.86-rounding)
 }
 export function quadFloor(x,z,extended=false){return quadClear(x,z,.04,extended)?[0,'sand']:null}
+// Keep the whole 42 cm sweep circle on bare sand. Public walkways,
+// practice lines, chairs, towels and plantings all use their real bounds.
+const noSweep687=[...beachToys,...paths,...sandClearings];
 export function treasureSand(x,z){
  if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=-73&&x<=-62&&z>=19&&z<=31)return false;
- if(Math.abs(x)<entranceWidth(z)+.5&&z<underpassStart+.15)return false;
+ if(Math.abs(x)<Math.max(3.6,entranceWidth(z)+.5))return false;
  if(x< -59&&(beside(courses.atv.gates,x,z,5.8,true)||beside(courses.atv.entry,x,z,5.8)))return false;
- if(!sandClear(x,z,.47)||beachToys.some(b=>intersects(x,z,b,.47)))return false;
+ if(!sandClear(x,z,.47)||noSweep687.some(b=>intersects(x,z,b,.47)))return false;
  return valid(x,z)?.[1]==='sand'
 }

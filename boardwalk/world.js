@@ -1633,7 +1633,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false),
    transition:()=>{input.cancelRun();input.stand();drive=0;boom=0;cancelAction()}
   });
-  sky683=buildSky683(root,signal);
+  sky683=buildSky683(root,signal,scene);
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});

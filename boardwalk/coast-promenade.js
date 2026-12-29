@@ -94,23 +94,6 @@ function run(kit,left,right,seed){
  if(left<west&&right>east)overlook(group)
 }
 
-function tuft(b){
- // Tapered bent leaves in three heights with a few spun seed heads.
- for(let i=0;i<17;i++){
-  const a=i*2.4,c=Math.cos(a),s=Math.sin(a);
-  const length=.24+(13*i%11)*.032,r=.151*(1-i/19);
-  const tip=.149+r*.54,leaf=i%3===0?'leaf:#7e9c47':i%3===1?'leaf:#a3bb5b':'leaf:#5f9452';
-  const p=(t,w)=>[c*(r+tip*t*t)-w*s,-.019+length*t,s*(r+tip*t*t)+w*c];
-  const l=p(.62,-.019),right=p(.62,.019);
-  b.quad(p(0,-.024),p(0,.024),right,l,leaf);
-  b.tri(l,right,p(1,0),leaf)
- }
- for(const a of [1.25,3.8,5.1]){
-  const x=Math.cos(a)*.138,z=Math.sin(a)*.138;
-  b.tube(0,.027,0,x,.478,z,.009,.006,'leaf:#a3a64b',4);
-  b.tube(x,.47,z,x*1.31,.597,z*1.31,.023,.009,'leaf:#edc271',5)
- }
-}
 function stairs(kit){
  const b=kit.build('Promenade • three beach landings');
  b.caster(false);
@@ -133,10 +116,7 @@ function stairs(kit){
    rail(b,x,a,x,c,y,0);baluster(b,x,y/2,(a+c)/2);
    b.box(x,1.032,c,.161,.028,.164,amber);
    b.box(x,y+1.032,a,.161,.028,.164,amber);
-   for(let j=0;j<3;j++){
-    const u=(s<0?l:r)+s*(.212+(j%2)*.266);
-    b.repeat('Dune grass',u,0,c-.296*j,tau*(j*.357+s*.11),tuft,[.865,1.012,.781][j])
-   }
+
   }
  }
  b.finish()

@@ -1,5 +1,6 @@
 import {openSeaLimit} from './ocean-layout.js';
 import {flyGround} from './fly-ground.js';
+import {sandRise} from './coast-tide.js';
 import {treasureSand} from './land.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
 import {icon} from './catch-art.js?v=173';
@@ -149,6 +150,23 @@ function buildRig(scene,tier,local){
 
 // Metres. Keep the existing two signed channels for multiplayer. u is now
 // the angle in quarter turns and v interpolates from close to full reach.
+
+// Same 213 x 59 site grid and half-metre foot tolerance as private.sand518.
+// Coil collision still uses continuous scene geometry, including furniture.
+const sites687='00000000001ffffe003ffffffffe00007fffffc007fffffffffff800000000007fffffffffcf9fffffe003ffffffe3ffffffffffffc00000000003fffffffc4400447fff001fffffff1ffffffffffffe00000000001dffffff22200223fffc01fffffff8fffffffffffff00000000000fffffff81100111fffe00fffffffc7ffffffffffff8000000000077ffffff8880088ffff007ffffffe3ffffffffffffc0000000000007ffffffff83ffffffc07fffffff1ffffffffffffe0000000000001ffffffffc1ffffffe03f8f00788fffffffffffff00000000000007ffffffffffffffff01fc7803c47ffffffffffff80000000000001ffffffffffffffff80fe3c01e23ffffffffffffc00000000000003fffffffffffffffc07fbe00fb1ffffffffffffe00000000000000fffffffffffffffe03fff007f8fffffffffffff03ffffffc000003fffffffffffffff01fff803fc7ffffffffffff80003fffe000000ffff0003fffffff80fffc01fe3ffffffffffffc00007ffc0000007fff8001fffffffc07fffc7ff1ffffffffffffe00001ffc0000003fffc000ffffff80000000000001fffffffffff000007fc0000000fffe0007fffffc0000000000000fffffffffff800001fc00000007ffc0000fffffe00000000000007ffffffffffc000007c00000000ffe00007fffff00000000000003ffffffffffe000001c000000007ff00003ffffffe03f1fe3fffe1fffffffffff0000004000000003ff80001fffffff01f84f1e4ff0fffffffffff8000000000008001fff0003fffffff80f1078f04787ffffffffffc00000000003e000fff8001fffffffc078c7c7c63c3ffffffffffe00000000007f0007ffc000fffffffe03e41e3c13e1fffffffffffe0000000007f8003ffe0007fffffff01fc471c47f0ffffffffffffffc0000007fe001ffe0001fffffff80fe238e33f87ffffffffffffff000000fff0007ff8001fffffffc07f11c719fc3ffffffffffffffc00000fff8003ffc000fffffffe03fffe3fffe1fffffffffffffff00001fffc001ffe0007fffffff01f8431843f0fffffffffffffffc0001fffe000fff0003fffffff80fc218c21f87ffffffffffffffc00007fff0007fe00007ffffffc07e10c610fc3ffffffffffffff800001fffc003ff00003ffffffe03f0863087e1ffffffffffffff8000007fff003ff80001fffffc00003b319efd0ffffffffffffff0000001fff803ffc0000fffffe00000000000007fffffffffff8000000007ffc03fff8001ffffff00000000000003ffffffffffe00000000007fe4ffffc000ffffff80000000000001fffffffffff00000000000ff27fffe0007fffffc00003b319efd0fffffffffff800000000000f803fff0003fffffff80f9ff8ffcf87ffffffffffc000001000001c01ffffffffffffffc078ffc7fe3c3ffffffffffe000001c0000060fffffffffffffffe03c7fe3ff1e1fffffffffff000001f000001fffffffffffffffff01ffff1ffff0fffffffffff800001fc00000fffffffffffffffff80ffff8ffff87ffffffffffc00001ff000003ffffffffffffffffc07fffc0ffe007fffffffffe00001ffc00001ffffffffffffffffe03fff0001f003ffffffffff00001fff00000fffffffffffffffff01fff0000f800ffffffffff80003fffe0000fffffffffffffffff80fff800070000fffffffffc0fffffff00007ff087fffffffffffc07ffc0003800071fffc7ffe0000000000007ff843fffffffffffe03ffe0001c00038fffe3fff00000000000030fc21ffffffffffff01fff0000e0001effffbfff800000000000187fffffffffffffff80fff800070000fffffffffc000000000000c3fffffffffffffffc07ffffffffffffffffffffe00000000000061fffffffffffffffe03fffffffffffffffffffff00000000000070ffffffffffefbeff01fffffffffffffdffdffff800000000000387ffffe0ffff7df7f80fffffffffffffeffeffffc00000000000381ffe0007ffffffffc07ffffffffffffe3fe3fffe000000000001c0fff0003fff8e38fe03fffffffffffff1ff1ffff000000000003e07ff8001fffc71c7f01fffffffffffff8ff8ffff800000000003f03ffc000fffe38e3f80fffffffffffffffffffffc00000000007f81ffe0007ffffffffc07ffffffffffffffffe3ffe';
+function siteCell687(x,z){
+ x=Math.fround(x);z=Math.fround(z);
+ if(x< -123.3||x>89.3||z<.7||z>59.3)return false;
+ const i=(even687(z)-1)*213+even687(x)+123;
+ return !!(parseInt(sites687[i>>2],16)&(8>>(i&3)))
+}
+function even687(v){
+ const n=Math.floor(v);return v-n===.5?n+(n&1):Math.round(v)
+}
+function sweepSite687(x,z){
+ x=Math.fround(x);z=Math.fround(z);
+ return siteCell687(x,z)||siteCell687(x+.5,z)||siteCell687(x-.5,z)||siteCell687(x,z+.5)||siteCell687(x,z-.5)
+}
 const near=.58,reach=.9144,sweepRate=2.35/2;
 const moveToward=(a,b,max)=>a+clip(b-a,-max,max);
 export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,available,report,owner173,send518,landAvatar14}){
@@ -255,8 +273,20 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  function coords(a,g){
   const angle=g.u*Math.PI/2,radius=near+(reach-near)*(g.v+1)/2;
   const right=Math.sin(angle)*radius,forward=Math.cos(angle)*radius,s=Math.sin(a.face),c=Math.cos(a.face);
-  g.cx=a.position.x+right*c+forward*s;g.cz=a.position.z+right*s-forward*c;
-  const fl=surface(g.cx,g.cz);g.ground=fl?.[1]==='sand'?fl[0]:a.position.y;
+  // Keep the coil on dry, reachable sand even when the cursor points
+  // into a chair. Use this same endpoint for RPC, local and peer rigs.
+  const x=a.position.x,z=a.position.z,dx=right*c+forward*s,dz=right*s-forward*c;
+  let fraction=1;
+  if(!sand(x+dx,z+dz)){
+   let lo=0,hi=1;
+   for(let i=0;i<5;i++){
+    const t=(lo+hi)*.5;
+    if(sand(x+dx*t,z+dz*t))lo=t;else hi=t
+   }
+   fraction=lo
+  }
+  g.cx=x+fraction*dx;g.cz=z+fraction*dz;
+  g.ground=sandRise(g.cx,g.cz);
   return {x:a.position.x,z:a.position.z,cx:g.cx,cz:g.cz,session:g.session}
  }
  const onTarget=(g,data)=>data&&Math.hypot(g.cx-data.cx,g.cz-data.cz)<=.31;
@@ -289,7 +319,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  }
  function digNow(){if(!hunt?.ready)return;if(hunt.busy)hunt.queued=true;else sample('dig')}
  function start(h){
-  end();if(!ok()||m.y>.25||!sand(m.x,m.z))return report('Stand on dry beach sand, then choose your detector in Backpack → Gear.');
+  end();if(!ok()||m.y>.25||!sand(m.x,m.z)||!sweepSite687(m.x,m.z))return report('Stand on dry beach sand, then choose your detector in Backpack → Gear.');
   show('hunt');status.textContent='Starting sweep…';
   hunt={tier:h.tier,u:0,v:1,toU:0,toV:1,tone:0,next:0,msg:0,seq:++seq};sample('begin')
  }
@@ -297,7 +327,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   if(!flight&&!hunt)return;
   if(!ok()){end();return}
   if(flight){flyStep(dt,x,z,dx,dy,jog,jump);return}
-  if(m.y>.25||!sand(m.x,m.z)){end('Detector stowed. Return to the sand to sweep.');return}
+  if(m.y>.25||!sand(m.x,m.z)||!sweepSite687(m.x,m.z)){end('Detector stowed. Return to the sand to sweep.');return}
   const g=hunt,now=performance.now();
   if(!looking&&!input.freeLook&&!g.digging){
    if(g.pointer)aim(g);

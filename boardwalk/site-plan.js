@@ -88,7 +88,7 @@ export function guardScene(scene,signal){
  waterYaw.set('Deep recovery • diving tender',-.515);
  scene[key]=Object.assign(plan,{install(group){
   const {name,position:{x,z}}=group;
-  const yaw=name.startsWith('Sand Sculptures')?Math.PI/2:/^(Fishing launch · Starling|StarlingToolbox|StarlingLid|Ring Toss|Hoop Shot|Can Knockdown|Laser Challenger)/.test(name)?Math.PI/2:
+  const yaw=/^(Fishing launch · Starling|StarlingToolbox|StarlingLid|Ring Toss|Hoop Shot|Can Knockdown|Laser Challenger)/.test(name)?Math.PI/2:
    /^(Prize Shop|Pier Supply|Pet Trainer|Bait & Tackle)/.test(name)?-Math.PI/2:
    name==='ATV Rentals'?garage.yaw:waterYaw.get(name)||0;
   // Multi-site infrastructure uses independent fixture bounds generated

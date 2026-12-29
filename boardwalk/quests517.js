@@ -281,7 +281,6 @@ export function quests517(kit,first){
    .replace(/(?:behind the round pier|behind the Vault|past the round pier)/gi,'beyond the fishing pier')
    .replace(/Beach Rentals (?:by|next to|beside) (?:Mack|the lifeguard tower)/gi,'Beach Rentals beside Surf School')
    .replace(/(?:the )?third dock/gi,'the last marina slip')
-   .replace(/(?:under|beneath) the pier/g,'across the central beach path')
    .replace(/Open the Map\b/g,'Open Map')
    .replace(/([Oo])pen your bag\b/g,(_,c)=>c+'pen Backpack')
    .replace(/\byour bag\b/gi,'your Backpack').replace(/the bag\b/gi,'the Backpack')
@@ -644,7 +643,7 @@ export function quests517(kit,first){
   }else if(s.board==='ski'){
    line='Choose Jet ski at the marina. Head to the first slip and choose Ride.'
   }else if(s.board==='atv'){
-   line='Rent the ATV at the track garage, then follow the arrow to the parked ATVs.'
+   line='Rent an ATV, then follow the arrow to the marked quad by the garage.'
   }else if(event==='open'){
    switch(match.window){
     case 'bag': line=bag+(mode==='kb'?' or press Tab.':'.');break;

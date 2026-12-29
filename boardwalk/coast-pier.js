@@ -2,7 +2,7 @@ import {hangLights,railingStrand} from './coast-strings.js';
 import {pierPlan,arcadeRails,arcadePiles,trainerDeck} from './layout.js?v=0728212e06';
 // Replacement piers. Keep the collision and interaction coordinates in
 // land, dock and fishing-route as the source of all walking heights.
-import {pierY,rampHeight as deck,rampEnd,beachY,beachWidth,stepStart} from './promenade-layout.js';
+import {pierY,rampHeight as deck,rampEnd,underpassStart,stairPairs} from './promenade-layout.js';
 import {entranceWidth} from './land.js?v=2612271115';
 import {pierPiles} from './beach.js?v=7f56554600';
 import {centerZ,radius,railR,pileR,steps,turn,polar,seatR,seatArc,curvedSeats,planterPositions} from './dock.js?v=7f56554600';
@@ -105,36 +105,123 @@ function planter(b){
  }
 }
 
-// Low plank runway, with no fencing across the side paths or the rescue route.
+// A closed cedar stairway from the raised deck to the sand. The treads,
+// stringers and sloping rails follow pierStairs in promenade-layout.js.
+function stairway(b,s,pierStairs){
+ const {z,half,from,to,risers:n}=pierStairs,top=deck(z),run=(to-from)/n,w=2*half;
+ const L=Math.hypot(to-from,top),roll=-s*Math.atan2(top,to-from),mid=s*(from+to)/2;
+ for(let i=0;i<n;i++){
+  const x=s*(from+(i+.5)*run),h=top*(1-(i+.5)/n);
+  b.caster(true);
+  b.box(x,h/2-.03,z,run+.004,h+.02,w-.17,i%3?cedar:'wood:#ba6f3a');
+  b.caster(false);
+  for(const j of [-1,1])b.box(x+j*run/4,h-.012,z,run/2-.009,.038,w-.13,['wood:#dea367','wood:#dc995a','wood:#e7a968','wood:#d59a64'][(2*i+(j+1)/2+(i>>2))%4]);
+  b.box(x+s*(run/2-.02),h-.006,z,.046,.036,w-.12,pine);
+  if(i%4===1)b.box(x+s*(run/2-.045),h+.0135,z,.03,.006,w-.5,amber)
+ }
+ for(const t of [-1,1]){
+  const Z=z+t*(half-.09);
+  b.box(mid,top/2-.04,Z,L,.2,.12,navy,0,0,roll);
+  b.box(mid,top/2+.005,Z+t*.063,L-.05,.03,.012,gold,0,0,roll);
+  for(const H of [.332,.61,.984]){
+   const cap=H>.9;
+   b.box(mid,top/2+H,Z,L+.02,cap?.095:.068,cap?.15:.074,cap?pine:oak,0,0,roll)
+  }
+  for(let i=0;i<=3;i++){const f=i/3;baluster(b,s*(from+(to-from-.08)*f),top*(1-f*(to-from-.08)/(to-from)),Z)}
+  b.box(s*(to-.08),1.03,Z,.17,.028,.17,amber);
+  b.box(s*from,top+1.03,Z,.17,.028,.17,amber)
+ }
+}
+
 function approach(kit){
  const b=kit.build('Pier • sand crossing');
- const runs=[-1,2,52,56,59];
- for(let j=1;j<runs.length;j++){
-  const a=runs[j-1],end=runs[j],rows=Math.round((end-a)/.328);
-  for(let i=0;i<rows;i++){
-   const z=a+i*(end-a)/rows,Z=a+(i+1)*(end-a)/rows,w=beachWidth((z+Z)/2);
-   course(b,-w,w,z,Z,deck(z),deck(Z),i)
+ b.caster(false);
+ // Every change of grade or width terminates one plank course.
+ const cuts=[-1,1,7,underpassStart,rampEnd,59,66];
+ let row=0;
+ for(let j=1;j<cuts.length;j++){
+  const a=cuts[j-1],length=cuts[j]-a,n=Math.round(length/.379);
+  const end=cuts[j],w=entranceWidth(a),W=entranceWidth(end);
+  const y=deck(a),Y=deck(end);
+  // The joist follows both the change of grade and the tapered entrance.
+  b.caster(true);
+  b.quad([-w,y-.077,a],[-W,Y-.077,end],[W,Y-.077,end],[w,y-.077,a],dark);
+  b.quad([-w,y-.311,a],[w,y-.311,a],[W,Y-.311,end],[-W,Y-.311,end],cedar);
+  b.caster(false);
+  for(const s of sides){
+   const x=s*w,X=s*W;
+   b.quad([x,y-.321,a],[X,Y-.321,end],[X,Y-.059,end],[x,y-.059,a],navy);
+   b.quad([x,y-.199,a],[X,Y-.199,end],[X,Y-.16,end],[x,y-.16,a],gold);
+   // Keep the low part of the incline closed to players and ATVs.
+   // Conforming cedar boards finish exactly where the underpass begins.
+   if(end<=underpassStart){
+    for(let i=0;i<n;i++){
+     const z=a+length*i/n+.003,Z=a+length*(i+1)/n-.003;
+     const u=s*(entranceWidth(z)-.068),v=s*(entranceWidth(Z)-.068);
+     b.quad([u,-.03,z],[v,-.03,Z],[v,deck(Z)-.28,Z],[u,deck(z)-.28,z],
+      i%3===0?'wood:#c27c43':i%3===1?cedar:'wood:#ba6f3a')
+    }
+    const pitch=-Math.atan2(length,X-x);
+    b.box((x+X)/2,.026,(a+end)/2,Math.hypot(X-x,length),.096,.156,dark,0,pitch)
+   }
+  }
+  for(let i=0;i<n;i++){
+   const z=a+i*length/n,Z=a+(i+1)*length/n;
+   const width=entranceWidth((z+Z)*.5);
+   course(b,-width,width,z,Z,deck(z),deck(Z),row++)
   }
  }
+ const lip=deck(underpassStart)-.31;
+ b.caster(true);
+ b.box(0,lip/2-.016,underpassStart-.081,2*pierPlan.stem-.116,lip+.032,.158,navy);
+ b.caster(false);
+ for(let i=-8;i<=8;i++)b.box(.346*i,lip/2,underpassStart,.334,lip,.018,i%3?cedar:'wood:#b77543');
+ b.box(0,lip-.09,underpassStart,6.06,.176,.116,dark);
+ // The paired edge bents leave the full middle of the underpass clear.
+ // Their feet, including the wide ATV crossing, match the collision list.
+ for(const [x,z] of pierPiles){
+  b.caster(true);
+  b.box(x,1.347,z,.36,2.994,.36,cedar);
+  b.caster(false);
+  b.box(x,.202,z,.369,.163,.369,iron);
+  b.box(x,2.194,z,.381,.134,.381,blue);
+  b.box(x,2.244,z,.386,.036,.386,gold);
+  b.box(x,2.792,z,.468,.161,.472,iron);
+  for(const s of sides){
+   const h=.573;
+   b.box(x,2.377+h/2,z+s*.664,.196,.214,Math.hypot(h,1.272),oak,-s*Math.atan(h/1.272));
+   b.box(x+s*.194,2.444,z,.044,.072,.072,gold)
+  }
+ }
+ for(const z of [13,15,21,25,29,32,38,41,45,49,53,57,59])
+  b.box(0,deck(z)-.319,z,2*pierPlan.stem-.2,.149,.204,cedar);
  for(const s of sides){
-  const x=s*2.855;
-  for(let j=0;j<10;j++){
-   const z=27.38+j*.324;
-   course(b,x-1.025,x+1.025,z,z+.324,beachY,beachY,j);
+  const x=pierPlan.rail*s;
+  // Both axes and the height change along the first return. Run a
+  // local X beam along its true three-dimensional direction.
+  for(const [a,c] of [[-1,1],[1,7]]){
+   const u=s*(entranceWidth(a)-.1),v=s*(entranceWidth(c)-.1);
+   const dy=deck(c)-deck(a),h=Math.hypot(c-a,v-u);
+   for(const H of [.331,.612,.984]){
+    const cap=H>.9;
+    b.box((u+v)/2,(deck(a)+deck(c))/2+H,(c+a)/2,Math.hypot(h,dy)+.015,
+     cap?.098:.064,cap?.163:.074,cap?pine:oak,0,-Math.atan2(c-a,v-u),Math.atan2(dy,h))
+   }
   }
-  for(const z of [27.505,30.495]){
-   b.box(x,beachY+.004,z,2.026,.008,.094,navy);
-   b.box(x,beachY+.01,z,2.026,.005,.029,gold)
+  for(const z of [-1,1,3.97,5.5])baluster(b,s*(entranceWidth(z)-.1),deck(z),z);
+  rail(b,x,7,x,rampEnd,deck(7),deck(rampEnd));
+  let start=rampEnd;
+  for(const stair of stairPairs){
+   rail(b,x,start,x,stair.z-stair.half+.09,pierY);
+   stairway(b,s,stair);
+   start=stair.z+stair.half-.09;
   }
-  rail(b,3*s,59,3*s,66,beachY,pierY);
-  for(const z of [60,62.4,64.81])pile(b,s*pierPlan.pile,z,deck(z))
- }
- const risers=18;
- for(let j=0;j<risers;j++){
-  const h=deck(stepStart+(j+1)*7/risers),z=stepStart+(j+.5)*7/risers;
-  b.box(0,h/2-.041,z,6.2,h+.042,7/risers,cedar);
-  b.box(0,h-.023,z,6.23,.046,7/risers+.023,j%2?pine:oak);
-  if(j%3===0)b.box(0,h-.056,z-.201,5.8,.023,.019,amber)
+  rail(b,x,start,x,59,pierY);
+  rail(b,x,59,x,66,pierY);
+  for(const z of [61.9,64.81])pile(b,pierPlan.pile*s,z,pierY);
+  // A brass inlay draws the eye to each restored water gun.
+  for(const [r,h,material] of [[.58,.008,navy],[.526,.014,gold],[.493,.019,blue]])
+   b.tube(2.4*s,pierY,29,2.4*s,pierY+h,29,r,r,material,20)
  }
  b.finish()
 }
