@@ -47,6 +47,7 @@ import {icon} from './catch-art.js?v=2612271115';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
 import {playful25,bindPunch658,punchKey658,punchPad658} from './playful25.js';
+import {flightSeconds} from './visitor-launch667.js';
 import {life} from './life.js?v=2612271115';
 import {aboveStreet21} from './street-surf21.js';
 import {flyGround} from './fly-ground.js';
@@ -1031,6 +1032,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   layoutSpeech(crowd,width,height,labels)
  }
  let offset=0,resizeDisplay,shoulder=0,hallBuffer517=false;
+ let punchTilt=0,punchLookUntil=0;
  const sideView=new T.Vector3(),peerChest=new T.Vector3();
  // An avatar directly ahead can disappear behind the local rig. Ease the
  // private villa camera to one shoulder without changing input or facing.
@@ -1368,6 +1370,23 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     D.copy(cam.position).add(B.set(s*Math.cos(pitch),-Math.sin(pitch),-c*Math.cos(pitch)))
    }
    frameGuests(p,s,c,distance,dt,lean);
+   // Keep the arc inside the ordinary follow view. A manual camera
+   // movement immediately takes over, and stored pitch is unaffected.
+   const flight=nudge25?.flight;
+   if(dx||dy)punchLookUntil=time+.85;
+   let lift=0;
+   if(flight&&time>punchLookUntil&&!paused&&!room&&!current&&!tour&&!surf.wet){
+    const u=clamp(flight.age/flightSeconds,0,1),a=flight.from,b=flight.launch,eye=cam.position;
+    const x=approach(a.x,b.x,u)-eye.x,z=approach(a.z,b.z,u)-eye.z;
+    const ahead=x*s-z*c;
+    if(ahead>1.4&&Math.hypot(x,z)<ahead*1.30){
+     const base=Math.atan2(D.y-eye.y,Math.hypot(D.x-eye.x,D.z-eye.z));
+     const angle=Math.atan2(approach(a.y,b.y,u)+(flight.lift||0)+1-eye.y,Math.hypot(x,z));
+     lift=clamp(angle-base-cam.fov*Math.PI/180*.27,0,.45)
+    }
+   }
+   punchTilt=dx||dy?0:approach(punchTilt,lift,1-Math.exp(-dt*(lift>punchTilt?18:9)));
+   D.y+=Math.tan(punchTilt)*Math.hypot(D.x-cam.position.x,D.z-cam.position.z);
    cam.lookAt(D);cam.updateMatrixWorld();
    // Ease into the close view earlier when the stairwell shortens the
    // boom. Otherwise our own back covers the guest ahead at the landing.

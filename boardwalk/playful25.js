@@ -333,6 +333,10 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
  },{once:true});
  return {attach:a=>{walkers=a},tick,draw(cam){dust?.draw(clock(),cam,canWatch())},pad:choose,receive,
   holds:button=>punchPad658(button)&&!!(nearby||active)&&available(),
+  get flight(){
+   const n=active?.g.nudge25;
+   return n?.launch&&n.age<flightSeconds?n:null
+  },
   reply(){const g=reply;reply=null;return g},
   get reacting(){return !!active?.hit}}
 }
