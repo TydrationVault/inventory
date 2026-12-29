@@ -221,31 +221,70 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   }
   return age>=tumbleDuration(event)
  }
- function startReturn(event,follow){
+ function startReturn(event,victim){
   const {g}=event,from=g.nudge25.from;
-  const route=g.punchReturn667={goal:null,pace:2.18,swim:!!event.launch.swim};
-  returning.set(g,{follow,from,route,plan:returnPath(),path:[],recheck:0})
+  const route=g.punchReturn667={goal:null,swim:!!event.launch.swim};
+  returning.set(g,{victim,from,route,plan:returnPath(),path:[],recheck:0,nextYell:0})
+ }
+ function canReach(p,q,distance){
+  if(distance<.28||distance>1.31||Math.abs(p.y-q.y)>.43)return false;
+  for(let i=1;i<5;i++){
+   const u=i/5,foot=valid(p.x+(q.x-p.x)*u,p.z+(q.z-p.z)*u,p.y);
+   if(!foot||Math.abs(foot[0]-p.y)>.32)return false
+  }
+  return true
+ }
+ function retaliation(g,entry,p,q,now){
+  const {victim,attack}=entry,age=(now-attack.at)/1000;
+  const anim=g.nudge25;
+  if(age>.71)return false;
+  anim.age=age;
+  if(attack.checked||age<contactTime658)return true;
+  attack.checked=true;
+  const dx=q.x-p.x,dz=q.z-p.z,gap=Math.hypot(dx,dz);
+  if(victim.air?.flying||!canReach(p,q,gap)||dx*Math.sin(attack.heading)+dz*Math.cos(attack.heading)<gap*.71)return true;
+  victim.punchRecoil669={at:now,dx:dx/gap,dz:dz/gap};
+  dust?.play(now,q,1,dx/gap,dz/gap);
+  const ear=Math.hypot(m.x-q.x,m.y-q.y,m.z-q.z);
+  if(ear<22)audio.punch658?.(Math.max(.18,1-ear/24));
+  return true
  }
  function advanceReturns(now){
   for(const [g,entry] of returning){
-   const p=g.root.position,q=entry.follow();
+   const {victim,route}=entry;
+   const p=g.root.position,q=victim.removed?null:victim===player?m:victim.position;
    if(canWatch()&&q){
     const gap=Math.hypot(p.x-q.x,p.z-q.z);
-    if(gap<=1.55&&Math.abs(p.y-q.y)<.55&&!entry.route.swim){
-     const ear=Math.hypot(m.x-p.x,m.z-p.z);
-     if(ear<=15)audio.punchLine667?.('return',g,Math.max(.18,1-ear/18));
+    const ear=Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z);
+    if(entry.attack){
+     if(retaliation(g,entry,p,q,now))continue
+    }else if(!route.swim&&!victim.air?.flying&&canReach(p,q,gap)){
+     const heading=Math.atan2(q.x-p.x,q.z-p.z);
+     g.heading=g.before=g.py=g.ry=heading;
+     if(g.root.rotation)g.root.rotation.y=heading;
+     entry.attack={at:now,heading,checked:false};
+     g.punchWindup=true;route.goal=null;
+     const pose=g.nudge25={age:0,punch:true,side:0};
+     if(g.motion)g.motion.nudge25=pose;
+     if(g.model.group)g.model.group.userData.nudge25=pose;
+     if(ear<19)audio.punchLine667?.('return',g,Math.max(.18,1-ear/20));
+     continue
     }else{
-     const {route}=entry;
      while(entry.path[0]&&Math.hypot(p.x-entry.path[0].x,p.z-entry.path[0].z)<.18)entry.path.shift();
-     if(now>=entry.recheck&&(!entry.path.length||!entry.last||Math.hypot(q.x-entry.last.x,q.z-entry.last.z)>1.3)){
-      entry.recheck=now+1200;entry.last={x:q.x,z:q.z};
+     if(now>=entry.recheck&&(!entry.path.length||!entry.last||Math.hypot(q.x-entry.last.x,q.z-entry.last.z)>.9)){
+      entry.recheck=now+650;entry.last={x:q.x,z:q.z};
       entry.path=entry.plan(p,q,route.swim);
       if(!entry.path.length)entry.path=entry.plan(p,entry.from,route.swim);
      }
      route.goal=entry.path[0]||null;
+     if(route.goal&&!route.swim&&ear<19&&now>=entry.nextYell){
+      entry.nextYell=now+5300;
+      audio.punchLine667?.('chase',g,Math.max(.16,1-ear/21))
+     }
      continue
     }
    }
+   if(entry.attack)clearFall(g);
    delete g.punchReturn667;returning.delete(g)
   }
  }
@@ -285,9 +324,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    }
    delete actor.punchPose667;
    if(event.hit){
-    if(canWatch()&&!actor.removed&&event.launch)startReturn(event,()=>!actor.removed&&{
-     x:actor.target.x,z:actor.target.z,y:actor.deckY518??actor.position.y
-    });
+    if(canWatch()&&!actor.removed&&event.launch)startReturn(event,actor);
     else if(canWatch()&&!actor.removed&&!event.launch&&volume>0)audio.punchLine667?.('quip',g,volume);
     clearFall(g)
    }
@@ -333,7 +370,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    }catch{}
   }
   if(active.hit&&fall(active,age-contactTime658)){
-   if(active.launch&&canWatch())startReturn(active,()=>m);
+   if(active.launch&&canWatch())startReturn(active,player);
    else if(!active.launch&&canWatch()){
     const p=g.root.position,volume=Math.max(0,1-Math.hypot(p.x-m.x,p.y-m.y,p.z-m.z)/18);
     if(volume>0)audio.punchLine667?.('quip',g,volume)
@@ -344,7 +381,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
  signal.addEventListener('abort',()=>{
   end();
   for(const [actor,event] of remote){delete actor.punchPose667;if(event.hit)clearFall(event.g)}
-  for(const g of returning.keys())delete g.punchReturn667;
+  for(const [g,entry] of returning){if(entry.attack)clearFall(g);delete g.punchReturn667}
   returning.clear();remote.clear();button.remove();dust?.dispose()
  },{once:true});
  return {attach:a=>{walkers=a},tick,draw(cam){dust?.draw(clock(),cam,canWatch())},pad:choose,receive,

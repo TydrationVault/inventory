@@ -190,6 +190,7 @@ export function visitors16(scene,signal,speech,requestVault){
     m.walk=g.nudge25?0:g.gait;m.browse=g.nudge25?0:g.activity;
     m.jump=g.nudge25?.lift||0;
     m.swim667=!!g.punchReturn667?.swim;
+    m.run669=g.punchReturn667&&!m.swim667?Math.max(0,Math.min(1,(g.speed-1.82)/2.2)):0;
     m.celebrate=g.celebrate658&&t<g.celebrate658.end?t-g.celebrate658.start:-1
    }
    if(ball){

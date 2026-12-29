@@ -59,7 +59,7 @@ export function actions(v,r,group){
   const prep=group.userData.divePrep;
   const climbing=group.userData.climbProgress;
   const tide=group.userData.tide14;
-  const nudge25=group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
+  const nudge25=group.userData.recoil669||group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
   const surfing=group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
@@ -254,6 +254,18 @@ export function actions(v,r,group){
    // Open hands, two alternating footfalls, then brush each shoulder.
    // Do not touch movement, jump state or the equipped item transforms.
    let age=nudge25.age;
+   if(nudge25.retaliation){
+    const stagger=smooth(age/.09)*(1-smooth((age-.17)/.63));
+    k=smooth(age/.064)*(1-smooth((age-.79)/.24));
+    body(.42*nudge25.forward*stagger,.18*nudge25.side*stagger,-.31*nudge25.side*stagger,-.16*stagger);
+    for(const [side,sign] of both){
+     const beat=Math.max(0,sin(Math.PI*Math.min(1,Math.max(0,(age-(sign>0?.1:0))/.37))));
+     const f=pos(side+'Foot');
+     reach(side+'UpLeg',side+'Leg',side+'Foot',[f[0]+.14*nudge25.side*beat,f[1]+.14*beat,f[2]+.23*nudge25.forward*beat],[sign*.10,.13,1]);
+     arm(side,[sign*(.32+.25*stagger),1.19+.43*stagger,.12+.31*stagger],[sign*.18,.36,1],.10)
+    }
+    return
+   }
    if(nudge25.punch){
     const wind=smooth(age/.182)*(1-smooth((age-.183)/.103));
     const strike=smooth((age-.165)/.125)*(1-smooth((age-.321)/.285));

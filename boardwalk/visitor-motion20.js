@@ -74,7 +74,7 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
   g.speed=g.vx=g.vz=0;return 0
  }
  if(g.punchReturn667){
-  const route=g.punchReturn667,{goal,pace}=route;
+  const route=g.punchReturn667,{goal}=route;
   if(!goal){g.speed=g.vx=g.vz=0;return 0}
   if(route.swim){
    const dx=goal.x-p.x,dz=goal.z-p.z,len=Math.hypot(dx,dz),speed=Math.min(2.67,len/dt);
@@ -88,7 +88,7 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
    }else p.y=.045;
    g.speed=speed;g.vx=g.vz=0;return speed
   }
-  X=goal.x;Z=goal.z;limit=pace
+  X=goal.x;Z=goal.z;limit=4.35
  }
  const dx=X-p.x,dz=Z-p.z,d=Math.hypot(dx,dz);
  // Align before starting a step. Slow at a destination and face the

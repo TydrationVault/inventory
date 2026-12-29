@@ -877,6 +877,13 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // per second so the dive looks the same on a phone and at 144 Hz.
   if(a.model?.group){
    const data=a.model.group.userData;
+   const recoil=a.punchRecoil669,recoilAge=recoil&&(Date.now()-recoil.at)/1000;
+   if(recoil&&recoilAge<1.03&&!wet&&!a.air.flying){
+    const y=a.pivot.rotation.y;
+    data.recoil669={age:recoilAge,retaliation:true,
+     forward:recoil.dx*Math.sin(y)+recoil.dz*Math.cos(y),
+     side:recoil.dx*Math.cos(y)-recoil.dz*Math.sin(y)}
+   }else if(recoil){delete data.recoil669;delete a.punchRecoil669}
    if(!self){
     const punch=a.punchPose667;
     if(punch&&punch.age<.66&&!wet&&!a.air.flying){

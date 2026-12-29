@@ -66,7 +66,7 @@ function visible(g,cam,dt,radius=.47,d=120){
 }
 function animate(g,t,walk,motion,stage=''){
  const p=g.root.position,model=g.model,dt=g.fresh?.03:Math.min(.143,g.age);
- const dist=walk&&!g.fresh?Math.min(2.2*dt,g.last.distanceTo(p)/g.s):0;
+ const dist=walk&&!g.fresh?Math.min((g.punchReturn667?4.6:2.2)*dt,g.last.distanceTo(p)/g.s):0;
  model.surf(stage,t);model.act(motion?.kind||null,motion?.t||0);
  model.update(dt,dist,dt>0?dist/dt:0,undefined,g.duck||0);
  g.last.copy(p);g.age=0;g.fresh=false

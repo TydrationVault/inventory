@@ -611,7 +611,7 @@ export async function person(avatar,signal,visitor=false){
    pose(actor);
    const pace=ease((g.route?.pace||1.36)/1.94);
    const phase=m.phase/tau+.25;
-   stride(actor,phase-Math.floor(phase),walk,0,1.54/scale,pace);
+   stride(actor,phase-Math.floor(phase),walk,m.run669||0,1.54/scale,pace);
    request.motion=m;request.age=actor.life;
    if(m.swim667){
     root.userData.beachPose=null;root.userData.guestSwim667=true;

@@ -420,7 +420,8 @@ export function soundscape(signal,settings,ctx,places=null){
  const punchImpact='visitor-impact668';
  const tumbleClip='visitor-tumble667';
  const quips={f:['visitor-quip-f1-668','visitor-quip-f2-668'],m:['visitor-quip-m1-668','visitor-quip-m2-668']};
- const punchClips=new Map([punchImpact,tumbleClip,'visitor-launch667','visitor-return-f667','visitor-return-m667',...quips.f,...quips.m]
+ const punchClips=new Map([punchImpact,tumbleClip,'visitor-launch667','visitor-return-f667','visitor-return-m667',
+  'visitor-chase-f669','visitor-chase-m669',...quips.f,...quips.m]
   .map(key=>[key,load(key).catch(()=>{})]));
  function punchAudio668(key,volume,playClip){
   const audible=()=>!dead&&!signal.aborted&&volume>0&&!settings.muted&&settings.effects>0&&settings.master>0&&!document.hidden&&ac.state==='running';
@@ -435,14 +436,15 @@ export function soundscape(signal,settings,ctx,places=null){
   punchAudio668(punchImpact,volume,clip=>play(punchImpact,feet,0,clip.duration,.002,.025,.97+Math.random()*.06,1.12*volume))
  }
  function punchLine667(line,g,volume){
-  const feminine=g.model.voice153==='female'||[0,4,6].includes(g.style);
+  const feminine=g.model.voice153?g.model.voice153==='female':[0,3,4,6,8,10,12].includes(g.style??g.id);
   const voice=feminine?'f':'m';
   let key;
   if(line==='quip'){
    const last=g.punchQuip668??((g.id||0)%2);
    const next=g.punchQuip668=1-last;
    key=quips[voice][next]
-  }else key=line==='launch'?'visitor-launch667':'visitor-return-'+voice+'667';
+  }else if(line==='chase')key='visitor-chase-'+voice+'669';
+  else key=line==='launch'?'visitor-launch667':'visitor-return-'+voice+'667';
   punchAudio668(key,volume,clip=>{
    const fade=line==='launch'?clip.duration*.79:.08;
    voiceFree=Math.max(voiceFree,play(key,feet,0,clip.duration,.008,fade,1,volume*1.15)+.08);
