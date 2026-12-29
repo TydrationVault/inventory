@@ -816,7 +816,9 @@ export function actions(v,r,group){
     const jet=surfStage!=='atv',ride=group.userData.ride518;
     const lean=ride?.lean||0,steer=-.43*(ride?.steer||0);
     const pace=Math.min(1,Math.abs(ride?.speed||0)/10);
-    const leg=group.scale.y,seat=(jet?.766:.826);
+    const lift=jet?ride?.stand||0:0,weight=jet?ride?.weight||0:0;
+    // Rise on the pegs, with the knees still soft and hands on the bars.
+    const leg=group.scale.y,seat=(jet?.766:.826)+lift*Math.min(.284,Math.max(.157,.886*leg-.59));
     // Small builds sit a little closer to the tank. Shift weight forward
     // before the outside grip sweeps away from the shoulder in a turn.
     const fit=smooth((1.12-(v.cfg?.h||1))/.315);
@@ -827,10 +829,10 @@ export function actions(v,r,group){
     for(let i=0;i<v.body.n;i++){
      W[16*i+13]+=shift;
      W[16*i+12]-=lean*.019;
-     W[16*i+14]+=.025+.025*pace+.109*fit+.031*turn+.032*turn*fit*fit*(1-pace)
+     W[16*i+14]+=.025+.025*pace+.109*fit+.031*turn+.032*turn*fit*fit*(1-pace)+(.083*lift+.066*weight)/leg
     }
     const duck=group.userData.under516||0;
-    const poseTuck=.242+.101*pace+(ride?.compression||0)*.4+.126*fit+.104*turn;
+    const poseTuck=.242+.101*pace+(ride?.compression||0)*.4+.126*fit+.104*turn+.134*weight+.067*lift;
     const tuck=poseTuck+duck*(.77-poseTuck);
     // On a remote avatar, interpolation can advance between the
     // skeleton update and the visual update. Latch this frame's yaw.

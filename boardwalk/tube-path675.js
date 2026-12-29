@@ -56,14 +56,17 @@ const run=t=>cruise*(t<6?ramp(t):t<114?t-3:114-ramp(120-t));
 // x is lateral displacement from the track, back the distance astern.
 export function swell675(x,back,t,throttle){
  const width=.89+.211*back;
- const d=(Math.abs(x)-width-.13*sin(1.9*back-4*t))*.87;
- const steep=Math.exp(-d*d*(d>0?.66:2.17));
- const surge=.84+.14*sin(1.72*t+.35*back)+.085*cos(3.25*t-.47*back);
+ // A long, rideable inboard ramp and a round lifting lip. The lip
+ // stays at |u|=.58 at the tow length used by the room simulation.
+ const d=Math.abs(x)-width-.055*sin(1.9*back-4*t);
+ const steep=smooth(-2.60,-.07,d)*(1-smooth(.02,2.15,d));
+ const lip=.34*Math.exp(-d*d*7.5);
+ const surge=1.33+.105*sin(1.72*t+.35*back)+.07*cos(3.25*t-.47*back);
  const wash=Math.exp(-x*x/(1+.042*back*back));
  return throttle*smooth(1.95,5.2,back)*(1-smooth(15.8,31,back))*
-  (steep*surge+.08*wash*(1+.45*sin(3*back-16*t)))
+  (steep*surge+lip+.08*wash*(1+.45*sin(3*back-16*t)))
 }
-export function tubePath675(t,u=0,v=0,jumpAt=-99){
+export function tubePath675(t,u=0,v=0,jumpAt=-99,jumpU=0){
  const active=t>=0&&t<120;if(!active)t=0;
  const waterClock=roomTime518()%86400;
  const throttle=smooth(0,6,t)*(1-smooth(114,120,t)),speed=cruise*throttle;
@@ -83,12 +86,20 @@ export function tubePath675(t,u=0,v=0,jumpAt=-99){
  const dt=t-jumpAt,jumping=jumpAt>=3&&jumpAt<=115&&dt>=0;
  const lift=jumping?sat(dt/1.28):0;
  const jump=4*lift*(1-lift),impact=jumping?smooth(1.175,1.28,dt)*(1-smooth(1.28,1.68,dt)):0;
- const kick=sat(Math.abs(velocity)*.42)*rise;
- const air=jump*(2.51+.55*throttle)+.38*kick;
+ // Once airborne the arc starts at the *launch* point's elevation.
+ // Do not sample a changing ramp under the craft as its flight path.
+ let air=0;
+ if(jump>0){
+  const edge=-6.48*Math.max(-1,Math.min(1,jumpU));
+  const throttle0=smooth(0,6,jumpAt)*(1-smooth(114,120,jumpAt));
+  const height=swell675(edge,Math.sqrt(14.1**2-edge**2),jumpAt,throttle0);
+  air=Math.max(0,height*(1-lift)+jump*(2.50+.59*throttle0+.19*height)-rise)
+ }
+ const kick=sat(Math.abs(velocity)*.42)*rise*(1-jump);
  rider.y=water(rider)+rise+air+.026*sin(6.75*t)*throttle;
- rider.bank=throttle*(angle*.49-.09*Math.tanh(4*rider.bend)-.052*velocity)*(1-.64*jump);
+ rider.bank=throttle*(.54*Math.tanh(angle*.86)-.09*Math.tanh(4*rider.bend)-.048*velocity)*(1-.72*jump);
  rider.pitch=-.042*throttle-.24*sin(2*PI*lift)-.09*kick+.072*impact;
- rider.yaw+=.48*Math.tanh(.45*velocity)-.046*offset;
+ rider.yaw+=.38*Math.tanh(.42*velocity)-.032*offset;
  const phase=t<3?'Taking up the rope':t>115?'Coasting home':jump>.07?'Hang time':rise>.48?'Riding the wake':t<14?'Lighthouse run':t<79?'Outer banks':'Offshore slalom';
  return {active,age:t,boat,rider,bank:rider.bank,phase,air,jump,impact,lift:throttle,impactAge:jumping?Math.max(0,dt-1.21):0,
   offset,back,waterClock,trail:d=>hull(travel-d)}

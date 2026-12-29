@@ -503,7 +503,7 @@ export function patrol515(env){
   const ground=street.valid(x,Math.min(60.075,z),0);
   return ground?.[1]==='sand'&&ground[0]<.29
  }
- function drive(dt,steer,gas,padCarve=false,walkX=0,walkZ=0){
+ function drive(dt,steer,gas,padCarve=false,walkX=0,walkZ=0,trim=0){
   if(!mount||!state)return;
   if(rental&&timeLeft()<=0){dismount(true);return}
   const {landings,falls,beaching,stranded}=state;
@@ -511,6 +511,7 @@ export function patrol515(env){
   state.walkX=walkX;state.walkZ=walkZ;
   const before=state.boardStep;
   const clear=mount==='surfboard'?boardClear:state.shoreRide?rentalGo:mount==='atv'?bikeLane:rideWater;
+  state.trim=mount==='ski'?trim:0;
   state.padCarve=mount==='ski'&&padCarve;
   driveRide(state,dt,steer,gas,!!rental?.held,roomTime518()%86400,clear,street.quadRamps);
   if(!burst&&state.paddleBurst>0)audio.cue?.('accent');

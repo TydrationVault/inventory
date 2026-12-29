@@ -27,7 +27,7 @@ export const curvedSeats=[-63.55,-39.15,39.15,63.55].map(d=>{
  const arc=d*rad,[x,y,z]=polar(seatR,arc,pierY);
  return {kind:'bench',label:'Sit by the compass',x,y,z,arc}
 });
-export const planterPositions=[-105.6,-75.8,-51.35,-27.45,27.45,51.35,75.8,105.6]
+export const planterPositions=[-105.6,-75.8,-51.35,-27.45,27.45,51.35,105.6]
  .map(d=>polar(seatR,d*rad,pierY));
 export function roundSeat(p){
  if(Math.abs(p.y-pierY)>.14||p.z<100||p.z>108.5)return;

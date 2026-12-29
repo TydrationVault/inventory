@@ -1,4 +1,5 @@
 import * as T from './three.js?v=18a1fb25';
+import {switch674} from './glide674.js';
 import {batch} from './tackle.js?v=2612271115';
 import {centerZ} from './dock.js?v=7f56554600';
 import {pierY} from './promenade-layout.js';
@@ -15,12 +16,48 @@ function ring(b,r,R,y,c,n=64){
  for(let i=0;i<n;i++)b.panel(p(r,i),p(R,i),p(R,i+1),p(r,i+1),c)
 }
 
-// The brass-edged mushroom switch retracts into a recessed collar. All
-// lettering stays on the interactive prompt so it follows the input device.
+// High contrast in daylight, self-lit after sunset. Bake the type and
+// light matrix once so an array of small lamps costs a single draw call.
+function marquee676(post,b){
+ const c=document.createElement('canvas');c.width=768;c.height=252;
+ const a=c.getContext('2d');
+ a.fillStyle='#031729';a.fillRect(0,0,768,252);
+ a.strokeStyle='#00cfdb';a.lineWidth=9;a.strokeRect(8,8,752,236);
+ a.fillStyle='#134160';
+ for(let y=24;y<236;y+=9)for(let x=23;x<751;x+=9)a.fillRect(x,y,3,3);
+ a.textAlign='center';a.font='1000 113px Arial, sans-serif';a.lineJoin='round';
+ a.shadowColor='#ff8800';a.shadowBlur=14;a.lineWidth=3;
+ a.strokeStyle='#ffbd24';a.fillStyle='#fff09b';
+ a.strokeText('CATAPULT',384,145,646);a.fillText('CATAPULT',384,145,646);
+ a.shadowColor='#17dffa';a.shadowBlur=10;a.fillStyle='#b9fdff';
+ a.font='bold 51px Arial, sans-serif';a.fillText('PUSH TO LAUNCH',384,210,532);
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const face=new T.Mesh(new T.PlaneGeometry(1.706,.56),new T.MeshBasicMaterial({map}));
+ face.position.set(0,2.107,-.189);post.add(face);
+ b.box(0,2.107,-.29,1.831,.685,.166,ink);
+ b.box(0,2.107,-.275,1.758,.616,.16,brass);
+ for(const s of sides){
+  b.box(s*.242,1.253,-.303,.071,1.134,.069,ink);
+  b.box(s*.242,1.653,-.301,.078,.095,.078,gold);
+  b.box(s*.242,.722,-.19,.071,.079,.278,brass)
+ }
+}
+function marqueeChase676(post){
+ const runs=[];
+ for(let i=0;i<3;i++){
+  const dots=batch();
+  for(const y of [1.802,2.412])for(let k=i;k<21;k+=3){
+   const x=(k-10)*.084;
+   dots.tube(x,y,-.204,x,y,-.181,.017,.016,0xfff4ae,7)
+  }
+  runs.push(dots.staticMesh(post,true))
+ }
+ return time=>runs.forEach((run,i)=>run.material.color.setScalar(.22+1.19*(.5+.5*sin(time*6.4+i*tau/3))))
+}
 function callPost(parent){
  const post=group(parent,'Compass • launch switch');
- post.position.set(8.10,pierY,107.48);
- post.rotation.y=Math.atan2(-8.1,centerZ-107.48);
+ post.position.set(switch674.x,pierY,switch674.z);
+ post.rotation.y=Math.atan2(-switch674.x,centerZ-switch674.z);
  const body=batch(),head=batch(),light=batch();
  const tube=(b,y,Y,r,R,c)=>b.tube(0,y,0,0,Y,0,r,R,c,24);
  tube(body,.001,.067,.344,.332,ink);
@@ -50,9 +87,11 @@ function callPost(parent){
  ring(head,.113,.134,1.433,white,24);
  tube(light,1.087,1.129,.258,.258,0xffe393);
  ring(light,.212,.264,1.199,gold,24);
+ marquee676(post,body);const chase=marqueeChase676(post);
  const mesh=body.staticMesh(post),button=head.staticMesh(post),beacon=light.staticMesh(post,true);
  mesh.receiveShadow=true;mesh.castShadow=true;
  return (t,clock)=>{
+  chase(clock);
   button.position.y=-.096*ease(t/.1)*(1-ease((t-.12)/.19));
   beacon.material.color.setScalar(t>=0?.34:.78+.21*sin(clock*4))
  }
@@ -182,7 +221,7 @@ function glider(parent){
  return {frame,show(f,time){
   frame.visible=true;
   frame.position.set(f.x,f.y,f.z);
-  frame.rotation.set(0,f.yaw,f.bank||0,'YXZ');
+  frame.rotation.set(f.pitch||0,f.yaw,f.bank||0,'YXZ');
   const amount=ease((f.open||0)*1.4),t=ease((f.open-.09)/.91);
   frame.scale.setScalar(amount);
   frame.position.y+=2.01*(1-amount);

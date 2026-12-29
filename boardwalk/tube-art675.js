@@ -236,7 +236,9 @@ function makeWake(root){
  }
  g.setIndex(idx);g.setAttribute('position',coord);g.setAttribute('uv',uv);g.setAttribute('rise',crest);
  const clock={value:0},lift={value:0},slip={value:new T.Vector3()};
- const mat=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
+ // Occlude the far slope with the near crest, retaining the feathered
+ // shoreline of the mesh so the water still shows between foam flecks.
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:true,
   uniforms:{clock,lift,slip},vertexShader:`
    attribute float rise;
    varying vec3 field;
@@ -254,9 +256,9 @@ function makeWake(root){
     float x=abs(field.x),z=field.y,h=field.z;
     vec2 p=field.xy*vec2(4.1,1.86)-vec2(0.,clock*19.);
     float v=noise(p*.43)*.41+noise(p*1.44)*.38+noise(p*4.87)*.21;
-    float tip=smoothstep(.4,.89,h+.43*(v-.4));
+    float tip=smoothstep(.94,1.57,h+.44*(v-.4));
     float wash=(1.-smoothstep(.39,.8+.12*z,x-.38*v))*smoothstep(2.31,3.38,z)*(1.-smoothstep(3.9,20.,z));
-    float edge=abs(x-.83-.208*z-.71*(v-.5));
+    float edge=abs(x-.89-.211*z-.71*(v-.5));
     float splash=(1.-smoothstep(.07,.32+.042*z,edge))*smoothstep(1.16,3.,z)*(1.-smoothstep(9.,28.,z));
     float foam=max(tip,max(splash*.83,wash))*smoothstep(.19,.73,v+.12);
     // Paired, feathered trails just outside the inflatable runners.
@@ -269,9 +271,10 @@ function makeWake(root){
     float spray=max(fizz,dust*.37*run*slip.z)*smoothstep(.25,.67,v);
     foam=max(foam,spray);
     float cut=1.-smoothstep(29.,31.,z);
-    vec3 face=mix(vec3(.009,.087,.186),vec3(.024,.68,.74),smoothstep(.01,.63,h+.14*v));
+    vec3 face=mix(vec3(.009,.087,.186),vec3(.024,.68,.74),smoothstep(.04,1.11,h+.14*v));
     vec3 rgb=mix(face,vec3(.855,.986,1.),smoothstep(.044,.85,foam));
-    float a=lift*cut*max(smoothstep(.023,.286,h)*.84,max(foam,splash*.51+wash*.21));
+    float a=lift*cut*max(smoothstep(.023,.286,h)*.91,max(foam,splash*.51+wash*.21));
+    if(a<.02)discard;
     gl_FragColor=vec4(rgb,a);
     #include <colorspace_fragment>
    }`});
@@ -398,19 +401,30 @@ function place(f,pivot,isGuest){
  pivot.position.set(0,0,d).applyQuaternion(pivot.quaternion);
  pivot.position.x+=r.x;pivot.position.y+=r.y;pivot.position.z+=r.z
 }
-function camera(f,cam,orbit=0,pitch=.23){
- const r=f.rider,b=f.boat;
- // Sight down the rope, not the tube's carves. A player can swing
- // to either wake without the towboat slipping out of a phone screen.
- const heading=Math.atan2(b.x-r.x,b.z-r.z)+orbit;
- const shoulder=Math.min(.31,.31*cam.aspect)*(f.duo?1:.75);
- const a=heading+shoulder;
- const d=Math.max(6.65,1.94/(Math.tan(cam.fov*PI/360)*cam.aspect)+1.65);
- const back=d*cos(pitch),focus=.79+f.air*.55;
- const y=r.y-f.air;
- cam.position.set(r.x-back*sin(a),Math.max(1.24,y+1.96+focus*.43+d*sin(pitch)),r.z-back*cos(a));
- cam.lookAt(r.x+sin(heading)*2.46,y+focus+.41,r.z+cos(heading)*2.46);
- cam.updateMatrixWorld()
+// Follow the rider through a turn instead of snapping the view to the tow
+// cable. Smooth only the heading and vertical bob, preserving manual orbit.
+function trackingCamera(){
+ let prior=-10,bearing=0,height=0,shoulder=0;
+ return (f,cam,orbit=0,pitch=.23)=>{
+  const r=f.rider,b=f.boat;
+  const dt=f.age-prior,reset=dt<0||dt>.3||prior<0;
+  prior=f.age;
+  const delta=a=>Math.atan2(sin(a),cos(a));
+  const rope=Math.atan2(b.x-r.x,b.z-r.z);
+  const heading=rope+.31*delta(r.yaw-rope);
+  const lateral=Math.min(.35,.35*cam.aspect)*(f.duo?1:.75);
+  if(reset){bearing=heading;height=r.y;shoulder=lateral}
+  const follow=1-Math.exp(-9*Math.max(0,dt));
+  bearing+=delta(heading-bearing)*follow;
+  shoulder+=(lateral-shoulder)*follow;
+  height+=(r.y-height)*(1-Math.exp(-11*Math.max(0,dt)));
+  const a=bearing+orbit,angle=a+shoulder;
+  const d=Math.max(6.85,1.95/(Math.tan(cam.fov*PI/360)*cam.aspect)+1.65)+.16*f.air;
+  const back=d*cos(pitch),focus=height*.36+r.y*.64;
+  cam.position.set(r.x-back*sin(angle),Math.max(1.37,height+2.66+d*sin(pitch)),r.z-back*cos(angle));
+  cam.lookAt(r.x+sin(a)*1.74,focus+1.06,r.z+cos(a)*1.74);
+  cam.updateMatrixWorld()
+ }
 }
 export function tubeArt675(scene,signal){
  const root=rig(scene,'Hot Dog • wake tour'),hull=rig(root,'Wakeboat'),craft=rig(root,'Banana towable');
@@ -435,8 +449,8 @@ export function tubeArt675(scene,signal){
  const skipper=crew(pilot,{body:'fem',skin:'#a86539',hair:'ponytail',hairColor:'#28282a',topColor:'#fb581e',bottomColor:'#302357',shoeColor:'#fff7e2'});
  const guest=crew(visitor,{body:'masc',skin:'#d49156',hair:'wavy',hairColor:'#573121',topColor:'#11c4b7',bottomColor:'#172934',shoeColor:'#edfafe'});
  function tick(dt,state){
-  const {active,age,u,v,jumpAt,duo,ambient,seat}=state;
-  const f=tubePath675(active?age:-1,u,v,jumpAt),r=f.rider,b=f.boat;
+  const {active,age,u,v,jumpAt,jumpU,duo,ambient,seat}=state;
+  const f=tubePath675(active?age:-1,u,v,jumpAt,jumpU),r=f.rider,b=f.boat;
   f.seat=duo?-1:(seat||0);f.duo=!!duo;
   hull.position.set(b.x,b.y,b.z);hull.rotation.set(b.pitch,b.yaw,b.bank,'YXZ');
   craft.position.set(r.x,r.y,r.z);craft.rotation.set(r.pitch,r.yaw,r.bank,'YXZ');
@@ -448,5 +462,5 @@ export function tubeArt675(scene,signal){
   if(active&&ambient)place(f,visitor,false);
   return f
  }
- return {tick,place,camera}
+ return {tick,place,camera:trackingCamera()}
 }

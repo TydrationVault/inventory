@@ -297,7 +297,7 @@ function watchGraphics517(canvas,signal,fail,resume,timeout=10000){
 }
 
 import {waterSports673} from './water-sports673.js';
-export async function mountWorld({container,me,openWater673=()=>null,players=[],settings={},onMove=()=>{},send518=()=>false,onLaserBoard=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
+export async function mountWorld({container,me,openWater673=()=>null,safeWindow676=()=>null,players=[],settings={},onMove=()=>{},send518=()=>false,onLaserBoard=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
@@ -625,6 +625,18 @@ export async function mountWorld({container,me,openWater673=()=>null,players=[],
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
  let nudge25,water673,launch674;
+ // Send only the activity category. A shooter never receives the player's
+ // dialog, inventory, score or quest progress. Local protection takes effect
+ // synchronously, even when a burst and opening a dialog cross in flight.
+ const protected676=()=>current||arcade||spin||isFishing(player?.kind)||town?.training||town?.petLesson?'game':safeWindow676();
+ let lastSafe676=null,refreshSafe676=0;
+ function syncSafety676(now){
+  const safe=protected676();
+  if(safe===lastSafe676&&(!safe||now<refreshSafe676))return;
+  if(send518({t:'water673',op:'safe',safe})){
+   lastSafe676=safe;refreshSafe676=now+2000
+  }
+ }
  const self517={celebration658:()=>vaultStation?.legendaryNear?.(m),get nudge25(){return nudge25},get kind(){return player?.kind},get wet(){return !!surf?.wet},get cape(){return hasCape(player?.wear)},
   get dog(){const g=town?.dogs?.mine;return !!g?.visible&&!!g.position&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<4},
   get busy(){return !!(room||current||tour||paused||arcade||town?.entering||window.hall516?.inside)},demo:request=>vaultStation?.demo(request)??false,rare:q=>vaultStation?.dance(q,false)??-1};
@@ -1111,7 +1123,7 @@ export async function mountWorld({container,me,openWater673=()=>null,players=[],
     yaw=player.face=m.yaw;pitch=.255;player.air=jumpState(0);
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
-   water673?.update(dt);launch674?.update(dt);
+   syncSafety676(now);water673?.update(dt);launch674?.update(dt);
    let [x,z,dx,dy,jog,jump]=input.poll(dt,surf.patrol.vehicle,surf.patrol.state?.boardStep);
    const grab=player.punchCatch672,fall=player.punchRecoil669;
    const held=!!(launch674?.busy()||water673?.busy()||grab&&Date.now()-grab.at<800||fall&&Date.now()-fall.at<(fall.wet?2220:4020));
@@ -1203,7 +1215,7 @@ export async function mountWorld({container,me,openWater673=()=>null,players=[],
      v.speed=v.vx=v.vz=v.rate=v.slip=v.throttle=0;
      surf.patrol.boost(false);
      if(!held||v.mode===2)surf.patrol.drive(dt,0,0)
-    }else surf.patrol.drive(dt,paused?0:x,paused?0:-z,input.padCarve,paused?0:ax,paused?0:az);
+    }else surf.patrol.drive(dt,paused?0:x,paused?0:-z,input.padCarve,paused?0:ax,paused?0:az,paused?0:input.weightAxis);
     drive=surf.patrol.velocity
    }else if(pool?.climbing)pool.ascend(m,air,paused?0:dt);
    else if(surf.sea.climbing)surf.sea.ascend(dt);
@@ -1598,7 +1610,7 @@ export async function mountWorld({container,me,openWater673=()=>null,players=[],
     !window.hall516?.inside&&!town.entering&&!town.amenities?.observing&&!player.air.flying&&!player.punchCatch672&&!player.punchRecoil669&&
     !surf.wet&&!surf.patrol.riding&&!surf.voyage?.riding&&(mounted||!m.crouching&&!player.kind&&!window.bwActionPose&&!player.model?.group?.userData?.missionPose)
   };
-  water673=waterSports673({...sports674,ready:mounted=>!launch674?.busy()&&sports674.ready(mounted)});
+  water673=waterSports673({...sports674,safe676:()=>!!protected676(),ready:mounted=>!launch674?.busy()&&sports674.ready(mounted)});
   launch674=launcher674({...sports674,ready:()=>!water673.busy()&&sports674.ready(false),land:at=>{
    if(at.wet){
     Object.assign(m,{x:at.x,y:0,z:at.z,yaw:at.yaw,moving:false});

@@ -4,6 +4,7 @@ import {sunlight,sky15} from './sky15.js';
 export {sun518} from './sky15.js';
 import {omitFlatBeach,buildBeach,waterPrint,foamPrint65,swash,sandBottom} from './coast-tide.js';
 import {lightStation} from './ocean-layout.js';
+import {buildBackdrop676,coastGLSL676} from './backdrop676.js';
 import {guardScene} from './site-plan.js';
 import {coastalNeon} from './coast-neon.js';
 import {buildRest} from './coast-rest.js';
@@ -160,6 +161,7 @@ export async function coast(scene,renderer,signal){
   if(z>62&&Math.abs(x)<17&&(y===0||Math.abs(y+.23)<.001))xyz[i+1]=seabed(z)-.15;
  }
  buildBeach(scene,uniform,signal);
+ buildBackdrop676(scene,signal);
  const geo=compactCoast(xyz,c,normals,omitFlatBeach(triangles));
  const mat=new T.MeshLambertMaterial({vertexColors:true});
  mat.onBeforeCompile=s=>{
@@ -317,9 +319,9 @@ export async function coast(scene,renderer,signal){
  varying vec3 wp;varying vec4 surf61;uniform float time;
  ${waveVertex518}
  ${swash}
+ ${coastGLSL676}
  void main(){
   wp=(modelMatrix*vec4(position,1.)).xyz;
-  #ifndef OPEN_WATER12
   // The same vertex budget follows an offshore camera. Compress only the
   // surrounding grid, with zero displacement at the shoreline and horizon.
   // Stretch the distant skirt beyond the last gate, keeping redirection
@@ -329,23 +331,21 @@ export async function coast(scene,renderer,signal){
   vec2 reach=vec2(98.,min(103.,cameraPosition.z-62.));
   vec2 focus=1.-smoothstep(vec2(0.),max(reach,vec2(1.)),abs(delta));
   wp.xz-=delta*focus*vec2(.51,.78)*smoothstep(108.,163.,cameraPosition.z);
-  #endif
   wp.y+=swell61(wp.xz,time,surf61);
-  #ifndef OPEN_WATER12
   // Short, low breakers on the ankle-deep shelf. Leave the simulated
   // offshore chop, surf break and the jet-ski course untouched.
-  float d=wp.z-60.09;
+  float d=wp.z-60.09-coast676(wp.x);
   if(d<5.2){
    float front=surging15(d,wp.x,time);
    wp.y+=smoothstep(-.91,.75,d)*(1.-smoothstep(.91,5.2,d))*.084*front;
    wp.y*=smoothstep(-1.5,.3,d);
   }
-  #endif
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
  }`,fragmentShader:`
  varying vec3 wp;varying vec4 surf61;uniform float time,night518,twilight518,dawn15;uniform bool lightMode;uniform vec3 sunDir518,moonDir15;
  uniform sampler2D waterNormal14,foam65;
  ${swash}
+ ${coastGLSL676}
  void main(){
  float t=time; vec2 q=wp.xz;float dist=length(wp-cameraPosition);
  // Distort both travelling wave fields in world metres. Sample before any
@@ -357,24 +357,15 @@ export async function coast(scene,renderer,signal){
  vec3 currents=broad.rgb-.5,ripples=fineWater.rgb-.5;
  float n=mix(fineWater.a,broad.b,.28),w=mix(broad.a,fineWater.b,.24);
  if(cameraPosition.y<-.035){
-  if(q.y-59.95+.50*sin(t*1.04+q.x*.37)+.28*w<0.)discard;
+  if(q.y-59.95-coast676(q.x)+.50*sin(t*1.04+q.x*.37)+.28*w<0.)discard;
   vec3 tint=mix(vec3(.02,.235,.357),vec3(.60,1.,.98),.29+.33*n+.34*w);
   vec3 eye=normalize(wp-cameraPosition);
   tint+=vec3(.58,.53,.32)*pow(max(0.,dot(eye,normalize(vec3(-.45,.76,.46)))),16.);
   gl_FragColor=vec4(mix(tint,vec3(.062,.428,.548),smoothstep(3.,26.,dist)),1.);return;
  }
- #ifdef OPEN_WATER12
- // Preserve the shallow shore, seabed, and the detailed water already on
- // the map. Outside the chart, continue the same swells to the horizon.
- // Let open water continue under the opaque ends of the main grid
- // so the small height difference between surfaces never exposes sky.
- if(q.y>=58.&&abs(q.x)<193.)discard;
- float shore=95.;
- #else
- // Fade breakers out at the two ends of the sand mesh. The water
- // continues past these ends, but there is no beach to break against.
- float shore=mix(q.y-60.09,95.,smoothstep(194.,220.,abs(q.x)));
- #endif
+ // One charted sea and one tide line at every altitude. A second
+ // full-screen water plane used to cover the dry side of this line.
+ float shore=q.y-60.09-coast676(q.x);
  float wash=shore+swash14(q.x,t)+.22*(n+w-.73);
  if(wash<0.)discard;
  vec3 eye=normalize(cameraPosition-wp);
@@ -493,9 +484,7 @@ export async function coast(scene,renderer,signal){
   // Fade water into wet sediment rather than laying down an opaque rim.
   opacity=mix(.081,opacity,glass)*smoothstep(.0,.71,wash)+.44*foam;
  }
- #ifdef OPEN_WATER12
- opacity=1.;
- #endif
+ color=mix(color,mix(rimSky,vec3(.103,.176,.302),night518),.88*smoothstep(365.,710.,dist));
  gl_FragColor=vec4(color,opacity);}`}));
  ocean.material.forceSinglePass=true;
  ocean.rotation.x=-Math.PI/2;ocean.position.set(0,.022,203);ocean.renderOrder=-1;scene.add(ocean);
@@ -605,27 +594,16 @@ export async function coast(scene,renderer,signal){
     gl_FragColor=vec4(col,1.);
    }`}));reef.add(veil);
 
- let outerSea12;
  update.depth517=(camera,t,flying=false)=>{
   showStreet(camera,renderer.shadowMap.needsUpdate);
   shore.tick(camera.position,uniform.night518.value,uniform.lightMode.value,renderer.shadowMap.needsUpdate);
   neon();
-  if(flying){
-   // World-space wave coordinates keep the ocean still as the horizon
-   // mesh follows the camera. No new tiles are allocated while travelling.
-   if(!outerSea12){
-    const material=ocean.material.clone();
-    material.uniforms=swell14;material.defines={OPEN_WATER12:1};
-    material.forceSinglePass=true;
-    outerSea12=new T.Mesh(new T.PlaneGeometry(3000,3000),material);
-    outerSea12.name='Open ocean';outerSea12.rotation.x=-Math.PI/2;
-    outerSea12.renderOrder=-2;scene.add(outerSea12)
-   }
-   outerSea12.position.set(camera.position.x,-.09,camera.position.z)
-  }
+  // Retain close precision on foot. Increase depth separation between
+  // sand, roads and their markings when the entire town fits in view.
+  const near=.045+Math.min(.955,Math.max(0,camera.position.y-11)*.026);
+  if(Math.abs(camera.near-near)>.0005){camera.near=near;camera.updateProjectionMatrix()}
   sky.position.copy(camera.position);
   sky.scale.setScalar(camera.far*.95/240);
-  if(outerSea12)outerSea12.visible=flying;
   const sub=camera.position.y<-.04&&camera.position.z>60;
   veil.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=hazeDensity(sub,camera.userData.telescope518);
 

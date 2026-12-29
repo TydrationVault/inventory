@@ -874,6 +874,7 @@ export function quests517(kit,first){
   if(folk[id].back)parts.push(btn(folk[id].back,()=>kit.shop(id)));
   parts.push(btn(BOOK,()=>book()));
   const w=open(titles[id]||nameOf(id)+(folk[id].shop?' · '+folk[id].role:''),parts,null,redo);
+  if(w&&close2(id))w.el.dataset.questDialogue676=id;
   if(w&&(id==='kai'||id==='mack'))tabs(w,id,'stories');
   // Count the conversation as before. The step-specific greeting stays visible.
   if(w&&!after)rawRpc('quest517_talk',{p_person:id}).then(()=>{},()=>{});
@@ -993,6 +994,7 @@ export function quests517(kit,first){
   // Report the preview on open, even if closed before the next HUD sample.
   if(title==='Name & collar')happened('open','window','collar');
   for(const id of ORDER)if(folk[id].shop?.includes(title)){
+   if(close2(id)&&w.el)w.el.dataset.questDialogue676=id;
    if(id==='kai'||id==='mack'){queueMicrotask(()=>tabs(w,id,'missions'));return}
    if(w.body.childElementCount&&!w.body.querySelector('.q517-shop'))queueMicrotask(()=>w.body.isConnected&&shopRow(w,id));
    return

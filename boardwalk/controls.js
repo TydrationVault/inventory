@@ -105,6 +105,23 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  root.append(button);
  const show=()=>{stick.style.display=touch&&!paused?'block':'none';button.style.display=(touch||ledge)&&!paused&&!missionRide&&!ascending?'flex':'none'};show();
  const on=(obj,k,fn)=>obj.addEventListener(k,fn,{signal});
+ // Keep drive, turning and longitudinal weight transfer independent.
+ let weightAxis=0,trimFinger=null,trimValue=0;
+ const pitchKeys=document.createElement('div');
+ pitchKeys.dataset.jet676='';pitchKeys.style.cssText='position:absolute;right:clamp(20px,8vw,72px);bottom:calc(142px + env(safe-area-inset-bottom));width:78px;pointer-events:auto;display:none;gap:6px;touch-action:none';
+ function resetPitch(){trimFinger=null;weightAxis=trimValue=0;for(const b of pitchKeys.children)b.style.background='#071e39c9'}
+ for(const [value,label] of [[-1,'Nose up'],[1,'Nose down']]){
+  const b=document.createElement('button');b.type='button';b.textContent=label;
+  b.style.cssText='color:white;border:1px solid #a4deedbf;background:#071e39c9;min-width:0;min-height:46px;width:78px;border-radius:16px;touch-action:none;user-select:none;pointer-events:auto;font:bold 12px system-ui;padding:0';
+  on(b,'pointerdown',e=>{
+   if(paused||e.button!==0||trimFinger!==null)return;
+   e.stopPropagation();e.preventDefault();trimFinger=e.pointerId;trimValue=value;
+   b.setPointerCapture(e.pointerId);b.style.background='#17787c'
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])on(b,name,e=>{if(e.pointerId===trimFinger)resetPitch()});
+  pitchKeys.appendChild(b)
+ }
+ root.append(pitchKeys);signal.addEventListener('abort',()=>pitchKeys.remove(),{once:true});
  const dive=button.cloneNode(false);
  delete dive.dataset.bwJump;delete dive.dataset.jump173;dive.dataset.dive517='';dive.setAttribute('aria-label','Dive');
  dive.style.bottom='calc(144px + env(safe-area-inset-bottom))';dive.style.display='none';root.append(dive);
@@ -267,7 +284,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  on(window,'mouseup',e=>atvButtons.delete(e.button));
  on(canvas,'pointercancel',resetAtv);
  on(canvas,'auxclick',e=>{if(onAtv&&atvMouse(e.button))e.preventDefault()});
- const reset=()=>{resetAtv();boostTap=false;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();releaseLook();rx=ry=0};
+ const reset=()=>{resetPitch();pitchKeys.style.display='none';resetAtv();boostTap=false;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();releaseLook();rx=ry=0};
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
  window.addEventListener('wheel',e=>{
@@ -423,6 +440,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   let stickX=0;
   padCarve=analog=false;
   const blocked=paused||blurred||document.hidden||!!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');
+  const trimVisible=touch&&ski&&!blocked;
+  if((pitchKeys.style.display==='grid')!==trimVisible)pitchKeys.style.display=trimVisible?'grid':'none';
+  if(!trimVisible&&trimFinger!==null)resetPitch();
+  weightAxis=0;
   let jogClick=false;
   const pad=BWPad.current(),index=pad?(pad.index??0):null;
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
@@ -455,7 +476,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   let [x,y]=radial(dx,dy,.08);
   const key=k=>+pressed.has(k);
   let mx=key('KeyD')-key('KeyA'),my=key('KeyS')-key('KeyW');
-  rx+=dt*1.85*(key('ArrowRight')-key('ArrowLeft'));ry+=dt*(key('ArrowDown')-key('ArrowUp'));
+  rx+=dt*1.85*(key('ArrowRight')-key('ArrowLeft'));if(ski)weightAxis=trimValue||key('ArrowUp')-key('ArrowDown');
+  else ry+=dt*(key('ArrowDown')-key('ArrowUp'));
   if(pad){
    const a=BWPad.movementAxes(pad),d=s.deadzone/100;
    const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
@@ -473,7 +495,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
     if(ski){
      // The horizontal axis only steers. Analog triggers leave the full
      // throttle range available even while the rider holds a tight turn.
-     const steer=Math.max(0,Math.abs(a[0]||0)-d)/(.72-d);
+     if(!weightAxis&&!thumb)weightAxis=-radial(0,a[1],d)[1];
+     const steer=Math.max(0,Math.abs(a[0]||0)-d)/Math.max(.12,.72-d);
      if(!thumb&&!mx)mx=Math.sign(a[0]||0)*Math.min(1,steer*(1.35-.35*Math.min(1,steer)));
      if(!thumb&&!my)my=buttonValue(pad.buttons?.[6])||-buttonValue(pad.buttons?.[7]);
      padCarve=!thumb&&!!(mx||my);
@@ -506,6 +529,6 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const n=padCarve||surfing||ski?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   if(x||y||rx||ry)window.BW6?.input(!!(x||y),autoRun,Math.abs(rx)+Math.abs(ry)>.0005);rx=ry=0;return result
  }
- return {swim,poll,get freeLook(){return freeLook},get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
+ return {swim,poll,get weightAxis(){return weightAxis},get freeLook(){return freeLook},get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
   boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

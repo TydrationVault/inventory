@@ -1,7 +1,7 @@
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {aim673,inside673} from './cannon-zone673.js';
 import {cannonArt673} from './cannon-art673.js';
-import {soaked673} from './soaked673.js';
+import {soaked673,sprayPoint673} from './soaked673.js';
 import {parasailArt673,frameSail673} from './parasail-art673.js';
 import {tubeArt675} from './tube-art675.js';
 import {roomTime518} from './waves518.js';
@@ -17,17 +17,32 @@ const label=(s)=>s===3?'Hot Dog tubing':s<0?'North beach':s>0?'South beach':'Par
 function motion(s,age){
  const raw=s.steering;
  if(!raw)return {u:0,v:0,age,jumpAt:-10};
- let {u,v,age:t,host,guest,ha,ga,jumpAt}=raw;
- const w=s.side===3?5.2:3.1;
+ let {u,v,age:t,host,guest,ha,ga,jumpAt,jumpU}=raw;
+ const tube=s.side===3,w=tube?4:3.1;
  while(t<age){
-  const next=Math.min(age,ha>t?ha:Infinity,ga>t?ga:Infinity),dt=next-t;
   const target=clamp((ha>t?host:0)+(ga>t?guest:0),-1,1);
-  const d=u-target,k=v+w*d,e=Math.exp(-w*dt);
-  u=target+(d+k*dt)*e;
-  v=(v-w*k*dt)*e;
-  t=next
+  let next=Math.min(age,ha>t?ha:Infinity,ga>t?ga:Infinity);
+  const d=u-target,k=v+w*d;
+  // Split at the velocity reversal. Fast riders can cut back across
+  // a crest between two packets, even when both samples are inside.
+  const turn=v/(w*k);
+  if(tube&&turn>1e-7&&turn<next-t)next=t+turn;
+  const dt=next-t,e=Math.exp(-w*dt),end=target+(d+k*dt)*e;
+  if(tube)for(const lip of u<end?[-.58,.58]:[.58,-.58]){
+   if(!(u<lip&&end>=lip||u>lip&&end<=lip))continue;
+   let lo=0,hi=dt;
+   for(let i=0;i<18;i++){
+    const mid=(lo+hi)*.5;
+    if((target+(d+k*mid)*Math.exp(-w*mid)<lip)===(u<lip))lo=mid;else hi=mid
+   }
+   const at=t+hi,rate=(v-w*k*hi)*Math.exp(-w*hi);
+   if(Math.abs(rate)>=.21&&at>=3&&at<=115&&at-(jumpAt??-10)>=1.65-1e-7){jumpAt=at;jumpU=lip}
+  }
+  u=end;v=(v-w*k*dt)*e;t=next
  }
- return {u,v,age:t,host,guest,ha,ga,jumpAt:jumpAt??-10}
+ if(t>=ha)host=0;
+ if(t>=ga)guest=0;
+ return {u,v,age:t,host,guest,ha,ga,jumpAt:jumpAt??-10,jumpU:jumpU??0}
 }
 const ageOf=(s,now)=>clamp(120-(s.until-now)/1000,0,120);
 const css=`
@@ -69,6 +84,8 @@ const css=`
 .rent673{color:#e2f6ff;line-height:1.45;display:grid;gap:16px}
 .rent673 .price{background:#102f4d;border:1px solid #45879988;color:#ffdf86;text-align:center;font-size:18px;padding:13px;border-radius:14px;font-weight:700}
 .rent673 .gold{min-height:52px}
+.rent673 .payment676{display:grid;gap:8px}
+.rent673 .payment676 button{width:100%;overflow-wrap:anywhere}
 .rent673 .rider674{overflow-wrap:anywhere;text-align:center;font-size:16px}
 .rent673 .timer674{color:#ffde86;font-variant-numeric:tabular-nums;text-align:center}
 @media(max-width:650px){.ws673 .cluster{top:max(72px,calc(env(safe-area-inset-top) + 42px));min-width:192px;gap:4px 12px;padding:9px 13px}.ws673 .cluster strong{font-size:14px}.ws673 time{font-size:15px}.ws673 .hint{bottom:26%;width:max-content;max-width:72vw;font-size:12px}.ws673 .open{bottom:28%;font-size:14px;padding:8px 13px}.ws673 .open span{display:block}.ws673 .leave{bottom:118px}.ws673 .action{bottom:113px}}
@@ -121,6 +138,11 @@ export function waterSports673(opts){
   })
  };
  const seat674=.77;
+ function aimPoint(side,angle,range){
+  const target=aim673(side,angle,range);
+  target.y=sprayPoint673(target.x,target.z).y;
+  return target
+ }
  const packet=(op,side,more)=>send({t:'water673',op,side,...more});
  const on=(el,ev,fn)=>el.addEventListener(ev,fn,{signal});
  control('left',-1);control('right',1);
@@ -167,48 +189,85 @@ export function waterSports673(opts){
   req.win?.close();
   if(sendReply)packet(req.host?'cancel':'decline',req.side,{token:req.token})
  }
+ function coverGuest(side,guest){
+  if(active()||pending!=null||!isTour(side)||!ready()||!guest)return false;
+  const name=others.get(guest)?.username;
+  if(!name)return false;
+  const panel=document.createElement('div');panel.className='rent673';
+  panel.innerHTML='<div class="price"></div><div class="rider674"></div><button class="gold" data-primary654></button><button>Cancel</button>';
+  panel.querySelector('.price').textContent=label(side)+' · '+price(side)+' tickets total';
+  panel.querySelector('.rider674').textContent='Cover both fares for you and '+name+'? No tickets were taken. You only pay if they accept a new invitation within 60 seconds.';
+  const [yes,no]=panel.querySelectorAll('button');
+  yes.textContent='Invite again · Pay '+price(side)+' tickets';
+  const safe=performance.now()+500;
+  const win=openWin({title:'Treat a friend',node:panel});
+  if(!win)return false;
+  no.onclick=()=>win.close();
+  yes.onclick=()=>{
+   if(performance.now()<safe||!panel.isConnected||yes.disabled)return;
+   yes.disabled=true;win.close();
+   if(!ready()||!invitable().some(a=>a.id===guest)){notice('Your friend is no longer available.');return}
+   start(side,guest,'gift')
+  };
+  return true
+ }
  function showOffer(msg){
-  const host=msg.op==='invited',side=msg.side;
-  if(!isTour(side))return;
-  if(!msg.token||!msg.guest||!(msg.ms>0)||!(host?msg.id===meId:msg.guest===meId))return;
+  const host=msg.op==='invited',side=msg.side,pay=msg.pay,total=price(side);
+  if(!isTour(side)||!msg.token||!msg.guest||!(msg.ms>0)||!(host?msg.id===meId:msg.guest===meId))return;
   if(invitation?.token===msg.token)return;
-  if(active()||invitation||!host&&(pending!=null||!ready()||side===0&&Date.now()<coastUntil)||host&&(requested!==msg.guest||pending!==side)){
-   packet(host?'cancel':'decline',side,{token:msg.token});return
+  const split=pay==='split',fee=split?total/2:host?total:0;
+  const invalid=(!split&&pay!=='gift')||msg.fee!==fee||msg.total!==total;
+  if(invalid||active()||invitation||!host&&(pending!=null||!ready()||side===0&&Date.now()<coastUntil)||
+   host&&(requested?.guest!==msg.guest||requested.pay!==pay||pending!==side)){
+   packet(host?'cancel':'decline',side,{token:msg.token});
+   if(invalid&&host){clearOffer();notice('Refresh the game to invite your friend.')}
+   return
   }
   const name=host?others.get(msg.guest)?.username||'your friend':String(msg.name||'A friend');
   const req=invitation={host,side,token:msg.token,until:Date.now()+msg.ms};
   pending=side;pendingAt=req.until;
   const panel=document.createElement('div');panel.className='rent673';
-  panel.innerHTML='<div class="price"></div><div class="rider674"></div><div class="timer674"></div><button class="gold" data-primary654>Join for free</button><button></button>';
-  panel.querySelector('.price').textContent=host?'Tandem · '+price(side)+' tickets total':'Two minutes · Free for you';
+  panel.innerHTML='<div class="price"></div><div class="rider674"></div><div class="timer674"></div><div class="payment676"><button class="gold" data-primary654></button><button>Ask them to pay for both</button><button></button></div>';
+  panel.querySelector('.price').textContent=split?'Split fare · '+fee+' tickets each':host?'You pay '+fee+' tickets for both':'Gift ride · Free for you';
   panel.querySelector('.rider674').textContent=host?
    'Waiting for '+name+' to join. You only pay if they accept.':
-   name+' invited you '+(side===3?'to ride the Hot Dog tube.':'to parasail.')+' Joining takes you to the beach now. '+name+' pays for both of you.';
+   name+' invited you '+(side===3?'to ride the Hot Dog tube.':'to parasail.')+
+   (split?' The total is '+total+' tickets. You each pay '+fee+' tickets when you join.':' '+name+' pays all '+total+' tickets.')+
+   ' Join now for a two-minute ride.';
   req.timer=panel.querySelector('.timer674');
   req.timer.textContent=Math.ceil(msg.ms/1000)+'s left';
-  const [yes,no]=panel.querySelectorAll('button');
-  no.textContent=host?'Cancel invitation':'Decline';if(host)yes.remove();
+  const [yes,ask,no]=panel.querySelectorAll('button');
+  yes.textContent=fee?'Join · Pay '+fee+' tickets':'Join for free';
+  no.textContent=host?'Cancel invitation':'Decline';
+  if(host)yes.remove();
+  if(host||!split)ask.remove();
   no.onclick=()=>{if(invitation===req)clearOffer(true)};
   const safeAt=performance.now()+500;
+  ask.onclick=()=>{
+   if(invitation!==req||performance.now()<safeAt||host||!split)return;
+   clearOffer();packet('decline',side,{token:req.token,requestGift:true})
+  };
   yes.onclick=()=>{
    if(invitation!==req||performance.now()<safeAt||host)return;
    if(Date.now()>=req.until||side===0&&Date.now()<coastUntil)return clearOffer(true);
    const {token}=req;clearOffer();
    if(!ready()||active()){packet('decline',side,{token});return}
    pending=side;pendingAt=Date.now();
-   if(!packet('accept',side,{token})){pending=null;notice('Reconnect to join your friend.');return}
+   if(!packet('accept',side,{token,pay,fee})){pending=null;notice('Reconnect to join your friend.');return}
    notice('Getting the boat ready…')
   };
   req.win=openWin({title:side===3?'Hot Dog tubing for two':'Tandem parasailing',node:panel,onClose:()=>{if(invitation===req)clearOffer(true)}});
   if(!req.win)clearOffer(true)
  }
- function start(side,guest=null){
+ function start(side,guest=null,pay=null){
+  if(guest&&pay!=='split'&&pay!=='gift')return;
   if(pending!=null||active())return;
   if(!side&&Date.now()<coastUntil){notice('After firing, wait '+Math.ceil((coastUntil-Date.now())/1000)+'s to parasail.');return}
   pending=side;pendingAt=Date.now();
   if(guest){
-   requested=guest;
-   if(!packet('invite',side,{guest})){clearOffer();notice('Reconnect to send an invitation.');return}
+   const fee=pay==='split'?price(side)/2:price(side);
+   requested={guest,pay};
+   if(!packet('invite',side,{guest,pay,fee})){clearOffer();notice('Reconnect to send an invitation.');return}
    notice('Sending invitation…');return
   }
   if(!packet('buy',side)){pending=null;notice('Reconnect to the Boardwalk to book this ride.');return}
@@ -223,7 +282,7 @@ export function waterSports673(opts){
    return true
   }
   const panel=document.createElement('div');panel.className='rent673';
-  panel.innerHTML='<div class="price">10 tickets · 6 bursts · 30 seconds</div><div>Spray the sand on '+label(side)+'. A hit knocks someone down, then protects them from both cannons for 30 seconds.</div><div>One turn per minute. Wait 20 seconds after firing to parasail.</div><button class="gold" data-primary654>Start for 10 tickets</button><button>Cancel</button>';
+  panel.innerHTML='<div class="price">10 tickets · 6 bursts · 30 seconds</div><div>Turn a full circle and spray up to 55 m. Mini-games and quest conversations are protected. A hit gives 30 seconds of immunity.</div><div>One turn per minute. Wait 20 seconds after firing to parasail.</div><button class="gold" data-primary654>Start for 10 tickets</button><button>Cancel</button>';
   const win=openWin({title:'Water cannon',node:panel});
   if(!win)return false;
   const [yes,no]=panel.querySelectorAll('button');
@@ -251,14 +310,17 @@ export function waterSports673(opts){
    detail.textContent='Fitting harness';leave.textContent='End tour';
   }else{
    detail.innerHTML='<span></span>'+('<i></i>'.repeat(6));leave.textContent='Exit';
-   s.target=aim673(local,Math.atan2(s.target.z-29,Math.abs(s.target.x)-2.4),Math.hypot(s.target.z-29,Math.abs(s.target.x)-2.4))
+   s.target=aimPoint(local,Math.atan2(s.target.z-29,local*s.target.x-2.4),Math.hypot(s.target.z-29,local*s.target.x-2.4))
   }
  }
  function receive(msg){
   const {op,side,id,x,z,ms}=msg;
   if(op==='error'){
    if(invitation&&msg.token&&msg.token!==invitation.token)return;
-   clearOffer();notice(msg.message);return
+   const gift=msg.code==='gift'&&invitation?.host&&requested?.guest===msg.guest&&requested.pay==='split'&&pending===side;
+   clearOffer();
+   if(gift&&coverGuest(side,msg.guest))return;
+   notice(msg.message);return
   }
   if(op==='invited'||op==='offer'){showOffer(msg);return}
   if(![-1,0,1,3].includes(side))return;
@@ -284,13 +346,14 @@ export function waterSports673(opts){
    delete states[side];return
   }
   if(op==='aim'){
-   if(states[side]?.id===id&&inside673(side,x,z)&&local!==side)states[side].target={x,y:.85,z};
+   if(states[side]?.id===id&&inside673(side,x,z)&&local!==side)states[side].target=sprayPoint673(x,z);
    return
   }
   if(!['state','start','burst'].includes(op)||!Number.isFinite(ms)||!id)return;
   const now=Date.now(),old=states[side],mine=id===meId||isTour(side)&&msg.guest===meId;
   if(op==='burst'&&mine)coastUntil=now+20000;
-  const s=states[side]={side,id,guest:msg.guest||null,left:msg.left,until:now+ms,occupied:true,steering:msg.steering||old?.steering,target:old&&local===side?old.target:{x,y:.85,z}};
+  const target=old&&local===side?old.target:isTour(side)?null:sprayPoint673(x,z);
+  const s=states[side]={side,id,guest:msg.guest||null,left:msg.left,until:now+ms,occupied:true,steering:msg.steering||old?.steering,target};
   if(mine&&(op==='start'||op==='state'&&(pending===side||isTour(side)&&!active()))){
    clearOffer();enter(s);
    if(op==='start'){
@@ -299,13 +362,19 @@ export function waterSports673(opts){
    }
   }
   if(op==='burst'){
-   const q={x,z,y:.85},ear=(a,b)=>Math.max(0,1-Math.hypot(m.x-a,m.z-b)/30);
+   const q=sprayPoint673(x,z),ear=(a,b)=>Math.max(0,1-Math.hypot(m.x-a,m.z-b)/30);
    art.burst(side,q);audio.water673?.(false,Math.max(ear(2.4*side,29),ear(x,z)*.56));
    setTimeout(()=>{
     if(signal.aborted)return;
     let struck=false;
-    for(const h of msg.hits||[])if(soaked.hit(h)){struck=true;art.splash({x:h.x,z:h.z,y:1.12})}
-    if(struck||msg.hits?.length){
+    for(const h of msg.hits||[]){
+     if(h.id===meId&&opts.safe676?.())continue;
+     if(soaked.hit(h)){
+      const point=sprayPoint673(h.x,h.z);
+      struck=true;point.y+=.27;art.splash(point)
+     }
+    }
+    if(struck){
      audio.water673?.(true,mine?.80:ear(x,z));
      if(mine)hitUntil=Date.now()+640
     }
@@ -313,7 +382,7 @@ export function waterSports673(opts){
   }
  }
  function jumpDelay(s,now){
-  const age=ageOf(s,now),previous=s.steering?.jumpAt??-10;
+  const age=ageOf(s,now),previous=motion(s,age).jumpAt;
   return Math.max(0,3-age,1.65-age+previous,(fireAt-now)/1000)
  }
  function jump(){
@@ -342,14 +411,14 @@ export function waterSports673(opts){
   if(!local||!ready(true)||Date.now()<fireAt)return;
   const s=states[local];if(!s||s.left<1||s.until<=Date.now())return;
   const {x,z}=s.target;
-  const crowd=soaked.targets().filter(a=>Math.hypot(x-a.x,z-a.z)<=2.35).slice(0,10).map(a=>[a.slot,a.x,a.z]);
+  const crowd=soaked.targets(local).filter(a=>Math.hypot(x-a.x,z-a.z)<=2.35).slice(0,10).map(a=>[a.slot,a.x,a.z]);
   if(packet('fire',local,{x,z,crowd}))fireAt=Date.now()+1220
  }
  function steer(dx,dy){
   if(!active()||!ready(true))return;
   if(isTour(local)){orbit-=dx;pitch=clamp(pitch+dy*.65,-.09,.92);return}
   const s=states[local],t=s.target;
-  s.target=aim673(local,t.angle+local*dx,t.range-dy*10);dirty=true
+  s.target=aimPoint(local,t.angle+local*dx,t.range-dy*18);dirty=true
  }
  on(open,'click',ask);
  on(leave,'click',()=>close(true));on(trigger,'click',fire);
@@ -429,7 +498,7 @@ export function waterSports673(opts){
    const s=states[local],left=Math.ceil((s.until-now)/1000),time=Math.floor(left/60)+':'+('0'+left%60).slice(-2);
    const onTrip=isTour(local),onTube=local===3,phase=onTube?tubing?.phase:flight?.phase;
    const wait=onTube?Math.ceil(jumpDelay(s,now)*10):0,returning=onTube&&ageOf(s,now)>115;
-   const ui=[time,gp,touch,s.left,now<fireAt,now<hitUntil,phase,wait,returning,!!s.guest].join('|');
+   const ui=[time,gp,touch,onTrip?0:Math.round(s.target.range),s.left,now<fireAt,now<hitUntil,phase,wait,returning,!!s.guest].join('|');
    if(ui!==prevUI){
     prevUI=ui;get('time').textContent=time;
     const backKey=gp?BWPad.prompt('back'):touch?'':'Esc';
@@ -442,7 +511,7 @@ export function waterSports673(opts){
     if(!onTrip){
      trigger.textContent=s.left===0?'Empty':now<fireAt?'Refilling':'Fire';
      trigger.disabled=s.left===0||now<fireAt;
-     detail.querySelector('span').textContent=s.left+' / 6';
+     detail.querySelector('span').textContent=Math.round(s.target.range)+' m · '+s.left+' / 6';
      detail.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('empty',i>=s.left));
      dot.classList.toggle('hit',hitUntil>now)
     }else{
@@ -460,7 +529,8 @@ export function waterSports673(opts){
   function excursion(side,phase,after){
    const ride=states[side],ambient=!ride&&clock>=after&&phase<120;
    const age=ride?ageOf(ride,now):ambient?phase:-1;
-   const frame=ride?motion(ride,age):{age,u:.59*Math.sin(.38*age),v:.2242*Math.cos(.38*age),jumpAt:-10};
+   const amplitude=side===3?.86:.59;
+   const frame=ride?motion(ride,age):{age,u:amplitude*Math.sin(.38*age),v:amplitude*.38*Math.cos(.38*age),jumpAt:-10};
    frame.ambient=ambient;frame.duo=!!ride?.guest;frame.active=age>=0&&age<120;
    frame.seat=frame.duo?-1:ride?.soloAt?ride.seat*(1-clamp((now-ride.soloAt)/570,0,1))**2:0;
    return frame
@@ -469,7 +539,14 @@ export function waterSports673(opts){
   flight=parasailPath673(sail.age,sail.u,sail.v);
   flight.ambient=sail.ambient;flight.duo=sail.duo;flight.seat=sail.seat*seat674;
   const rush=excursion(3,(clock+38)%137,tubeAfter);
-  if(rush.ambient&&rush.age>=7.4&&rush.age<115)rush.jumpAt=7.4+Math.floor((rush.age-7.4)/12.8)*12.8;
+  if(rush.ambient){
+   rush.jumpU=.58;
+   const period=Math.PI/.38,edge=Math.asin(.58/.86)/.38;
+   for(const phase of [edge,period-edge]){
+    const hit=phase+Math.floor((Math.min(115,rush.age)-phase)/period)*period;
+    if(hit>=3)rush.jumpAt=Math.max(hit,rush.jumpAt)
+   }
+  }
   tubing=tube.tick(dt,rush);
   if(local===3&&tubing){
    const air=tubing.air||0;
@@ -515,12 +592,13 @@ export function waterSports673(opts){
      frameSail673(cam,flight,orbit,pitch)
     }
    }else{
-    const {side,target:t}=s,dx=t.x-2.4*side,dz=t.z-29,d=Math.hypot(dx,dz),u=dx/d,v=dz/d;
+    const {side,target:t}=s,dx=t.x-2.4*side,dz=t.z-29,d=Math.hypot(dx,dz);
+    const u=d>.0001?dx/d:side,v=d>.0001?dz/d:0;
     p.position.set(2.4*side-.93*u,3.15,29-.93*v);p.rotation.set(0,Math.atan2(dx,dz),0);
     if(local===side){
      const offset=cam.aspect<.9?.45+.3*Math.max(0,1-(d-2.6)/5):.72;
      cam.position.set(2.4*side-1.99*u-offset*v,5.48+Math.max(0,10-d)*.345,29-1.99*v+offset*u);
-     cam.lookAt(t.x,.85,t.z);cam.updateMatrixWorld()
+     cam.lookAt(t.x,t.y,t.z);cam.updateMatrixWorld()
     }
    }
   }
@@ -528,5 +606,5 @@ export function waterSports673(opts){
  }
  function restore(){while(undo.length)undo.pop()()}
  on(signal,'abort',()=>{if(local===0)audio.tour674?.(false,0);if(local===3)audio.tube675?.(false,0);restore();div.remove();style.remove()});
- return {update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side=0)=>isTour(side)&&start(side,guest),bookTour:(side=0)=>isTour(side)&&start(side),busy:()=>pending!=null||active()}
+ return {update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay)=>isTour(side)&&start(side,guest,pay),bookTour:(side=0)=>isTour(side)&&start(side),busy:()=>pending!=null||active()}
 }

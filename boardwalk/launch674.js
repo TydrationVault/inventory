@@ -83,7 +83,7 @@ export function launcher674(opts){
   }
   if(!['state','launch','pose'].includes(op)||age>45)return;
   if(old&&old.started===msg.started)return;
-  const r={...msg,at:Date.now()-1000*age,prev:age<.48?-.01:age,age,open:0,walk:0,last:0,speed:0,bank:msg.bank||0};
+  const r={...msg,at:Date.now()-1000*age,prev:age<.48?-.01:age,age,open:0,walk:0,last:0,speed:0,pitch:msg.pitch||0,bank:msg.bank||0};
   if(age<peak674||msg.at<=msg.started+9200)script674(r,Math.min(age,peak674));
   if(age>=peak674)r.open=1;
   flights.set(id,r);
@@ -111,13 +111,13 @@ export function launcher674(opts){
    }
    return
   }
-  const t=r.age,air=t>=peak674,title=t<2.5?'To the compass':t<4.1?'Opening hatch':t<5.25?'Lowering platform':t<6.2?'Charging':!air?'Liftoff':r.approach?'Landing':'Gliding';
+  const t=r.age,air=t>=peak674,title=t<2.5?'To the compass':t<4.1?'Opening hatch':t<5.25?'Lowering platform':t<6.2?'Charging':!air?'Liftoff':r.approach?'Landing':r.pitch>.11?'Diving':r.pitch<-.05?'Flaring':'Gliding';
   const meters=Math.max(0,Math.round(r.y));
   const label=[title,meters,pad,touch].join();
   if(lastUI===label)return;
   lastUI=label;go.hidden=true;live.hidden=false;stick.hidden=!(touch&&air&&!r.approach);
   get('strong').textContent=title;get('time').textContent=t<6.2?'':meters+' m';
-  get('.detail').textContent=t<6.2?'Automatic launch sequence':!air?'Glider opens at the top':r.approach?'Automatic landing':touch?'Drag the stick to turn and change speed':pad?'Left stick to steer and change speed':'A / D to turn · W / S to speed up or slow down'
+  get('.detail').textContent=t<6.2?'Automatic launch sequence':!air?'Glider opens at the top':r.approach?'Automatic landing':touch?'Stick ↑ dive · ↓ flare · ← → turn':pad?'Left stick ↑ dive · ↓ flare · ← → turn':'A / D turn · W dive · S flare'
  }
  function update(dt){
   const now=Date.now();
@@ -134,11 +134,11 @@ export function launcher674(opts){
     control();
     const end=glide674(r,t,Math.min(dt,t-peak674),rx,ry);
     if(end||t>=43){finish(r,end||landing674(r.x,r.z));continue}
-    if(now-r.last>=125){r.last=now;packet('pose',{x:r.x,y:r.y,z:r.z,yaw:r.yaw,bank:r.bank})}
+    if(now-r.last>=125){r.last=now;packet('pose',{x:r.x,y:r.y,z:r.z,yaw:r.yaw,bank:r.bank,pitch:r.pitch})}
    }else{
     if(r.prev<peak674)script674(r,peak674);
     const v=r.to,k=1-Math.exp(-16*dt);
-    if(v){for(const name of ['x','y','z','bank'])r[name]+=(v[name]-r[name])*k;r.yaw+=turn(r.yaw,v.yaw)*k}
+    if(v){for(const name of ['x','y','z','bank'])r[name]+=(v[name]-r[name])*k;r.pitch+=((v.pitch||0)-r.pitch)*k;r.yaw+=turn(r.yaw,v.yaw)*k}
     r.walk=0;r.open=smooth(peak674,peak674+.68,t)*smooth(0,.94,r.y)
    }
    for(const [when,cue] of [[0,'press'],[.14,'paid'],[2.8,'open'],[4.1,'down'],[5.25,'charge'],[6.2,'boom'],[6.55,'close'],[peak674,'snap']]){
@@ -184,17 +184,17 @@ export function launcher674(opts){
    if(!a||a.removed)continue;
    const p=a.pivot,pos=p.position.clone(),rot=p.rotation.clone(),vis=p.visible,shadow=a.spot.visible;
    undo.push(()=>{p.position.copy(pos);p.rotation.copy(rot);p.visible=vis;a.spot.visible=shadow});
-   p.position.set(r.x,r.y,r.z);p.rotation.set(0,r.yaw,r.bank,'YXZ');p.visible=true;a.spot.visible=r.age<6.23;
+   p.position.set(r.x,r.y,r.z);p.rotation.set(r.pitch||0,r.yaw,r.bank,'YXZ');p.visible=true;a.spot.visible=r.age<6.23;
    if(a!==player)continue;
    const t=r.age,high=smooth(6.1,7.55,t),follow=smooth(7.45,9.55,t);
    const d=cam.aspect<.93?Math.max(9,3.2/(Math.tan(cam.fov*pi/360)*cam.aspect)):8.5;
    const facing=pi+turn(pi,r.yaw),yaw=1.98+(facing-1.98)*follow;
    const w=smooth(0,2.55,t);
    const back=(4.5+1.1*w)*(1-high)+d*high;
-   const height=3.7+w*2.35-2.65*high+1.75*follow;
+   const height=3.7+w*2.35-2.65*high+1.75*follow+back*.78*(r.pitch||0);
    cam.position.set(r.x-Math.sin(yaw)*back,r.y+height+2*Math.max(0,3.15-r.y)*(1-high),r.z-Math.cos(yaw)*back);
    const shift=cam.aspect<.93?-2.60*Math.sin(r.bank)*follow:0;
-   cam.lookAt(r.x+shift*Math.cos(r.yaw),r.y+1.07+.45*high,r.z-shift*Math.sin(r.yaw));cam.updateMatrixWorld()
+   cam.lookAt(r.x+shift*Math.cos(r.yaw),r.y+1.07+.45*high-.96*(r.pitch||0),r.z-shift*Math.sin(r.yaw));cam.updateMatrixWorld()
   }
   return active()
  }

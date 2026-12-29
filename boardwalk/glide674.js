@@ -1,7 +1,7 @@
 import {valid,support,headroom,airClear671} from './land.js?v=2612271115';
 import {clearWater,swimLane24} from './seas.js';
 
-export const switch674={x:8.10,z:107.48,y:3.15},peak674=9.2,close674=7.85;
+export const switch674={x:9.03,z:107.32,y:3.15},peak674=9.2,close674=7.85;
 export const limit674=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function smooth674(a,b,t){
  const u=limit674((t-a)/(b-a),0,1);return u*u*(3-2*u)
@@ -21,13 +21,13 @@ export function script674(r,t){
  r.yaw=face(face(face(pi-r.syaw,lever,ease(0,.16,t)),heading,ease(.2,.61,t)),pi,ease(2.18,2.8,t));
  r.y=3.15-2*ease(4.1,5.25,t);
  if(t>6.2)r.y=61.15-60*(1-Math.min(1,(t-6.2)/3))**2;
- r.bank=0;r.open=0;r.speed=0;
+ r.bank=0;r.open=0;r.speed=0;r.pitch=0;r.sink=0;
  return r
 }
 // Keep an actual capsule on a walkable surface. Reject roofs, posts, stalls,
 // the inside of buildings, dry sand under a raised deck, and moored hulls.
 function ground(x,z){
- if(x< -122.8||x>88.8||z< -26||z>309)return;
+ if(x< -122.8||x>88.8||z<(Math.abs(x)>64.9?-3:-26)||z>309)return;
  const f=valid(x,z);
  if(f&&f[0]>=0&&f[0]<=7){
   const y=f[0],pad=.31;
@@ -56,8 +56,8 @@ export function landing674(x,z){
 // touchdown point. Aim for open ground ahead, then shorten or divert.
 const drop=f=>ease(.04,1,f);
 function approach674(r,t){
- const {x,y,z,yaw,bank}=r,reach=Math.max(12,r.speed*1.85);
- const plan=(to,turn)=>({at:t,to,x,y,z,bank,yaw,turn,duration:limit674((y-to.y)*.46,2.6,4.15)});
+ const {x,y,z,yaw,bank}=r,reach=limit674(r.speed*1.85,12,23);
+ const plan=(to,turn)=>({at:t,to,x,y,z,bank,yaw,turn,pitch:r.pitch,duration:limit674((y-to.y)*.46,2.6,4.15)});
  for(const angle of [0,.12,-.12,.28,-.28,.52,-.52,.86,-.86,1.28,-1.28,1.74,-1.74,2.3,-2.3,pi]){
   const ax=Math.sin(yaw+angle),az=Math.cos(yaw+angle);
   trial:for(const scale of [1,.88,.72,.55,.4,.26,.12]){
@@ -88,14 +88,25 @@ export function glide674(r,elapsed,delta,horizontal,forward){
    r.x=blend(a.x,a.to.x,u);r.z=blend(a.z,a.to.z,u);
    r.y=blend(a.y,a.to.y,drop(f));
    r.yaw=a.yaw+a.turn*ease(0,.42,f);
-   r.bank=a.bank*(1-u);r.open=1-ease(.78,1,f);
+   r.bank=a.bank*(1-u);
+   r.pitch=a.pitch*(1-ease(0,.36,f))-.17*ease(.46,.76,f)*(1-ease(.77,.97,f));
+   r.open=1-ease(.78,1,f);
    if(f>=1)return a.to;
    continue
   }
   const lift=ease(peak674,peak674+.68,t);
   r.open=lift;
-  const speed=8.4+forward*(forward>0?4.8:4.4);
-  r.speed+=(speed-r.speed)*(1-Math.exp(-dt*3.5));
+  // Speed stores energy for a flare. Sustained back pressure eventually
+  // loses lift as the wing slows. Positive local X rotation noses down.
+  const command=limit674(forward||0,-1,1)*lift*ease(11.25,17,r.y);
+  const energy=limit674((r.speed-4.55)/6,0,1);
+  const angle=command*(command>0?.48:.11+.21*energy);
+  r.pitch+=(angle-r.pitch)*(1-Math.exp(-dt*4.6));
+  const dive=Math.max(0,r.pitch)/.48,flare=Math.max(0,-r.pitch)/.32;
+  const trim=8.8+10.3*dive-4.45*Math.min(1,flare*2.35);
+  r.speed+=(trim-r.speed)*(1-Math.exp(-dt*(lift<.98?3.5:flare>.1?1.27:.86)));
+  const sink=2.23+dive*(2.13+.174*r.speed)+.59*Math.abs(r.bank)-flare*(.45+1.72*energy);
+  r.sink+=(Math.max(.46,sink)-r.sink)*(1-Math.exp(-dt*5.25));
   // Bank away from map edges before reaching them. Beyond the street
   // the playable apron narrows, so keep the outer corners clear.
   const dx=Math.sin(r.yaw),dz=Math.cos(r.yaw),margin=r.speed+2;
@@ -111,7 +122,7 @@ export function glide674(r,elapsed,delta,horizontal,forward){
   const vx=Math.sin(r.yaw),vz=Math.cos(r.yaw);
   r.x=limit674(r.x+vx*dt*r.speed,minX,maxX);
   r.z=limit674(r.z+vz*dt*r.speed,Math.abs(r.x)>64.9?-3:-26,309);
-  r.y-=(2.18+.56*forward+.47*Math.abs(r.bank))*dt*(.48+.52*lift);
+  r.y-=r.sink*dt*(.48+.52*lift);
   if(r.y<=11.25||t>=37)r.approach=approach674(r,t)
  }
 }

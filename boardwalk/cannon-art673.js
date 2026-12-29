@@ -125,7 +125,7 @@ function cannon(){
 // The muzzle is pitched along the initial velocity of the jet. When the aim
 // is close to the pier, give the stream extra lift above the timber rail.
 function aim(m,q){
- const dx=q.x-m.base.position.x,dz=q.z-m.base.position.z,r=Math.hypot(dx,dz);
+ const dx=q.x-m.base.position.x,dz=q.z-m.base.position.z,r=Math.max(.0001,Math.hypot(dx,dz));
  const slope=.07+.08*Math.min(1,3/Math.max(1,r));
  const pitch=Math.atan(slope);
  m.turn.rotation.y=Math.atan2(dx,dz);
@@ -160,7 +160,7 @@ export function cannonArt673(scene,signal){
  }
  function burst(side,target){
   const m=mounts[side];
-  if(!m||!target||!Number.isFinite(target.x+target.z)||side*target.x<5)return;
+  if(!m||!target||!Number.isFinite(target.x+target.z))return;
   aim(m,target);m.age=0;m.stream.age.value=0;m.stream.mesh.visible=true
  }
  function tick(dt,states){
@@ -174,7 +174,7 @@ export function cannonArt673(scene,signal){
     m.stream.mesh.visible=m.age<duration;
     if(m.age<duration)continue
    }
-   aim(m,q&&Number.isFinite(q.x+q.z)&&side*q.x>=5?q:m.rest)
+   aim(m,q&&Number.isFinite(q.x+q.z)?q:m.rest)
   }
   for(const f of effects)if(f.visible&&(f.material.uniforms.age.value+=dt)>.83)f.visible=false
  }

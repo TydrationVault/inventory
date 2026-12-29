@@ -22,7 +22,7 @@ export function rentalSpeed(kind,boosted=false){
 }
 export function createRide(kind,{x,z,yaw=0,speed=0,shoreRide=false}){
  return {kind,x,z,yaw,speed,steer:0,slip:0,vx:sin(yaw)*speed,vz:-cos(yaw)*speed,
-  y:0,vy:0,bank:0,pitch:0,lean:0,air:false,airTime:0,ramp:false,
+  y:0,vy:0,bank:0,pitch:0,lean:0,air:false,airTime:0,ramp:false,weight:0,trim:0,stand:0,preload:0,
   compression:0,spring:0,roll:0,wheels:[0,0,0,0],struts:[0,0,0,0],
   shoreRide,beaching:false,stranded:false,splash:0,waterSpeed:0,sampled:false,
   mode:0,stance:0,wipe:0,hop:false,recover:0,rest:0,impact:0,accumulator:0,
@@ -359,18 +359,22 @@ function takeoff(s,up,t,crest){
  // incoming breaker is sampled from the exact same face as the board.
  // A normal throttle can clear a breaking lip; on the straight, boost
  // builds a larger impulse. Small offshore chop never steals steering.
- if(!s.air&&s.rest<=0&&s.speed>4.7&&crest>.22&&s.waterSpeed>1.04&&up<s.waterSpeed-.16){
+ const rear=max(0,-s.weight),forward=max(0,s.weight);
+ // A crest gives the hull its impulse. Loading the bow then pulling
+ // back releases extra lift. Weight alone cannot launch on flat water.
+ if(!s.air&&s.rest<=0&&s.speed>4.7&&crest>.22&&s.waterSpeed>1.04-.53*rear&&up<s.waterSpeed-.16){
   const f=surfFace(s.x,s.z,t,face61);
   const crossing=s.vz-f.slope*s.vx;
   if(f.height>.56&&abs(f.offset)<1.4&&crossing>1.65){
-   s.vy=clamp(.63*s.waterSpeed+.125*crossing,.9,4.35);
+   const kick=rear*(1.1+.108*s.speed+1.12*s.preload);
+   s.vy=clamp((.68*s.waterSpeed+.135*crossing)*(1-.47*forward)+kick,1.25,6.4);
    s.air=true
   }else if(s.speed>8.1&&crest>.35&&s.waterSpeed>1.48&&abs(s.steer)<.22){
-   s.vy=min(2.5,s.waterSpeed+.035*s.speed);
+   s.vy=min(4.8,(s.waterSpeed+.035*s.speed)*(1-.4*forward)+rear*1.85);
    s.air=true
   }
  }
- if(s.air){s.airTime=0;s.takeoffs++}
+ if(s.air){s.airTime=0;s.takeoffs++;s.preload=0}
 }
 const boardSurface25={};
 function hull(s,t,board){
@@ -389,13 +393,16 @@ function hull(s,t,board){
  let pitch=board?surface.pitch:slope-(.034*plane+.143*max(0,s.load)*(1-.84*plane));
  let bank=(board?surface.bank:atan2(l-r,.88))+s.lean*(board?.43:.39);
  if(!board){
+  s.weight=close(s.weight,signed(s.trim||0),8.8);
+  if(!s.air)s.preload=max(s.weight,s.preload*Math.exp(-STEP*1.28));
+  pitch+=s.weight*(.08+.15*plane);
   s.rest=max(0,s.rest-STEP);
   s.splash=max(0,s.splash-STEP*1.86)
  }
  if(s.air){
   s.airTime+=STEP;s.y+=STEP*s.vy-.5*gravity*STEP*STEP;s.vy-=gravity*STEP;
   if(!board){
-   pitch=-.79*atan2(s.vy,pace+1.05);
+   pitch=clamp(-.79*atan2(s.vy,pace+1.05)+.33*s.weight,-.73,.65);
    bank=s.bank*.88
   }
   if(s.y<=crest&&s.vy<=0){
@@ -420,6 +427,7 @@ function hull(s,t,board){
   if(!board)takeoff(s,up,t,crest)
  }
  if(!board){
+  s.stand=close(s.stand,s.air?1:0,s.air?23:10);
   // Buoyancy damps the landing once, with no artificial timeout in air.
   s.spring+=(-152*s.compression-15*s.spring)*STEP;
   s.compression=clamp(s.compression+s.spring*STEP,-.026,.135)
@@ -533,7 +541,9 @@ export function packRide(s){
   // sentinel so peers can distinguish an idle board from a legacy packet.
   const value=s.kind==='surfboard'&&i===6?(s.mode||s.boardStep||abs(s.throttle)<=.035?.001:Math.sign(s.throttle)*(s.boosting?.003:.002)):
    s.kind==='surfboard'&&i===8&&s.hand61?-s.hand61:s.kind!=='surfboard'&&i===8?(s.beaching?-1:s.air?1:0):
-   s.kind==='ski'&&i===7?s.splash:s[k];
+   s.kind==='ski'&&i===7?(abs(s.weight)<.022?s.splash:
+    // A negative ski spray value carries both trim and splash for peers.
+    -(1+Math.round(s.splash*23)*61+Math.round(30+s.weight*30))/1000):s[k];
   return clamp(Math.round(scales[i]*value),-1500,1500)
  })
 }
@@ -542,6 +552,11 @@ export function readRide(s,packet,dt){
  const w=1-Math.exp(-dt*17);
  for(let i=0;i<fields.length;i++){
   const k=s.kind==='ski'&&i===7?'splash':fields[i],target=clamp(packet[i],-1500,1500)/scales[i];
+  if(s.kind==='ski'&&i===7){
+   const packed=-packet[7]-1;
+   s.weight+=((packed>=0?(packed%61-30)/30:0)-s.weight)*w;
+   if(packed>=0){s.splash+=(min(1,Math.floor(packed/61)/23)-s.splash)*w;continue}
+  }
   s[k]+=(target-s[k])*w
  }
  if(s.kind==='surfboard'){s.mode=packet[8]>0?2:packet[7]>480?1:0;s.hand61=clamp(-packet[8]/900,0,1);s.wipe=max(0,s.wipe);
@@ -556,6 +571,7 @@ export function readRide(s,packet,dt){
   s.wipe=s.stance=0
  }
  s.air=s.kind==='ski'?packet[8]>0:s.kind==='atv'&&s.y>terrain(s.x,s.z,s.y)+.15;s.roll=(s.roll+s.speed*dt/.305)%(2*PI);
+ if(s.kind==='ski')s.stand+=((s.air?1:0)-s.stand)*(1-Math.exp(-dt*(s.air?23:10)));
  if(s.kind==='atv'){
   s.dirt=dirt(s.x,s.z);s.slip=-s.lean*abs(s.speed)*.11;
   for(let i=0;i<4;i++){

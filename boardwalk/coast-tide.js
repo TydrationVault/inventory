@@ -1,3 +1,4 @@
+import {coastBend676,dune676,coastGLSL676} from './backdrop676.js';
 import {shoreDepth,shelfLength} from './shore-depth20.js';
 // Terrain colour and the foamy wash share the same ocean epoch as the rides.
 // Ground relief is visual. It never changes the server's ground plane, the
@@ -82,17 +83,24 @@ function geometry(){
   uv.push((x+.81*sin(z*.272)+.28*sin(z*.27+x*.33))*.158,
    (z+.331*sin(.227*x+z*.183)+.22*sin(.517*x-.237*z))*.158)
  };
- const stride=cols+5;
+ const left=[],right=[];
+ for(let x=x0-5;x> -1800;x-=Math.abs(x)<370?5:Math.abs(x)<786?11:32)left.push(x);
+ for(let x=x0+cols*pitch+5;x<1800;x+=x<370?5:x<786?11:32)right.push(x);
+ left.reverse();
+ const stride=cols+1+left.length+right.length;
  const depths=[.09,.28,.53,.79,1.09,1.6,2.2,3.,4.,5.,6.5,8.,10.,12.,14.,16.,18.,20.,22.,.09+shelfLength];
  // The same physical sand mesh, texture and normal field continue
  // underneath the foam. No lip or overlapping strip at the waterline.
  for(let j=-1;j<=rows+depths.length;j++){
   const z=j===-1?-6:j<=rows?z0+j*pitch:60+depths[j-rows-1];
   const edge=sandBottom(z)-base;
-  const swell=ease(z/6)*ease((53-z)/13);
-  vertex(-220,edge,z);vertex(-185,edge+.29*swell*(.7+.3*sin(.56*z)),z);
+  const extend=x=>{
+   const y=z+coastBend676(x)*ease((z+4)/56);
+   vertex(x,edge+dune676(x,z),y)
+  };
+  left.forEach(extend);
   for(let i=0;i<=cols;i++)vertex(x0+i*pitch,j>=0&&j<=rows?field[j*(cols+1)+i]:edge,z);
-  vertex(126,edge+.49*swell*(.72+.28*sin(.43*z)),z);vertex(220,edge,z);
+  right.forEach(extend);
   if(j<0)continue;
   for(let i=0;i<stride-1;i++){
    const p=j*stride+i;indices.push(p,p+stride,p+1,p+1,p+stride,p+stride+1)
@@ -160,10 +168,12 @@ export function buildBeach(scene,uniform,signal){
   s.uniforms.beachNight=uniform.night518;s.uniforms.beachTime=uniform.time;
   s.vertexShader='varying vec3 beachSite;\n'+s.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\nbeachSite=position;');
-  s.fragmentShader='varying vec3 beachSite; uniform float beachNight,beachTime;\n'+swash+s.fragmentShader
+  s.fragmentShader='varying vec3 beachSite; uniform float beachNight,beachTime;\n'+swash+coastGLSL676+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
-   float coast14=beachSite.z-60.09;
+   float coast14=beachSite.z-60.09-coast676(beachSite.x);
    float drift14=.53*sin(beachSite.x*.39+beachSite.z*.66)+.47*sin(beachSite.z*.83-beachSite.x*.28);
+   float foothills676=smoothstep(165.,221.,abs(beachSite.x))*smoothstep(.46,2.5,beachSite.y);
+   diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.123,.365,.124),vec3(.208,.42,.138),.5+.5*drift14),foothills676);
    float wet14=smoothstep(-3.27,-.34,coast14+.54*drift14+.44*swash14(beachSite.x,beachTime));
    float crest14=smoothstep(.015,.22,beachSite.y);
    diffuseColor.rgb*=mix(vec3(1.06,1.034,.985),vec3(.54,.536,.521),wet14)*(1.+drift14*.052+.063*crest14);
@@ -184,8 +194,13 @@ export function buildBeach(scene,uniform,signal){
      outgoingLight+=vec3(.078,.106,.082)*fleck15*smoothstep(.15,3.,coast14)*(1.-.92*beachNight)*(1.-smoothstep(8.,19.,coast14));
     }
     #include <opaque_fragment>`)
+   .replace('#include <fog_fragment>',`#include <fog_fragment>
+    #ifdef USE_FOG
+     gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(245.,680.,vFogDepth));
+    #endif
+   `)
  };
- material.customProgramCacheKey=()=>'shore-sand-14';
+ material.customProgramCacheKey=()=>'shore-sand-676';
  const sand=new T.Mesh(geometry(),material);
  sand.name='Warm beach and tide wash';sand.receiveShadow=true;sand.castShadow=false;
  scene.add(sand);

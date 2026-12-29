@@ -211,7 +211,32 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   delete rig.nudge25;
   clearFall(g)
  }
- function hit(event,now,dx,dz,volume=1){
+ // Hearing follows the listener's avatar, never a zoomed-out or spectator
+ // camera. Both the original player and the cue must be nearby in this room.
+ function localSound(actor,source,place=0){
+  const sample=()=>{
+   if(signal.aborted||!canWatch()||actor.removed||document.hidden)return;
+   const space=location(player),other=actor===player?space:location(actor);
+   if((space?.kind||0)!==place||(other?.kind||0)!==place)return;
+   const ear=space?.point||m,owner=actor===player?ear:other?.point||actor.position||actor.target;
+   if(!owner||!source)return;
+   const x=source.x-ear.x,z=source.z-ear.z;
+   const d=Math.max(Math.hypot(x,source.y-ear.y,z),Math.hypot(owner.x-ear.x,owner.y-ear.y,owner.z-ear.z));
+   if(!(d<11.5))return;
+   const u=Math.min(1,(11.5-d)/10);
+   return {x,z,level:u*u*(3-2*u)}
+  };
+  return sample()?sample:null
+ }
+ function yell(entry,g){
+  if(entry.yelled)return;
+  const at=localSound(entry.victim,g.root.position,entry.route.place);
+  // Wait until the visitor is close enough for the entire line to be heard.
+  if(!at||at().level<.16)return;
+  entry.yelled=true;
+  audio.punchLine667?.('chase',g,at)
+ }
+ function hit(event,now,dx,dz,actor=player){
   const {g}=event;
   delete g.punchWindup;
   const response=g.nudge25={age:0,fall:true,dx,dz,pushed:0};
@@ -221,9 +246,11 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   if(g.model.group)g.model.group.userData.nudge25=response;
   event.hit=true;
   dust?.play(now,g.root.position,g.s,dx,dz);
-  if(volume>0){
-   audio.punch658?.(volume);
-   audio.punchLine667?.('launch',g,volume);
+  event.actor=actor;
+  const at=localSound(actor,response.from);
+  if(at){
+   audio.punch658?.(at);
+   audio.punchLine667?.('launch',g,at)
   }
  }
  const victimPosition=actor=>location(actor)?.point||(actor===player?m:actor.position);
@@ -241,7 +268,8 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   event.g.nudge25.age=age;
   if(event.launch?.swim&&!event.splashed&&age>=flightSeconds){
    event.splashed=true;
-   if(Math.hypot(event.launch.x-m.x,event.launch.z-m.z)<17)audio.splash?.()
+   const at=localSound(event.actor,event.launch);
+   if(at)audio.punchSplash676?.(at)
   }
   return age>=tumbleDuration(event)
  }
@@ -285,12 +313,12 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   if(gap<=1.06&&Math.abs(p.y-q.y)<.43)return {end:{x:p.x,y:p.y,z:p.z},heading:angle,lift:.2}
  }
  function paybackVoice(entry,g,p,now){
-  const age=now-entry.counterAt,hear=location(player)?.point||m;
-  const ear=Math.hypot(hear.x-p.x,hear.y-p.y,hear.z-p.z);
+  const age=now-entry.counterAt;
   for(const [line,when] of [['counter',115],['bye',2050]]){
    if(entry[line]||age<when)continue;
    entry[line]=true;
-   if(ear<22&&age-when<750)audio.punchLine667?.(line,g,Math.max(.18,1-ear/23))
+   const at=localSound(entry.victim,p,entry.route.place);
+   if(at&&age-when<750)audio.punchLine667?.(line,g,at)
   }
  }
  function startCatch(g,entry,p,wet,aim,now){
@@ -323,12 +351,14 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    attack.impact={x,z};
    delete victim.punchCatch672;
    victim.punchRecoil669={at:now,dx:x,dz:z,wet,place:space?.kind||0};
-   if(wet){wetCounter(victim);audio.splash?.()}
+   if(wet)wetCounter(victim);
    else if(space)entry.impact={at:now,point:{...q},x,z};
    else dust?.play(now,q,1,x,z);
-   const hear=location(player)?.point||m;
-   const ear=Math.hypot(hear.x-q.x,hear.y-q.y,hear.z-q.z);
-   if(ear<22)audio.punch658?.(Math.max(.18,1-ear/24));
+   const at=localSound(victim,q,entry.route.place);
+   if(at){
+    audio.punch658?.(at);
+    if(wet)audio.punchSplash676?.(at)
+   }
   }
   g.nudge25.age=contactTime658+(now-entry.counterAt)/1000;
   paybackVoice(entry,g,p,now);
@@ -425,10 +455,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   entry.net={phase,x,y,z,heading,speed};
   route.swim=!!(flags&1);route.air=!!(flags&2);
   if(route.air&&!wasAir)route.airAge=0;
-  const hear=location(player)?.point||m,ear=Math.hypot(hear.x-x,hear.y-y,hear.z-z);
-  if(phase===0&&ear<22&&!entry.yelled){
-   entry.yelled=true;audio.punchLine667?.('chase',g,Math.max(.16,1-ear/21))
-  }
+  if(phase===0)yell(entry,g);
   if(phase===0&&was===1)clearFall(g);
   if(phase===3&&!entry.depart){clearFall(g);entry.depart=now+6000}
   if(phase===1&&was!==1||phase===2&&!entry.counterAt){
@@ -450,9 +477,10 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
     if(place)entry.impact={at:now,point:{...v},x:dx,z:dz};
     else dust?.play(now,v,1,dx,dz)
    }
-   if(ear<22){
-    audio.punch658?.(Math.max(.18,1-ear/24));
-    if(route.swim)audio.splash?.()
+   const at=localSound(victim,g.root.position,place);
+   if(at){
+    audio.punch658?.(at);
+    if(route.swim)audio.punchSplash676?.(at)
    }
   }
  }
@@ -533,7 +561,6 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
     let aim;
     if(!entry.depart)track(entry,victim);
     const gap=Math.hypot(p.x-q.x,p.z-q.z);
-    const here=location(player)?.point||m,ear=Math.hypot(here.x-p.x,here.y-p.y,here.z-p.z);
     const mode=space?.air?'air':space?'land':movement(victim),wet=route.swim&&mode==='wet';
     if(entry.depart){
      while(entry.path[0]&&(route.trace?reached(p,entry.path[0],route):distance(p,entry.path[0])<.25))entry.path.shift();
@@ -560,10 +587,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
      continue
     }else{
      trailRoute(entry,g,p,q,mode,now,space);
-     if(route.goal&&ear<22&&!entry.yelled){
-      entry.yelled=true;
-      audio.punchLine667?.('chase',g,Math.max(.16,1-ear/21))
-     }
+     if(route.goal)yell(entry,g);
      continue
     }
    }
@@ -590,7 +614,6 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
  function advanceRemote(now){
   for(const [actor,event] of remote){
    const {g,view,time,x,y,z,dx,dz}=event,age=(now-time)/1000;
-   const volume=Math.max(0,1-Math.hypot(x-m.x,y-m.y,z-m.z)/24);
    if(canWatch()&&!actor.removed&&age<contactTime658+tumbleDuration(event)){
     if(!event.synced)track(event,actor);
     view.age=age;
@@ -600,7 +623,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
       p.set(x,y,z);
       for(const q of [g.position,g.previous,g.src,g.dest,g.last])q?.copy(p);
       g.heading=g.before=g.ry=g.py=Math.atan2(-dx,-dz);
-      hit(event,now,dx,dz,volume)
+      hit(event,now,dx,dz,actor)
      }
      if(event.hit)fall(event,age-contactTime658)
     }
