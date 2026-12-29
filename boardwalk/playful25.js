@@ -47,10 +47,10 @@ export function bindPunch658(panel){
  return ()=>{binding={...defaults};save();paint();note.textContent=''}
 }
 
-export function playableTarget658(g,m,yaw,valid,peers){
+export function playableTarget658(g,m,yaw,valid,peers,reach=1.22){
  if(!g.root.visible||!g.model||!g.placed||!g.route||g.s<.87||g.bench||g.ball||g.duck>.15||g.task>0||g.motion?.seat||g.busy25||g.nudge25)return false;
  const p=g.root.position,dx=p.x-m.x,dz=p.z-m.z,d2=dx*dx+dz*dz;
- if(Math.abs(p.y-m.y)>.39||d2<.25*.25||d2>1.22*1.22||(dx*Math.sin(yaw)+dz*Math.cos(yaw))<.71*Math.sqrt(d2))return false;
+ if(Math.abs(p.y-m.y)>.39||d2<.25*.25||d2>reach*reach||(dx*Math.sin(yaw)+dz*Math.cos(yaw))<.71*Math.sqrt(d2))return false;
  for(let i=1;i<=7;i++){
   const deck=valid(m.x+dx*i/8,m.z+dz*i/8,m.y);
   if(!deck||Math.abs(deck[0]-m.y)>.34)return false
@@ -73,7 +73,7 @@ export function playful25({root,signal,player,m,meId,others,town,audio,allowed,v
    !document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')&&
    !town.petLesson&&!town.training&&!town.demo&&!town.people517?.near?.()
  }
- const eligible=g=>playableTarget658(g,m,player.pivot.rotation.y,valid,others);
+ const eligible=(g,reach)=>playableTarget658(g,m,player.pivot.rotation.y,valid,others,reach);
  function target(){
   let best=Infinity,which=null;
   if(!available())return null;
@@ -87,7 +87,7 @@ export function playful25({root,signal,player,m,meId,others,town,audio,allowed,v
  }
  function choose(){
   if(active)return available()?true:false;
-  const g=target();
+  const g=available()&&nearby&&eligible(nearby,1.34)?nearby:target();
   if(!g)return false;
   const now=clock();nextCheck=0;
   if(now<deadline)return true;
@@ -128,7 +128,7 @@ export function playful25({root,signal,player,m,meId,others,town,audio,allowed,v
   if(!active.hit&&!available())return end();
   if(rig.nudge25){if(age>.66)delete rig.nudge25;else rig.nudge25.age=age}
   if(!active.hit&&age>=contactTime658){
-   if(age>.46||!eligible(g)||now<deadline)return end();
+   if(age>.46||!eligible(g,1.34)||now<deadline)return end();
    const p=g.root.position,dx=p.x-m.x,dz=p.z-m.z,len=Math.hypot(dx,dz);
    delete g.punchWindup;
    const response=g.nudge25={age:0,fall:true,dx:dx/len,dz:dz/len,pushed:0};
