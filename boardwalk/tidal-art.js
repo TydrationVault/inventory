@@ -321,19 +321,11 @@ export function tidalArt(scene,signal){
   }
   tube(99.2,2.62,z,177.24,2.62,z,.087,ink)
  }
- // Timber thresholds match the approach path along the beach. A dry
- // retaining channel under the first steps keeps the water outside.
- const planks=[0xeeb475,0xf6cd8b,0xcc8651,0xeeb475,0xcc8651,0xeeb475,0xf6cd8b];
- for(let i=0;i<14;i++){
-  const x=98+(i+.5)*4/14;
-  box(x,.004,gateZ,4/14-.009,.046,3.45,planks[i%7]);
-  if(i%2===0)for(const s of [-1,1])box(x,.028,gateZ+s*1.656,.029,.004,.029,steel)
- }
+ // The shared beach deck extends through the gate to the first riser.
  const start=PADS[0],rise=start.y-.027,steps=36,run=6;
  const slope=Math.atan2(rise,run);
  for(const s of [-1,1]){
   const z=gateZ+s*1.8;
-  box(100,.004,z-s*.034,4,.046,.064,0xa96943);
   box(100.56,.745,z+s*.14,5.13,1.57,.246,ink);
   box(100.56,1.56,z+s*.14,5.13,.215,.29,blue);
   led(100.56,1.485,z-s*.012,5.13,.056,.022,0x62e6ff);

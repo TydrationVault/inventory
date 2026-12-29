@@ -72,6 +72,12 @@ export function surfRoute(env){
   if(voyage.riding)return voyage.move(p,dx,dz);
   if(patrol.riding)return;
   if(sea.wet)return sea.move(dx,dz);
+  // Briefly settle in the wash while placing or lifting the lesson board.
+  const h=env.player.model?.group.userData.lessonTransfer?.hand61;
+  if(h>0&&h<1){
+   const pace=1-.98*Math.min(1,Math.min(h,1-h)*6);
+   dx*=pace;dz*=pace
+  }
   const toward=riding();
   // Open the rescue channel past the old swim lane. The near edge
   // narrows towards the launch. Stay clear of the red boat and dinghy.

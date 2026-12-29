@@ -1782,6 +1782,7 @@ export function arenaFacade(env){
   stage=local=hall=null;calls++
  }
  function place(where,watch){
+  if((where==='sit'||where==='rail')&&closedBout('ringside'))return;
   if(!inside)return;
   hide();actedAt=0;pose=where;viewId=watch||'';
   // Spectator seats 5166. The old alternation placed consecutive
@@ -1823,8 +1824,11 @@ export function arenaFacade(env){
   }
   near()
  }
+ function closedBout(id,notify=hint){
+  return globalThis.BWActivities?.deny('arena',notify)||globalThis.BWActivities?.deny(id,notify)
+ }
  async function duels(selected){
-  if(!inside||fighting)return;
+  if(!inside||fighting||closedBout('duel'))return;
   const n=card('1v1 challenge','Loading your fighters…');
   let d;
   try{d=await api.load()}catch{}
@@ -1853,7 +1857,7 @@ export function arenaFacade(env){
   let sending=false,stamp='',after=0;
   const rivals=()=>Array.from(peers).filter(([id,p])=>id!==api.user&&!p.off&&!p.duel&&!p.busy&&p.until>performance.now()&&others.get(id)?.username).map(([id])=>[id,others.get(id).username]);
   async function challenge(value,id){
-   if(sending||n!==calls)return;
+   if(sending||n!==calls||closedBout('duel',line=>status.textContent=line))return;
    const name=value.trim().replace(/^@/,'').trim();
    if(!name){status.textContent='Enter a player’s username.';input.focus();return}
    if(name.toLowerCase()===api.username?.toLowerCase()){status.textContent='Choose another player to fight.';return}
@@ -1960,6 +1964,8 @@ export function arenaFacade(env){
    Promise.resolve(api.vault5171?.()).then(t=>{if(t&&n===calls){goal.textContent=t;goal.hidden=false}}).catch(()=>{});
    const run=async(mode,target)=>{
     if(n!==calls||fighting)return;
+    // Fighter rewards and already-running bouts are independent of entry.
+    if(mode!=='stats'&&closedBout(mode==='practice'?'practice':'training',line=>detail.textContent=line))return;
     await api.enter(mode,sel.value,target);if(mode==='rest'&&n===calls)trainer()
    };
    const train=btn(play,d.done?'Fight AI  ·  Earn XP':'Start your first lesson',()=>run(d.done?'ai':'lesson'),'wide gold');
@@ -2363,6 +2369,7 @@ export function arenaFacade(env){
   if(observer||inside||ended||!api||arrival)return;
   // Reconnect and duel returns have no exterior walk-in.
   if(env.m.z>=-22||Math.abs(env.m.x-22)>4.2)return enterHall();
+  if(globalThis.BWActivities?.deny('arena',line=>typeof BWK!=='undefined'&&BWK.api?.say?.(line)))return;
   const origin=player.pivot.position.clone(),distance=Math.hypot(origin.x-22,origin.z+28.685);
   arrival={origin,distance,duration:cut(distance/5,.41,1.248),t:0,speed:0,yaw:player.pivot.rotation.y};
   holdDoor(true)

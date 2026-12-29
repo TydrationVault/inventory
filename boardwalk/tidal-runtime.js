@@ -115,6 +115,7 @@ export function tidalRush(o){
  }
  function ask(){
   if(busy()||!valid())return false;
+  if(globalThis.BWActivities?.deny('tidal',notice))return true;
   lock(true);sound.warm();choose();return true
  }
  function action(k){
@@ -123,6 +124,7 @@ export function tidalRush(o){
    if(k==='close')return clear();
    if(/^[0-3]$/.test(k)){tier=+k;return choose()}
    if(k==='buy'){
+    if(globalThis.BWActivities?.deny('tidal',notice))return clear();
     id=crypto.randomUUID();
     expire=performance.now()+16500;
     set('pending','<section><b>TYDAL RUSH</b><p>Checking your entry…</p></section>',true);

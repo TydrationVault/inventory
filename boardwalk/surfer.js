@@ -1,3 +1,4 @@
+import {shoreDepth} from './shore-depth20.js';
 import {boardWater25} from './board-water25.js';
 import {roomTime518,waterHeight} from './waves518.js';
 import {signTexture} from './sign-resolution.js';
@@ -178,6 +179,29 @@ function boardWake652(base){
 }
 
 // A separate rental board leaves Kai’s mission rack and its quest state alone.
+const curve=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));
+function transferDeck(deck,actor,motion,palm61,rail61,held61,lesson=false){
+ const h=motion.hand61;
+ const slide=curve((h-.31)/.34),lift=curve((h-.63)/.335);
+ // Keep the deck flat on the surface beside the wading legs
+ // until the near rail has cleared both feet.
+ const depth=motion.deepExit?.92:Math.min(.52,shoreDepth(motion.z));
+ if(actor?.model?.grip)actor.pivot.worldToLocal(actor.model.grip(palm61));
+ else palm61.set(-.31,.85,.08);
+ const heldWidth=lesson?Math.min(.96,.812*(actor.model?.group.scale.x||1)):.87;
+ const width=lesson?1:1.1;
+ deck.scale.set(width+(heldWidth-width)*lift,1,lesson?1:1.08);
+ deck.quaternion.identity().slerp(held61,lift);
+ rail61.set(-.204*deck.scale.x,.035,.055).applyQuaternion(held61);
+ deck.position.set(-.48*slide,(lesson?.064:.056)+slide*(depth+.018),.06*slide);
+ if(motion.deepExit){
+  deck.position.x-=lift*.65;deck.position.y-=lift*.21;
+  deck.scale.setScalar(1-lift);deck.quaternion.identity()
+ }else{
+  deck.position.lerp(palm61.sub(rail61),lift);
+  deck.position.x-=.112*Math.sin(Math.PI*lift)
+ }
+}
 export function rentalBoard173(parent,display=false){
  const base=group(parent,'Sunbreak surfboard');
  const deck=board(base,true);deck.scale.set(1.1,1,1.08);
@@ -186,16 +210,16 @@ export function rentalBoard173(parent,display=false){
  deck.position.y=.056;
  const palm61=new T.Vector3(),rail61=new T.Vector3(),held61=deck.quaternion.clone().setFromEuler(deck.rotation.clone().set(-.073,0,PI/2-.165));
  return {base,board:true,boat:true,animate(t,speed,passenger,motion,actor){
-  const h=motion?.hand61||0;
+  const h=motion?.hand61||0,stow=motion?.stow||0;
+  deck.visible=stow<1;
+  if(stow){
+   // Fold into inventory while the rider is already upright.
+   transferDeck(deck,actor,motion,palm61,rail61,held61);
+   const f=1-curve(stow);deck.scale.multiplyScalar(f);deck.position.x*=f;return
+  }
   if(h||base.userData.held61){
    base.userData.held61=h;
-   const p=Math.min(1,Math.max(0,(h-.26)/.68)),lift=p*p*(3-2*p);
-   if(actor?.model?.grip)actor.pivot.worldToLocal(actor.model.grip(palm61));
-   else palm61.set(-.31,.85,.08);
-   deck.scale.x=1.1-.23*lift;
-   deck.quaternion.identity().slerp(held61,lift);
-   rail61.set(-.204*deck.scale.x,.035,.055).applyQuaternion(held61);
-   deck.position.set(-.25*Math.sin(Math.PI*lift),.056,.14*Math.sin(Math.PI*lift)).lerp(palm61.sub(rail61),lift);
+   transferDeck(deck,actor,motion,palm61,rail61,held61)
   }
   wake(t,speed,motion,h)
  }}
@@ -425,14 +449,18 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
    else{
     const p=a.pivot.position,yaw=a.pivot.rotation.y;
     boardWater25(p.x,p.z,yaw,roomTime518()%86400,boardWave);
-    p.y=boardWave.y;a.pivot.rotation.set(boardWave.pitch,yaw,boardWave.bank,'YXZ');
+    const transfer=a.model?.group.userData.lessonTransfer;
+    const off=curve(((transfer?.hand61||0)-.31)/.33);
+    p.y=boardWave.y*(1-off)-shoreDepth(p.z)*off;
+    a.pivot.rotation.set(boardWave.pitch*(1-off),yaw,boardWave.bank*(1-off),'YXZ');
     props.surfing=true;
-    deck.scale.setScalar(1);deck.rotation.set(0,0,0);deck.position.set(0,.064,.026)
+    if(transfer?.hand61)transferDeck(deck,a,transfer,palm,rail,held,true);
+    else{deck.scale.setScalar(1);deck.rotation.set(0,0,0);deck.position.set(0,.064,.026)}
    }
   }else if(props.deck)props.deck.visible=false;
   if(stage!=='carry'){
    const wake=props.wake||(props.wake=trail(a.pivot));
-   wake.visible=!a.air?.flying&&(a.speed||0)>.05;
+   wake.visible=!a.air?.flying&&!a.model?.group.userData.lessonTransfer?.hand61&&(a.speed||0)>.05;
    if(stage==='swim'&&!a.air?.flying&&!props.splashed){
     props.splashed=true;
     props.spray=spray(stageRoot,a.pivot.position,time,!!a.air?.land)

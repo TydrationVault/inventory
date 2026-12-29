@@ -99,6 +99,10 @@ export function mobility682(o){
  const packet=(op,extra={})=>send({t:'mobility682',op,...extra});
  function request(op,extra){
   if(pending)return;
+  const kind=op==='start'?extra.kind:op==='extend'?own()?.kind:
+   op==='board'&&extra.owner!==meId?rides.get(extra.owner)?.kind:
+   op==='seatMode'&&extra.duo?'bike':null;
+  if(kind&&globalThis.BWActivities?.deny(kind,notice))return;
   pending=op;wait=Date.now()+14500;
   if(!packet(op,extra)){pending='';notice('Reconnect to the Boardwalk to continue.');sync=0}
  }
@@ -115,6 +119,7 @@ export function mobility682(o){
   return true
  }
  function rent(kind){
+  if(globalThis.BWActivities?.deny(kind,notice))return true;
   const bike=kind==='bike',fee=bike?25:100;
   return choose(bike?'E-Bike Rentals':'Marina cruiser',[
     fee+' tickets · 5 minutes',
@@ -152,6 +157,7 @@ export function mobility682(o){
   if(!k)return false;
   if(k==='bike')return rent(k);
   if(k==='remount'){request('board',{owner:meId,seat:0});return true}
+  if(k.owner!==meId&&globalThis.BWActivities?.deny(k.kind,notice))return true;
   if(k.kind==='bike'){
    const actions=[['Hop on for free',()=>request('board',{owner:k.owner,seat:1})]];
    if(bikeNear682(m))actions.push(['Rent my own e-bike',()=>rent('bike')]);
@@ -200,6 +206,7 @@ export function mobility682(o){
    return hud.querySelector('[data-action="dock"]')?.click()
   }
   if(action==='sit')return request('sit',{seat:s.owner===meId?0:spare(s)[0]});
+  if(action==='extend'&&globalThis.BWActivities?.deny(s.kind,notice))return;
   if(action==='extend')return choose('Extend rental',['5 more minutes · '+(s.kind==='bike'?25:100)+' tickets','Unused time carries over.'],[['Pay and extend',()=>request('extend')]]);
   if(action==='end'&&s.kind==='boat')return choose('Return boat?',['End this cruise','Everyone on board will return to the marina.'],[['Return boat',()=>request('end')]]);
   request(action)

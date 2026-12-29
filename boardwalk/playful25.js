@@ -159,7 +159,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   saveCooldown(clock()+Math.min(cooldown,remain))
  }
  function available(){
-  return !signal.aborted&&!document.hidden&&allowed()&&player.model?.group&&
+  return !signal.aborted&&!document.hidden&&globalThis.BWActivities?.open('punch')!==false&&allowed()&&player.model?.group&&
    !document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')&&
    !town.petLesson&&!town.training&&!town.demo&&!town.people517?.near?.()
  }

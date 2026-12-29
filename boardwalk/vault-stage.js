@@ -221,6 +221,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  // Local theatre only. Never reserve a turn, spend a key, send a room
  // packet or touch a wallet. A human opening always preempts the visitor.
  function demo(request){
+  if(globalThis.BWActivities?.open("vaultlive")===false)return false;
   if(over||!request||!outdoors()||!allowed()||host||focused||main.event||own?.event||
     document.hidden||api?.active||performance.now()<cooldown||showcase?.busy?.())return false;
   const [item,tier]=prizes[sequence%prizes.length];

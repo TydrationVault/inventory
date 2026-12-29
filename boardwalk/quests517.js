@@ -1073,10 +1073,10 @@ export function quests517(kit,first){
   }finally{busy=false;w.el.style.visibility=''}
  }
  async function accept(q,b){
-  if(busy)return;
+  if(busy||globalThis.BWActivities?.deny('stories',tell))return;
   if(!close2(q.person))return tell('Move a little closer to '+nameOf(q.person)+'.');
   const w=panel;let r;
-  if(!await storyAction(q,w,true))return;
+  if(!await storyAction(q,w,true)||globalThis.BWActivities?.deny('stories',tell))return;
   try{r=await send('quest517_accept',{p_quest:q.id,p_req:request('a',q.id)},b,w)}
   catch(e){
    if(e.why!=='network')reqs.delete('a'+q.id);
@@ -1438,6 +1438,7 @@ export function quests517(kit,first){
   if(!coconut64())return;
   if(climbing64)return climbing64.press();
   if(pickup64)return savePalm64();
+  if(globalThis.BWActivities?.deny('coconut64',tell))return;
   const freePlay=!wants64();
   const valid=()=>nearPalm64()&&(freePlay?list(st?.done).includes('coco-04'):wants64());
   climbing64=A.world()?.palm64(valid,ok=>{

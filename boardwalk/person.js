@@ -448,25 +448,38 @@ export async function person(avatar,signal,visitor=false){
  v.deckFloor651=floorY+.105;
  let capeFlare=0,landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
  const calm516=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
- let surfStage='',surfTime=0,prone=false,standing173=false,duneOffset=0;
+ let stageInput='',surfTime=0,prone=false,standing173=false,duneOffset=0;
  let seated=0,settling=false,boardStance=0;
  // The actor's pivot stays at the waterline. Roll only the rig into the
  // prone pose so its heading, follow camera and board share one origin.
  function surf(stage,time){
-  surfStage=stage;surfTime=time;
+  stageInput=stage;surfTime=time;
  }
  let phase=.25,blend=0,run=0,pace=1,lead=1,wasFlying=false;
  function update(dt,distance,speed=dt>0?distance/dt:0,air,low=0){
   v.life+=dt;v.t=v.life;
-  const hand61=surfStage==='surfboard'?group.userData.ride518?.hand61||0:0;
+  // Compass and rescue lessons transmit a paddle action, not a rental.
+  // Animate both peers from the same shallow-water crossing, keeping
+  // equipment out of the mission ledger and the rental pose packet.
+  const data=group.userData,z=group.parent?.position.z;
+  let surfStage=stageInput;
+  if(surfStage==='paddle'&&z>=59&&z<66){
+   const lesson=data.lessonTransfer??={hand61:z<63.5?1:0,boardStep:'lesson',speed:0};
+   if(z>64.35)lesson.pickup=false;
+   else if(z<63.5)lesson.pickup=true;
+   const h=lesson.hand61=Math.min(1,Math.max(0,lesson.hand61+(lesson.pickup?1:-1)*dt/1.32));
+   lesson.z=z;lesson.stance=0;
+   if(h>0)surfStage='surfboard'
+  }else if(data.lessonTransfer)delete data.lessonTransfer;
+  const hand61=surfStage==='surfboard'?(data.lessonTransfer||data.ride518)?.hand61||0:0;
   const mounted515=hand61<.96&&['atv','ski','rescue','surfboard','kayak'].includes(surfStage);
   if(mounted515){distance=blend=0;air=null}
   const water=surfStage==='paddle'||surfStage==='swim';
   // A moving ocean can lift a stationary surfer. Use stroke intent and
   // through-water speed, not vertical motion or camera movement, to sit.
   const onBoard=surfStage==='surfboard',lesson=surfStage==='paddle';
-  const ride=onBoard?group.userData.ride518:group.userData.missionStroke65;
-  if((onBoard||lesson)&&!hand61&&!ride?.mode&&!ride?.wipe){
+  const ride=onBoard?data.lessonTransfer||data.ride518:data.missionStroke65;
+  if((onBoard||lesson)&&!hand61&&!ride?.mode&&!ride?.wipe&&!ride?.boardStep){
    const drift=Math.abs(ride?.speed??speed);
    if((ride?.effort65||0)>.055||drift>.29)settling=false;
    else if(drift<.16)settling=true;
@@ -482,13 +495,14 @@ export async function person(avatar,signal,visitor=false){
    const stance=ride?.stance??1;
    if(!standing173||hand61||ride?.wipe)boardStance=stance;
    else boardStance=sit>.11?0:Math.min(stance,boardStance+dt*1.82);
-   v.boardUpright651=Math.max(ease(boardStance),ease(hand61/.45));
+   v.boardUpright651=Math.max(ease(boardStance),ease(hand61/.29));
    const lowBoard=1-v.boardUpright651,spill=Math.min(1,Math.max(0,Math.min((ride?.wipe||0)*3,(1.57-(ride?.wipe||0))*5)));
    const rock=lowBoard*(1-sit)*Math.PI*.5;
    const hip=.976*scale,seat=.105+.155*scale+.06*Math.sin(Math.PI*sit);
-   const floor=floorY+.105*(1-hand61)+.092*Math.sin(Math.PI*hand61);
+   const off=ease((hand61-.31)/.33);
+   const floor=floorY+.105*(1-off)+.037*Math.sin(Math.PI*off);
    group.rotation.set(rock,0,spill*.66);
-   group.position.set(.93*spill,mix(floor+hip,seat,lowBoard)-hip*Math.cos(rock)-.29*spill,.045*(1-hand61)-.15*lowBoard*sit-hip*Math.sin(rock));
+   group.position.set(.93*spill,mix(floor+hip,seat,lowBoard)-hip*Math.cos(rock)-.29*spill,.045*(1-off)-.15*lowBoard*sit-hip*Math.sin(rock));
    standing173=true
   }else if(standing173){
    standing173=false;group.rotation.set(0,0,0);group.position.set(0,floorY,0);group.userData.boardBank173=0

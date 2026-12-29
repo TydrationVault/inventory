@@ -186,14 +186,11 @@ export function fishingPier(b,railingStrand){
   b.box(X,H+4.346,Z,.205,.29,.205,white);
   b.box(X,H+4.51,Z,.29,.06,.29,ocean);
   b.box(X,H+4.55,Z,.21,.04,.21,gold);
-  const bulb=[X,Z,H,H+3.93];
-  let previous=bulb;
-  for(const z of [125.7,132.12,138.14]){
-   b.box(X,H+1.954,z,.147,3.908,.147,cedar);
-   b.box(X,H+3.946,z,.196,.079,.196,gold);
-   b.box(X,H+.39,z,.21,.78,.21,ocean);
-   const next=[X,z,H,H+3.884];railingStrand(b,previous,next);previous=next
-  }
+  const end=138.14;
+  b.box(X,H+1.954,end,.147,3.908,.147,cedar);
+  b.box(X,H+3.946,end,.196,.079,.196,gold);
+  b.box(X,H+.39,end,.21,.78,.21,ocean);
+  railingStrand(b,[X,Z,H,H+3.93],[X,end,H,H+3.884],12);
   for(const z of [122,129,135])b.box(s*1.811,H+.983,z,.052,.043,1.273,amber);
   const t=X*.919;
   b.torus(t,H+1.34,Z-.161,.316,.067,coral,0,0,0,32);

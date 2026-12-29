@@ -15,7 +15,7 @@ import {railBlocks,railSupport,balanceOnRail672} from './public-rails.js';
 export {railBlocks,railSupport};
 const barX=tikiSpot.x,barZ=tikiSpot.z;
 const barDeck=[barX-4.05,barX+4.05,barZ-3.04,barZ+3.04];
-const barRamp=[barX-.8,barX+.8,barZ+3.04,barZ+5.4];
+const barRamp=[barX-.94,barX+.94,barZ+3.04,barZ+5.16];
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75],[0,-3.85],[-1.42,-3.85],[1.42,-3.85]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export {risers,flights,promenadeY,underpassStart};
@@ -94,7 +94,7 @@ export function surface(x,z,level=0){
  if(z>=-1.4&&((Math.abs(x)<=edge&&z<=centerZ)||arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=ring**2)))return [rampHeight(z),'wood'];
  if(z>-.63&&z<60.15+coastRise689(x)&&Math.abs(x)>edge){
   if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
-  if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.36,'wood'];
+  if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.12,'wood'];
   if(onHubWalk(x,z))return [.027,'wood'];
   if(x<bermEdge&&z<60+coastRise689(x)){
    const h=terrain(x,z,level);

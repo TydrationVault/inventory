@@ -263,7 +263,10 @@ function surf(s,gas,t){
    s.gliding=false;
   const stalled=pace<(s.gliding?1.65:1.12)||s.gliding&&s.vz>1.28&&cos(s.yaw)<-.53;
   s.lowPace=stalled?(s.lowPace||0)+STEP:0;
-  if(!s.air&&(s.rest>.55&&s.lowPace>(s.gliding?.36:.51)||gas<-.29))leaveWave(s)
+  if(!s.air&&(s.rest>.55&&s.lowPace>(s.gliding?.36:.51)||gas<-.29)){
+   if(s.z<=boardBeach.stand&&s.vz<0){stepOffBoard(s);return}
+   leaveWave(s)
+  }
  }
  // Let the rider finish the push-up while the wave picks up the board.
  s.stance=toward(s.stance,s.mode,STEP*(s.mode?1.78:2.02));
@@ -331,30 +334,88 @@ function surf(s,gas,t){
   s.lean=close(s.lean,.13*s.steer,8)
  }
 }
-// Walk with the board on the dry beach. Separate get-off and get-on
-// depths prevent repeated mounting when standing in the wash.
-function walkBoard(s,canGo,ramps){
+// The nose is 1.33 m ahead of the pivot. Even at full speed the
+// board stops completely in the wash before the first foot steps off.
+// Enter farther offshore so a tiny reversal cannot repeat the mount.
+export const boardBeach={stop:63.1,launch:64.55,stand:65.1};
+const easeBoard=t=>(t=clamp(t,0,1),t*t*(3-2*t));
+export function carryBoard(s){
+ s.boardStep='carry';s.hand61=s.stance=1;
+ s.y=-shoreDepth(s.z);s.pitch=s.bank=0;s.vx=s.vz=s.speed=s.slip=0
+}
+export function stepOffBoard(s,stow=false){
+ if(s.boardStep==='stow'||s.boardStep==='land'||s.boardStep==='coast')return;
+ const deep=s.z>boardBeach.stand;
+ if(s.boardStep==='carry'){
+  if(stow){s.boardStep='stow';s.stepAge=0}
+  return
+ }
+ if(s.boardStep==='launch'){
+  s.boardStep='land';s.stepAge=s.hand61*1.32;
+  return
+ }
+ if(s.air){s.exitOnLanding=true;return}
+ // Bleed off horizontal momentum first, keeping the current stance.
+ // Never call leaveWave here. Its correct open-ocean recovery is prone.
+ s.boardStep='coast';s.stepAge=0;s.deepExit=deep;
+ s.brakeTime=clamp(.30+.035*hypot(s.vx,s.vz),.30,.68);
+ s.coastX=s.vx;s.coastZ=s.vz;
+ s.steer=s.rate=s.paddleBurst=0;s.boosting=s.exitOnLanding=false;
+ s.mode=s.wipe=0;s.hand61=0;s.lip61=s.gliding=s.hop=false
+}
+function walkBoard(s,canGo,ramps,t){
  const releasing=s.boardStep==='launch',lifting=s.boardStep==='land';
- if(releasing||lifting){
-  const u=clamp((s.stepAge+=STEP)/.91,0,1);
-  s.hand61=releasing?1-u:u;
-  s.stance=1-clamp((.60-s.hand61)*2,0,1);
-  s.vx=s.vz=s.speed=s.slip=s.lean=0;
-  s.y=close(s.y,-shoreDepth(s.z)*s.hand61,11);
-  s.pitch=close(s.pitch,0,11);s.bank=close(s.bank,0,11);
-  if(u===1){
-   s.boardStep=releasing?'':'carry';
-   if(releasing){s.recover=1.1;s.sampled=false;s.effort65=1}
+ if(s.boardStep==='coast'){
+  const u=clamp((s.stepAge+=STEP)/s.brakeTime,0,1);
+  const coast=1-easeBoard(u);
+  s.vx=s.coastX*coast;s.vz=s.coastZ*coast;
+  contact(s,canGo,ramps);
+  s.speed=s.vx*sin(s.yaw)-s.vz*cos(s.yaw);
+  s.lean=close(s.lean,0,8);s.effort65=close(s.effort65||0,0,8);
+  hull(s,t,true);
+  if(u===1&&!s.air){
+   s.boardStep='land';s.stepAge=0;s.deepExit=s.z>boardBeach.stand;
+   s.startStance=s.stance
   }
   return
  }
- const carrySpeed=5.3125;
+ if(s.boardStep==='stow'){
+  s.stow=clamp((s.stepAge+=STEP)/.43,0,1);
+  s.vx=s.vz=s.speed=0;
+  return
+ }
+ if(releasing||lifting){
+  const u=clamp((s.stepAge+=STEP)/1.32,0,1);
+  const h=s.hand61=releasing?1-u:u;
+  const up=easeBoard(h/.29),step=easeBoard((h-.31)/.33);
+  s.stance=up+(1-up)*(lifting?s.startStance||0:0);
+  s.vx=s.vz=s.speed=s.slip=s.lean=s.steer=s.rate=0;
+  s.effort65=0;
+  // Keep the board on the actual swell as we plant the first foot.
+  const surface=boardWater25(s.x,s.z,PI-s.yaw,t,boardSurface25);
+  const depth=s.deepExit?.92:shoreDepth(s.z);
+  s.y=surface.y*(1-step)-depth*step;
+  s.pitch=surface.pitch*(1-step);s.bank=surface.bank*(1-step);
+  if(u===1){
+   if(releasing){
+    s.boardStep='';s.recover=1.1;s.sampled=false;
+    s.effort65=.15;s.stroke65=0;s.walkX=s.walkZ=0
+   }else if(s.deepExit){
+    s.boardStep='stow';s.stow=1
+   }else carryBoard(s)
+  }
+  return
+ }
+ const carrySpeed=5.3125-2.45*easeBoard((s.z-59.8)/4.55);
  const speed=carrySpeed*min(1,hypot(s.walkX||0,s.walkZ||0));
  s.vx=close(s.vx,(s.walkX||0)*carrySpeed,15);
  s.vz=close(s.vz,(s.walkZ||0)*carrySpeed,15);
  if(speed>.14)s.yaw+=turn(s.yaw,atan2(s.vx,-s.vz))*(1-Math.exp(-STEP*17));
  contact(s,canGo,ramps);s.y=-shoreDepth(s.z);s.speed=hypot(s.vx,s.vz);
- if(s.z>62.65&&s.vz>.18){s.boardStep='launch';s.stepAge=0}
+ if(s.z>boardBeach.launch&&s.vz>.18){
+  s.boardStep='launch';s.stepAge=0;s.startStance=0;
+  s.vx=s.vz=s.speed=0
+ }
 }
 function takeoff(s,up,t,crest){
  // Take off where a rising hull begins to outrun the wave. The
@@ -501,7 +562,16 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
   }
   s.paddleBurstHeld=boost;
  }
- if(board&&s.boardStep){walkBoard(s,canGo,ramps);return s}
+ // Even a last-second launch off a wake must touch down in water.
+ if(board&&s.air&&s.vz<0&&s.z<boardBeach.stop+3){
+  s.vz=max(s.vz,-max(0,s.z-boardBeach.stop)*4.2)
+ }
+ if(board&&!s.boardStep&&!s.air&&s.mode!==2&&s.vz<-.001){
+  // The distance integral of 1-smoothstep(0,1,t) is exactly 0.5.
+  const brake=clamp(.30+.035*hypot(s.vx,s.vz),.30,.68);
+  if(s.z<=boardBeach.stop-s.vz*brake*.5)stepOffBoard(s)
+ }
+ if(board&&s.boardStep){walkBoard(s,canGo,ramps,time);return s}
  if(s.air&&(kayak||board&&!s.mode)){
   s.yaw+=s.steer*1.45*STEP
  }else if(kayak)paddle(s,gas,boost,time);
@@ -514,9 +584,7 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  const S=sin(s.yaw),C=cos(s.yaw);
  s.speed=s.vx*S-s.vz*C;s.slip=s.vx*C+s.vz*S;
  if(abs(s.yaw)>PI)s.yaw=atan2(S,C);
- if(board&&s.z<=60.60&&s.vz<0&&!s.air){
-  s.mode=0;s.wipe=0;s.boardStep='land';s.stepAge=0;s.hand61=0;s.stance=max(s.stance,.02)
- }
+ if(board&&s.exitOnLanding&&!s.air)stepOffBoard(s);
  if(s.shoreRide&&!board&&!kayak&&!s.air&&(s.beaching||(jet?s.z<=shoreline:s.z>=shoreline+1.05+coastRise689(s.x)))){
   groundRide(s,jet)
  }else if(jet||board||kayak)hull(s,time,board||kayak);else{
@@ -548,7 +616,7 @@ export function packRide(s){
  return s&&fields.map((k,i)=>{
   // Compression is unused on boards. Send paddle effort with a small
   // sentinel so peers can distinguish an idle board from a legacy packet.
-  const value=s.kind==='surfboard'&&i===6?(s.mode||s.boardStep||abs(s.throttle)<=.035?.001:Math.sign(s.throttle)*(s.boosting?.003:.002)):
+  const value=s.kind==='surfboard'&&i===6?(s.stow?.10+s.stow:s.boardStep==='coast'?.004:s.mode||s.boardStep||abs(s.throttle)<=.035?.001:Math.sign(s.throttle)*(s.boosting?.003:.002)):
    s.kind==='surfboard'&&i===8&&s.hand61?-s.hand61:s.kind!=='surfboard'&&i===8?(s.beaching?-1:s.air?1:0):
    s.kind==='ski'&&i===7?(abs(s.weight)<.022?s.splash:
     // A negative ski spray value carries both trim and splash for peers.
@@ -568,10 +636,17 @@ export function readRide(s,packet,dt){
   }
   s[k]+=(target-s[k])*w
  }
- if(s.kind==='surfboard'){s.mode=packet[8]>0?2:packet[7]>480?1:0;s.hand61=clamp(-packet[8]/900,0,1);s.wipe=max(0,s.wipe);
+ if(s.kind==='surfboard'){
+  const h=clamp(-packet[8]/900,0,1);
+  s.hand61=s.hand61==null?h:s.hand61+(h-s.hand61)*w;
+  if(abs(s.hand61-h)<.002)s.hand61=h;
+  s.boardStep=packet[6]===4?'coast':s.hand61===1?'carry':s.hand61?'land':'';
+  s.deepExit=s.z>boardBeach.stand;
+  s.stow=clamp((packet[6]-100)/1000,0,1);
+  s.mode=packet[8]>0?2:packet[7]>480?1:0;s.wipe=max(0,s.wipe);
   // Older players only transmit speed. New clients distinguish active
   // strokes from a gliding board even on the first packet from rest.
-  const effort=packet[6]===0?clamp(s.speed*.68,-1,1):abs(packet[6])<2?0:Math.sign(packet[6]);
+  const effort=s.boardStep?0:packet[6]===0?clamp(s.speed*.68,-1,1):abs(packet[6])<2?0:Math.sign(packet[6]);
   s.compression=0;
   stroke65(s,Math.min(dt,.09),s.mode||s.hand61?0:effort,packet[6]===0?abs(s.speed)>1.44:abs(packet[6])===3)
  }

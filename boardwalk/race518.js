@@ -59,7 +59,8 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   return patrol.respawn(gatePose(kind,last))
  }
  const cruise=()=>patrol.rented&&patrol.vehicle==='atv';
- const offered=()=>cruise()&&!entered&&!patrol.beaching19&&patrol.timeLeft()>3200&&startDistance()<=courses[patrol.vehicle].radius-.18;
+ const closed=()=>globalThis.BWActivities?.open('atvrace')===false;
+ const offered=()=>cruise()&&!entered&&!closed()&&!patrol.beaching19&&patrol.timeLeft()>3200&&startDistance()<=courses[patrol.vehicle].radius-.18;
  function join(){
   if(!offered())return false;
   entered=true;finish=null;pendingAt=performance.now();goAt=0;
@@ -121,6 +122,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
    const result=finish?.kind===patrol.vehicle&&now<showTill;
    attach();hud.hidden=!!hidden;
    if(result)badge('finish',resultText(finish)+'  ·  Best '+timeText(best||finish.elapsed));
+   else if(closed())badge('cruise','Free ride  ·  ATV races closed');
    else if(why&&now<retry)badge('cruise','Race unavailable · Ride back to the start to retry');
    else if(offered())badge('cruise',patrol.timeLeft()<5000?'Rental ending':'Free ride  ·  Start a two-lap race here');
    else{

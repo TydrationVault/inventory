@@ -415,7 +415,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  // Owner menus pause movement. A guest has to be in ordinary free roam
  // before an owner summon can interrupt it, never in an activity or a home.
  function canSummon26(){
-  return !dead&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
+  return !tidal?.busy()&&!water673?.busy()&&!launch674?.busy()&&!mobility682?.busy()&&!dead&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
    !player.air.flying&&!player.kind&&!surf.wet&&surf.pose==='idle'&&!surf.patrol.riding&&!surf.voyage?.riding&&
    !town.entering&&!window.hall516?.inside&&!watch518?.active&&!town?.amenities?.observing&&!window.bwActionPose
  }
@@ -427,7 +427,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const a=r+step*Math.PI/4;
    const to=flyGround({x:x+radius*Math.sin(a),z:z+radius*Math.cos(a),y:y+.36},player.model?.clearance||2.1);
    if(!to||to.layer!=='land'||Math.abs(to.y-y)>.35)continue;
-   landAvatar14({...to,summon26:request},a+Math.PI);
+   landAvatar14({...to,summon26:request},-a);
    return true
   }
   return false
@@ -1574,7 +1574,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    // Match the display up to native 4K on desktop. Keep a smaller backing
    // buffer on phones and let Light mode explicitly trade detail for speed.
    mobileDisplay=mobile();
-   cam.far=sightRange(mobileDisplay);
+   cam.far=tools173?.range(sightRange(mobileDisplay))??sightRange(mobileDisplay);
    const compact=mobileDisplay||w<760;
    // Reserve space for the second WebGL context before the invitation,
    // including while the phone keyboard changes the visual viewport.

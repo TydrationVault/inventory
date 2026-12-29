@@ -10,7 +10,7 @@ import {terrain} from './terrain518.js';
 import {tracks,tireDust} from './coast-trails.js';
 import {vehicleBody} from './coast-vehicles.js';
 import {rideWater,rentalGo} from './seas.js';
-import {createRide,driveRide,packRide,readRide,rentalSpeed,wipeByVisitor671} from './ride518.js';
+import {carryBoard,stepOffBoard,createRide,driveRide,packRide,readRide,rentalSpeed,wipeByVisitor671} from './ride518.js';
 import {waveHeight,roomTime518,surfFace} from './waves518.js';
 export {rentalSpeed};
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
@@ -27,7 +27,8 @@ const point23=([x,z])=>({x,z});
 const mack={x:post689.approach[0],z:post689.approach[1]},atv={x:pit[0],z:pit[1]},ski={x:-51,z:66},swimmer={x:38,z:135},dock={x:-51,z:64},kai={x:meetKai[0],z:meetKai[1]};
 const pickups={atv,ski,surfboard:point23(surfLaunch),surfWest:point23(surfWest),kayak:point23(kayakLaunch)};
 const launches={atv,ski:dock};
-for(const k of ['surfboard','surfWest','kayak'])launches[k]={x:pickups[k].x,z:61.2};
+for(const k of ['surfboard','surfWest'])launches[k]=pickups[k];
+launches.kayak={x:pickups.kayak.x,z:61.2};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,red=0xe93438,white=0xfff8df,gold=0xffc335;
 function node(parent,name,x=0,y=0,z=0){
@@ -363,7 +364,7 @@ export function patrol515(env){
    const onSand=boardClear(m.x,m.z,kind);
    const where=onSand?{x:m.x,z:m.z}:counter65==='surfSchool'?{x:schoolSpot.x,z:43.5}:point23(rentalsApproach);
    place(where,m.yaw);
-   state.boardStep='carry';state.hand61=state.stance=1;
+   carryBoard(state);
    if(player.model?.group)player.model.group.userData.ride518=state;
    changed();return true
   }
@@ -371,7 +372,9 @@ export function patrol515(env){
  }
  const lineup652={};
  function surfStatus652(s){
-  if(!s||s.hand61)return 'Run';
+  if(!s||s.boardStep==='carry')return 'Carrying';
+  if(s.boardStep==='launch')return 'Launching';
+  if(s.boardStep)return 'Stepping off';
   if(s.mode===1)return s.gliding?'Gliding':'Carve';
   if(s.mode===2)return 'Recover';
   if(s.paddleBurst>0)return 'Paddle burst';
@@ -408,7 +411,7 @@ export function patrol515(env){
   rental.grace=rental.grace==null?extra:Math.min(extra,rental.grace)
  }
  function boost(held){
-  if(!rental)return;
+  if(!rental||rental.exiting)return;
   const active=(mount==='ski'||mount==='kayak'||mount==='surfboard')&&!!held&&!state?.beaching&&timeLeft()>0;
   if(active&&!rental.held&&mount!=='surfboard')audio.cue?.('accent');
   rental.held=active
@@ -423,24 +426,37 @@ export function patrol515(env){
   resetNumber++;face(yaw)
  }
  function respawn(gate){
-  if(!rental||!mount||inside())return false;
+  if(!rental||!mount||inside()||rental.exiting)return false;
   if(timeLeft()<=0){dismount(true);return false}
   const start=gate&&Number.isFinite(gate.x+gate.z+gate.yaw)?gate:null;
   place(start||launches[rental.pad],start?start.yaw:mount==='atv'?pitYaw:mount==='ski'?-PI/2:PI);
   rental.held=false;
-  audio.cue?.('land');if(mount!=='atv')audio.splash?.();
+  if(mount==='surfboard'){
+   carryBoard(state);
+   if(player.model?.group)player.model.group.userData.ride518=state;
+  }
+  audio.cue?.('land');if(mount!=='atv'&&mount!=='surfboard')audio.splash?.();
   changed();return true
  }
  function dismount(expired=false,stay=false){
   if(!rental)return;
+  if(mount==='surfboard'&&state&&!inside()){
+   // Delay only the visual handoff. The booking ends on its original
+   // clock and steering is disabled during the exit.
+   rental.held=false;rental.exiting=true;rental.expired=expired||rental.expired;
+   stepOffBoard(state,true);return
+  }
+  finishRide(expired,stay)
+ }
+ function finishRide(expired,stay){
   const {finish,pad}=rental,kind=mount;
   const safe=stay&&!state?.stranded;
-  const wet=safe&&(kind==='kayak'||kind==='surfboard'&&m.z>62.65);
+  const wet=safe&&(kind==='kayak'||kind==='surfboard'&&m.z>60.09);
   mount=null;rental=null;
   if(safe){state=null;m.moving=false;resetNumber++}
   else place(pickups[pad],kind==='ski'?-PI/2:0);
   audio.cue?.('land');
-  finish(wet,expired,false,kind==='ski');changed()
+  finish(wet,expired,false,kind==='ski'||kind==='surfboard'&&!wet&&street.valid(m.x,m.z)?.[1]==='wood');changed()
  }
  const atMack=(r=2.57)=>distance(m,mack)<r||post689.onSteps(m.x,m.z);
  const bike=()=>stage==='kit'||stage==='drive',jet=()=>stage==='swimmer'||stage==='dock';
@@ -514,7 +530,7 @@ export function patrol515(env){
  }
  function drive(dt,steer,gas,padCarve=false,walkX=0,walkZ=0,trim=0){
   if(!mount||!state)return;
-  if(rental&&timeLeft()<=0){dismount(true);return}
+  if(rental&&timeLeft()<=0&&!rental.exiting){dismount(true);if(!state)return}
   const {landings,falls,beaching,stranded}=state;
   const burst=state.paddleBurst||0;
   state.walkX=walkX;state.walkZ=walkZ;
@@ -523,6 +539,13 @@ export function patrol515(env){
   state.trim=mount==='ski'?trim:0;
   state.padCarve=mount==='ski'&&padCarve;
   driveRide(state,dt,steer,gas,!!rental?.held,roomTime518()%86400,clear,street.quadRamps);
+  if(mount==='surfboard'&&state){
+   if(state.boardStep==='carry'&&rental.exiting)stepOffBoard(state,true);
+   if(state.stow>=1){
+    m.x=state.x;m.z=state.z;m.yaw=state.yaw;
+    finishRide(!!rental.expired,true);return
+   }
+  }
   if(!burst&&state.paddleBurst>0)audio.cue?.('accent');
   if(before!==state.boardStep&&mount==='surfboard'){
    if(state.boardStep==='launch')audio.splash?.();
@@ -587,7 +610,7 @@ export function patrol515(env){
  }
  function tick(t,dt){
   trails.frame(t);
-  if(rental&&timeLeft()<=0)dismount(true);
+  if(rental&&!rental.exiting&&timeLeft()<=0)dismount(true);
   root.visible=!inside();float(t,jet()||stage==='ski');
   if(!root.visible){remove(player);return}
   updateGuard(m,t,dt,cam);
@@ -613,7 +636,13 @@ export function patrol515(env){
    mark.position.y+=.23*faceMarker(mark,cam,.82)
   }
  }
- const api={near,goal,set,tick,pickup,board,dismount,timeLeft,extendRental,racing62,get overtime(){return !!rental?.grace&&remaining62()<=0},get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},atMack,
+ const api={
+  get canStepOff(){return !!rental&&!rental.exiting&&mount==='surfboard'&&!state.boardStep&&!state.air&&state.mode!==2},
+  stepOff(){
+   if(!api.canStepOff)return;
+   rental.held=false;stepOffBoard(state);changed()
+  },
+  near,goal,set,tick,pickup,board,dismount,timeLeft,extendRental,racing62,get overtime(){return !!rental?.grace&&remaining62()<=0},get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},atMack,
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
   get pickup23(){return rental&&pickups[rental.pad]},
   get level518(){return state?.y||0},get vehicle(){return mount},get velocity(){return state?Math.hypot(state.vx,state.vz):0},

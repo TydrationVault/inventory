@@ -1,9 +1,8 @@
-import {sandSign} from './beach.js';
 import {pierY} from './promenade-layout.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {westStrings,eastStrings,entryHooks,pierStrings,gameStrings} from './light-layout.js';
-import {stringAnchors,centerZ} from './dock.js?v=7f56554600';
+import {stringAnchors} from './dock.js?v=7f56554600';
 import {pierGate} from './land.js?v=2612271115';
 const iron='metal:#27383d',copper='metal:#d9964b',oak='wood:#d59a66';
 const globes='Porcelain G40 sockets and glass';
@@ -51,9 +50,9 @@ function globe(b){
  b.tube(0,-.078,0,0,-.103,0,.048,.049,copper,5);
  b.ball(0,-.179,0,.098,.098,.098,'glow:#fff2c6',8)
 }
-export function railingStrand(b,A,B){
- const [x,z,,y]=A,[X,Z,,Y]=B,r=Math.hypot(X-x,Z-z),n=Math.max(3,2*Math.round((r/1.22-1)/2)+1);
- const sag=Math.min(.534,r*.043);
+export function railingStrand(b,A,B,count){
+ const [x,z,,y]=A,[X,Z,,Y]=B,r=Math.hypot(X-x,Z-z),n=count+1;
+ const sag=Math.min(.61,r*.04);
  // Solve a catenary through unequal end heights. Shift the low point
  // along the span when the deck climbs or the roof heights differ.
  const a=r*r/(8*sag),mid=r*.5-a*Math.asinh((Y-y)/(2*a*Math.sinh(.5*r/a)));
@@ -69,15 +68,17 @@ export function railingStrand(b,A,B){
 function frame(b,nodes){
  for(const [x,z,h,H] of nodes)b.repeat('Oiled string-light posts',x,h,z,0,post,[1,H-h,1])
 }
-function rails(b,rows){
- for(let i=1;i<rows.length;i++){
-  for(const side of [0,1]){
-   const a=rows[i-1][side],c=rows[i][side];
-   // Frame the sand marquee from either side. A sagging strand across
-   // this bay would still put bulbs over the title on elevated cameras.
-   if(rows===westStrings&&!side&&a[0]<sandSign[0]&&c[0]>sandSign[0])continue;
-   railingStrand(b,a,c)
-  }
+// Distribute each railing's existing G40 bulb inventory in proportion
+// to length. Cumulative rounding conserves every bulb when a post moves.
+function garland(b,line,count){
+ const lengths=line.slice(1).map(([x,z],i)=>Math.hypot(x-line[i][0],z-line[i][1]));
+ const total=lengths.reduce((a,b)=>a+b,0);
+ let distance=0,used=0;
+ for(const [i,length] of lengths.entries()){
+  distance+=length;
+  const end=Math.round(count*distance/total);
+  railingStrand(b,line[i],line[i+1],end-used);
+  used=end
  }
 }
 function finish(b,kit){
@@ -121,31 +122,32 @@ export function hangLights(kit){
  const gate=[-1,1].map(s=>[s*pierGate.x,pierGate.z,0,pierGate.sill-.46]);
  for(const [index,rows] of [westStrings,eastStrings].entries()){
   const b=kit.build('Shore Street • G40 '+index);b.caster(false);
-  frame(b,rows.flat());rails(b,rows);
-  const edge=index?rows[0]:rows[rows.length-1];
-  railingStrand(b,edge[0],entryHooks[index]);
+  frame(b,rows.flat());
+  garland(b,rows.map(q=>q[1]),index?58:84);
+  const front=rows.map(q=>q[0]);
+  if(index)garland(b,[entryHooks[1],...front],64);
+  else{
+   // No span across the sand marquee.
+   garland(b,front.slice(0,-1),60);
+   garland(b,[front.at(-1),entryHooks[0]],16)
+  }
   finish(b,kit)
  }
  const pier=kit.build('Main pier • G40');pier.caster(false);
- frame(pier,[...entryHooks,...pierStrings.flat()]);rails(pier,[entryHooks,...pierStrings.slice(0,-1),gate,pierStrings.at(-1)]);
- finish(pier,kit);
+ frame(pier,[...entryHooks,...pierStrings.flat()]);
  const plaza=kit.build('Carnival • G40');plaza.caster(false);
  frame(plaza,gameStrings.flat());
- rails(plaza,[pierStrings[pierStrings.length-1],...gameStrings]);
  const rim=stringAnchors.map(([x,y,z])=>[x,z,pierY,y]);
  frame(plaza,rim);
- // Each run follows its own railing from the neck to the rear of
- // the circle. Leave the central sky and the Vault marquee unobstructed.
- const last=gameStrings[gameStrings.length-1];
  const right=rim.slice(0,rim.length/2),left=rim.slice(rim.length/2).reverse();
- // Omit the single chord crossing the Vault, including the cable,
- // bulbs and night glow. The other side still lights both wheels.
- for(const [side,edge] of [left,right].entries()){
-  let prior=last[side];
-  for(const post of edge){
-   if(side||prior[1]>centerZ||post[1]<centerZ)railingStrand(plaza,prior,post);
-   prior=post
-  }
+ for(const side of [0,1]){
+  garland(pier,[entryHooks,...pierStrings,gate].map(q=>q[side]),38);
+  garland(plaza,[gate,...gameStrings].map(q=>q[side]),side?26:28)
  }
- finish(plaza,kit)
+ const last=gameStrings.at(-1);
+ garland(plaza,[last[1],...right],16);
+ // The two short runs on the west never cross the open Vault frame.
+ garland(plaza,[last[0],...left.slice(0,2)],6);
+ garland(plaza,left.slice(2),4);
+ finish(pier,kit);finish(plaza,kit)
 }

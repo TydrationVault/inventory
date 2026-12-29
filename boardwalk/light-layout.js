@@ -33,31 +33,24 @@ export const poleBox=([x,z,h,H])=>[x-.125,x+.125,z-.125,z+.125,h,H+.136];
 const reserve=(id,point,range)=>reserved.along(id,point,q=>[poleBox(q)],range);
 const front=(x,height=5.283)=>reserve('Seaward '+x,d=>x+d>=-123.8&&x+d<=89.8&&[x+d,-1.102,promenadeY,height]);
 const curb=x=>reserve('Curb '+x,d=>x+d>=-123.8&&x+d<=89.8&&[x+d,promenadeBack(x+d)+.177,promenadeY,5.26]);
+// Keep the end posts and the pair flanking Sand Sculptures. The
+// throat of the promenade now shares its first posts with the pier.
 export const westStrings=[
- [front(-123.67),curb(-123.67)],[front(-112),curb(-112)],
- [front(-99.86),curb(-99.86)],[front(-88),curb(-88)],
- [front(-76),curb(-73.25)],[front(-62.8),curb(-62.8)],
- [front(-48.6),curb(-52.4)],[front(-38.75),curb(-39.1)],
- [front(-23.58),curb(-28.65)],[front(-13.24),curb(-16.45)],
- [front(-5.142),curb(-10.35)]
+ [front(-123.67),curb(-123.67)],[front(-102),curb(-102)],
+ [front(-80),curb(-82)],[front(-61.2),curb(-59.4)],
+ [front(-38.75),curb(-35.4)],[front(-23.58),curb(-10.35)]
 ];
 export const eastStrings=[
- [front(5.32),curb(10.92)],[front(15.32),curb(16.24)],
- [front(26.1),curb(26.91)],[front(41.48),curb(40.1)],
- [front(55.83),curb(55.75)],[front(65.14),curb(65.14)],
- [front(77.94),curb(77.94)],[front(89.68),curb(89.68)]
+ [front(26.1),curb(10.92)],[front(46.48),curb(36.52)],
+ [front(65.14),curb(62.5)],[front(89.68),curb(89.68)]
 ];
-// Tie the street strings into the path at the south timber threshold.
 export const entryHooks=[-1,1].map(s=>[s*4.36,.08,promenadeY,5.96]);
-export const pierStrings=[4.8,10.7,15,21.5,25.5,32,39.5,46.7,51.9,56.1,63].map(z=>
- [-1,1].map(s=>[s*(z<7?3.48:2.96),z,rampHeight(z),rampHeight(z)+5.26]));
-const fair=(s,z,x=pierPlan.edge-.31)=>reserve('Carnival '+s+' '+z,d=>z+d>=66.217&&z+d<=99.156&&[s*x,z+d,pierY,pierY+5.881],3);
+export const pierStrings=[13,25.5,39.5,46.7].map(z=>
+ [-1,1].map(s=>[s*2.96,z,rampHeight(z),rampHeight(z)+5.26]));
+const fair=(s,z,x=pierPlan.edge-.31)=>reserve('Carnival '+s+' '+z,d=>z+d>=66.217&&z+d<=99.156&&[s*x,z+d,pierY,pierY+6.26],3);
 export const gameStrings=[
  [fair(-1,66.326),fair(1,66.326)],
- [fair(-1,73),fair(1,73)],
  [fair(-1,81),fair(1,80.02)],
- [fair(-1,88.61),fair(1,85.54)],
- [fair(-1,96.235,2.84),fair(1,96.235,2.84)],
- [fair(-1,98.94,2.84),fair(1,98.94,2.84)]
+ [fair(-1,97.3,2.84),fair(1,97.3,2.84)]
 ];
 export const stringSolids=[...westStrings,...eastStrings,entryHooks,...pierStrings,...gameStrings].flat().map(poleBox);

@@ -1,3 +1,4 @@
+import {BWPad} from './pad.js?v=430d7eecf9';
 import {openSeaLimit} from './ocean-layout.js';
 import {flyGround} from './fly-ground.js';
 import {sandRise} from './coast-tide.js';
@@ -31,6 +32,7 @@ async function display(where,mode,options={}){
    };
   }
   async function trade(kind,args){
+   if(kind==='buy'&&globalThis.BWActivities?.deny('detect',message=>{note.textContent=message}))return;
    const res=await rpc(kind,args);if(!wrap.isConnected)return;
    h=res;options.balance?.(h.tickets);draw();
    if(kind==='sell'){note.textContent='Sold for '+fmt(h.value)+' tickets.';return}
@@ -153,7 +155,7 @@ function buildRig(scene,tier,local){
 
 // Same 213 x 59 site grid and half-metre foot tolerance as private.sand518.
 // Coil collision still uses continuous scene geometry, including furniture.
-const sites687='000000007ffffffe003ffffffffe00007fffffc007fffffffffff800000001fffffffffffff9f3ffffe003ffffffe3ffffffffffffc00000000783fffffffffff07fffff001fffffff1ffffffffffffe000000000003ffffff06188230c7fc01fffffff8fffff03ffffff0000000000007fffff8108410843fe00fffffff87ffff81ffffff8000000000000ffffff084208421ff007ffffffc3ffffc0ffffffc0000000000001fffc78e7104738ffc07fffffff1ffffe07fffffe00000000000007ffe3ffff83fffffe03f8f00788fffff03ffffff00000000000001ffc00000000007ff01fc7803c47ffffc7ffffff800000000000007fc00000000001ff80fe3c01e23ffffe3ffffffc00000000000001fc000000000007fc07fbe00fb1fffff1ffffffe000000000000007e0000000000027e03fff007f87ffff8fffffffffffc0000000001f07cf3dc7ff411f01fff803fc3ffffc7fffffffffe00000000000787e3ffe0fe709f80fffc01fe3ffffe1fffffffffc000000000003c300fffe7e003fc07fffc7ff1fffff0fffffffffc0000001e0001e1847fffff0000000000000000000007ffffffff80000000fc00060c3fffff8fe00000000000000000003ffffffff800000007f0003070f8001c0780000000000000000001ffffffff000000007fc000c3e7c000e03e0000000000000000000ffffffff000000007ff00061f9e000707fefe03f1fe3fffe1fffffffffffe000000007ff80030f8f0003ffffff01f84f1e4ff0fffffffffffe000000007ffe00087c600007fffff80f1078f04787ffffffffffe00000001ffff00043ff00003fffffc078c7c7c63c3ffffffffffe0000000fffff80021ff80001fffffe03e41e3c13e1fffffffffff0000ffffffffc0010ffc0000fffe3f01fc470c47f0fffffffffff8001ffffffffe00087ff8001e3ff1f80fe238633f87ffffffffffc001fffffffff000c3ffc000e1ffffc07f11c719fc3ffffffffffe003fffffffff800607fe00073ffffe03fffe3fffe1ffcfff9fff3003fffffffffc00001ff0003fc7fff01f8431843f000000000000001fffffffffe000007f0000fe3fff80fc218c21f8000000000000003fffffffff000023fc000ffffffc07e10c610fc000000000000000fffffffff800019fe0007fffffe03f0863087e0000000000000003ffffffffc0020fff0003ffff400007fc1ffef0fffffffffff80007fffffffe001078f8001fff8000000000000007ffffffffffc0000ffffffff000c38700003ff8000000000000003ffffffffffe0000000fffff80061c78000187c000000000000000fffffffffff000000007fffffff0fc40000c1e0c00004ff1cfff07ffffffffff8000000007ffffff87e2000060f0ff80f9ff8ffcf87fffffffffff000000001ffffffc3f1c000f060ffc078ffc7fe3c3fffffffffffc000000007fffffe1ffe00070307fe03c7fe3ff1e1ffffffffffff800000001ffffff0fff00039f803f01ffff1ffff0ffffffffffffe000000007ffffe07ff8001ffe00f80ffff8ffff87ffffffffffff800000003fffff017fffdfffc007c07ffc007ffc0fffffffffffff00000001fffffe0000000000073e03ffe003ff0000fffffffffffc0000000ffffff000000000003ff01fff000ff80007fffffffffff80000003fffffc00000000003ff80ffe0001fc0003ffffffffffff8000001fffffffc70787dfffffc07ff0000fe00011fffc7ffe0000000001fffffffe3c3c0ffffffe03ff80007f00008fffe3fff0000000000ffffffff1e1f03ffffff01ffc0003f80006ffffbfff80000000007fffffffff0ff9fffff380ffe0001fc0003ffffffffc0000000003fffffffff87fffffff9c07ffffffffffffffffffffe0000000001fffffffffc3fffffffce03fffffffffffffffffffff0000000001fffffffffe1fffefbeff01fffffffffffffdffdffff8000000000ffe79ffffe0fff17df7f80fffffffffffffeffeffffc000000000ffe187fe0007ff8fffffc07ffffffffffffe3fe3fffe0000000007ff0c3ff0003fff8e38fe03ffbffffdfffff1ff1ffff000000000fff861ff8001fffc71c7f01ffcffffe7ffff8ff8ffff800000000ffffffffc000fffe38e3f80fffffffffffffffffffffc00000001ffffffffe0007ffffffffc07ffffffffffffffffe3ffe';
+const sites687='000000007ffffffe003ffffffffe00007fffffc007fffffffffff800000001fffffffffffff9f3ffffe003ffffffc1ffffffffffffc00000000783fffffffffff07fffff001ffffffe0ffffffffffffe000000000003ffffff06188230c7fc01fffffff07ffff03ffffff0000000000007fffff8108410843fe00fffffff83ffff81ffffff8000000000000ffffff084208421ff007ffffffc1ffffc0ffffffc0000000000001fffc78e7104738ffc07ffffffe0ffffe07fffffe00000000000007ffe37e7c83f9fffe03f8f007807ffff03ffffff00000000000001ffc00000000007ff01fc7803c03ffffc7ffffff800000000000007f800000000001ff80fe3c01e01ffffe3ffffffc00000000000001fc000000000007fc07fbe00fa0fffff1ffffffe000000000000007e0000000000027e03fff007f07ffff8fffffffffffc0000000001f064c3dc1f3411f01fff803f83ffffc3fffffffffe00000000000787e3ffe0fe709f80fffc01fc1ffffe1fffffffffc000000000003c300fffe7e003fc07f1e47b80bf9fd0fffffffffc0000001e0001e1847fffff0000000000000000000007ffffffff80000000fc0006043fffff8fe00000000000000000003ffffffff800000007f0003070f8001c0780000000000000000001ffffffff000000007fc00083e7c000e03e0000000000000000000ffffffff000000007ff00061f9e000707fefe03f1c00797e03b3ffffffffe000000007ff80030f8f0003ffffff01f84e0e4ff07ffffffffffe000000007ffe00087c600007fffff80f1070704707ffffffffffe00000001ffff00043ff00003fffffc078c783c63c3ffffffffffe0000000fffff80020ff80001fffffe03e41c1c13e1fffffffffff0000ffffffffc00107fc0000fffe3f01fc460c47f07ffffffffff8001ffffffffe00007ff8001e3ff1f80fe230633f83ffffffffffc001fffffffff00083ffc000e1ffffc07f118319f83ffffffffffe003fffffffff800207fe00073ffffe03fffc1fffe1e7cfcf8fcf0003fffffffffc00001ff0003fc7fff01f8420843f000000000000001fffffffffe000007f0000fe3fff80fc210421f8000000000000003fffffffff000023fc000ffffffc07e108210fc000000000000000fffffffff800019fe0007fffffe03f0841087e0000000000000003ffffffffc0020fff0003fff800000000000000dfdfffdfff980007fffffffe001038f8001fff8000000000000007ffffffffffc0000ffffffff000838700003ff8000000000000003ffffffffffe0000000fffff80041c78000187c000000000000001fffffffffff000000007fffffff0fc40000c1c0000000000000007ffffffffff8000000007ffffff87e2000060e0ff80f9ff07fcf83fffffffffff000000001ffffffc1f1c000f0607fc078ff83fe383fffffffffffc000000007fffffc1ffe00070303fe03c7fc1ff1e1ffffffffffff800000001fffffe0fff00039f803f01fffe0ffff0ffffffffffffe000000007ffffe07ff8001ffe00f80ffff07fff83ffffffffffff800000003fffff00000000000007c07ffc007ff80fffffffffffff00000001fffffe0000000000073e03ffe003ff0000fffffffffffc0000000ffffff000000000003ff01fff000ff80007fffffffffff80000003fffffc00000000003ff80ffe0001fc0003ffffffffffff8000001ffffff00000000003ffc07ff0000fe00011fffc7ffe0000000001fffffffe3c3c0ffffffe03ff80007f00008fffe3fff0000000000ffffffff1e0f03ffffff01ffc0003f80006ffffbfff80000000007fffffffff07f9fffff380ffe0001fc0003ffffffffc0000000003fffffffff07fffffff9c07ffffffffffffffffffffe0000000001fffffffff83fffffffce03fffffffffffffffffffff0000000001fffffffffe1fffefbeff01fffffffffffffdffdffff8000000000ffe79ffffe0fff17df7f80fffffffffffffeffeffffc000000000ffe187fe0007ff8fffffc07ffffffffffffe3fe3fffe0000000007ff0c3ff0003fff8e38fe03ffbffffdfffff1ff1ffff000000000fff861ff8001fffc71c7f01ffcffffe7ffff8ff8ffff800000000ffffffffc000fffe38e3f80fffffffffffffffffffffc00000001ffffffffe0007ffffffffc07ffffffffffffffffe3ffe';
 function siteCell687(x,z){
  x=Math.fround(x);z=Math.fround(z);
  if(x< -123.3||x>89.3||z<.7||z>59.3)return false;
@@ -181,7 +183,24 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  stop.type=dig.type='button';stop.onclick=()=>end();dig.onclick=()=>digNow();
  const sand=treasureSand;
  const ok=(flying=!!flight)=>!signal.aborted&&!document.hidden&&available(flying);
- const flyHelp=()=>matchMedia('(pointer: coarse)').matches?'Fly · Drag to look · Use the stick to move':'Fly · WASD · Space / C · Shift boost · Scroll zoom · Enter to spawn';
+ const touch=matchMedia('(pointer: coarse)');
+ const flyHelp=()=>touch.matches?'Drag to look · Pinch to zoom · Hold Up or Down':'Fly · WASD · Space / C · Shift boost · Scroll zoom · Enter to spawn';
+ // Touch flight gets sustained vertical input instead of single-frame jumps.
+ const lift=node('div','','flyLift6815');
+ let finger=null,vertical=0;
+ function stopLift(){finger=null;vertical=0}
+ for(const [dir,label] of [[1,'↑ Up'],[-1,'↓ Down']]){
+  const b=node('button',label);b.type='button';lift.append(b);
+  b.setAttribute('aria-label',dir===1?'Raise camera':'Lower camera');
+  b.onpointerdown=e=>{
+   if(!flight||pending||e.button!==0||finger!==null)return;
+   e.preventDefault();e.stopPropagation();b.setPointerCapture?.(e.pointerId);
+   finger=e.pointerId;vertical=dir
+  };
+  b.onpointercancel=b.onpointerup=b.onlostpointercapture=e=>{if(finger===e.pointerId)stopLift()};
+  b.onclick=e=>{if(!e.detail&&flight&&!pending)flight.at.y=clip(flight.at.y+dir*5,.33,420)}
+ }
+ root.append(lift);signal.addEventListener('abort',()=>lift.remove(),{once:true});
  function release14(message){
   clearTimeout(pending?.timeout);pending=null;spawn.disabled=false;
   if(message)status.textContent=message
@@ -206,7 +225,10 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  }
  function end(message){
   if(!flight&&!hunt)return;
-  if(flight){release14();cam.zoom=flight.zoom;cam.updateProjectionMatrix()}
+  if(flight){
+   release14();stopLift();cam.zoom=flight.zoom;cam.far=flight.far;
+   delete cam.userData.survey6815;cam.updateProjectionMatrix()
+  }
   hunt=flight=null;looking=false;held.clear();seq++;hud.hidden=true;delete root.dataset.shore173;input.resetRide();
   if(message)report(message)
  }
@@ -218,7 +240,8 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   const guard=++seq;if(!await owner173()||signal.aborted||guard!==seq)return;
   end();if(!ok(true))return report('Finish your activity and return outdoors to fly.');
   const d=cam.getWorldDirection(new T.Vector3());
-  flight={at:cam.position.clone(),yaw:Math.atan2(d.x,-d.z),pitch:Math.asin(-d.y),zoom:cam.zoom};
+  flight={at:cam.position.clone(),yaw:Math.atan2(d.x,-d.z),pitch:Math.asin(clip(-d.y,-1,1)),zoom:cam.zoom,far:cam.far};
+  cam.userData.survey6815=true;cam.far=Math.max(1300,flight.far);cam.updateProjectionMatrix();
   show('flight');status.textContent=flyHelp()
  }
  function camera(){
@@ -228,11 +251,19 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  function flyStep(dt,x,z,dx,dy,jog,jump){
   if(pending)return;
   if(x||z||jump||held.size){const hint=flyHelp();if(status.textContent!==hint)status.textContent=hint}
-  const f=flight;f.yaw+=dx;f.pitch=clip(f.pitch+dy,-1.51,1.51);
-  const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=Math.cos(f.pitch),speed=dt*(jog?31:7);
-  const vert=Number(held.has('Space')||!!jump)-Number(held.has('KeyC'));
-  f.at.x=clip(f.at.x+speed*(x*c-z*s*k),-135,184);f.at.z=clip(f.at.z+speed*(x*s+z*c*k),-80,openSeaLimit+20);
-  f.at.y=clip(f.at.y+speed*(vert+z*Math.sin(f.pitch)),.33,75)
+  const f=flight;f.yaw+=dx;f.pitch=clip(f.pitch+dy,-1.51,Math.PI/2);
+  // Preserve precise low passes, then accelerate smoothly for aerial surveys.
+  // At steep downward angles, pan over the ground without diving straight down.
+  const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=Math.cos(f.pitch);
+  const height=clip((f.at.y-7)/90,0,1),scale=1+3.5*height;
+  const speed=dt*(jog?31:7)*scale,pad=BWPad.current();
+  const vert=Number(held.has('Space')||!!jump||vertical===1||BWPad.pressed('jump',pad))-
+             Number(held.has('KeyC')||vertical===-1||BWPad.pressed('crouch',pad));
+  const pan=clip((f.pitch-1.08)/.38,0,1)*height;
+  const fore=z*(k+(1-k)*pan);
+  f.at.x=clip(f.at.x+speed*(x*c-fore*s),-260,184);
+  f.at.z=clip(f.at.z+speed*(x*s+fore*c),-80,openSeaLimit+20);
+  f.at.y=clip(f.at.y+speed*(vert*(jog?1:1.65)+z*Math.sin(f.pitch)*(1-pan)),.33,420)
  }
  function key(e){
   if(flight&&e.type==='keydown'&&(e.code==='Enter'||e.code==='NumpadEnter')&&
@@ -246,7 +277,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   }
  }
  for(const name of ['keydown','keyup'])window.addEventListener(name,key,{signal,capture:true});
- window.addEventListener('blur',()=>{held.clear();if(hunt)end()},{signal});
+ window.addEventListener('blur',()=>{held.clear();stopLift();if(hunt)end()},{signal});
  canvas.addEventListener('pointerdown',e=>{if(hunt&&e.pointerType==='mouse'&&e.button===0)looking=true},{signal});
  for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{looking=false},{signal});
  canvas.addEventListener('pointermove',e=>{
@@ -303,6 +334,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
     const valid=()=>hunt===g&&ok()&&Math.hypot(g.cx-data.cx,g.cz-data.cz)<.35;
     if(!await job517('dig',3300,'Excavating the signal',valid,[data.cx,data.cz])||!valid())return
    }
+   if(globalThis.BWActivities?.deny('detect',report))return end();
    const r=await rpc(action,data);if(hunt!==g)return;
    if(action==='begin'){g.session=r.session;g.tier=r.tier;g.next=0;g.msg=0}
    else if(action==='dig'){
@@ -319,6 +351,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  }
  function digNow(){if(!hunt?.ready)return;if(hunt.busy)hunt.queued=true;else sample('dig')}
  function start(h){
+  if(globalThis.BWActivities?.deny('detect',report))return;
   end();if(!ok()||m.y>.25||!sand(m.x,m.z)||!sweepSite687(m.x,m.z))return report('Stand on dry beach sand, then choose your detector in Backpack → Gear.');
   show('hunt');status.textContent='Starting sweep…';
   hunt={tier:h.tier,u:0,v:1,toU:0,toV:1,tone:0,next:0,msg:0,seq:++seq};sample('begin')
@@ -327,6 +360,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   if(!flight&&!hunt)return;
   if(!ok()){end();return}
   if(flight){flyStep(dt,x,z,dx,dy,jog,jump);return}
+  if(globalThis.BWActivities?.deny('detect',report))return end();
   if(m.y>.25||!sand(m.x,m.z)||!sweepSite687(m.x,m.z)){end('Detector stowed. Return to the sand to sweep.');return}
   const g=hunt,now=performance.now();
   if(!looking&&!input.freeLook&&!g.digging){
@@ -375,6 +409,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  return {start,fly,end,ack14,display,step,camera,pose,visual,resetVisual,receive,
   get looking(){return looking||!!input.freeLook},get flying(){return !!flight},get scanning(){return !!hunt},
   get packet(){return hunt?.session?{tier:hunt.tier,u:hunt.u,v:hunt.v}:null},
-  zoom(n){if(!flight)return false;cam.zoom=clip(cam.zoom*Math.exp(-n),.66,5);cam.updateProjectionMatrix();return true}
+  range(far){if(!flight)return far;flight.far=far;return Math.max(1300,far)},
+  zoom(n){if(!flight)return false;cam.zoom=clip(cam.zoom*Math.exp(-n),.36,5);cam.updateProjectionMatrix();return true}
  }
 }

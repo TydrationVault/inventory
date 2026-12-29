@@ -1,31 +1,13 @@
 // One atlas for timber, hardware, woven canvas, plants and the warm shade
 // lamps. Each repeated assembly has its own shared instance buffer.
-import {courtStraights,courtBends} from './court-walk6810.js';
+import {courtBends} from './court-walk6810.js';
 import {sportsAndDunes} from './shore-games.js';
-import {paths,stairLink,mainWalk,pathLamps,pathStuds,cabins,umbrellas,seats,towels687} from './hub-layout.js';
+import {deckRuns,pathLamps,pathStuds,pathBeds,cabins,umbrellas,seats,towels687} from './hub-layout.js';
 const pi=Math.PI,tau=pi*2,sides=[-1,1];
 const pine='wood:#eeb475',blond='wood:#f6cd8b',teak='wood:#a96943',oak='wood:#cc8651';
 const brass='metal:#d49e55',iron='metal:#384958',mint='paint:#1ab7a6',marine='paint:#134861';
 const cream='fabric:#fff1ce',coral='fabric:#ff694b',turquoise='fabric:#1bafae',saffron='fabric:#ffb532';
 const cord='rope:#f2c183',lit='glow:#ffdf9c';
-
-function walkway(b,[l,r,t,d]){
- const alongZ=d-t>r-l,length=alongZ?d-t:r-l,width=alongZ?r-l:d-t;
- const count=Math.ceil(length/.296),pitch=length/count;
- const segment=(u,v,w,h,material,y=.004,thick=.046)=>{
-  const x=alongZ?l+u:l+v,z=alongZ?t+v:t+u;
-  b.box(x,y,z,alongZ?w:h,thick,alongZ?h:w,material)
- };
- for(let i=0;i<count;i++){
-  const v=(i+.5)*pitch,m=[pine,blond,oak,pine,oak,pine,blond][i%7];
-  segment(width/2,v,width-.147,pitch-.009,m);
-  if(!(i%2))for(const u of [.144,width-.144])segment(u,v,.029,.029,iron,.028,.004)
- }
- for(const u of [.034,width-.034]){
-  segment(u,length/2,.064,length-.006,teak);
-  segment(u,length/2,.017,length-.006,blond,.028,.004)
- }
-}
 
 function recliner(b){
  // The canvas stretches from a sloping backrest into a low seat, over
@@ -205,39 +187,79 @@ function torch688(b){
  post(1.884,1.904,.054,.054,brass);
  post(1.904,1.942,.028,.024,cap)
 }
-// Wedge-cut planks follow the radius of each bend. Trim and nail pitch
-// match the straight paths without boxes overlapping at the inside edge.
+// Cross-cut cedar in running widths. Both straight and wedge-shaped
+// treads use the same 9 mm joint, rounded arris and recessed screw heads.
+const stain=['#efa967','#f5c28b','#edb985','#e9ac72','#dc9f69','#efb982','#eab47e','#d49665','#f3bf89'];
+const base='wood:#704832',lip='wood:#eebf90';
+function plank(b,p,l,r,a,z,i){
+ const seed=(Math.imul(13007,i)+Math.imul(i,i)*311)>>>0;
+ const m='cedar'+((seed>>>8)%3)+':'+stain[(seed>>>4)%stain.length];
+ const f=p(l,a+.012),g=p(r,a+.012),h=p(r,z-.012),k=p(l,z-.012);
+ // Clockwise and counterclockwise runs are drawn double sided. Give
+ // every top face an upward normal and keep the long UV along the grain.
+ const flip=(g[2]-f[2])*(k[0]-f[0])<(g[0]-f[0])*(k[2]-f[2]);
+ if(seed&512){if(flip)b.quad(k,h,g,f,m);else b.quad(h,k,f,g,m)}
+ else if(flip)b.quad(g,f,k,h,m);else b.quad(f,g,h,k,m);
+ for(const s of [-1,1]){
+  const v=s<0?a:z,u=v-s*.0045;
+  b.quad(p(l,u,.019),p(r,u,.019),p(r,v-s*.012),p(l,v-s*.012),s<0?lip:oak);
+  b.quad(p(l,u,.019),p(r,u,.019),p(r,u,-.052),p(l,u,-.052),teak);
+  const [x,,y]=p(s<0?l+.073:r-.073,(a+z)*.5);
+  if(i%2===0)b.box(x,.028,y,.024,.003,.024,iron)
+ }
+}
+function edge(b,p,s,d,a,z){
+ const inner=d-s*.082;
+ b.quad(p(d,a),p(d,z),p(inner,z),p(inner,a),'wood:#af7854');
+ b.quad(p(d,a),p(d,z),p(d,z,-.052),p(d,a,-.052),teak);
+ b.quad(p(inner,a),p(inner,z),p(inner,z,-.052),p(inner,a,-.052),base);
+ b.quad(p(inner,a,.027),p(inner+s*.008,a,.029),p(inner+s*.008,z,.029),p(inner,z,.027),blond)
+}
+function walkway(b,{vertical,lo,hi,a,b:z,sides:edges}){
+ const p=(u,v,h=.027)=>vertical?[u,h,v]:[v,h,u];
+ const n=Math.max(1,Math.round((z-a)/.283)),pitch=(z-a)/n;
+ const l=lo+(edges.includes(-1)?.088:.0045),r=hi-(edges.includes(1)?.088:.0045);
+ b.quad(p(lo,a,.009),p(hi,a,.009),p(hi,z,.009),p(lo,z,.009),base);
+ for(let i=0;i<n;i++)plank(b,p,l,r,a+i*pitch,a+(i+1)*pitch,Math.round(a*31)+i);
+ for(const side of edges){
+  const d=side<0?lo:hi;
+  for(let j=0;j<n;j+=11)edge(b,p,side,d,a+j*pitch,a+Math.min(j+11,n)*pitch)
+ }
+}
 function elbow(b,{x,z,k,r,half}){
- const n=Math.ceil(pi*r/.592),pitch=pi*.5/n;
- const p=(a,d,h=.027)=>[x+Math.cos(a)*(r+d),h,z+Math.sin(a)*(r+d)];
+ const length=pi*.5*r,n=Math.round(length/.283),pitch=length/n;
+ const p=(u,v,h=.027)=>[x+Math.cos(k*pi*.5+v/r)*(r+u),h,z+Math.sin(k*pi*.5+v/r)*(r+u)];
  for(let i=0;i<n;i++){
-  const a=k*pi*.5+i*pitch,c=a+pitch;
-  const plank=(l,w,m,g=0,h=.027)=>b.quad(p(a+g,l,h),p(c-g,l,h),p(c-g,l+w,h),p(a+g,l+w,h),m);
-  plank(.074-half,2*half-.148,[pine,blond,oak,pine,oak,pine,blond][i%7],.0045/r);
-  for(const s of sides){
-   const d=s*(half-.034);
-   plank(d-.032,.064,teak);
-   plank(d-.0085,.017,blond,0,.030);
-   const edge=s*half;
-   b.quad(p(a,edge),p(c,edge),p(c,edge,-.017),p(a,edge,-.017),teak);
-   if(!(i%2)){
-    const [u,,v]=p(a+pitch*.5,s*(half-.144));
-    b.box(u,.028,v,.029,.004,.029,iron)
-   }
-  }
+  const a=i*pitch,c=(i+1)*pitch;
+  b.quad(p(-half,a,.009),p(half,a,.009),p(half,c,.009),p(-half,c,.009),base);
+  plank(b,p,-half+.088,half-.088,a,c,i+13*k);
+  for(const s of sides)edge(b,p,s,s*half,a,c)
+ }
+}
+// Cast brass solar markers are embedded almost flush with the wood.
+function marker(b){
+ b.box(0,.029,0,.133,.008,.235,iron);
+ b.box(0,.034,0,.12,.005,.221,brass);
+ b.box(0,.037,0,.095,.004,.191,'glass:#244760');
+ for(const z of [-.072,.072])b.box(0,.04,z,.087,.004,.038,lit);
+ for(const x of [-.02,.02])b.box(x,.039,0,.004,.002,.094,'metal:#76a6bc')
+}
+function shoreBed(b){
+ tuft(b);
+ for(const [x,z,r] of [[.2,.243,.099],[.15,.421,.073],[-.059,.316,.055]]){
+  const tip=j=>[x+r*Math.sin(j*.223),.014,z+r*Math.cos(j*.223)];
+  const center=[x,.039,z];
+  for(let j=-4;j<4;j++)b.tri(center,tip(j),tip(j+1),j%2?cream:'fabric:#f7b593')
  }
 }
 function beachLink(b){
- for(const span of courtStraights)walkway(b,span);
+ for(const run of deckRuns)walkway(b,run);
  for(const bend of courtBends)elbow(b,bend);
-
+ // Use the same boards all the way through the TYDAL RUSH front gate.
+ walkway(b,{vertical:false,lo:28.4,hi:32,a:98,b:102,sides});
+ for(const [x,z,yaw] of pathStuds)b.repeat('Brass solar path lights',x,0,z,yaw,marker);
+ for(const [x,z,yaw,scale] of pathBeds)b.repeat('Sea oats and scallops',x,0,z,yaw,shoreBed,scale);
  for(const [x,z] of pathLamps)b.repeat("Split bamboo • woven tiki torches",x,0,z,0,torch688);
- walkway(b,stairLink);
- for(const span of mainWalk)walkway(b,span);
- for(const [x,z] of pathStuds){
-  b.box(x,.030,z,.131,.008,.235,brass);
-  b.box(x,.036,z,.083,.006,.166,lit)
- }
 }
 export function buildHub(kit){
  sportsAndDunes(kit,tuft);

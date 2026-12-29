@@ -29,6 +29,7 @@ export function launcher674(opts){
  const near=()=>!busy()&&ready()&&atLaunchPost(m);
  function ask(){
   if(!near())return false;
+  if(globalThis.BWActivities?.deny('launch',notice))return true;
   if(seq){notice('The compass is closing. Try again in a moment.');return true}
   const node=document.createElement('div');node.className='rent673';
   node.innerHTML='<div class="price">Compass catapult · 50 tickets</div><div>Walk to the compass automatically, launch above the pier and steer your glider back down. The glider opens and lands for you.</div><button class="gold" data-primary654>Catapult Me (50 Tickets)</button><button>Cancel</button>';
@@ -38,6 +39,7 @@ export function launcher674(opts){
    if(!node.isConnected||yes.disabled)return;
    yes.disabled=true;win.close();
    if(seq||!near())return notice('Return to the red switch when the compass is clear.');
+   if(globalThis.BWActivities?.deny('launch',notice))return;
    pending=Date.now();lock(true);
    if(!packet('buy')){pending=0;lock(false);notice('Reconnect to use the catapult.')}
   };

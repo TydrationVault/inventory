@@ -24,6 +24,7 @@ export function quadSeats6812(o,base){
  root.append(style,prompt);
  function request(op,data){
   if(pending&&op!=='leave')return;
+  if((op==='board'||op==='open')&&globalThis.BWActivities?.deny('atv',notice))return;
   if(packet(op,data)){pending=op;until=Date.now()+6800}
   else notice('Reconnect to the Boardwalk to continue.')
  }

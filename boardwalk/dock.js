@@ -6,7 +6,7 @@ export const railR=radius-.19, steps=50, turn=2*Math.PI/steps;
 // Globe garlands attach to slim wooden uprights along the outside rail.
 // The centre stays open above the compass and the left ladder exit.
 // Place the posts between cabinets, clear of the ladder and behind the new vault.
-const anchors=[4,6.1,11,14,18.9,22.4,27.6,30.4,33.35,41.65,43.8,46];
+const anchors=[6.1,11,14,22.4,27.6,33.35,41.65,46];
 export const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
 // Six positions on the outside of the fishing T. Keep the two retired
 // IDs as aliases so saved quests and in-flight receipts remain valid.
@@ -51,7 +51,7 @@ export const dockSolids=[
  [post.x-.245,post.x+.245,post.z-.245,post.z+.245,pierY,pierY+1.43,'wood'],
  [counter.x-.07,counter.x+pierPlan.depth,counter.z-1.4,counter.z+1.4,pierY,pierY+3.04],
  ...hubStringSolids,
- ...[-1,1].flatMap(s=>[119.32,125.70,132.12,138.14].map(z=>{
+ ...[-1,1].flatMap(s=>[119.32,138.14].map(z=>{
   const x=s*1.91,half=z===119.32?.16:.10;
   return [x-half,x+half,z-half,z+half,pierY,pierY+4.1]
  })),

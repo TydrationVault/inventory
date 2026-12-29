@@ -13,7 +13,7 @@ export function surfPilot(lane){
  const [x,z]=lanes[lane];
  const s=createRide('surfboard',{x,z});
  const face={};
- let phase='lineup',first=true,started=false,waited=0,clock=0;
+ let headingOut=false,phase='lineup',first=true,started=false,waited=0,clock=0;
  const steerTo=heading=>clamp(2.4*turn(heading,s.yaw)-.29*s.rate,-1,1);
  const headingTo=(toX,toZ)=>Math.atan2(toX-s.x,s.z-toZ);
  const paddle=(heading,dt,time,speed=1)=>{
@@ -42,8 +42,14 @@ export function surfPilot(lane){
   tick(dt,time){
    clock+=dt;
    if(s.boardStep){
-    phase='return';started=false;
-    s.walkX=clamp((x-s.x)*.29,-.55,.55);s.walkZ=.72;
+    started=false;
+    // Walk out of the wash with the board before turning back to sea.
+    // The same launch depth and foot placement drive the player.
+    if(s.boardStep==='land'||s.boardStep==='coast')headingOut=false;
+    if(s.z<60.93)headingOut=true;
+    phase=headingOut?'return':'shore';
+    s.walkX=clamp((x-s.x)*.29,-.42,.42);
+    s.walkZ=headingOut?.54:-.43;
     driveRide(s,dt,0,1,false,time,clear);
     return
    }
@@ -53,6 +59,11 @@ export function surfPilot(lane){
     const lost=f.height<.36||f.offset<-.79*f.span||f.offset>.34||
       s.rest>.65&&s.gliding;
     if(!lost){trim(f,dt,time);return}
+    if(s.z<73&&s.vz<-.2){
+     // Follow the long foam glide all the way to the shallow-water stop.
+     paddle(headingTo(x,59),dt,time,1);
+     return
+    }
     // A missed wave or spent shore break is a paddle, including the
     // normal stand-to-prone transition. Keep the board's momentum.
     leaveWave(s)
@@ -60,7 +71,7 @@ export function surfPilot(lane){
    if(phase==='ride'){phase=s.z<86?'shore':'return';started=false}
    if(phase==='shore'){
     paddle(headingTo(x,58.5),dt,time);
-    if(s.z<60.62)phase='return';
+
     return
    }
    if(phase==='return'){
@@ -110,7 +121,7 @@ export function surfVisitors(parent,make,visible,animate){
     g.tintSurf657=true
    }
    g.model.group.userData.ride518=s;
-   if(update)animate(g,time,s.boardStep==='carry',null,'surfboard');
+   if(update||s.boardStep&&s.boardStep!=='carry')animate(g,time,s.boardStep==='carry',null,'surfboard');
    craft.animate(time,Math.abs(s.speed),false,s,{model:g.model,pivot:p})
   }
  }

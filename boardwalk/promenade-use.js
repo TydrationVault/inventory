@@ -38,6 +38,9 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
   if(lens.active){lens.leave();return}
   const q=near()?.fixture;
   if(!q||q!==k.fixture)return;
+  // All paid snack deliveries, bin use, scope exits and standing up remain available.
+  if(q.kind!=='bin'&&!(q.kind==='bench'&&player.kind==='sit')&&
+   globalThis.BWActivities?.deny(q.kind,say))return;
   const guide=(title,key)=>btn(title,()=>track(key));
   input.cancelRun();input.stand();
   switch(q.kind){

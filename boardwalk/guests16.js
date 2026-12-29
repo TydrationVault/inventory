@@ -181,7 +181,7 @@ export function visitors16(scene,signal,speech,requestVault){
     continue
    }
    const spin=scene.userData[key];
-   if(!engaged||quiet||locals.some(p=>p&&Math.hypot(stand.x-p.x,stand.z-p.z)<3.35)){
+   if(globalThis.BWActivities?.open(stand.id)===false||!engaged||quiet||locals.some(p=>p&&Math.hypot(stand.x-p.x,stand.z-p.z)<3.35)){
     if(g.task)spin?.(-1);
     g.task=0;m.pull=0;continue
    }
@@ -194,7 +194,9 @@ export function visitors16(scene,signal,speech,requestVault){
  function tick(t,dt,cam,locals,other,quiet,seated,alpha){
   const now=roomTime518(),range=cam.userData.telescope518?130:52,me=locals[0];
   for(const mesh of draws)mesh.count=0;
-  for(const [i,game] of games.entries()){
+  // NPC matches share the room clock. Reopening resumes the live rally.
+  const volley=globalThis.BWActivities?.open('volley')!==false;
+  if(volley)for(const [i,game] of games.entries()){
    const {ball,x,z}=game;onCourt(rally(now,i,ball),x,z);
    if(visible(v.set(ball.x,ball.y,ball.z),cam,range+5)){
     submit(balls,ball.x,ball.y,ball.z,now*3.3,now*2.5,.6,1);
@@ -219,6 +221,7 @@ export function visitors16(scene,signal,speech,requestVault){
     m.celebrate=g.celebrate658&&t<g.celebrate658.end?t-g.celebrate658.start:-1
    }
    if(ball){
+    if(!volley)continue;
     onCourt(rallyPlayer(ball,g.team,m),g.x,g.z)
    }
    const x=m.x,z=m.z;
@@ -248,7 +251,7 @@ export function visitors16(scene,signal,speech,requestVault){
    if(!g.bench&&!m.swim667&&jump<2.6)shade(p.x,p.y,p.z,.87-jump*.23);
    if(!quiet&&!g.punchReturn667&&me&&Math.abs(p.y-me.y)<1.86&&(p.x-me.x)**2+(p.z-me.z)**2<60){
     g.model.height=(ball?1.8:wardrobe.height)+jump-(m.crouch||0)-(g.bench?.29:0);
-    if(!ball||m.tap>-.21&&m.tap<.5)speech.say(g,g.topic)
+    if(!ball||m.tap>-.21&&m.tap<.5)speech.say(g,!volley&&g.topic==='volley'?'sit':g.topic)
    }
   }
   for(const mesh of draws){

@@ -90,6 +90,7 @@
   }
   window.addEventListener("online",resume);
   async function checkout(k,n,pack=false){
+   if(globalThis.BWActivities?.deny('shop',toast))return;
    const cents=price(k,n,pack);
    if(cents==null||order||!visit()?.inside)return;
    const uid=api.me();
@@ -144,7 +145,7 @@
    }
   }
   async function shop(tab="Featured",which="paid",target=0){
-   if(!visit()?.inside||order)return;
+   if(!visit()?.inside||order||globalThis.BWActivities?.deny('shop',toast))return;
    current?.close();const uid=api.me(),visitAtOpen=visit();
    const host=current=dialog("Pier Shop",()=>{if(current===host)current=null});
    host.classList.add("bw6-store");

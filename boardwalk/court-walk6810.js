@@ -3,7 +3,7 @@
 import {stairPairs} from './promenade-layout.js';
 import {marinaX,moor} from './fishing-route5166.js';
 import {service} from './garage-layout.js';
-const half=1.16,r=3.12,step=Math.PI/2,west=-57.8,north=10.72,south=45.1;
+const half=1.4,r=3.12,step=Math.PI/2,west=-57.8,north=10.72,south=45.1;
 const [[x0,z0],[x1,z1]]=stairPairs.map(({to,z})=>[-to,z]);
 const angle=(x,z,k)=>({x,z,k,r,half});
 const near=-14.35,far=-15;
@@ -38,9 +38,9 @@ export function courtWalk(x,z){
  return false
 }
 export const courtLights=[
- [-11.1,z0+1.64],[-11.1,z1-1.64],
- ...[-19,-28,-37,-46,-55].map((x,i)=>[x,north+(i%2?-1:1)*1.64]),
- ...[-19,-27,-35,-45,-53].map((x,i)=>[x,south+(i%2?1:-1)*1.64]),
- ...[17.3,25.5,33.7,41.9].map((z,i)=>[west+(i%2?1:-1)*1.64,z]),
- [marinaX+1.64,50.5],[-63.1,service[1]+1.64]
+ [-11.1,z0+1.86],[-11.1,z1-1.86],
+ ...[-19,-28,-37,-46,-55].map((x,i)=>[x,north+(i%2?-1:1)*1.86]),
+ ...[-19,-27,-35,-45,-53].map((x,i)=>[x,south+(i%2?1:-1)*1.86]),
+ ...[17.3,25.5,33.7,41.9].map((z,i)=>[west+(i%2?1:-1)*1.86,z]),
+ [marinaX+1.86,50.5],[-63.1,service[1]+1.86]
 ];

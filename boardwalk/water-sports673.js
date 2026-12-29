@@ -330,6 +330,7 @@ export function waterSports673(opts){
   target.y=sprayPoint673(target.x,target.z).y;
   return target
  }
+ const closed=side=>globalThis.BWActivities?.deny(side===0?'parasail':side===3?'tube':'cannon',notice);
  const packet=(op,side,more)=>send({t:'water673',op,side,...more});
  const on=(el,ev,fn)=>el.addEventListener(ev,fn,{signal});
  control('left',-1);control('right',1);
@@ -378,6 +379,7 @@ export function waterSports673(opts){
  }
  function coverGuest(side,guest){
   if(active()||pending!=null||!isTour(side)||!ready()||!guest)return false;
+  if(closed(side))return true;
   const name=others.get(guest)?.username;
   if(!name)return false;
   const panel=document.createElement('div');panel.className='rent673';
@@ -402,6 +404,11 @@ export function waterSports673(opts){
   const host=msg.op==='invited',side=msg.side,pay=msg.pay,total=price(side);
   if(!isTour(side)||!msg.token||!msg.guest||!(msg.ms>0)||!(host?msg.id===meId:msg.guest===meId))return;
   if(invitation?.token===msg.token)return;
+  if(closed(side)){
+   packet(host?'cancel':'decline',side,{token:msg.token});
+   if(host&&requested?.guest===msg.guest&&pending===side)clearOffer();
+   return
+  }
   const split=pay==='split',fee=split?total/2:host?total:0;
   const invalid=(!split&&pay!=='gift')||msg.fee!==fee||msg.total!==total;
   if(invalid||active()||invitation||!host&&(pending!=null||!ready()||side===0&&Date.now()<coastUntil)||
@@ -432,10 +439,12 @@ export function waterSports673(opts){
   const safeAt=performance.now()+500;
   ask.onclick=()=>{
    if(invitation!==req||performance.now()<safeAt||host||!split)return;
+   if(closed(side))return clearOffer(true);
    clearOffer();packet('decline',side,{token:req.token,requestGift:true})
   };
   yes.onclick=()=>{
    if(invitation!==req||performance.now()<safeAt||host)return;
+   if(closed(side))return clearOffer(true);
    if(Date.now()>=req.until||side===0&&Date.now()<coastUntil)return clearOffer(true);
    const {token}=req;clearOffer();
    if(!ready()||active()){packet('decline',side,{token});return}
@@ -449,6 +458,9 @@ export function waterSports673(opts){
  function start(side,guest=null,pay=null){
   if(guest&&pay!=='split'&&pay!=='gift')return;
   if(pending!=null||active())return;
+  // A synced turn may already be paid. Rejoin it even after closing.
+  const current=states[side];
+  if(!(current?.id===meId&&current.until>Date.now())&&closed(side))return;
   if(!side&&Date.now()<coastUntil){notice('After firing, wait '+Math.ceil((coastUntil-Date.now())/1000)+'s to parasail.');return}
   pending=side;pendingAt=Date.now();
   if(guest){
@@ -468,6 +480,7 @@ export function waterSports673(opts){
    if(s.id===meId)start(side);else notice('Cannon in use · '+Math.ceil((s.until-Date.now())/1000)+'s left');
    return true
   }
+  if(closed(side))return true;
   const panel=document.createElement('div');panel.className='rent673';
   panel.innerHTML='<div class="price">10 tickets · 6 bursts · 30 seconds</div><div>Turn a full circle and spray up to 55 m. Mini-games and quest conversations are protected. A hit gives 30 seconds of immunity.</div><div>One turn per minute. Wait 20 seconds after firing to parasail.</div><button class="gold" data-primary654>Start for 10 tickets</button><button>Cancel</button>';
   const win=openWin({title:'Water cannon',node:panel});
@@ -642,6 +655,7 @@ export function waterSports673(opts){
   const now=Date.now();
   soaked.tick();
   if(syncAt===0&&packet('sync',0))syncAt=now;
+  if(invitation&&closed(invitation.side))clearOffer(true);
   if(invitation){
    const seconds=Math.ceil((invitation.until-now)/1000);
    if(seconds<=0){clearOffer(true);notice('Invitation expired.')}

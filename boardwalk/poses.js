@@ -653,12 +653,12 @@ export function actions(v,r,group){
    }
    return
   }
-  function holdRail(reachOut=0,curl=1,lower=0){
+  function holdRail(reachOut=0,curl=1,lower=0,board=false){
    // Wrap the lower rail under the right arm. Let the opposite arm
    // continue its gait or perform the handoff with the compass.
    const out=reachOut;
    reach('RightArm','RightForeArm','RightHand',
-    [-.313+.089*out,.982+.134*out-.075*lower,.049+.534*out+.17*lower],
+    [-.313+.089*out,.982+.134*out-(board?.34:.075)*lower,.049+(board?.09:.534)*out+.17*lower],
     [-1,-.105,-.16]);
    direct('RightHand','RightHandMiddle4',[.31-.04*out,-.91+.74*out,.28+.72*out]);
    v.fingers[0]=.86*curl*k
@@ -892,13 +892,9 @@ export function actions(v,r,group){
     return
    }
    if(surfStage==='surfboard'){
-    const ride=group.userData.ride518;
-    if(ride?.hand61>.45){
-     const bend=sin(Math.PI*(ride.hand61-.45)/.55);
-     if(bend>.02){crouch(.15*bend);body(.24*bend,0,-.08*bend,-.04*bend)}
-     holdRail(bend*.62,1,bend);
-     return
-    }
+    const ride=group.userData.lessonTransfer||group.userData.ride518;
+    const h=ride?.hand61||0;
+    if(h>=.97){holdRail();return}
     const bank=ride?.bank||0,drive=Math.min(1,Math.abs(ride?.speed??speed)/4.4);
     const upright=v.boardUpright651,paddle=1-upright;
     // Load the rear leg on the rail, compress into the bottom turn, then
@@ -907,28 +903,50 @@ export function actions(v,r,group){
     const pitch=ride?.pitch||0,steer=ride?.steer||0;
     const flex=Math.min(1,.55*edge+.32*Math.abs(steer)+.35*Math.abs(pitch)+.25*Math.abs(bank));
     const pulse=sin(3.3*surfTime),tuck=sin(Math.PI*upright);
-    const drop=(.11+.044*drive+.013*pulse+.212*flex+.144*tuck)*upright;
+    // A shared reversible transfer: lead foot steps over the rail,
+    // then the trail foot follows. Crouch and grasp before lifting.
+    const off=smooth((h-.31)/.33),reachDown=sin(Math.PI*smooth((h-.43)/.53));
+    const shift=sin(Math.PI*off),tuckArm=smooth((h-.33)/.32),weight=1-smooth((h-.84)/.13);
+    const drop=(.11+.044*drive+.013*pulse+.212*flex+.144*tuck)*upright*(1-off)+.268*reachDown;
     const feet=both.map(([side])=>pos(side+'Foot')[1]);
     for(let i=0;i<v.body.n;i++){
      W[16*i+13]-=drop;
-     W[16*i+12]+=(-.051+.095*roll)*upright;
-     W[16*i+14]+=(.048-.099*edge-.058*pitch)*upright
+     W[16*i+12]+=(-.051+.095*roll)*upright*(1-off)+.107*shift-.034*reachDown;
+     W[16*i+14]+=(.048-.099*edge-.058*pitch)*upright*(1-off)
     }
-    rot('Hips',Y,(-1.04+.14*steer)*upright);
+    rot('Hips',Y,(-1.04+.14*steer)*upright*(1-off));
     const sit=(group.userData.straddle651||0)*paddle,flat=paddle-sit;
     const roll65=.114*sin(2*Math.PI*(ride?.stroke65||0))*(ride?.effort65||0)*flat;
-    body((.228+.2*flex+.12*tuck)*upright-.205*flat+(.11+.018*pulse)*sit,
-     (.54+.12*steer+.037*pulse)*upright+roll65+.046*sin(surfTime*1.34)*sit,(.13+.25*roll-.38*bank)*upright,-.044-.97*flat);
-    rot('Neck',Y,(.70-.45*steer)*upright+.092*sin(surfTime*1.34+.38)*sit);
+    const balanceWeight=upright*(1-off);
+    body((.228+.2*flex+.12*tuck)*balanceWeight-.205*flat+(.11+.018*pulse)*sit+.54*reachDown,
+     (.54+.12*steer+.037*pulse)*balanceWeight+roll65+.046*sin(surfTime*1.34)*sit-.34*reachDown,
+     (.13+.25*roll-.38*bank)*balanceWeight+.31*reachDown,-.044-.97*flat+.15*reachDown);
+    rot('Neck',Y,(.70-.45*steer)*balanceWeight+.092*sin(surfTime*1.34+.38)*sit);
     for(const [side,g] of both){
+     k=weight;
      const front=g>0;
-     if(upright>.03)popLeg(side,front,upright,feet[+front]);
+     if(h>.31){
+      const u=smooth((h-(front?.31:.45))/.195),arc=sin(Math.PI*u);
+      const x=(front?.039:.068)*(1-u)+g*.125*u+(front?.195:.092)*arc;
+      const z=(.045+(front?.266:-.31)*group.scale.y)*(1-u)+g*.06*u;
+      const y=feet[+front]+(.195*arc+.105*(off-u))/group.scale.y;
+      reach(side+'UpLeg',side+'Leg',side+'Foot',[x/group.scale.x,y,z/group.scale.z],
+       [g*.21-.89*(1-u),.12,.97*u+(front?.83:-.44)*(1-u)]);
+      direct(side+'Foot',side+'ToeBase',[-.8*(1-u)+g*.065*u,-.46,.86*u+(front?.56:.06)*(1-u)])
+     }else if(upright>.03)popLeg(side,front,upright,feet[+front]);
      else boardLeg(side,g,sit,pulse);
-     const reach=front?.098:-.50;
-     const balance=[reach-.34*steer+.072*g*pulse,
+     const reachArm=front?.098:-.50;
+     const balance=[reachArm-.34*steer+.072*g*pulse,
       (front?1.09:.94)-.13*flex+.058*g*pulse+(.35*roll+.15*steer)*g,
       (front?.635:-.51)+.07*steer-.055*g*edge];
-     paddleArm65(side,g,ride,upright,balance)
+     paddleArm65(side,g,ride,upright,balance);
+     if(tuckArm&&front){
+      k=tuckArm*weight;arm('Left',[.25+.22*reachDown,.99+.08*reachDown,.11+.22*reachDown],[.06,-.9,.25]);k=1
+     }
+    }
+    if(tuckArm){
+     k=tuckArm;
+     holdRail(-.69*reachDown,1,reachDown,true);k=1
     }
     return
    }

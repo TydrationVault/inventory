@@ -138,6 +138,10 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   if(panel)panel.prepend(tip);else parent.append(tip)
  }
  const kaiStop="kaiGuide";
+ // Skip a closed station until it opens again. Never mark a stop complete.
+ const open=id=>globalThis.BWActivities?.open(id)!==false;
+ const nextStop=flags=>stops.find(([key,id])=>!flags[key]&&open(id)&&
+  (id!=='vaultlive'||flags.prize||open('wheel516')));
  const stops=[
   ["prize","wheel516","Spin the Ticket Wheel","Select Ticket Wheel, then Spin for free to win tickets and your first vault."],
   ["vault","vaultlive","Open your free vault","Choose Normal Item, then Open saved. Watch your first prize appear."],
@@ -189,7 +193,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   }
   function ctrlAvailable(){
    const ctrl=window.BWTutorial,quest=ctrl?.quest();
-   return stops.every(([key])=>t.flags[key])&&!t.flags.kai&&(!quest||quest.id!=="kai-01"||quest.state==="open")&&ctrl?.at(kaiStop)
+   return !nextStop(t.flags)&&open('stories')&&!t.flags.kai&&(!quest||quest.id!=="kai-01"||quest.state==="open")&&ctrl?.at(kaiStop)
   }
 
   const shopButton=button("Shop",()=>shop(),"bw6-shop");
@@ -239,13 +243,13 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    const blocked=Array.from(active).some(d=>d.open)||document.querySelector("dialog[open]")||v.win||v.award10||root.querySelector(".bw513-live,.bw511-arcade,.bw512-tour");
    shopButton.hidden=!!(blocked||v.menu||root.classList.contains("choosing18")||window.hall516?.fighting||root.querySelector(".bw-load:not([hidden])"));
    if(!ctrl)return;
-   const stop=stops.find(([k])=>!f[k]);
+   const stop=nextStop(f);
    const guide=f.intro&&enabled();
    const story=ctrl.quest();
    const startedStates=["active","ready","done"];
    const kaiStarted=f.kai||startedStates.includes(f.quests?.["kai-01"])||
      (story?.id==="kai-01"&&startedStates.includes(story.state));
-   const findingKai=!stop&&!kaiStarted;
+   const findingKai=!stop&&!kaiStarted&&open('stories');
    const route=guide?(stop?.[1]||(findingKai?kaiStop:null)):null;
    if(t.step!==route||t.ctrl!==ctrl){ctrl.route(route);t.step=route;t.ctrl=ctrl;if(route)track("stop",route)}
    welcomeCue(stop,guide&&!document.hidden,blocked);
@@ -267,6 +271,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
       touch()?"Tap the station button. ":"Press "+binding+" to interact. ";
     return say(id,title,prefix+info)
    }
+   if(!kaiStarted&&!open('stories')){pointers?.show('instruction',null);removeTip();return}
    if(!seen("controller")&&!f.kai)return say("controller","Controller support","Playing on PC? You can plug in and play with a controller anytime!",[["Find Kai",()=>{mark("controller");t.changed()}],["Dismiss",()=>mark("controller")]]);
    if(!f.kai){
     const mobile=touch()&&!isPad();
@@ -285,8 +290,9 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
     return say("avatarfalse","Make your look your own","Choose Avatar on the right. Pick a style and save it.")
    }
    pointers?.show("instruction",null);
-   if(t.upsell)return say("outfits","New looks and décor","Did you know you can buy Normal & Premium Vaults anytime in the Shop, on the pier, or from your inventory for new outfits and house decor?",[["Shop",()=>{t.upsell=false;shop("Vaults")}],["Got it",()=>t.upsell=false]]);
-   if(f.mack&&!f.decor&&!seen("home"))return say("home","Meet Juniper on Shore Street","Your Starter Home is free. Enter and open Displays to place your first item.",[["Preview homes",()=>{mark("home");shop("Homes")}],...dismiss("home")]);
+   if(!open('shop')){removeTip();return}
+   if(t.upsell&&open('vaultlive'))return say("outfits","New looks and décor","Did you know you can buy Normal & Premium Vaults anytime in the Shop, on the pier, or from your inventory for new outfits and house decor?",[["Shop",()=>{t.upsell=false;shop("Vaults")}],["Got it",()=>t.upsell=false]]);
+   if(f.mack&&!f.decor&&open("homes")&&!seen("home"))return say("home","Meet Juniper on Shore Street","Your Starter Home is free. Enter and open Displays to place your first item.",[["Preview homes",()=>{mark("home");shop("Homes")}],...dismiss("home")]);
    if(f.decor&&!f.hustle&&f.quests?.["dot-01"]&&!seen("tickets"))return say("hustle","Ticket Hustle","Did you know you can buy Tickets anytime in the Shop—starting at $0.99?",[["Ticket Shop",()=>{mark("tickets");shop("Tickets")}],["Keep earning",()=>mark("tickets")]]);
    removeTip()
   }

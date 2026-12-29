@@ -37,14 +37,14 @@ function deck(b){
    b.box(x,.284,s*3.041,.052,.053,.015,gold)
   }
  }
- const angle=Math.atan2(.423,2.36),length=Math.hypot(2.36,.423);
+ const angle=Math.atan2(.423,2.12),length=Math.hypot(2.12,.423);
  for(let i=0;i<10;i++){
   const k=(i+.5)/10;
-  b.box(0,.45-.423*k-.044,3.04+2.36*k-.008,1.599,.088,length/10-.008,i%2?oak:palm,angle)
+  b.box(0,.45-.423*k-.044,3.04+2.12*k-.008,1.87,.088,length/10-.008,i%2?oak:palm,angle)
  }
  for(const s of sides){
-  b.box(s*.731,.089,4.19,.121,.167,length*.988,dark,angle);
-  for(const t of [.14,.87])b.box(s*.705,.45-.423*t,3.04+2.36*t,.037,.014,.046,gold,angle)
+  b.box(s*.861,.089,4.07,.121,.167,length*.988,dark,angle);
+  for(const t of [.14,.87])b.box(s*.819,.45-.423*t,3.04+2.12*t,.037,.014,.046,gold,angle)
  }
 }
 

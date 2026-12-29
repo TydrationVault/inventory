@@ -360,6 +360,7 @@ export function openItemWheel517(A,bag,closed){
  }
  async function action(){
   if(busy||!valid()||mode==='wait')return;
+  if(mode==='spin'&&globalThis.BWActivities?.deny('itemwheel517',A.say))return;
   const claim=mode==='spin';busy=spin.disabled=true;
   art.style.cursor='';replay.hidden=true;
   spin.textContent=claim?'Spinning…':'Checking…';

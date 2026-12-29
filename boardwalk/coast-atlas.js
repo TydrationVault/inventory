@@ -93,6 +93,28 @@ function finish(kind,w,h,albedo,pbr){
  }
 }
 
+// Three long, separate cuts share an unused strip of the sand tile.
+// Grain, bleaching, splits and knots line up in the pigment and relief.
+function cedar(w,h,index,A,D){
+ const rand=rng(5319+index*531);
+ const knot=[.23,.61,1.24][index],ring=[.53,.37,.62][index];
+ const bands=Array.from({length:128},()=>rand()-.5);
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+  const u=x/w,v=y/h,noise=rand()-.5;
+  const a=(u-knot)*(index?13:21),c=(v-ring)*(index?5.3:3.2),k=a*a+c*c;
+  const ridges=v+.025*Math.sin(12*u+v*7+index)+.037*Math.sin(5*u+index*11)-.121*c*Math.exp(-k);
+  const lines=94*ridges+.96*Math.sin(34*ridges);
+  const side=Math.min(u,1-u);
+  const split=side<.23&&Math.abs((ridges*5+index)%1-.48)<.08*(1-side/.23);
+  const stain=16*Math.sin(lines)+6*Math.cos(lines*1.79)+20*noise+32*bands[Math.max(0,Math.min(127,Math.floor(ridges*127)))];
+  const mark=(k<1?(1-k)*(22+34*Math.sin(25*k))+(k<.08?33:0):0)+(split?76:0);
+  const chalk=10*Math.sin(v*7.3+u*5.1)+18*(rand()<.036?1:0);
+  const value=216+stain-mark+chalk;
+  A[i]=clamp(value+9);A[i+1]=clamp(value);A[i+2]=clamp(value-6+chalk);A[i+3]=255;
+  D[i]=clamp(132+stain*.68-mark);D[i+1]=clamp(205-stain*.61+mark*.64);D[i+2]=0;D[i+3]=255
+ }
+}
+
 let shared;
 export function avatarFinish(){return shared||(shared=createAtlas())}
 export function coastAtlas(){return avatarFinish()}
@@ -116,6 +138,14 @@ function createAtlas(){
  const A=color.createImageData(sx,H),D=fields.createImageData(sx,H);
  finish('skin',sx,H,A,D);color.putImageData(A,sx,sy);fields.putImageData(D,sx,sy);
  tiles.set('stone',tile(0,sy,sx,H,5));tiles.set('skin',tile(sx,sy,sx,H,5));
+ const cut=Math.floor(H*.194),top=sy+H-3*cut;
+ tiles.set('sand',tile(W*3,sy,W,top-sy,5));
+ for(let j=0;j<3;j++){
+  const plank=color.createImageData(W,cut),fibers=fields.createImageData(W,cut),y=top+j*cut;
+  cedar(W,cut,j,plank.data,fibers.data);
+  color.putImageData(plank,W*3,y);fields.putImageData(fibers,W*3,y);
+  tiles.set('cedar'+j,tile(W*3,y,W,cut,3))
+ }
  const map=texture(color,'Salt air • paint, wood, cloth and hardware',true);
  const packed=texture(fields,'Relief • R height, G roughness, B metal');
  const emissiveMap=texture(lit,'Illuminated lettering and lantern glass',true);
