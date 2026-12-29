@@ -49,6 +49,11 @@ function cup(b,key,x=0,y=0,z=0,s=1){
 }
 // Three real menu faces. The ocean side has a wide frieze over the
 // opening. Suspended chalkboards face the two approaches along the sand.
+export function fruitCup657(parent,key){
+ if(!Object.hasOwn(colors,key))return null;
+ const shape=batch();cup(shape,key);
+ const mesh=weather(shape.mesh(parent),'glass');mesh.userData.arenaDrink657=true;return mesh
+}
 function barSigns(root){
  const menu=[['Lime Fizz',10,'#ceff84'],['Mango Splash',20,'#ffcf61'],['Sunset Swirl',30,'#ff9085']];
  function paint(front){

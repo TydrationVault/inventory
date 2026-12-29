@@ -9,10 +9,10 @@ const smooth=(lo,hi,x)=>{
 // Advance a complete right/left pair without multiplying elapsed time by
 // speed. Reversing input runs the hand path backwards. A normalized power
 // pulse from each pull leaves the hand out of the water during recovery.
-export function stroke65(s,dt,input,boost,extraCadence=0){
+export function stroke65(s,dt,input,boost){
  const effort=Math.min(1,Math.abs(input));
  const moving=effort>.035;
- const cadence=(boost?.65:.49)+.11*effort+extraCadence;
+ const cadence=(boost?.65:.49)+.11*effort;
  s.effort65=(s.effort65||0)+(Number(moving)-(s.effort65||0))*(1-Math.exp(-dt*(moving?11:5.5)));
  if(!moving){
   if(s.effort65<.018)s.stroke65=0;

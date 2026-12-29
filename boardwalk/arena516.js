@@ -12,6 +12,7 @@ import {arenaFront,arenaDeck,slidingLeaves,concessions20,turnbuckles,joinSignage
 import {coastInk} from './coast-finish.js';
 import {MeshStandardMaterial} from './coast-pbr.js';
 import {batch} from './tackle.js?v=2612271115';
+import {fruitCup657} from './tiki.js';
 import {person} from './person.js?v=519c85d9ec';
 const pi=Math.PI,tau=pi*2,V=T.Vector3,midnight=0x11182f,rim=0x384461,metal=0x798398,ice=0x63f6ff,gold=0xffc055;
 const accents=[0x2477ff,0xff486a],cut=(x,a,b)=>Math.min(b,Math.max(a,x)),round=x=>Math.round(x*100)/100;
@@ -1317,15 +1318,15 @@ const school12=new Set(['storm','tide','steel','shell','claw','spirit','magma','
 function verify(d,api){
  if(!d||typeof d.id!=='string'||!/^(duel|training)\d{1,18}$/.test(d.id)||!Array.isArray(d.fighters)||d.fighters.length!==2)return null;
  for(const o of d.fighters)if(!api.valid(o?.hero)||!/^[\w -]{0,35}$/.test(o.name)||![o.x,o.y,o.z??0,o.yaw,o.size,o.hp,o.t,o.flash].every(Number.isFinite)||Math.abs(o.x)>4.4||Math.abs(o.y)>3||Math.abs(o.z??0)>4.25||o.size<.2||o.size>2.6||Math.abs(o.t)>1000)return null;
- return {call:Number.isInteger(d.call)&&d.call>=1&&d.call<=5?d.call:0,id:d.id,end:d.end===1||d.end===2||d.end===3?d.end:0,live:!!d.live,fighters:d.fighters.map(track12),received12:performance.now(),
+ return {call:Number.isInteger(d.call)&&d.call>=1&&d.call<=5?d.call:0,id:d.id,end:d.end===1||d.end===2||d.end===3?d.end:0,live:!!d.live,ultImpact:d.ultImpact===true,fighters:d.fighters.map(track12),received12:performance.now(),
  fx:Array.isArray(d.fx)?d.fx.slice(0,4).filter(validFx12):[]}
 }
 function spectator(hall,api,camera){
  const H=api.H,E=H._e,mount=group(hall.room,0,deck,0);
  mount.scale.setScalar(scale);
- let generation=0,match='',actors=[],effects=[],last=0,fail=0;
+ let generation=0,match='',actors=[],effects=[],sampleTime=0,animationTime=0,fail=0;
  function clear(){
-  generation++;match='';actors=[];effects=[];
+  generation++;match='';actors=[];effects=[];sampleTime=animationTime=0;
   for(const c of [...mount.children])free(c)
  }
  function body(A,dynamic){
@@ -1493,8 +1494,11 @@ function spectator(hall,api,camera){
     }
    }).catch(()=>{if(token===generation){fail=performance.now()+3500;clear()}})
   }
-  last+=dt;if(last<.029)return;
-  dt=Math.min(last,.12);last=0;
+  const step=1/(compactHall?60:120);
+  sampleTime+=dt;animationTime+=dt;
+  if(sampleTime+.0005<step)return;
+  sampleTime=Math.min(step,Math.max(0,sampleTime-step));
+  dt=Math.min(animationTime,.10);animationTime=0;
   actors.forEach(({mesh,a,halo,M},i)=>{
    const o=d.fighters[i],newMove=o.name!==a.name;
    // A freshly witnessed result gets one salute. A champion loaded from a
@@ -1511,8 +1515,16 @@ function spectator(hall,api,camera){
    a.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*alpha;
   });
   // Interpolate both roots before either attack samples its opponent.
-  actors.forEach(({mesh,a,halo,M},i)=>{
-   const o=d.fighters[i];
+  actors.forEach((actor,i)=>{
+   const {mesh,a,halo,M}=actor,o=d.fighters[i];
+   if(i===0&&d.playerName){
+    if(!actor.namePlate){
+     actor.namePlate=board(mount,0,0,0,1.5,.32,d.playerName,'',0,'#fff7c8',384).plate;
+     actor.namePlate.name=d.playerName
+    }
+    actor.namePlate.position.set(a.x,a.y+1.76*a.size+.14,a.z);
+    actor.namePlate.quaternion.copy(camera.quaternion);
+   }
    if(!d.podium){
     const b=actors[1-i]?.a,x=b?.x-a.x,z=b?.z-a.z,r=Math.hypot(x,z);
     a.plane11=r>.045?{x:x/r,z:z/r}:{x:Math.sin(a.yaw),z:Math.cos(a.yaw)};
@@ -1558,7 +1570,7 @@ function standsAudio12(ctx,prefs,mix,voice){
   const bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination);return bus
  };
  const crowd=gain(),mic=gain(),rounds=new Map();
- let bed,line,pending,current='',closed=false,swell=0;
+ let bed,line,pending,current='',closed=false,swell=0,lastSurge=-Infinity,wasImpact=false,wasFinish=false;
  function load(key){
   if(files.has(key))return files.get(key);
   const url=key==='crowd'?'boardwalk/applause516.mp3':voice.dir+voice.files[key];
@@ -1635,7 +1647,7 @@ function standsAudio12(ctx,prefs,mix,voice){
   }
   state.ult=ult
  }
- function update(d,active,key,fighting){
+ function update(d,active,key,fighting,localImpact=false){
   if(closed)return;
   if(fighting&&current){stopLine();current=''}
   if(d)watch(d);
@@ -1643,10 +1655,13 @@ function standsAudio12(ctx,prefs,mix,voice){
   if(!ann||ctx.state!=='running')stopLine();else play();
   volume(mic,ann,.012);
   const t=ctx.currentTime;
-  if(key==='finish')swell=t+1.4;
-  else if(key==='cheer'||key==='power')swell=Math.max(swell,t+1.0);
-  else if(key==='hit'||key==='element')swell=Math.max(swell,t+.45);
-  const level=key==='finish'?2.2:t<swell?1.47:active?1.04:.48;
+  const impact=localImpact||!!d?.ultImpact,finish=key==='finish';
+  if(((impact&&!wasImpact)||(finish&&!wasFinish))&&t-lastSurge>1.1){
+   lastSurge=t;swell=t+(finish?1.5:1.12)
+  }
+  wasImpact=impact;wasFinish=finish;
+  const rise=Math.max(0,Math.min(1,(swell-t)/.42));
+  const level=(active ? .17 : .075)+rise*.86;
   const v=m*mix.sfx*(prefs.effects??55)/100*level*(line ? .58 : 1);
   volume(crowd,v,v>crowd.target ? .13 : .45)
  }
@@ -1674,6 +1689,37 @@ export function arenaFacade(env){
   air.v=air.age=air.lift=air.land=0;air.flying=false
  }
  let turn=0,look=0,boom=0,revision=-1,padIndex=null,help=false,zoom=0,zoomTarget=0;
+ let cup657=null,cupState657=null,sipStart657=0;
+ const cupAnchor657=new V();
+ function clearCup657(){
+  if(local?.model) {local.model.group.userData.cup149=false;local.model.group.userData.sip150=0}
+  if(cup657)free(cup657);
+  cup657=null
+ }
+ function setCup657(value){
+  const key=value?.drink;
+  if(cupState657?.drink!==key&&!sipStart657)clearCup657();
+  cupState657=value
+ }
+ function drawCup657(now){
+  const grip=local?.model;
+  if(!grip)return;
+  const drinking=sipStart657>0&&now-sipStart657<830;
+  if(sipStart657&&!drinking){sipStart657=0;clearCup657()}
+  if(!drinking&&(!cupState657?.drink||cupState657.until<Date.now()||fighting||observer||air.flying)){
+   if(cup657)clearCup657();
+   return
+  }
+  if(!cup657)cup657=fruitCup657(hall.room,cupState657?.drink);
+  if(!cup657)return;
+  const phase=drinking?now-sipStart657:0;
+  const amount=Math.max(0,Math.min(1,phase/215,(830-phase)/190));
+  grip.group.userData.cup149=true;grip.group.userData.sip150=amount*amount*(3-2*amount);
+  cup657.visible=!!local.pivot.visible&&!!grip.group.userData.showCup149;
+  if(!cup657.visible)return;
+  grip.grip(cupAnchor657);cup657.position.copy(cupAnchor657);cup657.position.y+=.02;
+  cup657.rotation.order='YXZ';cup657.rotation.set(-.32*amount,local.pivot.rotation.y,0)
+ }
  const node=(parent,tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;parent?.append(e);return e};
  const btn=(p,t,f,cls)=>{const b=node(p,'button',cls,t);b.type='button';b.onclick=async()=>{if(b.disabled)return;try{b.disabled=true;await f()}catch(e){hint(e.message||'Please try again')}finally{b.disabled=false}};return b};
  const blocked=()=>!!document.querySelector('#bw.choosing18,#bw .bws-chat:not([hidden]),#bw .bw-pan');
@@ -1729,7 +1775,7 @@ export function arenaFacade(env){
  function leave(force=false){
   if(!inside||(!force&&(fighting||observer)))return;
   refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
-  release();stands?.close();stands=null;env.audio?.arena516?.('');doc.classList.remove('ah516','acombat516');
+  release();clearCup657();sipStart657=0;stands?.close();stands=null;env.audio?.arena516?.('');doc.classList.remove('ah516','acombat516');
   api.leave();layer?.remove();stage?.clear();free(hall.room);models.clear();
   window.dispatchEvent(new CustomEvent('boardwalk-hall-change',{detail:{inside:false}}));
   // The stage closure owns the mount and its entire parent scene.
@@ -2106,7 +2152,7 @@ export function arenaFacade(env){
   }
   if(e.code==='KeyG'&&!e.isComposing&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')&&window.quests517){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!window.quests517.quick26?.())emotes517();return}
   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyE'].includes(e.code)){
-   e.preventDefault();e.stopImmediatePropagation();if(e.code==='KeyE'){if(!e.repeat)near()()}else keys.add(e.code)
+   e.preventDefault();e.stopImmediatePropagation();if(e.code==='KeyE'){if(!e.repeat&&!window.sipFromArena657?.())near()()}else keys.add(e.code)
   }
  }
  function listen(type,fn){window.addEventListener(type,fn,{capture:true,signal:active.signal})}
@@ -2133,7 +2179,8 @@ export function arenaFacade(env){
   lastButtons=pad.buttons.map(b=>b?.pressed);padIndex=pad.index;revision=BWPad.revision;
   const hit=i=>!changed&&lastButtons[i]&&!was[i];
   if(changed)auto.reset();
-  if(hit(BWPad.button('menu'))){
+  const menuKey=BWPad.button('menu');
+  if(hit(9)||hit(menuKey)&&(menu.hidden||![0,1,12,13,14,15].includes(menuKey))){
    if(menu.hidden){
     hallMenu();
     const first=menu.querySelector('button:not(header button)');first?.focus({preventScroll:true})
@@ -2147,7 +2194,7 @@ export function arenaFacade(env){
   else if(hit(BWPad.button('interact'))){
    const el=document.activeElement;
    if(((menu.hidden?layer:menu).contains(el)||el?.closest('#req9'))&&el.matches('button')&&el.offsetWidth)el.click();
-   else if(menu.hidden)near()()
+   else if(menu.hidden&&!window.sipFromArena657?.())near()()
   }else if(hit(BWPad.button('jump')))requestJump();
   else if(menu.hidden&&!mounted()&&window.quests517?.quick26?.(hit))return [0,0];
   else if(window.quests517&&menu.hidden&&!mounted()&&hit(BWPad.button('emote')))emotes517();
@@ -2361,8 +2408,9 @@ export function arenaFacade(env){
  function live(){
   const all=new Map();
   for(const [id,a] of [...peers].sort((a,b)=>a[0].localeCompare(b[0]))){
-   const d=a.duel;
-   if(!d||!others.has(id)||completed.has(d.id))continue;
+   const d=a.duel,player=others.get(id);
+   if(!d||!player||completed.has(d.id))continue;
+   if(d.id.startsWith('training'))d.playerName=String(player.username||'Player').slice(0,26);
    if(!all.has(d.id)||d.end)all.set(d.id,d)
   }
   const bouts=[...all.values()],ongoing=bouts.filter(d=>!d.end);
@@ -2470,7 +2518,9 @@ export function arenaFacade(env){
  function observe(id){
   if(observer||!canObserve(id)||inside&&(!menu.hidden||air.flying))return false;
   if(!inside){
-   try{hall=bowl();stage=spectator(hall,api,camera)}
+   try{hall=bowl();stage=spectator(hall,api,camera);
+    const sound=api.sound12?.();if(sound)stands=standsAudio12(sound[0],prefs,sound[1],sound[2])
+   }
    catch{free(hall?.room);hall=stage=null;return false}
   }
   observer={id,viewId,yaw:peers.get(id).yaw,width:0};
@@ -2480,7 +2530,7 @@ export function arenaFacade(env){
   if(!observer)return;
   viewId=observer.viewId;observer=null;boom=0;padIndex=null;release();
   if(!inside){
-   stage.clear();free(hall.room);models.clear();hall=stage=null
+   stands?.close();stands=null;stage.clear();free(hall.room);models.clear();hall=stage=null
   }
  }
  function follow(p,dt){
@@ -2491,7 +2541,7 @@ export function arenaFacade(env){
    // Hold the widest framing to avoid zooming on each individual strike.
    const w=observer;
    if(w.bout!==p.duel.id){w.width=0;w.bout=p.duel.id}
-   for(const f of p.duel.fighters)w.width=Math.max(w.width,(Math.hypot(f.x,f.z||0)+.61*f.size)*scale);
+   for(const f of p.duel.fighters)w.width=Math.max(w.width,(Math.hypot(f.x,f.z||0)+Math.max(1.02,.61*f.size))*scale);
    goal.set(0,deck+1.4,0);
    camera.position.set(0,6.4,12.5);
    camera.fov=cut(360/pi*Math.atan(Math.max(5.36,w.width/camera.aspect)/camera.position.distanceTo(goal)),46,131);
@@ -2542,7 +2592,7 @@ export function arenaFacade(env){
    if(key){mood=key==='finish'?1.5:key==='power'?1:key==='element'?.72:key==='cheer'?.93:.5;
    }
   }
-  stands?.update(watched,happening,key,fighting);
+  stands?.update(watched,happening,key,fighting,!!run&&now-(run.ultHitAt??-1e5)<360);
   mood=Math.max(0,mood-dt*.5);
   if(observer)follow(target,dt);else pointCamera(fighting,dt,watched);
   const localFinal=run?.v?.finish5166;
@@ -2602,6 +2652,7 @@ export function arenaFacade(env){
    const {x,z}=local.pivot.position,from={x,y:feet,z};
    hall.line24.draw(time,from,hall.way24(from,objective,locked))
   }else hall.line24?.hide();
+  if(inside)drawCup657(now);
   env.renderer.render(hall.room,camera);
   if(!observer)for(const [id,o] of models)if(!id.startsWith('npc'))talkBadge(id,o);
   return true
@@ -2634,7 +2685,7 @@ export function arenaFacade(env){
    if(p.y>.4||Math.hypot(p.x+counterX,p.z-counterZ)>4.4)return null;
    return {camera,position:[-counterX,1.91,counterZ+.73]}
   },
-  hallMenu,showPlayers12,emotes517,leave:()=>leave(),hide,get menuOpen(){return !!inside&&!menu.hidden},
+  hallMenu,showPlayers12,emotes517,leave:()=>leave(),hide,setCup657,canSip657:()=>inside&&!fighting&&menu.hidden&&!observer&&!air.flying&&!!cup657&&!sipStart657,sip657(){if(inside&&cup657)sipStart657=performance.now()},get menuOpen(){return !!inside&&!menu.hidden},
   zoomFight,place12,get inside(){return inside},get pose(){return pose},get fighting(){return fighting},get heading(){return angle},emote517,start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
  return {tick,dispose,canObserve,observe,stopObserving,get entrySpeed(){return arrival?.speed||0},voiceRange,hasVisitor:id=>peers.has(id)}
 }

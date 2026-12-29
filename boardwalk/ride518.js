@@ -16,7 +16,7 @@ const toward=(a,b,d)=>a+clamp(b-a,-d,d);
 const turn=(a,b)=>atan2(sin(b-a),cos(b-a));
 const cap=13.26,gravity=9.81;
 export function rentalSpeed(kind,boosted=false){
- if(kind==='surfboard')return 3.08;
+ if(kind==='surfboard')return 2.24;
  if(kind==='atv')return 10.54;
  return (kind==='kayak'?2.8:6.63)*(boosted?2:1)
 }
@@ -239,7 +239,7 @@ function surf(s,gas,t){
  // Let the rider finish the push-up while the wave picks up the board.
  s.stance=toward(s.stance,s.mode,STEP*(s.mode?1.78:2.02));
  s.boosting=false;
- const pull=stroke65(s,STEP,s.mode?0:gas,false,.16*abs(gas));
+ const pull=stroke65(s,STEP,s.mode?0:gas,false);
  if(s.mode===1){
   if(s.air)return;
   const draw=clamp((gas-.15)/.85,0,1);
@@ -276,8 +276,8 @@ function surf(s,gas,t){
    const face=clamp(1+f.offset/f.span,0,1);
    const slope=6*face*(1-face)*f.height/f.span;
    const downhill=3.15+min(3.2,slope*9.81);
-   vx+=STEP*S*draw*(2.88+.87*draw);
-   vz-=STEP*max(-.34,C)*draw*(downhill+1.55*draw);
+   vx+=STEP*S*draw*2.88;
+   vz-=STEP*max(-.34,C)*draw*downhill;
   }
   // Standing over the board keeps it planing after it outruns the
   // crest. Releasing forward settles the board into the water again.
@@ -293,7 +293,7 @@ function surf(s,gas,t){
   s.vx=sin(course)*carry;
   s.vz=-cos(course)*carry;
   s.lean=close(s.lean,s.steer*.53+.27*signed(s.rate*.66),8);
-  s.lip61=onFace&&draw>.84&&!s.hop&&cut>.68&&f.offset>-1.6&&f.height>.83&&s.z>65;
+  s.lip61=false;
   if(onFace&&!rejoining&&cut>.96&&turning>.56&&!s.lip61)s.gliding=true;
  }else{
   const power=gas*(gas<0?1.40:rentalSpeed('surfboard'));
