@@ -40,26 +40,38 @@ export function goldLine24(root,ground){
  mesh.name='Quest • wayfinding arrows';mesh.visible=mesh.frustumCulled=false;root.add(mesh);
  mat.depthTest=true;mat.polygonOffset=true;mat.polygonOffsetFactor=-2;mat.polygonOffsetUnits=-6;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let stamp=-1,px,py,pz,prev='',tx,ty,tz;
- function hide(){mesh.visible=false}
- function draw(t,m,points){
-  if(!points||points.length<2)return hide();
+ let stamp=-Infinity,tx,ty,tz,locked,first=0,count=0,source,progress=0;
+ function hide(){mesh.visible=false;locked=null}
+ // A new target is immediate. Walking, turning or crossing the route doesn't
+ // drag the chevrons sideways. Only trim the portion already behind the feet.
+ function draw(t,m,points,key=''){
+  if(!points||points.length<2){
+   if(!locked||source!==key||t<stamp||t-stamp>=3)return hide()
+  }
   mat.uniforms.ink.value=breath24(t,reduced.matches);
-  const last=points.at(-1);
-  if(mesh.visible&&tx===last.x&&ty===last.y&&tz===last.z&&t>=stamp&&t-stamp<.04)return;
-  // Track the actual feet even between route samples. Distances measured from
-  // the destination keep the chevrons stationary as the player walks forward.
+  const last=points?.length>1?points.at(-1):{x:tx,y:ty,z:tz};
+  if(locked&&source===key&&Math.hypot(tx-last.x,tz-last.z)<.8&&t>=stamp&&t-stamp<3){
+   let best=2.1,at=progress;
+   for(const l of locked){
+    const u=Math.max(0,Math.min(1,((m.x-l.a.x)*l.dx+(m.z-l.a.z)*l.dz)/(l.len*l.len)));
+    const d=Math.hypot(m.x-l.a.x-u*l.dx,m.z-l.a.z-u*l.dz);
+    const pos=l.at+u*l.len;
+    if(d<best&&pos+.25>=progress&&Math.abs((m.y??0)-((l.a.y??0)*(1-u)+(l.b.y??0)*u))<2.2){best=d;at=pos}
+   }
+   progress=Math.max(progress,at);
+   const skip=Math.min(count,Math.max(0,Math.ceil((progress+.34-first)/locked.pitch)));
+   if(geo.drawRange.start!==6*skip)geo.setDrawRange(6*skip,6*(count-skip))
+   return
+  }
   const start={...points[0],x:m.x,z:m.z},legs=[];
-  let length=0,signature=String(!!start.under)+String(!!start.water);
+  let length=0;
   for(let i=1;i<points.length;i++){
-   const a=i===1?start:points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+   const a=i===1?start:{...points[i-1]},b={...points[i]},dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
    if(len<.001)continue;
-   signature+='|'+[b.x,b.y,b.z,b.under,b.water,b.jump];
    legs.push({a,b,dx,dz,len,at:length});length+=len
   }
   if(!Number.isFinite(length)||length<.35)return hide();
-  if(mesh.visible&&signature===prev&&Math.hypot(m.x-px,m.z-pz,m.y-py)<.045)return;
-  stamp=t;px=m.x;py=m.y;pz=m.z;prev=signature;tx=last.x;ty=last.y;tz=last.z;
+  stamp=t;locked=legs;source=key;progress=0;tx=last.x;ty=last.y;tz=last.z;
   let n=0,leg=0;
   function sample(distance,height=false){
    let i=leg;
@@ -91,6 +103,7 @@ export function goldLine24(root,ground){
    }
    n++
   }
+  locked.pitch=pitch;first=begin;count=n;
   geo.setDrawRange(0,n*6);
   const pos=geo.attributes.position;
   pos.clearUpdateRanges();pos.addUpdateRange(0,n*12);pos.needsUpdate=true;

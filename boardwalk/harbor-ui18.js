@@ -35,46 +35,63 @@ function el(tag,cls,label=''){
 function set(n,t){if(n.textContent!==t)n.textContent=t}
 export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
  const root=s.v.el,find=sel=>root.querySelector(sel),click=sel=>find(sel)?.click()
- const toggle=el('button','toggle18','Menu'),list=el('nav','list18'),shell=el('div','shell18')
- toggle.setAttribute('aria-label','Menu');toggle.prepend(icon('menu'));list.setAttribute('aria-label','Boardwalk menu');list.id='actions18'
- toggle.setAttribute('aria-controls',list.id);toggle.setAttribute('aria-expanded','false')
- list.hidden=true;shell.append(toggle,list)
- const panel=el('div','tracker18'),head=el('button','step18'),range=el('b','meters18'),label=el('span','line18'),arrow=el('span','needle18'),details=el('div','more18'),sub=el('strong',''),how=el('span',''),go=el('button','','Open Harbor Book')
- arrow.append(s.arrow);head.append(arrow,range,label,icon('more'));details.append(sub,how,go)
+ const shell=el('div','shell18'),quick=el('nav','quick63'),tools=el('nav','tools65')
+ quick.setAttribute('aria-label','Quick access');tools.setAttribute('aria-label','Boardwalk tools')
+ const panel=el('div','tracker18'),head=el('button','step18'),range=el('b','meters18'),label=el('span','line18'),arrow=el('button','needle18 toggle65'),details=el('div','more18'),sub=el('strong',''),how=el('span',''),go=el('button','','Open Harbor Book')
+ arrow.append(s.arrow);head.append(range,label,icon('more'));details.append(sub,how,go)
  head.setAttribute('aria-controls','routeDetails18');details.id='routeDetails18'
  const bar=el('div','route27')
- bar.append(head)
+ const compact=el('button','closed65','Quests')
+ compact.hidden=true
+ bar.append(arrow,head,compact)
+ let minimized=false
+ function minimize(on){
+  minimized=on
+  s.town.minimized65=on
+  expand(false);arrow.hidden=head.hidden=on;compact.hidden=!on
+  panel.classList.toggle('compact65',on)
+ }
+ arrow.title='Hide quest directions'
+ compact.title='Show quest directions'
+ arrow.setAttribute('aria-label',arrow.title)
+ compact.setAttribute('aria-label',compact.title)
+ arrow.onclick=()=>{minimize(true);compact.focus({preventScroll:true})}
+ compact.onclick=()=>{minimize(false);arrow.focus({preventScroll:true})}
  panel.append(bar,details);panel.hidden=true;root.append(panel,shell);root.classList.add('tidy18')
  const rows={},signal=s.v.ac.signal,cuing=coach(root,s)
  function expand(open){details.hidden=!open;head.setAttribute('aria-expanded',String(open))}
  expand(false)
  head.onclick=()=>expand(details.hidden)
- function show(on){
-  if(on)expand(false)
-  list.hidden=!on;toggle.setAttribute('aria-expanded',String(on));root.classList.toggle('choosing18',on)
-  if(on){list.scrollTop=0;sync()}
- }
- toggle.onclick=()=>{closeChat();show(list.hidden)}
- const add=(id,name,action)=>{
-  const b=rows[id]=el('button','row18',name);b.dataset.feature=id;b.prepend(icon(id))
-  b.onclick=()=>{show(false);action();sync()};list.append(b);return b
+ // One visible action per destination. Buttons and keyboard shortcuts use
+ // the same handler so permissions, tutorial targets and controller focus agree.
+ const add=(id,name,action,label=name,group=quick)=>{
+  const b=rows[id]=el('button','shortcut63')
+  b.dataset.feature=id;b.title=name;b.setAttribute('aria-label',name)
+  b.append(icon(id),el('span','',label))
+  b.onclick=()=>{closeChat();expand(false);action();sync()};group.append(b);return b
  }
  const hall=()=>window.hall516?.inside?window.hall516:null
  const status=el('div','crew20'),online=el('button','online20'),total=el('b',''),admin=el('button','owner20')
  online.append(icon('players'),total,el('span','','Players Online'))
- online.setAttribute('aria-haspopup','dialog')
- online.onclick=()=>{show(false);if(hall())hall().showPlayers12();else click('.bw-room')}
- admin.append(icon('owner'),el('span','','Owner Controls'))
+ online.dataset.feature='players';online.title='Players online';online.setAttribute('aria-haspopup','dialog')
+ online.onclick=()=>{closeChat();expand(false);if(hall())hall().showPlayers12();else click('.bw-room')}
+ admin.title='Owner Controls';admin.append(icon('owner'),el('span','','Owner Controls'))
  admin.setAttribute('aria-label','Owner Controls');admin.setAttribute('aria-haspopup','dialog')
- admin.onclick=()=>{show(false);if(canManage?.())manage()}
+ admin.onclick=()=>{closeChat();expand(false);if(canManage?.())manage()}
  admin.hidden=true;status.append(online,admin);root.append(status)
- add('book','Harbor Book',book)
- add('arena','Arena activities',()=>hall()?.hallMenu())
+ const settings=add('settings','Settings',()=>click('.bw-top [data-a="menu"]'),'Settings',shell)
+ settings.classList.add('toggle18');settings.setAttribute('aria-haspopup','dialog')
+ add('edit6','Edit Your Avatar',()=>window.BW6.avatar(),'Avatar',status)
+ add('account6','My Account',()=>window.BW6.account(),'Account',status)
  add('map','Map',()=>openMap())
- add('home','Home menu',guide)
  add('bag','Backpack',()=>click('.bb-launch'))
  add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'))
- const state=el('span','status18')
+ add('dogs','Dogs',()=>s.paw.click())
+ add('book','Quests',book)
+ add('activities','Activities & wallet',guide,'Wallet',tools)
+ add('home','Home menu',guide,'Home',tools)
+ add('arena','Arena activities',()=>hall()?.hallMenu(),'Arena',tools)
+ add('exit','Exit Arena',()=>hall()?.leave(),'Exit',tools)
  // Keep temporary pier stops separate from tracked stories. Releasing one
  // resumes the underlying objective without resetting progress or settings.
  const stops=new Set(['wheel516','vaultlive','itemwheel517'])
@@ -95,33 +112,14 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
    return true
   }
  }
- add('guide','Tutorials',routeControl.toggle).append(state)
- rows.guide.setAttribute('aria-label','Tutorials')
- add('dogs','My dogs',()=>s.paw.click())
- add('activities','Activities & wallet',guide)
- const people=el('small','')
- add('players','Players',()=>online.click()).append(people)
- add('settings','Settings',()=>click('.bw-top [data-a="menu"]'))
- add('edit6','Edit Your Avatar',()=>window.BW6.avatar())
- add('shop6','Shop',()=>window.BW6.shop())
- add('account6','My Account',()=>window.BW6.account())
- add('controls','Controls',()=>{click('.bw-top [data-a="menu"]');click('#bw-tab-3')})
- add('exit','Exit Arena',()=>hall()?.leave())
- add('leave','Leave Boardwalk',()=>click('.bw-top [data-a="leave"]'))
- // Use the existing menu actions so shortcuts share the same permissions,
- // dialogue lifecycle and controller focus as the full menu.
- const quick=el('nav','quick63'),bindings=new Map(),steering=new Set(),quickLife=new AbortController()
- quick.setAttribute('aria-label','Quick access')
- const shortcuts=[['map','Map','M'],['bag','Backpack','B'],['emote','Emotes','G'],['dogs','Dogs','P'],['book','Quests','Q']]
- for(const [id,title,key] of shortcuts){
-  const b=el('button','shortcut63')
-  b.dataset.open=id;b.title=title+' ('+key+')'
-  b.setAttribute('aria-label',title);b.setAttribute('aria-keyshortcuts',key)
-  b.append(icon(id),el('span','',title),el('kbd','',key))
-  b.onclick=()=>{closeChat();expand(false);rows[id].click()}
-  quick.append(b);bindings.set('Key'+key,b)
+ add('guide','Tutorials',routeControl.toggle,'Tutorials',tools)
+ const bindings=new Map(),steering=new Set(),quickLife=new AbortController()
+ for(const [id,key] of [['map','M'],['bag','B'],['emote','G'],['dogs','P'],['book','Q']]){
+  const b=rows[id]
+  b.dataset.open=id;b.title+=' ('+key+')';b.setAttribute('aria-keyshortcuts',key)
+  b.append(el('kbd','',key));bindings.set('Key'+key,b)
  }
- quick.hidden=true;root.append(quick)
+ quick.hidden=tools.hidden=true;root.append(quick,tools)
  function closeChat(){
   click('.bws-chat:not([hidden]) [aria-label="Minimize chat"]')
  }
@@ -147,18 +145,11 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
  }
  scaleHud()
  function outside(e){
-  if(!list.hidden&&!shell.contains(e.target))show(false)
   if(!details.hidden&&!panel.contains(e.target))expand(false)
  }
  function keys(e){
-  if(list.hidden&&details.hidden)return
-  if(e.key==='Escape'){
-   e.preventDefault();e.stopImmediatePropagation()
-   const target=list.hidden?head:toggle;expand(false);show(false);target.focus({preventScroll:true})
-  }else if(!list.hidden&&['ArrowDown','ArrowUp'].includes(e.key)){
-   e.preventDefault();e.stopImmediatePropagation()
-   const a=Object.values(rows).filter(x=>!x.hidden),i=a.indexOf(document.activeElement)
-   a[(i<0?0:i+a.length+(e.key==='ArrowUp'?-1:1))%a.length]?.focus()
+  if(!details.hidden&&e.key==='Escape'){
+   e.preventDefault();e.stopImmediatePropagation();expand(false);head.focus({preventScroll:true})
   }
  }
  document.addEventListener('pointerdown',outside,{signal,capture:true})
@@ -175,15 +166,22 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
    }
   })
  }
+ let rental65
  const resizer=new ResizeObserver(()=>{
+  // Offset sizes are in the HUD's own coordinate system, before user zoom.
+  for(const [node,name] of [[rental65,'--rental65'],[panel,'--track65']]){
+   const h=node?.offsetHeight||0,space=(h?h+5:0)+'px'
+   if(root.style.getPropertyValue(name)!==space)root.style.setProperty(name,space)
+  }
   chatSize()
-  if(!panel.hidden)root.style.setProperty('--clear18',Math.ceil(head.offsetHeight+10)+'px')
- });resizer.observe(root);resizer.observe(head)
+  if(!panel.hidden)root.style.setProperty('--clear18',Math.ceil(bar.offsetHeight+10)+'px')
+ });resizer.observe(root);resizer.observe(head);resizer.observe(panel)
  const stick=find('[data-bw-stick]');if(stick)resizer.observe(stick)
  window.visualViewport?.addEventListener('resize',chatSize,{signal})
  window.addEventListener('boardwalk-hall-change',chatSize,{signal})
  function sync(){
   scaleHud()
+  if(!rental65?.isConnected){rental65=find(".rideHUD12");if(rental65)resizer.observe(rental65)}
   const chatting=!!find('.bws-chat:not([hidden])')
   const arena=hall(),inside=!!s.town.room,free=arena?(!arena.fighting&&!arena.menuOpen&&!s.v.win&&!s.v.menu):A.free()||chatting
   const busy=!!find('.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan,#hall516 .hcard:not([hidden])')
@@ -194,20 +192,24 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
   status.hidden=!free||busy
   const allowed=!!canManage?.()
   if(admin.hidden===allowed)admin.hidden=!allowed
-  if((!free||busy)&&!list.hidden)show(false)
   shell.hidden=!free||busy||(!arena&&!chatting&&!!find('.bw-top')?.hidden)
-  quick.hidden=shell.hidden||!list.hidden||!details.hidden||!!arena||!!s.town.room?.preview||!!s.v.world?.tools173?.flying
-  if(!list.hidden){
-   rows.book.hidden=!s.quests;rows.home.hidden=!inside
-   rows.arena.hidden=rows.exit.hidden=!arena;rows.leave.hidden=!!arena
-   rows.guide.hidden=false;rows.map.hidden=false;rows.activities.hidden=!!(arena||inside)
-   rows.dogs.hidden=!!arena||s.paw.hidden
-   set(state,s.navOff?'Off':'On');set(people,find('.bw-room span')?.textContent||'')
-   rows.guide.setAttribute('aria-pressed',String(!s.navOff))
+  const tucked=shell.hidden||!details.hidden||!!s.v.world?.tools173?.flying
+  if(quick.hidden!==tucked){quick.hidden=tucked;tools.hidden=tucked}
+  if(!tucked){
+   const hide=(id,v)=>{if(rows[id].hidden!==v)rows[id].hidden=v}
+   hide('book',!s.quests);hide('home',!inside)
+   hide('arena',!arena);hide('exit',!arena);hide('activities',!!(arena||inside))
+   hide('dogs',!!arena)
+   const active=String(!s.navOff)
+   if(rows.guide.getAttribute('aria-pressed')!==active){
+    rows.guide.setAttribute('aria-pressed',active)
+    rows.guide.title='Tutorials '+(s.navOff?'off':'on')
+   }
   }
   const n=s.town.tourGuide?{}:s.quests?.guide18?.()||{},route=!arena&&!s.tip.hidden,active=find('.q517-hud:not([hidden])')
   cuing.sync(n)
-  panel.hidden=(!route&&!active)||(!s.request&&s.navOff)||!free||busy||(!list.hidden&&root.clientWidth<780)
+  panel.hidden=(!route&&!active)||(!s.request&&s.navOff)||!free||busy
+  if(s.navOff&&minimized)minimize(false)
   if(panel.hidden){if(!details.hidden)expand(false);return}
   const own=!!(route&&(s.town.tourGuide||s.request||s.petGuide||inside||s.target&&n.key!==s.target&&!n.step?.ways?.some(w=>w.match?.place===s.target)))
   const name=route?s.hint.textContent.replace(/\s*· Here$|\s*\d+ m$/,'').trim():''
@@ -234,7 +236,7 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
  }
  return {sync,dispose(){if(s.town.questPath27===routeControl)delete s.town.questPath27
   if(window.BWTutorial===routeControl)delete window.BWTutorial
-  s.town.tourGuide=s.town.questPerson=null
-  quickLife.abort();quick.remove();resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')
+  s.town.minimized65=false;s.town.tourGuide=s.town.questPerson=null
+  quickLife.abort();quick.remove();tools.remove();resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')
   document.removeEventListener('pointerdown',outside,true);window.removeEventListener('keydown',keys,true);window.visualViewport?.removeEventListener('resize',chatSize)}}
 }

@@ -108,6 +108,9 @@ function crew(env,onReady,town){
  const root=new T.Group();root.name='Stories';scene.add(root);
  const followPath=trail16(root,env,town);
  const knownPeople=new Set(ORDER.map(id=>folk[id].key));
+ town.personTargets65=Object.fromEntries(ORDER.map(id=>{
+  const {key,mark:[x,,z]}=folk[id];return [key,{x,z}]
+ }));
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const ink={},plane=new T.PlaneGeometry(.62,.62),marks={},figures=[],probe=new T.Vector3();
  let stopped=false,states={},quiet=false,clock=0;
@@ -173,8 +176,8 @@ function crew(env,onReady,town){
   for(const id of ORDER){
    const b=marks[id],{mesh}=b;
    const selected=town.aim148&&town.guideKey18;
-   const check=town.guideOff17&&town.questPerson===id;
-   if(town.guideOff17?!check:town.tourGuide){mesh.visible=false;continue}
+   const check=(town.guideOff17||town.minimized65)&&town.questPerson===id;
+   if((town.guideOff17||town.minimized65)?!check:town.tourGuide){mesh.visible=false;continue}
    const focus=check||selected===folk[id].key;
    if(!b.kind&&!focus){mesh.visible=false;continue}
    const {x,z}=mesh.position,d=Math.hypot(m.x-x,m.z-z);
@@ -268,12 +271,11 @@ export function quests517(kit,first){
   if(typeof line!=='string')return line;
   return line.replace(/Use the Map button/g,'Open Map')
    .replace(/Open the Map\b/g,'Open Map')
-   .replace(/([Oo])pen your bag\b/g,(_,c)=>c+'pen Menu → Backpack')
+   .replace(/([Oo])pen your bag\b/g,(_,c)=>c+'pen Backpack')
    .replace(/\byour bag\b/gi,'your Backpack').replace(/the bag\b/gi,'the Backpack')
-   .replace(/Open How to play, for any question/g,'Open Harbor Book → How to Play')
-   .replace(/Open the player list/g,'Open Menu → Players')
-   .replace(/in Settings\b/g,'in Menu → Settings')
-   .replace(/in the Home menu/g,'in Menu → Home menu')
+   .replace(/Open How to play, for any question/g,'Open Quests → How to Play')
+   .replace(/Open the player list/g,'Open Players')
+   .replace(/in the Home menu/g,'in Home')
  }
  function normal(q){
   const s={available:'open',waiting:'wait',needs:'wait'}[q.state]||q.state||'';
@@ -521,7 +523,7 @@ export function quests517(kit,first){
   if(!t&&errand?.on&&errand.state!=='offer')return {errand:true,title:errand.state==='purchased'?'Bring the twine to Kai':'Help Kai with sail twine',sub:'First errand · Kai pays 15 tickets',key:errand.key};
   if(t){
    const s=current(t),key=aim(t);
-   const destination=({skiLaunch:'the pickup circle',marina:'the marina'})[key];
+   const destination=({skiLaunch:'the first slip',marina:'the marina'})[key];
    const title=t.id==='rosie-01'&&s?.event==='sit'?'Sit beside Biscuit at the Pet Trainer':s?.discover&&destination?'Find jet skis at '+destination:s?.text||t.title;
    return {q:t,title,sub:t.title+' · '+nameOf(t.person)+count(s),how:s&&hint(s),key}
   }
@@ -608,9 +610,9 @@ export function quests517(kit,first){
   if(idle(s))return 'Talk to '+nameOf(s.npc)+', choose Missions, then Start Quest.';
   const mode=device18(),pad=mode==='pad',touch=mode==='touch',inHall=!!window.hall516?.inside;
   const how=s.how,way=s.ways?.[0],match=way?.match||{},event=s.event||way?.event;
-  const menu=(row,shortcut)=>pad&&shortcut?shortcut:(touch?'Tap ':'Choose ')+'Menu → '+row;
-  const bag=menu('Backpack','Press {bag}'),book=menu('Harbor Book','Press {menu} → Quick → Harbor Book');
-  const wallet=menu('Activities & wallet → Boardwalk wallet','Press {menu} → Quick → Activities & wallet → Boardwalk wallet');
+  const menu=(row,shortcut)=>pad&&shortcut?shortcut:(touch?'Tap ':'Choose ')+row;
+  const bag=menu('Backpack','Press {bag}'),book=menu('Quests','Press {menu} → Quick → Harbor Book');
+  const wallet=menu('Wallet → Boardwalk wallet','Press {menu} → Quick → Activities & wallet → Boardwalk wallet');
   const raw=typeof how==='string'?how:how?.[pad?'pad':touch?'touch':'kb']||how?.kb||how?.touch||'';
   const more=event==='shown'?(list(s.ways).length>5?' Themes: sea, beach, food, sports, toys, animals, garden or yellow.':'')+' Already on display? Put it up once more and it counts.':s.tip||'';
   if(s.lesson){
@@ -622,13 +624,13 @@ export function quests517(kit,first){
   if(move&&!both)return text26(move)+'.';
   let line=raw;
   if(s.discover){
-   line='Reach the yellow pickup circle at the first dock or visit the marina counter. No rental needed.'
+   line='Walk to the first slip at the marina or visit the rental counter. No rental needed.'
   }else if(s.either){
    line='Visit the marina for a jet ski or ATV Rentals for an ATV. Ride, then choose End Ride.'
   }else if(s.board&&vehicle23()===s.board){
-   line='Your rental is ready. Follow the arrow to the pickup circle and choose Ride.'
+   line='Your rental is ready. Follow the arrow to your ride and choose Ride.'
   }else if(s.board==='ski'){
-   line='Choose Jet ski at the marina. Then follow the arrow to the yellow pickup circle.'
+   line='Choose Jet ski at the marina. Head to the first slip and choose Ride.'
   }else if(s.board==='atv'){
    line='Rent the ATV at the track garage, then follow the arrow to the parked ATVs.'
   }else if(event==='open'){
@@ -642,7 +644,7 @@ export function quests517(kit,first){
     case 'players': line=menu('Players','Press {menu} → Quick → Players')+'.';break;
     case 'chat': line=touch?'Tap Chat at the bottom left.':pad?'Press {chat}.':'Press Enter or click Chat at the bottom left.';break;
     case 'inbox': line=touch?'Tap Chat at the bottom left, then Inbox.':pad?'Press {menu} → Quick → Inbox.':'Press Enter, then click Inbox.';break;
-    case 'controls': line=menu('Controls','Press {menu}, then Controls')+'.';break;
+    case 'controls': line=menu('Settings → Controls','Press {menu}, then Controls')+'.';break;
     case 'voice': line=menu('Settings → Sound','Press {menu}, then Sound')+'. Read Proximity voice.';break;
     case 'wallet': line=wallet+'.';break;
     case 'exchange': line=wallet+', then Exchange.';break
@@ -657,16 +659,16 @@ export function quests517(kit,first){
   }else if(event==='said_hello'&&touch){
    line='Tap Chat at the bottom left, type hello, then tap Send.'
   }else if(event==='traded_up'){
-   line=menu('Leave Boardwalk')+'. On the website, open My Vault and choose Trade Up.'
+   line=menu('Settings → Leave')+'. On the website, open My Vault and choose Trade Up.'
   }
-  line=line.replace(/^Tap the bag/i,'Tap Menu → Backpack')
+  line=line.replace(/^Tap the bag/i,'Tap Backpack')
    .replace(/^Bag, /,bag+', ')
-   .replace(/(At home )tap Home menu/,'$1tap Menu → Home menu')
-   .replace(/^Tap Guide to/,'Tap Menu → Tutorials to')
-   .replace(/^Tap your dog or the paw/,'Tap your dog or Menu → My dogs')
-   .replace(/^Select your dog or the paw/,'Choose your dog or Menu → My dogs')
+   .replace(/(At home )tap Home menu/,'$1tap Home')
+   .replace(/^Tap Guide to/,'Tap Tutorials to')
+   .replace(/^Tap your dog or the paw/,'Tap your dog or Dogs')
+   .replace(/^Select your dog or the paw/,'Choose your dog or Dogs')
    .replace(/^Open Map,/,menu('Map','Press {menu} → Quick → Boardwalk map')+',')
-   .replace(/on the Map\./g,'in Menu → Map.')
+   .replace(/on the Map\./g,'in Map.')
    .replace(/a booth on the round pier/g,'a game booth along the pier')
    .replace(/Tap the speech bubble/g,'Tap Chat at the bottom left');
   line=line.replace(/\{(\w+)\}/g,(all,k)=>pad?(window.BWPad?.prompt?.(Object.hasOwn(FACE,k)?FACE[k]:k)||k):KEYS[k]||k);
@@ -903,8 +905,8 @@ export function quests517(kit,first){
     'Walk with WASD. Drag to look around. Press E to interact and Space to jump.';
    for(const [icon,title,detail] of [
     ['compass','Move and explore',controls],
-    ['flag','Follow a story','Choose Active, then Show Me the Way. Turn Tutorials on in Menu for gold arrows, or off for a yellow check above your quest giver. Return to collect your reward.'],
-    ['shelf','Find your tools',mode==='pad'?'Open Quick for the Harbor Book and Boardwalk map. Use the Bag and Emotes controls for items and gestures.':'Use the HUD for Map, Backpack, Emotes, Dogs and Quests. Find Controls in Menu. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
+    ['flag','Follow a story','Choose Active, then Show Me the Way. Turn Tutorials on for gold arrows, or off for a yellow check above your quest giver. Return to collect your reward.'],
+    ['shelf','Find your tools',mode==='pad'?'Open Quick for the Harbor Book and Boardwalk map. Use the Bag and Emotes controls for items and gestures.':'Use the HUD for Map, Backpack, Emotes, Dogs and Quests. Find Controls in Settings. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
     ['vault','Tickets and Pearls','Spend Tickets on rides and prizes. Earn Pearls through stories and use them for special rewards.'],
     ['game','On the pier','Play carnival games, go fishing or try a prize wheel. Visit the Vault at the far end.'],
     ['guests','Beyond the pier','Rent a ride on the beach, train at the Arena or decorate your home. The Characters tab shows who can help.']
@@ -1139,7 +1141,7 @@ export function quests517(kit,first){
  const lessonsFor={
   shown:['story.display','Put an item on display','Walk up to a frame or table in your home and use it. Pick an item from your Vault, then confirm.','You keep the item. Take it down or move it at any time.'],
   dive:['story.dive','Dive below the waves','Swim out until the water is deep. Hold Crouch or Dive to go down, Jump or Rise to come up.','You can’t drown. Swim to the beach to walk out.'],
-  picked_up:['story.drop','Drop an item, pick it up','Choose Menu → Backpack, pick an item and choose Drop. It stays on the ground for 5 minutes. Walk up to it and reclaim it.','Nobody else around? Taking back your own drop counts.'],
+  picked_up:['story.drop','Drop an item, pick it up','Choose Backpack, pick an item and choose Drop. It stays on the ground for 5 minutes. Walk up to it and reclaim it.','Nobody else around? Taking back your own drop counts.'],
   practice_hit:['story.practice','Practice costs nothing','Enter The Arena, talk to Coach Rook and choose Practice. No rest timer, no XP, nothing to lose.','Try one move at a time. The story line counts each one.']
  };
  const seenCards=new Set();
@@ -1151,7 +1153,7 @@ export function quests517(kit,first){
   };
   const mode=device18();
   say('story.book','Your story line','The arrow at the top shows the next step. Expand it for directions.',
-   mode==='pad'?'Use Quick → Harbor Book.':mode==='touch'?'Tap Menu → Harbor Book for details.':'Press J or choose Menu → Harbor Book for details.');
+   mode==='pad'?'Use Quick → Harbor Book.':mode==='touch'?'Tap Quests for details.':'Press J or choose Quests for details.');
   const s=current(q),l=s&&lessonsFor[s.event];
   if(l)say(...l)
  }

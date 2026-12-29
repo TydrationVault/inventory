@@ -1,7 +1,7 @@
 import {onTrack62} from './terrain518.js';
 import {onPierStairs} from './promenade-layout.js';
 import {shoreDepth,swimDepth,waterline as shore} from './shore-depth20.js';
-import {jumps,rampHalf} from './jet-course-layout.js';
+import {jumps} from './jet-course-layout.js';
 import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
 import {pierPlan,arcadePiles} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
@@ -36,7 +36,7 @@ export function rideWater(x,z,kind){
   if(kind==='kayak'&&z<61.15)return false;
   for(const j of jumps){
    const u=x-j.x,v=z-j.z;
-   if(Math.abs(u*j.s+v*j.c)<4.4&&Math.abs(u*j.c-v*j.s)<rampHalf+1.25)return false
+   if(Math.abs(u*j.s+v*j.c)<j.half+1.75&&Math.abs(u*j.c-v*j.s)<j.width+1.25)return false
   }
  }
  return hullFree(x,z,1.04)
@@ -119,7 +119,7 @@ function ladderContact(x,z,body,mx=0,mz=0){
 export function raceWater(x,z){
  for(const j of jumps){
   const u=x-j.x,v=z-j.z;
-  if(Math.abs(u*j.s+v*j.c)<3.3&&Math.abs(u*j.c-v*j.s)<rampHalf+.52)return true
+  if(Math.abs(u*j.s+v*j.c)<j.half+.65&&Math.abs(u*j.c-v*j.s)<j.width+.52)return true
  }
  return false
 }
@@ -194,6 +194,10 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(wet||inside()||!canEnter())return false;
   const x=m.x+dx,z=m.z+dz,air=player.air;
   if(charterDeck(m.x,m.z)||charterDeck(x,z))return false;
+  // Jump from dry sand onto the low first finger. Check both the edge and
+  // landing for clearance before the swim controller claims this step.
+  if(air.flying&&air.y>=.86&&x>=-60.85&&x<=-50.35&&m.z>=59&&m.z<=60.26&&z>=shore&&z<=61.75&&
+    land.valid(x,z,air.y)?.[1]==='wood')return false;
   if(m.z<shore&&m.y<.65&&passage(x,z)&&land.surface(m.x,m.z)?.[1]==='sand'&&land.surface(x,z)?.[1]!=='sand'){
    landward=true;enter();lower(dx,dz);return true
   }
@@ -272,7 +276,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if(floor)return {X,Z,h:floor[0],rail:false,ladder:true,gripX:a+.59*u,gripZ:b+.59*v}
   }
   // A sandy approach is continuous. Only actual decks and ladders need a button.
-  if(z<61.51&&!lowDock(x,z)&&land.valid(x,59.67)?.[1]==='sand')return;
+  if(z<61.51&&!lowDock(x,z)&&land.valid(x,59.67)?.[1]==='sand'&&!(x>-61.2&&x< -49.5&&z>60))return;
   if(z>121||x< -75||x>35||x< -13&&(x> -48||z>80))return;
   // A swimmer can coast slightly under a high deck while reaching for
   // the button. Keep the edge in reach, moving back into open water

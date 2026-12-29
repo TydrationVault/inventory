@@ -1,11 +1,11 @@
 import {pitCurve} from './garage-layout.js';
-import {terrain,bridgeXZ,bridgeUV,floods as lamps,width62,route62,C,S,bridgeAngle} from './terrain518.js';
+import {terrain,bridgeXZ,bridgeUV,floods as lamps,width62,route62,C,S,bridgeAngle,bermEdge} from './terrain518.js';
 import {avatarFinish} from './coast-atlas.js';
 import * as T from './three.js?v=18a1fb25';
 import {courses,ramps518,beside} from './courses518.js';
 
 const {gates,entry}=courses.atv;
-const tau=Math.PI*2, line=width62, shoulder=width62;
+const tau=Math.PI*2, line=width62, shoulder=1.43*width62;
 const oak='wood:#af7042', pine='wood:#dc9c59', timber='wood:#784734';
 const iron='metal:#364453', zinc='metal:#c7cecb', brass='metal:#f4b353';
 const ink='paint:#173750', ivory='paint:#fff4ce', orange='paint:#ff6728', honey='paint:#ffba39';
@@ -19,13 +19,13 @@ const smooth=x=>x*x*(3-2*x);
 // One seamless strip shared by the lap and the access spur. Bump reads red
 // and roughness reads green, so both can use the same linear data texture.
 function dirtMaterial(kit){
- const w=384,h=768,random=randomStream(518);
+ const w=576,h=960,random=randomStream(518);
  const layer=()=>{
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const ctx=c.getContext('2d'),pixels=ctx.createImageData(w,h);
   const tex=new T.CanvasTexture(c);
   tex.wrapT=1000; // Three.RepeatWrapping
-  tex.anisotropy=4;
+  tex.anisotropy=8;
   return {tex,ctx,pixels}
  };
  const color=layer(),relief=layer(),rgb=color.pixels.data,rg=relief.pixels.data;
@@ -61,16 +61,16 @@ function dirtMaterial(kit){
     const lane=u-tracks[j]+b*.016+c*.008;
     const across=Math.abs(lane)-.555, d=Math.abs(across);
     if(d>.36)continue;
-    const pressure=j===1?1:.68+.21*a;
-    const grip=saturate((.18-d)*20);
+    const pressure=j===1?.88+.16*b:.47+.37*a+.14*b;
+    const grip=saturate((.17-d)*20);
     // Staggered herringbone impressions, with shallow displaced ridges.
     const lug=(y/12+Math.abs(across)*3.8+(across>0?.18:0)+j*.31+2)%1;
     tread+=grip*pressure*saturate((.26-Math.abs(lug-.5))*12);
     rut+=pressure*smooth(saturate((.32-d)/.26));
     ridge+=pressure*saturate(1-Math.abs(.21-d)*14)
    }
-   const grit=11*a+9*b+8*c+26*dust+ridge*12-rut*26-tread*21;
-   rgb[i]=179+grit+55*sand;rgb[i+1]=112+grit*.87+86*sand;rgb[i+2]=68+grit*.67+68*sand;
+   const grit=14*a+10*b+9*c+28*dust+ridge*11-rut*19-tread*25;
+   rgb[i]=165+grit+68*sand;rgb[i+1]=111+grit*.87+85*sand;rgb[i+2]=73+grit*.67+63*sand;
    rgb[i+3]=255;
    rg[i]=133+15*a+19*b+17*c+28*dust-45*rut-51*tread+32*ridge;
    rg[i+1]=235+9*b+14*dust-56*rut-18*tread;rg[i+3]=255
@@ -78,7 +78,7 @@ function dirtMaterial(kit){
  }
  // Stamp small rounded aggregate into all three channels together, including
  // a darker rim at the contact point. Wrap stamps that cross the tile seam.
- for(let j=0;j<1850;j++){
+ for(let j=0;j<3400;j++){
   const cx=random()*w,cy=random()*h,r=.7+random()**4*2.6,shade=random()*46-18;
   for(let y=Math.floor(cy-r*1.4);y<=cy+r*1.4;y++)for(let x=Math.floor(cx-r*1.4);x<=cx+r*1.4;x++){
    if(x<0||x>=w)continue;
@@ -126,7 +126,7 @@ function pool(x,y,z){
 // Use the same tangents for painted verges, banking, and ride bounds.
 function ribbon(){return route62}
 function offset(row,u){
- const x=Math.max(-159.52,Math.min(-73.65,row.x-row.dz*u));
+ const x=Math.max(-159.52,Math.min(bermEdge,row.x-row.dz*u));
  const z=Math.max(.42,Math.min(59.58,row.z+row.dx*u));
  // Keep the lower ribbon underneath the bridge instead of stretching
  // its verge onto the upper ramp when it passes a retaining wall.
@@ -152,12 +152,18 @@ function road(kit,rows){
    const k=Math.abs(u),f=s.distance/distance;
    // The loose, banked shoulder extends to the foot of the raised berm,
    // never over the separate passing lane or the timber bridge sides.
-   const expand=smooth(saturate((Math.abs(s.z-30)-13.4)/2.4))*smooth(saturate((Math.abs(s.x+98)-8.2)/2.18))*(s.x< -140?.23:1);
-   const ext=k<=1?k:1+(k-1)*expand;
-   const [x,y,z]=offset(s,s.width*Math.sign(u)*ext);
-   const fade=s.high?1:saturate((1-ext)*11+Math.min(.99,32*y)+Math.max(0,ext-1)*11*saturate(32*y));
+   // Keep the inside edge clear of folds at tight hairpins.
+   const sign=Math.sign(u),outside=u*(s.z-30)>0;
+   const expand=outside&&!s.high?(s.x< -139?1:smooth(saturate((s.x+91)/5))):0;
+   const nx=-s.dz*sign,nz=s.dx*sign;
+   const roomX=Math.abs(nx)<1e-6?Infinity:((nx>0?bermEdge:-159.52)-s.x)/nx;
+   const roomZ=Math.abs(nz)<1e-6?Infinity:((nz>0?59.58:.42)-s.z)/nz;
+   const extra=Math.max(0,Math.min(.43*expand,Math.min(roomX,roomZ)/s.width-1));
+   const ext=k<=1?k:1+(k-1)*extra/.43;
+   const [x,y,z]=offset(s,s.width*sign*ext);
+   const fade=s.high?1:Math.max(smooth(saturate((1-ext)*7)),smooth(saturate(y*24)));
    const shade=.943+.063*Math.sin(tau*f*3+u)+.045*Math.cos(tau*f*11+u*2);
-   vertex(x,y+.019,z,(Math.min(1,Math.max(-1,u))+1)/2,10*f,fade,shade)
+   vertex(x,y+.019,z,(1+sign*ext/1.43)/2,13*f,fade,shade)
   }
   if(i&&!s.skip)for(let j=start;j<start+n-1;j++)indices.push(j-n,j-n+1,j,j-n+1,j+1,j)
  }
@@ -166,7 +172,7 @@ function road(kit,rows){
  const start=positions.length/3;
  for(let i=0;i<=27;i++)for(let j=-6;j<=6;j++){
   const k=j/6,t=i/27,[x,z]=pitCurve(t,(1.58+.92*t)*k);
-  vertex(x,floor(x,z)+.056,z,(k+1)/2,.75*t,saturate(4*(1-Math.abs(k)))*saturate(i/4)*saturate((27-i)/9))
+  vertex(x,floor(x,z)+.056,z,(1+k/1.43)/2,.75*t,saturate(4*(1-Math.abs(k)))*saturate(i/4)*saturate((27-i)/9))
  }
  for(let i=0;i<27;i++)for(let j=0;j<12;j++){
   const u=start+13*i+j;indices.push(u,u+1,u+13,u+1,u+14,u+13)

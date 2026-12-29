@@ -151,7 +151,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   const root=v.el;
   const shopButton=button("Shop",()=>shop(),"bw6-shop");
   shopButton.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Shop';
-  root.append(shopButton);t.launch=shopButton;
+  shopButton.dataset.feature="shop6";shopButton.title="Shop";root.append(shopButton);t.launch=shopButton;
   track("entered");resume();
   try{const dest=sessionStorage.getItem("bw6.returnShop");
    if(dest){
@@ -222,9 +222,8 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
     if(!seen("look"))return say("look","Look around",isPad()?"Turn with the right stick.":mobile?"Swipe on the right to turn the camera.":"Drag with the mouse to turn your camera.",[["Skip",()=>mark("look")]],null,mobile?"swipe":"");
     removeTip();return
    }
-   const menuOpen=root.querySelector(".toggle18")?.getAttribute("aria-expanded")==="true";
-   if(!f.mack&&!seen("settings"))return say("menu"+menuOpen,"On your way to Mack",menuOpen?"Choose Settings to adjust voice, sound and controls.":"Open Menu for a quick settings tour.",[["Dismiss",()=>mark("settings")]],menuOpen?'[data-feature="settings"]':".toggle18");
-   if(f.mack&&!seen("avatar"))return say("avatar"+menuOpen,"Make your look your own","Choose Menu → Edit Your Avatar. Pick a style and save it.",[["Later",()=>mark("avatar")]],menuOpen?'[data-feature="edit6"]':".toggle18");
+   if(!f.mack&&!seen("settings"))return say("menufalse","On your way to Mack","Choose Settings to adjust voice, sound and controls.",[["Dismiss",()=>mark("settings")]],'[data-feature="settings"]');
+   if(f.mack&&!seen("avatar"))return say("avatarfalse","Make your look your own","Choose Avatar at the top left. Pick a style and save it.",[["Later",()=>mark("avatar")]],'[data-feature="edit6"]');
    if(t.upsell)return say("outfits","New looks and décor","Did you know you can buy Normal & Premium Vaults anytime in the Shop, on the pier, or from your inventory for new outfits and house decor?",[["Shop",()=>{t.upsell=false;shop("Vaults")}],["Got it",()=>t.upsell=false]]);
    if(f.mack&&!f.decor&&!seen("home"))return say("home","Meet Juniper on Shore Street","Your Starter Home is free. Enter and open Displays to place your first item.",[["Preview homes",()=>{mark("home");shop("Homes")}],...dismiss("home")]);
    if(f.decor&&!f.hustle&&f.quests?.["dot-01"]&&!seen("tickets"))return say("hustle","Ticket Hustle","Did you know you can buy Tickets anytime in the Shop—starting at $0.99?",[["Ticket Shop",()=>{mark("tickets");shop("Tickets")}],["Keep earning",()=>mark("tickets")]]);

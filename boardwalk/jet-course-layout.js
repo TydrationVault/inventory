@@ -1,20 +1,23 @@
 // Head offshore from the checker, round the light station at (70,164)
 // and return on the seaward side of the moorings and the rescue swimmer.
-export const jetGates=[[-76,116],[-76,150],[-74,174],[-61,188],[-36,192],[-2,192],[32,192],[62,192],[78,185],[84,170],[80,154],[66,146],[36,146],[6,146],[-23,151],[-43,150],[-54,139],[-55,115],[-59,105],[-69,105]];
+export const jetGates=[[-76,116],[-76,145],[-89,161],[-93,176],[-83,189],[-65,190],[-43,178],[-25,182],[-9,199],[8,204],[54,204],[72,199],[81,184],[82,164],[78,151],[65,144],[48,148],[31,159],[15,161],[-22,161],[-42,153],[-53,136],[-53,115],[-58,104],[-69,104]];
 // Each float is aligned with the straight, rather than the angle at the gate.
 // The planing hull samples the same profile used by the renderer. There is
 // room on either side to take the flat line, including during free cruise.
-export const jumps=[0,4,6,12].map(i=>{
+// Start close to the beginning of the back straight to leave an entire
+// flight plus a runout ahead of the lighthouse. All dimensions in metres.
+export const rampHalf=1.86;
+export const jumps=[0,5,9,18].map(i=>{
  const [x,z]=jetGates[i],[X,Z]=jetGates[i+1],len=Math.hypot(X-x,Z-z);
- const s=(X-x)/len,c=(Z-z)/len;
- return {x:(x+X)/2,z:(z+Z)/2,s,c,yaw:Math.atan2(s,c)}
+ const s=(X-x)/len,c=(Z-z)/len,big=i===9;
+ const offset=big?12:len*.43;
+ return {x:x+s*offset,z:z+c*offset,s,c,yaw:Math.atan2(s,c),big,
+  half:big?5:2.65,width:big?2.65:rampHalf}
 });
-// Kicker pontoons sit inside both lines of course buoys.
-export const rampHalf=1.78;
-const reach=Math.hypot(rampHalf+.22,3.15);
+const reach=Math.max(...jumps.map(j=>Math.hypot(j.width+.22,j.half+.5)));
 const jumpBounds=[Math.min(...jumps.map(j=>j.x))-reach,Math.max(...jumps.map(j=>j.x))+reach,
  Math.min(...jumps.map(j=>j.z))-reach,Math.max(...jumps.map(j=>j.z))+reach];
-export const lip=u=>-.115+.112*(u+2.65)+.0105*(u+2.65)**2;
+export const lip=(u,j)=>j?.big?-.115+.078*(u+5)+.0205*(u+5)**2:-.115+.112*(u+2.65)+.0105*(u+2.65)**2;
 export const heave=(x,z,t)=>.035*Math.sin(1.83*t+.26*x+1.12*z);
 export function support(x,z,t,h){
  if(x<jumpBounds[0]||x>jumpBounds[1]||z<jumpBounds[2]||z>jumpBounds[3])return h;
@@ -22,18 +25,18 @@ export function support(x,z,t,h){
   const a=x-j.x,b=z-j.z;
   if(a*a+b*b>reach*reach)continue;
   const u=a*j.s+b*j.c,w=Math.abs(a*j.c-b*j.s);
-  if(u< -2.65||u>3.15||w>rampHalf+.22)continue;
-  const edge=Math.min(1,(rampHalf+.22-w)/.47,(3.15-u)/.5);
-  return h+Math.max(0,lip(Math.min(2.65,u))+heave(j.x,j.z,t)-h)*edge
+  if(u< -j.half||u>j.half+.5||w>j.width+.22)continue;
+  const edge=Math.min(1,(j.width+.22-w)/.47,(j.half+.5-u)/.5);
+  return h+Math.max(0,lip(Math.min(j.half,u),j)+heave(j.x,j.z,t)-h)*edge
  }
  return h
 }
 
-// 15 feet of clear water between the inner faces of 85 cm buoys.
+// 29 feet of clear water between the inner faces of 85 cm buoys.
 // Sample ONE spline by distance and offset along its unit normal, so the
 // pairs remain aligned through the lighthouse turn. Flare the tight bends.
-export const halfLane=2.72;
-export function courseEdges(width=halfLane,spacing=9.4){
+export const halfLane=4.9;
+export function courseEdges(width=halfLane,spacing=17.5){
  const n=jetGates.length,path=[],left=[],right=[];
  let total=0;
  for(let i=0;i<n;i++){
@@ -60,8 +63,8 @@ export function courseEdges(width=halfLane,spacing=9.4){
    (Math.hypot(far.x-x,far.z-z)*Math.hypot(x-near.x,z-near.z));
   // Protect the nearest buoy from the edge of a pontoon where the
   // spline rounds off the run-up. Widen both shoulders equally.
-  const apron=jumps.some(p=>Math.hypot(p.x-x,p.z-z)<5)?.56:0;
-  const w=(width+Math.max(apron,Math.min(1.12,bend*4.45)))/Math.hypot(dx,dz);
+  const apron=jumps.some(p=>Math.hypot(p.x-x,p.z-z)<p.half+2.35)?.56:0;
+  const w=width?(width+Math.max(apron,Math.min(.92,bend*3.8)))/Math.hypot(dx,dz):0;
   left.push([x+dz*w,z-dx*w]);right.push([x-dz*w,z+dx*w])
  }
  return [left,right]

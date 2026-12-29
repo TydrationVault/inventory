@@ -1,4 +1,4 @@
-// Ground routes follow the same turns and walkable surfaces as the compass.
+// The compass points straight to the goal. Ground arrows follow walkable surfaces.
 import {goldLine24,breath24} from './gold-line24.js';
 import {houseRoute24} from './house-route24.js';
 import * as T from './three.js?v=18a1fb25';
@@ -60,7 +60,7 @@ export function trail16(root,env,town){
  return function(t,quiet,npc){
   const to=town.aim148,key=town.guideKey18,home=town.room;
   mesh.visible=false;
-  if(quiet||town.guideOff17||town.entering||window.hall516?.inside){line.hide();indoor.hide();return}
+  if(quiet||town.minimized65||town.guideOff17||town.entering||window.hall516?.inside){line.hide();indoor.hide();return}
   if(home){
    line.hide();
    const goal=town.questPath27?.on!==false&&window.quests517?.indoor24?.('house');
@@ -70,7 +70,7 @@ export function trail16(root,env,town){
   indoor.hide();
   if(!to||!Number.isFinite(to.x+to.z))return line.hide();
   const path=town.path24||to.path24;
-  if(town.questPath27?.on===false)line.hide();else line.draw(t,m,path||[m,to]);
+  if(town.questPath27?.on===false)line.hide();else line.draw(t,m,path||[m,to],key);
   if(!env.cam||!key||npc||key==='surfer'||key==='fishTour66'||path?.length===1)return;
   const end=path?.at(-1)||to,dx=end.x-m.x,dz=end.z-m.z,d=Math.hypot(dx,dz);
   if(d<=1.8)return;

@@ -421,7 +421,20 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     }
     if(p.away){p.away=false;p.aim=null}
    }
-   const face=self?m.yaw:others.get(id).face;
+   // A rotation in place is not a request to change sides. Base heel position
+   // on a short trail of actual movement, with a bounded turn rate on reversals.
+   const liveFace=self?m.yaw:others.get(id).face;
+   if(!p.heel65||!g.visible||dist(p.heel65,o)>4||p.boarded||p.rest||p.bedded){
+    p.heel65={x:o.x,z:o.z,face:liveFace}
+   }
+   const h65=p.heel65,d65=dist(h65,o);
+   if(d65>.24){
+    const heading=Math.atan2(o.x-h65.x,h65.z-o.z);
+    const limit=Math.min(3.7*dt,(d65-.24)*2.5);
+    h65.face+=Math.max(-limit,Math.min(limit,yaw(heading-h65.face)));
+    h65.x=o.x-.24*Math.sin(heading);h65.z=o.z+.24*Math.cos(heading)
+   }
+   const face=h65.face;
    const s=Math.sin(face),c=Math.cos(face);
    let goal=p.aim,speed=0,r,sleeping=false;
    const deck=self&&!town.room&&player.car21?.dog;

@@ -19,7 +19,7 @@ export function pilotLap(kind){
  for(let i=0;i<180/STEP;i++){
   const [x,z]=gates[target],next=gates[(target+1)%n];
   const range=Math.hypot(x-s.x,z-s.z);
-  if(range<(jet?7.5:3.3)){
+  if(range<(jet?5.25:3.3)){
    if(!target&&++lap===2)break;
    target=(target+1)%n;
   }

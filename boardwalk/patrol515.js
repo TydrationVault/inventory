@@ -1,6 +1,6 @@
 import {routeAround24,wet24} from './mission-route24.js';
 import {medic25,rescue25,unload25} from './handoffs25.js';
-import {meetKai} from './school-layout.js';
+import {meetKai,atSchool} from './school-layout.js';
 import {floatPose,floatInstances} from './sea-motion.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
 import {coastalKit} from './coast-kit.js';
@@ -19,7 +19,7 @@ import {batch,sign} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {rentalBoard173} from './surfer.js?v=2612271115';
 import {rentalKayak23} from './kayak23.js';
-import {surfLaunch,surfWest,kayakLaunch} from './beach.js?v=7f56554600';
+import {rentals,surfLaunch,surfWest,kayakLaunch} from './beach.js?v=7f56554600';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
 const point23=([x,z])=>({x,z});
@@ -134,7 +134,7 @@ function markers516(parent){
 }
 
 // The boarding point is on the dry finger. The hull floats in the slip
-// alongside it. Bake the gold trail into one unlit mesh so it reads at night.
+// alongside it. Only mark a reserved launch, never the walking route.
 function boardingSpot(parent,kayak=false){
  const b=batch();
  function dot(x,z,r,y){
@@ -145,10 +145,8 @@ function boardingSpot(parent,kayak=false){
   dot(pickups.kayak.x,pickups.kayak.z,.5,.026);
   const spot=b.mesh(parent,true);spot.name='Beach Rentals · kayak launch';return spot
  }
- for(let i=0;i<5;i++)dot(-62,54.7+i*1.28,.17,.068+Math.min(.86,(.7+i*1.28)*.86/6));
- for(let i=0;i<6;i++)dot(-62+1.27*i,61,.19,.89);
- dot(ski.x,ski.z,.59,.89);
- const spot=b.mesh(parent,true);spot.name='Marina · yellow pickup dots';
+ dot(ski.x,ski.z,.34,.89);
+ const spot=b.mesh(parent,true);spot.name='Marina · active launch';spot.visible=false;
  return spot
 }
 function guard(parent,signal){
@@ -328,7 +326,7 @@ export function patrol515(env){
   if(a===player)unload25(girl,a.model?.group.userData.missionPose)
  }
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
- const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski · Yellow dock marker'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
+ const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski · Marina launch'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
  let stage='idle',mount=null,rental=null,resetNumber=0;
  // New Beach Rentals boards use the west break. Without a preferred
  // shore, an existing booking can still collect a board at either rack.
@@ -341,12 +339,26 @@ export function patrol515(env){
   return !!point&&!inside()&&!mount&&!player.air?.flying&&
    (kind!=='ski'||street.valid(m.x,m.z)?.[1]==='wood')&&distance(m,point)<(kind==='atv'?2.38:kind==='ski'?2.18:1.92)
  }
- function board(kind,remaining,finish,reboard=false,key){
+ function board(kind,remaining,finish,reboard=false,key,counter65=''){
+  // Counter pickup is restricted to the same two surf desks as the shop.
+  // Never grant an arbitrary remote mount or bypass an existing rental.
+  const atDesk=kind==='surfboard'&&!reboard&&(counter65==='surfSchool'&&atSchool(m)||
+   counter65==='rentals'&&Math.abs(m.x-rentals.x)<2.65&&m.z>rentals.z-3.65&&m.z<rentals.z-1.52);
   // The host calls reboard only after verifying a still-active booking.
   if(!['atv','ski','surfboard','kayak'].includes(kind)||!(remaining>0&&remaining<=300000)||rejoin()||
-   inside()||mount||player.air?.flying||(!reboard&&!pickup(kind,key)))return false;
+   inside()||mount||player.air?.flying||(!reboard&&!atDesk&&!pickup(kind,key)))return false;
   rental={finish,pad:pad(kind,key),held:false,end:performance.now()+remaining,clock:Date.now()+remaining};
   mount=kind;
+  if(atDesk){
+   // The school has a raised porch. Stand on the sand immediately in
+   // front of it so walking out is possible with the regular sand collider.
+   const onSand=boardClear(m.x,m.z,kind);
+   const where=onSand?{x:m.x,z:m.z}:counter65==='surfSchool'?{x:22,z:43.5}:{x:rentals.x,z:54.2};
+   place(where,m.yaw);
+   state.boardStep='carry';state.hand61=state.stance=1;
+   if(player.model?.group)player.model.group.userData.ride518=state;
+   changed();return true
+  }
   return respawn()
  }
  function remaining62(){
@@ -539,7 +551,7 @@ export function patrol515(env){
   root.visible=!inside();float(t,jet()||stage==='ski');
   if(!root.visible){remove(player);return}
   updateGuard(m,t,dt,cam);
-  boarding.visible=mount!=='ski'&&distance(m,ski)<68;
+  boarding.visible=(stage==='ski'||api.skiReserved===true)&&mount!=='ski'&&distance(m,ski)<35;
   garage.base.visible=mount!=='atv';mooring.base.visible=mount!=='ski';
   eastDeck.visible=rental?.pad!=='surfboard';
   westDeck.visible=rental?.pad!=='surfWest'&&distance(m,pickups.surfWest)<68;

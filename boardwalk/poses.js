@@ -1,3 +1,4 @@
+import {stroke65} from './waves518.js';
 import {performMission,clearMission,foldPatch25} from './mission-poses.js';
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
@@ -90,6 +91,26 @@ export function actions(v,r,group){
    const bend=plus(mul(dir,along),mul(normal,Math.sqrt(Math.max(0,u*u-along*along))));
    direct(base,joint,bend);
    direct(joint,end,sub(mul(dir,d),bend))
+  }
+  // The prone rig's +Y points toward the board nose and +Z into the sea.
+  // Plant on the outside rail, hold a cupped palm below the water through
+  // the power phase, then recover with the elbow leading above the rail.
+  function paddleArm65(side,g,stroke,upright=0,balance=null){
+   const pull=stroke?.effort65||0;
+   const t=((stroke?.stroke65||0)+(g>0?.5:0))%1;
+   const catchIn=smooth(t/.065),exit=smooth((t-.35)/.13);
+   const drawn=smooth((t-.014)/.438),reachOut=smooth((t-.50)/.5);
+   const high=sin(Math.PI*reachOut),wet=catchIn-exit;
+   const hand=[g*(.368+pull*(.06*wet+.204*high)),
+    1.31+pull*(.444-.915*(drawn-reachOut)),
+    .178+pull*(.06+.208*wet-.284*high)];
+   const fingers=[.12*g,.91*high+.47*(1-catchIn+reachOut-high)-.32*wet,.86-.56*high];
+   if(balance)for(let i=0;i<3;i++)hand[i]+=(balance[i]-hand[i])*upright;
+   // A stable outward elbow pole prevents a flip as the wrist passes the
+   // shoulder. Blend back to the usual upright reach while popping up.
+   const n=side+'Hand';
+   reach(side+'Arm',side+'ForeArm',n,hand,[g*(1.1-.48*upright),-.39-.61*upright,-.57-.45*high*pull]);
+   direct(n,n+'Middle4',[fingers[0],fingers[1]*(1-upright)-.46*upright,fingers[2]*(1-upright)+.75*g*upright]);
   }
   function arm(s,target,hand,curl=0,thumbAxis=null){
    const g=s==='Right'?-1:1,n=s+'Hand';
@@ -549,10 +570,11 @@ export function actions(v,r,group){
     const feet=both.map(([side])=>pos(side+'Foot')[1]);
     for(let i=0;i<v.body.n;i++){W[16*i+13]-=drop;W[16*i+12]+=bank*.14*upright}
     rot('Hips',Y,-.84*upright);
-    body((.085+.071*drive)*upright-.205*paddle,(.46+.08*pulse)*upright,bank*.56*upright,.015-.57*paddle);
+    const roll65=.114*sin(2*Math.PI*(ride?.stroke65||0))*(ride?.effort65||0)*paddle;
+    body((.085+.071*drive)*upright-.205*paddle,(.46+.08*pulse)*upright+roll65,bank*.56*upright,.015-.57*paddle);
     rot('Neck',Y,.53*upright);
     for(const [side,g] of both){
-     const front=g>0,cycle=surfTime*(3.2+3*drive)+(front?0:Math.PI);
+     const front=g>0;
      if(upright>.03){
       reach(side+'UpLeg',side+'Leg',side+'Foot',[front?.039:.068,feet[+!front],(front?.266:-.31)*upright],[-.84,.05,front?.98:-.46]);
       direct(side+'Foot',side+'ToeBase',[-.80,-.46,front?.56:.06])
@@ -560,10 +582,8 @@ export function actions(v,r,group){
       rot(side+'Leg',X,.14+.08*g*pulse);rot(side+'Foot',X,.81)
      }
      const shoulder=front?.25:-.48;
-     const stroke=[g*(.38+.095*sin(cycle)),1.245+.512*cos(cycle),.158+.36*sin(cycle)];
-     const balance=[shoulder,1.022+.08*pulse+bank*g,.55*g-.055];
-     const target=stroke.map((x,i)=>x*paddle+balance[i]*upright);
-     arm(side,target,[.16*g,.61*cos(cycle)*paddle-.46*upright,.94*paddle+.75*g*upright],.19)
+     const balance=[shoulder,1.022+.08*pulse+.49*bank*g,.55*g-.055];
+     paddleArm65(side,g,ride,upright,balance)
     }
     return
    }
@@ -629,6 +649,21 @@ export function actions(v,r,group){
    if(surfStage==='carry'){holdRail();return}
    // After the rig pitches forward, +Y leads and +Z points into the sea.
    // Recover with a high elbow, then reach out and pull down past the hip.
+   if(surfStage==='paddle'&&!tide?.weight){
+    // Mission boards use the same hand path as rentals. The local phase
+    // comes from movement. Peers integrate cadence from received speed.
+    const state=group.userData.missionStroke65;
+    const st=state||(group.userData.peerStroke65??={});
+    if(!state)stroke65(st,dt,Math.min(1,Math.abs(speed)),false);
+    const roll=sin(2*Math.PI*(st.stroke65||0))*(st.effort65||0);
+    body(-.235,.113*roll,0,-.74);
+    for(const [side,g] of both){
+     paddleArm65(side,g,st);
+     rot(side+'UpLeg',X,.074+.03*g*roll);
+     rot(side+'Leg',X,.105-.04*g*roll);rot(side+'Foot',X,.83)
+    }
+    return
+   }
    const swim=surfStage==='swim'||!!tide?.weight;
    const floating=swim&&tide?.active;
    const drive=floating?tide.drive:Math.min(1,Math.max(0,speed*.65));

@@ -107,25 +107,26 @@ export function tabletop(x){
  }
  return r.height*ease((r.end-x)/(r.end-r.lip))
 }
+export const bermEdge=-73.65;
 export function terrain(x,z,feet=0){
- if(x< -159.6||x> -73.2||z<.24||z>59.76)return 0;
+ if(x< -159.6||x>bermEdge||z<.42||z>59.58)return 0;
  const u=abs((x+98)*C-(z-30)*S),v=abs((x+98)*S+(z-30)*C);
  if(v<4.36&&u<16.7){
   if(u<=6&&feet<2.72)return 0;
   const crown=deck(u);
   return crown+(u>6?.105*Math.sin(Math.PI*(u-6)/10.7)*v*v/15:0)
  }
- const end=abs(z-30),side=abs(end-24),outer=abs(x+98);
+ const end=abs(z-30),side=abs(end-24);
  const top=tabletop(x)*ease((5.25-side)/1.17);
  const west=x< -141;
- const r=west?Math.hypot(end-17.875,x+146):Math.hypot(end-16,outer-11);
+ const r=west?Math.hypot(end-17.875,x+146):Math.hypot(end-16,x+87);
  const radius=west?6.125:8;
  const berm=1.12*ease((r-radius+.44)/5)*ease((radius+6.4-r)/1.9)*
   (west?ease((-141-x)/5):ease((end-12)/5)*ease((x+90)/4));
  const entry=1-ease((x+85)/6)*ease((21-z)/5);
  const rollers=x< -122&&x> -143&&end<16.86?.135*ease((4.9-abs(end-11.75))/1.8)*
   ease((-122-x)/3)*ease((x+143)/3)*(1-Math.cos(1.27*(x+122))):0;
- return Math.max(top,berm*entry*ease((29.7-end)/1.7),rollers)
+ return Math.max(top,berm*entry*ease((29.58-end)/1.7)*ease((bermEdge-x)/1.53),rollers)
 }
 export function bridgeClear(x,z,feet,r=.62){
  const u=abs((x+98)*C-(z-30)*S),v=abs((x+98)*S+(z-30)*C);

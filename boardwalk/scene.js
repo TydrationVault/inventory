@@ -2,7 +2,7 @@ import {shoreDepth,shelfLength} from './shore-depth20.js';
 import {atmosphere,hazeDensity,oceanGrid,solarBounds} from './horizon16.js';
 import {sunlight,sky15} from './sky15.js';
 export {sun518} from './sky15.js';
-import {omitFlatBeach,buildBeach,waterPrint,swash,sandBottom} from './coast-tide.js';
+import {omitFlatBeach,buildBeach,waterPrint,foamPrint65,swash,sandBottom} from './coast-tide.js';
 import {lightStation} from './ocean-layout.js';
 import {guardScene} from './site-plan.js';
 import {coastalNeon} from './coast-neon.js';
@@ -308,9 +308,9 @@ export async function coast(scene,renderer,signal){
  sky.renderOrder=100;scene.add(sky);
  // A fine grid where swimmers are, with longer intervals out to the skyline.
  const waterGrid=oceanGrid(T);
- const swell14={...uniform,waterNormal14:{value:waterPrint(signal,renderer)}};
+ const swell14={...uniform,foam65:{value:foamPrint65(signal)},waterNormal14:{value:waterPrint(signal,renderer)}};
  scene.add(breakingLip61(T,swell14));
- const ocean=new T.Mesh(waterGrid,new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
+ const ocean=new T.Mesh(waterGrid,new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:true,
  uniforms:swell14,vertexShader:`
  varying vec3 wp;varying vec4 surf61;uniform float time;
  ${waveVertex518}
@@ -342,7 +342,7 @@ export async function coast(scene,renderer,signal){
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
  }`,fragmentShader:`
  varying vec3 wp;varying vec4 surf61;uniform float time,night518,twilight518,dawn15;uniform bool lightMode;uniform vec3 sunDir518,moonDir15;
- uniform sampler2D waterNormal14;
+ uniform sampler2D waterNormal14,foam65;
  ${swash}
  void main(){
  float t=time; vec2 q=wp.xz;float dist=length(wp-cameraPosition);
@@ -378,7 +378,7 @@ export async function coast(scene,renderer,signal){
  vec3 eye=normalize(cameraPosition-wp);
  float gaze=clamp(eye.y,0.,1.);
  float clarity=smoothstep(.025,.54,gaze);
- float depth=smoothstep(1.,26.,shore);
+ float depth=max(.29*smoothstep(1.,8.,shore),smoothstep(1.,26.,shore));
  // Tilt the reflection with both swells and smaller crossing wavelets.
  // Break up the two coherent sine trains before they converge into
  // a chequered pattern at low grazing angles or from a high camera.
@@ -447,20 +447,36 @@ export async function coast(scene,renderer,signal){
   blue+=vec3(.68,.32,.12)*max(0.,n+f-.74)/(1.+lightpool*.84);
   color=mix(color,mix(blue,vec3(.15,.238,.374),haze*.685),night518);
  }
- // Longer sight lines lose contrast. Keep the background opaque at the outer grid.
- float opacity=mix(.206,.681,depth)+.315*night518+.37*(1.-clarity)+.44*min(1.,shine)*solar+.155*ridge;
- opacity=mix(min(opacity,1.),1.,max(smoothstep(23.,60.,dist),smoothstep(92.,130.,q.y)));
- float roller=smoothstep(.298,.647,wp.y+.112*(n+w-1.));
- // Shoaling glass stays translucent. Ragged whitewater follows the
- // collapse round the bar instead of painting every tall swell white.
- float creaming=smoothstep(.11,1.08,surf61.z+.32*(n+w-1.));
- float face61=smoothstep(.04,.46,surf61.w);
- color=mix(color,vec3(.036,.79,.73)*(1.-.69*night518),face61*.23);
- roller=mix(roller,creaming,face61);
- roller=max(roller,creaming*.72);
+ // A thin layer still reveals sand at the edge. Optical depth grows
+ // with water depth and viewing angle. The shelf beyond is opaque so
+ // submerged timber and seabed edges cannot show through the wave.
+ float optical=max(0.,shore+1.4*wp.y)/max(.32,gaze);
+ float opacity=mix(.28,1.,smoothstep(.15,3.85,optical));
+ opacity=min(1.,opacity+.21*night518+.21*(1.-clarity)+.38*min(1.,shine)*solar);
+ float face61=smoothstep(.04,.7,surf61.w);
+ float roller=(1.-face61)*smoothstep(.30,.68,wp.y+.112*(n+w-1.));
  vec3 spray=mix(mix(vec3(.925,1.,.998),vec3(1.,.792,.667),twilight518),vec3(.404,.62,.756),night518);
- color=mix(color,spray,roller*(.55+.42*n));
- opacity=max(opacity,.87*roller);
+ if(surf61.w>.001||surf61.z>.001){
+  // The lip is lit from above. Its steep face scatters turquoise light,
+  // fading to deep jade toward the trough. Streaks advect down the face.
+  vec2 drift=vec2(q.x,q.y+.37*wp.y);
+  vec3 web=texture2D(foam65,drift*vec2(.27,.185)+fract(t*vec2(.027,.520))+.059*swell.rg+.026*broad.ba).rgb;
+  vec3 mist=texture2D(foam65,drift*vec2(.76,.42)+fract(t*vec2(-.154,.86))+.031*fineWater.ba+.045*web.b).rgb;
+  float wall=smoothstep(.10,.88,surf61.y);
+  float top=smoothstep(-.31,1.71,wp.y);
+  float light=clamp(.08+.66*top+.18*web.b+.078*mist.b+.13*n,0.,1.);
+  vec3 glass=mix(vec3(.005,.20,.32),vec3(.032,.825,.748),light);
+  glass*=mix(vec3(1.),vec3(.23,.41,.50),night518);
+  glass*=mix(vec3(1.),vec3(1.,.85,.76),twilight518);
+  color=mix(color,glass,face61*(.22+.59*wall));
+  float broken=.57*web.b+.29*mist.b+.14*(w+n-.5);
+  float froth=smoothstep(.31,.85,surf61.z*(.16+broken));
+  float lace=smoothstep(.06,.62,surf61.z)*(.53*web.r+.37*mist.r+.43*mist.g);
+  float rush=clamp(froth*(.56+.28*web.b+.18*n)+lace*(.19+.60*broken),0.,1.);
+  roller=max(roller,rush);
+ }
+ color=mix(color,spray,min(.98,roller*(.76+.36*n)));
+ opacity=max(opacity,.91*roller);
  if(shore<10.){
   float lace=.31*n+.23*w+.22*f+.24*(currents.b+.5);
   float edge=1.-smoothstep(.01,.29+.44*lace,wash);

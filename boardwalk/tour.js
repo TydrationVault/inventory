@@ -99,7 +99,7 @@ export const tourStops=[
   'Pick up the ATV by the dirt track. Follow the arrow under the pier. Pick up the rescue kit from Kai at the surfboards. Drive it back under the pier to Mack.',
   shot(garage.x,1.45,garage.z,garage.yaw,10.4,2.41,9.55),'250 tickets'),
  stop('ski','Mack · Quest 3','Rescue run',
-  'Follow the yellow dots along the marina ramp to the first slip. Follow the arrow around the circle. Pick up the waving swimmer, return to the launch and carry the swimmer to Mack.',
+  'Walk up the marina ramp to the first slip. Take the jet ski and follow the arrow around the pier. Pick up the waving swimmer, return to the launch and carry the swimmer to Mack.',
   shot(-54,.71,64,pi-.75,5.58,1.67,6.25),'300 tickets'),
  stop('recovery','Mack · Quest 4','Deep Recovery',
   'Finish Beacon Run and Mack’s rescue jobs. Swim to the red boat, put on scuba gear, then dive for the radio case, the line reel and the recorder.',
@@ -114,10 +114,10 @@ export const tourStops=[
   'Tour three bedrooms, 40 displays and the pool terrace. Take the stairs to the gallery and ocean balcony. Once you own it, open Guests & privacy to invite friends over.',
   shot(0,6.6,-30,0,24,1.4,11.5)),
  stop('cottage','Shore Street · Level 2','Set up a boombox',
-  'Walk through two bedrooms, 15 displays and the balcony. Buy a boombox from Pip. In your own home, open Menu → Home menu, choose Home shelves and place it. Paste a YouTube link you have permission to play.',
+  'Walk through two bedrooms, 15 displays and the balcony. Buy a boombox from Pip. In your own home, choose Home, choose Home shelves and place it. Paste a YouTube link you have permission to play.',
   shot(-43,3.6,-28,0,13.4,2.6,13.25)),
  stop('play','Back at the entrance','Where to first?',
-  'Open Menu → Tutorials for arrows, or turn it off to see a yellow check above your quest giver. Choose Map to track a stop, find rentals or replay this tour. Select the player count to see who’s here. Use Chat to invite a friend to play.',
+  'Turn on Tutorials for arrows, or turn it off to see a yellow check above your quest giver. Choose Map to track a stop, find rentals or replay this tour. Select the player count to see who’s here. Use Chat to invite a friend to play.',
   {...gate,range:15.2,rise:5.7})
 ];
 

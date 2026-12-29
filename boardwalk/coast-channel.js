@@ -1,5 +1,5 @@
 import {floatInstances} from './sea-motion.js';
-import {jumps,lip,heave,courseEdges,halfLane,rampHalf} from './jet-course-layout.js';
+import {jumps,lip,heave,courseEdges,halfLane} from './jet-course-layout.js';
 import {coastalKit} from './coast-kit.js';
 import {courses} from './courses518.js';
 
@@ -52,32 +52,37 @@ function gate(p){
  }
  p.box(0,h,0,span*2-1.03,.155,.143,ink);
  p.box(0,h-.055,0,span*2-1.04,.073,.162,yellow);
- for(let i=0;i<14;i++)for(let j=0;j<2;j++)
-  p.box((i-6.5)*.385,h+.246+.35*j,0,.385,.35,.073,(i+j)%2?ink:cream);
+ const tile=(span*2-1.03)/26;
+ for(let i=0;i<26;i++)for(let j=0;j<2;j++)
+  p.box((i-12.5)*tile,h+.246+.35*j,0,tile,.35,.073,(i+j)%2?ink:cream);
 }
-function jump(p){
- for(let i=0;i<15;i++){
-  const a=5.3*i/15-2.65,b=a+5.3/15,r=Math.atan2(lip(b)-lip(a),b-a);
-  p.box(0,(lip(a)+lip(b))/2-.071,(a+b)/2,2*rampHalf,.14,(b-a)/Math.cos(r)+.006,i%2?'paint:#118795':'paint:#13788b',-r);
+function jump(p,j){
+ const {width,half:h,big}=j,curve=u=>lip(u,j),n=big?28:15;
+ for(let i=0;i<n;i++){
+  const a=2*h*i/n-h,b=a+2*h/n,r=Math.atan2(curve(b)-curve(a),b-a);
+  const tint=big?(i%2?'paint:#a54323':'paint:#be5527'):(i%2?'paint:#118795':'paint:#13788b');
+  p.box(0,(curve(a)+curve(b))/2-.071,(a+b)/2,2*width,.14,(b-a)/Math.cos(r)+.006,tint,-r)
  }
+ const count=big?8:5;
  for(const d of [-1,1]){
-  const x=d*(rampHalf-.055);
-  p.tube(x,-.08,-2.27,x,-.08,2.38,.255,.287,ink,10);
-  for(const u of [-1.7,0,1.75]){
-   p.tube(x,-.08,u,x,-.08,u+.18,.291,.291,amber);
-   p.tube(x,.02,u,x,lip(u),u,.066,.066,metal)
+  const x=d*(width-.055);
+  p.tube(x,-.08,-h+.38,x,-.08,h-.27,.255,.287,ink,10);
+  for(let i=0;i<count;i++){
+   const a=h*(2*i/count-1),b=a+2*h/count;
+   p.tube(x,curve(a)+.03,a,x,curve(b)+.03,b,.061,.061,i%2?cream:yellow);
+   if(i===0)continue;
+   p.tube(x,-.08,a,x,-.08,a+.18,.291,.291,amber);
+   p.tube(x,.02,a,x,curve(a),a,.066,.066,metal);
+   if(big&&i>=3)p.tube(x,curve(a)-.07,a,x,.01,b,.056,.056,metal)
   }
-  for(let i=0;i<5;i++){
-   const a=i*1.06-2.65,b=a+1.06;
-   p.tube(x,lip(a)+.03,a,x,lip(b)+.03,b,.061,.061,i%2?cream:yellow)
-  }
-  for(const a of [-.8,.39,1.58]){
-   const q=(x,z)=>[x,lip(z)+.026,z];
-   p.quad(q(0,a+.75),q(.68*rampHalf*d,a),q(.68*rampHalf*d,a-.34),q(0,a+.41),yellow)
+  for(let i=0;i<(big?6:3);i++){
+   const a=h-1.07-i*(big?1.35:1.19);
+   const q=(x,z)=>[x,curve(z)+.033,z];
+   p.quad(q(0,a+.75),q(.68*width*d,a),q(.68*width*d,a-.34),q(0,a+.41),big?aqua:yellow)
   }
  }
- p.box(0,lip(2.65)-.37,2.6,2*rampHalf-.08,.71,.106,ink);
- p.box(0,lip(2.65)-.08,2.67,2*rampHalf-.03,.12,.048,amber)
+ p.box(0,curve(h)*.5,h-.05,2*width-.08,curve(h)+.03,.106,ink);
+ p.box(0,curve(h)-.08,h+.02,2*width-.03,.12,.048,amber)
 }
 export function jetCourse(scene,signal){
  const kit=scene[Symbol.for('boardwalk.shoreKit')]||coastalKit(scene,signal);
@@ -105,11 +110,12 @@ export function jetCourse(scene,signal){
  for(const [x,z] of right)b.repeat('Starboard • aqua',x,0,z,0,p=>boundary(p,false));
  const [x,z]=gates[0],[a,c]=gates.at(-1),[u,v]=gates[1],yaw=Math.atan2(u-a,v-c);
  b.repeat('Finish',x,0,z,yaw,gate);
- for(const {x,z,yaw} of jumps)b.repeat('Floating kickers',x,0,z,yaw,jump);
+ const ramps=[['Floating kickers',jumps.filter(j=>!j.big)],['Offshore jump',jumps.filter(j=>j.big)]];
+ for(const [name,list] of ramps)for(const j of list)b.repeat(name,j.x,0,j.z,j.yaw,p=>jump(p,j));
  // Skim the surface just before the turns. Each double arrow follows
  // the outgoing leg rather than pointing back toward the last gate.
  const turns=[];
- for(const i of [1,2,3,5,7,8,9,10,11,13,14,15,16,17,18,19]){
+ for(let i=1;i<gates.length;i++){
   const [x,z]=gates[i],[u,v]=gates[(i+1)%gates.length],yaw=Math.atan2(u-x,v-z);
   turns.push([x,z,yaw]);
   b.repeat('Sailing line',x,0,z,yaw,p=>{
@@ -133,11 +139,13 @@ export function jetCourse(scene,signal){
  lit.emissive.setHex(0xffbb38);lit.emissiveIntensity=1.14;lit.side=2;
  courseSigns.material=lit;courseSigns.castShadow=false;
  signal.addEventListener('abort',()=>lit.dispose(),{once:true});
- const mat=group.getObjectByName('Floating kickers').instanceMatrix;
+ const moving=ramps.map(([name,list])=>[group.getObjectByName(name).instanceMatrix,list]);
  group.userData.wave=t=>{
   for(const run of animate)run(t);
-  for(let i=0;i<jumps.length;i++)mat.array[16*i+13]=heave(jumps[i].x,jumps[i].z,t);
-  mat.needsUpdate=true
+  for(const [mat,list] of moving){
+   for(let i=0;i<list.length;i++)mat.array[16*i+13]=heave(list[i].x,list[i].z,t);
+   mat.needsUpdate=true
+  }
  };
  return group
 }

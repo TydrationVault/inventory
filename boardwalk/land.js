@@ -1,6 +1,6 @@
 import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
-import {terrain,bridgeClear,bridgeUV} from './terrain518.js';
+import {terrain,bridgeClear,bridgeUV,bermEdge} from './terrain518.js';
 import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,pierStairs,stairTop} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 import {ramps518,swimLadders,courses,beside} from "./courses518.js";
@@ -59,7 +59,14 @@ export function surface(x,z,level=0){
  if(x>=-72.75&&x<=-63.75&&z>=55.25&&z<=62.75||x>=-64.3&&x<=-61.5&&z>=60.28&&z<=61.72)return [.86,'wood'];
  if(fishingDeck(x,z))return [pierY,"wood"];
  if(marinaDeck(x,z)||charterDeck(x,z))return [deckLevel(z),'wood'];
- if(mooringLimits(x,z))return null;
+ // The first unrailed slip begins just above the tide line. Let airborne
+ // feet reach the fascia without treating the 16 cm inset as open sea.
+ if(z>=60.09&&z<60.25&&x>=-60.85&&x<=-50.35&&level>=moor.height-.001)return [moor.height,'wood'];
+ if(mooringLimits(x,z)){
+  // The gangway rail is still a barrier at walking height.
+  if(level<deckLevel(z)+.78)return null;
+  return [deckLevel(z),'wood']
+ }
  if(z<=curbZ)return [0,'street'];
  if(z<=-1.38)return onPromenade(x,z);
  for(const [l,r,a,b] of flights){
@@ -81,7 +88,7 @@ export function surface(x,z,level=0){
   if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
   if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.36,'wood'];
   if(onHubWalk(x,z))return [.027,'wood'];
-  if(x< -75&&z<60){
+  if(x<bermEdge&&z<60){
    const h=terrain(x,z,level);
    if(!bridgeClear(x,z,h,.27))return null;
    return [h,h>.01?'dirt':'sand']
@@ -137,7 +144,7 @@ function intersects(x,z,box,r){
 // player or one already standing on the prop can move across a raised top.
 export function valid(x,z,feet=-Infinity,height=1.7){
  const floor=surface(x,z,feet);if(!floor)return null;
- if(x< -75&&z>0&&z<60){
+ if(x<bermEdge&&z>0&&z<60){
   if(!bridgeClear(x,z,feet,.27))return null;
   const h=terrain(x,z,feet);
   if(Number.isFinite(feet)&&h>feet+.28)return null;
@@ -241,7 +248,7 @@ export function fraction(a,b,pad=.13,under=false){
  const x0=Math.min(a.x,b.x)-pad,x1=Math.max(a.x,b.x)+pad;
  const z0=Math.min(a.z,b.z)-pad,z1=Math.max(a.z,b.z)+pad;
  let best=1;
- if(x0< -75&&z0<60&&z1>0){
+ if(x0<bermEdge+4&&z0<60&&z1>0){
   for(let i=1;i<=42;i++){
    const f=i/42,x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f,y=a.y+(b.y-a.y)*f;
    const [u,v]=bridgeUV(x,z);

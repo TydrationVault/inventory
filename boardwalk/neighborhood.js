@@ -149,9 +149,10 @@ export function neighborhood(env){
   // Under the pier the swimmer controller is active but feet are on sand.
   const sea=town.surf?.sea;
   const {x,y,z,hint,path24,meters24}=room?{x:tx,y:a.y,z:tz,hint:""}:direct(m,key,tx,tz,true,!!sea?.wet&&!sea.lower);
+  const aim=(!room&&!stop66&&town.personTargets65?.[key])||{x:tx,z:tz};
   const vec=new T.Vector3(x,(y||0)+1.4,z);
   const v=vec.clone().applyMatrix4(cam.matrixWorldInverse);vec.project(cam);
-  return {x:vec.x,y:vec.y,aim:{x,z},angle:bearing148(cam,m,{x,z}),front:v.z<0,meters:Math.round(meters24??Math.hypot(tx-m.x,tz-m.z)),hint,path24}
+  return {x:vec.x,y:vec.y,aim,angle:bearing148(cam,m,aim),front:v.z<0,meters:Math.round(meters24??Math.hypot(tx-m.x,tz-m.z)),hint,path24}
  }
  function tick(t,dt,b){
   blocked=b;bar.tick(t,dt,b||!!entry||town.training||!!town.demo||!!town.surf&&town.surf.pose!=='idle');

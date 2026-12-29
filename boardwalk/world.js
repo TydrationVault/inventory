@@ -1,3 +1,4 @@
+import {stroke65} from './waves518.js';
 import {pierY} from './promenade-layout.js';
 import {shoreDepth,shoreSpeed,swimDepth} from './shore-depth20.js';
 import * as harborUI18 from './harbor-ui18.js';
@@ -996,6 +997,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(!air.flying||!ready)air.glide=false;
    const boost=air.glide?GLIDE*Math.min(dt,Math.max(0,GLIDE_TIME-air.age))/GLIDE_TIME:0;
    const beforeDepth=surf.sea.depth;
+   let strokeSpeed65=0;
+   if(surf.pose==='paddle'&&!surf.patrol.riding&&player.model?.group){
+    const st=player.model.group.userData.missionStroke65??={};
+    const effort=paused?0:Math.min(1,Math.hypot(ax,az));
+    const pulse=stroke65(st,dt,effort,jog);
+    const speed=st.speed65||0;
+    strokeSpeed65=st.speed65=speed+((jog?1.58:1.21)*pulse-speed)*(1-Math.exp(-dt*2.35))
+   }
    const sprint12=input.takeBoost();
    surf.patrol.boost(!paused&&!race.holding19&&sprint12);
    const canClimb=!paused&&(pool?.ladder(m)?'ladder':surf.sea.climbKind);
@@ -1019,7 +1028,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     const stride=m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
     const stroke=2.85*(perk==='mango'?1.35:1);
     const target=swimming?2.64:tools173.scanning?1.7:surf.stage==='saved'?2.18:surf.voyage?.riding?6.25:
-     surf.sea.wading?shoreSpeed(m.z,stride,stroke):surf.wet&&!surf.sea.lower?(surf.pose==='paddle'?3.75:stroke):stride;
+     surf.sea.wading?shoreSpeed(m.z,stride,stroke):surf.wet&&!surf.sea.lower?(surf.pose==='paddle'?strokeSpeed65:stroke):stride;
     // Use speed straight from the gamepad on foot. Applying another easing
     // curve or waiting for the animated hips to turn makes reversals sticky.
     const direct=input.padMove&&(!surf.wet||surf.sea.wading)&&!swimming&&!surf.voyage?.riding;

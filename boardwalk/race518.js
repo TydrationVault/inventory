@@ -75,7 +75,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   if(!entered)return;
   entered=false;lockout=true;line=null;kind=null;started=false;pendingAt=goAt=0;patrol.racing62(null);sync();arrow.visible=false;warning.hidden=hud.hidden=true
  }
- const sync=()=>send({t:'race518',kind,grid19:true});
+ const sync=()=>send({t:'race518',kind,grid19:true,course650:kind==='ski'?courses.ski.gates.length:undefined});
  function packet(p){
   if(p.t==='line19')return observe(p);
   if(!kind||kind!==p.kind)return;
@@ -83,7 +83,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
    line=p.line19;
    if(line?.go)observe({...line,kind})
   }
-  confirmed=true;why=p.why||'';
+  confirmed=true;why=p.why||(kind==='ski'&&p.course650!==courses.ski.gates.length?'course':'');
   if(why){
    leave();badge('cruise','Could not start or save the race. Return to the start line and try again.');
    retry=performance.now()+3500;return
@@ -104,7 +104,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  // both courses. Cull by the current view, never by the rider's district.
  function prepareView(){
   tracks.atv.visible=boxVisible(cam,-115,4,30,48,7,34);
-  tracks.ski.visible=boxVisible(cam,4,3,128,88,8,74);
+  tracks.ski.visible=boxVisible(cam,-6,3,136,96,9,78);
   if(tracks.ski.visible)tracks.ski.userData.wave(roomTime518()%86400)
  }
  function tick(dt,hidden){
@@ -126,6 +126,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
    const result=finish?.kind===patrol.vehicle&&now<showTill;
    attach();hud.hidden=!!hidden;
    if(result)badge('finish',resultText(finish)+'  ·  Best '+timeText(best||finish.elapsed));
+   else if(why==='course'&&now<retry)badge('cruise','Refresh for the updated jet ski race. Free ride is still available.');
    else if(why&&now<retry)badge('cruise','Race unavailable · Ride back to the start to retry');
    else if(offered())badge('cruise',patrol.timeLeft()<5000?'Rental ending':'Free ride  ·  Start a two-lap race here');
    else{

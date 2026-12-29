@@ -194,6 +194,39 @@ export function buildBeach(scene,uniform,signal){
  },{once:true})
 }
 
+// Tiled foam on breaking waves. A warped cellular field yields filaments
+// along cell boundaries, small bubble cores and broken patches in RGB.
+// Generate once, keeping the fragment shader to two mipmapped reads.
+export function foamPrint65(signal){
+ const n=256,res=15;
+ let seed=29137;
+ const rand=()=>((seed=imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const points=Array.from({length:res*res},()=>[.08+.84*rand(),.08+.84*rand(),rand()]);
+ const tex=repeating(n,p=>{
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const u=x*tau/n,v=y*tau/n;
+   const a=x*res/n+.31*sin(4*v+.9*cos(3*u))+.087*sin(11*v-6*u);
+   const b=y*res/n+.31*cos(3*u+.7*sin(4*v))+.085*cos(9*u+7*v);
+   const ix=Math.floor(a),iy=Math.floor(b);
+   let first=8,second=8,shade=0;
+   for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
+    const pt=points[(j+res)%res*res+(i+res)%res];
+    const d=(a-i-pt[0])**2+(b-j-pt[1])**2;
+    if(d<first){second=first;first=d;shade=pt[2]}
+    else if(d<second)second=d
+   }
+   const k=4*(y*n+x),core=Math.sqrt(first);
+   p[k]=255*(1-ease((Math.sqrt(second)-core)*4.3));
+   p[k+1]=255*(1-ease(core*3.8))*(.38+.62*shade);
+   p[k+2]=127+57*sin(3*u+v+1.74*sin(3*v))+46*cos(4*v-2*u+.91*sin(6*u+v))+24*(2*shade-1);
+   p[k+3]=255
+  }
+ });
+ tex.name='Breaking water • lace and bubbles';
+ tex.generateMipmaps=true;tex.minFilter=1008;tex.magFilter=1006;
+ signal.addEventListener('abort',()=>tex.dispose(),{once:true});
+ return tex
+}
 // Seamless tangent slopes in RG, crest height in B, a second current
 // in A. All channels use integer harmonics to join at the wrap boundary.
 export function waterPrint(signal,renderer){

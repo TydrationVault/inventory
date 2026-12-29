@@ -203,9 +203,9 @@ export function directions(land){
    if(m.z>=60&&m.x< -62)hint='Visit the Jet Ski counter on the porch';
    else if(!hint)hint='Take the marina ramp to the Jet Ski counter'
   }else if(id==="quad"){hint="Follow the pit lane to the marked ATV"}else if(id==="atvShop"){hint="Find ATV Rentals beside the start arch"}else if(id==="skiLaunch"){
-   if(m.z>=60.15&&m.x>=-63.15&&m.x<=-50.35)hint=m.z>62?"Walk back to the first slip":"Stand on the large yellow dot";
+   if(m.z>=60.15&&m.x>=-63.15&&m.x<=-50.35)hint=m.z>62?"Walk back to the first slip":"Meet the jet ski at the first slip";
    else if(m.z>=54&&Math.abs(m.x+62)<1.24)hint="Follow the dots to the first dock";
-   else if(p.z>=50&&p.x< -55)hint="Find the yellow dots on the marina ramp";
+   else if(p.z>=50&&p.x< -55)hint="Take the marina ramp to the first slip";
    else if(p.z>35)hint="Head for the marina ramp";
    else if(!hint)hint="Follow the beach to the marina";
   }else if(path.length===1&&id==="kaiGuide")hint="Find Kai beside the surfboard rack";
@@ -297,7 +297,7 @@ export function directions(land){
    m.under?'Walk under the pier to the other beach':
    under&&path24[1]?.under?'Follow the sand to the opening under the pier':
    hintFor(id,m,path,x,z);
-  // Keep the compass and both ends of the rendered trail on one path.
+  // Waypoints guide feet around obstacles independently of the compass.
   const result={...p,hint,path24,meters24:len};
   memo={id,x,z,depth,allow,wet,path,origin:m,start:same&&path===memo.path?memo.start:m,result};
   return result
