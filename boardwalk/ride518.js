@@ -16,8 +16,9 @@ const toward=(a,b,d)=>a+clamp(b-a,-d,d);
 const turn=(a,b)=>atan2(sin(b-a),cos(b-a));
 const cap=13.26,gravity=9.81;
 export function rentalSpeed(kind,boosted=false){
- if(kind==='surfboard')return boosted?3.08:2.24;
- return (kind==='kayak'?2.8:kind==='atv'?5.27:6.63)*(boosted?2:1)
+ if(kind==='surfboard')return 3.08;
+ if(kind==='atv')return 10.54;
+ return (kind==='kayak'?2.8:6.63)*(boosted?2:1)
 }
 export function createRide(kind,{x,z,yaw=0,speed=0,shoreRide=false}){
  return {kind,x,z,yaw,speed,steer:0,slip:0,vx:sin(yaw)*speed,vz:-cos(yaw)*speed,
@@ -94,7 +95,7 @@ function motor(s,gas,boost,jet){
  if(abs(gas)<.024)force=jet?.16+abs(v)*.21:.47+abs(v)*.34;
  else if(gas*v<-.01)force=jet?5.35:7.15*(.25+.75*abs(gas));
  else if(abs(v)>abs(goal))force=jet?1.45:2.62;
- else force=gas<0?1.83:jet?(boost?4.9:3.36):(boost?5.32:2.74);
+ else force=gas<0?1.83:jet?(boost?4.9:3.36):(2.74+2.58*gas);
  const speed=toward(v,goal,force*STEP);
  s.load=close(s.load,signed((speed-v)/(STEP*(jet?3.2:4.3))),7);
  return speed
@@ -203,7 +204,7 @@ function leaveWave(s){
  // can pass under us during recovery without causing a second pop-up.
  s.mode=0;s.gliding=false;s.recover=.85;s.lip61=false;s.hop=false;s.carve=0
 }
-function surf(s,gas,boost,t){
+function surf(s,gas,t){
  if(s.mode===2){
   s.wipe-=STEP;
   if(s.wipe<=0){s.mode=0;s.recover=1.25;s.wipe=0}
@@ -237,8 +238,8 @@ function surf(s,gas,boost,t){
  }
  // Let the rider finish the push-up while the wave picks up the board.
  s.stance=toward(s.stance,s.mode,STEP*(s.mode?1.78:2.02));
- s.boosting=!!boost;
- const pull=stroke65(s,STEP,s.mode?0:gas,boost);
+ s.boosting=false;
+ const pull=stroke65(s,STEP,s.mode?0:gas,false,.16*abs(gas));
  if(s.mode===1){
   if(s.air)return;
   const draw=clamp((gas-.15)/.85,0,1);
@@ -275,8 +276,8 @@ function surf(s,gas,boost,t){
    const face=clamp(1+f.offset/f.span,0,1);
    const slope=6*face*(1-face)*f.height/f.span;
    const downhill=3.15+min(3.2,slope*9.81);
-   vx+=STEP*S*draw*(boost?3.75:2.88);
-   vz-=STEP*max(-.34,C)*draw*(downhill+(boost?1.55:0));
+   vx+=STEP*S*draw*(2.88+.87*draw);
+   vz-=STEP*max(-.34,C)*draw*(downhill+1.55*draw);
   }
   // Standing over the board keeps it planing after it outruns the
   // crest. Releasing forward settles the board into the water again.
@@ -292,10 +293,10 @@ function surf(s,gas,boost,t){
   s.vx=sin(course)*carry;
   s.vz=-cos(course)*carry;
   s.lean=close(s.lean,s.steer*.53+.27*signed(s.rate*.66),8);
-  s.lip61=onFace&&boost&&!s.hop&&cut>.68&&f.offset>-1.6&&f.height>.83&&s.z>65;
+  s.lip61=onFace&&draw>.84&&!s.hop&&cut>.68&&f.offset>-1.6&&f.height>.83&&s.z>65;
   if(onFace&&!rejoining&&cut>.96&&turning>.56&&!s.lip61)s.gliding=true;
  }else{
-  const power=gas*(gas<0?1.40:rentalSpeed('surfboard',boost));
+  const power=gas*(gas<0?1.40:rentalSpeed('surfboard'));
   // Stroke timing is independent of speed. Water drag eases a released
   // board to a stop and damps lateral inertia after a peel.
   const v=close(s.speed,power*pull,abs(gas)>.03?2.34:1.54);
@@ -308,7 +309,7 @@ function surf(s,gas,boost,t){
 }
 // Walk with the board on the dry beach. Separate get-off and get-on
 // depths prevent repeated mounting when standing in the wash.
-function walkBoard(s,gas,boost,canGo,ramps){
+function walkBoard(s,canGo,ramps){
  const releasing=s.boardStep==='launch',lifting=s.boardStep==='land';
  if(releasing||lifting){
   const u=clamp((s.stepAge+=STEP)/.91,0,1);
@@ -323,7 +324,7 @@ function walkBoard(s,gas,boost,canGo,ramps){
   }
   return
  }
- const carrySpeed=boost?5.3125:3.65;
+ const carrySpeed=5.3125;
  const speed=carrySpeed*min(1,hypot(s.walkX||0,s.walkZ||0));
  s.vx=close(s.vx,(s.walkX||0)*carrySpeed,15);
  s.vz=close(s.vz,(s.walkZ||0)*carrySpeed,15);
@@ -461,10 +462,10 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  s.throttle=gas=signed(gas);s.contact*=.957;
  const jet=s.kind==='ski',board=s.kind==='surfboard',kayak=s.kind==='kayak';
  if(s.kind==='atv')s.dirt=ramps===tables&&dirt(s.x,s.z);
- if(board&&s.boardStep){walkBoard(s,gas,boost,canGo,ramps);return s}
+ if(board&&s.boardStep){walkBoard(s,canGo,ramps);return s}
  if(kayak)paddle(s,gas,boost);
  else if(s.beaching)coast(s,jet);
- else if(board)surf(s,gas,boost,time);else powered(s,gas,boost,jet);
+ else if(board)surf(s,gas,time);else powered(s,gas,boost,jet);
  const speed=hypot(s.vx,s.vz);
  if(speed>cap){s.vx*=cap/speed;s.vz*=cap/speed}
  contact(s,canGo,ramps);

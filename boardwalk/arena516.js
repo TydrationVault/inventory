@@ -2133,8 +2133,17 @@ export function arenaFacade(env){
   lastButtons=pad.buttons.map(b=>b?.pressed);padIndex=pad.index;revision=BWPad.revision;
   const hit=i=>!changed&&lastButtons[i]&&!was[i];
   if(changed)auto.reset();
-  if(hit(BWPad.button('back')))menu.hidden?leave():hide();
-  else if(menu.hidden&&!mounted()&&hit(BWPad.button('menu')))hallMenu();
+  if(hit(BWPad.button('menu'))){
+   if(menu.hidden){
+    hallMenu();
+    const first=menu.querySelector('button:not(header button)');first?.focus({preventScroll:true})
+   }else hide()
+  }
+  else if(hit(BWPad.button('back')))menu.hidden?leave():hide();
+  else if(!menu.hidden&&hit(0)){
+   const focused=document.activeElement;
+   if(menu.contains(focused)&&focused.matches('button')&&!focused.disabled)focused.click()
+  }
   else if(hit(BWPad.button('interact'))){
    const el=document.activeElement;
    if(((menu.hidden?layer:menu).contains(el)||el?.closest('#req9'))&&el.matches('button')&&el.offsetWidth)el.click();

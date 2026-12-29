@@ -345,7 +345,7 @@ export function patrol515(env){
   const atDesk=kind==='surfboard'&&!reboard&&(counter65==='surfSchool'&&atSchool(m)||
    counter65==='rentals'&&Math.abs(m.x-rentals.x)<2.65&&m.z>rentals.z-3.65&&m.z<rentals.z-1.52);
   // The host calls reboard only after verifying a still-active booking.
-  if(!['atv','ski','surfboard','kayak'].includes(kind)||!(remaining>0&&remaining<=300000)||rejoin()||
+  if(!['atv','ski','surfboard','kayak'].includes(kind)||!(remaining>0&&remaining<=360000)||rejoin()||
    inside()||mount||player.air?.flying||(!reboard&&!atDesk&&!pickup(kind,key)))return false;
   rental={finish,pad:pad(kind,key),held:false,end:performance.now()+remaining,clock:Date.now()+remaining};
   mount=kind;
@@ -383,6 +383,11 @@ export function patrol515(env){
  function remaining62(){
   return rental?Math.min(rental.end-performance.now(),rental.clock-Date.now()):0
  }
+ function extendRental(remaining){
+  if(!rental||!(remaining>0&&remaining<=360000))return false;
+  rental.end=performance.now()+remaining;rental.clock=Date.now()+remaining;
+  return true
+ }
  function timeLeft(){
   return Math.max(0,remaining62()+ (rental?.grace||0))
  }
@@ -395,7 +400,7 @@ export function patrol515(env){
  }
  function boost(held){
   if(!rental)return;
-  const active=!!held&&!state?.beaching&&timeLeft()>0;
+  const active=(mount==='ski'||mount==='kayak')&&!!held&&!state?.beaching&&timeLeft()>0;
   if(active&&!rental.held)audio.cue?.('accent');
   rental.held=active
  }
@@ -417,13 +422,16 @@ export function patrol515(env){
   audio.cue?.('land');if(mount!=='atv')audio.splash?.();
   changed();return true
  }
- function dismount(expired=false){
+ function dismount(expired=false,stay=false){
   if(!rental)return;
   const {finish,pad}=rental,kind=mount;
+  const safe=stay&&!state?.stranded;
+  const wet=safe&&(kind==='kayak'||kind==='surfboard'&&m.z>62.65);
   mount=null;rental=null;
-  place(pickups[pad],kind==='ski'?-PI/2:0);
+  if(safe){state=null;m.moving=false;resetNumber++}
+  else place(pickups[pad],kind==='ski'?-PI/2:0);
   audio.cue?.('land');
-  finish(false,expired,false,kind==='ski');changed()
+  finish(wet,expired,false,kind==='ski');changed()
  }
  const atMack=(r=2.57)=>distance(m,mack)<r||(Math.abs(m.x-mack.x)<.49&&m.z>=mack.z+1.29&&m.z<mack.z+6.57);
  const bike=()=>stage==='kit'||stage==='drive',jet=()=>stage==='swimmer'||stage==='dock';
@@ -592,7 +600,7 @@ export function patrol515(env){
    mark.position.y+=.23*faceMarker(mark,cam,.82)
   }
  }
- const api={near,goal,set,tick,pickup,board,dismount,timeLeft,racing62,get overtime(){return !!rental?.grace&&remaining62()<=0},get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},atMack,
+ const api={near,goal,set,tick,pickup,board,dismount,timeLeft,extendRental,racing62,get overtime(){return !!rental?.grace&&remaining62()<=0},get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},atMack,
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
   get pickup23(){return rental&&pickups[rental.pad]},
   get level518(){return state?.y||0},get vehicle(){return mount},get velocity(){return state?Math.hypot(state.vx,state.vz):0},
@@ -601,9 +609,9 @@ export function patrol515(env){
   respawn,get resetNumber(){return resetNumber},
   get beaching19(){return !!(rental&&state?.beaching)},
   get stranded19(){return rental&&state?.stranded?mount:null},
-  get boosting(){return !!rental?.held},
+  get boosting(){return !!rental?.held||!!rental&&(mount==='atv'||mount==='surfboard')&&state?.throttle>.9&&state.speed>1},
   get surfStatus(){return mount==='surfboard'?surfStatus652(state):''},
-  get boostLabel(){return !rental?'':mount==='surfboard'?(state?.hand61?'Run':state?.mode===1?'Carve':'Paddle faster'):rental.held?'Boosting':'Boost'},
+  get boostLabel(){return rental&&(mount==='ski'||mount==='kayak')?(rental.held?'Boosting':'Boost'):''},
   get speed(){return rentalSpeed(mount,true)},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
   dispose(){trails.dispose();for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);garage.release();mooring.release();dispose(root)}
