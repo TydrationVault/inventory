@@ -1,4 +1,4 @@
-import {stroke65} from './waves518.js';
+import {stroke65,waterHeight,roomTime518} from './waves518.js';
 import {pierY} from './promenade-layout.js';
 import {shoreDepth,shoreSpeed,swimDepth} from './shore-depth20.js';
 import * as harborUI18 from './harbor-ui18.js';
@@ -101,6 +101,39 @@ function integrateJump(air,dt,floor,ceiling){
 export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:80,music:15,ocean:70,effects:55,muted:false,light:false,showFps:false});
 const approach=(a,b,k)=>a+(b-a)*k;
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+// The orbit belongs to this camera, never the networked rider or throttle.
+// Remember the angle around the board so a rear view stays rear-facing
+// through turns, paddle strokes, takeoff and peeling out of a wave.
+export function rideYaw651(view,yaw,heading,dx,dy,patrol,time,dt){
+ yaw+=dx;
+ if(!patrol.riding)return yaw;
+ const step=patrol.state?.boardStep;
+ if(patrol.vehicle==='surfboard'){
+  if(step==='carry'||step==='land'){view.orbit=0;return yaw}
+  if(dx){view.orbit=delta(heading,yaw);return yaw}
+  if(step)return yaw;
+  heading+=view.orbit
+ }else{
+  // Keep the existing timed chase camera for the other rentals.
+  if(dx||dy)view.until=time+1.02;
+  if(time<=view.until||step)return yaw
+ }
+ return yaw+delta(yaw,heading)*(1-Math.exp(-dt*6.8))
+}
+// Only the waterfront loungers overlooking the break. Keep indoor beds,
+// promenade seats and chairs elsewhere on the beach manually framed.
+const surfSeat651=(p,seat)=>seat?.recline&&!seat.flat&&p.x>-30&&p.x< -8&&p.z>53&&p.z<62;
+// Keep the viewing camera in front of the hut and the parasol posts.
+export const seatRadius651=(p,seat,base)=>surfSeat651(p,seat)?approach(base,2.15,seat.amount):base;
+export function recline651(view,p,seat,yaw,pitch,dt,looking){
+ if(looking)view.manual=true;
+ if(view.manual||!surfSeat651(p,seat)||view.elapsed>=.73)return;
+ if(!view.elapsed){view.startYaw=yaw;view.startPitch=pitch}
+ const u=Math.min(1,(view.elapsed+=dt)/.73),k=u*u*(3-2*u);
+ view.yaw=view.startYaw+delta(view.startYaw,Math.PI-seat.angle)*k;
+ view.pitch=approach(view.startPitch,.055,k);
+ return view
+}
 const idOf=p=>String(p?.id??'');
 const angle=v=>Number.isFinite(v)?v:Math.PI;
 function prepare(p){
@@ -222,7 +255,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  m.y=support(m.x,m.z)[0];
  let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
  const baseRadius=()=>cam.aspect<.9?4.35:3.95;
- function zoom(amount){if(town?.amenities?.zoom(amount)||tools173?.zoom(amount))return;desired=clamp((desired||baseRadius())*Math.exp(amount),1.65,9)}
+ function zoom(amount){
+  if(town?.amenities?.zoom(amount)||tools173?.zoom(amount))return;
+  const from=!room&&surfSeat651(m,player.model?.group.userData.bench)?radius:0;
+  desired=clamp((desired||from||baseRadius())*Math.exp(amount),1.65,9)
+ }
  const meter=document.createElement('div');
  meter.style.cssText='position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:1px solid #ffffff45;border-radius:9px;padding:6px 9px;background:#071f39dd;color:#acefda;pointer-events:none;font:bold 13px/16px monospace';
  let meterStart=0,frames=0;
@@ -289,7 +326,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   Object.assign(m,{x,z,y,yaw:facing,crouching:false,moving:false});
   player.air=jumpState(y);player.position.set(x,y,z);player.lastX=x;player.lastZ=z;
   player.face=yaw=facing;pitch=.158;
-  drive=player.speed=delay=desired=radius=boom=eye518=lookUntil518=velocityZoom12=0;
+  drive=player.speed=delay=desired=radius=boom=eye518=view651.until=view651.orbit=velocityZoom12=0;
   spawning14=true;summon26=request;
   try{if(layer==='land')broadcast();else surf.sea.dismount(layer==='water')}
   finally{spawning14=false;summon26=undefined}
@@ -915,7 +952,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // refresh interval forward so e.g. 90Hz does not round down to 45.
  const paintInterval=1000/(mobile()?60:240);
  let nextPaint=-Infinity;
- let latestPickup12=0,velocityZoom12=0,eye518=0,lookUntil518=0;
+ let latestPickup12=0,velocityZoom12=0,eye518=0;
+ const view651={until:0,orbit:0};
+ const rest651={elapsed:0,manual:false};
  function tick(now){
   if(dead)return;
   if(now+.35<nextPaint){frame=requestAnimationFrame(tick);return}
@@ -930,11 +969,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    job?.frame();
    if(latestPickup12!==surf.patrol.resetNumber){
     latestPickup12=surf.patrol.resetNumber;
-    input.resetRide();eye518=lookUntil518=velocityZoom12=drive=boom=radius=desired=0;
+    input.resetRide();eye518=view651.until=view651.orbit=velocityZoom12=drive=boom=radius=desired=0;
     yaw=player.face=m.yaw;pitch=.255;player.air=jumpState(0);
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
-   let [x,z,dx,dy,jog,jump]=input.poll(dt,surf.patrol.vehicle);
+   let [x,z,dx,dy,jog,jump]=input.poll(dt,surf.patrol.vehicle,surf.patrol.state?.boardStep);
    if(job?.palm){
     if(jump)job.cancel();
     input.stand();x=z=dx=dy=jog=jump=drive=0
@@ -950,11 +989,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const changedPose=!!m.crouching!==input.crouching;
    m.crouching=input.crouching;
    if(town?.entering&&(x||z||jump||dx||dy||paused))town.skipEntry();
-   yaw+=dx;
-   if(surf.patrol.riding){
-    // A camera drag temporarily overrides follow without redirecting gas.
-    if(dx||dy)lookUntil518=time+1.02;
-    if(time>lookUntil518&&!surf.patrol.state?.boardStep)yaw+=delta(yaw,m.yaw)*(1-Math.exp(-dt*6.8))
+   yaw=rideYaw651(view651,yaw,m.yaw,dx,dy,surf.patrol,time,dt);
+   if(player.kind!=='sit'||room){rest651.elapsed=0;rest651.manual=false}
+   else if(!paused&&recline651(rest651,m,player.model?.group.userData.bench,yaw,pitch,dt,dx||dy)){
+    yaw=rest651.yaw;pitch=rest651.pitch
    }
    // At the villa railing, looking down eases the camera toward eye level
    // so even a friend standing at the foot of the building can be seen.
@@ -1003,7 +1041,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     const effort=paused?0:Math.min(1,Math.hypot(ax,az));
     const pulse=stroke65(st,dt,effort,jog);
     const speed=st.speed65||0;
-    strokeSpeed65=st.speed65=speed+((jog?1.58:1.21)*pulse-speed)*(1-Math.exp(-dt*2.35))
+    strokeSpeed65=st.speed65=speed+((jog?3.16:2.42)*pulse-speed)*(1-Math.exp(-dt*2.35))
    }
    const sprint12=input.takeBoost();
    surf.patrol.boost(!paused&&!race.holding19&&sprint12);
@@ -1085,7 +1123,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     const {dx,dz,angle,amount}=seated,cs=Math.cos(angle),sn=Math.sin(angle);
     // Frame the rendered torso, not the unchanged multiplayer capsule.
     D.x+=amount*(dx*cs+dz*sn);D.z+=amount*(dz*cs-dx*sn);
-    D.y-=amount*(seated.flat?.34:seated.recline?.18:.08)
+    // Look over reclining avatars' heads, under the parasol edge.
+    const above=!room&&surfSeat651(p,seated);
+    D.y+=amount*(above?.26:seated.flat?-.34:seated.recline?-.18:-.08)
    }
    if(surf.patrol.riding){
     // Separate the chase boom from tire travel and short-period chop.
@@ -1105,13 +1145,19 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     for(const q of promenadeCounters)shopView=Math.max(shopView,
      clamp((.69-cam.aspect)*7,0,1)*clamp((c-.48)*2.6,0,1)*clamp(3.28-Math.abs(q.x-p.x),0,1)*clamp(3.92+q.z-p.z,0,1))
    }
-   if(!paused)radius=approach(radius,desired||baseRadius()+1.095*shopView+(surf.voyage.riding?4.32:surf.patrol.riding?1.55+velocityZoom12*1.9:0),1-Math.exp(-dt*14));
+   const normal=room?baseRadius():seatRadius651(p,seated,baseRadius());
+   if(!paused)radius=approach(radius,desired||normal+1.095*shopView+(surf.voyage.riding?4.32:surf.patrol.riding?1.55+velocityZoom12*1.9:0),1-Math.exp(-dt*14));
    // At full pinch zoom leave room for the phone cutout, prompts and tall hats.
    if(touchPrompt?.matches&&!room&&!surf.wet)D.y+=.14*clamp((2.25-radius)/.6,0,1);
    // Keep the desired distance while a wall shortens the actual boom.
    let tilt=surf.sea.depth>.42?pitch:Math.max(pitch,-Math.asin((surf.wet?.42:1)/radius));
+   // See over the lip when following a rider down the face. Do not
+   // write to the player's stored pitch or manual rear-view angle.
+   const aboard=surf.patrol.vehicle==='surfboard'&&!surf.patrol.state?.boardStep;
+   if(aboard)tilt+=.223*surf.patrol.state.stance*Math.max(0,c)*clamp((.68-pitch)*2.5,0,1);
    if(traffic)tilt+=traffic.tilt(D,-s,c,radius,tilt,dt);
    B.set(-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)).multiplyScalar(radius).add(D);
+   if(aboard&&B.z>60.1)B.y=Math.max(B.y,waterHeight(B.x,B.z,roomTime518()%86400)+.29);
    if(surf.voyage.riding){B.x-=c*1.45;B.z-=s*1.45}
    // Prefer the shoulder away from the Bait & Tackle sign. A nearby
    // tent or lamp can occupy that lane at the outside marks. Compare

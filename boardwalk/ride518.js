@@ -16,7 +16,7 @@ const toward=(a,b,d)=>a+clamp(b-a,-d,d);
 const turn=(a,b)=>atan2(sin(b-a),cos(b-a));
 const cap=13.26,gravity=9.81;
 export function rentalSpeed(kind,boosted=false){
- if(kind==='surfboard')return boosted?1.54:1.12;
+ if(kind==='surfboard')return boosted?3.08:2.24;
  return (kind==='kayak'?2.8:kind==='atv'?5.27:6.63)*(boosted?2:1)
 }
 export function createRide(kind,{x,z,yaw=0,speed=0,shoreRide=false}){
@@ -167,6 +167,11 @@ function wipeout(s){
 // A stroke must already be moving the board shoreward as the face arrives.
 // Dynamics use the same signed crest distance, tangent and height as the mesh.
 const face61={};
+function leaveWave(s){
+ // Preserve the world velocity and heading through the handoff. The wave
+ // can pass under us during recovery without causing a second pop-up.
+ s.mode=0;s.recover=.85;s.lip61=false;s.hop=false;s.carve=0;s.edgeTime=0
+}
 function surf(s,gas,boost,t){
  if(s.mode===2){
   s.wipe-=STEP;
@@ -175,50 +180,63 @@ function surf(s,gas,boost,t){
  }
  s.recover=max(0,s.recover-STEP);
  const f=surfFace(s.x,s.z,t,face61);
+ const pressing=gas>.15,turning=abs(s.steer);
  if(!s.mode&&s.z>65&&s.recover<=0&&gas>.23&&-s.vz>.45&&cos(s.yaw)>.39&&
-    f.offset<-.04&&f.offset> -2.55&&f.height>.55){
-  s.mode=1;s.rest=0;s.hop=false;s.edgeTime=0;s.pump65=0
+    f.offset<-.04&&f.offset>-.64*f.span&&f.height>.55){
+  s.mode=1;s.rest=0;s.hop=false;s.edgeTime=0;s.pump65=0;s.carve=0;s.release=0
  }
  if(s.mode===1){
   s.rest+=STEP;
-  s.edgeTime=(f.height<.11&&s.z>64.8||abs(f.offset)>4.85)?s.edgeTime+STEP:0;
-  if(s.edgeTime>.46&&!s.air){s.mode=0;s.recover=.85}
+  s.release=pressing?0:s.release+STEP;
+  s.edgeTime=(f.height<.11&&s.z>64.8||f.offset>.72||f.offset< -f.span)?s.edgeTime+STEP:0;
+  if(!s.air&&(s.edgeTime>.16||s.release>.38||gas<-.25))leaveWave(s)
  }
  s.stance=close(s.stance,s.mode,5.7);
+ s.boosting=!!boost;
  const pull=stroke65(s,STEP,s.mode?0:gas,boost);
  if(s.mode===1){
   if(s.air)return;
-  // Resolve velocity along and across the moving wave. Pumping down the
-  // concave face adds speed to the next bottom turn. The rail bleeds it off
-  // when climbing back to the shoulder. Trim in the pocket with no input.
-  const trim=-1.42-gas*(gas<0?1.21:1.69);
-  const drop=clamp((f.offset-trim)*2.42,-2.85,2.62);
+  // Releasing forward immediately removes wave drive. Allow a short
+  // re-grip while drag slows the board and the crest overtakes it.
+  if(!pressing){
+   s.vx=close(s.vx,0,1.66);s.vz=close(s.vz,0,1.66);
+   s.rate=close(s.rate,s.steer*.93,6);s.yaw+=STEP*s.rate;
+   s.lean=close(s.lean,.22*s.steer,6);s.lip61=false;return
+  }
+  // A short turn climbs the face. A sustained hard turn progressively
+  // releases the rail and cuts over the shoulder in either direction.
+  // Accumulate signed pressure so switching rails cancels a cutback.
+  if(turning>.57&&s.steer*s.carve>=0)s.carve+=s.steer*STEP;
+  else s.carve=toward(s.carve,0,STEP*3.35);
+  const u=clamp((abs(s.carve)-.43)/.61,0,1),peel=u*u*(3-2*u);
+  const drive=clamp((gas-.15)/(.71-.36*turning),0,1);
+  const trim=-f.span*(.26+drive*(boost?.33:.204)-.16*turning-.21*peel);
+  const drop=clamp((f.offset-trim)*1.77,-3.84,3.21);
   const weight=clamp(f.height/2.1,0,1);
-  s.pump65=close(s.pump65||0,max(0,drop)*weight,drop>0?3.7:1.1);
-  const rail=s.steer*(3.33+2.25*weight+.82*s.pump65+(boost?.85:0));
-  const bank=1/Math.sqrt(1+f.slope*f.slope);
-  const across=rail*bank;
-  const forward=f.speed-f.slope*across+drop;
-  // Set the rail promptly, but retain momentum across turns. A small
-  // shoreward minimum carries a straight rider cleanly onto the sand.
-  s.vx=close(s.vx,across,6.9);
-  s.vz=close(s.vz,-max(.18,forward),9.3);
+  s.pump65=close(s.pump65,max(0,drop)*weight,drop>0?3.7:1.1);
+  const rail=s.steer*(6.66+4.5*weight+.63*s.pump65+(boost?1.13:0));
+  const across=rail/Math.sqrt(1+f.slope*f.slope);
+  s.vx=close(s.vx,across,4.4);
+  // d(offset)/dt = vz + waveSpeed - grade * vx. Use the actual
+  // lateral velocity so carving does not pull the board into the crest.
+  const forward=f.speed*(.58+.42*drive)-f.slope*s.vx+drop;
+  s.vz=close(s.vz,-forward*(1-peel)+peel*1.42,6.5);
   const heading=atan2(s.vx,-s.vz);
-  s.rate=close(s.rate,clamp(turn(s.yaw,heading)*10,-5.2,5.2),17);
-  s.lean=close(s.lean,s.steer*.48+.41*signed(s.rate*.57),10);
+  s.rate=close(s.rate,clamp(turn(s.yaw,heading)*6.9,-2.45,2.45),10);
+  s.lean=close(s.lean,s.steer*.49+.35*signed(s.rate*.64),8);
   s.yaw+=STEP*s.rate;
-  if(f.offset< -1.47)s.hop=false;
-  s.lip61=boost&&gas<-.46&&f.offset>-.56&&f.height>.83&&s.z>65;
+  s.lip61=boost&&!s.hop&&peel>.66&&f.offset>-1.6&&f.height>.83&&s.z>65;
+  if(peel===1&&!s.lip61)leaveWave(s)
  }else{
-  const power=gas*(gas<0?.70:rentalSpeed('surfboard',boost));
-  // The blade of the hand loads only while submerged. Momentum carries
-  // through recovery, with more drag when the player lets go entirely.
+  const power=gas*(gas<0?1.40:rentalSpeed('surfboard',boost));
+  // Stroke timing is independent of speed. Water drag eases a released
+  // board to a stop and damps lateral inertia after a peel.
   const v=close(s.speed,power*pull,abs(gas)>.03?2.34:1.54);
-  s.rate=close(s.rate,s.steer*(3.56-.37*min(1.8,abs(v))),17);
+  s.rate=close(s.rate,s.steer*(1.98-.125*min(3,abs(v))),8.2);
   s.yaw+=s.rate*STEP;
-  const S=sin(s.yaw),C=cos(s.yaw),slide=close(s.slip,0,4.1);
+  const S=sin(s.yaw),C=cos(s.yaw),slide=close(s.slip,0,3.1);
   s.vx=v*S+slide*C;s.vz=-v*C+slide*S;
-  s.lean=close(s.lean,.13*s.steer,10)
+  s.lean=close(s.lean,.13*s.steer,8)
  }
 }
 // Walk with the board on the dry beach. Separate get-off and get-on
@@ -234,7 +252,7 @@ function walkBoard(s,gas,boost,canGo,ramps){
   s.pitch=close(s.pitch,0,11);s.bank=close(s.bank,0,11);
   if(u===1){
    s.boardStep=releasing?'':'carry';
-   if(releasing){s.recover=1.1;s.sampled=false}
+   if(releasing){s.recover=1.1;s.sampled=false;s.effort65=1}
   }
   return
  }
@@ -331,7 +349,12 @@ function hull(s,t,board){
  s.pitch=board&&!s.air?pitch:close(s.pitch,pitch,13.7);
  s.bank=board&&!s.air?bank:close(s.bank,bank,9.6);
  if(board&&s.mode===1){
-  if(s.impact>3.1)wipeout(s);
+  // A glancing pass beside a solid keeps its tangential velocity.
+  // Direct hits still wipe out. Foam and crest height are never walls.
+  if(s.impact>3.1){
+   if(hypot(s.vx,s.vz)>.68*s.impact)leaveWave(s);
+   else wipeout(s)
+  }
   else if(!s.hop&&!s.air&&s.rest>.68&&pace>2.32&&s.lip61&&h>.24){
    s.air=true;s.hop=true;s.takeoffs++;s.airTime=0;s.vy=min(3.15,1.14+pace*.32);s.vz-=.6
   }
@@ -363,7 +386,10 @@ function groundRide(s,jet){
 }
 const open=()=>true,flat=[];
 export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
- s.steer=close(s.steer,signed(steer),s.padCarve?21:s.kind==='surfboard'?17:11.55);
+ if(s.kind==='surfboard'&&!s.boardStep){
+  const axis=signed(steer),amount=max(0,(abs(axis)-.035)/.965);
+  s.steer=close(s.steer,Math.sign(axis)*amount*(.62+.38*amount),8.5)
+ }else s.steer=close(s.steer,signed(steer),s.padCarve?21:11.55);
  s.throttle=gas=signed(gas);s.contact*=.957;
  const jet=s.kind==='ski',board=s.kind==='surfboard',kayak=s.kind==='kayak';
  if(s.kind==='atv')s.dirt=ramps===tables&&dirt(s.x,s.z);
@@ -403,7 +429,10 @@ export function packRide(s){
  // The two board-only pose channels are free on motor vehicles. Preserve
  // packet length, sign bounds, legacy board wipeouts and the reset marker.
  return s&&fields.map((k,i)=>{
-  const value=s.kind==='surfboard'&&i===8&&s.hand61?-s.hand61:s.kind!=='surfboard'&&i===8?(s.beaching?-1:s.air?1:0):
+  // Compression is unused on boards. Send paddle effort with a small
+  // sentinel so peers can distinguish an idle board from a legacy packet.
+  const value=s.kind==='surfboard'&&i===6?(s.mode||s.boardStep||abs(s.throttle)<=.035?.001:Math.sign(s.throttle)*(s.boosting?.003:.002)):
+   s.kind==='surfboard'&&i===8&&s.hand61?-s.hand61:s.kind!=='surfboard'&&i===8?(s.beaching?-1:s.air?1:0):
    s.kind==='ski'&&i===7?s.splash:s[k];
   return clamp(Math.round(scales[i]*value),-1500,1500)
  })
@@ -416,9 +445,11 @@ export function readRide(s,packet,dt){
   s[k]+=(target-s[k])*w
  }
  if(s.kind==='surfboard'){s.mode=packet[8]>0?2:packet[7]>480?1:0;s.hand61=clamp(-packet[8]/900,0,1);s.wipe=max(0,s.wipe);
-  // A remote animation can derive cadence from the bounded speed sample.
-  // Keep the packet length and the signed carry/wipeout marker intact.
-  stroke65(s,Math.min(dt,.09),s.mode||s.hand61?0:clamp(s.speed*1.35,-1,1),abs(s.speed)>1.44)
+  // Older players only transmit speed. New clients distinguish active
+  // strokes from a gliding board even on the first packet from rest.
+  const effort=packet[6]===0?clamp(s.speed*.68,-1,1):abs(packet[6])<2?0:Math.sign(packet[6]);
+  s.compression=0;
+  stroke65(s,Math.min(dt,.09),s.mode||s.hand61?0:effort,packet[6]===0?abs(s.speed)>1.44:abs(packet[6])===3)
  }
  else{
   s.beaching=packet[8]<0;

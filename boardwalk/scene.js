@@ -457,12 +457,12 @@ export async function coast(scene,renderer,signal){
  float roller=(1.-face61)*smoothstep(.30,.68,wp.y+.112*(n+w-1.));
  vec3 spray=mix(mix(vec3(.925,1.,.998),vec3(1.,.792,.667),twilight518),vec3(.404,.62,.756),night518);
  if(surf61.w>.001||surf61.z>.001){
-  // The lip is lit from above. Its steep face scatters turquoise light,
+  // The lip is lit from above. The longer face scatters turquoise light,
   // fading to deep jade toward the trough. Streaks advect down the face.
   vec2 drift=vec2(q.x,q.y+.37*wp.y);
-  vec3 web=texture2D(foam65,drift*vec2(.27,.185)+fract(t*vec2(.027,.520))+.059*swell.rg+.026*broad.ba).rgb;
-  vec3 mist=texture2D(foam65,drift*vec2(.76,.42)+fract(t*vec2(-.154,.86))+.031*fineWater.ba+.045*web.b).rgb;
-  float wall=smoothstep(.10,.88,surf61.y);
+  vec3 web=texture2D(foam65,drift*vec2(.25,.156)+fract(t*vec2(.037,.81))+.059*swell.rg+.026*broad.ba).rgb;
+  vec3 mist=texture2D(foam65,drift*vec2(.79,.334)+fract(t*vec2(-.123,1.45))+.031*fineWater.ba+.045*web.b).rgb;
+  float wall=smoothstep(.07,.49,surf61.y);
   float top=smoothstep(-.31,1.71,wp.y);
   float light=clamp(.08+.66*top+.18*web.b+.078*mist.b+.13*n,0.,1.);
   vec3 glass=mix(vec3(.005,.20,.32),vec3(.032,.825,.748),light);

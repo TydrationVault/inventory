@@ -22,34 +22,35 @@ export function stroke65(s,dt,input,boost){
  const contact=Math.min(1,Math.max(0,((s.stroke65*2)%1-.055)/.76));
  return Math.sin(contact*Math.PI)*Math.PI/1.52
 }
-// Three incoming swells, six seconds apart. The next set starts after two
-// empty slots. Wrap on a 30 s boundary before scaling to keep GPU precision
-// and retain the same phase across the room's midnight rollover.
+// The west bank starts 25 m past the end of the pier. Three swells
+// separated by 36 m travel through the bank, then two empty slots.
+// The sheltered school has a smaller face but shares the same clock.
+// Its cycle divides exactly into a day so the room epoch can wrap.
 function sample(x,z,t,out){
  const east=x>40;
- if(!out&&(z<60.09||z>122||x< -45||x>1&&x<58||x>74))return 0;
+ if(!out&&(z<60.09||z>144||x< -45||x>1&&x<58||x>74))return 0;
  const lag=east?.095*(65-x):-.17*(x+8)+.43*Math.sin(.21*x)+.13*Math.sin(.59*x);
- const k=z-122+3.6*(t%30)-lag;
- const index=Math.floor(k/21.6+.5),slot=(index%5+5)%5;
- const d=k-21.6*index,peak=z-d;
+ const speed=7.2,spacing=36;
+ const k=z-144+speed*(t%25)-lag;
+ const index=Math.floor(k/spacing+.5),slot=(index%5+5)%5;
+ const d=k-spacing*index,peak=z-d;
  const stretch=east?1.42*smooth(58,61,x)*(1-smooth(71,74,x)):
   (2.38+.13*Math.sin(.41*x)+.07*Math.cos(.87*x))*smooth(-45,-37,x)*(1-smooth(-9,1,x));
  const scale=stretch*(slot===0?.87:slot===1?1:slot===2?.94:0);
- // At the outer edge the wave begins as a broad lump. A diagonal bar
- // trips the lip by the pier first, then toward the guard tower (-X).
- const peel=smooth(-3,7,(east?76:103+.6*x)-peak);
- const cut=east?73:100,end=east?81:122;
- const height=scale*smooth(60.09,66,z)*(1-smooth(cut,end,z));
+ // The submerged bar trips the lip by the pier, then toward the tower.
+ // Ease the slope under the rider even after the upper sheet plunges.
+ const peel=east?smooth(-3,7,76-peak):smooth(-5,10,108+.6*x-peak);
+ const cut=east?73:118,end=east?81:144;
+ const height=scale*smooth(60.09,69,z)*(1-smooth(cut,end,z));
+ const span=east?6.5-.8*peel:8.9-1.5*peel;
  if(out){
-  out.speed=3.6;out.crestZ=peak;out.offset=d;out.peel=peel;
+  out.speed=speed;out.crestZ=peak;out.offset=d;out.peel=peel;out.span=span;
   out.slope=east?-.095:-.17+.0903*Math.cos(.21*x)+.0767*Math.cos(.59*x);
-  out.height=scale*smooth(60.09,66,peak)*(1-smooth(cut,end,peak));
+  out.height=scale*smooth(60.09,69,peak)*(1-smooth(cut,end,peak));
  }
- // A steep concave face and a long back. The trough and crest contribute
- // 23% and 77% of the requested face height respectively.
- const front=smooth(-5.45+1.79*peel,0,d);
- const face=front*(1-.68*peel*(1-front))*(1-smooth(0,5.8,d));
- const trough=smooth(-9.8,-5.45,d)*(1-smooth(5.8,9,d));
+ const front=smooth(-span,0,d),back=east?6.3:8.1;
+ const face=front*(1-.24*peel*(1-front))*(1-smooth(0,back,d));
+ const trough=smooth(east?-10.3:-15.6,east?-7.1:-9,d)*(1-smooth(back,east?10.3:14.4,d));
  return height*(face-.23*trough*smooth(61.7,67,z))
 }
 // A negative offset is shoreward of the lip. The slope is d(crestZ)/dx,
@@ -70,7 +71,7 @@ export function waterHeight(x,z,t){
  }
  // Shelter the break from crossing chop. Leave the distant sea and
  // deep-water ramps untouched, even during the lull between sets.
- if(x> -45&&x<1&&z<122)sea*=1-.84*smooth(-45,-37,x)*(1-smooth(-9,1,x))*(1-smooth(100,122,z));
+ if(x> -45&&x<1&&z<144)sea*=1-.84*smooth(-45,-37,x)*(1-smooth(-9,1,x))*(1-smooth(118,144,z));
  let y=.022+sea*smooth(60.1,62.7,z)*(1-smooth(346,390,z))+surfSet(x,z,t);
  // Match the final shoreline wash over the wading shelf (coast-tide).
  const d=z-60.09;
@@ -89,6 +90,18 @@ export const waveHeight=(x,z,t)=>support(x,z,t,waterHeight(x,z,t));
 export const waveVertex518=`
  float westLag61(float x){return -.17*(x+8.)+.43*sin(.21*x)+.13*sin(.59*x);}
  float westReach61(float x){return smoothstep(-45.,-37.,x)*(1.-smoothstep(-9.,1.,x));}
+ float westPeel651(float x,float z){return smoothstep(-5.,10.,108.+.6*x-z);}
+ // The sheet drains into the foam after landing. Vary the release
+ // across the bar so the white water trails the peel in patches.
+ float drain651(float x,float z){
+  float age=108.+.6*x-z+1.8*sin(.85*x)+.82*sin(1.86*x);
+  return smoothstep(11.,24.,age);
+ }
+ float impact651(float peel){return smoothstep(.48,.88,peel);}
+ float cast651(float x,float z,float peel,float t){
+  float variation=.18*sin(1.55*x+2.1*t)+.12*cos(3.72*x-2.8*t)+.09*sin(6.24*x+.89*t);
+  return (2.76+variation)*smoothstep(.04,.74,peel)*smoothstep(65.5,70.,z)*westReach61(x);
+ }
  float swell61(vec2 p,float t,out vec4 surf){
   float x=p.x,z=p.y;
   float chop=.048*sin(z*1.12+x*.26+1.83*t)+.031*sin(z*.76-x*.48+1.48*t)
@@ -99,30 +112,37 @@ export const waveVertex518=`
   chop+=smoothstep(76.,108.,z)*(.278*groupAmp*(a+.16*(a*a-.5))+.134*b);
   chop*=smoothstep(60.1,62.7,z)*(1.-smoothstep(346.,390.,z));
   surf=vec4(0.);
-  if(z<60.09||z>122.||x< -45.||(x>1.&&x<58.)||x>74.)return chop;
+  if(z<60.09||z>144.||x< -45.||(x>1.&&x<58.)||x>74.)return chop;
   bool east=x>40.;
-  float reach=westReach61(x)*(1.-smoothstep(100.,122.,z));
+  float reach=westReach61(x)*(1.-smoothstep(118.,144.,z));
   chop*=1.-.84*reach;
   float lag=east?.095*(65.-x):westLag61(x);
-  float k=z-122.+3.6*mod(t,30.)-lag;
-  float idx=floor(k/21.6+.5),slot=mod(idx,5.);
+  float spacing=36.;
+  float k=z-144.+7.2*mod(t,25.)-lag;
+  float idx=floor(k/spacing+.5),slot=mod(idx,5.);
   if(slot>2.5)return chop;
-  float d=k-21.6*idx,peak=z-d;
+  float d=k-spacing*idx,peak=z-d;
   float size=east?1.42*smoothstep(58.,61.,x)*(1.-smoothstep(71.,74.,x))*(1.-smoothstep(73.,81.,z)):(2.38+.13*sin(.41*x)+.07*cos(.87*x))*reach;
-  float amp=size*(slot<.5?.87:slot<1.5?1.:.94)*smoothstep(60.09,66.,z);
-  float peel=smoothstep(-3.,7.,(east?76.:103.+.6*x)-peak);
-  float span=5.45-1.79*peel;
-  float u=clamp(1.+d/span,0.,1.),v=clamp(d/5.8,0.,1.);
+  float amp=size*(slot<.5?.87:slot<1.5?1.:.94)*smoothstep(60.09,69.,z);
+  float peel=east?smoothstep(-3.,7.,76.-peak):westPeel651(x,peak);
+  float span=east?6.5-.8*peel:8.9-1.5*peel;
+  float tail=east?6.3:8.1;
+  float u=clamp(1.+d/span,0.,1.),v=clamp(d/tail,0.,1.);
   float f=u*u*(3.-2.*u),back=1.-v*v*(3.-2.*v);
-  float face=f*(1.-.68*peel*(1.-f))*back;
-  float trough=smoothstep(-9.8,-5.45,d)*(1.-smoothstep(5.8,9.,d));
-  float rise=amp*(6.*u*(1.-u)*(1.+.68*peel*(2.*f-1.))/span-6.*v*(1.-v)/5.8);
+  float face=f*(1.-.24*peel*(1.-f))*back;
+  float trough=smoothstep(east?-10.3:-15.6,east?-7.1:-9.,d)*(1.-smoothstep(tail,east?10.3:14.4,d));
+  float rise=amp*(6.*u*(1.-u)*(1.+.24*peel*(2.*f-1.))/span-6.*v*(1.-v)/tail);
   float grade=east?-.095:-.17+.0903*cos(.21*x)+.0767*cos(.59*x);
   surf.xy=rise*vec2(-grade,1.);
-  // Distinguish the aerated shoulder from the moving impact line.
-  float runout=smoothstep(-4.6,-1.26,d)*(1.-smoothstep(-1.26,-.72,d));
-  float crest=smoothstep(-.67,-.08,d)*(1.-smoothstep(.12,4.9,d));
-  surf.z=amp*peel*(.45*runout*peel+.73*crest);
+  // Aerated water traces the plunging tip, then fans down the face.
+  // The distance is shared with the overhanging sheet to avoid a seam.
+  float contact=east?peel:impact651(peel);
+  float range=east?2.:cast651(x,peak,peel,t);
+  float splash=d+range;
+  float runout=smoothstep(-2.4,.04,splash)*(1.-smoothstep(.04,1.5,splash));
+  float crest=smoothstep(-.72,-.04,d)*(1.-smoothstep(.12,5.7,d));
+  float drain=east?0.:drain651(x,peak);
+  surf.z=amp*peel*((.70-.23*drain)*runout*contact+(.44-.27*drain)*crest);
   surf.w=amp*face;
   return chop+amp*(face-.23*trough*smoothstep(61.7,67.,z));
  }
@@ -152,7 +172,7 @@ export function breakingLip61(T,uniforms){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(xyz),3));
  geo.setIndex(ids);
- geo.computeBoundingSphere();geo.boundingSphere.center.set(-22,0,82);geo.boundingSphere.radius=40;
+ geo.computeBoundingSphere();geo.boundingSphere.center.set(-22,0,90);geo.boundingSphere.radius=42;
  const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,
   vertexShader:`
     uniform float time;
@@ -160,30 +180,41 @@ export function breakingLip61(T,uniforms){
     ${waveVertex518}
     void main(){
      float x=position.x,u=position.y;
-     float z=122.+westLag61(x)-3.6*mod(time-6.*position.z,30.);
-     float h=.022+waveHeight518(vec2(x,z),time);
-     float peel=smoothstep(-3.,7.,103.+.6*x-z);
-     float grain=.5+.24*sin(x*5.7+6.*time)+.14*cos(x*10.1-7.*time)+.12*sin(x*2.6+4.*time);
-     float lift=smoothstep(.04,.52,peel)*smoothstep(61.9,68.,z)*westReach61(x);
-     float spill=smoothstep(.26,.97,peel+.14*grain-.07);
-     float energy=lift*max(0.,h*.53+.09);
+     float z=144.+westLag61(x)-7.2*mod(time-5.*position.z,25.);
+     float peel=westPeel651(x,z);
+     float reach=cast651(x,z,peel,time);
+     float lift=smoothstep(.04,.60,peel)*smoothstep(65.5,70.,z)*westReach61(x);
+     float contact=impact651(peel);
+     lift*=1.-drain651(x,z);
+     float grain=.5+.24*sin(x*5.7+4.*time)+.14*cos(x*10.1-5.*time)+.12*sin(x*2.6+3.*time);
      if(u>1.){
+      // Droplets originate at the impact band and fan out shoreward.
       float seed=fract(sin(x*167.13)*983.7);
       float age=fract(1.87*time+seed*3.5);
       vec2 uv=u<2.5?vec2(-1.,-1.):u<3.5?vec2(3.,-1.):vec2(-1.,3.);
-      float radius=.012+.052*seed*seed+.019*age;
-      vec3 pos=vec3(x-.69*age*seed,h+.12+age*(1.-age)*(.62+1.09*grain)-.34*age,z-.45-age*(.46+.88*seed));
+      float radius=.022+.072*seed*seed+.031*age;
+      vec2 p=vec2(x-.48*age*seed,z-reach+.17-age*(.63+1.42*seed));
+      float h=.022+waveHeight518(p,time);
+      vec3 pos=vec3(p.x,h+.045+age*(1.-age)*(.82+1.68*seed),p.y);
       vec4 view=viewMatrix*vec4(pos,1.);
-      view.xy+=uv*radius*energy*vec2(1.,.75);
-      foam61=vec4(uv,-1.,energy*spill*(1.-age)*(.58+.42*grain));
+      view.xy+=uv*radius*lift*contact*vec2(1.,.79);
+      foam61=vec4(uv,-1.,lift*contact*(1.-age*age)*(.58+.42*grain));
       gl_Position=projectionMatrix*view;
       return;
      }
-     float sweep=u*(1.21+spill*1.14+.19*grain);
-     float dz=energy*((.97+.12*grain)*sin(sweep)+(.29+.26*spill)*u);
-     float dy=energy*(.083*sin(sweep)-(.32+.48*spill+.17*grain)*(1.-cos(sweep)));
-     foam61=vec4(x,z,u,energy);
-     gl_Position=projectionMatrix*viewMatrix*vec4(x,h+dy-.034*(1.-u),z-dz,1.);
+     // Each row advances toward shore. Its horizontal derivative
+     // stays positive even at the tip, so the sheet cannot double back.
+     float ahead=reach*u*(1.+.75*(1.-u));
+     vec2 p=vec2(x,z-ahead);
+     float surfaceY=.022+waveHeight518(p,time);
+     // Shape the curl as clearance over the water directly below it.
+     // The free edge first throws forward and then meets that surface
+     // at u=1. A small optical bias fades into the contact foam.
+     float arch=u*(1.-u)*(.49+3.55*u);
+     float tip=(1.-contact)*u*.53;
+     float y=surfaceY+lift*((arch+tip)*(.83+.26*grain)+.035);
+     foam61=vec4(x,z,u,lift);
+     gl_Position=projectionMatrix*viewMatrix*vec4(x,y,p.y,1.);
     }`,
   fragmentShader:`
     varying vec4 foam61;
@@ -203,13 +234,13 @@ export function breakingLip61(T,uniforms){
      vec3 cells=texture2D(foam65,uv+.036*coarse.ba).rgb;
      vec3 fine=texture2D(foam65,vec2(p.x*.88,u*.84)+fract(vec2(.149,-.70)*time)+.051*coarse.ba).rgb;
      float turbulence=.45*cells.b+.27*fine.b+.28*coarse.a;
-     float edge=smoothstep(.14,.86,u+.79*turbulence-.37);
+     float edge=smoothstep(.28,.94,u+.63*turbulence-.33);
      float lace=clamp(.59*cells.r+.48*fine.r+.37*fine.g,0.,1.);
-     float tear=1.-smoothstep(.76,1.15,u+.30-.62*turbulence-.10*lace);
+     float edgeFade=1.-smoothstep(.88,1.,u);
      vec3 glass=mix(vec3(.024,.31,.41),vec3(.075,.82,.77),clamp(.65*coarse.b+.53*cells.b,0.,1.));
      glass*=mix(vec3(1.),vec3(.21,.45,.57),night518);
-     vec3 tint=mix(glass,mist,min(1.,.07+.68*edge+.22*turbulence+.61*lace));
-     gl_FragColor=vec4(tint,foam61.w*(.69+.17*edge+.14*lace)*smoothstep(.0,.14,u)*tear);
+     vec3 tint=mix(glass,mist,min(1.,.045+.58*edge+.09*turbulence+.54*lace));
+     gl_FragColor=vec4(tint,foam61.w*(.79+.11*edge+.10*lace)*smoothstep(.0,.16,u)*edgeFade);
     }`});
  mat.forceSinglePass=true;
  const lip=new T.Mesh(geo,mat);

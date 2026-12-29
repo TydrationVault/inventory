@@ -439,9 +439,11 @@ export async function person(avatar,signal,visitor=false){
  const gestures=actions(v,r,group);
  const contactShadow=groundContact(group,v,r);
  const floorY=group.position.y;
+ v.deckFloor651=floorY+.105;
  let landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
  const calm516=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  let surfStage='',surfTime=0,prone=false,standing173=false,duneOffset=0;
+ let seated=0,settling=false;
  // The actor's pivot stays at the waterline. Roll only the rig into the
  // prone pose so its heading, follow camera and board share one origin.
  function surf(stage,time){
@@ -454,14 +456,29 @@ export async function person(avatar,signal,visitor=false){
   const mounted515=hand61<.96&&['atv','ski','rescue','surfboard','kayak'].includes(surfStage);
   if(mounted515){distance=blend=0;air=null}
   const water=surfStage==='paddle'||surfStage==='swim';
+  // A moving ocean can lift a stationary surfer. Use stroke intent and
+  // through-water speed, not vertical motion or camera movement, to sit.
+  const onBoard=surfStage==='surfboard',lesson=surfStage==='paddle';
+  const ride=onBoard?group.userData.ride518:group.userData.missionStroke65;
+  if((onBoard||lesson)&&!hand61&&!ride?.mode&&!ride?.wipe){
+   const drift=Math.abs(ride?.speed??speed);
+   if((ride?.effort65||0)>.055||drift>.29)settling=false;
+   else if(drift<.16)settling=true;
+  }else settling=false;
+  seated=onBoard||lesson?Math.min(1,Math.max(0,seated+dt*(settling?1.58:-2.24))):0;
+  const sit=group.userData.straddle651=ease(seated);
   if(surfStage==='surfboard'){
    // The board and rider share the waterline pivot. Rotate about the
    // pelvis when popping up, then keep the soles planted on the deck.
-   const ride=group.userData.ride518;
-   const proneAmount=(1-(ride?.stance??1))*(1-hand61),spill=Math.min(1,Math.max(0,Math.min((ride?.wipe||0)*3,(1.57-(ride?.wipe||0))*5)));
-   const rock=proneAmount*Math.PI*.5;
+   // A wave can arrive on the first stroke. Clear the rails before
+   // tucking the feet and use the same weight for torso and limbs.
+   v.boardUpright651=Math.max(ease(ride?.stance??1)*(1-ease(sit/.33)),ease(hand61/.45));
+   const lowBoard=1-v.boardUpright651,spill=Math.min(1,Math.max(0,Math.min((ride?.wipe||0)*3,(1.57-(ride?.wipe||0))*5)));
+   const rock=lowBoard*(1-sit)*Math.PI*.5;
+   const hip=.976*scale,seat=.105+.155*scale+.06*Math.sin(Math.PI*sit);
+   const floor=floorY+.105*(1-hand61)+.092*Math.sin(Math.PI*hand61);
    group.rotation.set(rock,0,spill*.66);
-   group.position.set(.93*spill,floorY+.105*(1-hand61)+.205*proneAmount-.29*spill+.092*Math.sin(Math.PI*hand61),.045*(1-hand61)-.98*scale*Math.sin(rock));
+   group.position.set(.93*spill,mix(floor+hip,seat,lowBoard)-hip*Math.cos(rock)-.29*spill,.045*(1-hand61)-.15*lowBoard*sit-hip*Math.sin(rock));
    standing173=true
   }else if(standing173){
    standing173=false;group.rotation.set(0,0,0);group.position.set(0,floorY,0);group.userData.boardBank173=0
@@ -479,11 +496,12 @@ export async function person(avatar,signal,visitor=false){
    distance*=1-immersion;blend*=1-immersion;air=null
   }else if(water){
    distance=blend=0;air=null;
-   group.rotation.x=Math.PI/2+(group.userData.dive517||0);
+   group.rotation.x=(1-sit)*Math.PI/2+(group.userData.dive517||0);
    // Rider and deck share one sampled ocean transform. Only the
    // unmounted swimmer breathes independently of the water surface.
-   group.position.y=surfStage==='paddle'?.092+.157*scale:.01+.016*Math.sin(surfTime*2.6);
-   group.position.y-=.94*scale*Math.cos(group.rotation.x);group.position.z=-.94*scale*Math.sin(group.rotation.x);
+   const hip=(lesson?.976:.94)*scale;
+   group.position.y=lesson?.11+.155*scale+.06*Math.sin(Math.PI*sit):.01+.016*Math.sin(surfTime*2.6);
+   group.position.y-=hip*Math.cos(group.rotation.x);group.position.z=-hip*Math.sin(group.rotation.x)-.15*sit;
   }else if(prone&&surfStage!=='surfboard'){
    group.rotation.x=0;group.position.y=floorY;group.position.z=0
   }

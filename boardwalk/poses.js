@@ -96,7 +96,8 @@ export function actions(v,r,group){
   // Plant on the outside rail, hold a cupped palm below the water through
   // the power phase, then recover with the elbow leading above the rail.
   function paddleArm65(side,g,stroke,upright=0,balance=null){
-   const pull=stroke?.effort65||0;
+   const sit=group.userData.straddle651||0;
+   const pull=(stroke?.effort65||0)*(1-sit);
    const t=((stroke?.stroke65||0)+(g>0?.5:0))%1;
    const catchIn=smooth(t/.065),exit=smooth((t-.35)/.13);
    const drawn=smooth((t-.014)/.438),reachOut=smooth((t-.50)/.5);
@@ -105,12 +106,60 @@ export function actions(v,r,group){
     1.31+pull*(.444-.915*(drawn-reachOut)),
     .178+pull*(.06+.208*wet-.284*high)];
    const fingers=[.12*g,.91*high+.47*(1-catchIn+reachOut-high)-.32*wet,.86-.56*high];
+   if(sit){
+    // Brace the palms on the rails while pushing upright. Rest the
+    // wrists just above the thighs once the board is between the knees.
+    const target=[g*(.32-.06*sit),1.045,.135+.074*(1-sit)];
+    for(let i=0;i<3;i++)hand[i]+=(target[i]-hand[i])*sit;
+    fingers[1]+=(-.42-fingers[1])*sit;
+    fingers[2]+=(.84-fingers[2])*sit
+   }
    if(balance)for(let i=0;i<3;i++)hand[i]+=(balance[i]-hand[i])*upright;
+   if(upright>0&&upright<.53){
+    // Push off the deck with both hands before opening into balance.
+    const brace=smooth(upright/.14)*(1-smooth((upright-.24)/.29));
+    const c=cos(group.rotation.x),s=sin(group.rotation.x);
+    const dy=(.165-group.position.y)/group.scale.y,dz=(.33-group.position.z)/group.scale.y;
+    const palm=[g*.232,dy*c+dz*s,dz*c-dy*s];
+    for(let i=0;i<3;i++)hand[i]+=(palm[i]-hand[i])*brace
+   }
    // A stable outward elbow pole prevents a flip as the wrist passes the
    // shoulder. Blend back to the usual upright reach while popping up.
    const n=side+'Hand';
    reach(side+'Arm',side+'ForeArm',n,hand,[g*(1.1-.48*upright),-.39-.61*upright,-.57-.45*high*pull]);
    direct(n,n+'Middle4',[fingers[0],fingers[1]*(1-upright)-.46*upright,fingers[2]*(1-upright)+.75*g*upright]);
+   if(sit){
+    const i=r.i[n]*16,axis=unit(sub(pos(n+'Middle4'),pos(n)));
+    const a=cross(axis,[W[i+8],W[i+9],W[i+10]]),b=cross(axis,[-g,0,0]);
+    rot(n,axis,sit*Math.atan2(dot(axis,cross(a,b)),dot(a,b)));
+    v.fingers[g===-1?0:1]=.21*sit
+   }
+  }
+  function boardLeg(side,g,sit,pulse){
+   // Sweep the knees out over the rails before lowering the shins.
+   // Directions are in board space so changing the pitch of the torso
+   // cannot drag either leg through the deck. Preserve both bone lengths.
+   const c=cos(group.rotation.x),s=sin(group.rotation.x);
+   const local=(x,y,z)=>[g*x,y*c+z*s,z*c-y*s];
+   const swing=2.03*sit,lower=smooth((sit-.25)/.75);
+   const kick=.04*g*pulse;
+   direct(side+'UpLeg',side+'Leg',local(sin(swing),.05+kick*.45-.082*sit,-cos(swing)));
+   direct(side+'Leg',side+'Foot',local(.12*lower+.57*sin(Math.PI*sit),.145+kick-1.13*lower,-1+.73*lower+kick));
+   direct(side+'Foot',side+'ToeBase',local(.04,.13-.94*lower,-1+1.52*lower))
+  }
+  // Slide each foot forward at deck height as the rider pops up. Targets
+  // in the pitching torso frame would put the ankles through the board.
+  function popLeg(side,front,u,sole){
+   const c=cos(group.rotation.x),s=sin(group.rotation.x);
+   const local=(x,y,z)=>[x,y*c+z*s,z*c-y*s];
+   const scale=group.scale.y,plant=smooth(u/.84);
+   const x=(front?.093:-.093)*(1-plant)+(front?.039:.068)*plant;
+   const floor=v.deckFloor651;
+   const y=(.105+.24*scale)*(1-plant)+(floor+sole*scale)*plant;
+   const z=.045+scale*(-.85*(1-plant)+(front?.266:-.31)*plant);
+   const ankle=local(x,(y-group.position.y)/scale,(z-group.position.z)/scale);
+   reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,local(-.84,.58*(1-u)+.05,front?.98:-.46));
+   direct(side+'Foot',side+'ToeBase',local(-.8*plant,.13-.59*plant,-1+plant*(front?1.56:1.06)))
   }
   function arm(s,target,hand,curl=0,thumbAxis=null){
    const g=s==='Right'?-1:1,n=s+'Hand';
@@ -565,22 +614,19 @@ export function actions(v,r,group){
      return
     }
     const bank=ride?.bank||0,drive=Math.min(1,Math.abs(ride?.speed??speed)/4.4);
-    const upright=smooth(ride?.stance??1),paddle=1-upright;
+    const upright=v.boardUpright651,paddle=1-upright;
     const pulse=sin(3.3*surfTime),drop=(.097+.075*drive+.023*pulse+.12*Math.abs(bank))*upright;
     const feet=both.map(([side])=>pos(side+'Foot')[1]);
     for(let i=0;i<v.body.n;i++){W[16*i+13]-=drop;W[16*i+12]+=bank*.14*upright}
     rot('Hips',Y,-.84*upright);
-    const roll65=.114*sin(2*Math.PI*(ride?.stroke65||0))*(ride?.effort65||0)*paddle;
-    body((.085+.071*drive)*upright-.205*paddle,(.46+.08*pulse)*upright+roll65,bank*.56*upright,.015-.57*paddle);
+    const sit=(group.userData.straddle651||0)*paddle,flat=paddle-sit;
+    const roll65=.114*sin(2*Math.PI*(ride?.stroke65||0))*(ride?.effort65||0)*flat;
+    body((.085+.071*drive)*upright-.205*flat+(.11+.018*pulse)*sit,(.46+.08*pulse)*upright+roll65,bank*.56*upright,.015-.89*flat);
     rot('Neck',Y,.53*upright);
     for(const [side,g] of both){
      const front=g>0;
-     if(upright>.03){
-      reach(side+'UpLeg',side+'Leg',side+'Foot',[front?.039:.068,feet[+!front],(front?.266:-.31)*upright],[-.84,.05,front?.98:-.46]);
-      direct(side+'Foot',side+'ToeBase',[-.80,-.46,front?.56:.06])
-     }else{
-      rot(side+'Leg',X,.14+.08*g*pulse);rot(side+'Foot',X,.81)
-     }
+     if(upright>.03)popLeg(side,front,upright,feet[+!front]);
+     else boardLeg(side,g,sit,pulse);
      const shoulder=front?.25:-.48;
      const balance=[shoulder,1.022+.08*pulse+.49*bank*g,.55*g-.055];
      paddleArm65(side,g,ride,upright,balance)
@@ -656,11 +702,11 @@ export function actions(v,r,group){
     const st=state||(group.userData.peerStroke65??={});
     if(!state)stroke65(st,dt,Math.min(1,Math.abs(speed)),false);
     const roll=sin(2*Math.PI*(st.stroke65||0))*(st.effort65||0);
-    body(-.235,.113*roll,0,-.74);
+    const sit=group.userData.straddle651||0;
+    body(-.235+.345*sit,.113*roll*(1-sit),0,-.89*(1-sit));
     for(const [side,g] of both){
      paddleArm65(side,g,st);
-     rot(side+'UpLeg',X,.074+.03*g*roll);
-     rot(side+'Leg',X,.105-.04*g*roll);rot(side+'Foot',X,.83)
+     boardLeg(side,g,sit,roll)
     }
     return
    }

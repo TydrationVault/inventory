@@ -31,7 +31,7 @@ export function oceanGrid(T){
  for(let j=1;j<=117;j++){
   const v=j/116;
   const y=j===117?-1447:145-(66*v+71*v*v+153*v**9);
-  const next=row(y),n=prevY>83?Math.ceil((prevY-y)/.235):1;
+  const next=row(y),n=prevY>58?Math.ceil((prevY-y)/.235):1;
   if(n===1)strip(prev,next,0,194);
   else{
    strip(prev,next,0,left-1);strip(prev,next,right+1,194);

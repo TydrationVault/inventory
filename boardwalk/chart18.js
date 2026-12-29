@@ -1,5 +1,6 @@
 // 6.4: geometry, routes, and the visitor dot all use the same world metres.
 // Label anchors are percentages, with leader lines to the actual landmarks.
+import {rentals} from './beach.js?v=7f56554600'
 import {route62,tables} from './terrain518.js'
 import {courseEdges,jetGates,jumps} from './jet-course-layout.js'
 import {lightStation} from './ocean-layout.js'
@@ -72,7 +73,7 @@ function atlas(box){
  '<g stroke="#8f5c36" stroke-width=".7" fill="url(#plank64)"><path d="M-3-4H3V66H6V86H28V77H33V99H28V90H6V96H3V101H-3V96H-6V66H-3Z"/><circle cx="0" cy="109" r="10"/><path d="M-66 58H-50V64H-61V69H-50V72H-61V75H-50V78H-64V64H-66Z"/><rect x="20" y="-1" width="4" height="50"/></g>'+
  '<circle cx="0" cy="109" r="4" fill="#f3d78c" stroke="#765331" stroke-width=".65"/>'+
  [[-3.7,69],[3.7,69],[-3.7,77],[3.7,77],[-3.7,85],[3.7,83],[-3.7,93],[3.7,93]].map(([x,z],i)=>'<rect x="'+(x-1.8)+'" y="'+(z-2.4)+'" width="3.6" height="4.8" rx=".65" fill="'+['#ba504b','#654983','#168e86','#9f6745'][i%4]+'" stroke="#fff4c7" stroke-width=".4"/>').join('')+
- [[-69,26],[-66,58],[-26,56],[22,11],[22,47]].map(([x,z])=>house(x,z)).join('')+
+ [[-69,26],[-66,58],[rentals.x,rentals.z],[22,11],[22,47]].map(([x,z])=>house(x,z)).join('')+
  [[-58,40],[-15,12],[-26,39],[14,31],[35,40],[47,22],[65,45],[70,28],[80,13]].map(([x,z])=>'<use href="#palm64" x="'+x+'" y="'+z+'"/>').join('')+
  '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+trace(dirt)+'" stroke="#9a6345" stroke-width="9"/><path d="'+trace(dirt)+'" stroke="#ffd17d" stroke-width=".9" stroke-dasharray="3 3"/><path d="M-107 37L-89 23" stroke="#663f30" stroke-width="8"/><path d="M-107 37L-89 23" stroke="#e6ad64" stroke-width="6"/>'+
  '<path d="'+trace(water)+'" stroke="#093952" stroke-width="6"/><path d="'+trace(water)+'" stroke="#fff5b2" stroke-width="2" stroke-dasharray="4 4"/>'+

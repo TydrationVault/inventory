@@ -21,8 +21,8 @@ export const cabins=[
 // Shelters open to the water beyond the courts. Leave the entire
 // sculpture row and stairs unobstructed. Each shade owns two loungers.
 export const beachPairs=[
- [-56.1,48.31,-.316],[-44.86,45.48,.282],[-28.44,45.95,-.198],
- [-17.25,55.89,.29],[-11.18,57.46,-.31]
+ [-56.1,48.31,-.316],[-44.86,45.48,.282],
+ [-17.25,53.47,-.269],[-11.18,54.19,-.41]
 ];
 export const umbrellas=[
  [10.31,24.56,.229],[16.36,25.22,-.238],[30.02,30.51,.299],[37.88,29.81,.421],
@@ -30,7 +30,11 @@ export const umbrellas=[
  [39.15,42.71,-.401],[46.66,42.79,-.39],[68.67,26.31,.272],[75.92,25.47,-.462],
  [13.21,38.2,.305],[32.1,21.99,.392],...beachPairs
 ];
-export const seats=[[51.21,48.41,0],[52.83,48.41,0]];
+// Move the obstructed pair out from behind Rentals. No pole or
+// canopy between a reclining player and the west bank. Keep both
+// launch paths and a walkable stretch of sand along the waterline.
+export const seats=[[51.21,48.41,0],[52.83,48.41,0],
+ [-27.06,58.04,.129],[-24.94,58.04,.066]];
 export const hubBoxes=[...shoreSolid],hubRoofs=[];
 const point=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z+v*Math.cos(a)-u*Math.sin(a)];
 const {x:t,z:d}=tikiSpot;
@@ -54,7 +58,10 @@ for(const [x,z,a,k] of cabins){
 for(const [x,z,a] of umbrellas){
  hubBoxes.push([x-.083,x+.083,z-.083,z+.083,0,2.92]);
  hubRoofs.push([x-1.507,x+1.507,z-1.507,z+1.507,2.235,2.92]);
- for(const s of [-1,1])seats.push([...point(x,z,a,s*.731,.429),a])
+ // The watching pairs sit in front of the poles, including space for
+ // the camera at the headrest. Leave the waterline free for walking.
+ const front=x<0&&x>-20&&z>53;
+ for(const s of [-1,1])seats.push([...point(x,z,a,s*(front?.81:.731),front?3.52:.429),a])
 }
 for(const [x,z,a] of seats){
  const [u,v]=point(x,z,a,0,-.628);

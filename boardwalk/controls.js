@@ -387,7 +387,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(right)endLook()
   });
  }
- function poll(dt,vehicle=null){
+ function poll(dt,vehicle=null,boardStep=''){
   padCarve=analog=false;
   const blocked=paused||blurred||document.hidden||!!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');
   let jogClick=false;
@@ -452,7 +452,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(autoRun){x=0;y=-1}else{x+=mx;y+=my}
   if(jump||sprinting)crouch=false;
   const jog=!crouch&&(sprinting||analog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
-  const n=padCarve?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
+  // Afloat, W controls effort and A/D control the rail independently.
+  // The sticks are already radial. Keep walk/carry diagonals normalized.
+  const surfing=vehicle==='surfboard'&&!boardStep;
+  if(surfing){x=clamp(x,-1,1);y=clamp(y,-1,1)}
+  const n=padCarve||surfing?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   if(x||y||rx||ry)window.BW6?.input(!!(x||y),autoRun,Math.abs(rx)+Math.abs(ry)>.0005);rx=ry=0;return result
  }
  return {swim,poll,get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;

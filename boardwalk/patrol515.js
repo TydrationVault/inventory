@@ -353,7 +353,7 @@ export function patrol515(env){
    // The school has a raised porch. Stand on the sand immediately in
    // front of it so walking out is possible with the regular sand collider.
    const onSand=boardClear(m.x,m.z,kind);
-   const where=onSand?{x:m.x,z:m.z}:counter65==='surfSchool'?{x:22,z:43.5}:{x:rentals.x,z:54.2};
+   const where=onSand?{x:m.x,z:m.z}:counter65==='surfSchool'?{x:22,z:43.5}:{x:rentals.x,z:rentals.z-2.4};
    place(where,m.yaw);
    state.boardStep='carry';state.hand61=state.stance=1;
    if(player.model?.group)player.model.group.userData.ride518=state;
