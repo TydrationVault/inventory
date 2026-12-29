@@ -9,7 +9,7 @@ import {coastalKit} from './coast-kit.js';
 import {avatarFinish} from './coast-atlas.js';
 
 export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor=()=>null}){
- let sample=null,wrapper=false;
+ let sample=null,wrapper=false,scoop=null;
  const lens=telescope({root,cam,player,input,signal,
   available:q=>ready()&&!player.kind&&nextAmenity(m)===q});
  function near(){
@@ -27,14 +27,14 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
  }
  function taste(flavor){
   clearSnack();
-  const b=coastalKit(scene).build('Tasting sample',0,0,0,true);
+  const b=coastalKit(scene).build('Waffle cone',0,0,0,true);
   sampleModel(b,flavor);
   const mat=avatarFinish().material.clone();mat.userData.coastShared=true;
   const food=new T.Mesh(b.finish(),mat);
-  food.name='Courtesy tasting';food.visible=false;food.receiveShadow=true;scene.add(food);
+  food.name='Tide & Sundae';food.visible=false;food.receiveShadow=true;scene.add(food);
   sample={food,t:0};wrapper=true
  }
- function use(k,{show,btn,text,close,track,say,send}){
+ function use(k,{show,btn,text,close,track,say,send,buyCone}){
   if(lens.active){lens.leave();return}
   const q=near()?.fixture;
   if(!q||q!==k.fixture)return;
@@ -53,20 +53,16 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
     }
     return
    }
-   case 'snacks':{
-    const offer=(name,flavor)=>btn(name,()=>{
-     close();if(!signal.aborted&&nextAmenity(m)===q)taste(flavor)
-    });
-    return show(q.label,[text('Try a free sample while you watch the waves.'),
-     offer('Strawberry cone','berry'),offer('Mint cone','mint'),offer('Kettle corn','popcorn'),
-     guide('Find drinks at the Tiki Bar','tiki')])
-   }
+   case 'snacks':
+    if(sample||scoop)return say('Finish your cone first.');
+    if(player.kind||m.crouching||player.model?.group?.userData.missionPose)return say('Stand up and finish your action first.');
+    return buyCone(()=>!signal.aborted&&nextAmenity(m)===q,flavor=>{scoop=flavor});
    case 'souvenirs':
     return show(q.label,[text('Find a souvenir on the pier. Follow the arrow to browse at the counter.'),
      guide('Outfits & collectibles · Prize Shop','prizes'),
      guide('Decor & gifts · Pier Supply','market')]);
    case 'rack':
-    return show('Bike rack',[text('Find E-Bike Rentals on Shore Street, behind the bike rack near Souvenirs.'),
+    return show('Bike rack',[text('Find E-Bike Rentals along the Shore Street railing opposite the Arena.'),
      guide('E-Bike Rentals · Shore Street','ebike'),
      guide('ATV Rentals','atvShop'),guide('Jet skis · Marina','marina'),
      guide('Kayaks & surfboards · Beach Rentals','rentals'),guide('Surfboards · Surf School','surfSchool')]);
@@ -96,6 +92,11 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
   }
   if(a!==player)return;
   data.tasting=0;
+  // Closing the ordering panel and receiving a purchase can occur on
+  // different frames. Keep the paid cone until the free hand can pose.
+  if(scoop&&ready()&&!indoor()&&!a.kind&&!a.air.flying&&!m.crouching&&!data.missionPose){
+   taste(scoop);scoop=null
+  }
   if(!sample)return;
   sample.t+=dt;
   if(!ready()||a.kind||a.air.flying||m.crouching||data.missionPose||sample.t>=4.4){
@@ -109,7 +110,8 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
   food.visible=!!(model?.group?.userData.tasting&&player.pivot.visible);
   if(food.visible){
    model.grip(food.position);food.rotation.y=player.pivot.rotation.y;
-   food.scale.setScalar(Math.min(1,t*5,(4.4-t)*4))
+   const bite=u=>Math.min(1,Math.max(0,(t-u)*4));
+   food.scale.setScalar((1-.22*bite(1.02)-.30*bite(3.09))*Math.min(1,t*5,(4.4-t)*4))
   }
  }
  signal.addEventListener('abort',clearSnack,{once:true});

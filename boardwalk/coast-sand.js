@@ -73,14 +73,13 @@ function stanchion(p){
 // Keep the Welcome Center interaction at its existing landmark. Both
 // approaches share a single trim and ink atlas, with no hanging signs.
 function welcomeFace(parent){
- const canvas=signCanvas(1440,1064,false,4),g=canvas.getContext('2d');
+ const canvas=signCanvas(1440,532,false,2),g=canvas.getContext('2d');
  const pos=[],uv=[];
+ greeting(g);
  for(const side of [-1,1]){
-  const row=side>0?1:0;
-  g.save();g.translate(0,row*532);greeting(g,side);g.restore();
   for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
    pos.push((u-.5)*side*(welcomeWidth-.133),(v-.5)*.997,side*.084);
-   uv.push(u,(1-row+v)/2)
+   uv.push(u,v)
   }
  }
  const geo=new T.BufferGeometry();
@@ -88,7 +87,7 @@ function welcomeFace(parent){
  geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
  geo.computeVertexNormals();
  const panel=new T.Mesh(geo,coastInk(canvas,{emissiveIntensity:.49}));
- panel.name='Welcome Center · Map and tour';panel.position.y=1.414+welcomeRise;parent.add(panel)
+ panel.name='Welcome to the Boardwalk · Guide';panel.position.y=1.414+welcomeRise;parent.add(panel)
 }
 function plinth(b,r,h,featured){
  const tint=featured?navy:aqua;

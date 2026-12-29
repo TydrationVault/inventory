@@ -75,6 +75,7 @@ function special(c,kind,paint,poly,disc,frame,gem){
 }
 // Four skill crests woven into the same cloth and collar as the prize capes.
 const crests515={
+ 'Gold Prize Cape':['#ac5104','#ffbb24','#ffe78b','#fff1a2','#fffef1'],
  'Tidefinder Cape':['#071734','#073b46','#008f87','#ffcf60','#dbfff1'],
  'Fishing Mastery Cape':['#021738','#0d4580','#00a8a4','#5cffee','#f6ffff'],
  'Ring Toss Mastery Cape':['#220a49','#57096c','#f23ea9','#ff82ea','#fff1ff'],
@@ -126,7 +127,19 @@ function embroidered515(c,name,paint,poly,disc,frame,gem){
   poly(edge,[0,-173],[18,-198],[0,-235],[-18,-198]);gem(0,-198,19);c.rotate(Math.PI/2)
  }
  c.shadowColor=edge;c.shadowBlur=13;
- if(name==='Tidefinder Cape'){
+ if(name==='Gold Prize Cape'){
+  // Sun gilding, dark enamel and a faceted ruby crown.
+  disc(0,0,157,'#43264f');rim(0,0,151,gold,7);
+  for(let i=0;i<24;i++){
+   poly('#763646',[0,-148],[8,-70],[-8,-70]);c.rotate(Math.PI/12)
+  }
+  c.shadowBlur=0;
+  path('M-104 -63L-53 -11L0 -98L53 -11L104 -63L76 50H-76Z',silk,6,gold);
+  path('M-78 59H78V82H-78Z',silk,5,'#ffe451');
+  path('M0 -42L21 -6L0 33L-21 -6Z',silk,5,'#df163c');
+  for(const sign of [-1,1]){disc(103*sign,-64,13,silk);gem(51*sign,20,14)}
+  disc(0,-100,12,silk)
+ }else if(name==='Tidefinder Cape'){
   rim(-26,28,93,edge,14);rim(-26,28,66,silk,6);
   path('M45 -38L110 -126M-123 81Q-80 42 -35 81T76 81',edge,18);
   poly('#51ffe4',[-81,7],[-54,-21],[0,-21],[26,7],[-26,56]);path('M-81 7H26M-54 -21L-26 56L0 -21',ink,6);

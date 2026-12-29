@@ -436,7 +436,7 @@ export async function person(avatar,signal,visitor=false){
  const capeTilt=group.matrix.clone();
  // The Mastery Cape is a separate procedural mesh. Toggle it on this
  // rig immediately, even if the rest of a new outfit is still loading.
- let cloth=null,wearingMastery=['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
+ let cloth=null,wearingMastery=['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
  function setMastery(on){
   wearingMastery=on===true?"Mastery Cape":on;
   if(!on&&cloth)cloth(null)

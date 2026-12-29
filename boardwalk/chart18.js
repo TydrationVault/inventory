@@ -1,5 +1,6 @@
 import {lookout689 as post689} from './rescue-layout689.js';
-import {paths,schoolSpot} from './hub-layout.js';
+import {courtStraights,courtBends} from './court-walk6810.js';
+import {resortPaths,schoolSpot} from './hub-layout.js';
 import {dunePalms,courts} from './shore-layout.js';
 // 6.4: geometry, routes, and the visitor dot all use the same world metres.
 // Label anchors are percentages, with leader lines to the actual landmarks.
@@ -11,7 +12,7 @@ import {marinaFloors,moor} from './fishing-route5166.js'
 import {wheelStand,itemWheelStand,vaultCenter} from './layout.js'
 const pages=[
  ['All',[-264,-57,374,345],[
-  ['welcome','Welcome Center',21,10],['arena','Arena',87,10],
+  ['welcome','Welcome sign',21,10],['arena','Arena',87,10],
   ['atvShop','ATV Rentals',47,19],['tiki','Tiki Bar',86,26],
   ['marina','Marina',24,43],['surfSchool','Surf School',86,43],['rentals','Beach Rentals',59,35],
   ['rings','Ring Toss',43,53],['bay1','Fishing pier',46,76],['vaultlive','The Vault',16,61],['redBoat','Red boat',84,79],
@@ -22,7 +23,7 @@ const pages=[
   ['cans','Can Knockdown',18,24],['market','Pier Supply',70,27],
   ['hoops','Hoop Shot',18,38],['bait','Bait & Tackle',84,39],
   ['laser','Laser Challenger',18,52],['trainer','Pet Trainer',78,53],
-  ['wheel516','Prize Wheel',79,66],['itemwheel517','Item Wheel',79,80],['vaultlive','The Vault',18,66],['bay1','Fishing pier',18,92]
+  ['wheel516','Ticket Wheel',79,66],['itemwheel517','Prize Wheel',79,80],['vaultlive','The Vault',18,66],['bay1','Fishing pier',18,92]
  ]],
  ['Beach',[-98,-9,194,121],[
   ['atvShop','ATV Rentals',15,11],['sand','Sand contest',41,12],['tiki','Tiki Bar',64,11],
@@ -34,12 +35,12 @@ const pages=[
  ]],
  ['Town',[-64,-47,129,65],[
   ['cottage','Cottage',14,14],['beach_house','Beach House',41,13],['arena','Arena',64,16],['starter','Starter Home',87,13],
-  ['juniperGuide','Juniper',85,42],['snacks64','Sundaes & Snacks',21,54],['souvenirs64','Souvenirs',56,54],
-  ['ebike','E-Bikes',18,81],['welcome','Welcome Center',42,84],['telescope64','Telescope',79,79]
+  ['juniperGuide','Juniper',85,42],['snacks64','Tide & Sundae',21,54],['souvenirs64','Souvenirs',82,62],
+  ['ebike','E-Bikes',54,45],['welcome','Welcome sign',42,83],['telescope64','Telescope',79,79]
  ]],
  ['Rides',[-264,-21,374,309],[
   ['atvShop','ATV Rentals',31,10],['atvTrack64','ATV start',16,39],['quad','ATV pickup',55,21],
-  ['ebike','E-Bikes',69,7],['marina','Marina',52,34],['skiLaunch','Jet ski pickup',45,49],
+  ['ebike','E-Bikes',74,7],['marina','Marina',52,34],['skiLaunch','Jet ski pickup',45,49],
   ['rentals','Beach Rentals',82,19],['light64','Lighthouse',47,88],['redBoat','Red boat',82,72]
  ]]
 ]
@@ -77,7 +78,8 @@ function atlas(box){
  [-85,-64,-43,-22,0,22,43,65,86].map(x=>house(x,-34)).join('')+
  '<g stroke="#8f5c36" stroke-width=".5" fill="url(#plank64)"><path d="M-2-4H2V59H3V66H8.35V96H3V101H-3V96H-8.35V66H-3V59H-2Z"/><circle cx="0" cy="109" r="10"/><path d="M-2 118.5H2V138.34H11V143.34H-11V138.34H-2Z"/>'+
  marinaFloors.map(deck).join('')+
- paths.map(deck).join('')+'</g>'+
+ resortPaths.concat(courtStraights).map(deck).join('')+
+ courtBends.map(({x,z,k,r,half})=>'<path transform="translate('+x+' '+z+') rotate('+(k*90)+')" d="M'+r+' 0A'+r+' '+r+' 0 0 1 0 '+r+'" stroke="#cd854d" stroke-width="'+(half*2)+'" fill="none"/>').join('')+'</g>'+
  '<g fill="#ffe7ae" stroke="#c86635" stroke-width=".56">'+courts.map(([x,z])=>'<g transform="translate('+x+' '+z+')"><rect x="-6" y="-12" width="12" height="24"/><path d="M-6.5 0H6.5"  stroke="#154064" stroke-width=".94"/></g>').join('')+'</g>'+
  sandDisplays.map(([x,z],i)=>'<circle cx="'+x+'" cy="'+z+'" r="'+(i?1.65:2.15)+'" stroke="#97673a" stroke-width=".42" fill="#fff2ac"/>').join('')+
  [wheelStand,itemWheelStand,vaultCenter].map(({x,z},i)=>'<circle cx="'+x+'" cy="'+z+'" r="'+(i===2?2.4:1.7)+'" fill="'+['#d95843','#198495','#213e75'][i]+'" stroke="#ffe08e" stroke-width=".6"/>').join('')+

@@ -22,24 +22,6 @@ function diamond(g,x,y,r){
  }
  g.closePath();g.fill()
 }
-// Gold sunrise and sail, with hand-cut curves for the hull, sails and waves.
-function sail(g,x,y,r){
- g.save();g.translate(x,y);g.scale(r,r);
- g.lineWidth=.046;g.strokeStyle=gold;g.beginPath();g.arc(0,0,1,0,2*Math.PI);g.stroke();
- g.beginPath();g.arc(0,0,.928,0,2*Math.PI);g.clip();
- g.fillStyle=ink;g.fillRect(-1,-1,2,2);
- g.fillStyle='#faaf5e';g.beginPath();g.arc(.38,-.282,.282,0,2*Math.PI);g.fill();
- g.fillStyle=cream;g.beginPath();g.moveTo(-.115,-.787);g.lineTo(-.115,.137);
- g.lineTo(-.705,.137);g.quadraticCurveTo(-.418,-.452,-.115,-.787);g.fill();
- g.fillStyle='#7ae4d1';g.beginPath();g.moveTo(-.039,-.689);
- g.quadraticCurveTo(.324,-.321,.467,.121);g.lineTo(-.039,.121);g.fill();
- g.fillStyle=gold;g.beginPath();g.moveTo(-.75,.23);g.lineTo(.68,.184);g.lineTo(.51,.361);g.lineTo(-.619,.382);g.fill();
- for(const [Y,color] of [[.474,'#78d5d0'],[.598,'#1d848b'],[.756,'#105972']]){
-  g.fillStyle=color;g.beginPath();g.moveTo(-1,Y);g.bezierCurveTo(-.4,Y-.23,.276,Y+.207,1,Y-.09);
-  g.lineTo(1,1);g.lineTo(-1,1);g.fill()
- }
- g.restore()
-}
 export function listing(g,w,h,name){
  enamel(g,w,h);
  g.font='bold 39px Arial,sans-serif';
@@ -53,28 +35,77 @@ export function listing(g,w,h,name){
  g.font='bold 67px Georgia,serif';
  letter(g,name,w/2,256,572,62,gold,3)
 }
-export function greeting(g,side){
- enamel(g,1440,532);
- sail(g,209,183,124);
- g.font='bold 152px Georgia,serif';
- letter(g,'Welcome Center',852,140,1024,160,cream,5);
- g.font='bold 67px Arial,sans-serif';
- letter(g,'M A P   &   T O U R',852,273,597,63,gold,3);
- for(const s of [-1,1]){
-  g.fillStyle=gold;g.fillRect(852+s*317-(s<0?127:0),271,127,4);
-  diamond(g,852+s*465,273,13)
+// A single postcard texture serves both faces of the welcome board.
+export function greeting(g){
+ const W=1440,H=532,horizon=319,navy='#0d2038',sun=316;
+ const grad=(a,b,colors)=>{
+  const t=g.createLinearGradient(0,a,0,b);
+  colors.forEach((c,i)=>t.addColorStop(i/(colors.length-1),c));return t
+ };
+ const line=(x,y,u,v,color,w)=>{
+  g.beginPath();g.strokeStyle=color;g.lineWidth=w;g.moveTo(x,y);g.lineTo(u,v);g.stroke()
+ };
+ const disk=(x,y,r,color)=>{
+  g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()
+ };
+ g.save();g.lineCap='round';
+ g.fillStyle=grad(0,horizon,['#11284b','#485084','#c35d85','#fc8559','#ffca78']);g.fillRect(0,0,W,horizon);
+ const glow=g.createRadialGradient(sun,299,72,sun,299,327);
+ glow.addColorStop(0,'#ffda97');glow.addColorStop(.36,'#ffab6280');glow.addColorStop(1,'#fe844f00');
+ disk(sun,299,327,glow);
+ disk(sun,289,100,grad(190,330,['#fffce1','#ffdf87']));
+ for(const y of [258,273,294,309]){
+  line(190,y,446,y,'#ff9c6080',2+(y-250)/15)
  }
- g.fillStyle='#075363';g.fillRect(32,340,1376,149);
- g.fillStyle=gold;g.fillRect(32,337,1376,6);g.fillRect(718,372,4,88);
- // The streetward and seaward views have different left and right routes.
- for(const dir of [-1,1]){
-  const label=side<0?(dir<0?'Tiki Bar':'Pier'):(dir<0?'Cottage':'Arena');
-  g.font='bold 91px Arial,sans-serif';
-  letter(g,label,720+dir*290,416,435,87,cream,3);
-  g.save();g.translate(720+dir*586,416);g.scale(dir,1);
-  g.strokeStyle=gold;g.lineWidth=16;g.lineCap='round';g.lineJoin='round';
-  g.beginPath();g.moveTo(-48,0);g.lineTo(39,0);g.moveTo(4,-35);g.lineTo(39,0);g.lineTo(4,35);g.stroke();g.restore()
+ g.fillStyle=grad(horizon,H,['#a7496e','#533c72','#235572','#093752']);g.fillRect(0,horizon,W,H-horizon);
+ line(0,horizon,W,horizon,'#873e69',4);
+ for(let n=0;n<38;n++){
+  const y=horizon+4+n*5.45,x=sun+20*Math.sin(n*3.82),d=(109-2.4*n)*(1+.21*Math.cos(n*5));
+  line(x-d,y,x+d,y,n%4?'#ffba6c':'#ffebb0',2.85);
+  const z=37+(n*109)%1290;
+  line(z,y,z+63,y,'#ffeed84a',2.5)
  }
+ // Two gulls and the silhouette of the lit pier on the horizon.
+ for(const [x,y,r] of [[288,125,27],[357,98,18],[400,145,14]]){
+  g.strokeStyle=navy;g.lineWidth=4;g.beginPath();g.moveTo(x-r,y);
+  g.quadraticCurveTo(x-.27*r,y-.21*r,x,y+.31*r);g.quadraticCurveTo(x+.28*r,y-.32*r,x+r,y-.28*r);g.stroke()
+ }
+ line(658,442,1440,442,navy,17);
+ for(let i=0;i<13;i++){
+  const x=675+i*64;
+  line(x,442,x-5,524,navy,11);line(x,440,x+39,510,navy,6);
+  if(!(i%3)){
+   line(x,442,x,395,navy,6);disk(x,391,7,gold)
+  }
+ }
+ function palm(x,y,k){
+  g.save();g.translate(x,y);g.scale(k,Math.abs(k));g.fillStyle=navy;
+  g.beginPath();g.moveTo(-103,450);g.quadraticCurveTo(-81,117,-9,0);
+  g.lineTo(9,0);g.quadraticCurveTo(-48,139,-61,450);g.fill();
+  for(const [a,l] of [[-2.3,166],[-1.5,132],[-.68,152],[-.11,163],[.6,149],[1.24,155],[2.08,139],[2.8,135]]){
+   g.save();g.rotate(a);
+   g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(l*.53,-72,l,0);
+   for(let i=10;i>=1;i--){
+    const j=i/11;
+    g.lineTo(l*j,-23*j*(1-j)+6);g.lineTo(l*j-2,-81*j*(1-j));
+   }
+   g.fill();g.restore()
+  }
+  g.restore()
+ }
+ palm(140,139,.96);palm(1357,122,-.84);
+ // Bright lettering with a dark keyline stays readable against the sun.
+ const title=(s,x,y,w,size,font)=>{
+  g.save();g.textAlign='center';g.lineJoin='round';g.font=font+' '+size+'px Georgia, serif';
+  g.strokeStyle=navy;g.lineWidth=size*.107;g.strokeText(s,x,y,w);
+  g.fillStyle=grad(y-size*.63,y,[cream,'#ffd488']);g.fillText(s,x,y,w);g.restore()
+ };
+ title('Welcome to the',837,171,666,99,'bold');
+ title('Boardwalk',825,352,887,194,'italic bold');
+ for(const x of [464,1209])diamond(g,x,137,16);
+ g.strokeStyle=navy;g.lineWidth=28;g.strokeRect(5,5,W-10,H-10);
+ g.strokeStyle=gold;g.lineWidth=8;g.strokeRect(20,20,W-40,H-40);
+ g.restore()
 }
 export function exitPanel(g){
  enamel(g,1024,200);

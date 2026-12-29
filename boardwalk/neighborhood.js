@@ -21,12 +21,13 @@ const keys=['','starter','cottage','beach_house'];
 // Free tours stay on the public socket. A stopped sample at the original
 // street X/Z with this below-ground height marks the rig absent, even to a
 // late joiner. No private interior position is sent over the street channel.
+import {bikeLaunch} from './coast-rest.js';
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
 export const points={
- snacks64:[-34,-4.7],souvenirs64:[18,-4.7],telescope64:[28,-2.8],volley64:[-36.5,16.5],
+ snacks64:[-19.4,-4.7],souvenirs64:[44,-4.7],telescope64:[28,-2.8],volley64:[-36.5,16.5],
  atvTrack64:circuit[0],light64:[lightStation.x-7,lightStation.z],
- arena:[22,-26.2],kaiGuide:meetKai,mackGuide:post689.approach,rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:[12,-10.95],marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
+ arena:[22,-26.2],kaiGuide:meetKai,mackGuide:post689.approach,rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:bikeLaunch,marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:vaultCenter.at(0,2.88),
  starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:sandApproach,bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
@@ -123,7 +124,7 @@ export function neighborhood(env){
    if(room.deck20){const seat=town.amenities?.near();if(seat)return seat}
    return roomStation(m)
   }
-  if(distance(m,welcome)<2.6&&m.z<-.93&&Math.abs(m.y-promenadeY)<.8)return station('welcome','Open map');
+  if(distance(m,welcome)<2.6&&m.z<-.93&&Math.abs(m.y-promenadeY)<.8)return station('welcome','Boardwalk guide');
   const friend517=town.people517?.near();if(friend517)return friend517;
   const amenity=town.amenities?.near();if(amenity)return amenity;
   if(m.z>13.46&&m.z<16.7&&Math.abs(m.x-22)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
@@ -290,7 +291,7 @@ export function neighborhood(env){
     window.addEventListener('click',guard,{capture:true,signal})
     window.addEventListener('pointerdown',finish,{capture:true,signal})
    }
-   town.onTap?.(station('welcome','Open map'));return
+   town.onTap?.(station('welcome','Boardwalk guide'));return
   }
   let stationHit;const a=near();
   const picked=dogs.pick24(e,rect);

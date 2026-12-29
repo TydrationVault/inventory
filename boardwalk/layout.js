@@ -39,9 +39,9 @@ export const market149=service(front,77,east),trainer149=service(trainerDeck.fro
 // Each station faces the catapult. Use its local frame for all approach
 // points, the raised footing, the presentation camera and the private stage.
 export const compassZ=109;
-// Feet remain outside the 3.632 m brass compass race. The same datum
-// drives the solid, launch animation, audio, prompt and spectator view.
-export const launchPost=Object.freeze({x:3.90,z:compassZ-.55,y:pierY});
+// The post retracts before the split brass E opens with the compass doors.
+export const bearingRadius=3.118;
+export const launchPost=Object.freeze({x:bearingRadius,z:compassZ,y:pierY});
 export const atLaunchPost=m=>Math.abs(m.y-pierY)<.25&&Math.hypot(m.x-launchPost.x,m.z-launchPost.z)<2.25;
 function radial(degrees,distance){
  const yaw=degrees*Math.PI/180;
@@ -55,8 +55,8 @@ function attraction(id,name,label,x,z,yaw,width,depth){
  return Object.freeze({id,name,label,width,depth,...service(x,z,yaw)})
 }
 export const laserStand=attraction('laser','Laser Challenger','Play Laser Challenger',-front,93,west,3.95,7);
-export const wheelStand=attraction('wheel516','Prize Wheel','Free Prize Wheel',...wheelDatum(-1),3.68,1.64);
-export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Item Wheel',...wheelDatum(1),3.68,1.64);
+export const wheelStand=attraction('wheel516','Ticket Wheel','Free Ticket Wheel',...wheelDatum(-1),3.68,1.64);
+export const itemWheelStand=attraction('itemwheel517','Prize Wheel','Spin the Prize Wheel',...wheelDatum(1),3.68,1.64);
 export const kiosks=[
  ['rings','Ring Toss',69,0xb2453e,0xef7154],
  ['cans','Can Knockdown',77,0x106762,0x27b6a4],

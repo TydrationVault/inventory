@@ -2,18 +2,24 @@
 // and out of the crossing lanes. The seat tops match the 48 cm sit pose.
 export const streetSeats=[[-38,-14.18],[-12,-14.71]].map(([x,z])=>
  ({kind:'bench',x,z,y:0,angle:0,label:'Sit by the sea'}));
+// The rear edge of the pergola rests against the Shore Street railing.
+// Keep the display, collision, art, rental prompt and map on one datum.
+export const bikePavilion=Object.freeze({x:8.5,z:-15.9});
+export const bikeLaunch=Object.freeze([bikePavilion.x,-13.42]);
+const {x:bx,z:bz}=bikePavilion;
+const postZ=[bz-1.36,bz+1.36];
 const ends=[-1,1],uprights=[
  [-39.57,-14.65,3.13],[-36.43,-14.65,2.85],[-39.57,-11.84,2.66],[-36.43,-11.84,3.13],
- ...ends.flatMap(s=>[-14.79,-12.07].map(z=>[12+s*1.68,z,2.75]))
+ ...ends.flatMap(s=>postZ.map(z=>[bx+s*1.68,z,2.75]))
 ];
 export const restBases=[
  // Charging plinths, displayed e-bikes and ticket terminals under the pergola.
- [10.73,13.27,-14.56,-12.30,0,1.49,'wood'],
+ [bx-1.27,bx+1.27,bz-1.13,bz+1.13,0,1.49,'wood'],
  ...streetSeats.map(({x,z})=>[x-1.02,x+1.02,z-.325,z+.325,0,.974]),
  ...uprights.map(([x,z,h])=>[x-.14,x+.14,z-.14,z+.14,0,h]),
  ...ends.map(s=>[-12+s*1.88-.534,-12+s*1.88+.534,-15.25,-14.36,0,2.13])
 ];
-export const restShades=[[-39.57,-36.43,-14.65,-11.84,2.29,3.12],[10.05,13.95,-15.07,-11.79,2.58,3.39]];
+export const restShades=[[-39.57,-36.43,-14.65,-11.84,2.29,3.12],[bx-1.958,bx+1.958,bz-1.66,bz+1.66,2.58,3.39]];
 const blue='paint:#1a515c',cream='paint:#fff3d2',brass='metal:#cd9147',iron='metal:#365567',oak='wood:#b26232',wood='wood:#e4a364';
 function bench(p){
  for(const s of ends){
@@ -77,28 +83,29 @@ export function buildRest(kit){
   (1-v)*(2.94-.28*u)+v*(2.47+.47*u)-.25*Math.sin(Math.PI*u)*Math.sin(Math.PI*v),-14.57+v*2.65];
  b.caster(true);
  for(let i=0;i<9;i++)for(let j=0;j<5;j++)b.quad(point(i/9,j/5),point((i+1)/9,j/5),point((i+1)/9,(j+1)/5),point(i/9,(j+1)/5),i%2?'fabric:#fff2ce':'fabric:#ed704d');
- for(const z of [-14.79,-12.07])b.box(12,2.694,z,3.833,.189,.126,blue);
+ for(const z of postZ)b.box(bx,2.694,z,3.833,.189,.126,blue);
  for(const s of ends){
-  b.box(12+s*1.68,2.694,-13.43,.129,.19,3.172,oak);
-  for(const z of [-14.79,-12.07])b.tube(12+s*1.68,2.149,z,12+s*1.139,2.64,z,.062,.062,wood)
+  b.box(bx+s*1.68,2.694,bz,.129,.19,3.172,oak);
+  for(const z of postZ)b.tube(bx+s*1.68,2.149,z,bx+s*1.139,2.64,z,.062,.062,wood)
  }
- for(let i=-6;i<=6;i++)b.box(12+i*.298,2.849,-13.43,.155,.131,3.28,i%2?oak:wood);
+ for(let i=-6;i<=6;i++)b.box(bx+i*.298,2.849,bz,.155,.131,3.28,i%2?oak:wood);
  // Roadside rental pavilion. Repeat the display on the promenade side.
  for(const s of ends){
-  const face=-13.43+s*1.575;
-  b.box(12,2.976,face,3.83,.847,.125,blue);
-  for(const y of [2.567,3.384])b.box(12,y,face,3.914,.063,.168,brass);
-  // Keep both entries open to the reader on the right.
-  const kiosk=12+1.062*s;
-  b.box(kiosk,.594,-13.43+s*.835,.289,1.17,.376,blue);
-  b.box(kiosk,1.264,-13.43+s*.889,.375,.407,.384,iron);
-  b.box(kiosk,1.28,-13.43+s*1.085,.289,.261,.021,'paint:#55ebe9');
-  b.box(kiosk,1.077,-13.43+s*1.085,.187,.039,.027,brass);
-  for(const d of ends)b.box(kiosk+d*.126,.58,-13.43+s*1.021,.017,.941,.018,brass);
+  const face=bz+s*1.575;
+  b.box(bx,2.976,face,3.83,.847,.125,blue);
+  for(const y of [2.567,3.384])b.box(bx,y,face,3.914,.063,.168,brass);
+  // Access faces the promenade. The street side is fenced.
+  if(s<0)continue;
+  const kiosk=bx+1.062*s;
+  b.box(kiosk,.594,bz+s*.835,.289,1.17,.376,blue);
+  b.box(kiosk,1.264,bz+s*.889,.375,.407,.384,iron);
+  b.box(kiosk,1.28,bz+s*1.085,.289,.261,.021,'paint:#55ebe9');
+  b.box(kiosk,1.077,bz+s*1.085,.187,.039,.027,brass);
+  for(const d of ends)b.box(kiosk+d*.126,.58,bz+s*1.021,.017,.941,.018,brass);
  }
- b.box(12,.16,-13.43,2.54,.32,2.22,blue);
- b.box(12,.322,-13.43,2.59,.051,2.25,brass);
- for(let i=-7;i<=7;i++)b.box(12+i*.166,.365,-13.43,.155,.041,2.204,i%2?wood:oak);
+ b.box(bx,.16,bz,2.54,.32,2.22,blue);
+ b.box(bx,.322,bz,2.59,.051,2.25,brass);
+ for(let i=-7;i<=7;i++)b.box(bx+i*.166,.365,bz,.155,.041,2.204,i%2?wood:oak);
  b.caster(false);
  for(const s of [0,1]){
   b.tube(...point(s,0),...point(s,1),.027,.027,cream);

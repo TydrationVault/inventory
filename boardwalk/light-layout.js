@@ -22,7 +22,7 @@ export const keepOpen=[
  ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>footprint(pierPlan.bench*s,z,pierY,.22,.83,.95))),
  ...[...viewers,...pierScopes].map(p=>footprint(p.x,p.z,p.y,.672,.974,2)),
  footprint(welcome.x,welcome.z,0,1.516,1.595,4.3),
- footprint(sandSign[0],sandSign[1],0,marquee.width/2+.68,.41,marquee.y+marquee.height/2+.27),
+ footprint(sandSign[0],sandSign[1],0,marquee.width/2+1.38,3.4,marquee.y+marquee.height/2+.27),
  footprint(vaultCenter.x,vaultCenter.z,pierY,3.81,2.38,6.75),
  // Canopy valances extend past the solid back corners.
  ...[-1,1].flatMap(s=>(s<0?[69,77,85,93]:[69,77,83,93]).map(z=>
@@ -37,8 +37,8 @@ export const westStrings=[
  [front(-123.67),curb(-123.67)],[front(-112),curb(-112)],
  [front(-99.86),curb(-99.86)],[front(-88),curb(-88)],
  [front(-76),curb(-73.25)],[front(-62.8),curb(-62.8)],
- [front(-48.6),curb(-52.4)],[front(-33.31,7.01),curb(-35.76)],
- [front(-20.15,7.01),curb(-31.09)],[front(-12.55),curb(-21.85)],
+ [front(-48.6),curb(-52.4)],[front(-38.75),curb(-39.1)],
+ [front(-23.58),curb(-28.65)],[front(-13.24),curb(-16.45)],
  [front(-5.142),curb(-10.35)]
 ];
 export const eastStrings=[

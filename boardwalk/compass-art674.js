@@ -16,11 +16,10 @@ function ring(b,r,R,y,c,n=64){
  for(let i=0;i<n;i++)b.panel(p(r,i),p(R,i),p(R,i+1),p(r,i+1),c)
 }
 
-// Two pulsing orbital traces under a suspended launch glyph. Draw
-// the vector art once. Keep normal depth testing against the pier.
+// A single compact, camera-readable chevron fixed over the east bearing.
 function launchHologram(post){
  const c=document.createElement('canvas');c.width=c.height=768;
- const a=c.getContext('2d'),cyan='#36d8ff',hot='#ff1940';
+ const a=c.getContext('2d'),hot='#ff1940';
  a.translate(384,384);
  const glow=a.createRadialGradient(0,-64,55,0,-64,318);
  glow.addColorStop(0,'#012352ea');glow.addColorStop(.72,'#030f36ba');glow.addColorStop(1,'#1a85ff00');
@@ -29,11 +28,6 @@ function launchHologram(post){
   a.shadowColor=tint;a.shadowBlur=24;a.strokeStyle=tint;a.lineWidth=w;a.stroke();
   a.shadowBlur=0;a.strokeStyle='#fff9f6';a.lineWidth=w*.19;a.stroke()
  }
- for(const [r,k,col] of [[233,3,cyan],[259,9,'#366bff']]){
-  for(let i=0;i<k;i++){
-   a.beginPath();a.arc(0,-66,r,tau*i/k+.043,tau*(i+1)/k-.043);stroke(col,k===3?14:8)
-  }
- }
  for(const y of [-112,5]){
   a.beginPath();a.moveTo(-132,y+33);a.lineTo(0,y-99);a.lineTo(132,y+33);
   a.lineTo(132,y+87);a.lineTo(0,y-12);a.lineTo(-132,y+87);a.closePath();
@@ -41,35 +35,26 @@ function launchHologram(post){
  }
  a.shadowBlur=24;a.shadowColor='#006bff';a.fillStyle='#fff';
  a.font='900 103px Arial,sans-serif';a.textAlign='center';
- a.strokeStyle='#011738';a.lineWidth=22;a.strokeText('CATAPULT',0,313,680);a.fillText('CATAPULT',0,313,680);
+ a.strokeStyle='#011738';a.lineWidth=22;a.strokeText('CATAPULT',0,254,650);a.fillText('CATAPULT',0,254,650);
  a.shadowBlur=0;a.globalCompositeOperation='source-atop';a.fillStyle='#05a4ff28';
  for(let i=0;i<768;i+=8)a.fillRect(-384,i-384,768,2);
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
  const mat=new T.MeshBasicMaterial({map,transparent:true,toneMapped:false,depthWrite:false,fog:false});
- const glyph=new T.Mesh(new T.PlaneGeometry(1.83,1.83),mat);
+ const glyph=new T.Mesh(new T.PlaneGeometry(1.27,1.27),mat);
  glyph.name='Catapult • launch hologram';post.add(glyph);
- const beam=batch();
- for(const h of [0,.082]){
-  for(let j=0;j<36;j++){
-   const xyz=(r,i)=>[r*sin(i*tau/36),h,r*cos(i*tau/36)];
-   if(j%6!==0)beam.panel(xyz(.287+h,j),xyz(.313+h,j),xyz(.313+h,j+1),xyz(.287+h,j+1),h?0x19d9ff:0xff183b)
-  }
- }
- const orbit=beam.staticMesh(post,true),minimal=matchMedia('(prefers-reduced-motion: reduce)').matches;
- orbit.position.y=1.535;
+ const minimal=matchMedia('(prefers-reduced-motion: reduce)').matches;
  return {face(cam){
   glyph.rotation.y=Math.atan2(cam.position.x-post.position.x,cam.position.z-post.position.z)-post.rotation.y
  },update(t,clock){
   const pulse=minimal?0:sin(clock*2.35);
-  glyph.position.y=2.71+pulse*.071;
+  glyph.position.y=2.012+pulse*.025;
   mat.opacity=1-.95*ease(t/.16)*(1-ease((t-7.4)/.45));
   glyph.visible=mat.opacity>.08;
-  orbit.rotation.y=minimal?0:clock*1.36
  }}
 }
 function callPost(parent){
  const post=group(parent,'Compass • launch switch');
- post.position.set(switch674.x,pierY,switch674.z);
+ post.position.set(switch674.x,switch674.y+.025,switch674.z);
  post.rotation.y=Math.atan2(-switch674.x,centerZ-switch674.z);
  const body=batch(),head=batch(),light=batch();
  const tube=(b,y,Y,r,R,c)=>b.tube(0,y,0,0,Y,0,r,R,c,24);
@@ -106,7 +91,9 @@ function callPost(parent){
  return {face:hologram.face,update(t,clock){
   hologram.update(t,clock);
   // Retract the pedestal before a rear approach can cross its axis.
-  post.scale.y=1-.997*ease((t-.1)/.2)*(1-ease((t-7.36)/.47));
+  const retracted=ease((t-.1)/.2)*(1-ease((t-7.62)/.23));
+  post.scale.y=1-.997*retracted;
+  post.visible=retracted<1;
   button.position.y=-.096*ease(t/.1)*(1-ease((t-.12)/.19));
   beacon.material.color.setScalar(t>=0?.34:.78+.21*sin(clock*4))
  }}

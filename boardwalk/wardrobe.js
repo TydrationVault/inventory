@@ -401,8 +401,8 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
 // The pier collection. Print the design on the rest mesh before skinning,
 // so the seams move with the elbows, knees and feet. Both renderers share this.
 const piers515=new Map([["Cove Club Cap","hat","cap","0e777a 6af2d4 fff1ca 103854","palm",75],["Cove Club Jersey","top","jersey","0e777a 6af2d4 fff1ca 103854","palm",76],["Cove Club Shorts","bottom","shorts","0e777a 6af2d4 fff1ca 103854","palm",77],["Cove Club Skaters","shoes","skate","0e777a 6af2d4 fff1ca 103854","palm",78],["Stormline Beanie","hat","beanie","482883 f774bf 73e6ff 141e40","bolt",79],["Stormline Hoodie","top","hoodie","482883 f774bf 73e6ff 141e40","bolt",80],["Stormline Track Pants","bottom","track","482883 f774bf 73e6ff 141e40","bolt",81],["Stormline High Tops","shoes","hightops","482883 f774bf 73e6ff 141e40","bolt",82],["Pinchy Crab Cap","hat","cap","dc4727 ffc445 fff8da 482438","crab",0],["Crab Shack Baseball Jersey","top","jersey","dc4727 ffc445 fff8da 482438","crab",1],["Dockhand Drawstrings","bottom","shorts","dc4727 ffc445 fff8da 482438","crab",2],["Hot Butter Skaters","shoes","skate","dc4727 ffc445 fff8da 482438","crab",3],["Butter Me Up Bucket","hat","bucket","dc4727 ffc445 fff8da 482438","crab",4],["Jellyfish Bucket Hat","hat","bucket","7424b2 54eaff ff88fa 2c175b","jelly",5],["Jelly Jam Windbreaker","top","zipup","7424b2 54eaff ff88fa 2c175b","jelly",6],["Ultraviolet Track Pants","bottom","track","7424b2 54eaff ff88fa 2c175b","jelly",7],["Moon Jelly Runners","shoes","runners","7424b2 54eaff ff88fa 2c175b","jelly",8],["Deep Disco Visor","glasses","visor","7424b2 54eaff ff88fa 2c175b","jelly",9],["Extra Cheese Chef Hat","hat","chef","e94b39 ffb831 fff2cd 65292a","pizza",10],["Slice Club Hoodie","top","hoodie","e94b39 ffb831 fff2cd 65292a","pizza",11],["Pizza Party Shorts","bottom","bball","e94b39 ffb831 fff2cd 65292a","pizza",12],["Pepperoni High Tops","shoes","hightops","e94b39 ffb831 fff2cd 65292a","pizza",13],["Order Up Overcoat","top","flannel","e94b39 ffb831 fff2cd 65292a","pizza",14],["Rubber Duck Crown","hat","cap","ffc531 ff7423 fffbd4 205f91","duck",15],["Duck Patrol Raincoat","top","puffer","ffc531 ff7423 fffbd4 205f91","duck",16],["Puddle Jumpers","bottom","cargo","ffc531 ff7423 fffbd4 205f91","duck",17],["Quack Pack Boots","shoes","boots","ffc531 ff7423 fffbd4 205f91","duck",18],["Floatie Fleece","top","sweater","ffc531 ff7423 fffbd4 205f91","duck",19],["Midnight Bat Beanie","hat","beanie","342f66 ff60a1 ad99ff 170f2a","bat",20],["After Hours Biker","top","leather","342f66 ff60a1 ad99ff 170f2a","bat",21],["Night Shift Jeans","bottom","ripped","342f66 ff60a1 ad99ff 170f2a","bat",22],["Batwing Platforms","shoes","platform","342f66 ff60a1 ad99ff 170f2a","bat",23],["Moonlight Cat Eyes","glasses","catseye","342f66 ff60a1 ad99ff 170f2a","bat",24],["Shark Bite Snapback","hat","snapback","1679aa 53f5da f8f6d5 11304e","shark",25],["Great White Lifeguard Tee","top","tee","1679aa 53f5da f8f6d5 11304e","shark",26],["Riptide Board Shorts","bottom","shorts","1679aa 53f5da f8f6d5 11304e","shark",27],["Shark Tooth Clogs","shoes","clogs","1679aa 53f5da f8f6d5 11304e","shark",28],["Sea Patrol Fleece","top","hoodie","1679aa 53f5da f8f6d5 11304e","shark",29],["Coconut Cabana","hat","fedora","137b75 ffd767 ff93b1 123c50","palm",30],["Palm Royale Resort Shirt","top","polo","137b75 ffd767 ff93b1 123c50","palm",31],["Cabana Stripe Chinos","bottom","chinos","137b75 ffd767 ff93b1 123c50","palm",32],["Lagoon Loafers","shoes","loafers","137b75 ffd767 ff93b1 123c50","palm",33],["Pina Colada Fedora","hat","fedora","137b75 ffd767 ff93b1 123c50","palm",34],["Storm Chaser Headset","hat","headset","25375f f7dd20 68e4ff 13152b","bolt",35],["Thunder Run Racing Jacket","top","jacket","25375f f7dd20 68e4ff 13152b","bolt",36],["Voltage Joggers","bottom","joggers","25375f f7dd20 68e4ff 13152b","bolt",37],["Flashpoint Trainers","shoes","lightup","25375f f7dd20 68e4ff 13152b","bolt",38],["Speed Trap Shades","glasses","sport","25375f f7dd20 68e4ff 13152b","bolt",39],["Orbiting Saturn Halo","hat","halo","5624a0 49e8de fdba65 14124a","planet",40],["Cosmic Flight Bomber","top","puffer","5624a0 49e8de fdba65 14124a","planet",41],["Starfield Cargos","bottom","cargo","5624a0 49e8de fdba65 14124a","planet",42],["Zero Gravity Boots","shoes","combat","5624a0 49e8de fdba65 14124a","planet",43],["Astronaut Bucket","hat","bucket","5624a0 49e8de fdba65 14124a","planet",44],["Maraschino Beret","hat","beret","fa5085 80f5dd fff6ef 842f69","cherry",45],["Cherry Bomb Varsity","top","jacket","fa5085 80f5dd fff6ef 842f69","cherry",46],["Soda Pop Skirt","bottom","skirt","fa5085 80f5dd fff6ef 842f69","cherry",47],["Bubblegum Platforms","shoes","platform","fa5085 80f5dd fff6ef 842f69","cherry",48],["Sugar Heart Shades","glasses","heart","fa5085 80f5dd fff6ef 842f69","cherry",49],["Sunset Sheriff Stetson","hat","cowboy","ad4433 fbb741 fff0b8 532741","sun",50],["Desert Sun Denim","top","denim","ad4433 fbb741 fff0b8 532741","sun",51],["Painted Canyon Jeans","bottom","jeans","ad4433 fbb741 fff0b8 532741","sun",52],["High Noon Spurs","shoes","cowboy","ad4433 fbb741 fff0b8 532741","sun",53],["Gilded Outlaw Vest","top","vneck","ad4433 fbb741 fff0b8 532741","sun",54],["Fly Agaric Bonnet","hat","beanie","168760 ff704d fdf1a0 123935","mushroom",55],["Forest Sprite Sweater","top","sweater","168760 ff704d fdf1a0 123935","mushroom",56],["Wild Fern Baggy Jeans","bottom","baggy","168760 ff704d fdf1a0 123935","mushroom",57],["Toadstool Stompers","shoes","combat","168760 ff704d fdf1a0 123935","mushroom",58],["Tiny Frog Friend","hat","backcap","168760 ff704d fdf1a0 123935","mushroom",59],["Ghost Captain Tricorn","hat","fedora","21385a f5b638 edebe3 0e1026","skull",60],["Blackwater Officer Coat","top","suit","21385a f5b638 edebe3 0e1026","skull",61],["Ghost Ship Pinstripes","bottom","chinos","21385a f5b638 edebe3 0e1026","skull",62],["Davy Jones Dress Boots","shoes","chelsea","21385a f5b638 edebe3 0e1026","skull",63],["Gold Doubloon Monocle","glasses","monocle","21385a f5b638 edebe3 0e1026","skull",64],["Glacier Horns","hat","viking","1874ae 49f6fc e1faff 203967","ice",65],["Iceberg Expedition Coat","top","puffer","1874ae 49f6fc e1faff 203967","ice",66],["Snowdrift Pants","bottom","sweats","1874ae 49f6fc e1faff 203967","ice",67],["Permafrost High Tops","shoes","hightops","1874ae 49f6fc e1faff 203967","ice",68],["Frost Festival Crown","hat","crown","1874ae 49f6fc e1faff 203967","ice",69],["Sunwing Diadem","hat","crown","be2637 ff8a23 fff188 3c173f","bird",70],["Emberwing Jacket","top","leather","be2637 ff8a23 fff188 3c173f","bird",71],["Cinder Trail Pants","bottom","track","be2637 ff8a23 fff188 3c173f","bird",72],["Solar Flare Sneakers","shoes","sneakers","be2637 ff8a23 fff188 3c173f","bird",73],["Firebird Flight Suit","top","zipup","be2637 ff8a23 fff188 3c173f","bird",74]].map(([name,slot,key,palette,theme,id])=>[name,{name,slot,key,palette,theme,id}]));
-// Only the Item Wheel awards these Boardwalk outfits.
-for(const [name,slot,key,palette,theme,id] of [["Neon Loop Cap","hat","snapback","192754 2ff7e3 ff3e97 090d2d","loop",101],["Laserline Jacket","top","zipup","17255e 2ff7e3 ff3e97 070e2d","laser",102],["Laserline Joggers","bottom","joggers","182357 2ff7e3 ff3e97 080d28","laser",103],["Glowstep High Tops","shoes","hightops","273371 2ff7e3 ff3e97 121331","laser",104],["Prism Visor","glasses","visor","e51e76 7afaff f8c059 381d79","prism",105],["Moon Jelly Hoodie","top","hoodie","5849ab 9bfaff ffc4fb 201550","lunar",106],["Starfall Skirt","bottom","skirt","443998 86f8ff ffde83 211652","stars",107],["Comet Headset","hat","headset","1a1749 56fff0 ffc76e 6029ae","comet",108],["Solar Jackpot Crown","hat","crown","ff9620 ffdd52 65fdfb 59205a","solar",109]]){
+// Only the Prize Wheel awards these Boardwalk outfits.
+for(const [name,slot,key,palette,theme,id] of [["Neon Loop Cap","hat","snapback","192754 2ff7e3 ff3e97 090d2d","loop",101],["Laserline Jacket","top","zipup","17255e 2ff7e3 ff3e97 070e2d","laser",102],["Laserline Joggers","bottom","joggers","182357 2ff7e3 ff3e97 080d28","laser",103],["Glowstep High Tops","shoes","hightops","273371 2ff7e3 ff3e97 121331","laser",104],["Prism Visor","glasses","visor","e51e76 7afaff f8c059 381d79","prism",105],["Moon Jelly Hoodie","top","hoodie","5849ab 9bfaff ffc4fb 201550","lunar",106],["Starfall Skirt","bottom","skirt","443998 86f8ff ffde83 211652","stars",107],["Comet Headset","hat","headset","1a1749 56fff0 ffc76e 6029ae","comet",108],["Solar Jackpot Crown","hat","crown","ff9620 ffdd52 65fdfb 59205a","solar",109],["Kitsune Cat Ears","hat","catears","6415a8 ff80e4 00fff7 170932","kitsune",110],["Aurora Halo","hat","halo","2ef1d5 fcffc8 8be9ff 0a3764","aurora",111],["Sunkiss Heart Shades","glasses","heart","ee1853 ffe184 ff6ec8 5a123a","kiss",112],["Iceberg Puffer","top","puffer","fcfeff 61eaff 3973ff 081e57","ice",113],["Iceberg Cargo Pants","bottom","cargo","081e57 61eaff fcfeff 060928","cargo",114],["Iceberg Light Ups","shoes","lightup","5df7ff 0e48ec fdfcff 102057","icewalk",115],["Pier All Stars Jersey","top","jersey","dc1238 ffd43c ffeac0 531249","team",116],["Pier All Stars Shorts","bottom","bball","531249 ffd43c ffeac0 9a1340","shorts",117],["Sunflare Runners","shoes","runners","fc4c1b fff186 ffda1f 611247","runners",118],["Lotus Bucket Hat","hat","bucket","0a5178 9ffff1 ff84cc 092242","lotus",119],["Koi Pond Hoodie","top","hoodie","094268 73f1e5 ff7430 061335","koi",120]]){
  piers515.set(name,{name,slot,key,palette,theme,id})
 }
 const pierMeshes515=new WeakMap();
@@ -474,7 +474,7 @@ function thread515(a,d){
  };
  const flavor=d.id%5,vary=Math.floor(d.id/5)%5;
  plate(0,0,256,256,gradient(0,3));
- if(d.id>=101&&d.id<=109){
+ if(d.id>=101&&d.id<=120){
   // Wheel prints follow the rest mesh. Hardware samples the same enamel strip.
   const orbit=(x,y,r,k,w)=>{
    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.lineWidth=w;g.strokeStyle=C[k];g.stroke()
@@ -484,6 +484,85 @@ function thread515(a,d){
    line(6,2,-29,9,9,-19);rays(8,-10,18,2,5,.32);rays(8,-10,9,6,5,.32);g.restore()
   };
   switch(d.theme){
+
+   case 'kitsune':
+    for(let i=0;i<5;i++)line(i%2?1:2,6,0,54+i*18,128,108+i*18,256,54+i*18);
+    rays(128,124,20,6,5);break;
+   case 'aurora':
+    plate(0,0,256,242,gradient(1,0,92));
+    for(let i=0;i<24;i++)rays(6+i*11,40+27*Math.sin(i*.72),8,6);
+    break;
+   case 'kiss':
+    plate(0,0,256,242,gradient(3,0,125));
+    for(const x of [60,190]){
+     line(1,4,x-29,135,x+16,91);line(2,9,x-15,135,x+30,91);
+     rays(x+17,100,13,6);rays(x-10,109,7,1)
+    }
+    plate(0,137,256,3,1);break;
+   case 'ice':
+   case 'cargo':
+   case 'icewalk':
+    for(let i=0;i<6;i++){
+     const y=20+i*34;
+     plate(0,y,256,5,3);plate(0,y+4,256,2,1);
+     for(let j=0;j<7;j++){
+      const x=40*j-24+i%2*17;line(i%2?2:1,0,x,y+30,x+22,y+12,x+40,y+33)
+     }
+    }
+    if(top){
+     for(const x of [0,198])for(let i=0;i<4;i++)plate(x,122+i*14,58,8,i%2?3:1);
+     plate(124,0,8,220,3);plate(127,0,2,220,1);
+     dot(159,87,20,3);rays(159,87,17,1,6);rays(159,87,7,6,6)
+    }else if(legs){
+     for(const x of [30,170]){
+      plate(x,46,54,65,3);plate(x,47,54,6,1);plate(x,69,54,4,2);
+      line(1,4,x,73,x+27,103,x+52,73);rays(x+27,77,13,2,6)
+     }
+    }else{
+     plate(0,172,256,13,3);plate(0,185,256,9,1);plate(0,194,256,9,6);
+     for(let j=0;j<10;j++)plate(j*26,204,16,18,1)
+    }
+    break;
+   case 'team':
+   case 'shorts':
+    for(let x=6;x<256;x+=15)plate(x,0,2,210,3);
+    for(const side of [-1,1])for(let j=0;j<3;j++)plate(126+side*(78+7*j),0,5,213,j===1?1:2);
+    if(top){
+     for(const x of [0,188])for(let i=0;i<4;i++)plate(x,128+i*8,68,5,i%2?1:2);
+     dot(128,101,53,3);orbit(128,101,54,1,4);
+     rays(128,102,47,1,5);rays(128,102,32,0,5);rays(128,102,21,6,5);
+     for(const i of [-1,0,1])rays(128+i*22,174,10,2,5)
+    }else{
+     plate(0,0,256,12,1);plate(0,12,256,8,3);
+     for(const x of [69,187]){dot(x,82,21,3);rays(x,82,19,1,5)}
+     for(const y of [94,106,118,133])plate(0,y,256,6,y===106?1:2)
+    }
+    break;
+   case 'runners':
+    for(let i=0;i<8;i++){
+     const x=i*34;
+     line(i%2?1:2,0,x,188,x+20,134,x+15,146,x+53,75,x+40,150,x+47,138,x+30,188)
+    }
+    plate(0,188,256,19,3);plate(0,188,256,6,2);plate(0,208,256,12,6);break;
+   case 'lotus':
+    for(let k=0;k<4;k++)for(let j=0;j<6;j++){
+     const x=j*50+k%2*24,y=44+34*k;
+     rays(x,y,17,2,7,.1,.46);rays(x,y,10,6,7,.1,.41);dot(x,y,4,1)
+    }
+    plate(0,132,256,5,1);plate(0,140,256,2,2);break;
+   case 'koi':
+    for(let k=0;k<8;k++)for(let j=0;j<9;j++){
+     const x=34*j+17*(k%2),y=25+20*k;dot(x,y,22,1,16);dot(x,y+2,21,0,16)
+    }
+    dot(128,105,61,3);orbit(128,105,59,1,3);
+    for(let i=0;i<2;i++){
+     g.save();g.translate(128,105);g.rotate(i*Math.PI);
+     line(i?1:2,0,24,-19,53,-5,45,15,26,25,3,36,-18,33,-42,10,-19,19,15,10);
+     dot(33,-9,20,i?1:2,28);dot(29,-21,8,6);dot(28,-23,4,3);
+     dot(24,1,9,6);line(6,0,5,25,-12,29,-21,48);rays(-16,1,8,6);
+     g.restore()
+    }
+    break;
    case 'loop':
     plate(0,0,256,256,gradient(0,3,140));plate(0,130,256,8,2);plate(0,135,256,3,1);
     for(const sign of [-1,1]){
@@ -666,6 +745,18 @@ function crown515(d,P,N,I,U){
   spike(1,i*112,233,16,7,i*179,294,-5)
  };
  switch(d.id){
+
+  case 110:
+   both(i=>{point(104*i,285,25,22,1);point(87*i,267,52,12,2);ball(2,128*i,237,8,8)});
+   break;
+  case 111:
+   for(let i=0;i<12;i++){
+    const a=i*PI/6;point(151*sin(a),316,151*cos(a),i%2?7:13,i%3?2:1)
+   }
+   break;
+  case 119:
+   for(let j=0;j<8;j++)ball(2,14*Math.cos(j*PI/4),198+14*Math.sin(j*PI/4),118,8,9,5);
+   ball(1,0,198,122,9);break;
   case 101:
    // Raised enamel badge above the cap brim.
    ball(3,0,207,119,24,24,8);ball(1,0,207,124,22,22,8);
@@ -2132,7 +2223,7 @@ const tailoring7=(()=>{
        if(!d||x.slot!==d.slot)continue;
        x.A=thread515(x.A,d);x.t=[W1,W1];x.shine=x.slot==='glasses'?.44:.08;
        x.e={...x.e,twoSided:x.slot==='hat'||x.e.twoSided};x.pierId=d.id;
-       if(d.id>=101&&d.id<=109){
+       if(d.id>=101&&d.id<=120){
         x.code516=d.id;x.fx516=d.id===109?2.7:d.id===105||d.id===108?1.25:.65;
         x.e={...x.e,fx516:x.fx516}
        }

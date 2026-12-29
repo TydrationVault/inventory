@@ -2304,7 +2304,7 @@ export function arenaFacade(env){
    fragmentShader:`varying vec2 q;void main(){gl_FragColor=vec4(.008,.014,.028,.76*pow(max(0.,1.-dot(q,q)),2.));}`
   }));
   shade.position.set(0,.016,0);shade.rotation.x=-pi/2;pivot.add(shade);o.shade=shade;
-  const wear={...(rec.wear??rec.avatar?.wear)},cape=/Mastery Cape|^(Manta|Eclipse|Phoenix|Tidefinder) Cape$/.test(wear.back)?wear.back:null;
+  const wear={...(rec.wear??rec.avatar?.wear)},cape=/Mastery Cape|^(Manta|Eclipse|Phoenix|Tidefinder|Gold Prize) Cape$/.test(wear.back)?wear.back:null;
   if(cape)delete wear.back;for(const k of ['bubble','rodskin','title'])delete wear[k];
   function attach(model){
    if(models.get(id)!==o){free(model.group);return}

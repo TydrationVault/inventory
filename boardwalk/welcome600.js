@@ -139,9 +139,9 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
  }
  const kaiStop="kaiGuide";
  const stops=[
-  ["prize","wheel516","Spin the Prize Wheel","Select Prize Wheel, then Spin for free to win tickets and your first vault."],
+  ["prize","wheel516","Spin the Ticket Wheel","Select Ticket Wheel, then Spin for free to win tickets and your first vault."],
   ["vault","vaultlive","Open your free vault","Choose Normal Item, then Open saved. Watch your first prize appear."],
-  ["item","itemwheel517","Spin the Item Wheel","Win a wearable. Choose Wear to try it on."]
+  ["item","itemwheel517","Spin the Prize Wheel","Win a wearable. Choose Wear to try it on."]
  ];
  const tabs=[
   ["Sound","Proximity voice is on by default after the waiting period. Your mic starts on push to talk. Mute or adjust audio here. Use Players to mute, block or report someone."],
@@ -178,8 +178,8 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    const panel=v.win?.el||document.querySelector("#wvDialog516[open]");
    if(id&&panel){
     const title=panel.getAttribute("aria-label")||panel.querySelector("h2,h3")?.textContent||"";
-    if(id==="wheel516"&&/prize wheel/i.test(title))target=controlIn(panel,".wh516-btn");
-    if(id==="itemwheel517"&&/item wheel/i.test(title))target=[...panel.querySelectorAll("button")].find(b=>!b.disabled&&b.offsetWidth&&/^spin/i.test(b.textContent.trim()));
+    if(id==="wheel516"&&/ticket wheel/i.test(title))target=controlIn(panel,".wh516-btn");
+    if(id==="itemwheel517"&&/prize wheel/i.test(title))target=[...panel.querySelectorAll("button")].find(b=>!b.disabled&&b.offsetWidth&&/^spin/i.test(b.textContent.trim()));
     if(id==="vaultlive"&&/vault/i.test(title))target=controlIn(panel,'button[data-vl="paid"],button[data-vault="paid"]')||
      [...panel.querySelectorAll("button")].find(b=>!b.disabled&&b.offsetWidth&&/^Open saved/i.test(b.textContent.trim()));
    }

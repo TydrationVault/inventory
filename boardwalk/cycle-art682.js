@@ -229,7 +229,9 @@ export function createCycle682(scene,signal){
  return {update,dispose,face}
 }
 
+import {bikePavilion} from './coast-rest.js';
 export function installCycleStand682(scene,signal){
+ const {x,z}=bikePavilion;
  const sign=document.createElement('canvas');sign.width=1536;sign.height=308;
  const ctx=sign.getContext('2d');
  const shade=ctx.createLinearGradient(0,0,0,308);
@@ -266,11 +268,13 @@ export function installCycleStand682(scene,signal){
  const fleet=[];
  for(const d of sides){
   const fascia=new T.Mesh(g,material);fascia.rotation.y=d>0?0:Math.PI;
-  fascia.position.set(12,2.976,-13.43+1.657*d);group.add(fascia);
-  const terminal=new T.Mesh(reader,panel);terminal.rotation.y=fascia.rotation.y;
-  terminal.position.set(12+1.062*d,1.28,-13.43+1.106*d);group.add(terminal);
+  fascia.position.set(x,2.976,z+1.657*d);group.add(fascia);
+  if(d>0){
+   const terminal=new T.Mesh(reader,panel);
+   terminal.position.set(x+1.062,1.28,z+1.106);group.add(terminal)
+  }
   const cycle=createCycle682(group);
-  cycle.update({x:12-.161*d,y:.386,z:-13.43+.674*d,yaw:d*Math.PI/2});
+  cycle.update({x:x-.161*d,y:.386,z:z+.674*d,yaw:d*Math.PI/2});
   fleet.push(cycle)
  }
  let done=false;

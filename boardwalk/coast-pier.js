@@ -1,3 +1,4 @@
+import {bearingRadius} from './layout.js';
 import {hangLights,railingStrand} from './coast-strings.js';
 import {pierPlan,arcadeRails,arcadePiles,trainerDeck} from './layout.js?v=0728212e06';
 // Replacement piers. Keep the collision and interaction coordinates in
@@ -412,7 +413,7 @@ function compass(kit,b){
    const p=line[k-1],q=line[k];if(!p||!q)continue;
    const side=Math.atan2(.119*(q[1]-p[1]),-.097*(q[0]-p[0]));
    const x=.024*Math.sin(side),z=-.024*Math.cos(side);
-   const edge=([h,j],sign)=>[3.118*u-.097*h+x*sign,-3.118*v+.119*j+z*sign];
+   const edge=([h,j],sign)=>[bearingRadius*u-.097*h+x*sign,-bearingRadius*v+.119*j+z*sign];
    const corners=[edge(p,1),edge(q,1),edge(q,-1),edge(p,-1)];
    for(const sign of sides){
     const poly=[],leaf=sections[sign===1?i:(i+3)%4];

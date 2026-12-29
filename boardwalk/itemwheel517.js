@@ -1,15 +1,14 @@
 import {pierY} from './promenade-layout.js';
 import {letter} from './label-art.js';
-// Item Wheel · the server selects the award. Every surface uses the same
-// angular boundaries, including the narrow orange grand-prize sector.
+// Prize Wheel · the server selects the award. Every surface uses the same
+// angular boundaries, including the narrow gold grand-prize sector.
 import {mountWheel516,board688} from './wheel516.js?v=2612271115';
 import {itemWheelStand as stand} from './layout.js?v=0728212e06';
 import {itemWheelRewards517 as prizes} from './wheelrewards517.js?v=517wheel1';
 
-const duration=5000,grand=8,tau=Math.PI*2,grandChance=.02;
-const gap=grandChance*tau,step=(tau-gap)/grand;
-const edges=Array.from({length:grand+1},(_,n)=>gap/2+n*step);
-const middle=slot=>slot===grand?0:edges[slot]+step/2;
+import {goldChance as grandChance,sectors} from './jackpot6810.js';
+const duration=5000,grand=prizes.length-1,tau=Math.PI*2;
+const {edges,gap,step,middle}=sectors(grand);
 const odds=slot=>Number((100*(slot===grand?grandChance:(1-grandChance)/grand)).toFixed(3))+'%';
 const slotOK=n=>Number.isInteger(n)&&n>=0&&n<=grand;
 const unit=n=>Math.max(0,Math.min(n,1)),smooth=n=>{n=unit(n);return n*n*(3-2*n)};
@@ -23,10 +22,10 @@ function rotation173(t,distance,quiet){
  return .81*tug*tug+(distance-.81)*(1-(1-p)**2.7)
 }
 const palette=[
-  ...Array.from({length:2},()=>[['#09dabc','#005078'],['#a255ff','#36218c'],['#21b2ff','#142270'],['#ff41b1','#7a114d']]).flat(),
- ['#ff9836','#ff5800']
+  ...Array.from({length:grand/4},()=>[['#09dabc','#005078'],['#a255ff','#36218c'],['#21b2ff','#142270'],['#ff41b1','#7a114d']]).flat(),
+ ['#ffed49','#ffb509']
 ];
-const labels=['CAP','JACKET','JOGGERS','SHOES','VISOR','HOODIE','SKIRT','HEADSET'];
+const labels=['CAP','JACKET','JOGGERS','SHOES','VISOR','HOODIE','SKIRT','AUDIO','CROWN','EARS','HALO','HEART','ICE','CARGO','LED','TEAM','STAR','FLARE','LOTUS','KOI'];
 const icons=prizes.map(prize=>{
  const img=new Image();img.src=prize.icon;return img
 });
@@ -57,21 +56,22 @@ function faceArt(canvas){
   const f=g.createLinearGradient(0,-334,0,-86);
   f.addColorStop(0,palette[i][0]);f.addColorStop(1,palette[i][1]);
   g.beginPath();g.moveTo(0,0);g.arc(0,0,334,-tau/4-w,-tau/4+w);g.closePath();
-  g.fillStyle=f;g.fill();g.strokeStyle='#ffe2a1';g.lineWidth=3.5;g.stroke();
+  g.fillStyle=f;g.fill();g.strokeStyle='#ffe2a1';g.lineWidth=2;g.stroke();
   if(special){
-   for(let k=0;k<3;k++)star(6+k*2,0,-158-k*55);
+   g.fillStyle='#fff9a4';g.fillRect(-2,-333,4,203);
   }else{
-   g.fillStyle='#ffffff20';g.beginPath();g.moveTo(0,-108);g.lineTo(-47,-308);g.lineTo(47,-308);g.fill();
+   g.fillStyle='#ffffff20';g.beginPath();g.moveTo(0,-108);g.lineTo(-42,-308);g.lineTo(42,-308);g.fill();
    if(item.complete&&item.naturalWidth){
     g.save();g.shadowBlur=8;g.shadowOffsetY=6;g.shadowColor='#061634bb';
-    g.drawImage(item,-70,-314,140,140);g.restore()
-   }else star(27,0,-251);
-   g.textAlign='center';g.textBaseline='middle';g.font='900 22px Arial';
-   g.fillStyle='#051d3a';g.fillText(labels[i],0,-152,97);
-   g.fillStyle='#fffadd';g.fillText(labels[i],0,-155,97);
+    g.drawImage(item,-39,-303,78,78);g.restore()
+   }else star(18,0,-252);
+   g.textAlign='center';g.textBaseline='middle';g.font='900 15px Arial';
+   g.fillStyle='#051d3a';g.fillText(labels[i],0,-193,48);
+   g.fillStyle='#fffadd';g.fillText(labels[i],0,-195,48);
   }
   g.rotate(-w);
-  disk(15,'#68321a',0,-347);disk(13,'#ffbd48',0,-351);disk(8,'#fff9ca',0,-355);
+  if(i===0||special)disk(5,'#fffce5',0,-352);
+  else{disk(15,'#68321a',0,-347);disk(13,'#ffbd48',0,-351);disk(8,'#fff9ca',0,-355)}
   if(!special)for(let j=0;j<4;j++){g.rotate(step/5);disk(6,'#fff6ac',0,-354)}
   g.restore()
  }
@@ -95,7 +95,7 @@ function marquee(canvas,event,landed){
  }
  const x=hasIcon?637:512,w=hasIcon?615:843;
  g.font=landed?'bold 70px Arial':'900 108px Arial';g.fillStyle='#f3dcff';
- letter(g,landed?(special?'★ '+name+' WON ★':name+' won'):event?name:'ITEM WHEEL',x,80,w,84,g.fillStyle,4);
+ letter(g,landed?(special?'★ '+name+' WON ★':name+' won'):event?name:'PRIZE WHEEL',x,80,w,84,g.fillStyle,4);
  g.font=landed?'900 82px Arial':'900 66px Arial';g.fillStyle=special?'#ffffeb':'#affff4';
  letter(g,landed?prizes[event.slot].name:event?'SPINNING…':'FREE EVERY 3 HOURS',x,177,w,63,g.fillStyle)
 }
@@ -103,14 +103,14 @@ function marquee(canvas,event,landed){
 // by the ticket cabinet. Use real elapsed time, including late joins.
 export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier,send688}){
  const canvas=faceArt(document.createElement('canvas'));
- const face=mountWheel516(scene,{stand,canvas,signal,pegs:edges,title:'Item Wheel'});
+ const face=mountWheel516(scene,{stand,canvas,signal,pegs:edges,title:'Prize Wheel'});
  const top=face.userData.marquee517.material.map;
  function show(event,landed=false){marquee(top.image,event,landed);top.needsUpdate=true}
  show();
  ready.then(()=>{if(!signal.aborted){faceArt(canvas);face.material.map.needsUpdate=true}});
  const closeTo=limit=>onPier()&&Math.hypot(m.x-stand.x,m.z-stand.z)<limit;
  const near=()=>closeTo(29);
- let spin=null,resetAt=0,nextAt=0;
+ let spin=null,resetAt=0,nextAt=0,lastFrame=performance.now();
  const queue=[],seen=new Map();
  function start(event){
   spin=event;face.userData.spinning=true;
@@ -157,22 +157,27 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   })
  }
  function packet(){
-  if(!spin?.local||!onPier())return null;
+  if(!spin?.local||spin.landed||!onPier())return null;
   return {slot:spin.slot,age:Math.min(duration,Math.max(0,Math.round(performance.now()-spin.start)))}
  }
  function frame(){
-  const now=performance.now();
+  const now=performance.now(),dt=Math.min(.1,Math.max(0,now-lastFrame)*.001);
+  lastFrame=now;face.userData.finale.frame(now);
   if(!spin){
    if(queue.length&&now>=nextAt){
     const event=queue.shift();event.start=now;start(event)
    }else if(resetAt&&now>=resetAt){resetAt=0;show()}
+   else if(!resetAt&&near()&&!reduced.matches){
+    // Quiet 100-second idle turn. Nothing is sent or awarded.
+    face.userData.turn(wrap(-face.rotation.z+dt*tau/100),true)
+   }
    return
   }
   const t=unit((now-spin.start)/duration);
   const angle=spin.from+spin.index*(spin.quiet?1:smooth(t/.083))+rotation173(t,spin.distance,spin.quiet);
   face.userData.turn(angle,spin.quiet);
   if(spin.view)spin.view.frameAt=now;
-  // Peg boundaries, including the two sides of the thin orange slice.
+  // Peg boundaries, including the two sides of the thin gold slice.
   // A dropped frame emits at most one tick instead of a burst.
   if(angle>spin.previous&&closeTo(9)){
    const crossed=edges.some(edge=>Math.floor((spin.previous+edge)/tau)!==Math.floor((angle+edge)/tau));
@@ -180,13 +185,17 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   }
   spin.previous=angle;spin.t=t;
   if(t===1){
-   show(spin,true);
-   if(closeTo(9))audio.wheel516(spin.slot===grand?100:50);
-   end()
+   if(!spin.landed){
+    spin.landed=true;
+    show(spin,true);
+    if(spin.slot===grand&&onPier()&&face.userData.finale.pop()&&spin.local)spin.salute=now;
+    if(closeTo(9))audio.wheel516(spin.slot===grand?100:50)
+   }
+   if(!spin.salute||now-spin.salute>=3600)end()
   }
  }
  function pose(a,info){
-  if(!spin||!onPier()||spin.uid!==a.id||a.removed||a.touring||a.view)return;
+  if(!spin||spin.landed||!onPier()||spin.uid!==a.id||a.removed||a.touring||a.view)return;
   const b=a.position;
   // Never drag an avatar back from a different station on a delayed event.
   if(Math.hypot(b.x-stand.x,b.z-stand.z)>5)return;
@@ -206,8 +215,9 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   if(!onPier()||!spin?.local||spin.quiet)return false;
   if(spin.view)spin.view.cameraAt=performance.now();
   const range=2.50*cam.zoom/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72;
-  const [wx,wz]=stand.at(.52,range),[tx,tz]=stand.at(.16,0);
-  cam.position.set(wx,pierY+3.05,wz);cam.lookAt(tx,pierY+2.14,tz);cam.updateMatrixWorld();
+  const sky=spin.salute?smooth((performance.now()-spin.salute)/1550):0;
+  const [wx,wz]=stand.at(.52,range+sky*2.5),[tx,tz]=stand.at(.16,0);
+  cam.position.set(wx,pierY+3.05+sky*.74,wz);cam.lookAt(tx,pierY+2.14+sky*1.68,tz);cam.updateMatrixWorld();
   return true
  }
  return {play,frame,pose,camera,packet,near}
@@ -229,7 +239,7 @@ export function openItemWheel517(A,bag,closed){
  const root=node('div','wh516 iw517'),art=node('div','wh516-art'),canvas=faceArt(node('canvas'));
  const pin=node('span','wh516-pin'),intro=node('div','wh516-intro','One free spin every 3 hours');
  const result=node('div','wh516-note','Checking your spin…'),detail=node('div','wh516-info','Only available at this wheel');
- const spin=button('Checking…',action,'bw-b wh516-btn'),view=button('View all 9 prizes and odds',toggle,'bw-b iw517-more');
+ const spin=button('Checking…',action,'bw-b wh516-btn'),view=button('View all 21 prizes and odds',toggle,'bw-b iw517-more');
  const replay=button('Replay last spin',replayLast,'bw-b iw517-more');
  replay.hidden=true;
  const ribbon=node('div','iw517-ribbon'),crown=prizes[grand],caption=node('div');
@@ -243,16 +253,16 @@ export function openItemWheel517(A,bag,closed){
   if(i===grand)row.classList.add('iw517-crown');list.append(row)
  }
  let lastSlot=null,angle=0,clock,busy=false,mode='check',due=0,current=true,award=null,duplicate=false;
- const win=A.win({title:'Item Wheel',node:root,cls:'wh516-win iw517-win',onClose(){
+ const win=A.win({title:'Prize Wheel',node:root,cls:'wh516-win iw517-win',onClose(){
   current=false;clearInterval(clock);closed();if(award)receipt()
  }});
  if(!win)return null;
  const valid=()=>current&&A.world()===w&&A.me()===owner;
- canvas.setAttribute('aria-label','Eight wheel exclusives at '+odds(0)+' each and the '+crown.name+' at '+odds(grand)+'.');
+ canvas.setAttribute('aria-label','Twenty wheel exclusives at '+odds(0)+' each and the '+crown.name+' at '+odds(grand)+'.');
  canvas.setAttribute('role','img');result.setAttribute('role','status');
  view.setAttribute('aria-expanded','false');
  spin.disabled=true;
- art.append(canvas,pin);root.append(intro,art,ribbon,list,result,detail,spin,view,replay);
+ const crop=node('div','wheel6810-crop');crop.append(canvas);art.append(crop,pin);root.append(intro,art,ribbon,list,result,detail,spin,view,replay);
  // The wheel itself is also a touch target. Keep the labelled button for
  // keyboard and controller users and guard both paths with the same lock.
  art.onclick=()=>{if(mode==='spin'&&!busy)action()};
@@ -263,7 +273,7 @@ export function openItemWheel517(A,bag,closed){
  function toggle(){
   const open=list.hidden;
   art.hidden=ribbon.hidden=open;list.hidden=!open;
-  view.textContent=open?'Back to the wheel':'View all 9 prizes and odds';
+  view.textContent=open?'Back to the wheel':'View all 21 prizes and odds';
   view.setAttribute('aria-expanded',String(open));
   if(open)view.setAttribute('data-return148','');else view.removeAttribute('data-return148');
   win.body.scrollTop=0
@@ -271,10 +281,10 @@ export function openItemWheel517(A,bag,closed){
  function receipt(){
   const item=award;award=null;
   if(!item||w!==A.world()||owner!==A.me())return;
-  bag.celebrate10({kind:item===crown?'Item Wheel · Grand prize':'Item Wheel exclusive',title:item.name,art:item.key,tryOn:item.key,
+  bag.celebrate10({kind:item===crown?'Prize Wheel · Grand prize':'Prize Wheel exclusive',title:item.name,art:item.key,tryOn:item.key,
     detail:duplicate?'Another copy was added to your bag.':'Saved to your bag. You can try it on now.',
     next:item===crown?{key:prizes[1].key,name:prizes[1].name,goal:'Return for another chance at wheel exclusives.'}:
-      {key:crown.key,name:crown.name,goal:'Land on the orange sliver to win the grand prize.'}})
+      {key:crown.key,name:crown.name,goal:'Land on the gold sliver to win the grand prize.'}})
  }
  function tick(){
   if(busy||!valid()||mode!=='wait')return;
@@ -325,7 +335,7 @@ export function openItemWheel517(A,bag,closed){
      const status=preview?'Replay · No new prize':'Spinning…';
      if(result.textContent!==status)result.textContent=status
     }
-    if(t>=1){
+    if(t>=1&&(!onStage||slot!==grand||now-state.start>=duration+3950)){
      if(now-state.frameAt>350)w.wheel516?.(slot===grand?100:50);
      return finish()
     }
@@ -380,7 +390,7 @@ export function openItemWheel517(A,bag,closed){
   lastSlot=item?d.slot:null;
   angle=wrap(-middle(lastSlot??0));
   canvas.style.transform='rotate('+angle+'rad)';
-  result.textContent=award?'You won '+item.name+'!':item&&d.remaining?'Last spin · '+item.name:'9 wheel exclusives';
+  result.textContent=award?'You won '+item.name+'!':item&&d.remaining?'Last spin · '+item.name:'21 wheel exclusives';
   detail.textContent=award?'Added to your bag.':'Each spin is random. Repeats add another copy.';
   busy=false;
   if(d.remaining){mode='wait';replay.hidden=!item;tick()}

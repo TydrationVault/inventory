@@ -22,6 +22,8 @@ import {charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
 import {loadInteriors} from './interiors5164.js?v=0728212e06';
 import {parcels} from './parcels5164.js?v=2612271115';
 import {arenaFacade,speakerBadge} from './arena516.js?v=2612271115';
+import {tickets as spinDial6810} from './jackpot6810.js';
+export {wheelFace516} from './wheel516.js?v=2612271115';
 import {mountWheel516} from './wheel516.js?v=2612271115';
 import {mountItemWheel517} from './itemwheel517.js?v=517wheel1';
 export {openItemWheel517} from './itemwheel517.js?v=517wheel1';
@@ -87,7 +89,7 @@ function plazaReach(a,end,length){
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
 const GRAVITY=13.4,TAKEOFF=7.35;
 const GLIDE=1.524,GLIDE_TIME=2*TAKEOFF/GRAVITY;
-const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(name)?name:false;
+const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(name)?name:false;
 function hasCape(wear){return !!cloth152(wear?.back)||wear?.back==='Cape of Stars'}
 function jumpState(y){return {y,v:0,lift:0,age:0,flying:false,land:0}}
 function beginJump(air,up=false){
@@ -746,7 +748,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   return age>=0&&age<=7700?{slot:spin.slot,age}:null
  }
  function spin517(id,slot,age=0){
-  if(dead||!Number.isInteger(slot)||slot<0||slot>11||!Number.isInteger(age)||age<0||age>7700)return;
+  if(dead||!Number.isInteger(slot)||slot<0||slot>12||!Number.isInteger(age)||age<0||age>7700)return;
   const local=id==null,a=local?player:others.get(String(id)),now=performance.now();
   if(!a||spin?.a===a||spinQueue.some(v=>v.a===a))return;
   if(!local){
@@ -760,7 +762,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   return new Promise(resolve=>{event.done=resolve;if(!spin)spin=event;else if(local)spinQueue.unshift(event);else spinQueue.push(event)})
  }
  function perform517(){
-  if(wheel516)wheel516.userData.spinning=!!spin;
+  if(wheel516){wheel516.userData.spinning=!!spin;wheel516.userData.finale.frame(performance.now())}
 
   if(!spin){
    if(clearAt688&&performance.now()>=clearAt688){clearAt688=0;wheel516.userData.announce688()}
@@ -768,19 +770,27 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   }
   const {a,slot,start}=spin,local=a===player;
   if(!spin.announced688){
-   spin.announced688=true;
+   spin.announced688=true;spin.last=spin.from=(-wheel516.rotation.z)%(Math.PI*2);
    wheel516.userData.announce688(a.username||'Player',slot);
    if(local)send518({t:'spin517',slot})
   }
   const seconds=(performance.now()-start)*.001;
   const f=clamp((seconds-1.12)/6.5,0,1),pull=clamp((seconds-.78)/.34,0,1);
-  const step=Math.PI/6,end=(84-slot)*step;
-  const angle=.81*pull*pull+(end-.81)*(1-(1-f)**3);
+  const tau=Math.PI*2,delta=(-spinDial6810.middle(slot)-spin.from)%tau;
+  const end=tau*6+(delta+tau)%tau;
+  const angle=spin.from+.81*pull*pull+(end-.81)*(1-(1-f)**3);
   wheel516.userData.turn(angle);
-  const peg=Math.floor(angle/step+.5);
-  if(peg!==spin.last&&Math.hypot(m.x-wheelStand.x,m.z-wheelStand.z)<9&&!room){audio.wheel516(0);spin.last=peg}
+  if(!room&&Math.hypot(m.x-wheelStand.x,m.z-wheelStand.z)<9&&
+      spinDial6810.edges.some(e=>Math.floor((angle+e)/tau)!==Math.floor((spin.last+e)/tau)))audio.wheel516(0);
+  spin.last=angle;
   if(seconds>7.75){
-   wheel516.userData.announce688(a.username||'Player',slot,true);
+   if(!spin.landed){
+    spin.landed=true;
+    wheel516.userData.announce688(a.username||'Player',slot,true);
+    if(slot===12&&!room&&wheel516.userData.finale.pop()&&local)spin.salute=performance.now()
+   }
+   // Let the winner see the finale before the ticket receipt covers the view.
+   if(spin.salute&&performance.now()-spin.salute<3600)return local;
    clearAt688=performance.now()+4800;
    spin.done();spin=spinQueue.shift()||null;if(spin)spin.start=performance.now();
    return false
@@ -1486,7 +1496,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(!room&&mobility682?.place(cam,yaw,pitch,radius)){
     player.pivot.visible=true;tags();bubbles()
-   }else if((water673?.place(cam,!!room||!!window.hall516?.inside)|launch674?.place(cam,!!room||!!window.hall516?.inside))){
+   }else if((water673?.place(cam,!!room||!!window.hall516?.inside,radius)|launch674?.place(cam,!!room||!!window.hall516?.inside))){
     player.pivot.visible=true;tags();bubbles()
    }else if(tools173.camera()){
     player.pivot.visible=true;projectViews(dt);tags();bubbles()
@@ -1497,7 +1507,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }else if(show517&&!tour&&!room&&!current){
     focus688();
     const range=Math.max(5.87,2.50*cam.zoom/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72);
-    const [wx,wz]=wheelStand.at(.18,range);cam.position.set(wx,pierY+3.05,wz);cam.lookAt(wheelStand.x,pierY+2.14,wheelStand.z);cam.updateMatrixWorld();player.pivot.visible=true;
+    const arc=spin?.salute?clamp((performance.now()-spin.salute)/1550,0,1):0;
+    const sky=arc*arc*(3-2*arc);
+    const [wx,wz]=wheelStand.at(.18,range+sky*2.5);
+    cam.position.set(wx,pierY+3.05+sky*.74,wz);cam.lookAt(wheelStand.x,pierY+2.14+sky*1.68,wheelStand.z);cam.updateMatrixWorld();player.pivot.visible=true;
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(!tour&&vaultStation.camera(dt)){
     focus688();
@@ -1572,7 +1585,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   window.addEventListener('resize',size,{signal});
   applyMeter();
   refreshQuality=()=>{if(!dead){size();water?.setLight(prefs.light)}};
-  input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>nudge25?.holds(button));audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
+  input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>nudge25?.holds(button),()=>!paused&&water673?.parasailing());audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
   wheel516=mountWheel516(scene,{signal});

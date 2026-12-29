@@ -27,7 +27,7 @@ const stage=shot(vaultCenter.x,pierY+2.45,vaultCenter.z,vaultCenter.yaw,10.3,2.4
 const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim at a bottle with the left stick or D-pad. Tap {A} once to toss.':touch?'Aim with your left thumb. Swipe up on the right when the dot meets a bottle top.':'Aim the swaying dot at a bottle top and release over it.'):
  pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Aim with your left thumb. Tap on the right when the marker hits gold.':'Aim, hold the mouse button and release in gold.';
 export const tourStops=[
- stop('gate','Welcome Center','Welcome to the Boardwalk',
+ stop('gate','Welcome sign','Welcome to the Boardwalk',
   (pad,touch)=>pad?'Move with the left stick. Press {jog} to auto-sprint, steer with the right stick and nudge the left to stop. Press {interact} at a station.':
   touch?'Drag the left stick to walk. Hold the top for 3 seconds to auto sprint. Swipe on the right to steer. Tap the stick to stop.':
   'Move with WASD and drag to steer. Hold Shift + W for 3 seconds to auto-run. Tap W or Shift to stop. Press E to interact or Esc for controls.',gate),
@@ -58,11 +58,11 @@ export const tourStops=[
  stop('laser','Laser Challenger','Jump, crouch and dodge',
   'Jump low beams, crouch under high ones and sidestep the columns. Each wave gets faster. Earn 3 tickets per wave and 5 extra every fifth wave.',
   shot(laserStand.x-laserStand.s*3,pierY+1.12,laserStand.z-laserStand.c*3,laserStand.yaw,9.7,.45,6),'Up to 240 tickets'),
- stop('itemwheel517','Item Wheel','Nine wheel exclusives',
-  'Find the Item Wheel left of the compass, past the swim ladder. Spin for free every three hours. The orange slice wins the Solar Jackpot Crown. Every spin is random and repeats are possible.',
-  shot(itemWheelStand.x,pierY+2.04,itemWheelStand.z,itemWheelStand.yaw,6.4,.46,6.2),'2% grand prize'),
- stop('wheel516','Prize Wheel','A free spin every three hours',
-  'Face the fishing pier. The Prize Wheel is on your left, before the swim ladder. Every spin wins 25, 50 or 100 tickets. Check the countdown for your next turn.',
+ stop('itemwheel517','Prize Wheel','21 wheel exclusives',
+  'Find the Prize Wheel left of the compass, past the swim ladder. Spin for free every three hours. The gold slice wins the Gold Prize Cape. Every spin is random and repeats are possible.',
+  shot(itemWheelStand.x,pierY+2.04,itemWheelStand.z,itemWheelStand.yaw,6.4,.46,6.2),'0.5% grand prize'),
+ stop('wheel516','Ticket Wheel','A free spin every three hours',
+  'Face the fishing pier. The Ticket Wheel is on your left, before the swim ladder. Win 25, 50 or 100 tickets, or hit the 0.5% gold sliver for 5,000. Check the countdown for your next turn.',
   shot(wheelStand.x,pierY+2.04,wheelStand.z,wheelStand.yaw,6.4,.46,6.2),'Free spin'),
  stop('prizes','Prize Shop','Climb seven prize levels',
   'Spend tickets on prizes in order or choose individual outfits. Open Skill capes to see each challenge and what you still need to earn.',

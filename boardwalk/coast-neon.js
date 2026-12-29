@@ -113,7 +113,7 @@ function vault(b){
 }
 
 function wheel(face,item,mat,objects){
- const title=item?'Item Wheel':'Prize Wheel',mode=item?3:2;
+ const title=item?'Prize Wheel':'Ticket Wheel',mode=item?3:2;
  const rotor=bank(face,title+' • chaser',mat,objects),lamps=face.getObjectByName('Glowing perimeter lamps');
  const frame=bank(face.parent,title+' • crown bulbs',mat,objects);
  if(lamps){
@@ -192,13 +192,13 @@ export function coastalNeon(scene,uniform,signal){
     vault(bank(theatre,'Vault • tide lights',mat,objects));stage=true
    }
   }
-  for(const key of ['Free Prize Wheel','Item Wheel']){
-   if(key==='Item Wheel'?item:ticket)continue;
+  for(const key of ['Free Ticket Wheel','Prize Wheel']){
+   if(key==='Prize Wheel'?item:ticket)continue;
    const root=scene.getObjectByName(key),face=root?.children[0];
    if(!face?.material?.isMeshStandardMaterial)continue;
-   wheel(face,key==='Item Wheel',mat,objects);
+   wheel(face,key==='Prize Wheel',mat,objects);
    for(const o of root.children)if(o.material?.emissiveMap)lit.push({ink:o.material,value:o.material.emissiveIntensity,boost:o===face ? .74 : .39});
-   if(key==='Item Wheel')item=true;else ticket=true
+   if(key==='Prize Wheel')item=true;else ticket=true
   }
   if(stage&&gate&&hall&&item&&ticket)scene.removeEventListener('childadded',added)
  }

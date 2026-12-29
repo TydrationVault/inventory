@@ -167,7 +167,7 @@ export function sampleModel(b,flavor){
  }else{
   b.tube(0,-.088,0,0,.091,0,.011,.061,oak,9);
   for(let j=0;j<4;j++)b.tube(0,.016+j*.021,0,0,.025+j*.021,0,.046+j*.006,.048+j*.006,birch,9);
-  b.ball(0,.119,0,.074,.073,.074,flavor==='berry'?pink:mint,9);
+  b.ball(0,.119,0,.074,.073,.074,flavor==='berry'?pink:flavor==='mint'?mint:cream,9);
   b.ball(.013,.183,.003,.042,.023,.044,cream,8);
   b.ball(.014,.205,-.007,.023,.023,.023,cherry,7)
  }
@@ -311,7 +311,7 @@ function parlor(b,p){
  // Chalk specials board sits within the curved counter return.
  b.box(.069,.54,.995,1.321,.538,.05,birch);
  b.box(.069,.54,1.027,1.25,.476,.032,dark);
- b.sign('CONES  •  POPCORN',.069,.54,1.047,1.211,.303,'#14343b','#ffeecc');
+ b.sign('CONES  •  5 TICKETS',.069,.54,1.047,1.211,.303,'#14343b','#ffeecc');
  treats(b);
  fascia(b,p,2.915,1.37,2.551,jam,'#9f2248');
  // Separate shade over the stool bay, offset to the street side.

@@ -71,7 +71,7 @@ export const boardwalkLines = [
  'I’m taking a break before I try that again.',
  'I bet it’s nice out by the lighthouse.',
  'Someone over there just got on a wave.',
- 'I know a good perch near the prize wheel.',
+ 'I know a good perch near the ticket wheel.',
  'This is exactly what I needed today.',
  'I’m going to try the other side of the boardwalk.',
  'That would look good on a shelf.',

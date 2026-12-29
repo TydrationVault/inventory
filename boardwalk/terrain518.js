@@ -1,7 +1,7 @@
 // One survey drives the terrain, tyre contacts, waypoint flags and racing line.
 // Use the matching gate coordinates in the room and checkpoint518.
 import {coastBend676} from './backdrop676.js';
-export const circuit=[[-89,14],[-106,18.25],[-124,30],[-141,41.75],[-163,41.75],[-188,42],[-215,57],[-238,76],[-246,89],[-234,96],[-204,61],[-178,54],[-151,54],[-112,54],[-89,46],[-106,41.75],[-124,30],[-142,18.25],[-164,18.25],[-181,12.125],[-169,6],[-145,6],[-121,6],[-98,6]];
+export const circuit=[[-89,14],[-106,18.25],[-124,30],[-141,41.75],[-163,41.75],[-188,42],[-215,57],[-238,76],[-246,89],[-234,96],[-204,61],[-178,54],[-151,54],[-112,54],[-89,46],[-106,41.75],[-124,30],[-142,18.25],[-164,18.25],[-184,19.8],[-207,31],[-229,46],[-240,51],[-249,45],[-244,34],[-219,20],[-193,8],[-169,6],[-145,6],[-121,6],[-98,6]];
 export const coastRise689=x=>x< -170?coastBend676(x):0;
 const abs=Math.abs,cap=a=>Math.min(1,Math.max(0,a)),ease=a=>{a=cap(a);return a*a*(3-2*a)};
 export const width62=5.24,bridgeAngle=35*Math.PI/180,C=Math.cos(bridgeAngle),S=Math.sin(bridgeAngle);
@@ -33,9 +33,14 @@ export const tables=[
  jump(-169.4,6,1,4.8,1.24,8.3),jump(-138.5,6,1,5.1,1.66,10.25),
  jump(-115.3,6,1,3.8,.8,5.6),
  jump(-218.35,59.55,-1,4.68,1.36,8.65,.63),
- jump(-225.22,86.66,1,5.42,1.91,10.30,-.8)
+ jump(-225.22,86.66,1,5.42,1.91,10.30,-.8),
+ // Jump along the two diagonals in the inland return, clear of the bank.
+ jump(-199.2,26.5,-1,4.65,1.18,7.24,.53),
+ jump(-225.5,23.43,1,5.05,1.46,9.20,-.48)
 ];
-export const cornerLights=[[-183,3,-176,8],[-86,56,-93,51],[-101,24,-101,18],[-101,36,-101,42]];
+export const cornerLights=[[-181,1.1,-181,7],[-186,27,-184,20],[-207,39,-205,30],
+ [-231,55,-229,46],[-251,51,-244,49],[-247,27,-241,32],
+ [-224,15,-221,21],[-205,6,-207,14],[-86,56,-93,51],[-101,24,-101,18],[-101,36,-101,42]];
 export const floods=[...tables.filter(r=>!r.dz).map(({lip,z})=>[lip,z===6?.32:z===54?59.68:z>30?35.86:24.14,lip,z]),...cornerLights,
  ...[[-188,34,-188,42],[-207,43,-207,52],[-226.65,57.22,-222.0,62.5],[-250,77,-242,80],
  [-246,102,-241,93],[-216.60,86.46,-221.97,82.32],[-188,60,-188,55]],
@@ -103,9 +108,15 @@ function survey(){
    bend(-204,61,.8,-.6,13.24,12.3,133);
    bend(-178,54,1,0,7.55,13,45);
   }else{
-   straight(-175,back,-1);
-   bend(-181.125,12.125,0,-1,3.383,3.383,28);
-   bend(-175,6,1,0,3.383,3.383,28)
+   // Round the palm-lined upper dune and rejoin the landward straight.
+   straight(-171,back,-1);
+   bend(-200,27,-.848,.53,10.1,10,76);
+   bend(-229,46,-.839,.544,11,10,99);
+   bend(-240,51,-1,0,3.4,4.9,36);
+   bend(-249,42,0,-1,4.97,4.97,40);
+   bend(-240,31.4,.88,-.475,5.2,4.3,43);
+   bend(-205,12.9,.901,-.434,13.4,12,111);
+   bend(-178,6,1,0,10,9,67)
   }
   straight(-97,30+side*24,1);
   bend(-89,30+side*16,0,-side,4.418,4.418,36)
@@ -161,15 +172,17 @@ export function terrain(x,z,feet=0){
   return crown+(u>6?.105*Math.sin(Math.PI*(u-6)/10.7)*v*v/15:0)
  }
  const end=abs(z-30);
- if(x< -229){
+ if(x< -229&&z>70){
   const lip=Math.hypot(x+237.4,z-88.64);
   return .92*ease((lip-7.15)/5.3)*ease((16.25-lip)/3.6)*ease((-229-x)/8)*ease((z-78)/9)
  }
- const west=x< -170&&z<27;
- const r=west?Math.hypot(z-12.125,x+175):Math.hypot(end-16,x+97);
- const radius=west?6.125:8;
+ if(x< -229){
+  const lip=Math.hypot(x+240,z-42);
+  return .96*ease((lip-8.3)/5.81)*ease((16.2-lip)/2.6)*ease((-235-x)/5)*ease((z-28)/10)
+ }
+ const r=Math.hypot(end-16,x+97),radius=8;
  const berm=1.12*ease((r-radius+.44)/5)*ease((radius+6.4-r)/1.9)*
-  (west?ease((-170-x)/5):ease((end-12)/5)*ease((x+100)/4));
+  ease((end-12)/5)*ease((x+100)/4);
  const entry=1-ease((x+95)/6)*ease((21-z)/5);
  return Math.max(tabletop(x,z),berm*entry*ease((29.58-end)/1.7)*ease((bermEdge-x)/1.53))
 }

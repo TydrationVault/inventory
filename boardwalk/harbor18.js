@@ -32,7 +32,7 @@ const css=`
 const welcome={
  kai:['First day here? I’ll show you around!','Hey, over here by the boards!','Catch a wave with me?'],
  mack:['Fancy a shift on beach patrol?','I need another pair of eyes out here.','See those buoys? Let’s talk safety.'],
- dot:['Think you can beat my high score?','Want to try a few carnival games?','Ever spun the Prize Wheel?'],
+ dot:['Think you can beat my high score?','Want to try a few carnival games?','Ever spun the Ticket Wheel?'],
  coco:['How about a cold drink?','Come meet the locals!','Fancy a little island flavor?'],
  marlow:['Come cast a line with me.','I know where the fish are biting.','Have you tried fishing off the pier?'],
  pip:['Looking for something to wear?','Let’s get your bag sorted.','Come see what’s new at Pier Supply!'],

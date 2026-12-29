@@ -5,6 +5,7 @@ import {signCanvas,signTexture} from './sign-resolution.js';
 import * as T from './three.js?v=18a1fb25';
 import {coastalKit} from './coast-kit.js';
 import {coastInk} from './coast-finish.js';
+import {shopFinishes} from './shop-vault6810.js';
 import {axis,vaultMachine} from './coast-vault.js';
 
 import {vaultCenter as coords,atLaunchPost} from './layout.js?v=0728212e06';
@@ -58,7 +59,7 @@ function paintPrize(card,item,tier,art,premium=false,wardrobe=false,player=''){
  g.clearRect(0,0,768,768);
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  const glow=g.createRadialGradient(384,305,15,384,305,343);
- glow.addColorStop(0,'#465581');glow.addColorStop(1,'#061832');
+ glow.addColorStop(0,'#46558129');glow.addColorStop(1,'#06183296');
  if(player){
   badge(g,154,9,460,70,22,'#0a1b35',rim,5);
   text(g,'PULLED BY '+player,384,45,31,412,'#fff5d4')
@@ -127,8 +128,8 @@ function entranceTitle(stage){
  for(let i=1;i<h;i+=7)g.fillRect(0,i,w,2);
  const map=signTexture(new T.CanvasTexture(c));map.colorSpace=T.SRGBColorSpace;
  const mat=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,fog:false});
- const title=group(stage,0,6.065,.337);title.name='The Vault • optical beacon';
- const geo=new T.PlaneGeometry(5.19,5.19*h/w);
+ const title=group(stage,0,4.66,.06);title.name='The Vault • optical beacon';
+ const geo=new T.PlaneGeometry(4.68,4.68*h/w);
  for(const side of [0,Math.PI]){
   const display=new T.Mesh(geo,mat);display.rotation.y=side;display.renderOrder=4;title.add(display)
  }
@@ -171,6 +172,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  const root=group(scene);root.name='Vault Station';
  const kit=scene[Symbol.for('boardwalk.shoreKit')]||coastalKit(scene,signal);
  const api=globalThis.TyVaultFullscreen;
+ const skins=shopFinishes(signal,prefs.light||matchMedia('(pointer:coarse)').matches);
  const clock=api?.clock;
  const reveal=clock?.seconds(4.51)??3.95652;
  let focused=false,host='',now=0,over=false,blend=0,side=0,menu=false,offset=false;
@@ -189,12 +191,16 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
    model.stage.scale.set(1.14,1.13,1);
    model.title=entranceTitle(model.stage)
   }
-  const label=sheet(model.stage,personal?4.014:4.002,personal?.884:.705,0,5.081,.337,1024,230);
+  const label=sheet(model.stage,personal?3.66:3.11,personal?.685:.596,0,personal?.13:.425,personal?2.175:1.98,1024,230);
+  label.mesh.name='Vault • pedestal display';
+  label.mesh.rotation.x=personal?-.13:-.31;
+  model.finish=skins(model);
   marquee(label,'',personal);
   const res=prefs.light||matchMedia('(pointer:coarse)').matches?1024:1536;
   // Artwork stays parallel to the physical cabin opening, even
   // when another viewer is looking in from the side.
-  const card=sheet(model.body,2.13,2.13,0,0,.458,res,res);
+  const card=sheet(model.body,2.46,2.46,0,0,.495,res,res);
+  card.mesh.name='Vault • reveal';
   card.g.setTransform(res/768,0,0,res/768,0,0);
   signTexture(card.mat.map);
   card.mesh.visible=false;card.mesh.renderOrder=3;
@@ -241,6 +247,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const age=Number.isFinite(e.age)?e.age:0;
   event.arrival=age>0&&age<.645?(clock?.media(age)??age):0;
   row.anchor.visible=true;
+  row.model.finish(event.look,event.tier,-1,reducing.matches);
   if(!e.private&&!e.visitor&&e.name)setHost(e.name);
   paintPrize(row.card,event.item,tier,null,event.look==='premium',event.wardrobe,event.name);
   const current=()=>!over&&row.event===event;
@@ -287,10 +294,10 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   // Never project the safe onto a plane. The frame's only moving
   // pieces are the carriage, the hinge, and the lock components.
   const falling=!!event&&t<impact;
-  label.mesh.visible=!falling;
+  label.mesh.visible=true;
   if(model.title){
    model.title.visible=!falling;
-   model.title.position.y=6.065+(reducing.matches?0:.052*Math.sin(now*1.9))
+   model.title.position.y=4.66+(reducing.matches?0:.026*Math.sin(now*1.9))
   }
   model.body.position.y=axis+drop+bounce;
   const turns=smooth((t-.91)/2.26);
@@ -298,6 +305,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   model.dial.rotation.z=tau*turns;
   model.retract(smooth((t-2.59)/.69));
   model.door.rotation.y=1.827*smooth((t-3.4)/.99);
+  model.finish(event?.look||'normal',event?.tier,t,reducing.matches);
   card.mesh.visible=u>0;
   if(u>0){
    card.mesh.scale.setScalar(.1+.9*smooth(u));
@@ -346,6 +354,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const desk=window.innerWidth>=900;
   side+=(menu&&goal?1-side:-side)*(reducing.matches?1:1-Math.exp(-dt*11));
   blend=reducing.matches?goal:blend+(goal-blend)*(1-Math.exp(-dt*10));
+  main.model.title.scale.setScalar(1);
   if(blend<.002){
    // Leave manual camera movement alone. At the standard pitch, frame
    // the marquee as the player walks up facing the stage.
@@ -353,7 +362,18 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
     const dx=coords.x-m.x,dz=coords.z-m.z,dist=Math.hypot(dx,dz);
     const facing=-(dx*cam.matrixWorld.elements[8]+dz*cam.matrixWorld.elements[10])/Math.max(dist,.1);
     const factor=smooth((facing-.67)/.23)*smooth((13-dist)/6.5)*smooth(1-Math.abs(cam.matrixWorld.elements[9]-.157)/.17);
-    if(factor>.0001){cam.rotateX(.26*factor);cam.updateMatrixWorld()}
+    if(factor>.0001){
+     const {position:eye}=cam;
+     const d=Math.hypot(eye.x-coords.x,eye.z-coords.z);
+     const top=Math.atan2(baseY+5.86-eye.y,d);
+     const half=Math.atan(Math.tan(cam.fov*Math.PI/360)/cam.zoom);
+     const lift=Math.min(.455,Math.max(.215,.157+top-.92*half));
+     // The title alone adapts to the available portrait width. Keep
+     // the body, door and pedestal fixed in world space at all zooms.
+     const fit=Math.min(1,Math.max(.43,.94*d*Math.tan(half)*cam.aspect/2.67));
+     main.model.title.scale.setScalar(1-(1-fit)*factor);
+     cam.rotateX(lift*factor);cam.updateMatrixWorld()
+    }
    }
    return false
   }

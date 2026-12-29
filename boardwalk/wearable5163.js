@@ -23,10 +23,11 @@ const prizes=new Map(Object.entries({"cove-club-cap": ["Cove Club Cap", "hat"],
 "striped-jacket": ["Striped Jacket", "top"],
 "sand-crown": ["Golden Sand Crown", "hat"]}));
 import {itemWheelRewards517} from './wheelrewards517.js?v=517wheel1';
-for(const {key,name,slot} of itemWheelRewards517)prizes.set(key,[name,slot]);
+for(const {key,name,slot} of itemWheelRewards517)if(slot!=='back')prizes.set(key,[name,slot]);
 for(const row of [...prizes.values()])prizes.set(row[0],row);
 export function isWearable(title){return !!wearableSlot516(title)||prizes.has(title)}
 const capes=new Map([
+ ['gold-prize-cape','Gold Prize Cape'],
  ['tidefinder-cape','Tidefinder Cape'],
  ['hoops-skill-cape','Hoop Shot Mastery Cape'],
  ['cans-skill-cape','Can Knockdown Mastery Cape'],

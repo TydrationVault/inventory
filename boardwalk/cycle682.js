@@ -8,10 +8,10 @@ import {swimLane24,onSea} from './seas.js';
 import {shoreDepth,waterline,swimDepth} from './shore-depth20.js';
 export {createCycle682,installCycleStand682} from './cycle-art682.js';
 
-export const bikeStand682=Object.freeze({x:12,y:0,z:-10.95,yaw:Math.PI/2});
+import {bikeLaunch} from './coast-rest.js';
+export const bikeStand682=Object.freeze({x:bikeLaunch[0],y:0,z:bikeLaunch[1],yaw:Math.PI/2});
 export function bikeNear682(m){
- return Math.abs(m.x-12)<=2&&Math.abs(m.y??0)<.48&&(
-  (m.z>=-12.4&&m.z<=-9.8)||(m.z>=-17.12&&m.z<=-14.6))
+ return Math.abs(m.x-bikeStand682.x)<=2&&Math.abs(m.y??0)<.48&&Math.abs(m.z-bikeStand682.z)<=1.22
 }
 export function dismount683(p,rear=false){
  if(p.wet)return p;

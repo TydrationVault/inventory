@@ -353,7 +353,7 @@ export function patrol515(env){
   const atDesk=kind==='surfboard'&&!reboard&&(counter65==='surfSchool'&&atSchool(m)||
    counter65==='rentals'&&atRentalDesk(m));
   // The host calls reboard only after verifying a still-active booking.
-  if(!['atv','ski','surfboard','kayak'].includes(kind)||!(remaining>0&&remaining<=360000)||rejoin()||
+  if(!['atv','ski','surfboard','kayak'].includes(kind)||!(remaining>0&&remaining<=(kind==='atv'||kind==='surfboard'?660000:360000))||rejoin()||
    inside()||mount||player.air?.flying||(!reboard&&!atDesk&&!pickup(kind,key)))return false;
   rental={finish,pad:pad(kind,key),held:false,end:performance.now()+remaining,clock:Date.now()+remaining};
   mount=kind;
@@ -393,7 +393,7 @@ export function patrol515(env){
   return rental?Math.min(rental.end-performance.now(),rental.clock-Date.now()):0
  }
  function extendRental(remaining){
-  if(!rental||!(remaining>0&&remaining<=360000))return false;
+  if(!rental||!(remaining>0&&remaining<=(mount==='atv'||mount==='surfboard'?660000:360000)))return false;
   rental.end=performance.now()+remaining;rental.clock=Date.now()+remaining;
   return true
  }

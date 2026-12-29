@@ -1,3 +1,4 @@
+import {sandSign} from './beach.js';
 import {pierY} from './promenade-layout.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
@@ -70,7 +71,13 @@ function frame(b,nodes){
 }
 function rails(b,rows){
  for(let i=1;i<rows.length;i++){
-  for(const side of [0,1])railingStrand(b,rows[i-1][side],rows[i][side])
+  for(const side of [0,1]){
+   const a=rows[i-1][side],c=rows[i][side];
+   // Frame the sand marquee from either side. A sagging strand across
+   // this bay would still put bulbs over the title on elevated cameras.
+   if(rows===westStrings&&!side&&a[0]<sandSign[0]&&c[0]>sandSign[0])continue;
+   railingStrand(b,a,c)
+  }
  }
 }
 function finish(b,kit){

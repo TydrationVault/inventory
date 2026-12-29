@@ -139,12 +139,17 @@ function rotor(kit,face,pegs,p,item){
  }
  for(let i=0;i<pegs.length;i++){
   const a=pegs[i],x=Math.sin(a),y=Math.cos(a);
-  b.repeat('Metal stop pins',x*pegRadius,y*pegRadius,0,0,peg);
+  // Closely paired pins mark the two edges of the 1.8° gold wedge.
+  if(i===0||i===pegs.length-1){
+   const px=x*pegRadius,py=y*pegRadius;
+   b.tube(px,py,.007,px,py,.156,.016,.013,p.edge,8);
+   b.tube(px,py,.156,px,py,.165,.016,.016,lit,8)
+  }else b.repeat('Metal stop pins',x*pegRadius,y*pegRadius,0,0,peg);
   // Low raised seams, matching the exact sectors on the illustrated face.
-  const edge=(r,w,d)=>[x*r+y*w,y*r-x*w,d];
+  const edge=(r,w,d)=>[x*r+y*w*.53,y*r-x*w*.53,d];
   b.quad(edge(.359,-.006,.004),edge(1.158,-.006,.004),edge(1.158,.006,.004),edge(.359,.006,.004),p.rim);
   const span=(pegs[i+1]??pegs[0]+tau)-a;
-  // Only the 2% sector is too narrow for another bulb between its pegs.
+  // Only the 0.5% sector is too narrow for another bulb between its pegs.
   if(span<.2)continue;
   const n=item?5:4;
   for(let j=1;j<n;j++){
@@ -189,17 +194,18 @@ function pointer(kit,face,pegs,p){
  // Evaluate contact from the absolute angle, independent of frame rate.
  // The leading edge starts lifting the arm just before crossing twelve
  // o'clock. Spring travel ends before the next wedge centre, even on the
- // narrow orange sector. Late joins and replays use identical deflection.
+ // narrow gold sector. Late joins and replays use identical deflection.
  face.userData.turn=(angle,reduced=quiet.matches)=>{
   face.rotation.z=-angle;
   let swing=0;
   if(!reduced)for(let i=0;i<pegs.length;i++){
    const phase=angle+pegs[i],d=phase-tau*Math.round(phase/tau);
    const span=travel[i];
-   if(d<-.043||d>=span)continue;
+   const lead=i===pegs.length-1?.012:.043;
+   if(d< -lead||d>=span)continue;
    const rise=span*.287;
    if(d<rise){
-    const t=(d+.043)/(rise+.043);
+    const t=(d+lead)/(rise+lead);
     swing=.472*t*t*(3-2*t)
    }else{
     const t=(d-rise)/(span-rise);
@@ -212,7 +218,7 @@ function pointer(kit,face,pegs,p){
 }
 export function dressWheel(root,face,pegs,item,signal){
  const kit=coastalKit(root,signal),p=item?moonstone:carnival;
- const b=kit.build(item?'Moonstone • Item Wheel':'Sunburst • Prize Wheel');
+ const b=kit.build(item?'Moonstone • Prize Wheel':'Sunburst • Ticket Wheel');
  pedestal(b,p,item);crown(b,p,item);prizes(b,p,item);drum(b,p);
  b.finish();rotor(kit,face,pegs,p,item);pointer(kit,face,pegs,p)
 }

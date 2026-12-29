@@ -51,7 +51,7 @@ function motion(s,age){
 }
 const ageOf=(s,now)=>clamp(150-(s.until-now)/1000,0,150);
 const css=`
-#bw:has(.ws673 .live:not([hidden])) :is(.shell18,.tracker18,.quick63,.tools65,.bw6-shop,.bw-use,.rideHUD12,.camera63,.owner20,.t14-arrow,.bw512-use,.bw-punch658,.punch658,.nav148-track,.bw-top,.bw-hint,.bw-chat,.crew20){visibility:hidden!important;pointer-events:none!important}
+#bw:has(.ws673 .live:not([hidden]):not(.sail6810)) :is(.shell18,.tracker18,.quick63,.tools65,.bw6-shop,.bw-use,.rideHUD12,.camera63,.owner20,.t14-arrow,.bw512-use,.bw-punch658,.punch658,.nav148-track,.bw-top,.bw-hint,.bw-chat,.crew20){visibility:hidden!important;pointer-events:none!important}
 .ws673,.ws673 *{box-sizing:border-box;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 .ws673{position:absolute;inset:0;z-index:6;pointer-events:none;color:#effaff;font:600 14px/1.28 system-ui,sans-serif}
 .ws673 [hidden],.ws673[hidden]{display:none!important}
@@ -107,7 +107,36 @@ const css=`
  .ws673 .ride675 .hint{top:max(84px,calc(env(safe-area-inset-top) + 74px));max-width:72vw;font-size:12px;padding:5px 10px}
  .ws673 .ride675 .steer675,.ws673 .ride675 .action{bottom:max(76px,calc(60px + env(safe-area-inset-bottom)))}
 }
+/* Keep the normal map, quest tracker, wallet, chat and menu available.
+   One compact bottom strip leaves the horizon and the HUD clear. */
+.ws673 .sail6810:not([hidden]){
+ position:absolute;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));
+ transform:translateX(-50%);display:flex;gap:7px;align-items:center;
+ width:max-content;max-width:calc(100% - 18px);font-variant-numeric:tabular-nums
+}
+.ws673 .live.sail6810 .cluster,.ws673 .live.sail6810 .leave,.ws673 .live.sail6810 .steer675{
+ position:static;transform:none;width:auto;min-width:0;flex:none
+}
+.ws673 .live.sail6810 .cluster{gap:1px 14px;padding:7px 14px;border-radius:14px}
+.ws673 .sail6810 .cluster strong,.ws673 .sail6810 .cluster time{font-size:14px}
+.ws673 .live.sail6810 .leave{padding:8px 13px;font-size:14px}
+.ws673 .live.sail6810 .hint{top:auto;bottom:calc(100% + 9px);max-width:85vw;width:max-content}
+.ws673 .live.sail6810 .steer675 button{height:50px;width:50px}
+@media(max-width:700px){
+ .ws673 .sail6810:not([hidden]){bottom:calc(72px + env(safe-area-inset-bottom));gap:5px}
+ .ws673 .live.sail6810 .cluster{gap:3px;padding:6px 9px;display:flex;flex-direction:column;align-items:center}
+ .ws673 .live.sail6810 .cluster strong{display:none}
+ .ws673 .live.sail6810 .steer675{gap:5px}
+ .ws673 .live.sail6810 .leave{padding:7px 10px}
+ .ws673 .live.sail6810 .detail{font-size:11px;white-space:nowrap}
+}
+@media(max-width:378px){
+ .ws673 .live.sail6810 .steer675 button{height:45px;width:44px}
+ .ws673 .live.sail6810 .cluster{padding:6px}
+ .ws673 .live.sail6810 .leave{padding:7px;font-size:13px;max-width:76px}
+}
 `;
+
 // Local +Z points to the bow. A single static batch per custom hull includes
 // its fittings and rigging. All display boats share the ocean clock.
 function displayBoat688(group,type,paint){
@@ -455,6 +484,8 @@ export function waterSports673(opts){
   sendAt=heldAt=sent=0;releaseControls();
   live.hidden=false;trigger.hidden=local===0;dot.hidden=isTour(local);open.hidden=steering.hidden=true;
   live.classList.toggle('ride675',isTour(local));
+  live.classList.toggle('sail6810',local===0);
+  surface.hidden=local===0;
   get('strong').textContent=s.guest?(local===3?'InnerTube duo':'Tandem flight'):label(local);
   lock(true);document.activeElement?.blur?.();
   if(local===3){
@@ -574,6 +605,7 @@ export function waterSports673(opts){
  }
  function steer(dx,dy){
   if(!active()||!ready(true))return;
+  if(local===0)return;
   if(isTour(local)){orbit-=dx;pitch=clamp(pitch+dy*.65,-.09,.92);return}
   const s=states[local],t=s.target;
   s.target=aimPoint(local,t.angle+local*dx,t.range-dy*18);dirty=true
@@ -665,6 +697,7 @@ export function waterSports673(opts){
     steering.hidden=!onTrip||!touch;
     hint.hidden=onTrip&&left<(onTube?131:141);
     hint.textContent=!onTrip?(gp?'Right stick to aim · RT / R2 to fire':touch?'Drag to aim · Tap Fire':'Mouse or WASD to aim · Click or Space to fire'):
+     !local?(gp?'Left stick to steer · Triggers to zoom':touch?'Hold arrows to steer · Pinch to zoom':'A / D to steer · Scroll to zoom'):
      gp?'Left stick to steer · Right stick to look around':touch?'Hold arrows to steer · Drag to look around':'A / D to steer · Mouse to look around';
     if(!onTrip){
      trigger.textContent=s.left===0?'Empty':now<fireAt?'Refilling':'Fire';
@@ -732,7 +765,7 @@ export function waterSports673(opts){
    break
   }
  }
- function place(cam,inside){
+ function place(cam,inside,radius){
   if(inside)return false;
   for(const s of Object.values(states))for(const id of (s.guest?[s.id,s.guest]:[s.id])){
    const a=id===meId?player:others.get(id);
@@ -751,7 +784,7 @@ export function waterSports673(opts){
     p.position.set(r.x+span*Math.cos(r.yaw),r.y+off*Math.sin(r.bank),r.z-span*Math.sin(r.yaw));
     p.rotation.set(0,r.yaw,r.bank,'YXZ');a.spot.visible=false;
     if(local===0&&id===meId){
-     frameSail673(cam,flight,orbit,pitch)
+     frameSail673(cam,flight,radius)
     }
    }else{
     const {side,target:t}=s,dx=t.x-2.4*side,dz=t.z-29,d=Math.hypot(dx,dz);
@@ -768,5 +801,5 @@ export function waterSports673(opts){
  }
  function restore(){while(undo.length)undo.pop()()}
  on(signal,'abort',()=>{if(local===0)audio.tour674?.(false,0);if(local===3)audio.tube675?.(false,0);restore();div.remove();style.remove()});
- return {update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay)=>isTour(side)&&start(side,guest,pay),bookTour:(side=0)=>isTour(side)&&start(side),busy:()=>pending!=null||active()}
+ return {update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay)=>isTour(side)&&start(side,guest,pay),parasailing:()=>local===0,bookTour:(side=0)=>isTour(side)&&start(side),busy:()=>pending!=null||active()}
 }

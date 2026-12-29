@@ -348,7 +348,8 @@ export function parasailArt673(scene,signal){
   const radius=(.075+.925*open)*(1+.005*flutter);
   sail.scale.set(radius,.14+.86*open,radius);
   sail.position.set(.081*sin(clock*1.4)*open,2.68+3.79*f+.043*flutter*open,-.19-.63*open);
-  sail.rotation.set(-.52*open+.022*sin(clock*1.91),0,.023*sin(clock*1.45),'YXZ');
+  // Raise the skirt above the harness first, then pitch into the tow.
+  sail.rotation.set(-(.04+.48*ease(p.y/20))*open+.022*sin(clock*1.91),0,.023*sin(clock*1.45),'YXZ');
   hull.updateMatrixWorld(true);rider.updateMatrixWorld(true);
   lines.update(rider,hull,chute,s.tow??1,seat,s.duo?mate:seat)
  }
@@ -356,22 +357,22 @@ export function parasailArt673(scene,signal){
  return {tick}
 }
 
-// Gently follow the towline during ascent. On the offshore leg, let the
-// camera look toward the island while the boat moves across the frame.
-export function frameSail673(cam,flight,orbit,pitch){
- const {rider:r,inflate:f}=flight, narrow=cam.aspect<.9;
- const air=narrow?0:ease((r.y-2)/19);
- const offshore=ease((r.z-148)/51);
- const heading=r.heading??r.yaw;
- // Turn the shoulder view toward the island on offshore traverses.
- const shore=Math.atan2(-r.x,48-r.z);
- const angle=heading+orbit+.86*air*offshore*Math.sin(shore-heading);
- // Preserve both manual tilt limits and leave launch and landing alone.
- const tilt=pitch+.189*air*ease((pitch+.09)/.37)*ease((.92-pitch)/.64);
- const d=Math.max(7+f*10.8+air*1.8,f*(5.34/(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+2.5));
- const back=d*cos(tilt),shift=narrow?-6.25*sin(r.bank)*f:0;
- const trail=(r.drift||0)*(narrow?.095:.32);
- cam.position.set(r.x-back*sin(angle)+trail*cos(heading),r.y+3.3+d*sin(tilt),r.z-back*cos(angle)-trail*sin(heading));
- cam.lookAt(r.x+shift*cos(r.yaw),r.y+1.5+f*2.25,r.z-shift*sin(r.yaw));
+// Stay behind the rider along the smoothed course tangent. A level
+// horizon is independent of bank, driver steering, and the boat's final pivot.
+export function frameSail673(cam,flight,radius){
+ const {rider:r,inflate:f}=flight,narrow=cam.aspect<.9;
+ const heading=r.heading??r.yaw,air=ease((r.y-1)/22);
+ const normal=narrow?4.35:3.95,zoom=Math.pow((radius||normal)/normal,.82);
+ const wide=4.74/(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+2.44;
+ const distance=(5.8+f*(Math.max(16.85,wide)-5.8))*zoom;
+ // Clear the Beach Rentals roof at the end of the boom on launch.
+ // Ease to the cruising angle with altitude, even at full zoom-out.
+ const lift=cos(heading)>0?ease((9-r.y)/8):0;
+ const framing=f*ease((zoom-.34)/.59);
+ const tilt=.155+.195*air+(.45-1.9*framing/distance)*lift;
+ const targetY=r.y+1.21+2.29*framing;
+ const back=distance*cos(tilt);
+ cam.position.set(r.x-back*sin(heading),targetY+distance*sin(tilt),r.z-back*cos(heading));
+ cam.lookAt(r.x,targetY,r.z);
  cam.updateMatrixWorld()
 }

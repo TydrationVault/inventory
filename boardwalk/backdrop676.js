@@ -168,9 +168,9 @@ export function buildBackdrop676(scene){
    for(let k=0;k<4;k++){
     const X=x+rand()*11-5,Z=z+rand()*10-5,base=dune676(X,Z);
     const adjusted=Z+coastBend676(X)*ease((Z+4)/56);
-    // The shoreline race passes through here. Keep grove silhouettes
-    // on the inland side of its extended ribbon.
-    if(X< -168&&X> -266&&(adjusted>33||X> -189))continue;
+    // The shoreline race passes through here. The inner and outer groves
+    // use explicit placements between both ribbons.
+    if(X< -168&&X> -266&&adjusted>0)continue;
     if(k<2&&j<10)palm(b,X,base-.41,adjusted,4.7+rand()*3.6);
     else tree(b,X,base-1.29,adjusted,2.19+rand()*2.5,1.23+rand()*1.4)
    }

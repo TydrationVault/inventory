@@ -27,7 +27,7 @@ export const folk={
  kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[45.7,3.72,43.8],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
  pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x-.67,pierY+4.76,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
  marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[marlowSpot.x,pierY+2.84,marlowSpot.z],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
- dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,pierY+2.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
+ dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,pierY+2.98,dotZ],learn:'Booths, stars, distances, Ticket Wheel, prizes and capes'},
  coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[22,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
  mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[post689.sign,6.36,post689.z],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
@@ -925,7 +925,7 @@ export function quests517(kit,first){
     ['flag','Follow a story','Choose Active, then Show Me the Way. Turn Tutorials on for gold arrows, or off for a yellow check above your quest giver. Return to collect your reward.'],
     ['shelf','Find your tools',mode==='pad'?'Open Quick for the Harbor Book and Boardwalk map. Use the Bag and Emotes controls for items and gestures.':'Use the HUD for Map, Backpack, Emotes, Dogs and Quests. Find Controls in Settings. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
     ['vault','Tickets and Pearls','Spend Tickets on rides and prizes. Earn Pearls through stories and use them for special rewards.'],
-    ['game','On the pier','Play carnival games, go fishing or try a prize wheel. Find the Vault on the right of the compass and the fishing pier straight ahead.'],
+    ['game','On the pier','Play carnival games, go fishing or try a ticket wheel. Find the Vault on the right of the compass and the fishing pier straight ahead.'],
     ['guests','Beyond the pier','Rent a ride on the beach, train at the Arena or decorate your home. The Characters tab shows who can help.']
    ])parts.push(box('hb18-note',boxIcon(icon),box('q517-info',el('b','',title),el('p','',detail))));
    if(kit.stations)parts.push(btn('All activities',kit.stations))
@@ -1529,7 +1529,7 @@ export function quests517(kit,first){
  /* ---------- start and stop ---------- */
  for(const [k,[x,z,,title,find]] of Object.entries(stops)){town.points[k]=[x,z];lessons[k]=[title,find,'compass',find]}
  const newName=!lessons.welcome;
- if(newName)lessons.welcome=['Welcome Center','Beside the entrance arch.','compass','Beside the entrance arch.'];
+ if(newName)lessons.welcome=['Welcome sign','Look for the sunset on the upper boardwalk by the pier entrance.','compass','Tap the sign or interact to open the Boardwalk Guide.'];
  // The shared router handles the entire trip, including beach entries,
  // the pier jump, and the swim to the actual marker.
  const world=town.env517?crew(town.env517,null,town):null;

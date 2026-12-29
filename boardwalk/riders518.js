@@ -16,7 +16,7 @@ export function pilotLap(kind){
  const s=createRide(kind,{x:gates[0][0],z:gates[0][1],yaw:jet?Math.atan2(gates[1][0]-gates[0][0],gates[0][1]-gates[1][1]):Math.PI,speed:5});
  let target=1,lap=0;
  const frames=[];
- for(let i=0;i<180/STEP;i++){
+ for(let i=0;i<260/STEP;i++){
   const [x,z]=gates[target],next=gates[(target+1)%n];
   const range=Math.hypot(x-s.x,z-s.z);
   if(range<(jet?5.25:3.3)){

@@ -1,5 +1,6 @@
 // One atlas for timber, hardware, woven canvas, plants and the warm shade
 // lamps. Each repeated assembly has its own shared instance buffer.
+import {courtStraights,courtBends} from './court-walk6810.js';
 import {sportsAndDunes} from './shore-games.js';
 import {paths,stairLink,mainWalk,pathLamps,pathStuds,cabins,umbrellas,seats,towels687} from './hub-layout.js';
 const pi=Math.PI,tau=pi*2,sides=[-1,1];
@@ -204,7 +205,32 @@ function torch688(b){
  post(1.884,1.904,.054,.054,brass);
  post(1.904,1.942,.028,.024,cap)
 }
+// Wedge-cut planks follow the radius of each bend. Trim and nail pitch
+// match the straight paths without boxes overlapping at the inside edge.
+function elbow(b,{x,z,k,r,half}){
+ const n=Math.ceil(pi*r/.592),pitch=pi*.5/n;
+ const p=(a,d,h=.027)=>[x+Math.cos(a)*(r+d),h,z+Math.sin(a)*(r+d)];
+ for(let i=0;i<n;i++){
+  const a=k*pi*.5+i*pitch,c=a+pitch;
+  const plank=(l,w,m,g=0,h=.027)=>b.quad(p(a+g,l,h),p(c-g,l,h),p(c-g,l+w,h),p(a+g,l+w,h),m);
+  plank(.074-half,2*half-.148,[pine,blond,oak,pine,oak,pine,blond][i%7],.0045/r);
+  for(const s of sides){
+   const d=s*(half-.034);
+   plank(d-.032,.064,teak);
+   plank(d-.0085,.017,blond,0,.030);
+   const edge=s*half;
+   b.quad(p(a,edge),p(c,edge),p(c,edge,-.017),p(a,edge,-.017),teak);
+   if(!(i%2)){
+    const [u,,v]=p(a+pitch*.5,s*(half-.144));
+    b.box(u,.028,v,.029,.004,.029,iron)
+   }
+  }
+ }
+}
 function beachLink(b){
+ for(const span of courtStraights)walkway(b,span);
+ for(const bend of courtBends)elbow(b,bend);
+
  for(const [x,z] of pathLamps)b.repeat("Split bamboo • woven tiki torches",x,0,z,0,torch688);
  walkway(b,stairLink);
  for(const span of mainWalk)walkway(b,span);

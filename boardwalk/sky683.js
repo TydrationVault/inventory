@@ -3,7 +3,9 @@ import {circuit} from './terrain518.js';
 const {Vector3}=T;
 import * as T from './three.js?v=18a1fb25';
 import {schoolSpot} from './school-layout.js';
-import {rentals} from './beach.js';
+import {bikePavilion} from './coast-rest.js';
+import {promenadeY} from './promenade-layout.js';
+import {rentals,welcome,welcomeRise,welcomeWidth} from './beach.js';
 import {marinaOrigin} from './public-rails.js';
 
 // World space anchors. Only the medallions turn, keeping the names legible at every angle.
@@ -13,7 +15,7 @@ const places=[
  ['Marina',marinaOrigin[0]-1.32,5.86,marinaOrigin[1],'#1c63ac','M12 3V14H4L12 3Zm3 4 5 7h-5zM3 17h18l-4 4H7Z'],
  ['ATV Track',circuit[0][0],4.32,circuit[0][1],'#ad4930','M4 11h3v8H3v-7zM17 11h3l1 1v7h-4zM7 16h10M7 12 9 8h6l2 4M9 13h1m4 0h1M6 5h3l1 3m4 0 1-3h3'],
  ['The Pier',0,pierGate.sill+2.72,pierGate.z,'#27558b','M3 10h18v3H3zM5 10V4m7 6V4m7 6V4M5 6h14M6 13v4m6-4v4m6-4v4M3 20q2-2 5 0t5 0 5 0l2 .5'],
- ['E-Bikes',12,3.5,-13.43,'#13705e','M9 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m13 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 16l4-7h7l-5 7H5m6 0L8 6H6m12 10L15 5h3'],
+ ['E-Bikes',bikePavilion.x,3.5,bikePavilion.z,'#13705e','M9 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m13 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 16l4-7h7l-5 7H5m6 0L8 6H6m12 10L15 5h3'],
  ['Arena',22,9.45,-27.48,'#784392','M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8']
 ];
 // One shared turned brass profile. Front, bevel and illuminated rim
@@ -128,6 +130,18 @@ export function buildSky683(root,signal,scene){
   }
   cam.updateMatrixWorld();
   used.length=0;
+  // Block just the projected ink while reading the welcome board. Draw
+  // nearby destination pins again as soon as they clear its silhouette.
+  if(Math.hypot(cam.position.x-welcome.x,cam.position.z-welcome.z)<18){
+   let left=w,right=0,up=h,down=0;
+   for(let j=0;j<4;j++){
+    p.set(welcome.x+(j&1?.5:-.5)*welcomeWidth,promenadeY+welcomeRise+1.414+(j&2?.56:-.56),welcome.z).project(cam);
+    if(p.z< -1||p.z>=1)continue;
+    const x=(1+p.x)*w*.5,y=(1-p.y)*h*.5;
+    left=Math.min(left,x);right=Math.max(right,x);up=Math.min(up,y);down=Math.max(down,y)
+   }
+   if(right>left&&down>up)used.push({px:(left+right)/2,safe:(right-left)/2,py:up,tip:down})
+  }
   // Each icon is tethered to the *projected roof*, not the projection
   // of a point high in the air. Pitch and camera roll otherwise introduce
   // substantial parallax. Never move a pin sideways or pin it to a HUD edge.

@@ -30,7 +30,7 @@ export function sprintLatch(){
  }
  return {update,reset,get active(){return active}}
 }
-export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved=()=>false){
+export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved=()=>false,followZoom=()=>false){
  let paused=false,blurred=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),atvKeys=new Set(),atvButtons=new Set(),stick=document.createElement('div');
  let onAtv=false,noBoost=false,atvRevision=atvBindingsVersion();
@@ -288,7 +288,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
  window.addEventListener('wheel',e=>{
-  if(paused||document.hidden||e.ctrlKey||e.metaKey||!canvas.isConnected||e.target.closest?.('.bws-chat'))return;
+  if((paused&&!followZoom())||document.hidden||e.ctrlKey||e.metaKey||!canvas.isConnected||e.target.closest?.('.bws-chat'))return;
   if(e.target.closest?.('input,select,textarea,[contenteditable=true],[role=dialog],[aria-modal=true]'))return;
   const r=canvas.getBoundingClientRect();
   if(!r.width||!r.height||e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)return;
@@ -345,7 +345,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  // Only two fingers on the scenery can zoom. The stick and Jump are
  // independent. On iOS, keep native page magnification off the game canvas.
  for(const type of ['gesturestart','gesturechange']){
-  canvas.addEventListener(type,e=>{if(!paused&&e.cancelable)e.preventDefault()},{signal,passive:false})
+  canvas.addEventListener(type,e=>{if((!paused||followZoom())&&e.cancelable)e.preventDefault()},{signal,passive:false})
  }
  const span=(a,b)=>Math.max(20,Math.hypot(b.x-a.x,b.y-a.y));
  function shift(e){
@@ -359,6 +359,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    }
    return
   }
+  if(paused)return; // During a flight only the two-finger branch above is live.
   if(thumb?.id===e.pointerId){
    const x=e.clientX-thumb.x,y=e.clientY-thumb.y;
    const above=!sprint.hidden&&(thumb.button
@@ -400,7 +401,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   e.preventDefault();beginMove(e,stick.getBoundingClientRect(),true)
  });
  on(canvas,'pointerdown',e=>{
-  if(paused||e.button!==0||onAtv&&e.pointerType==='mouse'&&atvMouse(e.button))return;
+  if((paused&&(!followZoom()||e.pointerType!=='touch'))||e.button!==0||onAtv&&e.pointerType==='mouse'&&atvMouse(e.button))return;
   const t=e.pointerType!=='mouse';
   if(freeLook){if(!t)return;releaseLook()}
   if(t){touch=true;show()}
@@ -439,7 +440,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   onAtv=atv;noBoost=atv;
   let stickX=0;
   padCarve=analog=false;
-  const blocked=paused||blurred||document.hidden||!!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');
+  const obscured=blurred||document.hidden||!!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');
+  const blocked=paused||obscured;
   const trimVisible=touch&&ski&&!road&&!blocked;
   if((pitchKeys.style.display==='grid')!==trimVisible)pitchKeys.style.display=trimVisible?'grid':'none';
   if(!trimVisible&&trimFinger!==null)resetPitch();
@@ -462,12 +464,14 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
      if(!water&&low&&!crouchHeld){cancelRun();crouch=!crouch}
      boostPad=j;
      if(j&&!jogHeld&&!low){boostTap=true;jogClick=true}
-     // Releasing the triggers arms zoom again after a pause or remap.
-     if(!closer&&!farther)zoomReady=true;
-     else if(zoomReady&&closer!==farther&&!drag&&!thumb&&jumpID===null&&
-             !document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')){
-      onZoom((closer?-1:1)*dt*1.3)
-     }
+    }
+   }
+   // Keep normal zoom bindings while locomotion is locked to a parasail seat.
+   if(!obscured&&(!paused||followZoom())&&!b){
+    if(!closer&&!farther)zoomReady=true;
+    else if(zoomReady&&closer!==farther&&!drag&&!thumb&&jumpID===null&&
+            !document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')){
+     onZoom((closer?-1:1)*dt*1.3)
     }
    }
    menu=b;padHeld=south;jogHeld=j;crouchHeld=low
