@@ -455,6 +455,8 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
  const parties=[party(scene,signal,contact,speech,crowd,social,18.94,kiosks[0],[0,1]),party(scene,signal,contact,speech,crowd,social,-19.97,kiosks[2],[2,3,4],'out',25.11),party(scene,signal,contact,speech,crowd,social,-4.46,kiosks[1],[5,6,7,8],'play')];
  Object.assign(social,society(scene,parties,speech));
  const walkers=social.walkers=[...crowd,...extras.walkers];
+ // Quest characters are created separately by the harbor story system.
+ for(const visitor of walkers)visitor.superPunch668=true;
  const drive=transport(scene,contact,parties);
  const riders=[rider(scene,signal,contact,10,1,true),rider(scene,signal,contact,9,-1,true),
   rider(scene,signal,contact,11,-1,false),rider(scene,signal,contact,12,1,false)];
@@ -471,8 +473,6 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
    Math.abs(g.root.position.y-me.y)<1.8&&distance(g)<range*range).sort((a,b)=>distance(a)-distance(b))
  }
  function react(time,me,self){
-  const hit=self?.nudge25?.reply();
-  if(hit)queue(hit,'aside',time);
   const age=self?.celebration658?.()??-1,beat=time-age;
   if(age>=0&&age<2.5&&Math.abs(lastParty-beat)>.60){
    lastParty=beat;

@@ -417,39 +417,40 @@ export function soundscape(signal,settings,ctx,places=null){
   play(kind,feet,0,clips[kind].duration,.005,.025,kind==='catch'?.78:kind==='miss'?1.3:kind==='accent'?1.7:kind==='land'?1.14:1,kind==='miss'||kind==='land'||kind==='accent'?.42:1)
  }
  const lastImpact=new Map();
- function punch658(volume=1){
-  if(dead||settings.muted||!settings.effects||!settings.master||document.hidden||ac.state!=='running')return;
-  const name='visitor-punch';
-  if(!clips[name]){
-   const rate=ac.sampleRate,buffer=ac.createBuffer(1,Math.ceil(rate*.185),rate),data=buffer.getChannelData(0);
-   let low=0;
-   for(let i=0;i<data.length;i++){
-    const t=i/rate,noise=Math.random()*2-1;low=.83*low+.17*noise;
-    const thud=Math.sin(2*Math.PI*(102*t-127*t*t))*Math.exp(-33*t);
-    const smack=low*Math.exp(-72*t);
-    const pop=(noise-low)*Math.exp(-190*t);
-    data[i]=Math.min(1,t/.0018)*(.67*thud+.50*smack+.33*pop)
-   }
-   clips[name]=buffer
-  }
-  const buf=clips[name];play(name,feet,0,buf.duration,.001,.025,1,.80*volume)
- }
+ const punchImpact='visitor-impact668';
  const tumbleClip='visitor-tumble667';
- load(tumbleClip).catch(()=>{});
- for(const clip of ['visitor-launch667','visitor-return-f667','visitor-return-m667'])load(clip).catch(()=>{});
+ const quips={f:['visitor-quip-f1-668','visitor-quip-f2-668'],m:['visitor-quip-m1-668','visitor-quip-m2-668']};
+ const punchClips=new Map([punchImpact,tumbleClip,'visitor-launch667','visitor-return-f667','visitor-return-m667',...quips.f,...quips.m]
+  .map(key=>[key,load(key).catch(()=>{})]));
+ function punchAudio668(key,volume,playClip){
+  const audible=()=>!dead&&!signal.aborted&&volume>0&&!settings.muted&&settings.effects>0&&settings.master>0&&!document.hidden&&ac.state==='running';
+  if(!audible())return;
+  if(clips[key])return playClip(clips[key]);
+  const at=performance.now();
+  punchClips.get(key)?.then(()=>{
+   if(audible()&&clips[key]&&performance.now()-at<450)playClip(clips[key])
+  })
+ }
+ function punch658(volume=1){
+  punchAudio668(punchImpact,volume,clip=>play(punchImpact,feet,0,clip.duration,.002,.025,.97+Math.random()*.06,1.12*volume))
+ }
  function punchLine667(line,g,volume){
-  if(dead||volume<=0||settings.muted||!settings.effects||!settings.master||document.hidden||ac.state!=='running')return;
   const feminine=g.model.voice153==='female'||[0,4,6].includes(g.style);
-  const key=line==='launch'?'visitor-launch667':feminine?'visitor-return-f667':'visitor-return-m667';
-  const clip=clips[key];
-  if(!clip)return;
-  const fade=line==='launch'?clip.duration*.79:.12;
-  play(key,feet,0,clip.duration,.009,fade,1,volume*1.15)
+  const voice=feminine?'f':'m';
+  let key;
+  if(line==='quip'){
+   const last=g.punchQuip668??((g.id||0)%2);
+   const next=g.punchQuip668=1-last;
+   key=quips[voice][next]
+  }else key=line==='launch'?'visitor-launch667':'visitor-return-'+voice+'667';
+  punchAudio668(key,volume,clip=>{
+   const fade=line==='launch'?clip.duration*.79:.08;
+   voiceFree=Math.max(voiceFree,play(key,feet,0,clip.duration,.008,fade,1,volume*1.15)+.08);
+   hushVisitors(true)
+  })
  }
  function punchFall667(volume=1){
-  const buf=clips[tumbleClip];
-  if(!buf||dead||settings.muted||!settings.effects||!settings.master||document.hidden||ac.state!=='running')return;
-  play(tumbleClip,feet,0,buf.duration,.004,.042,.965+Math.random()*.07,1.04*volume)
+  punchAudio668(tumbleClip,volume,clip=>play(tumbleClip,feet,0,clip.duration,.004,.042,.965+Math.random()*.07,1.04*volume))
  }
  function fairCue(key){
   if(dead||settings.muted||document.hidden||ac.state!=='running'||!Object.hasOwn(impacts,key))return;

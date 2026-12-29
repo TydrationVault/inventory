@@ -3,7 +3,7 @@ import {directions} from './directions.js';
 import {swimLane24} from './seas.js?v=2612271115';
 
 export const flightSeconds=2.05;
-export const launchChance=.25;
+export const launchChance=.60;
 const tide=.045;
 export function landing(x,z){
  if(x>89.6||x< -123.6||z< -26.8||z>178)return;

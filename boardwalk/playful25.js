@@ -11,6 +11,7 @@ const keyName=code=>code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ').rep
 export const contactTime658=.29;
 export const recoveryTime658=2.34;
 const cooldown=10000;
+const superCooldown=120000;
 const tumbleAt=.23;
 const tumbleDuration=event=>event.launch?.swim?flightSeconds+.19:recoveryTime658+(event.launch?flightSeconds-.78:0);
 let binding={...defaults};
@@ -28,7 +29,7 @@ function save(){
 export function bindPunch658(panel){
  const section=document.createElement('section');section.className='vc5164';
  const title=document.createElement('h3');title.textContent='Punch a visitor';
- const help=document.createElement('p');help.textContent='Face a nearby adult AI visitor. Each landed punch has a '+cooldown/1000+'-second cooldown.';
+ const help=document.createElement('p');help.textContent='Face an adult visitor to punch. Normal punches have a 10-second cooldown. When ready, a super punch has a 60% chance and takes two minutes to recharge. Quest characters are protected.';
  const row=document.createElement('div');row.className='atvBindRow655';
  const name=document.createElement('strong');name.textContent='Punch';
  const keyboard=document.createElement('button');keyboard.type='button';keyboard.className='bw-b';keyboard.setAttribute('aria-label','Punch keyboard');
@@ -126,14 +127,19 @@ function punchDust(scene){
   }
  }
 }
-export function playful25({root,scene,signal,player,m,meId,others,town,audio,allowed,valid,send,canWatch=()=>true,clock=Date.now}){
- const storage='bw.punch.cooldown:'+meId;
- let deadline=0,walkers=[],active=null,nearby=null,nextCheck=0,reply=null;
+function savedDeadline(storage,now,max){
  try{
   const saved=Number(localStorage.getItem(storage))||0;
-  deadline=Math.min(saved,clock()+cooldown);
-  if(deadline<saved)localStorage.setItem(storage,String(deadline))
- }catch{}
+  const until=Math.min(saved,now+max);
+  if(until<saved)localStorage.setItem(storage,String(until));
+  return until
+ }catch{return 0}
+}
+export function playful25({root,scene,signal,player,m,meId,others,town,audio,allowed,valid,send,canWatch=()=>true,clock=Date.now}){
+ const storage='bw.punch.cooldown:'+meId;
+ const superStorage='bw.punch.superCooldown:'+meId,started=clock();
+ let deadline=savedDeadline(storage,started,cooldown),superDeadline=savedDeadline(superStorage,started,superCooldown);
+ let walkers=[],active=null,nearby=null,nextCheck=0;
  const dust=punchDust(scene);
  const remote=new Map(),returning=new Map();
  const button=document.createElement('button');button.type='button';button.className='punch658';button.hidden=true;root.append(button);
@@ -255,7 +261,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   const p=actor.target;
   if(!p||Math.hypot(p.x-x,p.z-z)>3.1)return;
   const facing=Math.atan2(dx,dz),view={punch:true,age:0,side:0,facing};
-  const launch=v.length===9?landing(v[6],v[8]):null;
+  const launch=v.length===9&&g.superPunch668===true?landing(v[6],v[8]):null;
   actor.punchPose667=view;
   remote.set(actor,{g,time:clock(),view,x,y:floor[0],z,dx:dx/span,dz:dz/span,hit:false,launch})
  }
@@ -282,6 +288,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
     if(canWatch()&&!actor.removed&&event.launch)startReturn(event,()=>!actor.removed&&{
      x:actor.target.x,z:actor.target.z,y:actor.deckY518??actor.position.y
     });
+    else if(canWatch()&&!actor.removed&&!event.launch&&volume>0)audio.punchLine667?.('quip',g,volume);
     clearFall(g)
    }
    remote.delete(actor)
@@ -312,16 +319,25 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    if(age>.46||!eligible(g,1.34)||now<deadline)return end();
    const p=g.root.position,dx=p.x-m.x,dz=p.z-m.z,len=Math.hypot(dx,dz);
    const slot=walkers.indexOf(g);
-   if(Math.random()<launchChance)active.launch=findLaunch(p,player.pivot.rotation.y);
+   superDeadline=Math.max(superDeadline,savedDeadline(superStorage,now,superCooldown));
+   if(g.superPunch668===true&&now>=superDeadline&&Math.random()<launchChance)
+    active.launch=findLaunch(p,player.pivot.rotation.y);
    const launch=active.launch;
    if(slot>=0)send?.({t:'punch667',v:[slot,p.x,p.y,p.z,...(launch?[launch.x,launch.y,launch.z]:[])]});
    hit(active,now,dx/len,dz/len);
    deadline=now+cooldown;nextCheck=0;
-   try{localStorage.setItem(storage,String(deadline))}catch{}
+   if(launch)superDeadline=now+superCooldown;
+   try{
+    localStorage.setItem(storage,String(deadline));
+    if(launch)localStorage.setItem(superStorage,String(superDeadline))
+   }catch{}
   }
   if(active.hit&&fall(active,age-contactTime658)){
    if(active.launch&&canWatch())startReturn(active,()=>m);
-   else reply=g;
+   else if(!active.launch&&canWatch()){
+    const p=g.root.position,volume=Math.max(0,1-Math.hypot(p.x-m.x,p.y-m.y,p.z-m.z)/18);
+    if(volume>0)audio.punchLine667?.('quip',g,volume)
+   }
    end()
   }
  }
@@ -337,6 +353,5 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    const n=active?.g.nudge25;
    return n?.launch&&n.age<flightSeconds?n:null
   },
-  reply(){const g=reply;reply=null;return g},
   get reacting(){return !!active?.hit}}
 }
