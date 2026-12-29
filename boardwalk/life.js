@@ -82,8 +82,10 @@ export async function life(scene,signal,audio){
    mesh.receiveShadow=true;mesh.castShadow=false;mesh.name='Beach accessories';scene.add(mesh)
   }
  }catch(e){signal.throwIfAborted();console.warn('Beach furniture unavailable',e.message)}
- return function update(time,dt,cam,me,others,aim,quiet=false,self=null){
+ function update(time,dt,cam,me,others,aim,quiet=false,self=null){
   shore(time,dt,cam,me,aim,quiet);
   drive(time,dt,cam,me,others,quiet,self)
  }
+ update.vaultCheer654=drive.vaultCheer654;
+ return update
 }

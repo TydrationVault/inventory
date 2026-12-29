@@ -116,12 +116,28 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   }
  }
  add('guide','Tutorials',routeControl.toggle,'Tutorials',tools)
- const bindings=new Map(),steering=new Set(),quickLife=new AbortController()
+ const bindings=new Map(),bindLabels=new Map(),steering=new Set(),quickLife=new AbortController()
+ const padBindings={settings:'menu',bag:'bag',emote:'emote',dogs:'pets',guide:'guide'};
+ for(const id of ['settings','guide'])rows[id].append(el('kbd',''));
+ const refreshKeys=()=>{
+  const map=window.BWPad,mode=map?.mode()||'keyboard',pad=mode==='pad'?map.current():null;
+  root.dataset.hudInput=mode;
+  for(const [id,tile] of Object.entries(rows)){
+   const badge=tile.querySelector('kbd');if(!badge)continue;
+   const key=pad?(padBindings[id]?map.prompt(padBindings[id],pad):''):mode==='touch'?'':bindLabels.get(id);
+   badge.hidden=!key;
+   if(key)set(badge,key.replace('D-pad ','D-'));
+  }
+  const badge=find('.chat515 kbd');
+  if(badge){const key=pad?map.prompt('chat',pad):mode==='touch'?'':'Enter';badge.hidden=!key;if(key)set(badge,key.replace('D-pad ','D-'))}
+ };
+ window.addEventListener('bwinputchange',refreshKeys,{signal:quickLife.signal});
  for(const [id,key] of [['map','M'],['bag','B'],['emote','G'],['dogs','P'],['book','Q']]){
   const b=rows[id]
   b.dataset.open=id;b.title+=' ('+key+')';b.setAttribute('aria-keyshortcuts',key)
-  b.append(el('kbd','',key));bindings.set('Key'+key,b)
+  b.append(el('kbd','',key));bindLabels.set(id,key);bindings.set('Key'+key,b)
  }
+ refreshKeys();
  quick.hidden=tools.hidden=true;root.append(quick,tools)
  function closeChat(){
   click('.bws-chat:not([hidden]) [aria-label="Minimize chat"]')
@@ -183,7 +199,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  window.visualViewport?.addEventListener('resize',chatSize,{signal})
  window.addEventListener('boardwalk-hall-change',chatSize,{signal})
  function sync(){
-  scaleHud()
+  scaleHud();refreshKeys()
   if(!rental65?.isConnected){rental65=find(".rideHUD12");if(rental65)resizer.observe(rental65)}
   const store=find('button.bw6-shop')
   if(store&&store.parentNode!==tools)tools.prepend(store)

@@ -214,12 +214,25 @@ function surf(s,gas,boost,t){
  const pressing=gas>.15,turning=abs(s.steer);
  if(!s.mode&&s.z>65&&s.recover<=0&&gas>.23&&-s.vz>.45&&cos(s.yaw)>.39&&
     f.offset<.24&&f.offset>-.68*f.span&&f.height>.55){
-  s.mode=1;s.gliding=false;s.rest=0;s.hop=false;s.carve=0
+  s.mode=1;s.gliding=false;s.rest=0;s.hop=false;s.carve=0;s.returnTurn=0
  }
  if(s.mode===1){
   s.rest+=STEP;
   const pastCrest=f.offset>.78,offFace=f.offset< -f.span||f.height<.12;
   if(pastCrest||offFace)s.gliding=true;
+  s.returnTurn=max(0,(s.returnTurn||0)-STEP);
+  const entering=f.speed+s.vz-f.slope*s.vx;
+  // The approaching face can engage the rail again during a cutback.
+  // Catch it low on the face, before the rider crosses the crest.
+  if(s.gliding&&!s.air&&pressing&&s.rest>.8&&f.height>.46&&
+     f.offset>-.94*f.span&&f.offset<-.31*f.span&&entering>2.1&&
+     (s.vz>-.42||cos(s.yaw)<.48&&abs(s.vx)>1.65)){
+   const side=abs(s.vx)>.9?Math.sign(s.vx):Math.sign(s.steer)||Math.sign(s.vx)||1;
+   const roomOnFace=clamp((13-side*(s.x+23))/14,.10,1);
+   s.returnYaw=side*(.27+.75*roomOnFace);
+   s.returnTurn=.84;
+   s.gliding=false;s.carve=0
+  }
   if(!s.air&&(hypot(s.vx,s.vz)<1.35&&s.rest>.7||gas<-.3))leaveWave(s)
  }
  // Let the rider finish the push-up while the wave picks up the board.
@@ -239,12 +252,22 @@ function surf(s,gas,boost,t){
   const cut=clamp((abs(s.carve)-.55)/1.0,0,1);
   const heading=Math.sign(s.steer)*(1.27+.68*cut)*turning;
   const yawRate=onFace?2.12:1.02;
-  const desiredYaw=s.gliding?s.yaw+s.steer*.76 : heading;
-  s.rate=close(s.rate,clamp(turn(s.yaw,desiredYaw)*5,-yawRate,yawRate),9);
+  const rejoining=s.returnTurn>0;
+  const desiredYaw=s.gliding?s.yaw+s.steer*.76:rejoining?s.returnYaw:heading;
+  s.rate=close(s.rate,clamp(turn(s.yaw,desiredYaw)*5,-(rejoining?3.65:yawRate),rejoining?3.65:yawRate),9);
   s.yaw+=STEP*s.rate;
   let vx=s.vx,vz=s.vz;
   const S=sin(s.yaw),C=cos(s.yaw);
   if(onFace&&pressing){
+   if(rejoining){
+    // A loaded rail turns the incoming speed down the face. The moving
+    // swell adds forward drive while the board finishes its turn.
+    const rebound=atan2(vx,-vz);
+    const redirected=rebound+clamp(turn(rebound,s.returnYaw)*7,-4.6,4.6)*STEP;
+    vx=sin(redirected)*pace;
+    vz=-cos(redirected)*pace;
+    vz-=STEP*4.6*draw
+   }
    // The moving swell gives the board its initial push. After that,
    // forward speed comes from the face slope and the rider's trim.
    const takeoff=max(0,1-s.rest/.74);
@@ -270,7 +293,7 @@ function surf(s,gas,boost,t){
   s.vz=-cos(course)*carry;
   s.lean=close(s.lean,s.steer*.53+.27*signed(s.rate*.66),8);
   s.lip61=onFace&&boost&&!s.hop&&cut>.68&&f.offset>-1.6&&f.height>.83&&s.z>65;
-  if(onFace&&cut>.96&&turning>.56&&!s.lip61)s.gliding=true;
+  if(onFace&&!rejoining&&cut>.96&&turning>.56&&!s.lip61)s.gliding=true;
  }else{
   const power=gas*(gas<0?1.40:rentalSpeed('surfboard',boost));
   // Stroke timing is independent of speed. Water drag eases a released
@@ -300,9 +323,10 @@ function walkBoard(s,gas,boost,canGo,ramps){
   }
   return
  }
- const speed=(boost?4.15:2.73)*min(1,hypot(s.walkX||0,s.walkZ||0));
- s.vx=close(s.vx,(s.walkX||0)*(boost?4.15:2.73),15);
- s.vz=close(s.vz,(s.walkZ||0)*(boost?4.15:2.73),15);
+ const carrySpeed=boost?5.3125:3.65;
+ const speed=carrySpeed*min(1,hypot(s.walkX||0,s.walkZ||0));
+ s.vx=close(s.vx,(s.walkX||0)*carrySpeed,15);
+ s.vz=close(s.vz,(s.walkZ||0)*carrySpeed,15);
  if(speed>.14)s.yaw+=turn(s.yaw,atan2(s.vx,-s.vz))*(1-Math.exp(-STEP*17));
  contact(s,canGo,ramps);s.y=-shoreDepth(s.z);s.speed=hypot(s.vx,s.vz);
  if(s.z>62.65&&s.vz>.18){s.boardStep='launch';s.stepAge=0}

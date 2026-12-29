@@ -141,6 +141,12 @@ export function recline651(view,p,seat,yaw,pitch,dt,looking){
 }
 const idOf=p=>String(p?.id??'');
 const angle=v=>Number.isFinite(v)?v:Math.PI;
+export function prizeWheelArrival(slot=0){
+ const order=Math.abs(Math.trunc(slot)||0)%13;
+ const offset=[0,-.59,.59,-1.18,1.18][order%5];
+ const [x,z]=wheelStand.at(offset,1.67+.57*Math.floor(order/5));
+ return {x,z,yaw:Math.atan2(wheelStand.x-x,z-wheelStand.z)};
+}
 function prepare(p){
  p=street.recoverShore150(p);
  const slot=Number.isInteger(p.slot)&&slots[p.slot]?p.slot:0;
@@ -1442,6 +1448,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    spin517,nearWheel11,wheelPacket11,job517,palm64,supplies25,wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
+   vaultCheer654:tier=>ambient?.vaultCheer654?.(player.pivot.position,tier,prefs),
    wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
    correctHome:at=>!!room&&!room.preview&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&relocate(town.world({x:at.x,y:at.y,z:at.z,yaw:at.r})),
    relocate:at=>!room&&relocate(at)}

@@ -64,8 +64,6 @@ dialog.bw6-soft{inset:auto max(14px,env(safe-area-inset-right)) max(16px,env(saf
 .bw6-tip span,.bw6-tip b{display:block}.bw6-tip b{color:#ffdf82;font-size:16px}
 #bw .bw6-tip button{pointer-events:auto;margin:9px 4px 0}
 #bw .bw6-shop{position:absolute;top:calc(var(--top18,16px) + var(--menu26,48px) + 9px);right:var(--pad18,14px);z-index:7;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 13px #0314274d}
-#bw .bw6-point{outline:3px solid #ffdc5e!important;outline-offset:-3px;position:relative}
-.bw6-point:before{content:"➜";font-size:23px;display:inline-block;color:#ffe079;animation:bw6-pulse 1.2s ease infinite;pointer-events:none}
 #bw .bw6-tip[data-key^=settings]{z-index:300;bottom:9svh}
 #bw .bw6-hand{position:fixed;left:0;top:0;width:36px;pointer-events:none;filter:drop-shadow(0 3px 5px #021832)}
 #bw .bw6-tip:has(.bw6-hand){transform:none;left:50%;margin-left:max(-220px,-45.5vw)}
@@ -87,7 +85,6 @@ dialog.bw6-soft{inset:auto max(14px,env(safe-area-inset-right)) max(16px,env(saf
  .bw6-kinds{grid-template-columns:repeat(2,minmax(0,1fr));--safe-height:44px}
  .bw6-kinds button{grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto;align-items:center;text-align:left;justify-items:start}
 }
-@media(prefers-reduced-motion:reduce){.bw6-point:before,#bw .bw6-hand{animation:none!important}}
 /* Keep the inventory opening above the active 3D session. */
 html.bwon #vaultmodal.open{z-index:2147483000}
 @media(max-width:760px) and (min-height:511px){
@@ -114,7 +111,6 @@ html.bwon #vaultmodal.open{z-index:2147483000}
 }
 #bw.tidy18 :is(.shell18,.quick63,.tools65,.rideHUD12,.tracker18){zoom:var(--ui63)}
 #bw.tidy18 :is(.crew20,button.mic5164,button.chat515){zoom:var(--footScale65)}
-#bw.tidy18 .bw-use > button{zoom:calc(var(--cue21,1.15) * var(--ui63))}
 #bw.tidy18 :is(.tools65,.quick63,.shell18)[hidden],#bw.tidy18 .shortcut63[hidden],
 #bw:is(.clear515,.lens518,.vl-on,:has(.bw-win,.bw-pan,.bw-pad-keys,.bw512-tour,.bw511-arcade,.bw-note:not([hidden]),.vcHelp12,.t14-lesson)) :is(.quick63,.tools65),
 html:is(.acombat516,.ashop516) #bw.tidy18 :is(.tools65,.quick63){display:none!important}
@@ -271,4 +267,42 @@ html body #bw.tidy18:has(.shell18) button.mic5164{top:auto;left:50%;right:auto;t
  #bw.tidy18:has(.rideHUD12:not([hidden])) .rideHUD12{zoom:1;top:var(--top18)!important;width:calc(100% - 16px)}
  #bw.tidy18:has(.rideHUD12:not([hidden])){--mobileRide65:calc(var(--rental65,0px) / var(--ui63))}
  #bw.tidy18:has(.rideHUD12:not([hidden])) .rideHUD12 button{height:44px}
+}
+
+/* Click cues are placed outside control and panel bounds by point654.js. */
+.tutorialArrow654{position:fixed;inset:auto;z-index:2147483646;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--aim,0deg))}
+.tutorialArrow654[hidden]{display:none!important}
+.tutorialArrow654 svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 4px #101b32b8) drop-shadow(0 0 6px #ffd541);animation:tutorialPulse654 .9s ease-in-out infinite alternate}
+.tutorialTarget654{outline:2px solid #ffdb29!important;outline-offset:-2px}
+@keyframes tutorialPulse654{from{opacity:.32;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.tutorialArrow654 svg{animation:none}}
+/* Keep interaction prompts at a useful size while the two HUD rails scale. */
+#bw.tidy18 .bw-use > button{zoom:var(--cue21,1.15)}
+#bw.tidy18 .bw-use button[data-station="vaultlive"]{
+ max-width:min(74vw,295px);min-height:43px;padding:5px 13px;gap:8px;font-size:clamp(14px,1.1vw,18px)
+}
+#bw.tidy18 .bw-use button[data-station="vaultlive"] small{font-size:12px}
+#bw.tidy18[data-hud-input="pad"] button.shortcut63 kbd:not([hidden]){display:grid;width:max-content;max-width:90%;white-space:nowrap;padding:1px 3px}
+#bw.tidy18 button.shortcut63 kbd[hidden],#bw.tidy18 button.chat515 kbd[hidden]{display:none!important}
+#bw.tidy18[data-hud-input="pad"] button.chat515 kbd:not([hidden]){display:inline-block}
+@media(pointer:fine){
+ #bw.tidy18:has(.shell18) .bw6-tip{
+  inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%);
+  max-width:calc(100% - 210px);text-align:center
+ }
+ html body #bw .vcHelp12{
+  left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);margin:0
+ }
+ #bw:has(.vl44:is([data-mode=review],[data-mode=menu])) .vl-clock{left:50%}
+ #bw.tidy18 .bws-flashes{left:50%;right:auto;transform:translateX(-50%);text-align:center}
+ #bw.tidy18:has(.shell18) .bw-use:has(button[data-station]:not([hidden])){
+  left:50%;right:auto;translate:-50% 0
+ }
+}
+#bw.tidy18 :is(.quick63,.tools65,.shell18) button.shortcut63 kbd{
+ position:absolute;top:3px;right:3px;min-width:15px;height:15px;border:1px solid #83b6ce9c;border-radius:5px;
+ font:800 10px/1 system-ui;color:#e9f9ff;background:#154462;place-content:center
+}
+@media(max-width:619px){
+ #bw.tidy18.cueRail654 .tracker18{visibility:hidden}
 }

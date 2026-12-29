@@ -10,7 +10,7 @@ import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {kiosks,market149} from './layout.js?v=0728212e06';
 import {leisureCraft} from './patrol515.js?v=2612271115';
-import {overheard} from './conversation64.js';
+import {overheard,actorVoice} from './conversation64.js';
 export {overheard};
 import {transport} from './traffic5165.js?v=2612271115';
 import {batch} from './tackle.js?v=2612271115';
@@ -460,7 +460,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
  let remainder=0;
  // Keep a short pair of simulation samples for rendering at 90/120/240 Hz.
  for(const g of crowd){g.src=new T.Vector3();g.dest=new T.Vector3()}
- return (time,dt,cam,me,others,quiet,self)=>{
+ const advance=(time,dt,cam,me,others,quiet,self)=>{
   const locals=[me];
   if(others)for(const a of others.values())if(a.pivot?.visible!==false&&a.pivot?.position)locals.push(a.pivot.position);
   self?.nudge25?.attach(walkers);
@@ -490,4 +490,34 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   for(const g of crowd)if(g.placed)speech.say(g,'pass');
   speech.draw(cam);self?.nudge25?.draw()
  }
+ const lines=['Nice pull!','That’s a good one!','Hey, look at that!','That belongs on display!'];
+ const rareLines=['Whoa, that’s a rare one!','Now that’s a pull!','Look what you just pulled!'];
+ let lastCheer=0,currentLine,index=0;
+ advance.vaultCheer654=(position,tier,prefs)=>{
+  if(prefs.muted||!prefs.master||!prefs.effects||document.hidden||!window.speechSynthesis||
+     !window.SpeechSynthesisUtterance||currentLine||performance.now()-lastCheer<2300)return false;
+  let nearby=null,closest=9*9;
+  for(const actor of walkers){
+   const p=actor.root.position;
+   if(!actor.model||!actor.placed||Math.abs(position.y-p.y)>2||actorVoice(actor)<0)continue;
+   const distance=(position.x-p.x)**2+(position.z-p.z)**2;
+   if(distance<closest){closest=distance;nearby=actor}
+  }
+  const voices=speechSynthesis.getVoices().filter(voice=>voice.lang.startsWith('en'));
+  const voice=nearby?actorVoice(nearby):index%4;
+  const bank=['mythic','legendary','epic','rare'].includes(tier)?rareLines:lines;
+  const line=new SpeechSynthesisUtterance(bank[index++%bank.length]);
+  line.lang='en-US';
+  line.voice=voices[voice%voices.length]||null;
+  line.rate=1.01+.035*(voice%3);
+  line.pitch=.92+.078*(voice%4);
+  line.volume=Math.min(.82,(prefs.master*prefs.effects/10000)*(.88-.043*Math.sqrt(closest)));
+  currentLine=line;
+  line.onend=line.onerror=()=>{if(currentLine===line)currentLine=null};
+  try{speechSynthesis.speak(line);lastCheer=performance.now();return true}
+  catch{currentLine=null;return false}
+ };
+ signal.addEventListener('abort',()=>{if(currentLine)window.speechSynthesis.cancel();currentLine=null},{once:true});
+ return advance
+
 }

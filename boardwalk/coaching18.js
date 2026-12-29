@@ -1,3 +1,4 @@
+import { tutorialPointer } from './point654.js';
 // Resolve the active server-authored way, never an NPC number or story index.
 // Only visible controls are marked. The ring follows the button even inside
 // a scrolling card, while the pointer lives outside overflow-clipped menus.
@@ -33,63 +34,22 @@ const feature=(event,match)=>{
  return intents[event]||[]
 }
 export function coach(root,s){
- const pointer=document.createElement('div');pointer.className='point18';pointer.hidden=true;pointer.setAttribute('aria-hidden','true')
- pointer.innerHTML='<svg viewBox="0 0 48 40"><path d="M3 14h20V4l22 16-22 16V26H3Z" fill="#ffe877" stroke="#432807" stroke-width="3" stroke-linejoin="round"/></svg>'
- root.append(pointer)
- let current=null,clicked=null,last='',frame=0,auto=null,trade=false
- function followTrade(){
-  // Pip's Trade Up happens outside the Boardwalk. Leave navigation and
-  // confirmation entirely in the player's hands, including the final trade.
-  const end=Date.now()+90000
-  let used=false
-  const done=()=>{clearInterval(timer);document.removeEventListener('click',hit,true);indicate(null);pointer.remove()}
-  const hit=e=>{if(!current?.contains(e.target))return
-   if(current.id==='nxtu')done()
-   else{used=true;indicate(null)}
-  }
-  const timer=setInterval(()=>{
-   if(Date.now()>end||document.getElementById('bw'))return done()
-   indicate(find('#nxtu',document)||(!used?find('#navvaults,[data-go="myvault"]',document):null))
-  },250)
-  document.addEventListener('click',hit,true)
- }
+ const cue=tutorialPointer(root);
+ let last='',auto=null,trade=false;
  const visible=n=>!!(n&&!n.disabled&&n.offsetWidth&&n.offsetHeight&&getComputedStyle(n).visibility!=='hidden')
  const find=(selector,scope=root)=>Array.from(scope.querySelectorAll(selector)).find(visible)
- function indicate(n){
-  if(n===clicked)n=null
-  if(!current&&!n)return
-  if(current!==n){
-   current?.classList.remove('focus18')
-   current=n;pointer.hidden=true
-   if(!n)return
-   n.classList.add('focus18')
-   if(n!==auto&&n.closest('.list18,.bw-win,.bw-pan')){
-    auto=n;n.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
-   }
-  }
-  if(n)position()
+ function followTrade(){
+  const outside=tutorialPointer(document.body);
+  const end=Date.now()+90000;
+  let used=false;
+  const timer=setInterval(()=>{
+   if(Date.now()>end||document.getElementById('bw')){clearInterval(timer);outside.dispose();return}
+   const button=find('#nxtu',document)||(!used?find('#navvaults,[data-go="myvault"]',document):null);
+   outside.show('trade',button,button?.id,1,()=>{
+    if(button.id==='nxtu'){clearInterval(timer);outside.dispose()}else used=true;
+   });
+  },250)
  }
- function position(){
-  if(!current)return
-  const external=!root.contains(current)
-  if(pointer.parentNode!==(external?document.body:root))(external?document.body:root).append(pointer)
-  const r=current.getBoundingClientRect(),box=external?{top:0,left:0,right:innerWidth,height:innerHeight,width:innerWidth}:root.getBoundingClientRect()
-  const x=r.x+r.width/2,y=r.y+r.height/2
-  if(!current.contains(document.elementFromPoint(x,y))){pointer.hidden=true;return}
-  // Measure the unrotated pointer. Keep space for its animated travel and
-  // aim the tip at the edge of the target, even on narrow phones.
-  pointer.hidden=false
-  const w=pointer.offsetWidth,h=pointer.offsetHeight,room=w+10,reach=w/2+3
-  const left=r.left-box.left,right=box.right-r.right
-  const dir=left>=room?0:right>=room?180:r.top-box.top>=room?90:-90
-  const clamp=(n,max)=>Math.max(h/2,Math.min(n,max-h/2))
-  const px=(dir===0?left-reach:dir===180?r.right-box.left+reach:clamp(x-box.left,box.width))-w/2
-  const py=(dir===90?r.top-box.top-reach:dir===-90?r.bottom-box.top+reach:clamp(y-box.top,box.height))-h/2
-  pointer.style.transform='translate('+Math.round(px)+'px,'+Math.round(py)+'px) rotate('+dir+'deg)'
- }
- function scroll(){if(current&&!frame)frame=requestAnimationFrame(()=>{frame=0;position()})}
- function onClick(e){if(current?.dataset?.feature==='leave'&&current.contains(e.target))trade=true;if(current?.contains(e.target)){clicked=current;indicate(null)}}
- root.addEventListener('click',onClick,true);root.addEventListener('scroll',scroll,true)
  function target(n){
   const step=n.step,way=step?.ways?.[0]||step
   if(!way||s.navOff)return
@@ -193,11 +153,15 @@ export function coach(root,s){
  }
  return {sync(n){
   const id=[n.q?.id,n.q?.state,n.step?.i,n.step?.have].join('|')
-  if(id!==last){clicked=auto=null;trade=false;last=id}
+  if(id!==last){cue.reset('quest');auto=null;trade=false;last=id}
   const el=target(n)||null
-  if(el!==clicked)clicked=null
-  indicate(el)
+  if(el&&el!==auto&&el.closest('.list18,.bw-win,.bw-pan')){
+   auto=el;el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
+  }
+  const key=[id,el?.dataset.feature,el?.dataset.station,el?.id,el?.getAttribute('aria-label')||el?.textContent.trim()].join('|');
+  cue.show('quest',el,key,1,()=>{if(el?.dataset.feature==='leave')trade=true})
  },dispose(){
-  root.removeEventListener('click',onClick,true);root.removeEventListener('scroll',scroll,true);cancelAnimationFrame(frame);indicate(null);pointer.remove();if(trade&&last.startsWith('pip-12|'))followTrade()
+  cue.dispose();
+  if(trade&&last.startsWith('pip-12|'))followTrade()
  }}
 }

@@ -6,7 +6,8 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
  const button=(name,fn,cls)=>{const el=node("button",name,cls);el.type="button";if(typeof fn==="function")el.onclick=fn;return el};
  const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
  const remember=(k,t="1")=>{try{localStorage.setItem(k,t)}catch{}};
- const qs=s=>document.querySelector(s);
+ let pointerModule;
+ const guidePointer=()=>pointerModule??=import("./boardwalk/point654.js");
  const prefs=k=>"bw6."+api.me()+"."+k;
  const enabled=()=>window.BWTutorial?.enabled()===true;
  const active=new Set();
@@ -46,7 +47,14 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    d.addEventListener("focusin",()=>hold(true));
    d.addEventListener("focusout",()=>queueMicrotask(()=>hold(d.contains(document.activeElement))));
    d.show();document.activeElement?.blur()
-  }else{hold(true);d.showModal()}
+  }else{
+   hold(true);d.showModal();
+   if(window.BWPad?.mode()==="pad")requestAnimationFrame(()=>{
+    if(!d.open||document.activeElement!==x)return;
+    const buttons=[...d.body.querySelectorAll("button,input,select")].filter(control=>!control.disabled&&control.offsetWidth);
+    (buttons.find(control=>control.matches(".bw6-gold,[data-primary654]"))||buttons[0])?.focus({preventScroll:true})
+   })
+  }
   d.addEventListener("close",()=>{active.delete(d);hold(false);d.remove();cleanup?.()},{once:true});
   d.addEventListener("keydown",e=>{if(soft&&e.key==="Escape")d.close();e.stopPropagation()});
   return d
@@ -110,13 +118,13 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
  function avatar(){visit()?.welcome6?.avatar()}
  function removeTip(){
   tip?.remove();tip=null;
-  qs(".bw6-point")?.classList.remove("bw6-point")
+
  }
  function say(key,title,copy,actions=[],target,animate){
   const parent=visit()?.el;if(!parent||!enabled())return;
   if(tip?.dataset.key===key&&tip.isConnected&&tip.querySelector("b + span")?.textContent===copy)return;
   removeTip();tip=node("aside",null,"bw6-tip");tip.dataset.key=key;tip.setAttribute("aria-live","polite");
-  if(target){const t=parent.querySelector(target);if(t){t.classList.add("bw6-point");t.scrollIntoView({block:"nearest"})}}
+  if(target)tour?.point("instruction",target,key);
   if(animate){
    const hand=node("span",null,"bw6-hand "+animate);
    hand.innerHTML='<svg viewBox="0 0 48 56" fill="#ffefd2" stroke="#643c26" stroke-width="2.6" stroke-linejoin="round"><path d="M16 27V7a4 4 0 0 1 8 0v14a4 4 0 0 1 8 0v3a4 4 0 0 1 7 2v2a4 4 0 0 1 6 3v9l-7 12H19L4 33c-3-6 3-9 7-5l5 5z"/></svg>';
@@ -128,7 +136,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
  }
  const kaiStop="kaiGuide";
  const stops=[
-  ["prize","wheel516","Spin the Prize Wheel","Walk forward and follow the arrows. Win tickets and your first vault."],
+  ["prize","wheel516","Spin the Prize Wheel","Select Prize Wheel, then Spin for free to win tickets and your first vault."],
   ["vault","vaultlive","Open your free vault","Choose Normal Item, then Open saved. Watch your first prize appear."],
   ["item","itemwheel517","Spin the Item Wheel","Win a wearable. Choose Wear to try it on."]
  ];
@@ -150,6 +158,37 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   const touch=()=>window.BWPad?.mode()==="touch"||matchMedia("(pointer:coarse)").matches;
   const isPad=()=>window.BWPad?.mode()==="pad";
   const root=v.el;
+  let pointers;
+  guidePointer().then(module=>{if(live())pointers=module.tutorialPointer(root)}).catch(()=>{});
+  const controlIn=(scope,selector)=>[...scope.querySelectorAll(selector)].find(b=>b.offsetWidth&&!b.disabled&&!b.closest('[hidden]'));
+  t.point=(channel,selector,key,done)=>{
+   const target=selector&&controlIn(root,selector);
+   pointers?.show(channel,target,key,2,done);
+  };
+  function welcomeCue(stop,guide,onOverlay){
+   if(!pointers)return;
+   if(!guide){
+    pointers.show("welcome",null);pointers.show("instruction",null);return
+   }
+   let target=null;
+   const id=stop?.[1];
+   const panel=v.win?.el||document.querySelector("#wvDialog516[open]");
+   if(id&&panel){
+    const title=panel.getAttribute("aria-label")||panel.querySelector("h2,h3")?.textContent||"";
+    if(id==="wheel516"&&/prize wheel/i.test(title))target=controlIn(panel,".wh516-btn");
+    if(id==="itemwheel517"&&/item wheel/i.test(title))target=[...panel.querySelectorAll("button")].find(b=>!b.disabled&&b.offsetWidth&&/^spin/i.test(b.textContent.trim()));
+    if(id==="vaultlive"&&/vault/i.test(title))target=controlIn(panel,'button[data-vl="paid"],button[data-vault="paid"]')||
+     [...panel.querySelectorAll("button")].find(b=>!b.disabled&&b.offsetWidth&&/^Open saved/i.test(b.textContent.trim()));
+   }
+   if(id&&!onOverlay)target=controlIn(root,'button[data-station="'+id+'"]');
+   if(!stop&&!onOverlay&&ctrlAvailable())target=controlIn(root,'[data-station="surfer"],[data-station="kaiGuide"]');
+   pointers.show("welcome",target,target&&[id,target.dataset.vl,target.dataset.station,target.textContent.trim()].join("|"),3)
+  }
+  function ctrlAvailable(){
+   const ctrl=window.BWTutorial,quest=ctrl?.quest();
+   return seen("findKai")&&!t.flags.kai&&(!quest||quest.id!=="kai-01"||quest.state==="open")&&ctrl?.at(kaiStop)
+  }
+
   const shopButton=button("Shop",()=>shop(),"bw6-shop");
   shopButton.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Shop';
   shopButton.dataset.feature="shop6";shopButton.title="Shop";root.append(shopButton);t.launch=shopButton;
@@ -183,9 +222,11 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    if(!t.menu)t.menu=1;
    const i=t.menu-1,tab=tabs[i];
    if(!tab)return false;
-   if(tip?.dataset.key!=="settings"+i)root.querySelector("#bw-tab-"+i)?.click();
-   const skip=()=>{mark("settings");t.menu=0};
-   say("settings"+i,tab[0],tab[1],[[i===4?"Done":"Next",()=>i===4?skip():t.menu++],["Dismiss",skip]],"#bw-tab-"+i);return true
+   const selector="#bw-tab-"+i;
+   const selected=root.querySelector(selector)?.getAttribute("aria-selected")==="true";
+   const next=()=>{if(i===4){mark("settings");t.menu=0}else t.menu++};
+   t.point("instruction",selected?null:selector,"settings"+i,next);
+   say("settings"+i,tab[0],tab[1],selected?[[i===4?"Done":"Next",next]]:[]);return true
   };
   const now=()=>performance.now();
   function update(){
@@ -201,7 +242,8 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    const findingKai=!kaiStarted&&seen("findKai")&&!seen("kaiVisit");
    const route=guide?(stop?.[1]||(findingKai?kaiStop:null)):null;
    if(t.step!==route||t.ctrl!==ctrl){ctrl.route(route);t.step=route;t.ctrl=ctrl;if(route)track("stop",route)}
-   if(!f.intro||blocked||document.hidden){removeTip();return}
+   welcomeCue(stop,guide&&!document.hidden,blocked);
+   if(!f.intro||blocked||document.hidden){pointers?.show("instruction",null);removeTip();return}
    if(!guide){removeTip();return}
    if(v.menu){
     if(f.kai&&!seen("settings"))t.stepMenu();else removeTip();
@@ -225,8 +267,15 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
     if(findingKai&&!seen("kaiVisit"))return say("meetKai","Meet Kai at Surf School","Talk to Kai and choose Accept when you’re ready.",[["Dismiss",()=>mark("kaiVisit")]]);
     removeTip();return
    }
-   if(!f.mack&&!seen("settings"))return say("menufalse","On your way to Mack","Choose Settings to adjust voice, sound and controls.",[["Dismiss",()=>mark("settings")]],'[data-feature="settings"]');
-   if(f.mack&&!seen("avatar"))return say("avatarfalse","Make your look your own","Choose Avatar on the right. Pick a style and save it.",[["Later",()=>mark("avatar")]],'[data-feature="edit6"]');
+   if(!f.mack&&!seen("settings")){
+    t.point("instruction",'[data-feature="settings"]',"open-settings");
+    return say("menufalse","On your way to Mack","Choose Settings to adjust voice, sound and controls.")
+   }
+   if(f.mack&&!seen("avatar")){
+    t.point("instruction",'[data-feature="edit6"]',"open-avatar");
+    return say("avatarfalse","Make your look your own","Choose Avatar on the right. Pick a style and save it.")
+   }
+   pointers?.show("instruction",null);
    if(t.upsell)return say("outfits","New looks and décor","Did you know you can buy Normal & Premium Vaults anytime in the Shop, on the pier, or from your inventory for new outfits and house decor?",[["Shop",()=>{t.upsell=false;shop("Vaults")}],["Got it",()=>t.upsell=false]]);
    if(f.mack&&!f.decor&&!seen("home"))return say("home","Meet Juniper on Shore Street","Your Starter Home is free. Enter and open Displays to place your first item.",[["Preview homes",()=>{mark("home");shop("Homes")}],...dismiss("home")]);
    if(f.decor&&!f.hustle&&f.quests?.["dot-01"]&&!seen("tickets"))return say("hustle","Ticket Hustle","Did you know you can buy Tickets anytime in the Shop—starting at $0.99?",[["Ticket Shop",()=>{mark("tickets");shop("Tickets")}],["Keep earning",()=>mark("tickets")]]);
@@ -240,6 +289,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    if(t.done!==done){t.done=done;t.changed()}
    update()
   },240);
+  if(v.welcomeStart654)t.flags=v.welcomeStart654;
   t.refresh()
  }
  function unmount(){

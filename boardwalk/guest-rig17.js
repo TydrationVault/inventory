@@ -7,6 +7,7 @@ import {InstancedBufferAttribute} from './coast-instances.js';
 const dyeStart=368,row=400;
 const bins={
  'face/skull':[0,0,4,4],'face/eyes':[4,0,2,2],'face/closed':[6,0,2,2],
+ 'face/brows':[0,6,2,2],'face/mouth':[2,6,2,2],
  hair:[4,2,4,2],body:[0,4,4,1],top:[4,4,2,2],bottom:[6,4,2,2],
  hat:[0,5,2,2],glasses:[2,5,2,2],shoes:[4,6,2,2],back:[6,6,2,2]
 };
@@ -87,7 +88,7 @@ function geometry(parts,unit,capacity){
  const ids=new Uint8Array(counts*4),weights=new Uint8Array(counts*4),dye=new Uint16Array(counts*3),indices=[];
  let vertices=0;
  for(const {mesh,x,offset,pigment,x0,y0,w,h} of parts){
-  if(unit>.029&&(x.slot==='face/closed'||x.slot==='face/eyes'||x.slot==='glasses'))continue;
+  if(unit>.029&&x.slot==='glasses')continue;
   const g=mesh.geometry,A=g.attributes,P=A.position.array,N=A.normal.array,U=A.uv.array;
   const J=A.ids?.array,W=A.weights?.array,table=new Int32Array(P.length/3).fill(-1);
   const source=unit?simplify(g,x.slot,unit):g.index.array;
@@ -218,7 +219,7 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete){
    g.frame17=frame;
    rig.sample(g,t);
    const start=slot*row*4;
-   const blink=(t+g.id*.723)%(3.27+.31*(g.id%5))<.106;
+   const blink=distance<medium&&(t+g.id*.723)%(3.27+.31*(g.id%5))<.106;
    for(const {x,mesh,offset,pigment} of parts){
     const at=start+offset*12;
     if(x.slot==='back'&&(g.bench||g.ball))data.fill(0,at,at+12);
@@ -233,10 +234,13 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete){
     else if(x.slot==='hat')data.set(shirts[(style+4)%shirts.length],k);
     else if(x.slot==='body'||x.slot==='face/skull'||x.slot==='face/eyes'||x.slot==='face/closed')
      data.set(complexions64[(g.id*7)%complexions64.length],k);
-    else if(x.slot==='hair')data.set(hair64[(g.id*5+3)%(g.s<.87?9:hair64.length)],k);
+    else if(x.slot==='face/mouth')U.base.value.toArray(data,k);
+    else if(x.slot==='hair'||x.slot==='face/brows')data.set(hair64[(g.id*5+3)%(g.s<.87?9:hair64.length)],k);
     else if(x.slot==='shoes')data.set(trunks[(style+3)%trunks.length],k);
     else U.base.value.toArray(data,k);
-    U.accent.value.toArray(data,k+4);data[k+3]=+blink
+    if(x.slot==='face/mouth')data.set(complexions64[(g.id*7)%complexions64.length],k+4);
+    else U.accent.value.toArray(data,k+4);
+    data[k+3]=+(blink&&distance<medium)
    }
    texture.needsUpdate=true
   }
