@@ -628,8 +628,8 @@ export function quests517(kit,first){
   const mode=device18(),pad=mode==='pad',touch=mode==='touch',inHall=!!window.hall516?.inside;
   const how=s.how,way=s.ways?.[0],match=way?.match||{},event=s.event||way?.event;
   const menu=(row,shortcut)=>pad&&shortcut?shortcut:(touch?'Tap ':'Choose ')+row;
-  const bag=menu('Backpack','Press {bag}'),book=menu('Quests','Press {menu} → Quick → Harbor Book');
-  const wallet=menu('Wallet','Press {menu} → Quick → Wallet');
+  const bag=menu('Backpack','Press {bag}'),book=menu('Menu → Quests','Press {menu} → Quests');
+  const wallet=menu('the Ticket or Pearl balance','Press {menu} → Wallet');
   const raw=typeof how==='string'?how:how?.[pad?'pad':touch?'touch':'kb']||how?.kb||how?.touch||'';
   const more=event==='shown'?(list(s.ways).length>5?' Themes: sea, beach, food, sports, toys, animals, garden or yellow.':'')+' Already on display? Put it up once more and it counts.':s.tip||'';
   if(s.lesson){
@@ -653,22 +653,22 @@ export function quests517(kit,first){
   }else if(event==='open'){
    switch(match.window){
     case 'bag': line=bag+(mode==='kb'?' or press Tab.':'.');break;
-    case 'myvault': line=bag+', then My Vault.';break;
+    case 'myvault': line=bag+', then Collectibles & Boosters.';break;
     case 'cooler': line=bag+', then Fish.';break;
-    case 'map': line=menu('Map','Press {menu} → Quick → Boardwalk map')+'. Pick a pin to follow it.';break;
+    case 'map': line=menu('Map','Press {menu} → Map')+'. Pick a pin to follow it.';break;
     case 'howto': line=book+', then How to Play.';break;
     case 'book': line=book+'.';break;
-    case 'players': line=menu('Players','Press {menu} → Quick → Players')+'.';break;
+    case 'players': line=menu('Menu → Players','Press {menu} → Players')+'.';break;
     case 'chat': line=touch?'Tap Chat at the bottom left.':pad?'Press {chat}.':'Press Enter or click Chat at the bottom left.';break;
-    case 'inbox': line=touch?'Tap Chat at the bottom left, then Inbox.':pad?'Press {menu} → Quick → Inbox.':'Press Enter, then click Inbox.';break;
-    case 'controls': line=menu('Settings → Controls','Press {menu}, then Controls')+'.';break;
-    case 'voice': line=menu('Settings → Sound','Press {menu}, then Sound')+'. Read Proximity voice.';break;
+    case 'inbox': line=touch?'Tap Chat at the bottom left, then Inbox.':pad?'Press {menu} → Inbox.':'Press Enter, then click Inbox.';break;
+    case 'controls': line=menu('Menu → Settings → Controls','Press {menu} → Settings → Controls')+'.';break;
+    case 'voice': line=menu('Menu → Settings → Sound','Press {menu} → Settings → Sound')+'. Read Proximity voice.';break;
     case 'wallet': line=wallet+'.';break;
     case 'exchange': line=wallet+', then Exchange.';break
    }
   }else if(event==='setting'){
    const camera=match.key==='camera',tab=camera?'Camera':'Sound';
-   line=menu('Settings → '+tab,'Press {menu}, then '+tab)+'. '+(camera?'Adjust '+(pad?'Controller':touch?'Touch':'Mouse')+' speed.':'Move a sound slider.')
+   line=menu('Menu → Settings → '+tab,'Press {menu} → Settings → '+tab)+'. '+(camera?'Adjust '+(pad?'Controller':touch?'Touch':'Mouse')+' speed.':'Move a sound slider.')
   }else if(event==='rental'&&match.phase==='end'&&!match.kind){
    line='Visit the marina for a jet ski or ATV Rentals for an ATV. Ride, then choose End Ride.'
   }else if(event==='worn'){
@@ -676,15 +676,15 @@ export function quests517(kit,first){
   }else if(event==='said_hello'&&touch){
    line='Tap Chat at the bottom left, type hello, then tap Send.'
   }else if(event==='traded_up'){
-   line=menu('Settings → Leave')+'. On the website, open My Vault and choose Trade Up.'
+   line=menu('Menu → Settings → Leave')+'. On the website, open My Vault and choose Trade Up.'
   }
   line=line.replace(/^Tap the bag/i,'Tap Backpack')
    .replace(/^Bag, /,bag+', ')
    .replace(/(At home )tap Home menu/,'$1tap Home')
    .replace(/^Tap Guide to/,'Tap Tutorials to')
-   .replace(/^Tap your dog or the paw/,'Tap your dog or Dogs')
-   .replace(/^Select your dog or the paw/,'Choose your dog or Dogs')
-   .replace(/^Open Map,/,menu('Map','Press {menu} → Quick → Boardwalk map')+',')
+   .replace(/^Tap your dog or the paw/,'Tap your dog or Animal')
+   .replace(/^Select your dog or the paw/,'Choose your dog or Animal')
+   .replace(/^Open Map,/,menu('Map','Press {menu} → Map')+',')
    .replace(/on the Map\./g,'in Map.')
    .replace(/a booth on the round pier/g,'a game booth along the pier')
    .replace(/Tap the speech bubble/g,'Tap Chat at the bottom left');
@@ -927,8 +927,8 @@ export function quests517(kit,first){
    for(const [icon,title,detail] of [
     ['compass','Move and explore',controls],
     ['flag','Follow a story','Choose Active, then Show Me the Way. Turn Tutorials on for gold arrows, or off for a yellow check above your quest giver. Return to collect your reward.'],
-    ['shelf','Find your tools',mode==='pad'?'Open Quick for the Harbor Book and Boardwalk map. Use the Bag and Emotes controls for items and gestures.':'Use the HUD for Map, Backpack, Emotes, Dogs and Quests. Find Controls in Settings. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
-    ['vault','Tickets and Pearls','Spend Tickets on rides and prizes. Earn Pearls through stories and use them for special rewards.'],
+    ['shelf','Find your tools',mode==='pad'?'Open Menu for Quests and Map. Use the Bag and Emotes controls for items and gestures.':'Use Map, Backpack and Animal on the HUD. Open Menu for Emotes and Quests. Find Controls in Settings. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
+    ['vault','Tickets and Pearls','Spend Tickets on rides and prizes. Sell fish for Pearls and spend them at Bait & Tackle.'],
     ['game','On the pier','Play carnival games, go fishing or try a ticket wheel. Find the Vault on the right of the compass and the fishing pier straight ahead.'],
     ['guests','Beyond the pier','Rent a ride on the beach, train at the Arena or decorate your home. The Characters tab shows who can help.']
    ])parts.push(box('hb18-note',boxIcon(icon),box('q517-info',el('b','',title),el('p','',detail))));
@@ -1116,6 +1116,7 @@ export function quests517(kit,first){
   if(!alive())return;
   for(let i=said.length;i--;)if(said[i][0]===q.id)said.splice(i,1);
   if([folk[q.person].key,led].includes(kit.target()))lead517(null);
+  S.v.money43?.accepted('quest517_claim',{p_req:request('c',q.id)},r);
   kit.balance(r);window.BWPass38?.refresh();
   if(q.id!=='showcase')recent26=q.id;
   moving=true;await pull();moving=false;
@@ -1179,7 +1180,7 @@ export function quests517(kit,first){
   };
   const mode=device18();
   say('story.book','Your story line','The arrow at the top shows the next step. Expand it for directions.',
-   mode==='pad'?'Use Quick → Harbor Book.':mode==='touch'?'Tap Quests for details.':'Press J or choose Quests for details.');
+   mode==='pad'?'Use Menu → Quests.':mode==='touch'?'Tap Menu → Quests for details.':'Choose Menu → Quests for details.');
   const s=current(q),l=s&&lessonsFor[s.event];
   if(l)say(...l)
  }
@@ -1359,7 +1360,7 @@ export function quests517(kit,first){
   return hit
  }
  // What the player has open right now, by the names the stories use.
- const TITLES={'Map · Choose a stop':'map','Boardwalk Guide':'guide','Players':'players','Boardwalk wallet':'wallet','Activities':'howto','How to play':'howto','Pier Supply':'pipshop','Prize Shop':'prizes','Shore Street':'homes','Wardrobe':'wardrobe','My Character':'wardrobe','Room style':'roomstyle','Home shelves':'shelves','Beach Rentals':'rentals','Food bowls':'dogfood','Dog treats':'treats','Adopt a dog':'dogs','Pet preview':'dogs','My Vault':'myvault','Displays':'displays','Private inbox':'inbox','Sand sculptures':'sand','Guests & privacy':'guests','Ticket exchange':'exchange','My bag':'bag','Name & collar':'collar'};
+ const TITLES={'Map · Choose a stop':'map','Boardwalk Guide':'guide','Players':'players','Boardwalk wallet':'wallet','Activities':'howto','How to play':'howto','Pier Supply':'pipshop','Prize Shop':'prizes','Shore Street':'homes','Wardrobe':'wardrobe','My Character':'wardrobe','Room style':'roomstyle','Home shelves':'shelves','Beach Rentals':'rentals','Food bowls':'dogfood','Dog treats':'treats','Adopt a dog':'dogs','Pet preview':'dogs','My Vault':'myvault','Displays':'displays','Private inbox':'inbox','Sand sculptures':'sand','Guests & privacy':'guests','Ticket exchange':'exchange','Backpack':'bag','Name & collar':'collar'};
  const TACKLE={Quests:'fishgoals',Guide:'fishguide',Gear:'gear',Sell:'sell'},SET=['voice','','','controls'];
  function windowsOpen(){
   const out=[],w=S.v.win;
@@ -1373,9 +1374,9 @@ export function quests517(kit,first){
    if(TITLES[t])out.push(TITLES[t]);
    if(t===BOOK){out.push('book');if(w.body.querySelector('[data-page=help][aria-pressed=true]'))out.push('howto')}
    if(t==='Bait & Tackle'){const k=TACKLE[w.body.querySelector('.bf510-tabs [aria-pressed=true]')?.textContent];if(k)out.push(k)}
-   if(t==='My bag'){
+   if(t==='Backpack'){
     const k=w.body.querySelector('.bb-tabs [aria-pressed=true]')?.textContent;
-    if(k==='Fish')out.push('cooler');if(k==='My Vault')out.push('myvault')
+    if(k==='Fish')out.push('cooler');if(k?.startsWith('Collectibles')||k?.startsWith('Vaults'))out.push('myvault')
    }
    if(t==='Prize Shop'&&w.body.querySelector('.crest515')?.offsetWidth)out.push('capes');
    if(t==='The Vault'&&w.body.querySelector('.wv-odds,.wv-summary')?.offsetWidth)out.push('odds')

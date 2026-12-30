@@ -110,7 +110,7 @@ export function buildSky683(root,signal,scene,sailing=false){
  // Measure only when the HUD changes size. The pinned quest and side
  // rails can occupy very different areas between 85% and 150% scale.
  const hud=root.closest('#bw')||root;
- let edge=0,top=0,track=0,layout=true;
+ let edge=0,top=0,track=0,layout=true,wallet;
  const observer=new ResizeObserver(()=>layout=true);
  const tracker=hud.querySelector('.tracker18'),tile=hud.querySelector('.quick63 button'),ride=hud.querySelector('.mob682');
  for(const el of [layer,tracker,tile,ride])if(el)observer.observe(el);
@@ -134,11 +134,17 @@ export function buildSky683(root,signal,scene,sailing=false){
   if(fade>0)layer.style.opacity=1-fade*fade*(3-2*fade);
   const small=w<=650||h<=535,diameter=sailing?(small?25:34):small?46:60,label=sailing?21:small?28:33,head=diameter+label+2;
   const alpha=fade<=0?1:1-fade*fade*(3-2*fade);
+  if(!wallet?.isConnected){
+   wallet=hud.querySelector('.funds43')
+   if(wallet){observer.observe(wallet);layout=true}
+  }
   if(layout){
    const nav=(tile?.isConnected?tile:hud.querySelector('.quick63 button'))?.getBoundingClientRect();
    const box=(tracker?.isConnected?tracker:hud.querySelector('.tracker18'))?.getBoundingClientRect();
    edge=Math.ceil(nav?.right||(small?58:102))+6;
    top=Math.ceil(box?.bottom||0)+10;track=(box?.width||0)/2;
+   const funds=wallet?.getBoundingClientRect();
+   if(funds?.width){top=Math.max(top,Math.ceil(funds.bottom)+8);track=Math.max(track,funds.width/2)}
    const rental=ride?.getBoundingClientRect();
    if(rental?.width&&rental.top<h*.25){
     top=Math.max(top,Math.ceil(rental.bottom)+10);track=Math.max(track,rental.width/2)

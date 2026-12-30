@@ -66,6 +66,25 @@ function shell(T){
   decal([0,-.054],[s*.082,-.054],[0,-.071],[s*.077,-.071],glow,.006);
   decal([s*.078,.082],[s*.107,.082],[s*.092,.101],[s*.092,.101],glow,.006)
  }
+ // Precision rivets and vent inserts flanking the split rear rails.
+ for(const s of sides){
+  for(const z of [-.392,-.174,.193,.402]){
+   const x=.172*s;
+   const pts=[];
+   for(let i=0;i<=10;i++){
+    const a=i*tau/10;
+    pts.push([.004,.009].map(r=>[x+r*Math.cos(a),rocker(z)+.018,z+r*Math.sin(a)]))
+   }
+   strip(pts,gold)
+  }
+  for(let j=0;j<6;j++){
+   const z=-.61+j*.075;
+   decal([s*.244,z],[s*.285,z+.023],[s*.244,z+.009],[s*.285,z+.032],silver,.015)
+  }
+  for(const z of [-.163,.16]){
+   decal([0,z-.006],[s*.139,z-.006],[0,z+.006],[s*.139,z+.006],gold,.003)
+  }
+ }
  // An oscillating plasma heart floats between two open, canted gimbals.
  function ring(y,radius,width,tilt,kind,start=0,end=tau){
   const rows=[];
@@ -129,17 +148,19 @@ const fragment=light+`
   float rim=pow(1.-clamp(dot(N,V),0.,1.),3.);
   vec3 r=reflect(-V,N);
   float band=smoothstep(.02,.73,r.y+.19*r.x);
+  float rail=1.-smoothstep(.0,.06,abs(r.y+.26*r.x-.64));
   float strip=pow(.5+.5*sin(13.*r.x+7.*r.y+3.6*p.z+.46*clock),14.);
   float metal=.48+.25*N.y+.61*band+.36*strip+.6*rim;
   vec3 lamp=neon(p.z);
   vec3 col;
   if(kind<.5)col=vec3(.008,.023,.071)*metal+vec3(.018,.039,.069)*strip+rim*vec3(.05,.26,.33);
   else if(kind<1.5)col=vec3(.008,.25,.49)*metal+.13*strip+.08*rim;
-  else if(kind<2.5)col=vec3(.95,.47,.095)*metal+vec3(.28,.28,.18)*strip;
+  else if(kind<2.5)col=vec3(.95,.47,.095)*metal+vec3(.28,.28,.18)*(strip+rail);
   else if(kind<3.5)col=lamp*(1.22+.2*power)+.07*strip+.15*power;
   else if(kind<4.5){
-   float grooves=sin((p.z-abs(p.x)*.49)*315.);
-   col=vec3(.019,.042,.077)*(.99+.4*grooves)*metal;
+   float grooves=.6*sin((p.z-abs(p.x)*.49)*315.)+.4*cos((p.z+abs(p.x)*.49)*315.);
+   float inset=1.-smoothstep(.0006,.003,abs(abs(p.x)-.121));
+   col=vec3(.019,.042,.077)*(.99+.4*grooves)*metal+inset*(.28*lamp+.25);
   }else if(kind<5.5){
    float wave=sin(42.*p.y+22.*p.z+clock*4.+3.*cos(p.x*51.+clock*2.));
    float wave2=sin(78.*p.y-23.*p.x-clock*3.);

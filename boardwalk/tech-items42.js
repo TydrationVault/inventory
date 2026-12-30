@@ -12,4 +12,4 @@ export const techItems42=[
  ['tydal-sovereign','The Tydal Sovereign',45000,'Rides','Ride now',0,'Glide over land and water with Hyper-Boost, ollies and kickflips.']
 ].map(([key,name,tickets,section,action,cool,description])=>({key,name,tickets,section,action,cool,description}));
 export const techItem42=k=>techItems42.find(i=>i.key===k);
-export const techIcon42=k=>techItem42(k)?'boardwalk/previews42/'+k+'.webp':'';
+export const techIcon42=k=>techItem42(k)?'boardwalk/previews43/'+k+'.webp':'';

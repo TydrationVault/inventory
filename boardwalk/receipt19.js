@@ -91,7 +91,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
  const save=()=>{try{localStorage.setItem(tag,JSON.stringify({pending,seen:seen.slice(-180)}))}catch{}};
  const newCount=shop=>street.filter(r=>r.shop===shop&&r.unread&&(!r.until||r.until>Date.now())).length;
  function paint(){
-  for(const [id,n] of [['edit6',newCount('city')],['dogs',newCount('paws')],['bag',pending.reduce((n,r)=>n+(r.vault?Number(r.qty)||1:1),0)]]){
+  for(const [id,n] of [['edit6',newCount('city')],['dogs',newCount('paws')],['bag',newCount('city')+newCount('paws')+pending.reduce((n,r)=>n+(r.vault?Number(r.qty)||1:1),0)]]){
    const target=host.querySelector('[data-feature="'+id+'"]');if(!target)continue;
    let badge=target.querySelector('.new19');
    if(!n){badge?.remove();target.removeAttribute('aria-description');continue}
@@ -162,6 +162,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
    if(signal.aborted)return;
    safely(()=>globalThis.BWBag?.hold19?.(false));
    if(openNow)safely(()=>globalThis.bwVaults21.open(first.vault));
+   else if(inspect&&cash&&first.art==='ticket')safely(()=>BWK._.S?.welcome6?.wallet());
    else if(inspect&&first.vault)safely(()=>globalThis.BWBag.view19("Vaults",first.vault));
    else if(inspect&&(board||gadget))safely(()=>globalThis.BWBag.view19('All',null,
     [...pending.filter(r=>r.art===first.art),...pending.filter(r=>r.art!==first.art)].map(r=>({...r}))));
@@ -174,7 +175,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   const gadget=!board&&globalThis.BWTech42?.item(first.art);
   const direct=gadget?btn(actions,'Equip now',()=>{close();if(typeof BWK!=="undefined")BWK._?.S?.win?.close();globalThis.BWTech42?.equip(first.art)},'view19'):board?btn(actions,'Ride now',()=>{close();globalThis.BWBag?.ride29?.()},'view19'):
    first.vault&&btn(actions,'Open Vault',()=>close(false,true),'view19');
-  const more=btn(actions,shop==='city'?'View in Wardrobe':'View in Inventory',()=>close(true),direct?'':'view19');
+  const more=btn(actions,cash&&first.art==='ticket'?'View Wallet':'View in Inventory',()=>close(true),direct?'':'view19');
   btn(actions,direct?'Save for Later':'Continue',cancel).setAttribute('aria-label','Close');
   body.append(top,tiles,status,actions);dlg.oncancel=e=>{e.preventDefault();cancel()};dlg.onkeydown=e=>e.stopPropagation();
   active=cancel;host.append(dlg);
@@ -262,8 +263,8 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
    for(const name of events)node.addEventListener(name,interact,true)
   },disconnect(){for(const node of pending.keys())stop(node);io?.disconnect()}}
  }
- function bag(node){
-  if(!pending.some(r=>!r.vault)||!node)return;
+ function bag(node,include=()=>true){
+  if(!pending.some(r=>!r.vault&&include(r))||!node)return;
   const box=el('div','');box.style.gridColumn='1/-1';
   box.append(el('b','','New purchases'));
   const io=watch39(node=>box.contains(node),node=>{
@@ -271,14 +272,14 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   });
   observer?.disconnect();observer=io;
   for(const r of pending){
-   if(r.vault)continue;
+   if(r.vault||!include(r))continue;
    const item=el('div','news19 fresh23'),img=el('div','picture19'),text=el('div','');
-   item.dataset.ref=r.ref;text.append(el('strong','',r.name),el('small','',r.detail||'Purchased'));pictogram(r,img);
+   item.tabIndex=0;item.dataset.ref=r.ref;text.append(el('strong','',r.name),el('small','',r.detail||'Purchased'));pictogram(r,img);
    item.append(img,text);box.append(item);io.observe(item)
   }
-  node.prepend(box);
+  node.append(box);
   const first=box.querySelector('.news19');
-  if(first){first.tabIndex=-1;first.setAttribute('aria-label','New purchase · '+first.innerText)}
+  if(first){first.setAttribute('aria-label','New purchase · '+first.innerText)}
  }
  function seenVault(kind){
   if(signal.aborted||!kind)return;
@@ -288,8 +289,6 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
  }
  // Resolve from this account's live unread state, independent of badge DOM timing.
  function inspect(id){
-  const shop=id==='edit6'?'city':id==='dogs'?'paws':null;
-  if(shop&&newCount(shop)&&globalThis.bwStreet17){view(shop);return true}
   if(id==='bag'&&pending.length&&globalThis.BWBag){
    const vault=pending[0].vault;
    globalThis.BWBag.open({tab:vault?'Vaults':'All',vaultKind:vault,fresh:pending.map(r=>({...r}))});
@@ -301,7 +300,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   if(signal.aborted||!refs.length)return;
   pending=pending.filter(r=>!refs.includes(r.ref));save();paint()
  }
- const api={record,bag,paint,watch39,seenVault,newCount,resume,inspect,viewed,update:rows=>{street=rows;paint()}};
+ const api={record,bag,paint,watch39,seenVault,newCount,resume,inspect,viewed,unread43:()=>pending.map(r=>({...r})),stopBag43:()=>{observer?.disconnect();observer=null},update:rows=>{street=rows;paint()}};
  globalThis.bwReceipts19=api;
  signal.addEventListener('abort',()=>{active?.();observer?.disconnect();style.remove();fast?.remove();queue=[];if(globalThis.bwReceipts19===api)delete globalThis.bwReceipts19},{once:true});
  return api

@@ -1,6 +1,10 @@
 import * as T from './three.js?v=18a1fb25';
 import {signTexture,printLayer} from './sign-resolution.js';
-import {tech42,techFixtures42} from './tech-layout42.js';
+import {tech42,techFixtures42,nearTech42} from './tech-layout42.js';
+import {techItem42} from './tech-items42.js';
+import {styleVisitor} from './visitor-closet24.js';
+import {person,dispose} from './person.js?v=18cdd21ccb';
+import {staff32} from './staff32.js';
 import {gadget42} from './tech-art42.js';
 import {displayLight26} from './showroom26.js';
 import {lettering19} from './retail-floor19.js';
@@ -211,16 +215,16 @@ function fixtures42(b,sign){
   if(side){
    for(const t of sides){
     const end=z+t*(d/2+.014);
-    for(const u of sides)box(x+u*.54,1.59,end,.038,2.432,.03,accent);
+    for(const u of sides)box(x+u*(w/2-.135),1.59,end,.038,2.432,.03,accent);
     for(let j=0;j<5;j++)box(x,1.33+.111*j,end,.779-.097*j,.04,.037,j===0?ice:steel);
    }
    const front=x-s*(w/2+.003);
-   box(x+.535*s,(h+top)/2,z,.201,h-top,d-.05,petrol);
+   box(x+(w/2-.14)*s,(h+top)/2,z,.201,h-top,d-.05,petrol);
    // Stainless mounting rails, concealed fasteners and recessed shelf lights.
    for(const k of sides)for(const y of [.783,2.619]){
     const u=z+k*(d/2-.224);
-    tube(x+.409*s,y,u,x+.355*s,y,u,.057,.057,steel,14);
-    box(x+.321*s,y,u,.014,.012,.061,black)
+    tube(x+(w/2-.266)*s,y,u,x+(w/2-.32)*s,y,u,.057,.057,steel,14);
+    box(x+(w/2-.354)*s,y,u,.014,.012,.061,black)
    }
    box(x,h-.207,z,w,.414,d,ink);
    sign(section.toUpperCase(),front,2.98,z,d-.113,.375,bg,fg,-s*pi/2);
@@ -229,7 +233,7 @@ function fixtures42(b,sign){
     box(front,1.666,z+t*(d/2-.051),.03,2.194,.056,accent);
     box(x,2.742,z+t*(d/2-.068),w,.06,.054,ice)
    }
-   for(let i=0;i<16;i++)box(x+.406*s,1.659,z+(i-7.5)*d/17,.046,2.137,.034,slate);
+   for(let i=0;i<16;i++)box(x+(w/2-.269)*s,1.659,z+(i-7.5)*d/17,.046,2.137,.034,slate);
    for(const y of [.269,2.729])box(front,y,z,.024,.046,d,accent)
   }else{
    for(const t of sides){
@@ -241,70 +245,184 @@ function fixtures42(b,sign){
   keys.forEach((key,i)=>{
    const center=z+d*((keys.length-1)/2-i)/keys.length;
    const tall=key==='pulse-saber'||key==='glow-wand',bike=key==='volt-bike',board=key==='tydal-sovereign';
+   const clearance=side?w/2-.22:.54;
+   const cx=x-(side?s*.163:0);
    if(side){
-    const r=bike?1.761:.777;
-    torus(x+.371*s,1.636,center,Math.min(r,.887),.046,accent,0,pi/2,0,32);
-    box(x-.096*s,.642,center,.89,.134,r*1.64,black);
-    box(x-.528*s,.64,center,.045,.034,r*1.52,ice);
-    if(!bike){
-     const catchY=tall?.761:1.231;
-     tube(x+.326*s,.721,center,x+.326*s,catchY,center,.035,.035,steel,14);
-     tube(x+.349*s,catchY,center,x-.158*s,catchY,center,.033,.033,steel,14);
-     tube(x-.153*s,catchY,center,x-.153*s,catchY+.08,center,.047,.054,black,14)
-    }
-   }else{
-    tube(x,top,center,x,top+.065,center,.523,.507,black,32);
-    torus(x,top+.066,center,.494,.014,accent,pi/2,0,0,36)
+    // Move the backlight behind the largest swept radius. The bike and
+    // the foil now have room to rotate broadside without hitting a rail.
+    const r=bike?.925:.809;
+    torus(x+(w/2-.336)*s,1.636,center,r,.036,accent,0,pi/2,0,48);
+    torus(x+(w/2-.334)*s,1.636,center,r+.059,.008,steel,0,pi/2,0,48);
    }
-   mounts.push({key,x:X+x-(side?s*.139:0),z:center,
-    base:side?(bike?.718:tall?.752:1.071):1.164,
-    max:tall||board?1.756:bike?2.873:side?1.157:section==='Play'?1.008:.631,
-    tilt:tall?-.36:side||section==='Play'?0:-.24,
-    roll:board?1.254:0,yaw:side?(bike?0:s*.29):section==='Play'?-.52:pi+.225})
+   const radius=side?Math.min(.73,clearance):.524;
+   tube(cx,top,center,cx,top+.096,center,radius,radius-.011,black,48);
+   torus(cx,top+.082,center,radius-.006,.013,accent,pi/2,0,0,48);
+   for(const rad of [.68,.85])torus(cx,top+.096,center,radius*rad,.008,rad<.7?slate:accent,pi/2,0,0,48);
+   // Keep an authored presentation pose inside an independent Y pivot.
+   // Bound clearance along the full rotational sweep.
+   const sub=key==='sea-scooter',play=key==='rc-car';
+   mounts.push({key,section,x:X+cx,z:center,side:s,wall:side,base:top+.096,
+    radius:clearance,max:tall?1.69:board?1.59:bike?1.51:sub?1.45:side?1.075:play?1.025:.782,
+    tilt:tall?-.36:board?1.067:sub?-.17:side?-.09:play?.11:-.20,
+    roll:board?.43:sub?-.07:0,yaw:side?(bike?.36:board?-.96:-s*1.31):play?-.52:pi+.225})
   })
  }
  return mounts
 }
-// Install one real product on each stand. Load only visible, in-range stands.
-// Preserve the authored materials, one-time assembly, and the moving impeller.
-function merchandise(parent,mounts,cam){
- const c=new T.Vector3(),p=new T.Vector3(),size=new T.Vector3();
+// A single reusable label for the nearest in-frame sample. Render it in
+// the scene at normal depth, so walls and other objects still occlude it.
+function priceCard43(parent,cam){
+ const c=document.createElement('canvas');c.width=640;c.height=180;
+ const ctx=c.getContext('2d'),map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+ const geo=new T.PlaneGeometry(1,c.height/c.width);
+ const mat=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:0,toneMapped:false,fog:false});
+ const card=new T.Mesh(geo,mat),view=new T.Vector3();
+ card.visible=false;card.name='Tyde Tech • price';card.renderOrder=3;parent.add(card);
+ let last=null;
+ function print(key){
+  const row=techItem42(key),gold='#ffe088',edge=row.section==='Play'?'#ff9cf2':'#57fff5';
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle='#07182ced';ctx.strokeStyle=edge;ctx.lineWidth=5;
+  ctx.beginPath();ctx.roundRect(7,7,626,147,37);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(296,152);ctx.lineTo(320,174);ctx.lineTo(344,152);ctx.fillStyle=edge;ctx.fill();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+  ctx.font='bold 49px system-ui';ctx.fillText(row.name,320,55,568);
+  ctx.fillStyle=gold;ctx.font='bold 42px system-ui';ctx.fillText(row.tickets.toLocaleString('en-US')+' Tickets',320,114);
+  map.needsUpdate=true;card.userData.sku=key
+ }
+ function update(dt,target,opacity){
+  if(!cam||(!target&&!card.visible))return;
+  if(last!==target&&mat.opacity>.08)opacity=0;
+  else if(target&&last!==target){print(target.key);last=target}
+  mat.opacity+=(opacity-mat.opacity)*(1-Math.exp(-dt*17));
+  card.visible=mat.opacity>.012&&!!last;
+  if(!card.visible)return;
+  const {x,z,y,wall,side}=last;
+  card.position.set(x-(wall?side*.705:0),Math.min(wall?2.591:2.77,y+last.height*.5+.31),z);
+  view.copy(card.position).applyMatrix4(cam.matrixWorldInverse);
+  if(view.z>=-.03){card.visible=false;return}
+  const P=cam.projectionMatrix.elements,r=-view.z/P[5],aspect=cam.aspect;
+  const width=r*Math.min(.699,.97*aspect)*(.82+.18*mat.opacity);
+  // Clamp the card in view space so a peripheral display never crops
+  // the price. Hold the marker just in front of the fixture's top rail.
+  const edge=r*aspect*.96-width*.5;
+  view.x=Math.min(edge,Math.max(-edge,view.x));
+  view.y=Math.min(r*.88-width*.142,Math.max(-r*.81+width*.142,view.y));
+  const lift=Math.max(.52,1-.53/-view.z);
+  card.position.copy(view.multiplyScalar(lift)).applyMatrix4(cam.matrixWorld);
+  card.scale.setScalar(lift*width);
+  card.quaternion.copy(cam.quaternion)
+ }
+ return {update,dispose(){card.removeFromParent();map.dispose();geo.dispose();mat.dispose()}}
+}
+// Share the same fitted staff rig and idle LOD as the neighboring stores.
+// Defer the avatar until the room can actually be seen.
+function counter43(parent,cam,m,signal){
+ let pending=false,retry=0,model,animate;
+
+ const uniform={body:'fem',build:'average',hair:'ponytail',skin:'#bb8159',hairColor:'#1b1e32',
+  top:'polo',topColor:'#18b9ca',bottom:'jeans',bottomColor:'#18304b',hatColor:'#12203e',
+  shoes:'sneakers',shoeColor:'#f3fffc'};
+ return {
+  tick(dt,eye){
+   const z=tech42.desk[1]-1.09;
+   if(Math.abs(eye.z-z)>18||Math.abs(eye.x-X)>9){
+    if(model)model.group.visible=false;
+    return
+   }
+   if(model)model.group.visible=true;
+   if(!model){
+    if(pending||signal.aborted||performance.now()<retry)return;
+    pending=true;
+    person(styleVisitor(uniform,44,'staff'),signal).then(actor=>{
+     if(signal.aborted){dispose(actor.group);return}
+     actor.group.name='Tyde Tech • Cashier';
+     actor.group.position.x=X;actor.group.position.z=z;
+     actor.group.traverse(n=>{n.castShadow=false});
+     animate=staff32(actor,signal);model=actor;parent.add(actor.group);actor.update(0,0,0)
+    }).catch(e=>{
+     if(!signal.aborted){retry=performance.now()+12000;pending=false;console.warn('Tyde Tech staff',e)}
+    });
+    return
+   }
+   const dx=m.x-X,dz=m.z-z;
+   const facing=dz>0&&dz<6?Math.max(-.73,Math.min(.73,Math.atan2(dx,dz))):0;
+   animate(cam,dt);
+   model.group.rotation.y+=(facing-model.group.rotation.y)*(1-Math.exp(-5*dt))
+  },
+  dispose(){if(model)dispose(model.group)}
+ }
+}
+// Compute a tight center from visible geometry and fit an entire rotation
+// inside the pedestal. The minimum bobbing height includes the lowest vertex.
+function fit43(group,item){
+ group.rotation.set(item.tilt,0,item.roll);
+ group.updateMatrixWorld(true);
+ const size=new T.Vector3(),center=new T.Vector3(),bounds=new T.Box3().setFromObject(group,true);
+ bounds.getSize(size);bounds.getCenter(center);
+ const scale=Math.min(item.max/Math.max(.001,size.x,size.y,size.z),item.radius*2/Math.hypot(size.x,size.z));
+ group.scale.setScalar(scale);group.position.copy(center).multiplyScalar(-scale);
+ item.height=size.y*scale;
+ item.y=item.wall?Math.max(1.58,item.base+.125+item.height*.5):item.base+.144+item.height*.5;
+ const pivot=new T.Group();
+ pivot.name='Tyde Tech • '+item.key;
+ pivot.position.set(item.x,item.y,item.z);
+ pivot.rotation.y=item.yaw;
+ pivot.add(group);
+ group.traverse(n=>{n.castShadow=false});
+ item.pivot=pivot;item.model=group;
+ return pivot
+}
+function merchandise(parent,mounts,cam,m,signal){
+ const c=new T.Vector3(),card=priceCard43(parent,cam),staff=counter43(parent,cam,m,signal);
  const bike={x:0,y:0,z:0,yaw:pi,roll:0,crank:0};
  const mobile=matchMedia('(pointer:coarse)').matches;
- let spin=0;
- function mount(item){
-  const {key,x,z,max,tilt,roll,yaw,base}=item;
-  const group=gadget42(key);
-  group.rotation.set(tilt,yaw,roll);
-  const bounds=new T.Box3().setFromObject(group);bounds.getSize(size);bounds.getCenter(p);
-  const k=max/Math.max(.01,size.x,size.y,size.z);
-  group.scale.setScalar(k);group.position.set(x-p.x*k,base-bounds.min.y*k,z-p.z*k);
-  parent.add(group);item.group=group
- }
+ let t=0;
  function update(dt,eye){
-  spin+=dt*2.74;
+  t+=Math.min(.1,dt);
   const P=cam?.projectionMatrix.elements;
+  let nearest=null,distance=2.65,build=null;
+  // Amortize first construction across rendered frames. Prioritize the
+  // closest visible pedestal and reuse its model while the scene lives.
+  let first=Infinity;
+  const inStore=m.z< -28.49&&m.z> -42.7&&Math.abs(m.x-X)<a&&Math.abs(m.y||0)<1;
+  const department=inStore&&nearTech42(m.x,m.z)?.section;
   for(const item of mounts){
-   const {x,z,max,base,key}=item;
-   c.set(x,base+max*.42,z);
-   const range=(mobile?11:15)+max*3.5+(item.group?.visible?2:0);
+   const {x,z,max,base,key,pivot,model}=item;
+   c.set(x,item.y??base+.86,z);
+   const range=(mobile?11:15)+max*2.7+(pivot?.visible?1:0);
    let shown=c.distanceToSquared(eye)<range*range;
    if(shown&&P){
     c.applyMatrix4(cam.matrixWorldInverse);
-    const extent=max+.65;
+    const extent=max*.65+.36;
     shown=c.z<extent&&Math.abs(c.x)<extent+(extent-c.z)/P[0]&&Math.abs(c.y)<extent+(extent-c.z)/P[5]
    }
-   if(shown&&!item.group)mount(item);
-   const g=item.group;
-   if(!g)continue;
-   g.visible=shown;
-   if(shown&&g.turnFan42)g.turnFan42(spin);
-   if(shown&&key==='volt-bike'&&g.animate42){
-    bike.roll=-spin*.35;bike.crank=bike.roll*.42;g.animate42(bike)
+   if(!pivot){
+    if(shown){
+     const d=(m.x-x)**2+(m.z-z)**2;
+     if(d<first){first=d;build=item}
+    }
+    continue
+   }
+   pivot.visible=shown;
+   if(!shown)continue;
+   pivot.rotation.y=item.yaw+.54*t;
+   pivot.position.y=item.y+.041*Math.sin(1.78*t+z);
+   model.turnFan42?.(t*5.6);
+   model.light43?.(dt);
+   if(key==='volt-bike'){
+    bike.roll=-t*.94;bike.crank=bike.roll*.42;model.animate42(bike)
+   }
+   if((department===item.section||department==='All')&&P&&c.z<-.03&&Math.abs(c.x)*P[0]<-.94*c.z&&Math.abs(c.y)*P[5]<-c.z){
+    const d=Math.hypot(m.x-x,m.z-z);
+    if(d<distance){nearest=item;distance=d}
    }
   }
+  card.update(dt,nearest,nearest?Math.min(1,(2.65-distance)*1.7):0);
+  if(build)parent.add(fit43(gadget42(build.key),build));
+  staff.tick(dt,eye)
  }
- return {update,dispose(){for(const f of mounts)f.group?.dispose42()}}
+ return {update,dispose(){card.dispose();staff.dispose();for(const f of mounts)f.model?.dispose42()}}
 }
 export function techStore42({scene,signal,others,m,cam},glaze){
  const kit=scene[Symbol.for('boardwalk.shoreKit')];
@@ -325,12 +443,12 @@ export function techStore42({scene,signal,others,m,cam},glaze){
  }
  const close=p=>p&&Math.abs(p.x-X)<2.37&&Math.abs(p.z+28.5)<2.16&&(p.y??0)<3.4;
  let opened=0;
- const samples=merchandise(interior,mounts,cam);
+ const samples=merchandise(interior,mounts,cam,m,signal);
  signal.addEventListener('abort',()=>{samples.dispose();interior.removeFromParent();shell.removeFromParent();for(const leaf of leaves)leaf.removeFromParent()},{once:true});
  return dt=>{
   const eye=cam?.position||m,gap=Math.abs(eye.x-X);
   const near=(eye.z> -28.63||gap<a)&&Math.hypot(gap,eye.z+28.5)<(interior.visible?35:30);
-  interior.visible=near||Math.abs(m.x-X)<a&&m.z< -27.2||!!cam?.userData.telescope518&&eye.z> -28.63;
+  interior.visible=near||Math.abs(m.x-X)<a&&m.z< -27.2&&m.z> -44.5||!!cam?.userData.telescope518&&eye.z> -28.63;
   if(interior.visible)samples.update(dt,eye);
   let open=close(m);
   if(!open)for(const actor of others.values())if(close(actor.position)){open=true;break}

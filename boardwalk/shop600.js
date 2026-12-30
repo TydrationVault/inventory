@@ -3,9 +3,9 @@
  const packs=[
   [1000,99,"Welcome Pack","Once per account"],
   [4500,499,"Pocket Change","For the pier"],
-  [9500,999,"Boardwalk Bundle","Dog + collar"],
-  [20000,1999,"Cottage Pack","One Cottage"],
-  [50000,4999,"Beach House Pack","One Beach House"]
+  [9500,999,"Boardwalk Bundle",""],
+  [20000,1999,"High Tide Pack",""],
+  [50000,4999,"Marina Pack","Largest pack"]
  ];
  const vaults=["paid","clothing","premium","premium_clothing"];
  const prices=[[1,5,10,15,25,50],[199,899,1699,2499,3999,7499],[699,3149,5999,8799,13999,26299]];
@@ -88,8 +88,9 @@
      // Payment is already committed. Present the receipt before unrelated lookups.
      const vault=result.kind==="vault"?"paid":vaults.includes(result.kind)?result.kind:null;
      if(uid!==api.me()||!visit()?.inside)return;
+     if(result.kind==="tickets")visit().money43?.gain(result.qty,"checkout:"+id);
      const label=result.kind==="tickets"?"tickets":hub.names(result.kind==="vault"?"paid":result.kind)+" Vault"+(result.qty===1?"":"s");
-     if(window.bwReceipts19)window.bwReceipts19.record({id:"shop600:"+id,cash26:true,detail:vault?"Saved in My Bag · Vaults":"Added to your account",rows:[{vault,qty:result.qty,
+     if(window.bwReceipts19)window.bwReceipts19.record({id:"shop600:"+id,cash26:true,detail:vault?"Saved in Backpack · Vaults":"Added to your account",rows:[{vault,qty:result.qty,
       name:num(result.qty)+" "+label,art:result.kind==="tickets"?"ticket":null,symbol:result.kind==="tickets"?"🎟️":"🔐"}]});
      else if(vault)window.bwVaults21.fallback(vault,result.qty);
      else toast("Added "+num(result.qty)+" "+label+"!",true);
@@ -172,12 +173,16 @@
    current?.close();const uid=api.me(),visitAtOpen=visit();
    const host=current=dialog("Pier Shop",()=>{if(current===host)current=null});
    host.classList.add("bw6-store");
-   let home=null,available=null,failed=false,kind=vaults.includes(which)?which:"paid";
+   if(tab==="Ticket Packs")tab="Tickets";
+   if(!["Featured","Tickets","Vaults"].includes(tab))tab="Featured";
+   let available=null,kind=vaults.includes(which)?which:"paid";
    const nav=node("nav",null,"bw6-tabs"),strip=node("small","Checking balance…","bw6-balance"),out=host.body;
    host.querySelector("header").after(nav);
    host.querySelector("header h2").after(strip);
    function go(to,key){tab=to;if(key)kind=key;paint()}
-   for(const t of ["Featured","Vaults","Tickets","Homes","Pets"])nav.append(button(t,()=>go(t)));
+   for(const t of ["Featured","Vaults","Tickets"]){
+    const b=button(t==="Tickets"?"Ticket Packs":t,()=>go(t));b.dataset.tab=t;nav.append(b)
+   }
    const lead=(h,p)=>{out.append(node("h3",h),node("p",p))};
    const grid=()=>{const g=node("div",null,"bw6-grid");out.append(g);return g};
    function card(g,h,p,fn,tag,img){
@@ -209,16 +214,17 @@
    }
    function paint(){
     out.replaceChildren();out.scrollTop=0;
-    for(const b of nav.children)b.setAttribute("aria-pressed",String(b.textContent===tab));
+    for(const b of nav.children)b.setAttribute("aria-pressed",String(b.dataset.tab===tab));
     track("preview",tab==="Vaults"?kind:tab);
     if(tab==="Featured"){
-     const cover=button("","", "bw6-feature");
-     cover.onclick=()=>go("Homes");cover.append(node("small","SHORE STREET"),node("b","A place by the sea"),node("span","Tour all three homes →"));out.append(cover);
-     const g=grid();
-     card(g,"Open a vault","Clothing and collectibles",()=>go("Vaults"),"From $1.99","vault-opening/safe-premium.webp");
-     card(g,"Ticket packs","Earn in play or top up",()=>go("Tickets"),available?"Welcome · $0.99":"See prices","home/nav_shop.webp");
-     card(g,"Meet the dogs","Preview five companions",()=>go("Pets"),"7,500 tickets each","boardwalk/dog-golden.webp");
-     card(g,"My Vaults","Open your saved Vaults",()=>{host.close();window.BWBag.view19("Vaults")},"Open inventory","vault-opening/safe.webp")
+     const cover=button("",()=>go("Tickets"),"bw6-feature");
+     cover.append(node("small","BOARDWALK TICKETS"),node("b","Stock up for the pier"),node("span",available?"Welcome Pack · 1,000 Tickets for $0.99  →":"See Ticket Packs  →"));
+     out.append(cover);
+     const g=grid();g.classList.add("featureVaults43");
+     for(const k of vaults){
+      const tile=card(g,hub.names(k),k.includes("clothing")?"Random clothing":"Random item",()=>go("Vaults",k),"From "+usd(price(k,1)));
+      tile.prepend(hub.cover(k))
+     }
     }
     if(tab==="Tickets"){
      lead("Take your pick","Win tickets at games and wheels, or buy a pack. All prices in USD.");
@@ -236,8 +242,6 @@
      for(const k of vaults){
       const b=button(hub.names(k),()=>go("Vaults",k));b.prepend(hub.cover(k));b.setAttribute("aria-pressed",String(k===kind));types.append(b)
      }
-     const saved=button("Open saved Vaults",()=>{host.close();window.BWBag.view19("Vaults",kind)});
-     const owned=grid();owned.append(saved,button("My collection",()=>{host.close();inventory()}));
      const wear=kind.includes("clothing");
      lead(hub.names(kind)+" Vaults",(wear?"One random wearable per opening.":"Open for a random collectible or reward.")+(kind.startsWith("premium")?" Premium openings are purchase only.":" Earn a free Normal opening every 6 hours."));
      out.append(node("small",resaleRule));
@@ -249,36 +253,30 @@
      }
      custom(kind,3)
     }
-    if(tab==="Homes"||tab==="Pets"){
-     if(!home){lead(failed?"Couldn’t check your account":"Checking your collection…","");if(failed)out.append(button("Retry",refresh));return}
-     const pets=tab==="Pets";
-     lead(pets?"Find a companion":"Shore Street",pets?"Finish the trainer’s lesson to adopt. Custom collars cost 750 tickets. Trail collars at Salty Paws start at 1,200.":"Take a free walking tour before you decide. Owning a Cottage gives you 20,000 tickets of credit toward a Beach House.");
-     const gridEl=grid();
-     const rows=pets?home.breeds:home.homes;
-     for(const h of rows||[]){
-      const key=h.key,owned=pets?home.dogs?.some(d=>d.breed===key):h.owned;
-      const name=pets?h.name:({starter:"Starter Home",cottage:"Cottage",beach_house:"Beach House"})[key];
-      const text=pets?"Meet "+name:({starter:"4 displays · 2 guests",cottage:"15 displays · 6 guests",beach_house:"43 displays · 12 guests"})[key];
-      const pct=h.price==null?0:Math.max(0,h.price-home.tickets);
-      const action=()=>{host.close();state()?.open(key,pets)};
-      const b=card(gridEl,name,owned?"Owned":h.price==null?"Unavailable":h.price?num(h.price)+" tickets":"Free",action,text,pets?"boardwalk/dog-"+({german_shepherd:"shepherd",golden_retriever:"golden",french_bulldog:"frenchie"}[key]||key)+".webp":null);
-      if(!pets)b.append(node("span",owned?"Visit →":"Tour or unlock →"));
-      if(!owned&&pct){
-       const row=node("div",null,"bw6-deficit");row.append(node("b",num(pct)+" tickets to go"),button("Buy missing tickets",()=>{target=pct;go("Tickets")}),button("Keep earning",()=>{host.close();state()?.earn()}));
-       // Keep the missing tickets with the home or dog they belong to.
-       const slot=node("div",null,"bw6-slot31");gridEl.append(slot);slot.append(b,row)
-      }
-     }
-    }
    }
    async function refresh(){
-    const [h,w]=await Promise.allSettled([sb.rpc("home_state"),window.BWGuest.isGuest()?Promise.resolve({data:false}):sb.rpc("shop_starter600")]);
+    // The live HUD already receives authoritative balances. Avoid loading
+    // every dog, room and home record just to show a small number.
+    const now=()=>visitAtOpen.money43?.tickets;
+    const update=()=>strip.textContent=Number.isSafeInteger(now())?num(now())+" Tickets":"Balance unavailable";
+    update();
+    const tasks=[window.BWGuest.isGuest()?Promise.resolve({data:false}):sb.rpc("shop_starter600")];
+    if(!Number.isSafeInteger(now()))tasks.push(window.BWBag.state());
+    const [w]=await Promise.allSettled(tasks);
     if(!host.open||uid!==api.me()||visitAtOpen!==visit())return;
-    home=h.value?.data?.ok?h.value.data:null;available=w.value?.data===true;
-    strip.textContent=home?num(home.tickets)+" tickets":"Balance unavailable";failed=!home;
-    if(!out.querySelector("input:focus")&&!out.querySelector("details[open]"))paint()
+    available=w.value?.data===true;update();
+    if(tab==="Featured"&&available)out.querySelector(".bw6-feature span").textContent="Welcome Pack · 1,000 Tickets for $0.99  →";
+    if(tab==="Tickets"&&available&&!out.querySelector(".welcome23")){
+     const [n,c,name,badge]=packs[0],g=out.querySelector(".bw6-grid");
+     const b=card(g,num(n)+" tickets",name+" · "+usd(c),()=>checkout("tickets",n,true),badge);
+     b.classList.add("welcome23");g.prepend(b)
+    }
    }
-   host.redraw=refresh;paint();refresh()
+   host.redraw=refresh;paint();refresh();
+   const previous=visitAtOpen.win?.el;
+   if(previous){
+    const back=button("‹ Back",()=>host.close(),"return43");back.setAttribute("aria-label","Back");host.querySelector("header").prepend(back)
+   }
   }
   let help23;
   function ticketHelp(shortfall=0){

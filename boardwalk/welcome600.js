@@ -42,6 +42,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   if(document.pointerLockElement)document.exitPointerLock?.();
   const held="bw6-"+crypto.randomUUID();
   const hold=on=>{if(v&&v===visit())api.hold(held,on)};
+  const origin=document.activeElement;
   active.add(d);document.body.append(d);
   if(soft){
    d.addEventListener("focusin",()=>hold(true));
@@ -55,7 +56,8 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
     (buttons.find(control=>control.matches(".bw6-gold,[data-primary654]"))||buttons[0])?.focus({preventScroll:true})
    })
   }
-  d.addEventListener("close",()=>{active.delete(d);hold(false);d.remove();cleanup?.()},{once:true});
+  d.addEventListener("close",()=>{active.delete(d);hold(false);d.remove();cleanup?.();
+   if(!soft&&v&&v===visit()&&origin?.isConnected&&!document.querySelector("dialog[open]")&&v.win?.el.contains(origin))origin.focus({preventScroll:true})},{once:true});
   d.addEventListener("keydown",e=>{if(soft&&e.key==="Escape")d.close();e.stopPropagation()});
   return d
  }
@@ -67,12 +69,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   if(busy)return;
   clearDialogs();
   if(mode==="auto")mode=guest.isGuest()?"create":"mine";
-  if(mode==="mine"){
-   const d=dialog("My Account");
-   d.body.append(node("h3",me()?.username),button("Edit Your Avatar",()=>{d.close();avatar()}),
-    button("My Vault",()=>{d.close();inventory()}),button("Sign out",async()=>{d.close();await logout();location.replace("./")}));
-   return
-  }
+  if(mode==="mine")return api.settings43?.();
   const save=mode==="save",reg=mode!=="login";
   const d=dialog(save?"Save Your Progress & Loot!":reg?"Create Account":"Welcome back",()=>{if(!game.on&&!busy&&!after&&!document.querySelector("dialog[open]"))location.replace("./")},save);
   d.classList.add("bw6-account");
@@ -115,6 +112,12 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   };
   if(!save)(email||user).focus()
  }
+ async function signOut(){
+  if(guest.isGuest())return account("create");
+  if(busy)return;
+  busy=true;
+  try{await logout();location.replace("./")}catch{toast("Sign out failed. Please try again.")}finally{busy=false}
+ }
  function avatar(){visit()?.welcome6?.avatar()}
  function removeTip(){
   tip?.remove();tip=null;
@@ -152,7 +155,6 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   ["Camera","Adjust swipe, mouse and controller sensitivity."],
   ["Display","Try lighter graphics if movement feels slow."],
   ["Controls","Check key bindings and customize your controller."],
-  ["Quick","Open your bag, wallet and other shortcuts here."]
  ];
  function mount(v){
   if(tour?.v===v)return;
@@ -232,9 +234,9 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    if(!tab)return false;
    const selector="#bw-tab-"+i;
    const selected=root.querySelector(selector)?.getAttribute("aria-selected")==="true";
-   const next=()=>{if(i===4){mark("settings");t.menu=0}else t.menu++};
+   const next=()=>{if(i===tabs.length-1){mark("settings");t.menu=0}else t.menu++};
    t.point("instruction",selected?null:selector,"settings"+i,next);
-   say("settings"+i,tab[0],tab[1],selected?[[i===4?"Done":"Next",next]]:[]);return true
+   say("settings"+i,tab[0],tab[1],selected?[[i===tabs.length-1?"Done":"Next",next]]:[]);return true
   };
   const now=()=>performance.now();
   function update(){
@@ -253,6 +255,11 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    const route=guide?(stop?.[1]||(findingKai?kaiStop:null)):null;
    if(t.step!==route||t.ctrl!==ctrl){ctrl.route(route);t.step=route;t.ctrl=ctrl;if(route)track("stop",route)}
    welcomeCue(stop,guide&&!document.hidden,blocked);
+   if(v.win?.el.classList.contains("nav43")&&guide){
+    removeTip();
+    const id=f.mack&&!seen("avatar")?"edit6":f.kai&&!f.mack&&!seen("settings")?"settings":null;
+    t.point("instruction",id&&'.nav43 [data-feature="'+id+'"]',"dest"+id);return
+   }
    if(!f.intro||blocked||document.hidden){pointers?.show("instruction",null);removeTip();return}
    if(!guide){removeTip();return}
    if(v.menu){
@@ -283,17 +290,17 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
     removeTip();return
    }
    if(!f.mack&&!seen("settings")){
-    t.point("instruction",'[data-feature="settings"]',"open-settings");
-    return say("menufalse","On your way to Mack","Choose Settings to adjust voice, sound and controls.")
+    t.point("instruction",'[data-feature="menu"]',"open-settings");
+    return say("menufalse","On your way to Mack","Choose Menu → Settings to adjust voice, sound and controls.")
    }
    if(f.mack&&!seen("avatar")){
-    t.point("instruction",'[data-feature="edit6"]',"open-avatar");
-    return say("avatarfalse","Make your look your own",isPad()?"Open "+window.BWPad.prompt("menu")+" → Quick → Wardrobe. Pick a style and save it.":"Choose Avatar on the right. Pick a style and save it.")
+    t.point("instruction",'[data-feature="menu"]',"open-avatar");
+    return say("avatarfalse","Make your look your own",isPad()?"Open "+window.BWPad.prompt("menu")+" → Edit Avatar. Pick a style and save it.":"Choose Menu → Edit Avatar. Pick a style and save it.")
    }
    pointers?.show("instruction",null);
    if(!open('shop')){removeTip();return}
    if(t.upsell&&open('vaultlive'))return say("outfits","New looks and décor","Did you know you can buy Normal & Premium Vaults anytime in the Shop, on the pier, or from your inventory for new outfits and house decor?",[["Shop",()=>{t.upsell=false;shop("Vaults")}],["Got it",()=>t.upsell=false]]);
-   if(f.mack&&!f.decor&&open("homes")&&!seen("home"))return say("home","Meet Juniper on Shore Street","Your Starter Home is free. Enter and open Displays to place your first item.",[["Preview homes",()=>{mark("home");shop("Homes")}],...dismiss("home")]);
+   if(f.mack&&!f.decor&&open("homes")&&!seen("home"))return say("home","Meet Juniper on Shore Street","Your Starter Home is free. Enter and open Displays to place your first item.",[["Find homes",()=>{mark("home");v.world.town.homeCommand("homes")}],...dismiss("home")]);
    if(f.decor&&!f.hustle&&f.quests?.["dot-01"]&&!seen("tickets"))return say("hustle","Ticket Hustle","Did you know you can buy Tickets anytime in the Shop—starting at $0.99?",[["Ticket Shop",()=>{mark("tickets");shop("Tickets")}],["Keep earning",()=>mark("tickets")]]);
    removeTip()
   }
@@ -333,5 +340,5 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   if(!query.has("join")&&!query.has("signin6"))return;
   if(query.has("signin6")&&(!me()||guest.isGuest()))account("login");else await join()
  }
- window.BW6={account,shop,ticketHelp,avatar,boot,join,track,input:(...a)=>tour?.input(...a),saved:()=>tour?.saved(),changed:()=>tour?.changed(),intro:()=>tour?.flags,inventory};
+ window.BW6={account,signOut,shop,ticketHelp,avatar,boot,join,track,input:(...a)=>tour?.input(...a),saved:()=>tour?.saved(),changed:()=>tour?.changed(),intro:()=>tour?.flags,inventory};
 };

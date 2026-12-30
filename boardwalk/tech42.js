@@ -19,6 +19,8 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  const hand=new T.Vector3(),target=new T.Vector3(),dir=new T.Vector3();
  const hint=button('browse42','',ask),hud=el('div','hand42'),use=button('fire42','',activate),stowBtn=button('pack42','Pack',()=>pack());
  const title=el('span'),glyph=el('kbd'),keyHint=el('small'),bar=el('i');
+ const promptKey=el('kbd'),promptName=el('span');
+ hint.append(promptKey,promptName);
  use.append(glyph,title,keyHint,bar);hud.append(use,stowBtn);hint.hidden=hud.hidden=true;root.append(hint,hud);
  const storage='bw.tech42.orders.'+meId;
  const active=()=>!signal.aborted&&typeof BWK!=='undefined'&&BWK._?.S?.id===meId;
@@ -63,7 +65,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  }
  function receipt(key,id,paid){
   const row=techItem42(key);if(!active()||!row||!globalThis.bwReceipts19)return false;
-  globalThis.bwReceipts19.record({id:'bw_purchase:'+id,total:paid,detail:money(paid)+' · Backpack → Gear',rows:[{name:row.name,art:key,qty:1}]});
+  globalThis.bwReceipts19.record({id:'bw_purchase:'+id,total:paid,detail:money(paid)+' · Backpack → Gear & Outfits',rows:[{name:row.name,art:key,qty:1}]});
   remember(key,null);return true
  }
  async function recover(){
@@ -88,12 +90,12 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   const at=nearTech42(m.x,m.z);
   if(!at||wnd||paused()||blocked()||Math.abs(m.y)>.8||car)return false;
   const body=el('div','shopTech42'),tabs=el('nav'),balance=el('b'),grid=el('div','catalog42'),status=el('div','status42');
-  let section=at.section,owned=new Set(),fresh=false,serial=0;
+  let section=at.section,scroll=0,owned=new Set(),fresh=false,serial=0;
   const w=openWin({title:'Tyde Tech',cls:'techWin42',node:body,onClose:()=>{if(wnd===w)wnd=null}});
   if(!w)return false;wnd=w;
   const live=()=>active()&&wnd===w;
   status.role='status';balance.textContent='Checking balance…';body.append(balance,tabs,status,grid);
-  const img=row=>{const p=el('img');p.src=techIcon42(row.key);p.alt=row.name;return p};
+  const img=row=>{const p=el('img');p.decoding='async';p.src=techIcon42(row.key);p.alt=row.name;return p};
   function paint(){
    tabs.hidden=false;tabs.replaceChildren();grid.className='catalog42';grid.replaceChildren();
    for(const key of ['All','Play','Devices','Rides']){
@@ -108,7 +110,13 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   }
   function detail(row){
    const {key,name,tickets}=row,have=owned.has(key),using=item?.key===key;
-   const back=button('','‹ '+section,()=>{paint();grid.querySelector('[data-sku="'+key+'"]')?.focus()});
+   const panel=body.closest('.bw-scroll');
+   if(grid.classList.contains('catalog42'))scroll=panel?.scrollTop||0;
+   const back=button('','‹ '+section,()=>{
+    paint();grid.querySelector('[data-sku="'+key+'"]')?.focus({preventScroll:true});
+    if(panel)panel.scrollTop=scroll
+   });
+   back.dataset.return148="";
    const order=button('buy42',have?(using?'Pack away':key===board?'Ride now':'Equip now'):'Buy for '+money(tickets),async()=>{
     if(!live()||busy||!fresh)return;
     if(have){w.close();equip(key);return}
@@ -125,8 +133,8 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
    });
    order.disabled=!fresh||busy;
    const copy=el('div');copy.append(back,el('h3','',name),el('p','',row.description),order);
-   if([bike,rc,board].includes(key))copy.append(el('p','','Equip outside from Backpack → Gear.'));
-   if(have)copy.append(button('','Backpack → Gear',()=>{w.close();BWBag.open({tab:'Gear'})}));
+   if([bike,rc,board].includes(key))copy.append(el('p','','Equip outside from Backpack → Gear & Outfits.'));
+   if(have)copy.append(button('','Backpack → Gear & Outfits',()=>{w.close();BWBag.open({tab:'Gear'})}));
    tabs.hidden=true;grid.className='detail42';grid.replaceChildren(img(row),copy);back.focus()
   }
   async function load(){
@@ -170,7 +178,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(getKey()===key)return pack();
   if(blocked()||!player.model||town.dogs?.aiming22||town.dogs?.tugging||town.dogs?.throwing)return notice('Finish your activity before equipping gear.');
   if(key!==sub&&water())return notice('Return to dry ground to use this.');
-  if((key===bike||key===rc)&&(m.z< -27.33||player.air?.flying))return notice('Outside, open Backpack → Gear to use this.');
+  if((key===bike||key===rc)&&(m.z< -27.33||player.air?.flying))return notice('Outside, open Backpack → Gear & Outfits to use this.');
   const x=m.x+Math.sin(m.yaw)*1.12,z=m.z-Math.cos(m.yaw)*1.12;
   const f=key===rc&&valid(x,z,m.y,.3);
   if(key===rc&&(!f||Math.abs(f[0]-m.y)>.33||f[2]))return notice('Face a clear stretch of ground first.');
@@ -329,6 +337,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
    const phase=Math.PI*state.swing;
    held.rotateX(.25+Math.sin(phase)*1.31);held.rotateZ(.14+Math.sin(phase*2)*.79)
   }
+  held.light43?.(dt);
   effects(dt,yaw,pitch)
  }
  const rigQuat=new T.Quaternion();
@@ -337,7 +346,11 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(t>=restoreAt&&free&&!busy&&!recovering&&active())recover();
   const near=free&&!car&&nearTech42(m.x,m.z);
   hint.hidden=!near;
-  if(near){const label=[BWPad.hint('interact','E'),'Tyde Tech · '+near.section].filter(Boolean).join('  ');if(hint.textContent!==label)hint.textContent=label}
+  if(near){
+   const input=BWPad.hint('interact','E')||'Tap',label='Tyde Tech · '+near.section;
+   if(promptKey.textContent!==input)promptKey.textContent=input;
+   if(promptName.textContent!==label)promptName.textContent=label
+  }
   if(!item)return false;
   const key=item.key;
   if(blocked()||key!==sub&&water()||key===bike&&m.z< -27.33||town.dogs?.throwing||town.dogs?.tugging||town.dogs?.aiming22){pack();return false}

@@ -5,10 +5,10 @@ export const tech42={name:'Tyde Tech',x:X,z:-36.5,half:a,door:[X,-27.95],desk:[X
 export const techFloor42=(x,z)=>Math.abs(x-X)<=a&&z>=-44.5&&z<=-27.33;
 export const techFixtures42=[
  // center offset, z, width, depth, height, department, display SKUs
- [-5.48,-32.1,1.35,4.28,3.18,'Play',['pulse-saber','glow-wand']],
- [-5.48,-37.5,1.35,5.04,3.18,'Play',['laser-pointer','bubble-jet']],
- [ 5.48,-32.1,1.35,4.28,3.18,'Rides',['sea-scooter','tydal-sovereign']],
- [ 5.48,-37.5,1.35,5.04,3.18,'Rides',['volt-bike']],
+ [-5.355,-32.1,1.60,4.28,3.18,'Play',['pulse-saber','glow-wand']],
+ [-5.355,-37.5,1.60,5.04,3.18,'Play',['laser-pointer','bubble-jet']],
+ [ 5.205,-32.1,1.90,4.28,3.18,'Rides',['sea-scooter','tydal-sovereign']],
+ [ 5.205,-37.5,1.90,5.04,3.18,'Rides',['volt-bike']],
  [-2.09,-35.52,1.40,3.14,1.15,'Devices',['pocket-phone','slate-tablet']],
  [ 2.09,-35.52,1.40,3.14,1.15,'Play',['rc-car']],
  [0,tech42.desk[1],4.52,1.14,1.1,'All',[]]

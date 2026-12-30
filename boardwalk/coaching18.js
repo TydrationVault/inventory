@@ -5,7 +5,7 @@ import { tutorialPointer } from './point654.js';
 const first=value=>Array.isArray(value)?value[0]:value
 const windows={
  bag:['bag'],chat:['chat'],inbox:['chat',/^Inbox/i],controls:['controls'],map:['map'],book:['book'],howto:['book',/^How to Play/i],
- players:['players'],myvault:['bag',/^My Vault/i],cooler:['bag',/^Fish$/i],voice:['settings',/^Sound/i],wallet:['activities',/^Boardwalk wallet/i],
+ players:['players'],myvault:['bag',/^Collectibles/i],cooler:['bag',/^Fish$/i],voice:['settings',/^Sound/i],wallet:['activities',/^Boardwalk wallet/i],
  collar:['dogs',/name & collar|collar|customize/i],dogs:['dogs',/adopt|meet the dogs/i],
  guests:['home',/guests/i],wardrobe:['home',/wardrobe|my character/i],shelves:['home',/^Shelves/i],displays:['home',/^Displays/i],petbed:['home',/pet bed|dog bed/i],
  gear:['station',/^Gear$/i],fishguide:['station',/^Guide$/i],fishgoals:['station',/^Quests$/i],
@@ -66,12 +66,16 @@ export function coach(root,s){
    const panel=find('.bw-win,.bw-pan,.bws-chat,.hcard')
    if(!panel)return find('[data-station="trainer"]')
    if(panel.querySelector('.collarPreview26,[aria-label="Dog name"]'))return
-   return find('[data-collar26],.dogRow5164.active',panel)||
-    [...panel.querySelectorAll('.dogTabs5164 button,.pipTabs button')].find(b=>visible(b)&&/^(Manage|Pets)$/.test(b.textContent)&&b.getAttribute('aria-pressed')!=='true')
+   return find('[data-collar26],.dogRow5164.active,button[data-section42="6"]:not([aria-pressed=true])',panel)||
+    [...panel.querySelectorAll('.dogTabs5164 button,.pipTabs button')].find(b=>visible(b)&&/^(Gear & Collar|Pets)$/.test(b.textContent)&&b.getAttribute('aria-pressed')!=='true')
   }
   if(!ui)return
   const overlay=find('.bw-win,.bw-pan,.bws-chat,.hcard,#wvDialog516')
   if(overlay){
+   if(overlay.classList.contains('nav43')){
+    const key=m.window==='inbox'?'private':({controls:'settings',leave:'settings',activities:'activities18',dogs:'pets',map:'map516'})[ui]||ui;
+    return find('[data-feature="'+key+'"]',overlay)
+   }
    if(overlay.classList.contains('hcard')){
     if(event==='fighter_owned'||m.window==='fighters'){
      const pick=re=>[...overlay.querySelectorAll('button:not(.q517-hall)')].find(x=>visible(x)&&re.test(x.textContent))
@@ -119,14 +123,15 @@ export function coach(root,s){
    if(event==='worn'&&find('.bb-root',overlay)){
     const wear=find('.bb-equip',overlay)
     if(wear)return wear
-    if(!find('.bb-tabs [aria-pressed=true]',overlay)?.textContent.includes('Wear'))return match(/^Wear$/i)
+    if(!find('.bb-tabs [aria-pressed=true]',overlay)?.textContent.includes('Gear'))return match(/^Gear/i)
     const tile=m.slot&&find('.bb-tile[data-wear18="'+CSS.escape(first(m.slot))+'"]',overlay)
     return tile||find('.bb-tile:not(:has(.bb-on))',overlay)
    }
    if(event==='fight_done')return match(({ai:/fight ai/i,pvp:/1v1/i,lesson:/first lesson/i})[m.mode]||pattern)||match(pattern)
    if(m.window==='collar')return match(pattern)||match(/my dog/i)
    if(m.window==='inbox')return find('#privateChat5162',overlay)
-   if(m.window==='myvault')return find('.vault31',overlay)||find('.bb-premium',overlay)||match(pattern)
+   if(m.window==='myvault')return find('[data-pack43=Items]',overlay)||match(pattern)
+   if(event==='treat_given'&&find('[data-section42="3"]:not([aria-pressed=true])',overlay))return find('[data-section42="3"]',overlay)
    if(pattern)return match(pattern)
    return
   }

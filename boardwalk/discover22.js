@@ -175,7 +175,7 @@ export function discovery22(owner,signal){
 
 // UI ownership stays with the HUD. Read only after structural/layout changes,
 // never per marker or on animated camera transforms.
-const controls='.bw-top,.bw-tools,.bw-hint,.bw-note,.shore173,.bw-use>*,.bw-mid>*,.bws-chat,.shell18,.tracker18,.chat515,.crew20,.quick63,.tools65,.bw6-shop,.t14-tip,.q517-hud,.sip150-button,.sip150-effect,.mic5164,.rideHUD12,.mob682,.bw5142-receipt,.vcHelp12,.bf510-catch,[data-bw-stick],[data-bw-jump],[data-dive517],.bw-pan,.bw-win,.bw-load,.online168,.bws-flashes,.bw-low,.point18,.tr6812>*,.ws673>button,#hall516>.hContext,#hall516>.hdock,#hall516>.hhint';
+const controls='.bw-top,.bw-tools,.bw-hint,.bw-note,.shore173,.bw-use>*,.bw-mid>*,.bws-chat,.shell18,.tracker18,.chat515,.crew20,.quick63,.tools65,.funds43,.bw6-shop,.t14-tip,.q517-hud,.sip150-button,.sip150-effect,.mic5164,.rideHUD12,.mob682,.bw5142-receipt,.vcHelp12,.bf510-catch,[data-bw-stick],[data-bw-jump],[data-dive517],.bw-pan,.bw-win,.bw-load,.online168,.bws-flashes,.bw-low,.point18,.tr6812>*,.ws673>button,#hall516>.hContext,#hall516>.hdock,#hall516>.hhint';
 export function reserved22(root,signal){
  const host=root?.closest('#bw')||root;
  const boxes=[],observed=new Set();
