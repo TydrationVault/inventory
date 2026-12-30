@@ -1,3 +1,4 @@
+import {fishingT} from './fishing-pier25.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {sandCaps684} from './beach.js?v=7f56554600';
 import {stringSolids} from './light-layout.js';
@@ -63,7 +64,7 @@ export function surface(x,z,level=0){
  const upper=level>=pierY-.09,ring=upper?radius:walkRadius;
  // The beach continues to the west hairpin. Riders and people stepping
  // off the same bike must agree on the sand and both bridge layers.
- if(!Number.isFinite(x+z)||x>(z>=0?184:90)||x<(z>=0?-259.9:-124)||Math.abs(x)>sidewalkEdge&&z<curbZ||z>143.34)return null;
+ if(!Number.isFinite(x+z)||x>(z>=0?184:90)||x<(z>=0?-259.9:-124)||Math.abs(x)>sidewalkEdge&&z<curbZ||z>fishingT.front)return null;
  // The dirt circuit lies entirely west of the pier, marina, rescue
  // stairs and resort paths. Use the same surveyed deck and beach edge
  // without probing those distant structures for each wheel contact.
@@ -260,7 +261,7 @@ export function recoverShore150(p){
  }
  // A stale beach or pier save can now be over water. Search for dry ground
  // on the matching level, then use the existing welcome slots.
- if(p.z>=-45&&p.z<=147&&p.x>=(p.z>=0?-260:-125)&&p.x<=(p.z>=0?184:90)){
+ if(p.z>=-45&&p.z<=fishingT.front+3.66&&p.x>=(p.z>=0?-260:-125)&&p.x<=(p.z>=0?184:90)){
   const up=p.z>60+coastRise689(p.x)||p.y>=1.75;
   for(let i=1;i<=42;i++)for(let j=0;j<24;j++){
    const x=p.x+i*.3*Math.cos(j*Math.PI/12),z=p.z+i*.3*Math.sin(j*Math.PI/12);
@@ -322,7 +323,8 @@ const cameraBoxes=[...boxes.filter(cameraSolid),
  [-124,90,-8.2,-1,.005,promenadeY-.009],...crossing516,
  [-pierPlan.edge,pierPlan.edge,66,96,pierY-.44,pierY-.01],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,pierY-.44,pierY-.01],
  [pierPlan.edge,trainerDeck.edge,trainerDeck.start,trainerDeck.end,pierY-.44,pierY-.01],
- [-pierPlan.stem,pierPlan.stem,96,100,pierY-.44,pierY-.01],[-2,2,118.69,138.34,pierY-.44,pierY-.01],[-11,11,138.34,143.34,pierY-.44,pierY-.01],
+ [-pierPlan.stem,pierPlan.stem,96,100,pierY-.44,pierY-.01],[-2,2,118.69,fishingT.back,pierY-.44,pierY-.01],
+ [-fishingT.half,fishingT.half,fishingT.back,fishingT.front,pierY-.44,pierY-.01],
  ...marinaFloors.map(([l,r,t,b])=>[l,r,Math.max(60,t),b,.44,.85]),[lightStation.x-3.6,lightStation.x+3.6,lightStation.z-3.6,lightStation.z+3.6,-12,16]];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){

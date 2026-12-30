@@ -13,16 +13,16 @@ const pi=Math.PI,mark=bayPoints[1],[sandX,sandZ]=showcase;
 const shot=(x,y,z,yaw,range,rise,wide)=>({x,y,z,yaw,range,rise,wide});
 const kiosk=id=>{
  const k=kiosks.find(k=>k.id===id);
- return shot(k.x-.6*k.s,pierY+1.46,k.z-.6*k.c,k.yaw,7.7,1.66,5.9)
+ return shot(k.x-.6*k.s,pierY+1.46,k.z-.6*k.c,k.yaw,k.id==='prizes'?8.7:7.7,1.36,k.id==='prizes'?12.8:5.9)
 };
 const stop=(key,place,title,text,camera,award='')=>({key,place,title,text,...camera,award});
 const gate=shot(0,3.8,58.4,pi,14.8,2.2,11);
 function serviceCamera(arc){
  const [x,z]=arc.at(0,-.7);
- return shot(x,pierY+1.67,z,arc.yaw,7.62,.99,5.4)
+ return shot(x,pierY+1.67,z,arc.yaw,8.7,.99,12.8)
 }
 const trainer=shot(petArc.x,.956,petArc.z,.24,3.42,.96,2.7);
-const angler=shot(counter.x+.28,pierY+1.14,counter.z,-pi/2,6.1,1.35,5.3);
+const angler=shot(counter.x-.28,pierY+1.34,counter.z,counter.yaw,5.8,.97,5.3);
 const stage=shot(vaultCenter.x,pierY+2.45,vaultCenter.z,vaultCenter.yaw,10.3,2.4,9.4);
 const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim at a bottle with the left stick or D-pad. Tap {A} once to toss.':touch?'Aim with your left thumb. Swipe up on the right when the dot meets a bottle top.':'Aim the swaying dot at a bottle top and release over it.'):
  pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Aim with your left thumb. Tap on the right when the marker hits gold.':'Aim, hold the mouse button and release in gold.';
@@ -32,7 +32,7 @@ export const tourStops=[
   touch?'Drag the left stick to walk. Hold the top for 3 seconds to auto sprint. Swipe on the right to steer. Tap the stick to stop.':
   'Move with WASD and drag to steer. Hold Shift + W for 3 seconds to auto-run. Tap W or Shift to stop. Press E to interact or Esc for controls.',gate),
  stop('market','Pier · Shop row','Pier Supply',
-  'Find Pip between the Prize Shop and Bait & Tackle. Shop for home décor and pet supplies with tickets. Use Pearls for bait refills. Choose Map for other shops.',
+  'Find Pip at the second counter, beside the Prize Shop. Shop for home décor and pet supplies with tickets. Use Pearls for bait refills. Choose Map for other shops.',
   serviceCamera(supplyArc)),
  stop('sand','Sand Studio','Build a sandcastle',
   'Choose Mound to raise the sand. Add and rotate decorations, enter your design and vote for another builder. Entries lock when you confirm. A new contest starts every 48 hours.',
@@ -74,11 +74,11 @@ export const tourStops=[
   'Open your collection here or from your bag. Look for the Premium badge to find items you can sell for tickets. Check the payout before confirming.',
   {...stage,range:10.7,rise:1.48,yaw:vaultCenter.yaw+.24,wide:9.3}),
  stop('bait','Bait & Tackle','Pick up your free rod',
-  'Get your free rod and 30 bait in Shop. Catch 3 fish to earn the Tide Rod and Shrimp. Choose Quests, then Levels to check your next upgrade.',
+  'Past the compass, meet Marlow on the fishing pier for a free rod and 30 bait. Catch 3 fish to earn the Tide Rod and Shrimp. Choose Quests, then Levels to check your next upgrade.',
   angler),
  stop('gear','Bait & Tackle','Unlock better gear',
   'Earn Pearls through 15 daily quests. The first one takes a single catch. Claim your rewards before midnight Eastern. Gear shows your equipment and early upgrades.',
-  {...angler,range:6.1,rise:2.1,yaw:-1.98},'9 levels'),
+  {...angler,range:6.1,rise:2.1,yaw:counter.yaw-.38},'9 levels'),
  stop('cast','Fishing spots','Reel in a catch',
   (pad,touch)=>'Go past the compass and through the Fishing Pier sign. Stand on a numbered mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. '+(touch?'Tap Hook':'Use the same button to hook')+' when the bobber dips. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
   shot(mark.x,pierY+.36,mark.z,mark.yaw,5.4,4.25,4.5)),

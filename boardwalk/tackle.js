@@ -191,7 +191,7 @@ function fishingPlates(scene){
  // Repeat the insignia on the front of the bait counter.
  const i=pos.length/3;
  for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
-  pos.push(shop.x-.044,pierY+.54+(b-.5)*.77,shop.z+(a-.5)*.77);cell(a,b)
+  pos.push(shop.x+shop.s*.044,pierY+.54+(b-.5)*.77,shop.z-shop.s*(a-.5)*.77);cell(a,b)
  }
  idx.push(i,i+1,i+2,i,i+2,i+3);
  const geo=new T.BufferGeometry();
@@ -202,13 +202,15 @@ function fishingPlates(scene){
  mesh.name='Casting marks';scene.add(mesh)
 }
 export async function pier(scene,signal){
- const stand=new T.Group();stand.position.set(shop.x,pierY,shop.z);stand.rotation.y=Math.PI/2;scene.add(stand);stand.name='Bait and tackle';
+ const stand=new T.Group();stand.position.set(shop.x,pierY,shop.z);stand.rotation.y=shop.yaw;scene.add(stand);stand.name='Bait and tackle';
  // The stall artwork and bait access still share the same counter.
  fishingPlates(scene);
  const npc=await person({body:'masc',hat:'cap',hatColor:'#e18d33',hair:'short',facial:'none',hairColor:'#463122',skin:'#ca8e67',top:'hoodie',topColor:'#136779',bottom:'jeans',shoes:'sneakers'},signal);
  signal.throwIfAborted();
  const keeper=new T.Group();keeper.name='Marlow • Keeper';
- keeper.position.set(shop.z-marlowSpot.z,0,marlowSpot.x-shop.x);keeper.rotation.y=Math.PI;
+ // The timber platform is 27 cm above the pier. Use the service frame
+ // for both the pose and the badge so they stay aligned after rotation.
+ keeper.position.set(shop.s*(shop.z-marlowSpot.z),.27,shop.s*(marlowSpot.x-shop.x));
  stand.add(keeper);keeper.add(npc.group);
  bindHead24(scene,'marlow',out=>keeper.visible&&npc.crown(out));
  let age=0;
@@ -216,13 +218,13 @@ export async function pier(scene,signal){
   // The animated outfit parts skip per-mesh culling. Cull the whole
   // keeper at once against his fixed space inside the stall.
   if(cam){
-   keeper.visible=boxVisible(cam,marlowSpot.x,pierY+1.04,marlowSpot.z,.72,1.12,.72);
+   keeper.visible=boxVisible(cam,marlowSpot.x,pierY+1.31,marlowSpot.z,.72,1.12,.72);
    if(!keeper.visible)return
   }
   age+=dt;if(age<.05)return;
-  const close=player&&player.x<=shop.x+.1&&Math.hypot(player.x-shop.x,player.z-shop.z)<3.8;
-  const turn=close?Math.max(-.85,Math.min(.85,Math.atan2(player.z-marlowSpot.z,marlowSpot.x-player.x))):0;
-  keeper.rotation.y+=(Math.PI+turn-keeper.rotation.y)*(1-Math.exp(-age*6));
+  const close=player&&shop.s*(player.x-shop.x)>=-.1&&Math.hypot(player.x-shop.x,player.z-shop.z)<3.8;
+  const turn=close?Math.max(-.85,Math.min(.85,Math.atan2(shop.s*(marlowSpot.z-player.z),shop.s*(player.x-marlowSpot.x)))):0;
+  keeper.rotation.y+=(turn-keeper.rotation.y)*(1-Math.exp(-age*6));
   npc.update(age,0,0);age=0
  }
 }
@@ -393,7 +395,7 @@ function build(pivot){
   model.grip(grip);pivot.worldToLocal(grip);
   const cast=kind==='cast',reeling=kind==='reel',caught=kind==='catch',bite=kind==='bite',miss=kind==='miss';
   const swing=cast?ease((t-.25)/.19):0;
-  // Lift a full-length rod from beside the leg. The grasp is fixed even at the endpoints.
+  // Lower the upright rod into a casting stance. The grasp is fixed even at the endpoints.
   let bend=.09;
   if(cast)bend+=.32*Math.sin(swing*Math.PI);
   if(bite)bend=.09+.28*ease(t/.135)+.22*beat;

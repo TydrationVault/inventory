@@ -1,3 +1,4 @@
+import {fishingT} from './fishing-pier25.js';
 // One key per actual activity. A desk and its launch count separately.
 // Pickup duplicates (the two cannons and rental docks) share a key.
 import {stores} from './store-layout6817.js';
@@ -15,7 +16,7 @@ import {pierGate} from './solids.js';
 import {lightStation,missionSea,houseboat,sloops} from './ocean-layout.js';
 import {jetGates} from './jet-course-layout.js';
 import {moor} from './fishing-route5166.js';
-import {kiosks,wheelStand,itemWheelStand,laserStand,market149,trainer149,vaultCenter,launchPost,atLaunchPost} from './layout.js';
+import {kiosks,wheelStand,itemWheelStand,laserStand,market149,redemption,dotStand,trainer149,vaultCenter,launchPost,atLaunchPost} from './layout.js';
 import {counter} from './dock.js';
 
 const near=(x,z,r)=>m=>(m.x-x)**2+(m.z-z)**2<r*r;
@@ -63,16 +64,16 @@ export const spots22=[
  ...[[-35.8,75.525],[-50,94.575]].map(([x,z])=>coast('boat','Boat Rentals',x,z,3.5,5.32,room(x,z-1.61,3.9,3.96))),
  coast('pier','The Pier',0,pierGate.z,pierGate.sill+2.86,7.76,pier(room(0,pierGate.z,3.67,3.83)),null),
  coast('cannon','Water cannons',0,29,pierY+2.45,5.5,pier(m=>Math.hypot(Math.abs(m.x)-2.4,m.z-29)<2.24)),
- ...kiosks.map(k=>booth(k.id,k.name,k,7.61,4.5,2.48)),
+ ...kiosks.map(k=>booth(k.id,k.name,k,7.61,k.width??4.5,k.reach??2.48)),
  booth('laser',laserStand.name,laserStand,8.15,4.6,1.64),
- booth('market','Pier Supply',market149,7.65,3.64,2.16),
- coast('dot','Arcade host',2.7,73,pierY+3.41,2.04,pier(near(2.7,73,2.3)),'stories'),
- coast('bait','Bait & Tackle',counter.x,counter.z,7.68,4.8,pier(room(counter.x-1.27,counter.z,1.79,2.53)),'bait',1),
+ booth('market','Pier Supply',market149,7.65,market149.width,market149.reach),
+ coast('dot','Arcade host',...dotStand,pierY+3.41,2.04,m=>redemption.near(m,1.27,2.62),'stories'),
+ coast('bait','Bait & Tackle',counter.x,counter.z,7.68,4.8,pier(room(counter.x+1.27,counter.z,1.79,2.53)),'bait',1),
  booth('wheel516',wheelStand.name,wheelStand,8.72,4,1.83),
  booth('itemwheel517',itemWheelStand.name,itemWheelStand,8.72,4,1.83),
  coast('vaultlive','The Vault',vaultCenter.x,vaultCenter.z,8.75,6.2,m=>vaultCenter.near(m,2.92,4.72)&&Math.hypot(m.x-vaultCenter.x,m.z-vaultCenter.z)<4.72,'vaultlive',1),
  coast('launch','Catapult',launchPost.x,launchPost.z,5.33,1.5,atLaunchPost),
- coast('fishing','Fishing Pier',0,140,5.66,4.2,pier(room(0,140,11.3,3.54))),
+ coast('fishing','Fishing Pier',0,fishingT.center,5.66,4.2,pier(room(0,fishingT.center,fishingT.half,(fishingT.front-fishingT.back)/2))),
  sea('jet_course','Jet ski circuit',...jetGates[0],3.29,9.1),
  sea('charter','Fishing boat',moor.x,moor.z,5.23,5.5),
  sea('sailboat','Sailboat',74.7,58.8,7.01,4.75),

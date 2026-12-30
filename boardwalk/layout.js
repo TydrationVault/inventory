@@ -1,3 +1,4 @@
+import {fishingT} from './fishing-pier25.js';
 import {pierY} from './promenade-layout.js';
 // Local +Z is the public side. Visuals, collision, camera and prompts share this frame.
 function service(x,z,yaw){
@@ -31,11 +32,15 @@ export const arcadePiles=[
  ...[66.45,73.5,80.5,87.5,95.5].flatMap(z=>[-1,1].map(side=>[side*(pierPlan.edge-.45),z])),
  [-12.40,91.05],[-12.40,95.15],[9.05,90.46],[9.05,95.48],
  ...[121.04,126.14,131.34,136.34].flatMap(z=>[[-1.6,z],[1.6,z]]),
- ...[-10.57,-5,-1.28,1.28,5,10.57].flatMap(x=>[[x,138.76],[x,142.92]])
+ ...[-10.57,-5,-1.28,1.28,5,10.57].flatMap(x=>[[x,fishingT.back+.42],[x,fishingT.center],[x,fishingT.front-.42]])
 ];
 export const approachLamps=[11.02,19.02,27.02,37.02,43.12,48.32,62.02];
 const west=Math.PI/2,east=-west;
-export const market149=service(front,77,east),trainer149={
+// Shared dimensions also define the public interaction strip. The extra
+// seat is in the small lookout beyond Pip, away from both counters.
+const counterBay=z=>({...service(4.45,z,east),width:12.6,depth:3.55,reach:6.16});
+export const arcadeSeats=[[-pierPlan.bench,73,west],[-pierPlan.bench,81,west],[8.63,94.42,east]];
+export const market149=counterBay(86.5),trainer149={
  ...service(-30.65,-39.9,0),
  near(m,width,range){
   return Math.abs(m.y)<.7&&Math.abs(m.x+30.65)<Math.min(width,1.26)&&m.z> -40.6&&m.z< -39.9+Math.min(2.45,range)
@@ -66,8 +71,11 @@ export const kiosks=[
  ['rings','Ring Toss',69,0xb2453e,0xef7154],
  ['cans','Can Knockdown',77,0x106762,0x27b6a4],
  ['hoops','Hoop Shot',85,0x2c5388,0x4b91ce],
- ['prizes','Prize Shop',69,0x753953,0xce6075]
-].map(([id,name,z,paint,trim])=>({id,name,paint,trim,...service(id==='prizes'?front:-front,z,id==='prizes'?east:west)}));
+ ['prizes','Prize Shop',73.15,0x753953,0xce6075]
+].map(([id,name,z,paint,trim])=>({id,name,paint,trim,...(id==='prizes'?counterBay(z):service(-front,z,west))}));
+export const redemption=kiosks.find(k=>k.id==='prizes');
+export const dotStand=redemption.at(0,-1.16);
+export const dotApproach=redemption.at(0,1.33);
 const attractions=[laserStand,wheelStand,...kiosks,itemWheelStand];
 export function nearestGame(pos){
  if(!pos||Math.abs(pos.y-pierY)>=1.35||!Number.isFinite(pos.x+pos.z)||pos.z<65)return null;
@@ -75,13 +83,13 @@ export function nearestGame(pos){
  for(const k of attractions){
   const dx=pos.x-k.x,dz=pos.z-k.z,f=k.s*dx+k.c*dz;
   const d=dx*dx+dz*dz;
-  if(f>0 && f<3.05 && Math.abs(k.c*dx-k.s*dz)<(k===laserStand?1.59:k.width?1.82:2.48) && d<cost){best=k;cost=d}
+  if(f>0 && f<3.05 && Math.abs(k.c*dx-k.s*dz)<(k.reach??(k===laserStand?1.59:k.width?1.82:2.48)) && d<cost){best=k;cost=d}
  }
  return best;
 }
 // Narrow slices keep corners of rotated booths navigable.
 export const fairSolids=[...attractions,
-  {...market149,width:3.56,depth:pierPlan.depth}
+  market149
  ].flatMap(({id,x,z,c,s,width=4.5,depth=2.50})=>{
  const height=id===wheelStand.id||id===itemWheelStand.id?6.64:5.7;
  const out=[],n=Math.abs(s*c)<.01?1:depth>5?16:8;

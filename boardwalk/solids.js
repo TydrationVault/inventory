@@ -5,7 +5,7 @@ import {amenitySolids,amenityRoofs} from './amenity-layout.js';
 import {stringSolids} from './light-layout.js';
 import {pierY,flights,promenadeY,rampHeight,beachWidth,gateZ} from './promenade-layout.js';
 import {sandSolids,sandSign,marquee,pierPiles,rentals,welcome,welcomeRise,welcomeWidth} from "./beach.js?v=7f56554600";
-import {fairSolids,vaultCenter,pierPlan} from './layout.js?v=0728212e06';
+import {fairSolids,vaultCenter,pierPlan,arcadeSeats} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 import {hubBoxes,hubRoofs} from './hub-layout.js';
 import {floods,gantry} from './terrain518.js';
@@ -78,7 +78,7 @@ export default [
   ...(h?[[x-.222,x+.222,-17.193,-16.755,.36,h+.36]]:[])
  ]),
  ...dockSolids,...fairSolids,...sandSolids,
- ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*pierPlan.bench-.22,s*pierPlan.bench+.22,z-.83,z+.83,pierY,pierY+.95])) ,
+ ...arcadeSeats.map(([x,z])=>[x-.22,x+.22,z-.83,z+.83,pierY,pierY+.95]) ,
  
  ...vaultBounds,
  // Walk-in shops share the street floor. The glass, shared wall, shelving,

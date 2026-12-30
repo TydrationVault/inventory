@@ -4,8 +4,8 @@ import {pierY} from './promenade-layout.js';
 import {seats as beds} from './hub-layout.js';
 import {courtBenches} from './shore-layout.js';
 import {centerZ,seatR} from './dock.js?v=7f56554600';
-import {pierPlan} from './layout.js?v=0728212e06';
-export const pierBenches=[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*pierPlan.bench,z,-s*Math.PI/2]));
+import {arcadeSeats} from './layout.js?v=0728212e06';
+export const pierBenches=arcadeSeats;
 const anchor=([x,z,angle],y,label,seatHeight,half,recline=false)=>
  ({kind:'bench',x,y,z,angle,label,seatHeight,half,recline});
 // Reserve a chair in each cabana for the two ambient sunbathers.

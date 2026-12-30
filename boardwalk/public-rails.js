@@ -1,3 +1,4 @@
+import {fishingT,castingRails} from './fishing-pier25.js';
 import {pierPlan,arcadeRails} from './layout.js?v=0728212e06';
 import {pierY,stairPairs,rampHeight,rampEnd,promenadeY,rails} from './promenade-layout.js';
 import {entranceWidth,pierGate} from './solids.js?v=0728212e06';
@@ -30,8 +31,8 @@ export const wharfRailLines=[
 export const marinaGangway=[-44.6,-41].map(x=>[x,54,x,60,0,moor.height]);
 export const fishingRails=[
  ...[-1,1].flatMap(s=>[
-  [s*2.44,118.50,s*1.90,118.68],[s*1.90,118.68,s*1.90,138.46],
-  [s*1.90,138.46,s*10.88,138.46],[s*10.88,138.46,s*10.88,143.21]
+  [s*2.44,118.50,s*1.90,118.68],[s*1.90,118.68,s*1.90,fishingT.back+.12],
+  [s*1.90,fishingT.back+.12,s*(fishingT.half-.12),fishingT.back+.12],[s*(fishingT.half-.12),fishingT.back+.12,s*(fishingT.half-.12),fishingT.rail]
  ])
 ];
 export const charterRailStations=[moor.stern,moor.stern+.85,moor.stern+2.21,moor.bow-2.913,
@@ -68,6 +69,7 @@ function index(x,z,X,Z,y,Y,h,w){
 }
 for(const [x,z,X,Z,y,Y] of [...arcadeRails,...walkway,...marinaGangway,...fishingRails].flatMap(r=>railSections(...r)).concat(round))
  index(x,z,X,Z,y,Y,1.032,.084);
+for(const [x,z,X,Z] of castingRails)index(x,z,X,Z,pierY,pierY,fishingT.cap,.089);
 // The promenade fascia rises from the sand. Index from sand height so
 // both approaches meet the exact same timber cap as coast-promenade.
 for(const [lo,hi] of rails)

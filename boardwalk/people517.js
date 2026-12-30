@@ -1,3 +1,6 @@
+import {fishingT} from './fishing-pier25.js';
+import {baitApproach} from './dock.js';
+import {dotApproach} from './layout.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 // What the visitors say, and what they know about this player. Words only: no network, no AI service, nothing leaves this page.
 // The page passes on results it already has (BWPeople.rpc) and events (BWPeople.note). visitors5165.js decides who reacts.
@@ -42,9 +45,9 @@ const hints=[
  ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-1.8,85,17]],
  ['rings','You haven’t tried Ring Toss yet. It’s right over there!',[-1.8,69,17]],
  ['wheel','Your free Ticket Wheel spin is waiting!',[6.755,105.1,12]],
- ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[0,140,14]],
- ['sell','You can sell your fish at the bait counter.',[4.15,83,14]],
- ['prize','Got tickets? Look at the Prize Shop!',[1.8,69,14]],
+ ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[0,fishingT.center,14]],
+ ['sell','You can sell your fish at the bait counter.',[...baitApproach,14]],
+ ['prize','Got tickets? Look at the Prize Shop!',[...dotApproach,14]],
  ['dog','Meet Rosie and Biscuit at Salty Paws!',[-30.65,-39.9,14]],
  ['kai','Kai has a job for you. He’s by the surfboards.',[45.7,42.55,30]],
  ['mack','Mack could use a hand at the lifeguard tower.',[...post689.approach,30]]

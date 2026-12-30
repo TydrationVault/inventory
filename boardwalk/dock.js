@@ -1,3 +1,4 @@
+import {fishingT} from './fishing-pier25.js';
 import {pierY} from './promenade-layout.js';
 import {pierPlan,compassZ,launchPost as post} from './layout.js?v=0728212e06';
 // The new timber deck shares these origins with collision and the six active bays.
@@ -10,13 +11,13 @@ const anchors=[6.1,11,14,22.4,27.6,33.35,41.65,46];
 export const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
 // Six positions on the outside of the fishing T. Keep the two retired
 // IDs as aliases so saved quests and in-flight receipts remain valid.
-export const counter={x:pierPlan.front,z:83};
-// The keeper stands at the public shoulder of the shed, leaving the
-// service window and the route to the fishing bays clear.
-export const marlowSpot={x:counter.x-.97,z:counter.z+1.38};
+// On the left end looking back toward shore. The public side faces the stem.
+export const counter={x:-7.8,z:141.7,s:1,yaw:Math.PI/2};
+export const marlowSpot={x:counter.x-1.18,z:counter.z};
+export const baitApproach=[counter.x+1.45,counter.z];
 export const bayNumbers=[1,2,3,3,4,4,5,6],activeBays=[0,1,3,4,6,7];
 export const bayPoints=bayNumbers.map((number,id)=>({
- x:[9,6,3,-3,-6,-9][number-1],z:142.14,yaw:Math.PI,number,retired:!activeBays.includes(id)
+ x:fishingT.xs[number-1],z:fishingT.bays,yaw:Math.PI,number,retired:!activeBays.includes(id)
 }));
 export const stringAnchors=anchors.map(i=>polar(railR,i*turn,pierY+5.89));
 // Centres, end angles and radii shared by the curved timber benches,
@@ -49,7 +50,7 @@ function curvedBounds(q){
 export const hubStringSolids=stringAnchors.map(([x,h,z])=>[x-.125,x+.125,z-.125,z+.125,pierY,h+.136]);
 export const dockSolids=[
  [post.x-.245,post.x+.245,post.z-.245,post.z+.245,pierY,pierY+1.43,'wood'],
- [counter.x-.07,counter.x+pierPlan.depth,counter.z-1.4,counter.z+1.4,pierY,pierY+3.04],
+ [counter.x-pierPlan.depth,counter.x+.07,counter.z-1.4,counter.z+1.4,pierY,pierY+3.04],
  ...hubStringSolids,
  ...[-1,1].flatMap(s=>[119.32,138.14].map(z=>{
   const x=s*1.91,half=z===119.32?.16:.10;

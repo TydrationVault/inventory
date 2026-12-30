@@ -1,3 +1,4 @@
+import {fishingT} from './fishing-pier25.js';
 import {shoreDepth,shelfLength} from './shore-depth20.js';
 import {atmosphere,hazeDensity,oceanGrid,solarBounds} from './horizon16.js';
 import {sunlight,sky15} from './sky15.js';
@@ -260,8 +261,8 @@ function harborLights(scene,night,legacy,signal,torches){
  for(const s of [-1,1]){
   pool(2.4*s,29,3.32,.95);
   pool(pierGate.x*s,pierGate.z,5.2,.74);
-  for(const x of [3,6,9])pool(s*x,143.25,3.91,.54);
  }
+ for(const x of fishingT.xs)pool(x,fishingT.rail,3.91,.54);
  pool(0,centerZ,7.2,.42);
  // Three.js RedFormat and LinearFilter (not re-exported by the thin bundle).
  const map=new T.DataTexture(grid,480,320,1028);

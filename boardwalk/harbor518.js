@@ -1,3 +1,4 @@
+import {fishingT,castingRails} from './fishing-pier25.js';
 import {swimLadders} from './courses518.js';
 import {rampHeight,pierY} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
@@ -166,14 +167,29 @@ export function buildHarbor(kit){
 export function fishingPier(b,railingStrand){
  // The first plank tucks under the curved rim to prevent coplanar shimmer.
  decking(b,-2,2,118.68,119,pierY-.006);
- decking(b,-2,2,119,138.34);
- decking(b,-11,11,138.34,143.34);
+ decking(b,-2,2,119,fishingT.back);
+ decking(b,-fishingT.half,fishingT.half,fishingT.back,fishingT.front);
  for(const line of fishingRails)rail(b,...line);
- for(const x of [9,6,3,-3,-6,-9]){
-  b.box(x,pierY+.098,143.25,2.68,.196,.176,navy);
-  b.box(x,pierY+.213,143.25,2.68,.038,.176,oak);
-  for(const d of [-1,1])b.box(x+d*1.218,pierY+.239,143.25,.166,.016,.129,amber);
-  b.repeat('Casting bay cleats',x+.909,pierY+.233,143.25,0,cleat)
+ // Low cap timber clears the rod and line. Short stanchions, cleats
+ // and brass markers sit between anglers, leaving the ladder open.
+ const top=pierY+fishingT.cap;
+ for(const [x,z,X] of castingRails){
+  const mid=(x+X)/2,w=Math.abs(X-x),side=Math.sign(x);
+  b.box(mid,pierY+.158,z,w,.115,.104,cedar);
+  b.box(mid,top-.113,z,w,.102,.153,navy);
+  b.box(mid,top-.029,z,w,.058,.178,pine);
+  for(const v of [.90,3.6,7.2]){
+   const u=side*v;
+   b.box(u,pierY+.244,z,.145,.488,.148,cedar);
+   b.box(u,pierY+.067,z,.198,.134,.179,iron);
+   b.box(u,pierY+.334,z,.169,.043,.164,gold);
+   b.box(u,top-.085,z-.083,.195,.063,.024,amber)
+  }
+ }
+ for(const x of fishingT.xs){
+  const side=Math.sign(x);
+  b.box(x,top-.090,fishingT.rail-.080,.40,.042,.017,amber);
+  b.repeat('Casting bay cleats',x+side*1.18,top,fishingT.rail,0,cleat)
  }
  const H=pierY,pi=Math.PI;
  const ocean='paint:#0e324a',gold2='metal:#ffbe58',coral='paint:#ef6636',white='glow:#fff6cf';

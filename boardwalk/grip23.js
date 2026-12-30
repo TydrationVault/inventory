@@ -143,7 +143,9 @@ export function rodAngle23(kind,t,beat=0){
  const ease=u=>(u=Math.max(0,Math.min(1,u)),u*u*(3-2*u));
  const pump=Math.sin(t*10);
  const phase=kind==='equip'?ease(t/.45):kind==='unequip'?1-ease(t/.4):1;
- let a=30-88*(1-phase);
+ // Carry the tip upright when drawing or stowing. A downward sweep
+ // cuts through the planks and the low rail before the cast begins.
+ let a=30+40*(1-phase);
  if(kind==='cast')a+=80*ease(t/.25)-95*ease((t-.25)/.19)+15*ease((t-.44)/.44);
  if(kind==='bite')a=30-18*ease(t/.15)+2*pump+19*beat;
  if(kind==='reel')a=12+48*ease(t/.22)+6*pump*Math.sin(Math.PI*Math.min(1,Math.max(0,t)));

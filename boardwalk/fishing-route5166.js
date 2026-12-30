@@ -1,3 +1,4 @@
+import {fishingT} from './fishing-pier25.js';
 // The charter's centre line now runs parallel to the marina fingers.
 // Side and longitudinal measurements describe the same local boat frame
 // as the model. A short plate connects its stern to the last slip.
@@ -56,7 +57,7 @@ export function marinaDeck(x,z){
 export function fishingDeck(x,z){
  // The first metre overlaps the curved apron so the recessed walking
  // radius has a continuous connection across the timber joint.
- return z>=118&&z<=143.34&&Math.abs(x)<=(z<138.34?2:11)
+ return z>=118&&z<=fishingT.front&&Math.abs(x)<=(z<fishingT.back?2:fishingT.half)
 }
 export function mooringLimits(x,z){
  return z>moor.start+.1&&z<60.15&&Math.abs(x-marinaX)>1.46&&Math.abs(x-marinaX)<1.94

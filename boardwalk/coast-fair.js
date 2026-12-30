@@ -57,7 +57,7 @@ export function carnivalStand(scene,k,group,bulbs){
   }else if(k.id==='hoops'){
    ballStand(b,palette);marquee(b,k,palette,lights,3.64)
   }else{
-   prizeStand(b,palette);marquee(b,k,palette,lights,3.39)
+   prizeStand(b,k,palette,lights)
   }
   if(k.id!=='prizes')rewardCabinets(b,k.id,palette);
   join(b,group);
@@ -156,7 +156,7 @@ function marquee(b,k,p,points,y){
   b.box(x,y,overhang-.171,.145,.598,.252,p.base);
   for(let i=-1;i<=1;i++)button(b,x,y+i*.185,overhang-.027,.046,brass,7);
   b.box(0,y+s*.343,overhang-.143,length+.282,.053,.209,brass);
-  if(k.id==='rings')continue;
+  if(k.id==='rings'||k.id==='prizes')continue;
   // Fit the end plates outside the folded awning and rear siding.
   b.box(s*2.252,y-.297,-1.31,.084,.355,1.99,p.ink);
   sign(s*2.301,y-.297,-1.31,1.94,.332,s*pi/2);
@@ -164,7 +164,7 @@ function marquee(b,k,p,points,y){
   // have a readable projecting end sign, bolted into the corner posts.
   for(const z of [-2.155,-.465])b.box(s*2.145,y-.46,z,.181,.527,.127,p.base)
  }
- if(k.id!=='rings'){
+ if(k.id!=='rings'&&k.id!=='prizes'){
  b.box(0,y-.36,-2.537,3.196,.536,.118,p.ink);
  sign(0,y-.36,-2.605,3.127,.493,pi);
  }
@@ -473,13 +473,13 @@ function bear(b){
  b.ball(0,.394,.198,.032,.023,.019,coal,7);
  for(const s of both){
   b.ball(s*.134,.521,.003,.079,.079,.053,fur,7);
-  b.ball(s*.134,.523,.04,.048,.048,.018,light,7);
-  b.ball(s*.078,.435,.157,.018,.021,.016,coal,7);
+  b.ball(s*.134,.523,.04,.048,.048,.018,light,6);
+  b.ball(s*.078,.435,.157,.018,.021,.016,coal,6);
   b.ball(s*.149,.203,.057,.058,.122,.064,fur,7);
-  b.ball(s*.095,.071,.114,.081,.079,.098,light,8);
+  b.ball(s*.095,.071,.114,.081,.079,.098,light,7);
   b.tri([0,.286,.132],[s*.093,.337,.137],[s*.086,.247,.16],red)
  }
- b.ball(0,.298,.143,.037,.037,.032,red,7)
+ b.ball(0,.298,.143,.037,.037,.032,red,6)
 }
 function parcel(b){
  b.box(0,.157,0,.347,.307,.354,'paint:#35aeb3');
@@ -502,71 +502,157 @@ function bow(b,x,y,z,r){
  }
  b.ball(x,y,z,.162*r,.187*r,.118*r,lemon,10)
 }
-function prizeStand(b,p){
+// Two curved display wings flank a dedicated service bay. Dot has a
+// continuous raised floor behind a shallow ledge, clear to wave and turn.
+function prizeStand(b,k,p,lights){
+ const half=k.width/2,back=-k.depth,depth=k.depth;
+ const lip=.61;
  b.caster(true);
- b.box(0,.496,-1.461,4.307,.973,2.069,p.base);
- b.box(0,1.952,-2.403,4.32,2.042,.184,p.ink);
- b.box(0,2.999,-1.284,4.442,.13,2.419,p.ink);
+ b.box(0,.09,back/2,2*half-.14,.18,depth-.04,walnut);
+ b.box(0,1.55,back+.105,2*half-.15,3.1,.19,p.ink);
+ b.box(0,.496,-lip/2,2*half-.16,.986,lip-.095,p.ink);
+ b.box(0,3.103,back/2,2*half-.1,.148,depth-.025,p.ink);
  b.caster(false);
- striped(b,p,[[3.041,-.049],[3.085,-.314],[3.26,-.64],[3.903,-1.044],
-  [4.11,-1.302],[3.903,-1.56],[3.26,-1.989],[3.085,-2.248],[3.041,-2.492]],13,3.006,.149);
- b.box(0,4.104,-1.304,4.432,.065,.086,brass);
- bow(b,0,4.021,-.229,.854);
- // Gilt display arch and two tall cabinet ends.
- b.box(0,.491,-.282,2.828,.879,.335,p.ink);
- b.box(0,.486,-.099,2.735,.689,.05,p.base);
- for(let i=-2;i<=2;i++)raisedStar(b,.491*i,.495,-.064,.189-Math.abs(i)*.019,p);
- for(const s of both){
-  const x=1.658*s;
-  b.box(x,.514,-.337,.911,.943,.501,p.ink);
-  b.box(x,.522,-.071,.832,.795,.044,p.trim);
-  for(const d of both)b.box(x+d*.232,.523,-.039,.182,.651,.03,p.base);
-  b.box(x,.521,-.038,.179,.738,.034,brass);
-  bow(b,x,.597,-.021,.223);
-  for(const z of [-.185,-2.346])pedestal(b,3.026,s*2.094,z,p);
-  b.box(s*1.034,1.956,-2.108,.132,1.804,.374,brass);
-  b.box(s*1.039,1.975,-1.921,.089,1.773,.034,p.base);
-  for(const y of [1.541,2.183]){
-   b.box(s*1.562,y,-2.051,1.018,.064,.522,oak);
-   b.box(s*1.562,y,-1.791,1.029,.039,.033,brass);
-   b.box(s*1.562,y-.043,-1.808,.983,.02,.046,glass)
+ // Striped canvas vault with piped scallops. Keep the central label and
+ // storyteller badge in the clear opening beneath the peaked marquee.
+ const arch=i=>[3.16+1.04*sin(pi*i/10),-.019+(back+.048)*i/10];
+ const count=33,dx=(2*half-.07)/count;
+ for(let i=0;i<count;i++){
+  const l=dx*(i-count/2),r=l+dx,m=i%2?cloth:p.stripe;
+  for(let j=0;j<10;j++){
+   const A=arch(j),B=arch(j+1);
+   b.quad([l,...A],[r,...A],[r,...B],[l,...B],m);
+   if(!i||i===count-1){
+    const x=i?r:l;
+    b.quad([x,...A],[x,...B],[x,3.14,B[1]],[x,3.14,A[1]],p.shadow)
+   }
   }
-  b.repeat('Stuffed bear prizes',s*1.805,1.575,-2.008,-s*.288,bear,.891);
-  b.repeat('Stuffed bear prizes',s*1.364,2.217,-1.989,s*.218,bear,.96);
-  b.repeat('Gift parcels',s*1.827,2.216,-1.99,-s*.229,parcel,.99);
-  b.repeat('Gift parcels',s*1.324,1.574,-1.99,s*.114,parcel,.875);
-  b.repeat('Gift parcels',s*1.682,1.046,-.4,-s*.217,parcel,.957);
-  b.repeat('Gift parcels',s*1.39,1.046,-.258,-s*.217,parcel,.713);
-  b.repeat('Stuffed bear prizes',s*.664,1.046,-.409,s*.295,bear,1.019);
-  for(const y of [1.27,1.81,2.39])star(b,s*.628,y,-2.279,.12,cream);
-  b.tube(s*2.068,2.339,-.212,s*1.596,2.947,-.212,.041,.051,brass)
+  valance(b,l,r,3.059,-.002,m,.127)
  }
- for(let i=0;i<20;i++){
-  const arc=(j,r)=>[r*cos(pi*j/20),1.903+r*sin(pi*j/20),-2.287];
-  b.quad(arc(i,.792),arc(i+1,.792),arc(i+1,.878),arc(i,.878),brass)
- }
- hardwood(b,p.ink);
- for(const x of [-1.321,0,1.321]){
-  b.tube(x,1.046,-1.157,x,1.358,-1.157,.072,.05,brass);
-  b.tube(x,1.046,-1.157,x,1.121,-1.157,.278,.233,walnut);
-  b.tube(x,1.354,-1.157,x,1.421,-1.157,.399,.406,brass,14)
- }
- // Tall silk hat with plume, sunglasses and the twin balloons.
- b.tube(0,1.418,-1.157,0,1.481,-1.157,.546,.531,navy,18);
- b.tube(0,1.469,-1.157,0,2.223,-1.157,.321,.409,navy,18);
- b.tube(0,1.495,-1.157,0,1.659,-1.157,.337,.356,red,18);
- b.tube(0,2.198,-1.157,0,2.249,-1.157,.409,.407,brass,18);
- b.tube(.235,1.554,-.928,.53,2.334,-1.137,.022,.079,p.trim);
- button(b,0,1.582,-.777,.087,brass,10);
+ b.box(0,4.203,back/2,2*half-.05,.054,.099,brass);
+ b.box(0,3.144,back+.075,2*half-.136,.111,.158,brass);
+ // Six cabinet bays with illuminated shelf lips and pinstriping.
  for(const s of both){
-  const x=-1.321+.217*s;
-  b.tube(x,1.631,-1.218,x,1.631,-1.086,.185,.185,'glass:#1b6884',14);
-  b.torus(x,1.631,-1.077,.191,.034,red,0,0,0,14);
-  b.tube(x-.084,1.656,-1.053,x,1.742,-1.053,.012,.014,cream,6);
-  const u=1.321+.146*s,y=1.944-.102*s;
-  b.tube(1.321,1.415,-1.144,u,y,-1.144,.013,.017,brass,6);
-  b.ball(u,y,-1.144,.18,.216,.179,s>0?'paint:#3ed1bd':red,10);
-  b.ball(u-.062,y+.075,-.994,.024,.038,.019,cream,6)
+  for(const x of [half-.165,2.166])for(const z of [-.164,back+.257])pedestal(b,3.04,s*x,z,p);
+  const edge=half-.166;
+  b.box(s*edge,.553,back/2,.132,.89,depth-.27,p.base);
+  b.box(s*edge,1.007,back/2,.269,.072,depth-.18,pine);
+  b.box(s*edge,2.902,back/2,.086,.433,depth-.22,p.ink);
+  b.sign('PRIZE SHOP',s*(edge+.056),2.9,back/2,2.34,.383,themes.prizes.dark,'#fff2c9',s*pi/2);
+  b.tube(s*edge,2.354,-.19,s*(edge-.644),3.035,-.191,.05,.061,brass,8);
+  for(let i=0;i<3;i++){
+   const x=s*(1.34+i*1.88);
+   b.box(x,1.621,back+.258,1.805,2.64,.059,p.base);
+   for(const u of [-.922,.922]){
+    b.box(x+u,1.63,back+.565,.073,2.68,.432,walnut);
+    b.box(x+u,1.63,back+.795,.03,2.687,.028,brass)
+   }
+   for(let row=0;row<4;row++){
+    const y=.783+.69*row;
+    b.box(x,y,back+.565,1.82,.061,.579,oak);
+    b.box(x,y,back+.861,1.81,.034,.025,brass);
+    b.box(x,y-.037,back+.824,1.713,.019,.021,glass);
+    if(row===3)break;
+    for(let j=-1;j<=1;j++){
+     const id=(j+row+2*i+(s>0?1:0)+3)%4,u=x+.526*j;
+     const [key,make,scale]=[
+      ['Stuffed bear prizes',bear,.925],['Gift parcels',parcel,1.128],
+      ['Plush octopus',octopus,1],['Plush penguins',penguin,1]
+     ][id];
+     b.repeat(key,u,y+.033,back+.555,-j*.21,make,scale)
+    }
+   }
+  }
+  for(const h of [1.19,1.65,2.11,2.57])star(b,s*.235,h,back+.211,.146,brass);
+  // Gold-trimmed raised dais for the featured rewards.
+  for(const j of [0,1]){
+   const x=s*(3.16+j*1.916),z=-1.384;
+   b.tube(x,.18,z,x,1.042,z,.626,.566,p.base,16);
+   for(const h of [.387,.812,1.023])b.tube(x,h,z,x,h+.063,z,.667,.66,brass,16);
+   b.tube(x,1.087,z,x,1.124,z,.613,.597,glass,16);
+   b.tube(x,1.123,z,x,1.181,z,.578,.562,p.ink,16);
+   if(!j){
+    if(s<0)ribbonHat(b,x,z,p);
+    else prizeCup(b,x,z)
+   }else if(s<0)b.repeat('Plush penguins',x,1.182,z,.212,penguin,2.3);
+   else b.repeat('Stuffed bear prizes',x,1.182,z,-.194,bear,2.207);
+  }
+  for(const h of [.07,.879])b.box(s*half/2,h,-.032,half-.125,.075,.049,brass);
+  for(let i=0;i<3;i++){
+   const x=s*(i+.5)*(half-.135)/3;
+   b.box(x,.484,-.038,1.961,.681,.034,p.base);
+   for(const d of both)b.box(x+.859*d,.483,-.009,.047,.694,.02,p.trim);
+   if(i===1)bow(b,x,.533,.064,.369);
+   else for(let j=-1;j<=1;j++)raisedStar(b,x+.47*j,.484,.018,j?.125:.201,p);
+   for(let j=-1;j<=1;j++){
+    const X=x+.519*j;if(Math.abs(X)<.95)continue;
+    const pick=(i*3+j+1+(s<0?1:0))%3;
+    const [key,make]=[['Gift parcels',parcel],['Stuffed bear prizes',bear],['Plush octopus',octopus]][pick];
+    b.repeat(key,X,1.046,-.319,-j*.133,make,j?.827:1.026)
+   }
+  }
+  const x=s*1.491;
+  b.tube(x,.18,-1.483,x,1.068,-1.483,.205,.134,p.ink,9);
+  b.tube(x,1.045,-1.483,x,1.089,-1.483,.163,.159,brass,9);
+  for(let i=-1;i<=1;i++){
+   const u=x+i*.258,y=2.22-Math.abs(i)*.352+.075*i;
+   b.tube(x,1.038,-1.483,u,y,-1.483,.009,.012,rope,5);
+   b.ball(u,y,-1.483,.19,.246,.182,[lemon,'paint:#35dabd',red][i+1],12);
+   b.ball(u-.079,y+.083,-1.328,.026,.051,.019,cream,7)
+  }
+  // Cascading lights on brass chains frame the central marquee.
+  const point=i=>[s*(2.007+i*(half-2.155)/13),3.714-.318*sin(i*pi/13),-.104];
+  for(let i=0;i<14;i++){
+   const [X,y,z]=point(i);
+   if(i)b.tube(...point(i-1),X,y,z,.017,.017,brass,6);
+   b.repeat('Porcelain bulb sockets',X,y,z,0,festoonLight);
+   lights.push([X,y+.008,z+.042,.143,i*.451,0xffb046])
+  }
+  b.box(s*(half-.151),3.356,-.126,.067,.817,.073,brass);
+  for(let i=0;i<3;i++)raisedStar(b,s*(2.669+i*1.45),3.147,.035,.113,p)
  }
- b.box(-1.321,1.708,-1.085,.147,.037,.04,red)
+ b.box(0,.971,-.312,2*half-.055,.112,.632,walnut);
+ for(let i=0;i<4;i++)b.box(0,1.021,-.085-i*.155,2*half-.056,.048,.153,i%2?oak:pine);
+ b.box(0,.978,-.009,2*half-.059,.033,.043,brass);
+ bow(b,0,4.147,-.236,.777);
+ marquee(b,k,p,lights,3.552)
+}
+function penguin(b){
+ b.ball(0,.259,0,.187,.244,.156,navy,10);
+ b.ball(0,.261,.066,.154,.217,.111,cloth,10);
+ b.ball(0,.452,0,.161,.117,.13,navy,10);
+ b.tube(0,.374,.135,0,.356,.208,.056,.01,coral,7);
+ for(const s of both){
+  b.ball(s*.077,.43,.12,.021,.022,.018,coal,6);
+  b.ball(s*.164,.239,0,.057,.132,.069,navy,7);
+  b.ball(s*.091,.037,.08,.082,.037,.084,coral,7)
+ }
+}
+function octopus(b){
+ const m='fabric:#e46094';
+ b.ball(0,.242,0,.196,.199,.176,m,10);
+ for(let i=0;i<8;i++)b.ball(.168*cos(i*pi/4),.064,.142*sin(i*pi/4),.075,.066,.083,m,6);
+ for(const s of both){
+  b.ball(.077*s,.233,.159,.031,.039,.026,coal,6);
+  b.ball(.084*s,.244,.181,.012,.012,.009,cloth,6)
+ }
+ b.ball(0,.184,.173,.035,.018,.018,red,6)
+}
+function ribbonHat(b,x,z,p){
+ b.tube(x,1.18,z,x,1.251,z,.534,.511,navy,18);
+ b.tube(x,1.25,z,x,2.055,z,.312,.395,navy,18);
+ b.tube(x,1.286,z,x,1.464,z,.326,.344,red,18);
+ b.tube(x,2.049,z,x,2.099,z,.396,.402,brass,18);
+ b.tube(x+.235,1.361,z+.22,x+.532,2.211,z,.019,.074,p.trim);
+ button(b,x,1.382,z+.359,.094,brass,10)
+}
+function prizeCup(b,x,z){
+ b.tube(x,1.18,z,x,1.286,z,.368,.327,walnut,14);
+ b.tube(x,1.285,z,x,1.392,z,.25,.095,brass,14);
+ b.tube(x,1.389,z,x,1.689,z,.102,.064,brass,12);
+ b.tube(x,1.686,z,x,2.176,z,.143,.386,brass,20);
+ b.tube(x,2.17,z,x,2.183,z,.33,.334,bronze,20);
+ b.torus(x,2.179,z,.366,.032,lemon,pi/2,0,0,20);
+ for(const s of both)b.torus(x+s*.347,1.955,z,.181,.039,brass,0,0,0,18);
+ star(b,x,1.954,z+.35,.118,cream)
 }

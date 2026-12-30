@@ -11,7 +11,7 @@ import {bindHead24,head24,plate24,face24,lift24} from './nameplates24.js';
 import {crewBadge,signInk} from './tackle.js?v=2612271115';
 import * as land from './land.js?v=2612271115';
 import {bayPoints,centerZ,radius as hubRadius,marlowSpot} from './dock.js?v=7f56554600';
-import {market149,trainer149,kiosks} from './layout.js?v=0728212e06';
+import {market149,trainer149,kiosks,dotStand,dotApproach} from './layout.js?v=0728212e06';
 
 import {harborSpeech} from './harbor18.js';
 import {introductions,recommendation,trail16} from './story-path16.js';
@@ -19,16 +19,15 @@ import {markerScale} from './guide-markers18.js';
 const PI=Math.PI,ORDER=['kai','pip','marlow','dot','coco','mack','juniper','rosie','rook'];
 const prizes=kiosks.find(k=>k.id==='prizes');
 const beside=(k,u,v)=>[k.x+u*k.c+v*k.s,k.z-u*k.s+v*k.c];
-// Dot stands between the two shops, facing the plaza. Her spot is outside the
-// counter's own talk zone, so a visit to the counter works as before.
-const [dotX,dotZ]=[2.7,73];
+// Guide to the public face. Dot stays on the plinth behind the till.
+const [dotX,dotZ]=dotStand;
 // key: the arrow's stop. mark: the badge above the person. shop: titles of the
 // windows that belong to this person.
 export const folk={
  kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[45.7,3.72,43.8],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
  pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x-.67,pierY+4.76,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
  marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[marlowSpot.x,pierY+2.84,marlowSpot.z],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
- dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,pierY+2.98,dotZ],learn:'Booths, stars, distances, Ticket Wheel, prizes and capes'},
+ dot:{name:'Dot',role:'Arcade host',key:'dotGuide',shop:['Prize Shop'],back:'Open Prize Shop',mark:[dotX,pierY+2.98,dotZ],learn:'Booths, stars, distances, Ticket Wheel, prizes and capes'},
  coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[22,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
  mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[post689.x,6.36,post689.signZ],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
@@ -36,7 +35,7 @@ export const folk={
  rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[-43,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
 };
 const newcomers={
- dot:{x:dotX,z:dotZ,y:pierY,home:-PI/2,talk:1.75,beside:[prizes.x,prizes.z],label:'Dot  ·  Arcade',
+ dot:{x:dotX,z:dotZ,y:pierY+.18,home:prizes.yaw,talk:3.94,beside:[prizes.x,prizes.z],label:'Dot  ·  Arcade',
   look:{body:'fem',build:'average',skin:'#8d5a3b',hair:'pigtails',hairColor:'#2a1a22',mouth:'grin',top:'jersey',topColor:'#f04e6a',accent:'#ffd257',bottom:'shorts',bottomColor:'#1d3f74',shoes:'hightops',shoeColor:'#ffd257',hat:'headset',hatColor:'#19b0a8'}},
  juniper:{x:48.8,z:-26.6,y:0,home:-.42,talk:2.2,beside:[43,-27.2],label:'Juniper  ·  Homes',
   look:{body:'fem',build:'curvy',skin:'#e0a77d',hair:'bun',hairColor:'#8b3f22',mouth:'smile',top:'flannel',topColor:'#c4553c',accent:'#fff1d2',bottom:'overalls',bottomColor:'#365a7c',shoes:'boots',shoeColor:'#7a4a2c',glasses:'round',glassesColor:'#5a3a22'}}
@@ -46,7 +45,7 @@ const newcomers={
 // up on the pier, never from the sand below it.
 export const stops={
  coconut64:[34.88,40.65,1.65,'Coconut palm · Coco #4','On the sand between Coco’s Tiki Bar and the water’s edge.'],
- dotGuide:[1.54,73,2.6,'Dot · Arcade host','On the walkway between Pier Supply and the Prize Shop.'],
+ dotGuide:[...dotApproach,2.6,'Dot · Arcade host','At the center of the Prize Shop counter.','deck'],
  juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the Starter Home.'],
  beachEast:[30,58,4,'Water’s edge','The end of the sand on Kai’s side.'],
  beachWest:[61.6,58.6,4,'Water’s edge below Mack','Face the ocean from Mack’s steps and walk toward the beach umbrellas.'],
@@ -154,14 +153,15 @@ function crew(env,onReady,town){
   for(const f of figures){
    const {x,y,z,home}=f.d,d=Math.hypot(m.x-x,m.z-z);
    // Never close a footprint around somebody who already stands on it.
-   if(!f.solid&&f.model&&d>.62)f.solid=land.addSolid517([x-.2,x+.2,z-.2,z+.2,y,y+1.83]);
+   if(f.id!=='dot'&&!f.solid&&f.model&&d>.62)f.solid=land.addSolid517([x-.2,x+.2,z-.2,z+.2,y,y+1.83]);
    const show=!quiet&&!!f.model&&seen(x,y+1.1,z,48,1.6);
    if(f.body.visible!==show)f.body.visible=show;
    if(!show)continue;
    const close=d<6.2&&Math.abs(m.y-y)<1.4;
    if(close&&!f.near)f.wave=1.94;
    f.near=close;
-   const turn=wrap((close?Math.atan2(m.x-x,m.z-z):home)-f.body.rotation.y);
+   const aim=close?wrap(Math.atan2(m.x-x,m.z-z)-home):0;
+   const turn=wrap(home+(f.id==='dot'?Math.max(-.82,Math.min(.82,aim)):aim)-f.body.rotation.y);
    f.body.rotation.y+=turn*(1-Math.exp(-dt*5));
    f.age+=dt;
    if(f.age>=1/60-.0001){
@@ -212,10 +212,9 @@ function crew(env,onReady,town){
     // them, a step earlier too. Otherwise the neighbor keeps its own zone.
     const [nx,nz]=d.beside,facing=(dx*Math.sin(m.yaw)-dz*Math.cos(m.yaw))/(r||1)>.8&&r<Math.hypot(nx-m.x,nz-m.z);
     if(r>d.talk+(facing?2.3:0))continue;
-    if(id==='dot'&&!facing){
-     const u=m.x-prizes.x,v=m.z-prizes.z;
-     if(prizes.s*u+prizes.c*v>0&&Math.abs(prizes.c*u-prizes.s*v)<1.7)continue
-    }
+    // Center talks to Dot. Both wings open shopping directly, with
+    // the same stories available inside. Never interact through a wall.
+    if(id==='dot'&&!prizes.near(m,1.27,2.62))continue;
     return {id:'person517',person:id,town:true,label:'Talk to '+folk[id].name,name:folk[id].name,x:d.x,y:d.y,z:d.z}
    }
    return null
@@ -277,6 +276,8 @@ export function quests517(kit,first){
   if(typeof line!=='string')return line;
   return line.replace('The first aid kit is with Kai, on the wrong side of the pier.', 'Kai has the first aid kit by Surf School.')
    .replace(/Use the Map button/g,'Open Map')
+   .replace(/between (?:the )?Prize Shop and Bait & Tackle/gi,'beside the Prize Shop')
+   .replace(/between (?:the )?(?:Prize Shop and Pier Supply|Pier Supply and (?:the )?Prize Shop)/gi,'at the Prize Shop counter')
    .replace(/fishing pier (?:beside|next to|by) (?:the )?(?:bait shop|Bait & Tackle)/gi,'fishing pier beyond the compass')
    .replace(/(?:behind the round pier|behind the Vault|past the round pier)/gi,'beyond the fishing pier')
    .replace(/Beach Rentals (?:by|next to|beside) (?:Mack|the lifeguard tower)/gi,'Beach Rentals beside Surf School')
