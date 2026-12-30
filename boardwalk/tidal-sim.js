@@ -189,10 +189,10 @@ const BODY=.245,HEIGHT=1.75;
 const poseA={},poseB={};
 const depth={hub:.66,finish:.66,wall:.564,beam:.564,piston:.555,turn:.65,sweep:.65};
 const fixtures=new Map();
-function fixture(x,z,halfX,halfZ,low,high,guide=false){
+function fixture(x,z,halfX,halfZ,low,high,guide=false,fan=false){
  // Cache local buckets once. Only nearby scenery is tested during replay.
  const ex=halfX+BODY,ez=(halfZ||halfX)+BODY;
- const entry={x,z,halfX,halfZ,low,high,ex,ez,guide};
+ const entry={x,z,halfX,halfZ,low,high,ex,ez,guide,fan};
  for(let a=Math.floor((x-ex)/4);a<=Math.floor((x+ex)/4);a++){
   for(let b=Math.floor((z-ez)/4);b<=Math.floor((z+ez)/4);b++){
    const key=a*64+b;
@@ -225,7 +225,7 @@ for(const p of pads){
    for(const s of [-1,1]){
     const k=fanPose(p,s);
     pole(k.x,k.z,k.y-.72,.08,.255);
-    fixture(k.x+s*(k.front-k.rear)/2,k.z,(k.front+k.rear)/2,k.radius,k.y-k.radius,k.y+k.radius)
+    fixture(k.x+s*(k.front-k.rear)/2,k.z,(k.front+k.rear)/2,k.radius,k.y-k.radius,k.y+k.radius,false,true)
    }
    break;
   case 'ball':
@@ -289,10 +289,36 @@ function boxSide(r,x,z,w,d,c=1,s=0){
  }
 }
 const rips=by('turn');
-function scenery(r,t){
+// Slipstream can now be jumped. Treat the sides of the turbine as a
+// horizontal cylinder. On top, slide down the housing instead of snapping
+// the runner sideways to its intake. The guard is never a checkpoint.
+function fanContact(r,o,dt){
+ const radius=o.halfZ,cy=o.low+radius;
+ const dy=clamp(cy,r.y,r.y+HEIGHT)-cy;
+ const width=sqrt(max(0,radius*radius-dy*dy));
+ const dx=abs(r.x-o.x),dz=r.z-o.z;
+ if(abs(dz)>=width+BODY)return;
+ if(abs(dy)>radius*.5&&dx<=o.halfX+BODY){
+  const edge=max(0,abs(dz)-sqrt(max(0,BODY*BODY-max(0,dx-o.halfX)**2)));
+  if(edge<width){
+   const lip=sqrt(radius*radius-edge*edge);
+   if(dy>0){
+    r.y=cy+lip;r.vy=max(0,r.vy);
+    r.vz+=Math.sign(dz||r.vz||1)*gravity*dt*max(.16,edge/radius);
+    boundSpeed(r)
+   }else{
+    r.y=cy-lip-HEIGHT;r.vy=min(0,r.vy)
+   }
+  }
+  return
+ }
+ boxSide(r,o.x,o.z,o.halfX,width)
+}
+function scenery(r,t,dt){
  const group=fixtures.get(Math.floor(r.x/4)*64+Math.floor(r.z/4));
  if(group)for(const o of group){
   if(r.y+HEIGHT<=o.low||abs(r.x-o.x)>=o.ex||abs(r.z-o.z)>=o.ez)continue;
+  if(o.fan&&r.y<o.high){fanContact(r,o,dt);continue}
   if(r.y>=o.high){
    if(o.guide&&r.y<o.high+.5&&abs(r.z-o.z)<o.halfZ){
     const d=o.ex-abs(r.x-o.x)-(r.y-o.high);
@@ -380,7 +406,7 @@ function resolve(r,oldX,oldY,oldZ,base,t,dt){
  if(r.x>=103&&r.x<108&&abs(r.z-START.z)<=1.795&&r.y<=START.y&&oldY>=START.y-.002){
   chosen=0;top=r.y=START.y
  }
- scenery(r,t);
+ scenery(r,t,dt);
  for(const p of pads){
   if(abs(p.x-r.x)>p.rx+BODY||abs(p.z-r.z)>p.rz+BODY)continue;
   const k=padPose(p,t,poseA,r.rate),h=height(p,k,r.x,r.z);
@@ -388,8 +414,9 @@ function resolve(r,oldX,oldY,oldZ,base,t,dt){
   const prev=padPose(p,t-dt*r.rate,poseB,r.rate);
   const before=height(p,prev,oldX,oldZ);
   const prevTop=before===-100?prev.y+prev.sx*(oldX-prev.x)+prev.sz*(oldZ-prev.z):before;
-  if(h!==-100&&p.i===r.takeoff&&p.kind==='piston'&&r.vy>0&&r.y>=prevTop-.002){
-   // A rapidly rising piston may outrun the first instant of a jump.
+  if(h!==-100&&p.i===r.takeoff&&r.vy>0&&r.y>=prevTop-.002){
+   // A rising piston or uphill roller can overtake the sole on lift-off.
+   // Keep it above the deck without grounding it a second time.
    r.y=max(r.y,h);continue
   }
   const onDeck=p===base&&r.vy<=0;
@@ -441,30 +468,40 @@ function boundSpeed(r){
  const v2=r.vx*r.vx+r.vz*r.vz;
  if(v2>9*9){const k=9/sqrt(v2);r.vx*=k;r.vz*=k}
 }
+// Both a grounded press and a press on touchdown inherit motion from
+// the actual support. Evaluate the same interval used to draw that pad.
+function motion(r,base,dt,t){
+ const step=dt*r.rate;
+ const now=padPose(base,t,poseA,r.rate),before=padPose(base,t-step,poseB,r.rate);
+ let dx=now.x-before.x,dz=now.z-before.z;
+ if(base.kind==='roller')dz=-base.omega*step*.74;
+ else if(base.omega){
+  const x=r.x-base.x,z=r.z-base.z;
+  const a=now.rot-before.rot,c=cos(a),s=sin(a);
+  dx=x*(c-1)+z*s;dz=z*(c-1)-x*s;
+  if(base.kind==='blade'){
+   const slip=(.14+.22*strength(r.rate))*a*a/dt;
+   r.vx+=x*slip;r.vz+=z*slip
+  }
+ }
+ now.carryX=dx;now.carryZ=dz;
+ return now
+}
+function takeoff(r,dt,carryX,carryZ){
+ const blade=pads[r.support]?.kind==='blade';
+ r.takeoff=r.support;r.coyote=0;r.support=-1;r.grounded=false;
+ const inherit=blade ? .4+.48*strength(r.rate) : .24;
+ if(blade)r.kick=.07+.135*strength(r.rate);
+ r.vy=6.91;r.vx+=carryX/dt*inherit;r.vz+=carryZ/dt*inherit;
+ boundSpeed(r);r.events.push('jump')
+}
 function advance(r,dt,t,x,z,jump){
  const oldX=r.x,oldZ=r.z,oldY=r.y,base=pads[r.support],landed=!!base;
  let carryX=0,carryZ=0;
  if(landed){
   r.timeOn+=dt;r.coyote=.04;
-  // t is obstacle time. Advance the support by the same scaled interval
-  // as its mesh. Gravity, input, jumps and player movement use real dt.
-  const step=dt*r.rate;
-  const now=padPose(base,t,poseA,r.rate),before=padPose(base,t-step,poseB,r.rate);
-  if(base.omega&&base.kind!=='roller'){
-   const dx=r.x-base.x,dz=r.z-base.z;
-   const a=now.rot-before.rot,c=cos(a),s=sin(a);
-   carryX=dx*(c-1)+dz*s;carryZ=dz*(c-1)-dx*s;
-   // Centrifugal slip builds away from the axis. Unlike frame-relative
-   // carry this component survives the jump until the runner steers.
-   if(base.kind==='blade'){
-    const side=.14+.22*strength(r.rate),slip=side*a*a/dt;
-    r.vx+=dx*slip;r.vz+=dz*slip
-   }
-  }else if(base.kind==='roller'){
-   carryZ=-base.omega*step*.74;
-  }else{
-   carryX=now.x-before.x;carryZ=now.z-before.z
-  }
+  const m=motion(r,base,dt,t);
+  carryX=m.carryX;carryZ=m.carryZ
  }else r.coyote=max(0,r.coyote-dt);
  const slide=base?.kind==='slide',blade=base?.kind==='blade';
  if(slide){
@@ -476,13 +513,10 @@ function advance(r,dt,t,x,z,jump){
   r.kick=max(0,r.kick-dt);
   r.vx+=(speed*x-r.vx)*gain;r.vz+=(speed*z-r.vz)*gain
  }
- if(jump&&r.coyote>0&&!slide){
-  r.takeoff=r.support;r.coyote=0;r.support=-1;r.grounded=false;
-  const inherit=blade ? .4+.48*strength(r.rate) : .24;
-  if(blade)r.kick=.07+.135*strength(r.rate);
-  r.vy=6.91;r.vx+=carryX/dt*inherit;r.vz+=carryZ/dt*inherit;r.events.push('jump')
- }
- boundSpeed(r);
+ if(jump&&r.coyote>0){
+  takeoff(r,dt,carryX,carryZ);
+  jump=false
+ }else boundSpeed(r);
  r.x+=r.vx*dt+carryX;r.z+=r.vz*dt+carryZ;
  // Keep the entry landing behind the start line out of timed play.
  // The two open sides still let missed jumps fall clear into water.
@@ -527,6 +561,11 @@ function advance(r,dt,t,x,z,jump){
    }
    boundSpeed(r);
    r.events.push(spring?'spring':'bounce')
+  }else if(jump&&!r.finished){
+   // The edge and the landing happened in this same physics step.
+   // Credit the landing first, then launch once. Never queue a midair tap.
+   const m=motion(r,p,dt,t);
+   takeoff(r,dt,m.carryX,m.carryZ)
   }
  }else r.timeOn=0;
  if(!r.hit)contacts(r,t);

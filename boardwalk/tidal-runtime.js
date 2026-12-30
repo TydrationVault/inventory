@@ -115,6 +115,17 @@ export function tidalRush(o){
  marker.visible=false;scene.add(marker);
  let state='',r,id='',tier=0,seed=0,tick=0,start=0,limit=0,batch=[],pressed=false;
  let steer=0,tilt=0,lastTurn=0,renderRunner=null;
+ // A race owns its zoom, independent of the boardwalk and its shop framing.
+ // Remember the choice for retries, even after a splash or changing tier.
+ const wide={start:6.6,near:3,far:12},narrow={start:8.1,near:3.7,far:13.5};
+ let zoomGoal=1,zoomScale=1,lens=wide;
+ const zoomBounds=value=>clamp(value,lens.near/lens.start,lens.far/lens.start);
+ const canZoom=()=>state==='ladder'||state==='run';
+ function zoom(amount){
+  if(!r)return false;
+  if(canZoom()&&Number.isFinite(amount))zoomGoal=zoomBounds(zoomGoal*Math.exp(amount));
+  return true
+ }
  const preview={},previewEvents=[],previewTarget={},slope={};
  let heading=0,face=0,height=0,expire=0,near=false,lastWarm=0,airAge=0,fallAge=0;
  let lastArt=-Infinity,ascent=0,climb=0,fallCarry=0;
@@ -203,7 +214,7 @@ export function tidalRush(o){
     id=crypto.randomUUID();
     expire=performance.now()+16500;
     set('pending','<section><b>TYDAL RUSH</b><p>Checking your entry…</p></section>',true);
-    if(!send({t:'tidal6812',op:'start',id,tier,course:6827,fee:FEES[tier]}))back('Reconnect before entering TYDAL RUSH.')
+    if(!send({t:'tidal6812',op:'start',id,tier,course:6828,fee:FEES[tier]}))back('Reconnect before entering TYDAL RUSH.')
    }
   }else if(state==='run'&&k==='quit'){
    send({t:'tidal6812',op:'quit',id});back('Run ended. A new '+modes[tier]+' entry costs '+FEES[tier]+' tickets.')
@@ -302,12 +313,27 @@ export function tidalRush(o){
    send({t:'tidal6812',op:'quit',id});
    return back(next>=limit*HZ?'Time’s up. Choose a difficulty to try again.':'Run interrupted. Return to the gate.')
   }
+  // A 30/60 Hz paint advances several 120 Hz steps. A press sampled
+  // on the landing frame must not be spent on an earlier airborne step.
+  // Forecast only inside this paint, with no persistent jump queue.
+  let jumpTick=tick+1;
+  if(pressed&&!r.grounded&&r.coyote<=0&&jumpTick<next&&next-tick<=Math.ceil(HZ/24)){
+   let yaw=heading;
+   Object.assign(preview,r,{target:previewTarget,events:previewEvents});
+   for(;jumpTick<next;jumpTick++){
+    const c=Math.cos(yaw+steer),s=Math.sin(yaw+steer);
+    stepRunner(preview,{x:Math.round(100*clamp(c*x-s*z,-1,1))/100,z:Math.round(100*clamp(s*x+c*z,-1,1))/100,jump:false},dtStep,(seed+jumpTick*r.rate)/HZ);
+    if(preview.grounded||preview.hit||preview.wet||preview.finished||preview.events.includes('spring')||preview.events.includes('bounce'))break;
+    yaw+=angle(courseYaw(preview),yaw)*turnGain
+   }
+  }
   while(tick<next&&state==='run'){
    const c=Math.cos(heading+steer),s=Math.sin(heading+steer);
    const ax=Math.round(100*clamp(c*x-s*z,-1,1)),az=Math.round(100*clamp(s*x+c*z,-1,1));
-   batch.push(ax,az,+pressed);
-   stepRunner(r,{x:ax/100,z:az/100,jump:pressed},dtStep,(seed+(++tick)*r.rate)/HZ);
-   pressed=false;
+   const launch=pressed&&tick+1===jumpTick;
+   batch.push(ax,az,+launch);
+   stepRunner(r,{x:ax/100,z:az/100,jump:launch},dtStep,(seed+(++tick)*r.rate)/HZ);
+   if(launch)pressed=false;
    heading+=angle(courseYaw(r),heading)*turnGain;
    if(!r.hit)face+=angle(r.yaw,face)*faceGain;
    // Reopen the cloth on each rebound, even with no grounded frame between balls.
@@ -479,15 +505,20 @@ export function tidalRush(o){
   move(player,body,face);
   if(show){show.draw(cam,r,performance.now(),lastRaceLens);return true}
   const s=Math.sin(heading+steer),c=Math.cos(heading+steer);
-  const lost=r.hit||r.wet,drag=r.wet?.66:1;
+  const lost=r.hit||r.wet;
   height+=(body.y-height)*(1-Math.exp(-dt*(lost?9:5.4)));
-  const back=(cam.aspect<.85?6.95:5.45)*drag;
+  const view=cam.aspect<.85?narrow:wide;
+  if(view!==lens){lens=view;zoomGoal=zoomBounds(zoomGoal);zoomScale=zoomBounds(zoomScale)}
+  zoomScale+=(zoomGoal-zoomScale)*(1-Math.exp(-19*dt));
+  const back=lens.start*zoomScale;
+  // Lift the eye with the boom so the next obstacle stays in view.
+  const eye=1.27+back*.44;
   const onLadder=climbing?1-smooth(clamp((climb-.66)/.34,0,1)):0;
   // Keep the lens below the marquee until it clears the back edge,
   // then ease out to race distance as we turn on the top landing.
   const offset=back+(3.23-back)*onLadder;
-  cam.position.set(body.x-s*offset,height+(lost?3.5:3.8)-onLadder*1.02,body.z+c*offset);
-  cam.lookAt(body.x+s*1.33,height+.52+onLadder*.93-tilt*5,body.z-c*1.33);cam.updateMatrixWorld();
+  cam.position.set(body.x-s*offset,height+eye+(2.78-eye)*onLadder,body.z+c*offset);
+  cam.lookAt(body.x+s*1.33,height+.52+onLadder*.93-tilt*(back+1.33)*.73,body.z-c*1.33);cam.updateMatrixWorld();
   lastRaceLens.position.copy(cam.position);lastRaceLens.quaternion.copy(cam.quaternion);
   return true
  }
@@ -497,5 +528,5 @@ export function tidalRush(o){
   }
   restoreList.length=0
  }
- return {busy,ask,receive,reset,update,pre,place,restore,nav,active:()=>state==='run',running:()=>!!r}
+ return {busy,ask,receive,reset,update,pre,place,restore,nav,canZoom,zoom,active:()=>state==='run',running:()=>!!r}
 }

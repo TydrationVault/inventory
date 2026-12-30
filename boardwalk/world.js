@@ -341,7 +341,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
  const baseRadius=()=>cam.aspect<.9?4.35:3.95;
  function zoom(amount){
-  if(town?.amenities?.zoom(amount)||tools173?.zoom(amount))return;
+  if(tidal?.zoom(amount)||town?.amenities?.zoom(amount)||tools173?.zoom(amount))return;
   const from=!room&&surfSeat651(m,player.model?.group.userData.bench)?radius:0;
   desired=clamp((desired||from||baseRadius())*Math.exp(amount),1.65,9)
  }
@@ -1459,7 +1459,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const distance=boom;
    // A little optical zoom keeps the first notch visible even if the
    // boom is blocked by a kiosk at a previously saved spawn position.
-   const optical=clamp(Math.pow(baseRadius()/radius,.26),.855,1.095)*(1-.09*velocityZoom12);
+   const optical=tidal?.running()?1:clamp(Math.pow(baseRadius()/radius,.26),.855,1.095)*(1-.09*velocityZoom12);
    if(!tools173.flying&&Math.abs(cam.zoom-optical)>.0001){cam.zoom=optical;cam.updateProjectionMatrix()}
    cam.position.copy(D).lerp(B,distance/radius);
    const lean=rail*clamp((pitch-.67)/.46,0,1);
@@ -1635,9 +1635,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   window.addEventListener('resize',size,{signal});
   applyMeter();
   refreshQuality=()=>{if(!dead){size();water?.setLight(prefs.light)}};
-  input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>nudge25?.holds(button)||
-    button===(window.BWPad?.button("zoomout")??7)&&!!(town?.dogs?.canToss()||town?.dogs?.throwing||town?.dogs?.tugging),
-    ()=>!paused&&water673?.parasailing(),()=>town?.tug20?.());audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
+  input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>!tidal?.canZoom()&&(nudge25?.holds(button)||
+    button===(window.BWPad?.button("zoomout")??7)&&!!(town?.dogs?.canToss()||town?.dogs?.throwing||town?.dogs?.tugging)),
+    ()=>!paused&&(water673?.parasailing()||tidal?.canZoom()),()=>town?.tug20?.());audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
    const praise22=()=>{
     if(dead||signal.aborted)return;
     say(meId,"Good boy!");
