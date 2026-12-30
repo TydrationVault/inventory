@@ -120,7 +120,7 @@ function cupGeometry(){
 }
 export function awardView(tier,ticks,amount,gear){
  return '<div class="champ16" role="dialog" aria-label="TYDAL RUSH victory"><div class="score16"><small>TYDAL RUSH &nbsp; / &nbsp; '+modes[tier]+'</small><h2>NICE JOB!</h2><strong>'+raceTime(ticks)+'</strong></div><div class="won16">'+
-  (gear?'<div class="prizes16"><b>Tydal Sovereign set unlocked</b><div>'+['Crown','Cape'].map(n=>'<figure><img alt="Blue and red Tydal Sovereign '+n+'" src="'+icon('tidal-'+n.toLowerCase())+'"><figcaption>'+n+'</figcaption></figure>').join('')+'</div></div>'+(Number(amount)?'<strong>+'+Number(amount)+' tickets</strong>':'')+'<button class="hot" data-do="closet">See in My Inventory</button>':Number(amount)?'<strong>+'+Number(amount)+' tickets</strong>':'<strong>Today’s 1,000 tickets are won</strong>')+
+  (gear?'<div class="prizes16"><b>Tydal Sovereign set unlocked</b><div>'+['Crown','Cape'].map(n=>'<figure><img alt="Blue and red Tydal Sovereign '+n+'" src="'+icon('tidal-'+n.toLowerCase())+'"><figcaption>'+n+'</figcaption></figure>').join('')+'</div></div>'+(Number(amount)?'<strong>+'+Number(amount)+' tickets</strong>':'')+'<button class="hot" data-do="closet">See in My Inventory</button>':Number(amount)?'<strong>+'+Number(amount)+' tickets</strong>':'<strong>Verified finish · Time saved</strong>')+
   '<button data-do="close">Return to the gate</button></div></div>'
 }
 export function ceremony(scene,player,now){

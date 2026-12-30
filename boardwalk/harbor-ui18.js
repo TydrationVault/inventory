@@ -91,6 +91,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'))
  quick.append(online)
  add('activities','Wallet',openWallet,'Wallet',tools)
+ window.BWPass38?.refresh()
  add('home','Home menu',guide,'Home',tools)
  add('exit','Exit Arena',()=>hall()?.leave(),'Exit',tools)
  add('edit6','Edit Your Avatar',()=>window.BW6.avatar(),'Avatar',tools)

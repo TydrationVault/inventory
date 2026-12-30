@@ -422,7 +422,7 @@ export function waterSports673(opts){
   pending=side;pendingAt=req.until;
   const panel=document.createElement('div');panel.className='rent673';
   panel.innerHTML='<div class="price"></div><div class="rider674"></div><div class="timer674"></div><div class="payment676"><button class="gold" data-primary654></button><button>Ask them to pay for both</button><button></button></div>';
-  panel.querySelector('.price').textContent=split?'Split fare · '+fee+' tickets each':host?'You pay '+fee+' tickets for both':'Gift ride · Free for you';
+  panel.querySelector('.price').textContent=split?'Day pass first · '+fee+' each':host?'Day pass first · '+fee+' for both':'Gift ride · Free for you';
   panel.querySelector('.rider674').textContent=host?
    'Waiting for '+name+' to join. You only pay if they accept.':
    name+' invited you '+(side===3?'to ride the InnerTube.':'to parasail.')+
@@ -442,8 +442,14 @@ export function waterSports673(opts){
    if(closed(side))return clearOffer(true);
    clearOffer();packet('decline',side,{token:req.token,requestGift:true})
   };
-  yes.onclick=()=>{
-   if(invitation!==req||performance.now()<safeAt||host)return;
+  yes.onclick=async()=>{
+   if(invitation!==req||performance.now()<safeAt||host||yes.disabled)return;
+   if(split){
+    yes.disabled=true;
+    const approved=await window.bwFare38(side===3?'tube_split':'parasail_split',fee,label(side)+' share',notice);
+    if(invitation!==req||signal.aborted)return;
+    if(!approved){yes.disabled=false;return}
+   }
    if(closed(side))return clearOffer(true);
    if(Date.now()>=req.until||side===0&&Date.now()<coastUntil)return clearOffer(true);
    const {token}=req;clearOffer();
@@ -455,13 +461,19 @@ export function waterSports673(opts){
   req.win=openWin({title:side===3?'InnerTube for two':'Tandem parasailing',node:panel,onClose:()=>{if(invitation===req)clearOffer(true)}});
   if(!req.win)clearOffer(true)
  }
- function start(side,guest=null,pay=null){
+ async function start(side,guest=null,pay=null){
   if(guest&&pay!=='split'&&pay!=='gift')return;
   if(pending!=null||active())return;
   // A synced turn may already be paid. Rejoin it even after closing.
   const current=states[side];
   if(!(current?.id===meId&&current.until>Date.now())&&closed(side))return;
   if(!side&&Date.now()<coastUntil){notice('After firing, wait '+Math.ceil((coastUntil-Date.now())/1000)+'s to parasail.');return}
+  if(!(current?.id===meId&&current.until>Date.now())){
+   const split=guest&&pay==='split',fee=isTour(side)?price(side)/(split?2:1):10;
+   const kind=(side===3?'tube':side===0?'parasail':'cannon')+(split?'_split':'');
+   if(!await window.bwFare38(kind,fee,(isTour(side)?label(side):'Water cannon')+(split?' share':''),notice))return;
+   if(signal.aborted||pending!=null||active()||!ready())return
+  }
   pending=side;pendingAt=Date.now();
   if(guest){
    const fee=pay==='split'?price(side)/2:price(side);
@@ -482,7 +494,7 @@ export function waterSports673(opts){
   }
   if(closed(side))return true;
   const panel=document.createElement('div');panel.className='rent673';
-  panel.innerHTML='<div class="price">10 tickets · 6 bursts · 30 seconds</div><div>Turn a full circle and spray up to 55 m. Mini-games and quest conversations are protected. A hit gives 30 seconds of immunity.</div><div>One turn per minute. Wait 20 seconds after firing to parasail.</div><button class="gold" data-primary654>Start for 10 tickets</button><button>Cancel</button>';
+  panel.innerHTML='<div class="price">10 · Day pass first · 6 bursts · 30 seconds</div><div>Turn a full circle and spray up to 55 m. Mini-games and quest conversations are protected. A hit gives 30 seconds of immunity.</div><div>One turn per minute. Wait 20 seconds after firing to parasail.</div><button class="gold" data-primary654>Start for 10 tickets</button><button>Cancel</button>';
   const win=openWin({title:'Water cannon',node:panel});
   if(!win)return false;
   const [yes,no]=panel.querySelectorAll('button');
@@ -560,7 +572,7 @@ export function waterSports673(opts){
    clearOffer();enter(s);
    if(op==='start'){
     if(Number.isInteger(msg.tickets))notice(msg.tickets.toLocaleString()+' tickets left');
-    window.BWBag?.refresh?.()
+    window.BWPass38?.refresh?.();window.BWBag?.refresh?.()
    }
   }
   if(op==='burst'){

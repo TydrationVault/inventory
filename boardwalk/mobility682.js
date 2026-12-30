@@ -101,12 +101,17 @@ export function mobility682(o){
  `;
  hud.className='mob682';hud.hidden=true;root.append(style,hud);
  const packet=(op,extra={})=>send({t:'mobility682',op,...extra});
- function request(op,extra){
+ async function request(op,extra){
   if(pending)return;
   const kind=op==='start'?extra.kind:op==='extend'?own()?.kind:
    op==='board'&&extra.owner!==meId?rides.get(extra.owner)?.kind:
    op==='seatMode'&&extra.duo?'bike':null;
   if(kind&&globalThis.BWActivities?.deny(kind,notice))return;
+  if(op==='start'||op==='extend'){
+   const fee=kind==='bike'?25:100;
+   if(!kind||!await window.bwFare38(kind+(op==='extend'?'_extend':''),fee,kind==='bike'?'E-bike':'Cruiser',notice))return;
+   if(signal.aborted||pending||op==='extend'&&kind!==own()?.kind)return
+  }
   pending=op;wait=Date.now()+14500;
   if(!packet(op,extra)){pending='';notice('Reconnect to the Boardwalk to continue.');sync=0}
  }
@@ -126,8 +131,8 @@ export function mobility682(o){
   if(globalThis.BWActivities?.deny(kind,notice))return true;
   const bike=kind==='bike',fee=bike?25:100;
   return choose(bike?'E-Bike Rentals':'Marina cruiser',[
-    fee+' tickets · 5 minutes',
-    bike?'Ride the boardwalk or the dirt ATV track. Stop to pick up one free passenger, or ride solo. Park and remount for free. Deep water ends the ride and costs the driver 10 extra tickets. You need 35 to start. Any unpaid penalty is collected at your next e-bike or boat rental.':
+    fee+' · 5 minutes · Day pass first',
+    bike?'Ride the boardwalk or the dirt ATV track. Stop to pick up one free passenger, or ride solo. Park and remount for free. Deep water ends the ride and costs the driver 10 extra tickets. Any penalty the pass cannot cover is due when you confirm your next rental.':
     'Take the helm and bring up to three passengers for free. Stop to walk around, swim or pick up friends. Everyone returns to the marina when the rental ends.',
     'Extend for '+fee+' tickets per 5 minutes. You decide each time.'
   ],bike?[
@@ -303,8 +308,9 @@ export function mobility682(o){
   }
   if(msg.op==='error'){notice(msg.message);pending='';sync=now+1800}
   if(msg.op==='paid'){
+   window.BWPass38?.refresh?.();
    if(msg.kind==='bike'&&['start','extend'].includes(msg.action)){
-    receiptUntil=now+4200;receiptText='25 tickets paid · '+(msg.action==='extend'?'+5 min':'5 min ride')
+    receiptUntil=now+4200;receiptText='E-bike · '+(msg.action==='extend'?'+5 min':'5 min ride')
    }
    if(msg.action==='water')notice(msg.due?'Bike lost · '+msg.due+' tickets due next rental.':'Bike lost in deep water · 10 tickets');
    if(msg.recovered)notice(msg.recovered+' tickets collected for an earlier water loss.');

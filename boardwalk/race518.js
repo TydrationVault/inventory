@@ -33,7 +33,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   return g?Math.hypot(m.x-g[0],m.z-g[1]):Infinity
  };
  const names={gold:'Gold',silver:'Silver',bronze:'Bronze',finish:'Finish'};
- const resultText=f=>(names[f.medal]||'Finish')+'  '+timeText(f.elapsed)+(f.award?'  +'+f.award+' tickets':'  ·  Daily cap reached');
+ const resultText=f=>(names[f.medal]||'Finish')+'  '+timeText(f.elapsed)+(f.award?'  +'+f.award+' tickets':'  ·  Time saved');
  const dirTo=target=>{
   const a=Math.atan2(target[0]-m.x,m.z-target[1])-m.yaw;
   return ['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/Math.PI)%8+8)%8]
@@ -91,6 +91,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
    retry=performance.now()+3500;return
   }
   if(p.done){
+   globalThis.BWPass38?.refresh?.();
    leave();finish=p;showTill=performance.now()+5500;last=next=0;lap=1;started=false
   }else{
    next=p.next;lap=p.lap;started=p.started;

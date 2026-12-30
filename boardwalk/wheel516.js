@@ -146,7 +146,7 @@ export function mountWheel516(scene,options={}){
    g.font='900 111px Arial';
    letter(g,name||'TICKET WHEEL',512,80,835,84,'#fff3b1',4);
    g.font='900 66px Arial';
-   letter(g,won?(slot===12?'★ 5,000 TICKET JACKPOT ★':'+'+[100,25,50,25,50,25][slot%6]+' TICKETS'):name?'SPINNING…':'FREE EVERY 3 HOURS  ·  5,000 JACKPOT',512,177,827,63,won?'#fffaba':'#93f7ff');
+   letter(g,won?(slot===12?'★ GOLDEN SPINNER ★':'+'+[100,25,50,25,50,25][slot%6]+' TICKETS / STAMPS'):name?'SPINNING…':'FREE EVERY 3 HOURS  ·  GOLDEN TITLE',512,177,827,63,won?'#fffaba':'#93f7ff');
    top.material.map.needsUpdate=true
   };
   show();face.userData.announce688=show

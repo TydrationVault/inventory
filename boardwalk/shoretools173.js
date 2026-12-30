@@ -43,10 +43,11 @@ async function display(where,mode,options={}){
    }
   }
   if(shop){
+   if(h.loan38)wrap.append(node('small','A free loaner is in Backpack → Gear. Upgrade to keep more finds.'));
    for(const t of [1,2]){
-    const price=t===1?2500:5000,owned=tier>=t;
+    const price=t===1?2500:5000,owned=!h.loan38&&tier>=t;
     const el=card(wrap,'finder'+t,kitName(t)+(owned?'  ✓':''),t===1?'Sweep either beach for coins, keys and rings. Listen for faster pulses.':'Upgrade for more range and a second tone over deep finds, including gold chains and diamond rings. Still finds shallow targets.');
-    if(!owned)act(el,(tier<t-1?'Scout required · ':t===1?'Buy · ':'Upgrade · ')+fmt(price)+' tickets',()=>h.tickets<price?window.BW6.ticketHelp(price-h.tickets):trade('buy',{tier:t,price}),tier<t-1,h.tickets>=price);
+    if(!owned)act(el,((h.loan38?0:tier)<t-1?'Scout required · ':t===1?'Buy · ':'Upgrade · ')+fmt(price)+' tickets',()=>h.tickets<price?window.BW6.ticketHelp(price-h.tickets):trade('buy',{tier:t,price}),(h.loan38?0:tier)<t-1,h.tickets>=price);
     else if(tier===t&&options.openGear){
      const view=node('button','View in Backpack → Gear','t2-btn gold');
      view.type='button';view.onclick=()=>options.openGear('finder'+t);el.append(view)
@@ -54,11 +55,11 @@ async function display(where,mode,options={}){
    }
   }
   if(bag){
-   const el=card(wrap,'finder'+tier,kitName(tier),'Stand on dry sand. Point at the sand, swipe or use the right stick or arrow keys to sweep up to 3 feet in front of you. At the fastest tone, hold steady and tap Dig or press Jump.');
-   act(el,h.today>=500?'Daily limit reached':'Equip & start sweep',()=>options.start(h),h.today>=500)
+   const el=card(wrap,'finder'+tier,h.loan38?'Loaner detector':kitName(tier),'Stand on dry sand. Point at the sand, swipe or use the right stick or arrow keys to sweep up to 3 feet in front of you. At the fastest tone, hold steady and tap Dig or press Jump.');
+   act(el,'Equip & start sweep',()=>options.start(h))
   }
   if((bag||shop)&&tier){
-   wrap.append(node('small','Daily finds · '+fmt(h.today)+' / 500 tickets · Resets at midnight Eastern'));
+   wrap.append(node('small','Daily finds · '+fmt(h.today)+' / '+(h.loan38?100:300)+' Tickets · Shared daily limit applies. Further finds earn stamps. Resets at midnight Eastern.'));
    const el=card(wrap,'ticket','Finds pouch · '+fmt(h.owed)+' tickets',Object.entries(h.bag||{}).map(([k,n])=>k+' × '+n).join('  ·  ')||(bag?'Sell your finds at Pier Supply.':'On the sand, open Backpack → Gear and select your detector.'));
    if(shop&&h.owed)act(el,'Sell all · '+fmt(h.owed)+' tickets',()=>trade('sell',{price:h.owed}),false,true);
    if(bag&&h.owed)wrap.append(node('small','Sell at Pier Supply → Treasure.'))
@@ -356,7 +357,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
     g.session=r.session;g.tier=r.tier;g.next=0;g.msg=0}
    else if(action==='dig'){
     scene.userData.find25?.();
-    g.tone=0;g.msg=performance.now()+2400;status.textContent=r.found+' · '+r.value+' tickets in pouch';audio.ping173?.(g.tier,6,false)
+    g.tone=0;g.msg=performance.now()+2400;status.textContent=r.found+' · '+(r.value?r.value+' tickets in pouch':'+1 stamp');audio.ping173?.(g.tier,6,false)
    }else if(!r.skip){g.tone=r.tone;g.deep=r.deep;g.cooldown=r.cooldown;g.ready=r.ready&&onTarget(g,data);g.last=data}
   }catch(e){
    if(hunt!==g)return;

@@ -38,7 +38,7 @@ function section(department33,n,rows){
 }
 section('mshorts',0,[
  ['runnel','Runnel stretch boardshorts','board','sea',3200,'chalk'],
- ['turn','Copper turn scallop trunks','scallop','clay',2600,'chalk'],
+ ['turn','Copper turn scallop trunks','scallop','clay',2400,'chalk'],
  ['sand','Sand line 19″ heather hybrids','hybrid','stone',3850],
  ['reef','Reef bands boardshorts','board','deep',3600,'pool'],
  ['mist','Sea mist scallop trunks','scallop','fog',2350,'deep'],
@@ -55,7 +55,7 @@ section('mshorts',0,[
 ]);
 section('mtees',1,[
  ['cove','Dusk cove graphic tee','graphic','soot',2150],
- ['jet','Jetty pocket tee','pocket','shell',1650],
+ ['jet','Jetty pocket tee','pocket','shell',1450],
  ['wash','Salt rinse vintage tee','wash','sea',1950],
  ['swell','Swell line tank','surfTank','deep',1600],
  ['rise','Dunetop sunrise tee','graphic','clay',2400],
@@ -68,7 +68,7 @@ section('mtees',1,[
  ['sail','Loose sail pocket tee','pocket','fog',1850],
  ['ray','Long ray graphic tee','graphic','gold',2350],
  ['knot','Drift stripe surf tank','surfTank','sage',1700],
- ['xray','Glow break graphic tee','graphic','night',8250]
+ ['xray','Glow break graphic tee','graphic','night',8000]
 ]);
 section('mshirts',2,[
  ['bluff','Clay bluff superfleece flannel','plaid','rust',4600],
@@ -140,8 +140,8 @@ section('mpants',5,[
 ]);
 section('wtees',6,[
  ['cut','Beach grass cropped flannel','croplaid','sage',3500],
- ['spray','Salt spray boxy surf tee','boxy','rose',2200],
- ['reed','Reed rib tank','rib','chalk',1750],
+ ['spray','Salt spray boxy surf tee','boxy','rose',1450],
+ ['reed','Reed rib tank','rib','chalk',1450],
  ['palm','Palm breeze button-down','breeze','pine',3350],
  ['headland','Headland cropped plaid','croplaid','rust',3700],
  ['twin','Twin palms vintage tee','boxy','soot',2400],
@@ -153,7 +153,7 @@ section('wtees',6,[
  ['sunkiss','Sunkissed button-down','breeze','sun',3150],
  ['crop','Dusty rose cropped plaid','croplaid','plum',3800],
  ['shelter','Shelter wave boxy tee','boxy','fog',2550],
- ['moon','Moonlit cove glow tee','boxy','night',8350]
+ ['moon','Moonlit cove glow tee','boxy','night',8000]
 ]);
 section('wknit',7,[
  ['ocean','Ocean haze ombré pullover','ombre','bay',4700],
@@ -163,7 +163,7 @@ section('wknit',7,[
  ['coral','Coral dusk ombré knit','ombre','sun',4950],
  ['break','Beach break zip cardigan','cardi','soot',4750,'gold'],
  ['brass','Brass bell rib sweater','chunky','gold',4500],
- ['bay','Bay fog oversized hoodie','big','fog',4700],
+ ['bay','Bay fog oversized hoodie','big','fog',4500],
  ['sugar','Sugar sand ombré pullover','ombre','stone',4550],
  ['sky','Sky edge zip cardigan','cardi','wave',4850,'shell'],
  ['clay','Red clay chunky sweater','chunky','clay',4650],
@@ -199,7 +199,7 @@ section('wbottoms',9,[
  ['bamboo','Bamboo wide-leg pants','wide','moss',4500],
  ['bank','Offshore fleece joggers','jog','plum',3650],
  ['lava','Lava high-rise cutoffs','cutoffs','soot',3950],
- ['seagrass','Seagrass linen shorts','linen','sage',2800],
+ ['seagrass','Seagrass linen shorts','linen','sage',2400],
  ['cloud','Cloud walk wide-leg pants','wide','shell',4550],
  ['dune','Dune pull-on joggers','jog','stone',3600],
  ['washed','Indigo high-rise shorts','cutoffs','deep',4200],

@@ -32,14 +32,16 @@ export function launcher674(opts){
   if(globalThis.BWActivities?.deny('launch',notice))return true;
   if(seq){notice('The compass is closing. Try again in a moment.');return true}
   const node=document.createElement('div');node.className='rent673';
-  node.innerHTML='<div class="price">Compass catapult · 50 tickets</div><div>Walk to the compass automatically, launch above the pier and steer your glider back down. The glider opens and lands for you.</div><button class="gold" data-primary654>Catapult Me (50 Tickets)</button><button>Cancel</button>';
+  node.innerHTML='<div class="price">Compass catapult · 50 · Day pass first</div><div>Walk to the compass automatically, launch above the pier and steer your glider back down. The glider opens and lands for you.</div><button class="gold" data-primary654>Catapult Me (50 Tickets)</button><button>Cancel</button>';
   const win=openWin({node,title:'Pier catapult'});if(!win)return false;
   const [yes,no]=node.querySelectorAll('button');
-  yes.onclick=()=>{
+  yes.onclick=async()=>{
    if(!node.isConnected||yes.disabled)return;
    yes.disabled=true;win.close();
    if(seq||!near())return notice('Return to the red switch when the compass is clear.');
    if(globalThis.BWActivities?.deny('launch',notice))return;
+   if(!await window.bwFare38('launch',50,'Compass catapult',notice))return;
+   if(signal.aborted||seq||!near())return;
    pending=Date.now();lock(true);
    if(!packet('buy')){pending=0;lock(false);notice('Reconnect to use the catapult.')}
   };
@@ -93,7 +95,7 @@ export function launcher674(opts){
   if(id===meId){
    pending=0;lock(true);live.hidden=false;go.hidden=true;lastUI='';keys.clear();resetStick();
    document.activeElement?.blur?.();lastStick=true;
-   if(Number.isInteger(msg.tickets)){window.BWBag?.refresh?.();notice(msg.tickets.toLocaleString()+' tickets left')}
+   if(Number.isInteger(msg.tickets)){window.BWPass38?.refresh?.();window.BWBag?.refresh?.();notice(msg.tickets.toLocaleString()+' tickets left')}
   }
  }
  function control(){

@@ -43,6 +43,7 @@ function panel(root,signal){
  .tr6812 .ride{pointer-events:none;top:15%;box-shadow:0 8px 24px #05102f88}
  .tr6812 button.go{gap:10px}
  .tr6812 .key{padding:2px 6px;color:#fff;background:#103057;border-radius:5px}
+ .tr6812 .fare38 button{flex:1 1 25%;padding:6px 4px}.tr6812 .fare38 button[disabled]{opacity:.5;cursor:not-allowed}.tr6812 .fare38 button[aria-pressed=true]{color:#082637;background:#81eee0}
  .tr6812 .row{display:flex;gap:8px;margin-top:12px}
  .tr6812 .hot{flex:1}
  .tr6812 aside{position:absolute;top:calc(65px + env(safe-area-inset-top));display:flex;align-items:center;text-align:left;gap:13px;max-width:95%;padding:7px 8px 7px 16px;border-radius:17px}
@@ -145,7 +146,7 @@ export function tidalRush(o){
   const move=el.querySelector('.jump16');if(move)move.textContent=jump?' · '+jump+' Jump':'';
   for(const b of el.querySelectorAll('button[data-do]')){
    const k=b.dataset.do;
-   if(k==='ask'||/^[0-3]$/.test(k))continue;
+   if(k==='ask'||k.startsWith('rush')||/^[0-3]$/.test(k))continue;
    b.dataset.hint=k==='quit'?quit:k==='close'?(state==='won'&&!el.querySelector('[data-do=closet]')?ok:cancel):k==='times'||k==='prev'||k==='next'?(active?k==='prev'?'◀':'▶':''):ok
   }
  }
@@ -185,32 +186,50 @@ export function tidalRush(o){
   if(entered)relocate({...GATE,yaw:Math.PI/2});
   if(message)notice(message)
  }
- // TYDAL RUSH pays at most 1,000 tickets a day. After that, runs are free practice.
- let left31=null;
- const daily31=()=>left31==null?'Win up to 1,000 tickets a day':left31<=0?'You won today’s 1,000 tickets. Runs are free until midnight Eastern.':left31.toLocaleString('en-US')+' of 1,000 tickets left to win today';
+ // A pass run counts towards times and skill awards, never Ticket payouts.
+ let left31=null,quoting38=false;
+ const modes38=['rush','rush_win','rush_free'];
+ let entry38='rush';
+ const available38=()=>Number(globalThis.BWPass38?.value?.()?.available)||0;
+ const enabled38=(kind)=>kind==='rush'?available38()>=FEES[tier]:kind==='rush_win'?left31!=null&&left31>=REWARDS[tier]:true;
+ function daily31(){
+  const amount=available38();
+  return 'Pass '+amount.toLocaleString('en-US')+' · '+(left31==null?'Checking prizes…':left31+' Tickets left to win today')+
+   (entry38==='rush_win'?' · Ticket entries can win Tickets.':' · No Ticket prizes on this run.')
+ }
  function askDaily31(){
   Promise.resolve(globalThis.bwRushLeft31?.()).then(n=>{
-   if(!Number.isInteger(n))return;left31=n;
-   if(state==='select'){el.querySelector('.daily31').textContent=daily31();fee31()}
+   if(!Number.isInteger(n))return;
+   left31=n;if(state==='select')fee31()
   }).catch(()=>{})
  }
- const free31=()=>left31!=null&&left31<=FEES[tier];
- function fee31(){const b=el.querySelector('[data-do=buy]');if(b)b.textContent=free31()?'Play for free':'Enter for '+FEES[tier]+' tickets'}
+ function fee31(){
+  if(!enabled38(entry38))entry38=enabled38('rush')?'rush':'rush_free';
+  for(const k of modes38){
+   const b=el.querySelector('[data-do='+k+']');b.disabled=!enabled38(k);
+   b.classList.toggle('picked',entry38===k);b.setAttribute('aria-pressed',String(entry38===k));
+  }
+  el.querySelector('[data-do=buy]').textContent=entry38==='rush_free'?'Practice free':entry38==='rush'?'Use '+FEES[tier]+' pass':'Pay '+FEES[tier]+' Tickets';
+  el.querySelector('.daily31').textContent=daily31();
+ }
  function choose(){
   const title='Choose TYDAL RUSH difficulty';
   set('select','<section role="dialog" aria-label="'+title+'"><h2 class="title">TYDAL RUSH</h2><p>Follow the gold targets in order and reach the checkered tiles. One splash ends your run.</p>'+
-   '<div class="columns"><span>Difficulty</span><span>Entry Fee</span><span>Timer</span><span>Winnings</span></div>'+
-   modes.map((mode,i)=>'<button class="tier '+(tier===i?'picked':'')+'" aria-pressed="'+(tier===i)+'" data-do="'+i+'"><span>'+mode+'</span><span>'+FEES[i]+' tickets</span><em>'+clock(LIMITS[i])+'</em><span>'+REWARDS[i]+' tickets'+'</span></button>').join('')+
-   '<p class="reward"><strong>Extreme exclusive</strong> · Blue and red Tydal Sovereign Crown &amp; Cape</p>'+
+   '<div class="columns"><span>Difficulty</span><span>Fare</span><span>Timer</span><span>Ticket prize</span></div>'+
+   modes.map((mode,i)=>'<button class="tier '+(tier===i?'picked':'')+'" aria-pressed="'+(tier===i)+'" data-do="'+i+'"><span>'+mode+'</span><span>'+FEES[i]+'</span><em>'+clock(LIMITS[i])+'</em><span>'+REWARDS[i]+' tickets'+'</span></button>').join('')+
+   '<p class="reward"><strong>Extreme exclusive</strong> · Tydal Sovereign Crown &amp; Cape</p>'+
+   '<div class="row fare38"><button data-do="rush">Day pass</button><button data-do="rush_win">Ticket race</button><button data-do="rush_free">Practice</button></div>'+
    '<p class="daily31" role="status">'+daily31()+'</p>'+
-   '<div class="row"><button data-do="close">Back</button><button class="times" data-do="times">Fastest Times</button><button class="hot" data-do="buy">'+(free31()?'Play for free':'Enter for '+FEES[tier]+' tickets')+'</button></div></section>',true)
+   '<div class="row"><button data-do="close">Back</button><button class="times" data-do="times">Fastest Times</button><button class="hot" data-do="buy">Enter</button></div></section>',true);
+  fee31()
  }
  function ask(){
   if(busy()||!valid())return false;
   if(globalThis.BWActivities?.deny('tidal',notice))return true;
-  lock(true);sound.warm();choose();askDaily31();return true
+  lock(true);sound.warm();left31=null;entry38=enabled38('rush')?'rush':'rush_free';choose();askDaily31();return true
  }
- function action(k){
+ async function action(k){
+  if(quoting38)return;
   if(k==='ask')return ask();
   if(state==='ranks'){
    if(k==='close')return choose();
@@ -221,26 +240,40 @@ export function tidalRush(o){
   if(state==='select'){
    if(k==='close')return clear();
    if(/^[0-3]$/.test(k)){tier=+k;return choose()}
+   if(modes38.includes(k)&&enabled38(k)){entry38=k;return fee31()}
    if(k==='buy'){
     if(globalThis.BWActivities?.deny('tidal',notice))return clear();
+    const section=el.querySelector('section');
+    quoting38=true;
+    try{
+     if(!await window.bwFare38(entry38,FEES[tier],'Tydal Rush · '+modes[tier],notice)){askDaily31();return}
+    }finally{quoting38=false}
+    if(signal.aborted||state!=='select'||section!==el.querySelector('section'))return;
     id=crypto.randomUUID();
     expire=performance.now()+16500;
     set('pending','<section><b>TYDAL RUSH</b><p>Checking your entry…</p></section>',true);
     if(!send({t:'tidal6812',op:'start',id,tier,course:6828,fee:FEES[tier]}))back('Reconnect before entering TYDAL RUSH.')
    }
   }else if(state==='run'&&k==='quit'){
-   send({t:'tidal6812',op:'quit',id});back(free31()?'Run ended.':'Run ended. A new '+modes[tier]+' entry costs '+FEES[tier]+' tickets.')
+   send({t:'tidal6812',op:'quit',id});back('Run ended. Choose a new entry or practice free.')
   }else if(state==='submerged'&&k==='respawn')back()
  }
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.preventDefault();e.stopPropagation();action(b.dataset.do)}},{signal});
  function nav(code){
+  if(quoting38)return;
   if(state==='ranks'){
    if(code==='up'||code==='down'){
     el.querySelector('section')?.scrollBy({top:code==='up'?-128:128,behavior:'smooth'});return
    }
    return action(code==='go'||code==='exit'?'close':code==='left'?'prev':'next')
   }
-  if(state==='select'&&(code==='left'||code==='right'))return action('times');
+  if(state==='select'&&(code==='left'||code==='right')){
+   const options=modes38.filter(enabled38).concat('times');
+   const current=el.querySelector('[data-do=times]')===document.activeElement?'times':entry38;
+   const next=options[(options.indexOf(current)+(code==='left'?-1:1)+options.length)%options.length];
+   if(next!=='times'){entry38=next;fee31()}
+   el.querySelector('[data-do='+next+']')?.focus();return
+  }
   if(state==='won'){
    const prize=el.querySelector('[data-do=closet]'),close=el.querySelector('[data-do=close]');
    if(code==='exit')return action('close');
@@ -249,7 +282,7 @@ export function tidalRush(o){
   }
   if(state==='select'){
    if(code==='up'||code==='down'){tier=(tier+(code==='up'?3:1))%4;choose()}
-   if(code==='go')action('buy');
+   if(code==='go')action(el.querySelector('[data-do=times]')===document.activeElement?'times':'buy');
    if(code==='exit')action('close')
   }else if(state==='submerged'&&code==='go')action('respawn');
   
@@ -271,6 +304,7 @@ export function tidalRush(o){
    a.goal=msg;a.until=performance.now()+1100;remote.set(msg.who,a);return
   }
   if(op==='leave'){remote.delete(msg.who);return}
+  if(['paid31','start','win','error','timeout'].includes(op))window.BWPass38?.refresh?.();
   if(op==='paid31'){left31=null;return notice(String(msg.message||'Your TYDAL RUSH win is in.'))}
   if(!id||msg.id!==id)return;
   if(op==='error'||op==='timeout')return back(msg.message||'Time’s up. Choose a difficulty to try again.');
@@ -296,6 +330,7 @@ export function tidalRush(o){
    sound.event('finish');expire=now+(msg.regalia?14500:9500);
    show=ceremony(scene,player,now);board.load(true);
    set('won',awardView(tier,tick,msg.reward,!!msg.regalia));
+   if(msg.returned38)notice('Your daily limit changed. Entry refunded.');
    if(globalThis.BWPad?.active?.())el.querySelector('button')?.focus()
   }
  }

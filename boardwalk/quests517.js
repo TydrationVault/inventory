@@ -548,7 +548,11 @@ export function quests517(kit,first){
  const count=s=>{const b=s&&best(s);return b?.need>1?' · '+num(b.have)+' / '+num(b.need):''};
  function pay(r){
   const out=[];
-  if(r.tickets||r.refund)out.push(num((Number(r.tickets)||0)+(Number(r.refund)||0))+' Tickets');
+  if(r.tickets)out.push(num(r.tickets)+' Tickets');
+  if(r.refund)out.push(num(r.refund)+' cost refund');
+  if(r.pass38||r.passRefund38)out.push(num((r.pass38||0)+(r.passRefund38||0))+' Day Pass');
+  if(r.stamps38)out.push(num(r.stamps38)+' stamps');
+  if(r.pending38)out.push(num(r.pending38)+' Tickets saved for later');
   if(r.pearls)out.push(num(r.pearls)+' Pearls');
   if(r.treats)out.push(r.treats+(r.treats===1?' dog treat':' dog treats'));
   if(r.bait)out.push(r.bait+' Bait');
@@ -1111,7 +1115,7 @@ export function quests517(kit,first){
   if(!alive())return;
   for(let i=said.length;i--;)if(said[i][0]===q.id)said.splice(i,1);
   if([folk[q.person].key,led].includes(kit.target()))lead517(null);
-  kit.balance(r);
+  kit.balance(r);window.BWPass38?.refresh();
   if(q.id!=='showcase')recent26=q.id;
   moving=true;await pull();moving=false;
   if(!S.target){const t=tracked(),e=kit.errand?.();if(t)lead517(aim(t));else if(e?.on&&e.state!=='offer')kit.aim(e.key)}
@@ -1140,7 +1144,7 @@ export function quests517(kit,first){
   for(const line of lines)prizes.append(chip(/^\d/.test(line)?'+'+line:line));
   const card=box('q517-yay',el('b','',title),lines.length?prizes:text('Already in your bag'));
   card.setAttribute('role','status');
-  if(paid?.treats_as_tickets)card.append(text(num(paid.treats_as_tickets)+' of these Tickets replaced treats that didn’t fit.'));
+  if(paid?.treats_as_tickets)card.append(text(num(paid.treats_as_tickets)+' Tickets for extra treats, including any saved for later.'));
   // The goodbye line sends the player to the next person.
   if(talk?.line&&folk[talk.from])card.append(box('q517-hello',face(talk.from),box('q517-words',el('b','',nameOf(talk.from)),el('p','q517-line3','“'+talk.line+'”'))));
   if(talk?.to&&folk[talk.to])card.append(text('Next: Meet '+nameOf(talk.to)));

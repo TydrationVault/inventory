@@ -21,6 +21,14 @@
   return Math.min(...dp.slice(n))
  }
  const usd=n=>"$"+(n/100).toFixed(2),num=n=>n.toLocaleString("en-US");
+ // Display only. The account service quotes each eligible copy against the
+ // original payment, excluding extra openings from the paid quantity.
+ function resale(cents,qty){
+  if(!Number.isSafeInteger(cents)||!Number.isSafeInteger(qty)||cents<1||qty<1)return null;
+  return Math.floor(9*cents/(2*qty))
+ }
+ const resaleRule="Eligible items from verified paid openings sell for 50% of the price per opening at 9 Tickets per cent, rounded down. Free and bonus openings have no Ticket resale value. Selling removes the copy. Choose one payout per copy.";
+ const resaleNote=(cents,qty)=>num(resale(cents,qty))+" Tickets per eligible copy. "+resaleRule;
  let stripeLoad;
  function stripe(){
   if(window.Stripe)return Promise.resolve(window.Stripe);
@@ -30,7 +38,7 @@
   });
   return stripeLoad
  }
- window.BWCatalog6={packs,vaults,price};
+ window.BWCatalog6={packs,vaults,price,resale,resaleRule,resaleNote};
  window.makeShop6=function({visit,api,sb,hub,track,node,button,dialog,account,toast,inventory,sync}){
   let current=null,order=null,queued=null;
   const state=()=>visit()?.welcome6;
@@ -122,7 +130,9 @@
    order={host};
    const body=host.body;
    const name=k==="tickets"?"tickets":hub.names(k)+" Vault"+(n>1?"s":"");
-   body.append(node("h3",num(n)+" "+name+" · "+usd(cents)+" USD"),node("p","Waiting for Stripe…"));
+   body.append(node("h3",num(n)+" "+name+" · "+usd(cents)+" USD"));
+   if(k!=="tickets")body.append(node("p",resaleNote(cents,n)));
+   body.append(node("p","Waiting for Stripe…"));
    track("checkout",k,n);
    const active=()=>host.open&&order?.host===host&&uid===api.me();
    try{
@@ -191,8 +201,8 @@
      buy.textContent=c===null?"Check amount":"Buy · "+usd(c);
      if(c==null){hint.textContent=tickets?"Enter 1,000 to 1,000,000 in steps of 10.":"Choose 1 to 100 whole vaults.";return}
      slider.max=Math.max(50000,n);slider.value=n;
-     const suggestion=tickets?packs.find(([q,a])=>q>=n&&a<=c&&(q!==1000||available)):[5,10,15,25,50].map(q=>[q,price(k,q)]).find(([q,a])=>q>n&&a<=c);
-     hint.textContent=tickets?"9 tickets per cent. The total rounds up to the next cent.":"Bundle discounts apply automatically.";
+     const suggestion=tickets?packs.find(([q,a])=>q>=n&&a<=c&&(q!==1000||available)):prices[0].map(q=>[q,price(k,q)]).find(([q,a])=>q>n&&a<=c);
+     hint.textContent=tickets?"9 tickets per cent. The total rounds up to the next cent.":num(resale(c,n))+" Tickets per eligible copy on resale.";
      if(suggestion){const [q,a]=suggestion;hint.append(button("Get "+num(q)+" for "+usd(a),()=>checkout(k,q,tickets),"bw6-link"))}
     }
     amount.oninput=update;update()
@@ -230,18 +240,19 @@
      const owned=grid();owned.append(saved,button("My collection",()=>{host.close();inventory()}));
      const wear=kind.includes("clothing");
      lead(hub.names(kind)+" Vaults",(wear?"One random wearable per opening.":"Open for a random collectible or reward.")+(kind.startsWith("premium")?" Premium openings are purchase only.":" Earn a free Normal opening every 6 hours."));
+     out.append(node("small",resaleRule));
      const odds=node("details");odds.append(node("summary","View prizes and odds"));odds.ontoggle=()=>{if(odds.open&&!odds.querySelector("section"))odds.append(hub.preview(kind))};out.append(odds);
      const g=grid();
-     for(const n of [1,5,10,25,50]){
+     for(const n of prices[0]){
       const cents=price(kind,n),pct=Math.floor(100*(1-cents/n/price(kind,1)));
-      card(g,n+" × "+(n===1?"Single":"Bundle"),usd(cents),()=>checkout(kind,n),pct?"Save "+pct+"%":"One opening")
+      card(g,n+" × "+(n===1?"Single":"Bundle"),usd(cents),()=>checkout(kind,n),(pct?"Save "+pct+"% · ":"")+"Resale "+num(resale(cents,n))+" Tickets each")
      }
      custom(kind,3)
     }
     if(tab==="Homes"||tab==="Pets"){
      if(!home){lead(failed?"Couldn’t check your account":"Checking your collection…","");if(failed)out.append(button("Retry",refresh));return}
      const pets=tab==="Pets";
-     lead(pets?"Find a companion":"Shore Street",pets?"Finish the trainer’s lesson to adopt. Collars cost 750 tickets.":"Take a free walking tour before you decide. Owning a Cottage gives you 20,000 tickets of credit toward a Beach House.");
+     lead(pets?"Find a companion":"Shore Street",pets?"Finish the trainer’s lesson to adopt. Custom collars cost 750 tickets. Trail collars at Salty Paws start at 1,200.":"Take a free walking tour before you decide. Owning a Cottage gives you 20,000 tickets of credit toward a Beach House.");
      const gridEl=grid();
      const rows=pets?home.breeds:home.homes;
      for(const h of rows||[]){
