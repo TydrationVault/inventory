@@ -142,7 +142,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   b.append(el('kbd','',key));bindLabels.set(id,key);bindings.set('Key'+key,b)
  }
  refreshKeys();
- quick.hidden=tools.hidden=true;root.append(quick,tools)
+ quick.hidden=tools.hidden=true;root.append(quick,tools);window.bwReceipts19?.paint()
  function closeChat(){
   click('.bws-chat:not([hidden]) [aria-label="Minimize chat"]')
  }

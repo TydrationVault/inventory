@@ -197,6 +197,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     f = { used: performance.now() }; f.p = new Promise((ok, bad) => { f.job = { pri, run: async () => { f.job = null; try {
       const t = performance.now(), r = await fetch(BASE + url + VER,{signal}); if (!r.ok) throw new Error("avatar part " + url + " " + r.status); const b = await r.arrayBuffer(); STAT.files++; STAT.bytes += b.byteLength;
       const A = f.A = await (skin ? S.parse(b) : S.parseStatic(b)); A.skin = skin; A.url = url; if (skin) {headFix(A);tailor516(A,url)}
+      else if(url==='bracelet/beads.glb')polishBeads19(A);
       else if(url==='neck/silverchain.glb'){
        // Fit the upper loop to the clavicles once, before caching the mesh.
        const p=A.pos,n=A.nrm;
@@ -1780,63 +1781,84 @@ export function visibleBody659(A,e,cover,parts){
  return new Uint16Array(indices)
 }
 
-const cuffs659=new WeakMap(),band659=new WeakMap();
-function wrist659(body,top,joint,hand){
- const a=bindOf(body,joint),b=bindOf(body,hand),part=body.names[joint].includes('Left')?1:-1;
- const dx=b[12]-a[12],dy=b[13]-a[13],dz=b[14]-a[14],length=Math.hypot(dx,dy,dz);
- const samples=[.975,.94,.875];
- let skin=0,at=.975,outer=Infinity;
- for(const location of samples){
-  const radius=P=>{
-   if(!P)return 0;
-   let largest=0;
-   for(let i=0;i<P.length;i+=3){
-    if(part*P[i]<.204)continue;
-    const x=P[i]-a[12],y=P[i+1]-a[13],z=P[i+2]-a[14];
-    const t=(x*dx+y*dy+z*dz)/(length*length);
-    if(Math.abs(location-t)*length>.032)continue;
-    const value=Math.hypot(x-t*dx,y-t*dy,z-t*dz);
-    if(value<.087)largest=Math.max(largest,value)
-   }
-   return largest
-  };
-  const bare=radius(body.pos),size=Math.max(bare,radius(top?.pos));
-  if(size+.066*Math.abs(location-.975)<outer){at=location;skin=bare;outer=size}
+
+function polishBeads19(A){
+ // Smooth ceramic beads and little gilded spacers, with the original UV
+ // swatches preserved. Built once per asset, still a single draw.
+ if(A.uv.length!==624)return;
+ const pos=[],nrm=[],uv=[],idx=[];
+ const tau=Math.PI*2;
+ for(let i=0;i<24;i++){
+  const t=tau*i/24,spacer=i%2,k=spacer?0:26*i;
+  const r=spacer?.0039:.0109,n=spacer?8:14,m=spacer?5:10;
+  for(let j=0;j<=m;j++)for(let a=0;a<n;a++){
+   const phi=(j/m-.5)*Math.PI,theta=tau*a/n;
+   const x=Math.sin(theta)*Math.cos(phi),y=Math.sin(phi),z=Math.cos(theta)*Math.cos(phi);
+   const l=pos.length/3,u=l+(a===n-1?1-n:1);
+   pos.push(.0467*Math.sin(t)+r*x,r*y,.0467*Math.cos(t)+r*z);
+   nrm.push(x,y,z);uv.push(A.uv[k],A.uv[k+1]);
+   if(j<m)idx.push(l,u,l+n,u,u+n,l+n)
+  }
  }
- return {at,radius:Math.min(.077,Math.max(.028,skin,outer)+.0035)}
+ A.pos=Float32Array.from(pos);A.nrm=Float32Array.from(nrm);
+ A.uv=Float32Array.from(uv);A.idx=Uint16Array.from(idx)
+}
+// Measure the actual skin cross-section independently of shirt cuffs
+// and trouser vertices, which can be close to a resting hand.
+const wristSections19=new WeakMap(),bandBores19=new WeakMap();
+function wristSection19(body,i,hand){
+ let sections=wristSections19.get(body);
+ if(!sections)wristSections19.set(body,sections=new Map());
+ if(sections.has(i))return sections.get(i);
+ const a=bindOf(body,i),b=bindOf(body,hand),P=body.pos;
+ const axis=nrm([a[12]-b[12],a[13]-b[13],a[14]-b[14]]),half=body.names[i].includes('Left')?1:-1;
+ const samples=[];
+ for(let u=0;u<P.length;u+=3){
+  if(half*P[u]<.211)continue;
+  const d=[P[u]-b[12],P[u+1]-b[13],P[u+2]-b[14]],y=dot(axis,d);
+  if(y<.005||y>.031)continue;
+  const r=Math.sqrt(Math.max(0,dot(d,d)-y*y));
+  if(r<.042)samples.push(r)
+ }
+ samples.sort((a,b)=>a-b);
+ const radius=Math.min(.026,Math.max(.019,samples[Math.floor(.80*samples.length)]||.022));
+ const center=axis.map((d,k)=>b[12+k]+d*.016);
+ const section={radius,arm:center.map((x,k)=>x-a[12+k]),palm:center.map((x,k)=>x-b[12+k])};
+ sections.set(i,section);return section
 }
 function wristSeat659(v,x,i,hand,out){
- const W=v.W,top=v.cfg.parts.find(p=>p.slot==='top'&&!v.cfg.hide.includes('top'))?.A;
- const identity=top||v.body;
- let fits=cuffs659.get(identity);if(!fits)cuffs659.set(identity,fits=new Map());
- const key=v.body.url+':'+i;
- if(!fits.has(key))fits.set(key,wrist659(v.body,top,i,hand));
- const fit=fits.get(key);
- let hole=band659.get(x.A);
- if(hole==null){
-  hole=1;
-  for(let j=0;j<x.A.pos.length;j+=3){
-   const X=x.A.pos[j],Y=x.A.pos[j+1],Z=x.A.pos[j+2],r=Math.hypot(X,Z);
-   if(Math.abs(Y)<.023&&r>.024)hole=Math.min(hole,r)
+ const W=v.W,section=wristSection19(v.body,i,hand);
+ let bore=bandBores19.get(x.A);
+ if(!bore){
+  const p=x.A.pos,arcs=new Float32Array(12).fill(.055);
+  // The watch face and moving charms are not part of the band.
+  for(let j=0;j<p.length;j+=3){
+   const u=p[j],w=p[j+2],r=Math.hypot(u,w);
+   if(Math.abs(p[j+1])>.022||r<.028||r>.055)continue;
+   const n=Math.round(Math.atan2(u,w)*6/Math.PI+6)%12;
+   arcs[n]=Math.min(arcs[n],r);
   }
-  hole=Math.min(.045,Math.max(.030,hole));band659.set(x.A,hole)
+  bore=Math.min(.045,Math.max(.031,arcs.sort()[5]));
+  bandBores19.set(x.A,bore)
  }
- const a=16*i+12,b=16*hand+12;
- let Y=[W[a]-W[b],W[a+1]-W[b+1],W[a+2]-W[b+2]];
- const l=Math.hypot(...Y)||1;Y=Y.map(q=>q/l);
- const dot=out[0]*Y[0]+out[1]*Y[1]+out[2]*Y[2];
- const X=[0,1,2].map(q=>out[q]-Y[q]*dot);
- const len=Math.hypot(...X)||1;
- for(let q=0;q<3;q++)X[q]/=len;
- const Z=[X[1]*Y[2]-X[2]*Y[1],X[2]*Y[0]-X[0]*Y[2],X[0]*Y[1]-X[1]*Y[0]];
- const width=v.K[i*3]||1;
- const fitBand=fit.radius*width/hole;
+ const b=16*hand+12,a=16*i+12,Y=nrm([W[a]-W[b],W[a+1]-W[b+1],W[a+2]-W[b+2]]);
+ const Z=nrm(cross(out,Y)),X=cross(Y,Z);
+ // Scale transforms for each bone pivot at the elbow and hand,
+ // respectively. Blend both anchors so broad and slim builds share
+ // the same clearance, including when the hand bends.
+ const K=v.KB||v.K,arm=section.arm,palm=section.palm;
+ const width=.76*K[i*3]+.24*K[hand*3];
+ const size=(section.radius*width+.0006)/bore;
+ const dx=(v.body.names[i].includes('Left')?1:-1)*(v.cfg.c.body==='fem'?.0019:.0005);
  for(let q=0;q<3;q++){
-  out[q]=X[q]*fitBand;out[4+q]=Y[q]*Math.min(1.085,fitBand);out[8+q]=Z[q]*fitBand;
-  out[12+q]=W[a+q]*(1-fit.at)+W[b+q]*fit.at
+  out[q]=X[q]*size;out[4+q]=Y[q]*size;out[8+q]=Z[q]*size;
+  let center=0;
+  for(let k=0;k<3;k++){
+   center+=.76*W[a-12+k*4+q]*arm[k]*K[i*3+k]+.24*W[b-12+k*4+q]*palm[k]*K[hand*3+k]
+  }
+  out[12+q]=.76*W[a+q]+.24*W[b+q]+center+Z[q]*(v.cfg.c.body==='fem'?.00225:.003)+X[q]*dx
  }
 }
-
 const tailoring7=(()=>{
  const {sin,cos,abs,min,max,PI,sqrt,exp,hypot}=Math,TAU=PI*2;
  const blend=(x,y,t)=>x+t*(y-x),sat=x=>max(0,min(1,x)),soft=x=>(x=sat(x),x*x*(3-2*x)),gauss=(x,w)=>exp(-x*x/(w*w));

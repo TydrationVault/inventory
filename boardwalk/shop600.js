@@ -74,7 +74,9 @@
      await Promise.allSettled([sync(),window.BWBag.refresh(),state()?.refresh()]);
      if(uid!==api.me()||!visit()?.inside)return;
      const label=result.kind==="tickets"?"tickets":hub.names(result.kind==="vault"?"paid":result.kind)+" Vault"+(result.qty===1?"":"s");
-     toast("Added "+num(result.qty)+" "+label+"!",true);track("credited",result.kind,result.qty);
+     if(window.bwReceipts19)window.bwReceipts19.record({detail:"Added to your account",rows:[{
+      name:num(result.qty)+" "+label,art:result.kind==="tickets"?"ticket":null,symbol:result.kind==="tickets"?"🎟️":"🔐"}]});
+     else toast("Added "+num(result.qty)+" "+label+"!",true);track("credited",result.kind,result.qty);
      if(current?.open)current.redraw?.();return
     }
     if(++attempt<52)setTimeout(poll,attempt<10?1100:attempt<20?3200:15000);

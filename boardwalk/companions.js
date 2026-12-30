@@ -1,3 +1,5 @@
+import {throw19,chase19} from './retrieve19.js';
+import {spaShot19} from './dog-spa19.js';
 import {dogKit17} from './dog-kit17.js';
 import {aboveStreet21} from './street-surf21.js';
 import {trainer149 as petArc} from './layout.js?v=0728212e06';
@@ -80,7 +82,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  const dryPassage=(x,z)=>town.surf?.sea?.passage(x,z)?[0,'sand']:street.valid(x,z)?.[1]==='sand'?[0,'sand']:null;
  const pets=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  let last=-1,prior='',until=0,cmd='',seconds=0,anchor;
- function remove(id){const p=pets.get(id);if(p){if(visit24?.p===p)visit24=null;if(p.heart){p.heart.removeFromParent();p.heart.material.dispose()}p.kit.dispose();p.rig.dispose();if(p.bowl)dispose(p.bowl);pets.delete(id)}}
+ function remove(id){const p=pets.get(id);if(p){if(visit24?.p===p)visit24=null;if(p.heart){p.heart.removeFromParent();p.heart.material.dispose()}p.spa19?.dispose();p.kit.dispose();p.rig.dispose();if(p.bowl)dispose(p.bowl);pets.delete(id)}}
  function set(id,d){
   id=String(id);
   if(!Object.hasOwn(breeds,d?.k)){remove(id);return}
@@ -148,27 +150,41 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  // the real walking surface, including the narrow cottage stair landings.
  function canToss(){
   const p=pets.get(me);
-  return !!(p?.kit.toy&&p.g.visible&&!town.room&&!p.boarded&&!p.fetch17&&!p.rest&&!p.bedded&&
+  return !!(p?.kit.toy&&p.g.visible&&!town.room?.preview&&!p.boarded&&!p.fetch17&&!p.spa19&&!p.rest&&!p.bedded&&
    !town.offPets&&!town.petLesson&&!town.surf?.patrol?.riding&&!town.entering&&!player.car21&&!player.air?.flying&&
-   player.model?.grip&&dist(p.g.position,m)<3.7)
+   player.model?.grip)
  }
  function toss(){
   if(!canToss())return false;
-  const p=pets.get(me),q=p.g.position,s=Math.sin(m.yaw),c=Math.cos(m.yaw);
-  // The throw and both dog paths must fit the real ground, including
-  // shop walls and fixtures. Shorten a blocked throw before rejecting it.
-  for(let r=6.1;r>=1.5;r-=.32){
-   const x=m.x+r*s,z=m.z-r*c,y=valid(x,z,m.y)?.[0];
-   if(y==null||Math.abs(y-m.y)>.38)continue;
-   const end={x,y,z};
-   if(!path(m,end)||!path(q,end))continue;
-   action('');
-   p.fetch17={start:seconds,from:player.model.grip(new T.Vector3()),
-    target:new T.Vector3(x,y+.075,z),r:Math.atan2(x-q.x,z-q.z)};
-   return true
-  }
-  return false
+  const p=pets.get(me);action('');p.kerb=null;
+  const ground=town.surf?.sea?.lower?dryPassage:valid;
+  p.fetch17=throw19(p,player,m,seconds,ground,town.room);
+  return true
  }
+ function try19(item){
+  const pet=pets.get(me),key=pet?.key||'german_shepherd',rig=petArt(breeds[key],{signal});
+  const group=new T.Group();group.add(rig.group);
+  const rows=(window.bwStreet17?.gear?.(me)||[]).filter(g=>g.shop!=='city'&&g.slot!==item.slot&&g.slot!=='toy');
+  const d={displayName:pet?.displayName,baseCollar:pet?.baseCollar,rig,g:rig.group,key,preview19:[...rows,item]};
+  const kit=dogKit17(group,d,me);
+  let time=.5,closed=false;
+  const pose=item.slot==='bed'?'lie':'idle';
+  function update(dt=.016){
+   if(closed)return;
+   time+=dt;rig.update(dt,pose);kit.tick(time,dt,null,pose,true,true)
+  }
+  update(.12);
+  const ready=rig.ready.then(()=>{update(.15);return true});
+  return {group,height:rig.height,update,ready,dispose(){if(!closed){closed=true;kit.dispose();rig.dispose();group.removeFromParent()}}}
+ }
+ function groom19(item){
+  const p=pets.get(me);
+  if(!p||!['bath','trim','sparkle','nails'].includes(item?.sku)||town.offPets||town.room||town.entering||
+    Math.abs(m.x+27.6)>5.3||m.z> -27.9||m.z< -45)return false;
+  action('');p.spa19?.dispose();p.kit.invalidate();
+  p.spa19=spaShot19(scene,p,item,seconds);p.spa19.at={x:m.x,z:m.z};return true
+ }
+ function spaView19(cam){return pets.get(me)?.spa19?.frame(cam)}
  function stay(){
   const p=pets.get(me);if(!p?.g.visible)return;
   const active=p.stay17;action('');
@@ -441,6 +457,15 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    const self=id===me,o=self?m:others.get(id)?.position,g=p.g,q=g.position;
    if(p.biscuit)p.biscuit.visible=false;
    if(p.bowl)p.bowl.visible=false;
+   if(p.spa19&&(town.room||town.entering||town.offPets||!o||player.car21||!town.present(id)||dist(o,p.spa19.at)>.50||
+    Math.abs(o.x+27.6)>5.3||o.z> -27.9||o.z< -45))p.spa19.dispose();
+   if(p.spa19){
+    p.spa19.tick(t);
+    if(p.spa19){
+     p.rig.update(dt,'idle',0,undefined,.23);
+     p.kit.tick(t,dt,player,'idle',true,false);continue
+    }
+   }
    if(!o||!town.present(id)){g.visible=false;p.kit.hide();continue}
    const outside=!self&&town.room?.preview;
    const under=(!town.room||outside)&&(self?town.surf?.sea?.lower:others.get(id)?.under19);
@@ -479,13 +504,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    if(self){
     if(p.stay17&&(deck||town.room||dist(o,p.stay17)>9))p.stay17=null;
     const f=p.fetch17;
-    if(f){
-     if(deck||town.room||town.entering||town.offPets||t-f.start>12||dist(o,f.target)>8.7)p.fetch17=null;
-     else if(!f.caught&&t-f.start>.88&&dist(q,f.target)<.39)f.caught=t;
-     else if(f.caught&&t-f.caught>.25&&dist(q,o)<1.25&&Math.abs(o.y-q.y)<.42){
-      p.fetch17=null;affection24(me,p.id);town.fetched17?.(p.id)
-     }
-    }
+    if(f&&(deck||f.room!==town.room||town.entering||town.offPets||t-f.start>24||dist(o,q)>14))p.fetch17=null
    }
    if(p.kerb&&(town.room||cmd||dist(p.kerb,o)>.52))p.kerb=null;
    if(deck){
@@ -502,6 +521,10 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     q.y=b.y+(deck.y-b.y)*u+4*u*(1-u)*1.22;
     g.visible=true;r=deck.r;
     if(deck.exit&&deck.y<.001)p.kerb={...o}
+   }else if(self&&p.fetch17){
+    const step=chase19(p,o,t,dt,footing);
+    speed=step.speed;r=step.r;
+    if(step.complete){p.fetch17=null;affection24(me,p.id);town.fetched17?.(p.id)}
    }else if(p.rest){
     ({speed,r}=bedStep(p,town.room.bed,dt));sleeping=p.rest.progress===1
    }else if(p.bedded){
@@ -509,10 +532,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     q.set(b.x,b.y+b.height,b.z);g.visible=true;r=b.yaw;sleeping=true
    }else{
    if(self&&p.stay17)goal=p.stay17;
-   else if(self&&p.fetch17&&!p.fetch17.caught){
-    const f=p.fetch17;
-    goal=t-f.start<.25?{x:q.x,z:q.z,r:f.r}:{x:f.target.x,z:f.target.z,r:f.r}
-   }else if(self||!goal||dist(o,goal)>15){
+   else if(self||!goal||dist(o,goal)>15){
     if(self&&cmd&&(t>until||dist(anchor,o)>.95))cmd='';
     // The studio camera sits close against the rear wall. Keep the dog
     // beside its owner rather than between the camera and the owner.
@@ -534,7 +554,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     if(!footing(goal.x,goal.z,o.y))goal={x:o.x+.69*c-.55*s,z:o.z+.69*s+.55*c,r:Math.PI-face};
     if(!footing(goal.x,goal.z,o.y))goal={x:o.x,z:o.z,r:Math.PI-face}
    }
-   if(town.room&&!outside||self&&(p.fetch17?.caught||Math.abs(o.x+27.6)<6&&o.z< -27&&o.z> -45))goal=atHome(p,q,o,goal,face);
+   if(town.room&&!outside||self&&Math.abs(o.x+22.5)<11&&o.z< -27&&o.z> -45)goal=atHome(p,q,o,goal,face);
    const d=dist(q,goal),snap=!g.visible||d>9;
    r=goal.r;
    if(snap){q.x=goal.x;q.z=goal.z;g.rotation.y=r}
@@ -585,7 +605,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    heart24(p,t);
    const animation=gaitName||(sharing153?'eat':!pose&&t-p.love<1.55?'happy':waiting?'idle':pose==='wag'?'happy':pose||'idle');
    p.rig.update(dt,animation,speed,age,gaze);
-   p.kit.tick(t,dt,handler,animation,self,!deck&&!sleeping&&!town.room&&!town.entering&&!town.petLesson&&
+   p.kit.tick(t,dt,handler,animation,self,!deck&&!sleeping&&!town.room?.preview&&!town.entering&&!town.petLesson&&
     !sharing153&&!command&&!p.boarded&&!handler?.ride518&&!handler?.touring&&!handler?.car21&&!town.surf?.patrol?.riding&&
     !handler?.model?.group?.userData.rushPose6816&&!handler?.model?.group?.userData.sail25);
    if(self&&t-last>=.21&&!town.room?.preview&&(!p.rest?.onBed||sleeping)){
@@ -602,12 +622,12 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  // the network trail, whose coordinates are already local to the room.
  function walkIn(dt,x,y,z,speed){
   const p=pets.get(me);if(!p)return;
-  p.kit.hide();p.g.position.set(x,y,z);p.g.rotation.y=Math.PI;p.g.visible=true;
+  p.spa19?.dispose();p.kit.hide();p.g.position.set(x,y,z);p.g.rotation.y=Math.PI;p.g.visible=true;
   p.rig.update(dt,'trot',speed)
  }
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {toss,canToss,stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
+ return {try19,groom19,spaView19,toss,canToss,stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.spa19?.dispose();p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
  dispose(){for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}
 }

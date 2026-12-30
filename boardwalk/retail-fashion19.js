@@ -1,0 +1,126 @@
+// Soft goods for rails, folded tables, the shoe wall and inspection viewer.
+// All parts stay in the display's single indexed mesh, using the same dye
+// and cut library as wardrobe attachments and the four full looks.
+import {loom,millinery,palette,display17} from './city-gear17.js';
+const {sin,cos,PI,abs}=Math,cream=0xfff1d5,brass=0xeeb95e,ink=0x182136;
+export function displayCity19(sku,color){
+ const b=loom(),c=palette(sku,color),{bands,cushion,cord,orb}=b;
+ const jacket=sku==='jacket',hood=sku==='hoodie',tee=sku==='tee',tank=sku==='tank';
+ if(tee||tank||jacket||hood){
+  const long=jacket||hood,hems=long?.02:.068;
+  const upper=tank?.59:.64,depth=tank?.065:.085;
+  const rows=[[hems,.237,.061],[hems+.011,.238,.064],[hems+.028,.236,.061],[hems+.042,.228,.061],
+   [.162,.228,.071],[.186,.218,.064],[.217,.22,.069],[.29,.21,.072],[.40,.228,.084],[.465,.222,.089],
+    [upper-.105,tank?.176:.22,depth],[upper-.043,tank?.158:.211,depth*.8],[upper-.017,tank?.136:.139,depth*.74],
+    [upper,tank?.116:.09,.058],[upper+.013,tank?.11:.086,.056],[upper+.012,tank?.101:.08,.045],[upper-.027,.078,.044]];
+  const fold=([x,y,z],a,j)=>{
+   const drape=sin(10*a+.9*y)+.38*sin(17*a+2.1*y);
+   return [x+.004*sin(a*3.5),y+.008*sin(3*a+y*6)-(tank&&j>=11?.093*abs(cos(a))**2:0),
+    z+(.014-.016*y)*drape]
+  };
+  bands(rows,i=>i===1||i>=13&&i<=14?(long?c.contrast:c.dark):i>=15?c.dark:c.main,36,.83,fold);
+  if(!tank)for(const s of [-1,1]){
+   bands([...(long?[[.041,.042,.042,.32*s,.016],[.06,.044,.045,.32*s,.016],[.085,.046,.043,.321*s,.014],
+     [.12,.057,.063,.326*s,.008],[.23,.053,.057,.316*s,.003],[.26,.059,.068,.313*s],
+     [.28,.058,.075,.304*s],[.30,.067,.068,.303*s]]:[]),
+    [.376,.071,.067,.297*s],[.385,.071,.068,.296*s],[.405,.069,.067,.288*s],
+    [.47,.071,.075,.266*s],[.557,.069,.074,.231*s],[.589,.058,.062,.204*s],[.615,.047,.044,.171*s],[.624,0,0,.164*s]],
+    j=>j==1?c.dark:jacket?cream:c.main,18,.83)
+  }
+  if(jacket){
+   cord([[0,.03,.063],[0,.18,.075],[0,.445,.094],[0,.582,.069],[0,.639,.059]],.013,c.dark);
+   for(let i=1;i<=6;i++)orb(0,.012+i*.092,.083+.02*sin(.43*i),.011,.011,.009,brass,8,5);
+   for(const s of [-1,1]){
+    cord([[s*.191,.237,.069],[s*.08,.142,.079]],.011,cream);
+    cord([[s*.113,.642,.02],[s*.119,.559,.078],[s*.055,.596,.083],[s*.113,.642,.02]],.015,c.light)
+   }
+   cord([[.079,.49,.099],[.127,.49,.093],[.129,.467,.097],[.085,.455,.102],[.085,.421,.097],[.14,.433,.093]],.009,cream)
+  }else if(hood){
+   orb(0,.599,-.054,.166,.142,.086,c.main,22,10);
+   cord([[.139,.563,.045],[.123,.664,.02],[.1,.71,.011],[.063,.734,.004],[0,.739,.002],[-.064,.734,.003],[-.109,.705,.015],[-.139,.563,.046]],.016,c.light);
+   for(const s of [-1,1]){
+    cord([[s*.072,.633,.076],[s*.052,.488,.099],[s*.059,.36+s*.031,.109]],.006,cream);
+    orb(s*.059,.36+s*.031,.109,.007,.015,.007,brass)
+   }
+   cushion(0,.156,.069,.308,.127,.046,c.main);
+   for(const s of [-1,1])cord([[s*.148,.137,.088],[s*.091,.223,.09]],.006,c.light)
+  }else{
+   orb(0,.376,.094,.063,.06,.004,cream);
+   for(let j=0;j<3;j++)cord(Array.from({length:13},(_,i)=>[(i-6)*.011,.328+j*.014+.009*sin(i*.51+j*.2),.101]),.005,j===2?c.dark:c.main)
+  }
+ }else if(['jeans','shorts','skirt'].includes(sku)){
+  const skirt=sku==='skirt',rise=sku==='jeans'?.841:skirt?.421:.36;
+  if(skirt)bands([[0,.306,.119],[.017,.309,.124],[.053,.301,.121],[.212,.258,.091],[.33,.225,.068],[.39,.213,.065]],
+   j=>j===1?c.light:c.main,56,.8,([x,y,z],a)=>[x*(1+.065*cos(12*a)),y+.006*sin(9*a),z+.014*cos(12*a)]);
+  else for(const s of [-1,1]){
+   const at=(y,w,d,x)=>[y,w,d,x*s];
+   const rows=[at(0,.087,.052,.154),at(.012,.089,.053,.154),at(.029,.088,.051,.154),at(.042,.091,.052,.154)];
+   if(sku==='jeans')rows.push(at(.194,.094,.055,.144),at(.31,.09,.06,.128),at(.34,.1,.063,.123),at(.37,.099,.067,.121),at(.391,.094,.059,.119));
+   rows.push(at(rise-.218,.111,.065,.114),at(rise-.16,.116,.069,.108),at(rise-.055,.111,.066,.104));
+   bands(rows,j=>j===1?c.light:c.main,24,.74,([x,y,z],a)=>[x,y,z+.008*sin(a*5+y*3)]);
+   cord(rows.map(([y,r,d,x])=>[x+s*r,y,.013]),.003,cream);
+   cord([[s*.117,rise-.054,.075],[s*.158,rise-.109,.071],[s*.193,rise-.116,.049]],.004,c.light)
+  }
+  bands([[rise-.16,.22,.061],[rise-.057,.222,.065],[rise-.049,.223,.071],[rise,.217,.072],[rise,.21,.063],[rise-.028,.21,.059]],j=>j>=2?c.dark:c.main,28,.79);
+  for(const s of [-1,1])cushion(.116*s,rise-.027,.065,.022,.06,.011,c.main);
+  orb(0,rise-.026,.077,.014,.015,.008,brass);
+  cord([[0,rise-.05,.076],[0,rise-.112,.079],[.009,rise-.149,.077]],.003,c.light)
+ }else if(['straw','cap','tiara'].includes(sku)){
+  millinery(b,sku,c,-.149)
+ }else if(sku==='shades'){
+  for(const s of [-1,1]){
+   cushion(s*.045,.035,.04,.085,.062,.017,c.main);
+   cushion(s*.045,.035,.047,.07,.049,.015,ink);
+   cord([[s*.085,.05,.04],[s*.09,.052,-.043],[s*.083,.032,-.087]],.005,c.main);
+   cord([[s*.035,.051,.055],[s*.06,.034,.055]],.001,cream)
+  }
+  cushion(0,.04,.038,.036,.009,.011,c.main)
+ }else if(['sneakers','slides','flips'].includes(sku)){
+  for(const s of [-1,1]){
+   const at=s*.083;
+   const sneaker=sku==='sneakers';
+   cushion(at,.017,0,.132,.034,.292,sneaker?cream:c.dark,.63,26);
+   if(sneaker){
+    bands([[.033,.064,.14,at],[.041,.064,.14,at],[.068,.063,.136,at],[.079,.062,.109,at,-.017],
+     [.128,.061,.079,at,-.061],[.141,.056,.067,at,-.071],[.14,.045,.058,at,-.067],[.066,.039,.044,at,-.064],[.065,0,0,at,-.067]],
+     j=>j>=6?c.dark:c.main,24,.82);
+    for(let i=0;i<4;i++){
+     const v=t=>[at+.028*t,.081+i*.014,.064-i*.021];
+     cord([v(-1),[at,.085+i*.014,.064-i*.021],v(1)],.004,c.dark)
+    }
+    for(const h of [-1,1])cord([[at+h*.064,.049,.013],[at+h*.063,.092,-.049],[at+h*.059,.108,-.089]],.007,brass)
+   }else{
+    cushion(at,.034,0,.127,.009,.287,c.light,.65,26);
+    const strap=[[at-.064,.032,-.02],[at-.046,.076,.032],[at,.085,.082],[at+.046,.076,.032],[at+.064,.032,-.02]];
+    if(sku==='flips'){
+     cord(strap,.009,c.main);cord([[at,.085,.082],[at,.033,.094]],.008,c.main)
+    }else{
+     const v=[];
+     for(let i=0;i<=16;i++){
+      const a=PI*i/16;
+      v.push([at+.065*cos(a),.034+.068*sin(a),.042]);
+     }
+     for(let i=0;i<7;i++)cord(v.map(([x,y,z])=>[x,y,z+.012*i-.031]),.009,i===2?cream:c.main)
+    }
+   }
+  }
+ }else return display17(sku,color);
+ const obj=b.show();obj.name='City N Surf / '+sku;return obj
+}
+
+export function folded19(color,pants,index){
+ const b=loom(),c=palette('tee',color);
+ const {bands,cord,cushion}=b;
+ bands([[-.042,.241,.251],[-.035,.318,.304],[-.026,.343,.332],[-.016,.362,.337],[.016,.364,.336],[.032,.338,.321],[.044,.26,.29],[.044,0,0]],
+  j=>j===1?c.dark:c.main,24,.289,([x,y,z],a)=>[x,y+.006*sin(a*5+index),z]);
+ for(const s of [-1,1]){
+  cord([[s*.161,.043,.255],[s*.166,.04,.319],[s*.172,.018,.336],[s*.157,-.006,.341],[s*.148,-.035,.307]],.003,c.dark,5);
+  if(index===3){
+   if(!pants)cord([[s*.236,.038,.168],[s*.241,.049,-.038],[s*.236,.039,-.227]],.004,c.dark,5);
+   else cord([[s*.24,.046,.181],[s*.138,.055,.086],[s*.092,.054,.138]],.006,c.light,6)
+  }
+ }
+ if(index===3&&!pants)cord(Array.from({length:19},(_,i)=>[.108*cos(i*PI/9),.042,-.147+.073*sin(i*PI/9)]),.016,c.dark);
+ if(index===3)cushion(.226,0,.341,.073,.046,.008,cream,.54,9);
+ return b.show()
+}

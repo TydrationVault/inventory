@@ -1497,7 +1497,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const nearRig=room?.tier===3&&p.x>7.5?(player.pivot.visible?1.89:2.02):.78;
    player.pivot.visible=distance>nearRig&&lean<.7&&!(lookUp&&pitch<tilt-.24);
    const show517=perform517(time);
-   if(job?.dive||job?.palm||surf?.voyage?.cinematic25){
+   if(!room&&town?.dogs?.spaView19?.(cam)){
+    for(const a of crowd)if(a.tag)a.tag.style.display='none'
+   }else if(job?.dive||job?.palm||surf?.voyage?.cinematic25){
     // Render the cinematic on the real avatar. Keep the saved swim
     // position intact until the landing, even if the scene is closed.
     const pivot=player.pivot,old=pivot.position.clone(),rotation=pivot.quaternion.clone();
@@ -1689,7 +1691,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   };
   mobility682=quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812));
   tidal=tidalRush({...sports674,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
-  streetShop17=shops17({...sports674,attach,canvas,cam,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
+  streetShop17=shops17({...sports674,town,attach,canvas,cam,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   sky683=buildSky683(root,signal,scene);
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena});

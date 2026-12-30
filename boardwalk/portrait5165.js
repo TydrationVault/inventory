@@ -108,7 +108,7 @@ export const portrait5165=(()=>{
    const [jaw,cheek,bridge]=({square:[6.5,1.5,1.2],heart:[-4.9,1.9,-.78],round:[4,4.6,-1.6],long:[-3,-3,1.2]})[c.face]||[0,0,0];
    for(let i=0,k=0;i<pos.length;i+=3,k+=2){
     let x=pos[i]*1000,y=pos[i+1]*1000,z=pos[i+2]*1000;
-    const near=smooth((z+18)/63),t=clamp(x/A.w,-1,1);
+    const near=B.seam.has(i/3)?0:smooth((z+18)/63),t=clamp(x/A.w,-1,1);
     if(A.f){
      const cheekPad=near*G((abs(x)-45)/23)*G((y-72)/21);
      x+=1.4*cheekPad*x/45;z+=2.1*cheekPad
@@ -434,12 +434,12 @@ export const portrait5165=(()=>{
  function fit(p,c,hat){
   if(p.A.skin||p.e?.bone!=='Head')return;
   if(p.slot==='hat'||p.slot==='glasses')return groom5166.fit(p,c,hat);
-  const factor={earrings:[.913,1,1],head:[.941,1,.964]}[p.slot];
+  const factor={earrings:[.88,.94,.76],head:[.941,1,.964]}[p.slot];
   if(!factor)return;
   const size=p.e.size??1;
   p.e={...p.e,size:factor.map((v,i)=>v*(Array.isArray(size)?size[i]:size))};
   if(p.slot==='earrings'){
-   const [x,y,z]=p.e.pos||[0,0,0];p.e.pos=[x,y,z+.006]
+   const [x,y,z]=p.e.pos||[0,0,0];p.e.pos=[x,y+.007,z-.012]
   }
  }
  return function portrait5165(v){

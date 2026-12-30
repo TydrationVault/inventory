@@ -1,0 +1,541 @@
+import * as T from './three.js?v=18a1fb25';
+import {products,mirrors} from './store-layout6817.js';
+import {displayCity19,folded19} from './retail-fashion19.js';
+import {petDisplay} from './retail-pets19.js';
+const {sin,cos,PI,abs}=Math,tau=2*PI,ink='metal:#172b39',gold='metal:#e3ba74',linen='paint:#fff4db',oak='wood:#c69062',light='glow:#ffebb0',silver='metal:#becdd0',iron='metal:#354252',aqua='paint:#31bba7',white='paint:#f6ecdf',walnut='wood:#916142';
+const colors=['#ff8546','#6bd5c7','#d75178','#314986','#ffa955','#955dba','#6e994b','#fcd3b5'];
+export function lettering19(scene,signal,X,paw){
+ // Label, trim and inlaid rugs share one atlas and one draw call.
+ const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=2048;
+ const ctx=atlas.getContext('2d'),v=[],uv=[],ix=[];
+ const add=(x,y,z,w,h,a,b,W,H,angle,flat)=>{
+  const i=v.length/3;
+  for(const [j,k] of [[0,0],[1,0],[1,1],[0,1]]){
+   v.push(X+x+(j-.5)*w*cos(angle),y+(flat?0:(k-.5)*h),z-(flat?(k-.5)*h:(j-.5)*w*sin(angle)));
+   uv.push((a+3+j*(W-6))/1024,1-(b+3+(1-k)*(H-6))/2048)
+  }
+  ix.push(i,i+1,i+2,i,i+2,i+3)
+ };
+ let count=0;
+ function sign(text,x,y,z,w,h,bg,fg,angle=0){
+  const n=count++,a=n%2*512,b=Math.floor(n/2)*76;
+  if(n>=40)throw Error('Retail lettering overflow');
+  ctx.save();ctx.translate(a,b);
+  ctx.fillStyle=bg;ctx.fillRect(0,0,512,76);
+  const scale=512*h/(76*w);
+  ctx.translate(256,38);ctx.scale(scale,1);
+  const room=472/scale;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 48px sans-serif';
+  ctx.fillStyle=fg;ctx.fillText(text,0,2,room);ctx.restore();
+  add(x,y,z,w,h,a,b,512,76,angle,false)
+ }
+ function cloth(i){
+  const a=i*512;
+  const base=paw?i?'#165868':'#b36c47':i?'#1e4658':'#f0c785',accent=paw?'#afeacc':'#ffc67d';
+  ctx.save();ctx.translate(a,1536);
+  ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
+  ctx.strokeStyle='#ffe3a6';ctx.lineWidth=4;
+  for(const v of [17,23,44])ctx.strokeRect(v,v,512-v*2,512-v*2);
+  ctx.fillStyle='#ffe7c0';
+  const oval=(x,y,r,h,tilt=0)=>{ctx.beginPath();ctx.ellipse(x,y,r,h,tilt,0,tau);ctx.fill()};
+  for(let j=0;j<4;j++){
+   for(let k=0;k<22;k++)oval(63+k*18.4,33,3.2,4.4);
+   ctx.translate(512,0);ctx.rotate(PI/2)
+  }
+  ctx.fillStyle=accent;
+  if(paw){
+   for(let u=0;u<3;u++)for(let v=0;v<3;v++){
+    ctx.save();ctx.translate(129+u*128,129+v*128);ctx.rotate((u+v)%2===0?-.3:.3);
+    oval(-13,14,18,16);oval(13,14,18,16);oval(0,2,21,19);
+    for(const s of [-1,1]){oval(s*12,-30,9,12,s*.117);oval(s*34,-14,8.5,11,s*.44)}
+    ctx.restore()
+   }
+  }else{
+   ctx.strokeStyle='#1d6974';ctx.lineWidth=6;
+   for(let j=0;j<7;j++)for(let i=0;i<4;i++){
+    const x=104+100*i,y=88+56*j;
+    ctx.beginPath();ctx.moveTo(x-38,y);ctx.lineTo(x,y-18);ctx.lineTo(x+38,y);ctx.lineTo(x,y+18);ctx.closePath();ctx.stroke()
+   }
+  }
+  for(let j=0;j<512;j+=3){
+   ctx.fillStyle='rgba(30,17,23,.115)';ctx.fillRect(0,j,512,1);
+   ctx.fillStyle='rgba(255,255,255,.115)';ctx.fillRect(j,0,1,512)
+  }
+  ctx.restore()
+ }
+ cloth(0);cloth(1);
+ function rug(x,z,w,h,i=0){add(x,.038,z,w,h,i*512,1536,512,512,0,true)}
+ if(paw){rug(-2.694,-39.101,3.94,4.51,1);rug(.12,-33.785,1.78,4.2);rug(2.705,-33.142,1.327,5.18,1)}
+ else{rug(0,-36.502,4.337,6.465);rug(-3.679,-40.394,1.72,4.55,1)}
+ return {sign,finish(){
+  const map=new T.CanvasTexture(atlas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  const labels=new T.BufferGeometry();labels.setAttribute('position',new T.BufferAttribute(new Float32Array(v),3));
+  labels.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));labels.setIndex(ix);
+  const type=new T.Mesh(labels,new T.MeshBasicMaterial({map}));scene.add(type);
+  signal.addEventListener('abort',()=>{type.removeFromParent();labels.dispose();map.dispose();type.material.dispose()},{once:true})
+ }}
+}
+// The fitting rooms reflect the actual posed avatar. Borrow geometry, live
+// bone uniforms and materials. No additional WebGL context or render target.
+export function fitRooms19({scene,player,m,signal}){
+ let source,parts=[],partsCount=0;
+ const glass=new T.Group();glass.matrixAutoUpdate=false;glass.visible=false;scene.add(glass);
+ signal.addEventListener('abort',()=>{glass.removeFromParent();glass.clear();parts=[];source=null},{once:true});
+ return ()=>{
+  const g=player?.model?.group,d=m.x+21.59,fit=mirrors.find(q=>Math.abs(q.z-m.z)<.717);
+  glass.visible=false;
+  if(!g||!fit||d<.03||d>1.39||m.y>.32){if(source){glass.clear();source=null;parts=[]}return}
+  if(g!==source||partsCount!==g.children.length){
+   source=g;partsCount=g.children.length;glass.clear();parts=[];
+   for(const a of g.children)if(a.isMesh){
+    const copy=new T.Mesh(a.geometry,a.material);
+    copy.matrixAutoUpdate=false;copy.frustumCulled=false;
+    glass.add(copy);parts.push([a,copy])
+   }
+  }
+  g.updateWorldMatrix(true,false);
+  for(const [a,b] of parts){b.visible=a.visible;b.matrix.copy(a.matrix);b.matrixWorldNeedsUpdate=true}
+  // A slight compression keeps the reflection inside the 80 cm wall cavity.
+  glass.matrix.copy(g.matrixWorld);
+  const M=glass.matrix.elements;
+  M[0]*=-.78;M[4]*=-.78;M[8]*=-.78;
+  M[12]=fit.x-.136-(M[12]-fit.x)*.35;
+  glass.matrixWorldNeedsUpdate=true;glass.visible=true
+ }
+}
+function palm(b,x,z,k=1){
+ const {tube,torus,quad}=b;
+ tube(x,.022,z,x,.443*k,z,.169*k,.246*k,'paint:#ca6845',15);
+ tube(x,.442*k,z,x,.455*k,z,.226*k,.225*k,'wood:#513024',15);
+ for(const h of [.13,.21,.418])torus(x,k*h,z,k*(.172+h*.17),.017*k,h>.4?gold:linen,PI/2);
+ for(let j=0;j<13;j++){
+  const t=j*2.4,X=sin(t),Z=cos(t),u=.266+.17*(j%3),v=.596+.28*(j%4);
+  const pt=(a,s=0)=>{
+   const reach=k*u*(a+.32*a*a),width=k*.081*sin(a*PI)*s;
+   return [x+X*reach-Z*width,.447*k+k*v*sin(a*1.997)-abs(s)*.025,z+Z*reach+X*width]
+  };
+  for(let i=0;i<8;i++){
+   const a=i/8,f=a+.125;
+   for(const s of [-1,1]){
+    const p=pt(a),q=pt(f),r=pt(f,s),w=pt(a,s),c='leaf:'+['#2a8a53','#68a747','#26684c','#88bc63'][(j+(s+1)/2)%4];
+    quad(p,q,r,w,c);quad(w,r,q,p,c)
+   }
+  }
+ }
+}
+function cabinet(b,s,z,d){
+ const {box}=b;
+ box(4.91*s,1.64,z,.151,3.231,d,walnut);
+ for(let k=0;k<Math.floor(d/.17);k++)
+  box(4.82*s,1.644,z-d*.5+.109+k*.17,.054,3.175,.14,oak);
+ for(const j of [-1,1]){
+  box(s*4.474,1.602,z+j*d*.492,.88,3.192,.078,iron);
+  box(s*4.027,1.584,z+j*d*.492,.03,2.917,.031,gold)
+ }
+ for(const y of [.165,2.438]){
+  box(s*4.368,y,z,1.031,.09,d,oak);
+  box(s*3.87,y-.042,z,.054,.047,d,light)
+ }
+}
+function surfArt(b,x,z,w,h,k){
+ const col=['#eb6637','#00abac','#f7bd4a','#b34860'][k%4];
+ b.ball(x,h*.51+.04,z,w*.45,h*.49,.102,'paint:'+col,24);
+ b.ball(x,h*.51+.04,z+.015,w*.344,h*.461,.095,linen,24);
+ b.ball(x,h*.51+.04,z+.031,w*.217,h*.436,.086,'paint:'+col,24);
+ b.box(x,h*.51+.04,z+.119,.024,h*.85,.018,oak);
+ b.box(x,h*.347,z+.124,w*.696,.085,.021,ink,0,0,.277);
+ b.box(x,h*.392,z+.124,w*.705,.05,.021,gold,0,0,.277);
+ b.tube(x,h*.182,z+.099,x,h*.12,z+.27,.067,.014,ink)
+}
+export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
+ const {box,tube,ball,torus}=b;
+ const list=products.filter(p=>p.shop===id),theme=paw?'#8fffd0':'#ffbd77',trim=paw?'paint:#125463':'paint:#1b2a41',lamp='glow:'+theme;
+ const banner=(s,z,label,w=3.59)=>{
+  box(s*4.786,3.375,z,.211,.622,w+.16,trim);
+  box(s*4.655,3.092,z,.046,.029,w+.02,lamp);
+  sign(label,s*4.659,3.393,z,w,.506,'#112939',theme,-s*PI/2)
+ };
+ const tag=(s,z,name,d,h=2.714,w=4.481)=>{
+  box(w*s,h,z,.063,.294,d,trim);
+  sign(name,(w-.039)*s,h,z,d-.018,.266,'#142c3c','#fff6e5',-s*PI/2)
+ };
+ // Warm uplights in fluted ash along the register wall.
+ for(let j=0;j<51;j++)box(-4.825+.193*j,2.34,-44.245,.125,4.65,.149,walnut);
+ for(const h of [2.337,3.832])box(0,h,-44.096,5.994,.05,.053,lamp);
+ for(const s of [-1,1]){
+  palm(b,4.557*s,-29.087,1.22);
+  palm(b,s*2.448,-43.71,1.36);
+  surfArt(b,s*3.574,-43.964,.852,3.457,paw?1:0);
+  for(let j=0;j<6;j++)box(s*4.002,4.57,-30.34-2.38*j,1.878,.091,.084,oak);
+  for(const z of [-31.2,-35.3,-39.6]){
+   const x=s*1.08;
+   tube(x,4.796,z,x,4.06,z,.013,.013,ink,6);
+   for(let j=0;j<12;j++){
+    const a=j*tau/12;
+    tube(x+.095*cos(a),4.091,z+.095*sin(a),x+.261*cos(a),3.76,z+.261*sin(a),.009,.009,oak,5)
+   }
+   torus(x,3.76,z,.265,.015,gold,PI/2);ball(x,3.883,z,.141,.149,.141,light)
+  }
+ }
+ for(let i=0;i<24;i++)box(-3.722+.324*i,4.733,-36.598,.091,.112,15.415,walnut);
+ const figure=(p,x,y,z,yaw,scale,tint=p.color)=>{
+  const f=displayCity19(p.sku,tint);f.position.set(X+x,y,z);f.rotation.y=yaw;
+  f.scale.setScalar(scale);scene.add(f);models.push(f);return f
+ };
+ const pet=(p,x,y,z,yaw=0,scale=1,tint=p.color)=>{
+  const frames=kit.build(p.name,0,0,0,true);petDisplay(frames,{...p,color:tint},0,0);
+  const g=frames.finish();g.translate(0,-1.185,0);
+  const f=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  f.name=p.name;f.position.set(X+x,y,z);f.rotation.y=yaw;f.scale.setScalar(scale);scene.add(f);models.push(f)
+ };
+ b.caster(false);
+ if(paw){
+  petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models});return
+ }
+ cabinet(b,-1,-31.944,4.508);cabinet(b,-1,-35.939,3.342);
+ cabinet(b,1,-33.492,7.606);cabinet(b,1,-39.747,4.801);
+ banner(-1,-31.944,'TOPS  /  HOODIES',4.02);banner(-1,-35.952,'SWIM  /  DENIM',3.07);
+ banner(1,-33.49,'SHOES    /    HATS    /    SHADES',6.36);banner(1,-39.739,'THE PACK WALL',3.845);
+ for(const p of list){
+  const dx=p.x-X,s=Math.sign(dx),a=p.yaw,z=p.z;
+  if(p.slot==='set'){
+   for(const [h,H,r,col] of [[.039,.098,.598,ink],[.098,.124,.586,lamp],[.125,.188,.563,oak],[.189,.211,.549,iron]])
+    tube(dx,h,z,dx,H,z,r,r,col,32);
+   torus(dx,.212,z,.517,.009,light,PI/2,0,0,32);
+   figure(p,dx,p.y,z,p.yaw,1);
+   for(const t of [-1,1])tube(dx+t*.473,.099,z+.366,dx+t*.473,.348,z+.623,.012,.011,gold,7);
+   box(dx,.283,z+.616,1.214,.249,.071,ink);
+   sign(p.name,dx,.285,z+.655,1.204,.233,'#192b40','#ffdc99');
+   continue
+  }
+  tag(s,z,p.name,p.hit19[2]*1.97);
+  const dye=colors[(list.indexOf(p)+3)%8];
+  if(s<0){
+   const pants=p.slot==='bottom';
+   const hem=pants?p.sku==='jeans'?1.063:1.109:1.112;
+   const k=pants?p.sku==='jeans'?1.083:1.412:1.374;
+   const top=hem+k*(pants?p.sku==='jeans'?.841:p.sku==='skirt'?.42:.36:p.sku==='tank'?.59:.65);
+   tube(-4.684,2.314,z-.53,-4.684,2.314,z+.53,.029,.029,iron,9);
+   tube(-4.858,2.316,z,-4.024,2.316,z,.023,.024,gold,8);
+   // Open shoulder hangers run on projecting brass returns.
+   for(const [x,i] of [[-4.618,1],[-4.358,0],[-4.099,2]]){
+    const y=top+.031;
+    torus(x,2.317,z,.051,.008,gold,0,PI/2);
+    tube(x,2.274,z,x,y+.089,z,.009,.009,gold,6);
+    for(const a of [-1,1])tube(x,y+.101,z,x,y-.029,z+a*.271,.019,.019,oak,8);
+    tube(x,y-.032,z-.254,x,y-.032,z+.254,.021,.021,walnut,7);
+    if(pants)for(const v of [-1,1])box(x,y-.045,z+v*.184,.053,.101,.045,gold);
+    figure(p,x,hem,z,PI/2,k,i===2?p.color:i?dye:'#f8d393')
+   }
+   // Low clothes table with a folded stack, seam piping and a leather tab.
+   for(const u of [-1,1])for(const v of [-1,1])tube(-4.3+u*.332,.157,z+v*.401,-4.3+u*.332,.541,z+v*.401,.024,.024,iron,7);
+   box(-4.284,.54,z,1.052,.086,1.07,oak);
+   for(let i=0;i<4;i++){
+    const q=i%2?dye:p.color,t=.621+.09*i;
+    const folded=folded19(q,pants,i);
+    folded.position.set(X-4.234,t,z);folded.rotation.y=PI/2+.041*sin(i*3.8+p.z);
+    scene.add(folded);models.push(folded)
+   }
+  }else{
+   const bag=p.slot==='back',head=p.slot==='hat',shoe=p.slot==='shoes';
+   for(const [i,h] of (bag?[.818]:[.51,1.135,1.757]).entries()){
+    box(4.347,h,z,1.064,.056,bag?1.172:1.049,oak);
+    box(3.81,h-.031,z,.05,.036,bag?1.146:1.038,light);
+    const col=i===1||bag?p.color:i===2?dye:'#24415d',hat=p.sku==='straw';
+    if(bag){
+     tube(4.81,1.651,z,4.176,1.651,z,.021,.019,gold);
+     const k=p.sku==='mini'?2.07:1.803;
+     const drop=p.sku==='mini'?.144:p.sku==='surfpack'?.234:.204;
+     figure(p,4.289,1.65-drop*2*k,z,-PI/2,k);
+     tube(4.3,.196,z,4.3,.416,z,.293,.314,trim,20);
+     torus(4.3,.413,z,.293,.013,gold,PI/2)
+    }else if(shoe){
+     const f=figure(p,4.279,h+.036,z,-1.188,1.832,col);f.rotation.z=.022
+    }else{
+     const k=hat?1.713:head?2.344:2.658;
+     tube(4.297,h+.03,z,4.297,h+.261,z,.018,.017,gold,8);
+     tube(4.297,h+.033,z,4.297,h+.064,z,.203,.2,trim);
+     tube(4.297,h+.229,z,4.297,h+.271,z,.145,.14,linen);
+     figure(p,4.297,h+.254,z,-PI/2+(i-1)*.312,k,col)
+    }
+   }
+  }
+ }
+ banner(-1,-40.385,'FITTING  ROOMS',4.03);
+ for(const q of mirrors){
+  const z=q.z;
+  for(const s of [-1,1]){
+   box(-4.103,1.301,z+s*1.137,1.736,2.596,.092,oak);
+   box(-4.134,1.249,z+s*.96,.046,2.24,.031,light);
+   for(let i=0;i<4;i++){
+    const h=z+s*(1.051-i*.057);
+    tube(-3.324+.044*sin(i*2.4),.111,h,-3.324+.04*sin(i*2.4),2.555,h,.044,.044,i%2?'fabric:#e99169':'fabric:#e56947',10)
+   }
+  }
+  tube(-3.334,2.548,z-1.123,-3.334,2.548,z+1.123,.026,.026,gold);
+  for(const h of [.126,2.362])box(-4.134,h,z,.052,.03,1.966,light);
+  box(-4.953,1.2,z,.044,2.46,2.139,'metal:#759ba8');
+  box(-4.591,.014,z,.73,.021,2.151,oak);
+  const sheen=new T.Mesh(new T.PlaneGeometry(1.903,2.214),new T.MeshBasicMaterial({transparent:true,opacity:.166,color:0x8eccff,depthWrite:false}));
+  sheen.position.set(q.x,1.249,z);sheen.rotation.y=PI/2;scene.add(sheen);models.push(sheen);
+  tag(-1,z,'TRY IT ON',1.686,2.76,3.37)
+ }
+}
+function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models}){
+ const {box,tube,ball,torus}=b;
+ const by=k=>list.find(p=>p.sku===k);
+ cabinet(b,-1,-32.717,5.803);cabinet(b,1,-35.435,2.687);
+ cabinet(b,1,-38.713,3.827);
+ banner(-1,-32.714,'PLAY    &    FETCH',4.689);
+ banner(1,-33.015,'BUBBLES   /   GROOMING',5.613);
+ banner(1,-38.806,'LUXURY LOUNGE',3.494);
+ banner(-1,-39.804,'ROSIE    /    TRAINING',4.391);
+ // The play wall has open wicker baskets and elevated demo shelves.
+ for(const [i,k] of ['tennis','chew','rope','treat'].entries()){
+  const p=by(k),z=p.z;
+  tag(-1,z,p.name,1.255);
+  for(const h of [.351,1.287,1.952]){
+   box(-4.337,h,z,1.084,.063,1.347,oak);box(-3.812,h-.029,z,.061,.044,1.337,light)
+  }
+  // Basket rim, reed stake and woven banding.
+  tube(-4.297,.388,z,-4.297,.891,z,.319,.473,'rope:#c89352',20);
+  for(let j=0;j<8;j++)torus(-4.297,.404+j*.069,z,.321+j*.022,.023,j%2?'rope:#e9aa61':'rope:#f0c784',PI/2,0,0,20);
+  for(let n=0;n<18;n++){
+   const c=cos(n*tau/18),s=sin(n*tau/18);
+   tube(-4.297+.32*c,.414,z+.32*s,-4.297+.478*c,.903,z+.478*s,.017,.016,walnut,5)
+  }
+  for(let j=0;j<7;j++){
+   const h=.883+(j===6?.112:0),a=tau*j/6;
+   const r=j===6?0:.272;
+   if(i===0)ball(-4.297+r*cos(a),h,z+r*sin(a),.131,.131,.131,'fabric:'+(j%2?colors[j]:p.color),10);
+   else if(j<3)pet(p,-4.509+j*.184,h+.052,z,.09*j,.761,j%2?p.color:colors[2*i+j-1])
+  }
+  pet(p,-4.131,1.59,z,0,1.021);
+  for(const v of [-1,1])pet(p,-4.206,2.179,z+v*.308,0,.619,v===1?colors[i]:colors[i+4])
+ }
+ // Free-standing sea glass pegboard. Products hang from open brass hooks.
+ const cx=1.42;
+ box(cx,1.323,-34.97,.081,2.578,5.165,'wood:#3e7268');
+ for(const v of [-1,1]){
+  box(cx,1.344,-34.97+v*2.568,.812,2.64,.103,walnut);
+  box(cx,.567,-34.97+v*2.624,.59,.742,.013,trim);
+  ball(cx,.511,-34.97+v*2.641,.163,.114,.017,lamp);
+  for(let i=0;i<4;i++){const a=.311+i*.837;ball(cx+.206*cos(a),.578+.19*sin(a),-34.97+v*2.639,.042,.06,.021,lamp)}
+  sign('WALK',cx,1.361,-34.97+v*2.624,.719,.21,'#132c3e',theme,v===1?0:PI);
+  for(const h of [.102,2.65]){
+   box(cx,h,-34.97,.897,.122,5.232,oak);box(cx,h+.052,-34.97,.901,.039,5.241,lamp)
+  }
+  sign('COLLARS    /    HARNESSES    /    LEASHES',cx+.05*v,2.387,-34.97,4.94,.348,'#132c3e',theme,PI*v/2);
+  for(const k of ['collar','harness','leash']){
+   const p=by(k);
+   for(let i=0;i<8;i++)for(let j=0;j<5;j++)
+    box(cx+.043*v,.58+.192*i,p.z-.596+j*.291,.013,.036,.036,ink);
+   for(let j=-1;j<2;j++){
+    const z=p.z+j*.501;
+    tube(cx,1.809,z,cx+v*.361,1.809,z,.02,.019,gold);
+    tube(cx+v*.341,1.801,z,cx+v*.34,1.846,z,.018,.018,gold);
+    const col=j===0?p.color:colors[(k==='collar'?2:k==='harness'?4:6)+j];
+    if(k==='collar'){
+     torus(cx+v*.19,1.604,z,.19,.046,'fabric:'+col,0,PI/2);
+     torus(cx+v*.202,1.432,z,.049,.014,gold,0,PI/2);
+     ball(cx+v*.212,1.353,z,.018,.057,.059,gold)
+    }else pet(p,cx+v*.256,1.59,z,k==='harness'?v*PI/2:0,.725,col);
+    if(k==='leash')torus(cx+v*.221,1.852,z,.039,.009,gold,0,PI/2);
+    const y=.714;
+    tube(cx,y,z,cx+v*.363,y,z,.021,.021,gold);
+    if(k==='collar')torus(cx+v*.208,y-.141,z,.151,.048,'fabric:'+col,0,PI/2);
+    else if(k==='leash')pet(p,cx+v*.256,.516,z,0,.613,col);
+    else torus(cx+v*.186,y-.129,z,.161,.044,'glow:'+col,0,PI/2)
+   }
+   sign(p.name,cx+.054*v,1.034,p.z,1.49,.241,'#132c3e','#fff0db',PI*v/2)
+  }
+ }
+ // Low soft bed, velour jewel plinths and a line of satin cushion samples.
+ for(const [j,k] of ['bed','charm','designer'].entries()){
+  const p=by(k),z=p.z,x=4.303;
+  tag(1,z,p.name,1.239);
+  for(const h of [.456,1.542])box(x,h,z,1.036,.079,1.281,oak);
+  for(const [h,H,r,R,col] of [[.491,.531,.457,.47,gold],[.531,.751,.47,.427,'fabric:#502e55'],[.751,.782,.431,.429,gold],[.782,.811,.433,.431,'fabric:#873854']])
+   tube(x,h,z,x,H,z,r,R,col,26);
+  if(k!=='bed'){
+   const y=k==='designer'?1.023:.933;
+   ball(x,y,z,.214,.239,.246,'fabric:#382741',18);
+   pet(p,x-(k==='charm'?.242:0),1.144,z,0,1.16);
+   for(const v of [-1,1])pet(p,x,1.966,z+v*.301,0,.794,colors[3+j+v])
+  }else{
+   pet(p,x,1.12,z);
+   pet(p,x,1.877,z,0,.822,'#315d8a')
+  }
+ }
+ // Hydrotherapy basin, recessed stainless liner, sprayer and backsplash.
+ const steel='metal:#bcd1d4',rim='metal:#e2edf4';
+ const bath=by('bath'),clip=by('trim');
+ for(const p of [bath,clip]){
+  const z=p.z;
+  tag(1,z,p.name,1.878);
+  box(4.957,1.302,z,.08,2.553,2.009,'paint:#bed7cc');
+  for(let j=0;j<9;j++)for(let i=0;i<6;i++)
+    box(4.901,.621+j*.197,z-.804+i*.313,.043,.188,.301,(i+j)%2?'glass:#e8f7ef':'glass:#8dd9c5');
+  box(4.447,1.977,z,.802,.085,1.884,oak);
+  box(4.05,1.945,z,.038,.032,1.867,light);
+  for(let j=0;j<7;j++){
+   const h=.201+.126*(j%3)/2,u=z-.751+j*.239;
+   tube(4.312,2.03,u,4.312,2.03+h,u,.09,.085,'paint:'+colors[j]);
+   tube(4.312,2.03+h,u,4.312,2.093+h,u,.036,.038,ink);
+   tube(4.312,2.096,u,4.312,2.161,u,.093,.09,linen)
+  }
+  for(const s of [-1,1])for(const q of [-1,1]){
+   const top=p===bath?.54:.801;
+   tube(4.28+.39*s,.06,z+.771*q,4.28+.39*s,top,z+.771*q,.041,.041,steel);
+   ball(4.28+.39*s,.081,z+.771*q,.077,.063,.071,ink)
+  }
+ }
+ box(4.28,.52,bath.z,1.10,.076,1.89,steel);
+ box(4.28,.583,bath.z,.963,.06,1.764,'glow:#72cadd');
+ for(const s of [-1,1]){
+  box(4.28,.692,bath.z+s*.916,1.09,.372,.052,steel);
+  box(4.28+.516*s,.678,bath.z,.051,.34,1.823,steel);
+  tube(4.28+.516*s,.865,bath.z-.914,4.28+.516*s,.865,bath.z+.914,.033,.033,rim);
+  tube(4.28-.528,.865,bath.z+s*.91,4.28+.531,.865,bath.z+s*.91,.035,.035,rim);
+  box(4.28-.547,.67,bath.z+s*.851,.023,.201,.034,iron)
+ }
+ // Fresnel foam on the surface. Each soap film is a single orientable
+ // quad with a view-dependent rim and highlights. One draw for the basin.
+ const position=[],uv=[],index=[],radius=[];
+ for(let j=0;j<86;j++){
+  const a=j*2.39996,r=.023+.049*((j*.38196)%1),h=.048*cos(2.48*a);
+  const center=[.365*sin(a)+.029*cos(8*a),.654+h,-.702*cos(2*a)+.067*sin(a)];
+  for(let v=0;v<4;v++){
+   position.push(...center);uv.push(v&1?1:-1,v&2?1:-1);radius.push(r)
+  }
+  const u=4*j;index.push(u,u+1,u+2,u+1,u+3,u+2)
+ }
+ const foam=new T.BufferGeometry();
+ for(const [attr,data,n] of [['position',position,3],['uv',uv,2],['radius',radius,1]])
+  foam.setAttribute(attr,new T.BufferAttribute(Float32Array.from(data),n));
+ foam.setIndex(index);
+ const soap=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`attribute float radius;
+   varying vec2 at;varying float seed;
+   void main(){
+    at=uv;seed=radius*186.;
+    vec4 pt=modelViewMatrix*vec4(position,1.);
+    pt.xy+=uv*radius;
+    gl_Position=projectionMatrix*pt;
+   }`,
+  fragmentShader:`varying vec2 at;varying float seed;
+   void main(){
+    float r=length(at);if(r>1.)discard;
+    float f=smoothstep(.64,.99,r),g=1.-smoothstep(.08,.29,length((at-vec2(-.4,.47))*vec2(.77,1.28)));
+    g+=1.-smoothstep(.02,.125,length(at-vec2(.49,-.57)));
+    vec3 col=.83+.17*cos(vec3(.04,2.,4.1)+at.y*3.84+seed);
+    gl_FragColor=vec4(col+g,(.124+.632*f+g)*(1.-smoothstep(.951,1.,r)));
+   }`
+ });
+ const suds=new T.Mesh(foam,soap);
+ suds.position.set(X+4.28,0,bath.z);scene.add(suds);models.push(suds);
+ // Curved rubber hose and wall sprayer.
+ for(let i=0;i<18;i++){
+  const bend=j=>[4.753-.233*sin(PI*j/18),1.553-.594*sin(PI*j/18),-31.804+j*.082];
+  tube(...bend(i),...bend(i+1),.018,.018,iron,7)
+ }
+ tube(4.914,1.553,-30.328,4.753,1.553,-30.328,.078,.041,steel);
+ tube(4.754,1.553,-31.804,4.929,1.553,-31.804,.063,.091,steel);
+ tube(4.75,1.569,-31.78,4.528,1.394,-31.67,.041,.034,steel);
+ tube(4.751,1.535,-31.79,4.582,1.504,-31.773,.055,.107,rim);
+ tube(4.581,1.504,-31.773,4.55,1.49,-31.773,.101,.102,iron);
+ for(let j=0;j<8;j++)ball(4.535-.021*cos(j*PI/4),1.486+.069*cos(j*PI/4),-31.773+.067*sin(j*PI/4),.009,.011,.011,silver,6);
+ tube(4.634,1.741,-33.635,4.76,1.866,-33.635,.021,.023,gold);
+ for(let i=-1;i<=1;i++)tube(4.916,1.158,-30.774+i*.231,4.723,1.154,-30.774+i*.231,.041,.054,steel);
+ // Raised grooming table, dryer, comb and slicker brushes.
+ box(4.28,.773,clip.z,1.125,.081,1.889,steel);
+ box(4.28,.823,clip.z,1.113,.033,1.854,'rubber:#15777e');
+ for(const z of [-33.801,-32.315])tube(4.764,.811,z,4.764,1.87,z,.021,.021,steel);
+ tube(4.764,1.866,-33.802,4.764,1.866,-32.315,.023,.023,gold);
+ tube(4.634,1.667,-33.678,4.634,1.667,-33.337,.14,.102,ink);
+ tube(4.634,1.667,-33.332,4.634,1.667,-33.177,.101,.061,aqua);
+ tube(4.634,1.567,-33.52,4.636,1.346,-33.551,.051,.063,aqua);
+ for(let j=0;j<3;j++){
+  const z=-32.866+j*.189;
+  tube(4.673,1.454,z,4.673,1.839,z,.029,.024,walnut);
+  torus(4.673,1.824,z,.046,.012,gold,0,PI/2);
+  ball(4.666,1.394,z,.056,.121,.076,j===1?aqua:oak,12);
+  for(let i=0;i<5;i++)tube(4.633,1.331+i*.031,z,4.547,1.331+i*.031,z,.011,.011,white,6)
+ }
+ for(const k of ['nails','sparkle']){
+  const p=by(k);
+  tag(1,p.z,p.name,1.271);
+  for(const h of [.568,1.494]){
+   box(4.343,h,p.z,1.076,.077,1.294,oak);box(3.819,h-.026,p.z,.046,.033,1.287,light);
+   for(let j=-1;j<=1;j++)pet(p,4.279,h+.297,p.z+j*.401,0,j===0?.911:.725,j===0?p.color:colors[h<1?j+3:j+6])
+  }
+ }
+ // Rosie's agility mat stays clear all the way to the trainer. Practice
+ // hoop and ground poles are stowed at the edges, off the approach.
+ const hx=-4.594;
+ for(const z of [-38.651,-37.231]){
+  tube(hx,.065,z,hx,1.454,z,.031,.03,ink);
+  tube(hx,.072,z-.235,hx,.072,z+.235,.06,.06,aqua)
+ }
+ torus(hx,.812,-37.946,.671,.057,lamp,0,PI/2,0,24);
+ for(const x of [-3.774,-3.224,-2.674]){
+  tube(x,.042,-42.001,x,.34,-42.001,.127,.023,'paint:#f38229');
+  tube(x,.14,-42.001,x,.2,-42.001,.101,.078,linen)
+ }
+}
+
+// Static collection models can share vertex data across an entire wall. Keep
+// unlike materials (glass, the signage atlas, kit trim) in their own passes.
+// Batch by bay to let the camera cull a section while shopping in another.
+export function batchMerch19(scene,models){
+ const chunks=new Map(),loose=[];
+ for(const f of models){
+  const [x,z]=[f.position.x,f.position.z];
+  if(f.material?.transparent){loose.push(f);continue}
+  const key=(x< -22.5?'paws':'city')+' / '+Math.round((x+22.5)/3.3)+' / '+(z< -36.17?'back':'front');
+  let bin=chunks.get(key);
+  if(!bin){bin={parts:[],count:0,faces:0};chunks.set(key,bin)}
+  f.updateMatrixWorld(true);
+  f.traverse(item=>{
+   if(!item.isMesh)return;
+   const g=item.geometry;
+   if(!g.index||!g.attributes.color||!g.attributes.normal)throw Error('Incomplete shop display: '+item.name);
+   bin.count+=g.attributes.position.count;bin.faces+=g.index.count;
+   bin.parts.push({g,M:item.matrixWorld.elements,material:item.material})
+  });
+  f.removeFromParent()
+ }
+ models.length=0;models.push(...loose);
+ for(const [name,{count,faces,parts}] of chunks){
+  const p=new Float32Array(count*3),n=new Int8Array(count*3),c=new Uint16Array(count*3);
+  const idx=count>65535?new Uint32Array(faces):new Uint16Array(faces);
+  let offset=0,face=0;
+  for(const {g,M,material} of parts){
+   const {position:a,normal:b,color:q}=g.attributes;
+   const inv=127/Math.hypot(M[0],M[1],M[2]);
+   for(let j=0;j<a.count;j++){
+    const i=(offset+j)*3;
+    const x=a.getX(j),y=a.getY(j),z=a.getZ(j),nx=b.getX(j),ny=b.getY(j),nz=b.getZ(j);
+    // All objects are uniformly scaled and have no skew.
+    for(let k=0;k<3;k++){
+     p[i+k]=M[k]*x+M[4+k]*y+M[8+k]*z+M[12+k];
+     n[i+k]=Math.round(inv*(M[k]*nx+M[4+k]*ny+M[8+k]*nz));
+    }
+    c[i]=Math.round(q.getX(j)*65535);c[i+1]=Math.round(q.getY(j)*65535);c[i+2]=Math.round(q.getZ(j)*65535)
+   }
+   const indices=g.index.array;
+   for(let j=0;j<indices.length;j++)idx[face++]=indices[j]+offset;
+   offset+=a.count;g.dispose();material.dispose()
+  }
+  const mesh=new T.BufferGeometry();
+  mesh.setAttribute('position',new T.BufferAttribute(p,3));mesh.setAttribute('normal',new T.BufferAttribute(n,3,true));
+  mesh.setAttribute('color',new T.BufferAttribute(c,3,true));mesh.setIndex(new T.BufferAttribute(idx,1));
+  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  if(name.startsWith('city'))mat.onBeforeCompile=parts[0].material.onBeforeCompile;
+  const model=new T.Mesh(mesh,mat);
+  model.name='Street displays / '+name;mesh.computeBoundingSphere();
+  model.userData.display19=name.startsWith('city')?'city':'paws';
+  scene.add(model);models.push(model)
+ }
+}

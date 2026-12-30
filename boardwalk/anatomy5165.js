@@ -69,8 +69,37 @@ export const anatomy5165=(()=>{
    const b=skeleton();b.url='coast-6818-'+sex;
    pair[sex]=piece(b,false);
    if(sex==='fem')smoothTorso(b);
+   b.cranium=piece({skin:false},true);b.cranium.R=read(Uint16Array,127*97);
+   // The head and neck share a boundary, stored in different spaces.
+   // Keep this ring coincident through subdivision and every face morph.
+   const seam=b.cranium.seam=new Set(),anchors=b.seam=new Map(),edge=new Set();
+   const v=b.cranium,p=v.pos;
+   for(let i=0;i<v.idx.length;i++){
+    const u=v.idx[i],w=v.idx[i%3===2?i-2:i+1],key=Math.min(u,w)*65536+Math.max(u,w);
+    if(!edge.delete(key))edge.add(key)
+   }
+   const key=(x,y,z)=>[x,y,z].map(k=>Math.round(k*16000)).join(',');
+   const rim=new Map();
+   for(const e of edge){
+    for(const j of [Math.floor(e/65536),e%65536]){
+     const k=j*3;
+     if(p[k+1]<.09)rim.set(key(p[k],p[k+1]+1.5547,p[k+2]+.0085),j)
+    }
+   }
+   for(let i=0;i<b.pos.length;i+=3){
+    if(b.pos[i+1]<1.53)continue;
+    const match=dy=>rim.get(key(b.pos[i],b.pos[i+1]+dy,b.pos[i+2]));
+    const j=match(0)??match(.0000625)??match(-.0000625);
+    if(j==null)continue;
+    anchors.set(i/3,j);seam.add(j);
+    b.pos[i+1]=p[3*j+1]+1.5547;b.pos[i+2]=p[3*j+2]+.0085;
+    b.jidx.set([5,0,0,0],i/3*4);b.wts.set([1,0,0,0],i/3*4)
+   }
    sculpt18(b,sex==='fem');
-   b.cranium=piece({skin:false},true);b.cranium.R=read(Uint16Array,127*97)
+   for(const [i,j] of anchors){
+    b.nrm.set(v.nrm.subarray(j*3,j*3+3),i*3);b.uv[i*2]=.986
+   }
+   delete b.seam
   }
   if(o!==bytes.byteLength)throw Error("Human mesh length");
   models=pair
@@ -143,7 +172,7 @@ export const anatomy5165=(()=>{
    const key=a<b?a*count+b:b*count+a;
    if(mids.has(key))return mids.get(key);
    const i=a*3,j=b*3,dx=p[i]-p[j],dy=p[i+1]-p[j+1],dz=p[i+2]-p[j+2];
-   if(dx*dx+dy*dy+dz*dz<.000482||grasp[4*a]||grasp[4*b]||max(p[i+1],p[j+1])<.105)return -1;
+   if(A.seam.has(a)&&A.seam.has(b)||dx*dx+dy*dy+dz*dz<.000482||grasp[4*a]||grasp[4*b]||max(p[i+1],p[j+1])<.105)return -1;
    const k=p.length/3;mids.set(key,k);
    p.push(p[i]-.5*dx,p[i+1]-.5*dy,p[i+2]-.5*dz);
    uv.push((uv[2*a]+uv[2*b])*.5,(uv[2*a+1]+uv[2*b+1])*.5);
@@ -182,7 +211,7 @@ export const anatomy5165=(()=>{
     sum[a]+=p[b];sum[a+1]+=p[b+1];sum[a+2]+=p[b+2]
    }
    for(let i=0;i<n;i++){
-    if(!neighbour[i]||!zone[i])continue;
+    if(!neighbour[i]||!zone[i]||A.seam.has(i))continue;
     const w=d*(zone[i]===6?.31:zone[i]===7?.36:1);
     for(let j=i*3;j<i*3+3;j++)p[j]+=w*(sum[j]/neighbour[i]-p[j])
    }

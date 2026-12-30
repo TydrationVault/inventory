@@ -18,12 +18,16 @@ const ease=t=>(t=max(0,min(1,t)),t*t*(3-2*t)),mix=(a,b,k)=>a+(b-a)*k;
 const color=n=>[(n>>>16)/255,((n>>>8)&255)/255,(n&255)/255];
 const lit=`
 varying vec3 N;
+varying float nearLed;
+uniform vec3 glow19;
+uniform float shine19;
 varying vec3 pigment;
 void main(){
  vec3 n=normalize(N);
  float light=max(0.,dot(n,normalize(vec3(-.73,.91,.62))));
  vec3 k=vec3(.76,.78,.84)+.11*n.y+light*vec3(.38,.32,.21);
- gl_FragColor=vec4(min(vec3(1.),pigment*k),1.);
+ float sheen=pow(1.-abs((mat3(viewMatrix)*n).z),3.)*.19+.18*pow(max(0.,dot(n,normalize(vec3(-.32,.89,.38)))),12.);
+ gl_FragColor=vec4(min(vec3(1.),pigment*k+shine19*sheen*vec3(.92,.98,1.)+nearLed*glow19),1.);
 }`;
 function segment(parent,x=0,y=0,z=0){
  const o=new T.Group();o.position.set(x,y,z);parent?.add(o);return o
@@ -67,15 +71,16 @@ function sculpt(){
  function make(){
   const g=geometry([['position',new Float32Array(pos),3],['coat',new Float32Array(cols),3],['part',new Float32Array(part),1]]);
   g.setIndex(tri);g.computeVertexNormals();
+  g.setAttribute('spill',new T.BufferAttribute(new Float32Array(pos.length/3),1));
   const matrices=new Float32Array(nodes.length*16);
-  const mat=new T.ShaderMaterial({uniforms:{rig:{value:matrices}},vertexShader:`
-    uniform mat4 rig[${nodes.length}];attribute float part;
+  const mat=new T.ShaderMaterial({uniforms:{shine19:{value:0},glow19:{value:new T.Color(0)},rig:{value:matrices}},vertexShader:`
+    uniform mat4 rig[${nodes.length}];attribute float part;attribute float spill;varying float nearLed;
     attribute vec3 coat; varying vec3 N; varying vec3 pigment;
     void main(){
      mat4 m=rig[int(part)];
      vec3 norm=normal/max(vec3(1e-7),vec3(dot(m[0].xyz,m[0].xyz),dot(m[1].xyz,m[1].xyz),dot(m[2].xyz,m[2].xyz)));
      N=mat3(modelMatrix*m)*norm;
-     pigment=coat;
+     nearLed=spill; pigment=coat;
      gl_Position=projectionMatrix*modelViewMatrix*m*vec4(position,1.);
     }`,fragmentShader:lit});
   const mesh=new T.Mesh(g,mat);mesh.frustumCulled=false;
@@ -254,7 +259,7 @@ function pup(id){
   }
   draw.bake()
  }
- return {mesh:draw.mesh,height,update}
+ return {mesh:draw.mesh,height,update,muzzle(out){return head.localToWorld(out.set(0,-.075,muzzle+.04)).multiplyScalar(size)}}
 }
 
 // Two skin-weighted contact loops, traced on the breed's actual neck during
@@ -343,10 +348,10 @@ function fittedCollar(A,mesh){
    ['ids',new Uint8Array(ids),4],['weights',new Float32Array(wts),4]]);
  g.setIndex(faces);g.computeVertexNormals();
  const mat=new T.ShaderMaterial({
-  side:T.DoubleSide,uniforms:{bones:mesh.material.uniforms.bones,dye:{value:new T.Color()}},
+  side:T.DoubleSide,uniforms:{designer:{value:0},bones:mesh.material.uniforms.bones,dye:{value:new T.Color()}},
   vertexShader:mesh.material.vertexShader,
   fragmentShader:`
-    varying vec3 N;varying vec2 tex;uniform vec3 dye;
+    varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform float designer;
     void main(){
       vec3 n=normalize(N);
       vec3 light=normalize(vec3(-.47,.81,.69));
@@ -357,6 +362,8 @@ function fittedCollar(A,mesh){
       vec3 leather=dye*(.72+.22*smoothstep(0.,.095,edge)+.027*grain);
       leather=mix(leather,vec3(1.,.9,.69),seam*.74);
       vec3 brass=vec3(.99,.74,.34)+.56*pow(max(0.,dot(n,light)),12.);
+      float monogram=1.-smoothstep(.15,.195,abs(fract(tex.x*22.)-.5)+.47*abs(tex.y-.5));
+      leather=mix(leather,brass,designer*monogram);
       vec3 shade=tex.y>2.5?vec3(.19,.14,.088):tex.y>1.5?brass:leather;
       gl_FragColor=vec4(shade*lit,1.);
     }`
@@ -430,7 +437,9 @@ export function petArt(breed,opts={}){
    if(dead||opts.signal?.aborted){release(exported.mesh);return false}
    release(active.mesh);active=exported;attach(active.belt);pivot.add(active.mesh);update(0,action);return true;
  }).catch(e=>{if(!dead)console.warn('Using built-in dog.',e.message);return false}):Promise.resolve(false);
- return {group,height,collar,update,dispose,ready,rig,tag,size,pad(out){
+ return {group,height,collar,update,dispose,ready,rig,tag,size,breed:id,get skin(){return active.mesh},get belt(){return active.belt},clasp(out){return active.anchor?.(out,0)},
+  muzzle(out){active.muzzle(out);return pivot.localToWorld(out)},
+  pad(out){
   // Keep the training hand under the live paw, including collar/breed scale.
   if(active.pad)return active.pad(out);
   return group.localToWorld(out.set(.092*size,.274*size,.54*size))
@@ -507,23 +516,36 @@ async function loadPacked(id,height){
  const scale=height/(top-bottom),size=BREEDS[id][0];
  const g=geometry([['position',A.pos,3],['normal',A.nrm,3],['uv',A.uv,2],['ids',A.jidx,4],['weights',A.wts,4]]);
  g.setIndex(new T.BufferAttribute(A.idx,1));
+ g.setAttribute('spill',new T.BufferAttribute(new Float32Array(A.pos.length/3),1));
+ // Tint the ends of the existing toes. Per-breed bind-space masks deform
+ // with the feet, including compact breeds whose rear joints differ.
+ const toe=new Float32Array(A.pos.length/3),ends=[-Infinity,-Infinity],unit=top-bottom;
+ for(let j=0;j<toe.length;j++){
+  const y=(A.pos[3*j+1]-bottom)/unit,z=A.pos[3*j+2],leg=z>0?1:0;
+  if(y<.048)ends[leg]=max(ends[leg],z)
+ }
+ for(let j=0;j<toe.length;j++){
+  const y=(A.pos[3*j+1]-bottom)/unit,z=A.pos[3*j+2],leg=z>0?1:0;
+  if(y<.06)toe[j]=max(0,min(1,(.034-(ends[leg]-z)/unit)*60,(.046-y)*80))
+ }
+ g.setAttribute('pedicure',new T.BufferAttribute(toe,1));
  const tex=new T.Texture(A.img);tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
  const bones=new Float32Array(12*J);
- const material=new T.ShaderMaterial({uniforms:{map:{value:tex},bones:{value:bones}},
+ const material=new T.ShaderMaterial({uniforms:{shine19:{value:0},glow19:{value:new T.Color(0)},polish19:{value:new Float32Array(4)},map:{value:tex},bones:{value:bones}},
   vertexShader:`
-   uniform vec4 bones[${J*3}]; attribute vec4 ids,weights; varying vec3 N; varying vec2 tex;
+   uniform vec4 bones[${J*3}]; attribute float spill;varying float nearLed;attribute float pedicure;varying float claw;attribute vec4 ids,weights; varying vec3 N; varying vec2 tex;
    mat4 skin(float id){
     int i=int(id)*3;
     return transpose(mat4(bones[i],bones[i+1],bones[i+2],vec4(0.,0.,0.,1.)));
    }
    void main(){
     mat4 m=skin(ids.x)*weights.x+skin(ids.y)*weights.y+skin(ids.z)*weights.z+skin(ids.w)*weights.w;
-    N=mat3(modelMatrix*m)*normal;
+    claw=pedicure;nearLed=spill; N=mat3(modelMatrix*m)*normal;
     tex=uv;
     gl_Position=projectionMatrix*modelViewMatrix*m*vec4(position,1.);
    }`,
-  fragmentShader:lit.replace('varying vec3 pigment;', 'uniform sampler2D map; varying vec2 tex;')
-    .replace('pigment*k','texture2D(map,tex).rgb*k')
+  fragmentShader:lit.replace('varying vec3 pigment;', 'uniform sampler2D map; varying vec2 tex;varying float claw;uniform vec4 polish19;')
+    .replace('pigment*k','mix(texture2D(map,tex).rgb,polish19.rgb,polish19.a*smoothstep(.1,.68,claw))*k')
  });
  const mesh=new T.Mesh(g,material);mesh.scale.setScalar(scale);mesh.frustumCulled=false;
  const belt=A.band?fittedCollar(A,mesh):null;
@@ -622,7 +644,28 @@ async function loadPacked(id,height){
   }
   tag.scale.set(collarWidth,1,collarDepth);
  }
- return {mesh,belt,update,pad(out){
+ // The jaw tip carries the toy. Bind to the furthest jaw-weighted vertex
+ // so a crouch, run or head turn never leaves it hanging from the collar.
+ let tip=-1;
+ for(let j=0;j<A.pos.length/3;j++)if(A.jidx[j*4]===head+1&&(tip<0||A.pos[3*j+2]>A.pos[3*tip+2]))tip=j;
+ function muzzle(out){
+  const j=12*head,x=0,y=A.pos[3*tip+1]||height*.55/scale,z=(A.pos[3*tip+2]||.45)+(A.small?.034:.049);
+  const axis=k=>(bones[k]*x+bones[k+1]*y+bones[k+2]*z+bones[k+3])*scale;
+  return out.set(axis(j),axis(j+4)+mesh.position.y,axis(j+8))
+ }
+ function anchor(out,slot){
+  const b=A.band?.[0]?.[slot];
+  if(!b)return;
+  out.set(0,0,0);
+  for(let j=0;j<4;j++){
+   const at=b[3+j]*12,w=b[7+j]/255*scale/size;
+   const axis=k=>((bones[k]*b[0]+bones[k+1]*b[1]+bones[k+2]*b[2])*.00001+bones[k+3])*w;
+   out.x+=axis(at);out.y+=axis(at+4);out.z+=axis(at+8)
+  }
+  out.y+=mesh.position.y/size;
+  return out
+ }
+ return {mesh,belt,update,muzzle,anchor,pad(out){
   if(frontLeg<0||frontLeg+4>=J)return null;
   const a=(frontLeg+3)*16+12,b=a+16;
   return mesh.localToWorld(out.set(mix(W[a],W[b],.48),mix(W[a+1],W[b+1],.48),mix(W[a+2],W[b+2],.48)))
