@@ -1,7 +1,7 @@
 // Curved individual petals with a rolled outer edge and a raised pollen center.
 // Local Z is the flower normal. The leaf and petal tangents follow the strand.
 const {sin,cos,PI,abs,max,min}=Math,tau=2*PI;
-const butter=0xffc653,cream=0xfff9dc,leaf=0x266948,reed=0x69bc6d;
+const butter=0x1ffc653,cream=0x2fff9dc,leaf=0x266948,reed=0x69bc6d;
 function petal(b,p,n,t,r,angle,color,slim=false){
  const [x,y,z]=p,a=cos(angle),d=sin(angle);
  const side=[a*t[0],d,a*t[2]],up=[-d*t[0],a,-d*t[2]];
@@ -105,6 +105,10 @@ export function hats26(b,p,dye,original){
   });
   bands([[.165,.109,.124,0,-.006],[.169,.11,.125,0,-.006],[.19,.11,.124,0,-.006],[.194,.108,.121,0,-.006]],
     j=>j===2?dark:butter,36);
+  for(const side of [-1,1])cord(Array.from({length:97},(_,i)=>{
+   const t=tau*i/96;
+   return [.112*sin(t),.175+.003*side*sin(16*t),.126*cos(t)-.006]
+  }),.0021,side>0?butter:0x1e5a68d,5);
   for(let i=-3;i<=3;i++){
    const a=.39*i;
    b.gem(.111*sin(a),.18,.126*cos(a)-.006,i===0?.018:.006,i===0?.014:.006,i===0?main:butter)
@@ -112,12 +116,33 @@ export function hats26(b,p,dye,original){
   return
  }
  if(cut==='trucker'||cut==='dad'){
-  const high=cut==='trucker',crown=high?.282:.257,patch=high?contrast:dark;
+  const high=cut==='trucker',crown=high?.282:.257,patch=high?cream:dark;
   const rows=[[.15,.099,.119],[.158,.103,.122],[.178,.105,.124],
    [high?.231:.206,high?.104:.097,high?.122:.114],
    [high?.263:.232,high?.094:.081,high?.112:.094],
    [crown-.006,high?.071:.047,high?.083:.056],[crown,0,0]];
-  bands(rows.map(([y,w,d])=>[y,w,d,0,-.006]),(j,i)=>j===1?dark:high&&cos(tau*i/36)<.45?dark:main,36);
+  bands(rows.map(([y,w,d])=>[y,w,d,0,-.006]),(j,i)=>j===1?dark:high&&cos(tau*i/36)<.45?dark:main,36,1,null,
+   high?(i,j)=>j<3||j>5||i<6||i>=30:null);
+  if(high){
+   // Weave two crossing sets of ribbons on the same ellipses as the
+   // crown, leaving the front six panels solid for the patch.
+   const point=(a,r)=>{
+    const k=Math.min(4,r|0),t=r-k;
+    const [y,x,z]=rows[k].map((n,i)=>n+(rows[k+1][i]-n)*t);
+    return [x*sin(a),y,z*cos(a)-.006]
+   };
+   const lo=PI/3,hi=tau-lo;
+   for(const sign of [-1,1])for(let i=-6;i<=54;i++){
+    const strip=[];
+    for(let j=0;j<=12;j++){
+     const a=lo+(hi-lo)/48*(i+j*sign*.5);
+     if(a<lo-.012||a>hi+.012)continue;
+     strip.push([point(max(lo,a-.012),2+j/4),point(min(hi,a+.012),2+j/4)])
+    }
+    if(strip.length>1)b.ribbon(strip,sign>0?main:dark)
+   }
+   for(let j=0;j<2;j++)cord(Array.from({length:29},(_,i)=>point(lo+i*(hi-lo)/28,j?5:2)),.0027,main,5);
+  }
   for(let i=0;i<6;i++){
    const a=(i+.5)*tau/6;
    const seam=rows.map(([y,w,d])=>[(w+.001)*sin(a),y,(d+.001)*cos(a)-.006]);
@@ -140,7 +165,7 @@ export function hats26(b,p,dye,original){
    // Stitched sun setting into a wave.
    orb(-.011,y+.004,front+.008,.014,.013,.003,butter,12,6)
   }
-  for(let j=0;j<2;j++)cord(Array.from({length:17},(_,i)=>[(i-8)*.004,y-.011+.008*j+.005*sin(i*.51),front+(high?.012:.003)]),.0026,contrast,5);
+  for(let j=0;j<2;j++)cord(Array.from({length:17},(_,i)=>[(i-8)*.004,y-.011+.008*j+.005*sin(i*.51),front+(high?.012:.003)]),.0026,cream,5);
   return
  }
  if(cut==='cap')original(b,'cap',dye);

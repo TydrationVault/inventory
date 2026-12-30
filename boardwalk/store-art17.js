@@ -101,7 +101,7 @@ export function storesArt(o){
   retail19({b:fittings,scene,signal,X,id,paw,sign,models,kit});
   const fixtures=fittings.finish(),labels=finish();
   displayLight26(fixtures,signal,paw);
-  rooms.push(roomById[id]={X,fixtures,labels,items:[],visible:true});
+  rooms.push(roomById[id]={X,fixtures,labels,items:[],visible:null});
   const shell=b.finish();displayLight26(shell,signal,paw);
   marquee(scene,signal,X,paw)
  }
@@ -111,10 +111,10 @@ export function storesArt(o){
   const freed=new Set();
   for(const f of models){
    f.removeFromParent();
-   f.traverse(v=>{for(const res of [v.geometry,v.material])if(res&&!freed.has(res)){freed.add(res);res.dispose?.()}})
+   f.traverse(v=>{for(const res of [v.geometry,v.material])if(res&&!res.userData?.shared34&&!freed.has(res)){freed.add(res);res.dispose?.()}})
   }
  },{once:true});
- batchMerch19(scene,models);
+ batchMerch19(scene,models,signal);
  const reflect=fitRooms19(o);
  for(const f of models){
   const id=f.userData.display19||(f.position.x< -22.5?'paws':'city');
@@ -159,7 +159,10 @@ export function storesArt(o){
    const show=inView(room);
    if(show!==room.visible){
     room.visible=room.fixtures.visible=room.labels.visible=show;
-    for(const f of room.items)f.visible=show
+    for(const f of room.items){
+     f.visible=show;
+     if(show&&f.userData.load34){f.userData.load34();delete f.userData.load34}
+    }
    }
    if(show)for(const f of room.items)if(f.userData.clock20)f.userData.clock20.value+=dt
   }

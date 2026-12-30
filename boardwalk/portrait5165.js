@@ -114,7 +114,16 @@ export const portrait5165=(()=>{
      x+=1.4*cheekPad*x/45;z+=2.1*cheekPad
     }
     x+=near*x/60*(jaw*G((y-23)/31)+cheek*G((y-69)/33));
-    z+=near*bridge*G(x/15)*G((y-82)/32);
+    // Smooth orbital ridge, zygomatic arch and chin. The fixed
+    // eyelid row, nostrils, lip line and neck seam retain their contact.
+    const cheekbone=G((abs(x)-48)/18)*G((y-81)/15);
+    const temple=G((abs(x)-64)/13)*G((y-106)/27);
+    const brow=G((abs(x)-31)/22)*G((y-128)/9);
+    const chin=G(x/22)*G((y-11)/8);
+    const attached=near*smooth((y+3)/12)*smooth((161-y)/21);
+    x+=attached*(x/64)*(1.56*cheekbone-1.23*temple);
+    z+=near*bridge*G(x/15)*G((y-82)/32)+attached*(1.74*cheekbone+.92*brow+1.36*chin);
+    
     y+=near*G((y-32)/18)*(A.lift*t*t+A.tilt*t)*smooth((A.w+12-abs(x))/12);
     if(z>48&&y>39&&y<124&&abs(x)<40&&c.nose&&c.nose!=='normal')[x,y,z]=A.sculpt(x,y,z);
     pos[i]=x*.001;pos[i+1]=y*.001;pos[i+2]=z*.001;
@@ -130,7 +139,8 @@ export const portrait5165=(()=>{
      const center=smooth((pos[k+2]-.044)/.022)*G(pos[k]/.026)*G((pos[k+1]-.076)/.028);
      for(let a=k;a<k+3;a++){
       const cheek=lerp(N[a],.55*n[a]+(a===k+2?.45:0),mask);
-      N[a]=lerp(cheek,n[a],center)
+      const morph=smooth((pos[k+2]-.011)/.055)*smooth((.164-pos[k+1])/.037);
+      N[a]=lerp(cheek,n[a],max(center,(A.f?.39:.82)*morph))
      }
      const h=hypot(N[k],N[k+1],N[k+2])||1;
      for(let a=k;a<k+3;a++)N[a]/=h
@@ -143,7 +153,7 @@ export const portrait5165=(()=>{
       const j=idx[t],k=j*3;
       if(!back.has(j)){
        back.set(j,P.length/3);
-       P.push(pos[k],pos[k+1],pos[k+2]);N.push(B.nrm[k],B.nrm[k+1],B.nrm[k+2]);
+       P.push(pos[k],pos[k+1],pos[k+2]);N.push(N[k],N[k+1],N[k+2]);
        U.push(.007,.56)
       }
       I[t]=back.get(j)
@@ -277,7 +287,21 @@ export const portrait5165=(()=>{
    g.globalAlpha=.042+.12*rand();g.fillStyle=css(shade);
    g.beginPath();g.arc(X(x,y),Y(y),.36+rand()*.93,0,T);g.fill()
   }
-  return {pos:Q.pos,uv:Q.uv,idx:Q.idx,nrm:Q.nrm,skin:false,img:g.canvas}
+  // A perforated trucker crown reveals the upper scalp. Continue the
+  // hairline beneath the mesh without drawing whole tufts through it.
+  let uv=Q.uv;
+  if(c.hat!=='none'&&c.hair!=='none'&&c.hair!=='bald'){
+   const pigment=hex(c.hairColor);
+   uv=Q.uv.slice();g.globalAlpha=1;
+   for(let col=0;col<48;col++){
+    g.fillStyle=css(pigment,.71+.19*rand());g.fillRect(454+col,8,1,14)
+   }
+   for(let k=0,j=0;k<Q.pos.length;k+=3,j+=2){
+    if(Q.pos[k+1]<.161)continue;
+    uv[j]=(.91+.046*rand());uv[j+1]=.029
+   }
+  }
+  return {pos:Q.pos,uv,idx:Q.idx,nrm:Q.nrm,skin:false,img:g.canvas}
  }
  const smile={
   smile:[28.6,4.5,0,0,0],neutral:[27,.3,0,0,0],smirk:[28,2.9,0,0,3.5],
@@ -414,7 +438,7 @@ export const portrait5165=(()=>{
    parts.push({slot,k:slot+'/'+kind,A:m,t:[white,white],e:{bone:'Head',twoSided:true},shine})
   }
   // Reuse the same sculpt across hair, beard and accessory changes.
-  const key=[c.skin,c.body,c.face,c.hairColor,c.nose,c.brows,c.browThickness,c.eyes,c.eyeColor,c.mouth,c.lips,c.facial,c.hat!=='none'].join('|');
+  const key=[c.skin,c.body,c.face,c.hairColor,c.nose,c.brows,c.browThickness,c.eyes,c.eyeColor,c.mouth,c.lips,c.facial,c.hat!=='none',c.hair==='none'||c.hair==='bald'].join('|');
   const Q=headShape(c,A),face=faces.get(key);
   if(face)parts.push(...face);
   else{

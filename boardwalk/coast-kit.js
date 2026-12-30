@@ -61,7 +61,7 @@ export function coastalKit(scene,signal){
  }
  function build(name,x=0,y=0,z=0,template=false){
   const group=new T.Group();group.position.set(x,y,z);group.name=name;
-  const xyz=[],norm=[],rgb=[],tex=[],indices=[],fine=[];
+  const roles34=[],xyz=[],norm=[],rgb=[],tex=[],indices=[],fine=[];
   const structure=[],boxes=[],copies=new Map();
   let out=indices,casts=null,hasPrint=false;
   function repeat(key,u,v,w,yaw,make,scale=1){
@@ -76,6 +76,7 @@ export function coastalKit(scene,signal){
    xyz.push(...p);
    for(let i=0;i<3;i++)norm.push(Math.round(127*n[i]));
    rgb.push(s.r,s.g,s.b);
+   if(template)roles34.push(s.kind==='metal'?1:s.kind==='sign'||s.kind==='glow'?2:0);
    tex.push(Math.round(65535*(s.uv[0]+s.uv[2]*u)),Math.round(65535*(s.uv[1]+s.uv[3]*v)))
   };
   function face(a,b,c,d,s){
@@ -187,6 +188,7 @@ export function coastalKit(scene,signal){
   function finish(){
    const geo=new T.BufferGeometry();
    geo.setAttribute('position',new T.BufferAttribute(new Float32Array(xyz),3));
+   if(template)geo.setAttribute('dye34',new T.BufferAttribute(Uint8Array.from(roles34),1));
    geo.setAttribute('normal',new T.BufferAttribute(new Int8Array(norm),3,true));
    geo.setAttribute('uv',new T.BufferAttribute(new Uint16Array(tex),2,true));
    geo.setAttribute('color',new T.BufferAttribute(new Uint16Array(rgb),3,true));

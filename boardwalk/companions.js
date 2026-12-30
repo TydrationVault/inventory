@@ -1,3 +1,5 @@
+import {finish34} from './pbr34.js';
+import {swap34} from './models34.js';
 import {model33} from './paws-design33.js';
 import {toyKind33} from './paws-stock33.js';
 import {bindHead24} from './nameplates24.js';
@@ -77,7 +79,7 @@ function feedingBowl(scene,item){
  rim.tube(0,.135,0,0,.148,0,.17,.17,0xfff3c8,24);
  rim.tube(0,.148,0,0,.149,0,.148,.148,0x254a58,24);
  }
- rim.mesh(bowl);
+ const shape=rim.mesh(bowl);if(item){finish34(shape.material,item,'hardware',shape);swap34(shape,item)}
  for(let i=0;i<29;i++){
   const t=i*2.399963,r=.124*Math.sqrt(i/29),h=.067-.056*r/.124;
   bites.box(Math.sin(t)*r,h,Math.cos(t)*r,.035,.034,.03,[0xffb145,0xba6330,0xe08738,0xf8d281][i%4])
@@ -513,7 +515,11 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    for(const side of [-1,1])for(const end of [-1,1])
     b.tube(side*.12,end*.045,-.04,side*.12,end*.045,.04,.055,.055,0xffbe59,10);
    for(const x of [-.055,0,.055])b.box(x,0,.038,.018,.018,.012,0x98501d);
-   b.mesh(bone);p.g.add(bone);p.biscuit=bone
+   const snack=b.mesh(bone);p.g.add(bone);p.biscuit=bone;
+   if(p.kit.gear.treat){
+    finish34(snack.material,p.kit.gear.treat,'fabric',snack);
+    swap34(snack,p.kit.gear.treat)
+   }
   }
   return true
  }

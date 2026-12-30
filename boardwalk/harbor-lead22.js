@@ -1,47 +1,81 @@
+import {finish34,surfaces34,tier34} from './pbr34.js';
+import {swap34,dropModel34} from './models34.js';
 import {batch} from './tackle.js';
 import * as T from './three.js?v=18a1fb25';
 // Simulate only a visible lead. The handle belongs to the solved left hand,
 // the snap hook to the animating dorsal collar seam. The intervening links
 // are free to sag and swing but cannot pull the player through a collider.
-const count=14,sides=7,up=new T.Vector3(0,1,0);
-export function harborLead22(scene,pet,color,style=0){
+const count=14,segments=count*3,sides=8,up=new T.Vector3(0,1,0);
+export function harborLead22(scene,pet,color,style=0,item={shop:'paws',slot:'leash',price:2200}){
  const root=new T.Group(),loop=new T.Group(),snap=new T.Group();
  root.name='Harbor leash • deployed';root.visible=false;root.add(loop,snap);scene.add(root);
- const rope=new T.MeshLambertMaterial({color});
- const grip=batch(),bolt=batch(),brass=0xffc974;
+ const tier=tier34(item);
+ const metal=style===4?0xffaf92:tier===2?0xfad256:tier===1?0xe9ac52:0xc7d1d7;
+ const grip=batch(),bolt=batch(),ink=0x202c38;
+ const strap=(p,q,r,tint)=>grip.tube(...p,...q,r,r,tint,8);
  const ring=(shape,r,h,cy,w,tint)=>{
-  for(let i=0;i<24;i++){
-   const a=i*Math.PI/12,b=a+Math.PI/12;
-   shape.tube(r*Math.cos(a),cy+h*Math.sin(a),0,r*Math.cos(b),cy+h*Math.sin(b),0,w,w,tint,8)
+  for(let i=0;i<20;i++){
+   const a=i*Math.PI/10,b=a+Math.PI/10;
+   shape.tube(r*Math.cos(a),cy+h*Math.sin(a),0,r*Math.cos(b),cy+h*Math.sin(b),0,w,w,tint,7)
   }
  };
- // Brass ferrules and the stitched strap sit outside the palm edges.
- const pt=i=>[.071*Math.cos(i*Math.PI/22),-.146*Math.sin(i*Math.PI/22),0];
- for(let i=0;i<22;i++)grip.tube(...pt(i),...pt(i+1),.008,.008,color,10);
- grip.tube(-.068,0,0,.068,0,0,.016,.016,0x20364c,16);
- for(const side of [-1,1])grip.tube(.058*side,0,0,.072*side,0,0,.0164,.0164,brass,16);
- grip.tube(0,-.16,0,0,-.134,0,.011,.013,brass,10);
- ring(bolt,.019,.024,.012,.0048,brass);
- bolt.tube(0,.026,0,0,.062,0,.012,.009,brass,10);
- grip.mesh(loop);bolt.mesh(snap);
- const geo=new T.BufferGeometry(),faces=[];
- for(let i=0;i<count;i++)for(let j=0;j<sides;j++){
-  const a=i*sides+j,b=i*sides+(j+1)%sides;faces.push(a,b,a+sides,b,b+sides,a+sides)
+ // The padded webbing curls outside the fingers, terminating in a
+ // miniature ferrule. Embroidered borders follow both faces of the loop.
+ const pt=(i,s=0)=>[.071*Math.cos(i*Math.PI/24),-.146*Math.sin(i*Math.PI/24),s];
+ for(let i=0;i<24;i++){
+  strap(pt(i),pt(i+1),.011,color);
+  if(tier)for(const d of [-1,1])strap(pt(i,d*.0105),pt(i+.58,d*.0105),.00115,0xffdda9)
  }
- const attr=()=>new T.BufferAttribute(new Float32Array((count+1)*sides*3),3);
+ grip.tube(-.068,0,0,.068,0,0,.016,.016,ink,16);
+ for(const side of [-1,1]){
+  grip.tube(.058*side,0,0,.072*side,0,0,.017,.017,metal,16);
+  grip.tube(.047*side,0,0,.058*side,0,0,.016,.018,0x324656,16)
+ }
+ for(let i=-5;i<=5;i++)grip.tube(i*.008-.001,0,0,i*.008+.001,0,0,.0164,.0164,0x36414a,12);
+ grip.tube(0,-.16,0,0,-.134,0,.011,.013,metal,10);
+ // Swivel pin, hollow jaw, thumb lever, return spring and sleeve.
+ ring(bolt,.012,.017,.012,.0031,metal);
+ bolt.tube(0,.025,0,0,.046,0,.006,.007,metal,12);
+ bolt.tube(0,.044,0,0,.062,0,.009,.009,metal,12);
+ bolt.tube(.010,.004,0,.01,.025,0,.002,.002,ink,8);
+ bolt.tube(.006,.028,0,.016,.021,0,.003,.004,metal,10);
+ for(const y of [.041,.047,.056,.062])bolt.tube(0,y-.001,0,0,y+.001,0,.0105,.0105,metal,12);
+ const gpu=(shape,parent,role)=>{
+  const obj=shape.mesh(parent);
+  obj.material.dispose();
+  obj.material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide});
+  finish34(obj.material,item,role,obj)
+ };
+ gpu(grip,loop,'fabric');gpu(bolt,snap,'hardware');
+ swap34(loop,item);
+ const geo=new T.BufferGeometry(),faces=[],uv=[],rgb=[];
+ const dye=new T.Color(color),accent=new T.Color([0x333844,0xffefc8,0x20344e,0xd2e57d,0xffc5a3,0x9be8ff][style]);
+ const stride=sides+1;
+ for(let i=0;i<=segments;i++)for(let j=0;j<=sides;j++){
+  if(i<segments&&j<sides){
+   const a=i*stride+j,b=a+1;
+   faces.push(a,b,a+stride,b,b+stride,a+stride)
+  }
+  uv.push(j/sides,i/segments*11);
+  const h=j%sides;
+  const border=style===1?i%7<2:style===2?(i+h)%4===0:style===3?i%6<2&&h<4:style===4?h%3===0:style===5&&(h===1||h===5);
+  rgb.push(...(border?accent:dye).toArray())
+ }
+ const attr=()=>new T.BufferAttribute(new Float32Array((segments+1)*stride*3),3);
  const pos=attr(),normal=attr();
  geo.setAttribute('position',pos);geo.setAttribute('normal',normal);geo.setIndex(faces);
- if(style){
-  const trim=attr(),dye=new T.Color(color),accent=new T.Color([0,0xffefc8,0x20344e,0xd2e57d,0xffc5a3,0x9be8ff][style]);
-  for(let i=0;i<=count;i++)for(let j=0;j<sides;j++){
-   const edge=style===1?i%4===0:style===2?(i+j)%4===0:style===3?i%3===0&&j<4:style===4?j%3===0:j===1||j===4;
-   (edge?accent:dye).toArray(trim.array,(i*sides+j)*3)
-  }
-  geo.setAttribute('color',trim);rope.color.set(0xffffff);rope.vertexColors=true;
-  if(style===5)rope.emissive.copy(dye).multiplyScalar(.55)
- }
- const line=new T.Mesh(geo,rope);root.add(line);line.frustumCulled=false;
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+ const {map,bumpMap,roughnessMap,bumpScale,roughness}=surfaces34('rope');
+ const rope=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,map,bumpMap,roughnessMap,bumpScale,roughness});
+ if(style===5)rope.emissive.copy(dye).multiplyScalar(.55);
+ const line=new T.Mesh(geo,rope);root.add(line);line.frustumCulled=false;line.name='Gravity braid';
+ // Keep sparkle emitters attached to the padded loop. The deforming
+ // world-space sweep has no static particle bounds.
+ finish34(rope,{...item,noSparks34:true},'fabric',line);
  const V=()=>new T.Vector3(),points=Array.from({length:count+1},V),previous=points.map(V);
+ const curve=new T.CatmullRomCurve3(points,false,'centripetal');
+ const samples=Array.from({length:segments+1},V),swing=V(),strapAxis=V();
  const n=V(),b=V(),a=V(),offset=V(),start=V(),end=V(),vel=V();
  const C=Array.from({length:sides},(_,i)=>Math.cos(i*2*Math.PI/sides)),S=C.map((_,i)=>Math.sin(i*2*Math.PI/sides));
  const frame=loop.matrix.clone();
@@ -52,28 +86,37 @@ export function harborLead22(scene,pet,color,style=0){
   actorData=null;root.visible=false
  }
  function draw(){
+  // Orient the swivel about the actual tangent. Set the last spline
+  // vertex to the rotating sleeve, never an arbitrary world-Y offset.
+  swing.subVectors(points[count-1],snap.position).normalize();
+  if(swing.y<.12)swing.setY(.12).normalize();
+  snap.quaternion.setFromUnitVectors(up,swing);
+  points[count].copy(snap.position).addScaledVector(swing,.058);
+  for(let i=0;i<=segments;i++)curve.getPoint(i/segments,samples[i]);
   n.set(0,0,1);
-  for(let i=0;i<=count;i++){
-   const p=points[i];
-   a.subVectors(points[Math.min(i+1,count)],points[Math.max(i-1,0)]).normalize();
+  for(let i=0;i<=segments;i++){
+   const p=samples[i];
+   a.subVectors(samples[Math.min(i+1,segments)],samples[Math.max(i-1,0)]).normalize();
    b.crossVectors(a,n);if(b.lengthSq()<1e-7)b.crossVectors(a,up);
    b.normalize();n.crossVectors(b,a).normalize();
-   for(let j=0;j<sides;j++){
-    offset.copy(n).multiplyScalar(C[j]).addScaledVector(b,S[j]);
-    normal.setXYZ(i*sides+j,offset.x,offset.y,offset.z);
-    offset.multiplyScalar(.0096).add(p);
-    pos.setXYZ(i*sides+j,offset.x,offset.y,offset.z)
+   for(let j=0;j<=sides;j++){
+    const k=i*stride+j,s=j%sides;
+    offset.copy(n).multiplyScalar(C[s]).addScaledVector(b,S[s]);
+    normal.setXYZ(k,offset.x,offset.y,offset.z);
+    const radius=.0097+.0007*Math.cos(i*.77+s*2.35);
+    offset.multiplyScalar(radius).add(p);
+    pos.setXYZ(k,offset.x,offset.y,offset.z)
    }
   }
-  pos.needsUpdate=normal.needsUpdate=true;
-  snap.quaternion.setFromUnitVectors(up,a.subVectors(points[count-1],snap.position).normalize())
+  pos.needsUpdate=normal.needsUpdate=true
  }
  function update(model,dt){
   if(!model?.hand25){hide();return}
   if(actorData!==model.group.userData){hide();actorData=model.group.userData}
   if(model.gripAxis23)model.gripAxis23('Left',loop.position,a);
   else model.hand25('Left',loop.position);
-  pet.rig.nape22(snap.position);
+  if(pet.dRing34)pet.dRing34(snap.position);
+  else pet.rig.nape22(snap.position);
   const gap=loop.position.distanceTo(snap.position);
   // Reel in automatically after a long Stay, teleport or missed update.
   if(gap>3||!Number.isFinite(gap)){hide();return}
@@ -86,7 +129,9 @@ export function harborLead22(scene,pet,color,style=0){
    loop.quaternion.setFromRotationMatrix(frame.makeBasis(a,n,b))
   }else model.group.getWorldQuaternion(loop.quaternion);
   start.set(0,-.158,0).applyQuaternion(loop.quaternion).add(loop.position);
-  end.copy(snap.position);end.y+=.05;
+  strapAxis.subVectors(start,snap.position).normalize();
+  if(strapAxis.y<.12)strapAxis.setY(.12).normalize();
+  end.copy(snap.position).addScaledVector(strapAxis,.058);
   if(!root.visible||start.distanceTo(points[0])>.66||end.distanceTo(points[count])>.66){
    for(let i=0;i<=count;i++)previous[i].copy(points[i].lerpVectors(start,end,i/count));
    root.visible=true
@@ -114,6 +159,6 @@ export function harborLead22(scene,pet,color,style=0){
   }
   draw()
  }
- function dispose(){hide();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}
+ function dispose(){hide();dropModel34(loop);root.removeFromParent();root.traverse(o=>{if(!o.geometry?.userData?.shared34)o.geometry?.dispose();o.material?.dispose()})}
  return {hide,update,dispose}
 }

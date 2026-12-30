@@ -1,3 +1,5 @@
+import {finish34,tier34,sparks34} from './pbr34.js';
+import {swap34,hasModel34,dropModel34,modelsReady34} from './models34.js';
 import {diamond20} from './pendant20.js';
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
@@ -74,7 +76,7 @@ function studio(){
   g.updateMatrixWorld(true);
   const lo=new T.Vector3(Infinity,Infinity,Infinity),hi=new T.Vector3(-Infinity,-Infinity,-Infinity),q=new T.Vector3();
   g.traverse(c=>{
-   const geo=c.geometry;if(!geo)return;if(!geo.boundingBox)geo.computeBoundingBox();
+   const geo=c.geometry;if(!geo||c.isPoints||!c.layers.mask)return;if(!geo.boundingBox)geo.computeBoundingBox();
    const {min,max}=geo.boundingBox;
    for(let i=0;i<8;i++){
     q.set(i&1?min.x:max.x,i&2?min.y:max.y,i&4?min.z:max.z).applyMatrix4(c.matrixWorld);
@@ -97,11 +99,23 @@ function studio(){
  return {canvas,set,draw,end(){renderer.dispose();if(!renderer.getContext().isContextLost())renderer.forceContextLoss()}}
 }
 function product(kit,p){
- if(p.sku==='charm')return diamond20(p.color);
- if(p.shop==='city')return displayCity19(p.sku,p.color);
- const b=kit.build('Pet display',0,0,0,true);petDisplay(b,p,0,0);
- return new T.Mesh(b.finish(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ let obj;
+ if(p.sku==='charm')obj=diamond20(p.color);
+ else if(p.shop==='city')obj=displayCity19(p.sku,p.color);
+ else{
+  const b=kit.build('Pet display',0,0,0,true);petDisplay(b,p,0,0);
+  obj=new T.Mesh(b.finish(),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}))
+ }
+ const meshes=[];obj.traverse(m=>{if(m.isMesh)meshes.push(m)});
+ let beads=false;
+ for(const m of meshes){
+  if(m.material.isShaderMaterial){sparks34(m,p);continue}
+  finish34(m.material,beads?{...p,noSparks34:true}:p,'fabric',m);
+  beads=true
+ }
+ return obj
 }
+const photoKey34=r=>r.sku+r.color+JSON.stringify(r.modelUrl||'');
 // Cache only flattened, non-personal product images. Never retain a
 // player model, context or offscreen 3D scene between store visits.
 const images33=new Map();
@@ -110,17 +124,17 @@ export function cards19(kit,pics){
   const image=make('canvas','');image.width=304;image.height=276;
   image.getContext('2d').drawImage(source,0,0);
   image.setAttribute('aria-label',colorName(r.color)+' '+r.name);
-  box.replaceChildren(image);
+  box?.replaceChildren(image);
   return image
  };
  let renderer;
  for(const [row,host] of pics){
   const dot=make('i','dyeFallback19');dot.style.background=row.color;host.append(dot)
  }
- function next(){
+ async function next(){
   let pair;
   while((pair=pics.shift())){
-   const [r,box]=pair,src=images33.get(r.sku+r.color);
+   const [r,box]=pair,src=images33.get(photoKey34(r));
    if(!box.isConnected)continue;
    if(!src)break;
    copy(src,box,r)
@@ -129,13 +143,23 @@ export function cards19(kit,pics){
   const [r,box]=pair;
   let obj;
   try{
-   renderer??=studio();obj=product(kit,r);renderer.set(obj);
+   obj=product(kit,r);
+   if(hasModel34(r)){
+    // Full-size fitting can wait for the complete model. A single slow
+    // download must not block the thumbnails further down the rack.
+    const ac=new AbortController(),limit=setTimeout(()=>ac.abort(),1450);
+    try{await swap34(obj,r,{signal:ac.signal})}finally{clearTimeout(limit)}
+   }
+   if(!box.isConnected){if(pics.length)requestAnimationFrame(next);else renderer?.end();return}
+   renderer??=studio();renderer.set(obj);
    renderer.draw(304,276,r.slot==='charm'?-.21:r.slot==='harness'?-.43:r.shop==='paws'?-.75:.35,1.04,r.slot==='charm'?.06:r.slot==='harness'?.24:r.shop==='paws'||['hat','shoes'].includes(r.slot)?.43:.11);
-   const image=copy(renderer.canvas,box,r);
-   images33.set(r.sku+r.color,image);
-   if(images33.size>48)images33.delete(images33.keys().next().value)
+   copy(renderer.canvas,box,r);
+   // Cache detached copies only. A connected canvas retains the entire
+   // old menu and its event callbacks after the player leaves the shop.
+   if(!hasModel34(r)||obj.userData.model34)images33.set(photoKey34(r),copy(renderer.canvas,null,r));
+   if(images33.size>(matchMedia('(pointer:coarse)').matches?24:48))images33.delete(images33.keys().next().value)
   }catch(e){console.warn('Display image',r.sku,e.message)}
-  finally{if(obj)dispose(obj)}
+  finally{if(obj){dropModel34(obj);dispose(obj)}}
   if(pics.length)requestAnimationFrame(next);else renderer?.end()
  }
  requestAnimationFrame(next)
@@ -185,15 +209,16 @@ export function inspect19(stage,kit,p,o,getGear){
   let dirty=false;
   if(Math.abs(x)>.16){spin+=x*dt*3.6;dirty=true}
   if(Math.abs(y)>.18){zoom=clamp(zoom*Math.exp(-dt*y*2),.64,3.3);dirty=true}
+  if(actor?.shine&&now-actor.shineAt>33){actor.shineAt=now;dirty=true}
   if(actor?.gem&&now-actor.last>45){actor.gem.value=now*.001;actor.last=now;dirty=true}
   if(actor?.pet&&now-actor.last>41){actor.pet.update(Math.min(.09,(now-actor.last)/1000));actor.last=now;dirty=true}
   stamp=now;if(dirty)draw()
  }
  frame=requestAnimationFrame(tick);
- const ac=new AbortController();
+ const ac=new AbortController();let display=null;
  async function replace(row,tryOn){
   const own=++version;
-  let release;
+  let release;display?.abort();display=null;
   try{
    let group,bounds,preview;
    if(tryOn&&row.shop==='city'){
@@ -213,7 +238,23 @@ export function inspect19(stage,kit,p,o,getGear){
     release=()=>dog.dispose();await dog.ready;if(dead||own!==version)return release();
     dog.update(.03);group=dog.group;preview={pet:dog,last:performance.now()};
     bounds=[dog.height*.51,dog.height*1.2,dog.height*1.84]
-   }else{group=product(kit,row);if(group.userData.clock20)preview={gem:group.userData.clock20,last:0};release=()=>dispose(group)}
+   }else{
+    group=product(kit,row);if(group.userData.clock20)preview={gem:group.userData.clock20,last:0};
+    release=()=>{dropModel34(group);dispose(group)};
+    if(hasModel34(row)){
+     display=new AbortController();
+     swap34(group,row,{signal:display.signal,changed(){if(!dead&&own===version)draw()}})
+    }
+   }
+   // A fitted avatar can finish mounting an imported piece after its first draw.
+   // Watch for changes only when a visible piece actually has a URL.
+   let animated=tier34(row)===2;
+   if(tryOn){
+    group.traverse(m=>{if(m.userData.particles34)animated=true});
+    modelsReady34(group).then(()=>{if(!dead&&own===version)draw()})
+   }
+   if(matchMedia('(prefers-reduced-motion:reduce)').matches)animated=false;
+   if(animated)preview={...preview,shine:true,shineAt:0};
    if(dead||own!==version)return release();
    renderer.set(group,bounds);clean?.();clean=release;actor=preview;label.hidden=true;
    if(buffer!==tryOn){buffer=tryOn;reset(tryOn)}
@@ -230,6 +271,6 @@ export function inspect19(stage,kit,p,o,getGear){
    const paint=()=>replace({...p,color,extra},tryOn);
    if(clean)queued=setTimeout(paint,tryOn?130:24);else paint()
   },
-  end(){dead=true;ac.abort();clearTimeout(queued);cancelAnimationFrame(frame);watch.disconnect();clean?.();renderer.end()}
+  end(){dead=true;display?.abort();ac.abort();clearTimeout(queued);cancelAnimationFrame(frame);watch.disconnect();clean?.();renderer.end()}
  }
 }

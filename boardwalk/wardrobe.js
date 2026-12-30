@@ -1,3 +1,5 @@
+import {entry as cityEntry34} from './store-layout6817.js';
+import {tier34} from './pbr34.js';
 import {fit17,plan17} from './city-gear17.js';
 import {anatomy5165} from './anatomy5165.js?v=519c85d9ec';
 import {portrait5165} from './portrait5165.js?v=519c85d9ec';
@@ -68,6 +70,8 @@ function avFix(c) {
   const o = {}, txt = k => has(c, k) && typeof c[k] === "string" && c[k].length <= 40 ? c[k] : "";
   for (const k of Object.keys(AV_DEFAULT)) o[k] = AV_DEFAULT[k];
   for (const k of Object.keys(AV_OPTIONS)) { const v = txt(k), old = AV_OLD[k]; if (AV_OPTIONS[k].some(x => x[0] === v)) o[k] = v; else if (old && has(old, v)) o[k] = old[v]; }
+  // Imports may use the descriptive build name rather than our saved menu key.
+  if(c.build==='heavy')o.build='broad';
   if (!c.body && c.build === "curvy") o.body = "fem";
   const h = has(c, "height") && /^(number|string)$/.test(typeof c.height) ? +c.height : 1;
   o.height = Math.max(0.85, Math.min(1.15, h || 1));
@@ -1681,16 +1685,103 @@ const outfitSurface10=(()=>{
 
 // Sole and inset foot share one rigid foot socket. The entire original
 // foot is culled. Only the fitted inset is visible inside open footwear.
+// The sole, toe box, raised heel and instep share an anatomical last.
+// Heights are millimetres in the source foot's bind space, never world
+// offsets. Both halves ride the same animated ankles as the exposed skin.
+function footwear34(cut){
+ const high=cut==='hightops',runner=cut==='runners',slip=cut==='skate';
+ const sole=cut==='platform'?45:runner?31:26,collar=high?167:slip?102:122;
+ const points=[],faces=[],coords=[],roles=[];
+ const img=document.createElement('canvas');img.width=128;img.height=16;
+ const c=img.getContext('2d');
+ [[255,255,255],[254,245,225],[255,205,106],[27,34,52]].forEach((rgb,row)=>{
+  for(let i=0;i<128;i++){
+   c.fillStyle='rgba('+rgb.map(v=>Math.round(v*i/127)).join(',')+','+(row?.25:1)+')';c.fillRect(i,4*row,1,4)
+  }
+ });
+ for(const side of [-1,1]){
+  function skin(rows,N,band,vertex){
+   const base=roles.length;
+   for(let j=0;j<rows;j++)for(let i=0;i<N;i++){
+    const [x,y,z,k]=vertex(j,i*2*Math.PI/N);
+    points.push(side*(120+x+.036*z)*.001,y*.001,z*.001);
+    coords.push(Math.min(k,.99),.125+band*.25);roles.push(band===0?0:band===2?1:2);
+    if(!j)continue;
+    const a=base+N*(j-1)+i,b=base+N*(j-1)+(i+1)%N;
+    if(side>0)faces.push(a,b,a+N,b,b+N,a+N);
+    else faces.push(a,a+N,b,b,a+N,b+N)
+   }
+  }
+  const soleShape=[[0,.003,.7],[0,.92,.8],[2,.992,.85],[5,1,.9],[7,.987,.97],[7,.91,.78]];
+  const wall=[[6,.94,.78],[6,.99,.84],[8,1,.97],[11,1,.95],[13,.987,.8],[14,1,.96],[sole-2,.992,1],[sole,.965,.95],[sole,.86,.82]];
+  function outsole(shape,band){
+   skin(shape.length,32,band,(j,a)=>{
+    const [h,k,l]=shape[j],z=55+132*k*Math.cos(a);
+    return [(61+5*Math.sin(z*.014)-4*Math.exp(-((z-16)**2)/920))*k*Math.sin(a),h+Math.max(0,z-135)**2*.003,z,l]
+   })
+  }
+  outsole(soleShape,3);outsole(wall,1);
+  // The vamp blends into a higher back stay and rolls inward to form
+  // the padded opening. Keep enough room at the front for ankle flexion.
+  const panels=[[sole-2,56,120,55,.74],[sole+8,59,126,55,.95],[sole+22,58,121,54,1],
+   [sole+32,56,115,51,.97],[sole+39,53,104,44,.95],[sole+56,52,81,26,.96],
+   [collar-17,51,64,5,.95],[collar-6,50,58,0,.95],[collar,48,56,0,.94]];
+  const section=([h,w,l,m,k],a)=>{
+    const z=m+l*Math.cos(a);
+    return [(w+4*Math.sin(z*.014))*Math.sin(a),h,z,k]
+  };
+  skin(panels.length,32,0,(j,a)=>section(panels[j],a));
+  const welt=[[collar-7,51,59,0,.96],[collar,50,58,0,1],[collar+4,45,53,0,.97],[collar+1,39,46,0,.82],[collar-30,35,41,0,.54]];
+  skin(welt.length,32,1,(j,a)=>section(welt[j],a));
+  if(slip)continue;
+  // A flexible gusset with tubular crossed laces. Each row follows
+  // its own panel's local ellipse, including the steeper high-tops.
+  const bridge=(j,t)=>{
+   const lo=panels[j],hi=panels[j+1];
+   return lo.map((v,i)=>v+(hi[i]-v)*t)
+  };
+  const vamp=(q,a)=>{
+   const j=Math.floor(q);
+   return section(bridge(j,q-j),a)
+  };
+  // The stitched rubber toe guard follows the same lateral taper.
+  for(const sign of [-1,1])skin(15,5,1,(j,a)=>{
+   const theta=j*1.34/14;
+   const [x,y,z]=vamp(2.15+.52*Math.cos(theta*2.51),theta*sign);
+   return [x+2.1*Math.sin(theta)*sign,y+1.6*Math.sin(a),z+2*Math.cos(a)+1,.86+.11*Math.cos(a)]
+  });
+  const num=high?7:5;
+  for(let n=0;n<num;n++)for(const sign of [-1,1]){
+   const start=4+n*3.55/num,reach=3.55/num;
+   skin(9,5,1,(j,a)=>{
+    const t=j/8,[x,y,z]=vamp(start+t*reach,sign*(.45-.9*t));
+    const d=2.7*Math.cos(a)+(sign>0?2.7:1.1);
+    return [x,y+d+2*Math.sin(a),z+d-2*Math.sin(a),.92+.08*Math.cos(a)]
+   });
+   const [x,y,z]=vamp(start,.46*sign);
+   skin(4,8,2,(j,a)=>{
+    const r=[5.8,5,2.9,2.6][j],d=[-2,3,3,-2][j];
+    return [x+r*Math.cos(a)+d*.4*sign,y+r*.74*Math.sin(a)+d*.7,z-r*.74*Math.sin(a)+d*.7,.92]
+   });
+  }
+ }
+ return {p:Float32Array.from(points),idx:Uint16Array.from(faces),uv:Float32Array.from(coords),img,dye34:Uint8Array.from(roles)}
+}
 const soles18=new WeakMap();
 function refitShoe18(piece){
  if(piece.slot!=='shoes'||!piece.A.skin)return;
  const A=piece.A;
- if(soles18.has(A)){piece.A=soles18.get(A);return}
+ if(soles18.has(A)){piece.A=soles18.get(A);if(piece.A.last34)piece.e.twoSided=true;return}
  const names=Array.from(A.joints,i=>A.names[i].split(':').pop());
  const L=names.indexOf('LeftFoot'),R=names.indexOf('RightFoot');
  if(Math.min(L,R)<0)return;
  const open=/^shoes\/(sandals|slides)$/.test(piece.k)&&!piece.pierId&&!piece.design516;
  let p=A.pos.slice(),idx=A.idx,uv=A.uv,img=A.img;
+ const last=!piece.pierId&&!piece.design516&&piece.k.match(/^shoes\/(sneakers|runners|skate|platform|hightops)(?:-(?:masc|fem))?$/);
+ let upper;
+ if(last){
+  upper=footwear34(last[1]);({p,idx,uv,img}=upper);piece.e.twoSided=true
+ }
  if(open){
   const thong=piece.k==='shoes/sandals';
   const xyz=[],tex=[],ix=[];
@@ -1765,6 +1856,7 @@ function refitShoe18(piece){
  if(Math.abs(floor)<.09)for(let i=1;i<p.length;i+=3)p[i]-=floor;
  const B={...A,pos:p,idx,uv,img,jidx,wts,nrm:anatomy5165.normals(p,idx),map:null,g:null,area:null};
  if(open){B.mask=maskOf(B);B.motion516=null;B.open18=true}
+ if(upper){B.mask=maskOf(B);B.motion516=null;B.last34=true;B.dye34=upper.dye34}
  soles18.set(A,B);piece.A=B
 }
 
@@ -1887,7 +1979,9 @@ function wristSeat659(v,x,i,hand,out){
 const tailoring7=(()=>{
  const {sin,cos,abs,min,max,PI,sqrt,exp,hypot}=Math,TAU=PI*2;
  const blend=(x,y,t)=>x+t*(y-x),sat=x=>max(0,min(1,x)),soft=x=>(x=sat(x),x*x*(3-2*x)),gauss=(x,w)=>exp(-x*x/(w*w));
- const cache=new WeakMap();
+ // Store one topology per cut, physique base and construction tier.
+ // A material/color change never rebuilds a fitted shell.
+ const tiers=[new WeakMap(),new WeakMap(),new WeakMap(),new WeakMap()];
  let fabric;
  function palette(){
   if(fabric)return fabric;
@@ -1911,6 +2005,8 @@ const tailoring7=(()=>{
   // Only the shop's tailored button-down uses the new placket. The
   // original flannel keeps its own artwork and sleeve cache.
   const buttonDown=city&&kind==='flannel';
+  const tier=city?tier34(cityEntry34[city.sku]):0,cache=tiers[city?tier+1:0];
+  const metal=tier?2:3;
   const top=shirt&&(buttonDown||/^(denim|jacket|suit|leather|blouse|tank|tee|polo|jersey|hoodie|zipup|sweater|vneck)$/.test(kind));
   const legs=pants&&/^(shorts|bball|jeans|chinos|skinny|baggy|joggers|sweats|track|leggings)$/.test(kind);
   const print=piece.design516!=null||piece.pierId!=null;
@@ -1924,7 +2020,7 @@ const tailoring7=(()=>{
   const joint=n=>names.indexOf(n),pel=joint('Hips'),spine=joint('Spine'),rib=joint('Spine1'),chest=joint('Spine2');
   if(min(pel,spine,rib,chest)<0)return;
   const fem=piece.k.endsWith('-fem');
-  const p=[],idx=[],uv=[],ids=[],wts=[],bodySkin=y=>y<1087?[pel,spine,soft((y-1000)/88)]:y<1210?[spine,rib,soft((y-1087)/123)]:[rib,chest,soft((y-1210)/135)];
+  const p=[],idx=[],uv=[],ids=[],wts=[],roles=[],bodySkin=y=>y<1087?[pel,spine,soft((y-1000)/88)]:y<1210?[spine,rib,soft((y-1087)/123)]:[rib,chest,soft((y-1210)/135)];
   if(waistOnly){
    // Shape the waistband of the original patterned skirts and cargo
    // trousers to the same pelvis/spine weights as the hem of the top.
@@ -1944,6 +2040,7 @@ const tailoring7=(()=>{
   function vertex(x,y,z,skin,ao=1,mat=0){
    const i=p.length/3;
    p.push(.001*x,.001*y,.001*z);
+   roles.push(mat===0?0:mat===2||mat===3?1:2);
    const [a,b,t,c=0,q=0]=skin;
    ids.push(a,b,c,0);wts.push(1-t-q,t,q,0);
    uv.push(.02+.965*sat(ao)+(mat===4?2:0),.125+.25*(mat===4?0:mat));
@@ -1983,7 +2080,7 @@ const tailoring7=(()=>{
    const stitch=edge.map(([x,y,d,c])=>fn(x,y,-1.2,c*.67,material));
    bridge(fold,stitch,s)
   }
-  function stud(fn,x,y,r,z,material=2){
+  function stud(fn,x,y,r,z,material=metal){
    const rows=[[.91,-2.5,.38],[1.22,0,.39],[1,1.1,.7],[.84,2,.99],[.65,2.7,.91],[.45,2.2,.53],[.32,2.4,.85],[0,2.7,1]];
    grid(rows.length,10,-1,(j,i)=>{
     const a=i*.2*PI,[w,h,c]=rows[j];
@@ -2021,8 +2118,12 @@ const tailoring7=(()=>{
     const belt=soft((1115-y)/135);
     const crease=(2.1*sin(y*.103+3*s-2.8*z)+1.3*cos(y*.14+4*s))*gauss(y-1064,64)*(.46+.54*u);
     const fall=(1.7*cos(t*13+.003*y)+.91*sin(t*16+y*.019))*gauss(y-1205,191);
-    const tucks=2.1*sin(25*u+1.3+s*2)*gauss(y-1320,86)*edge;
-    const fold=crease+fall+tucks;
+    const tucks=2.85*sin(25*u+1.3+s*2)*gauss(y-1320,86)*edge;
+    // Oblique tension folds radiate from the axilla. A narrow, raised
+    // twin-needle seam follows the outer rib line down into the hem.
+    const fold=crease+fall+tucks
+      +1.91*gauss(y-1226-121*u,46)*sin(.147*y-19*u)*gauss(u-.72,.19)
+      +1.4*gauss(abs(z)-.13,.069)*gauss(y-1161,160);
     const head=gauss(y-1458,57)*front;
     const depth=z*((z>0?f:b)+extra*collar+fold+4.1*edge)+(fem?24:5.5)*bust;
     const underarm=tank?gauss(u-.78,.19)*(11*gauss(y-1289,44)-13*gauss(y-1454,42)):gauss(u-.866,.11)*(17*gauss(y-1289,27)-16*gauss(y-1454,31));
@@ -2183,6 +2284,51 @@ const tailoring7=(()=>{
     }
     for(const i of seam)for(let k=0;k<3;k++)p[3*i+k]=points[3*i+k]
    }
+   // Retain individual metal teeth in the same indexed garment. All
+   // rows, loops and insignia interpolate the underlying panel weights.
+   if(kind==='zipup'||jacket||kind==='leather'){
+    const tracks=kind==='zipup'?[0]:[-1,1];
+    for(const side of tracks){
+     const rail=y=>side*(gap(y)+1.6);
+     for(let j=0;j<40;j++){
+      const y=997+10.4*j;
+      const x=rail(y)+(side||(-1)**j)*1.5;
+      grid(4,4,1,(r,k)=>surface(x+2.1*(k-1.5),y+1.85*(1.5-r),
+       (side?8.3:5.5)+(k===1||k===2?1.9:0)+(r===1||r===2?1.1:0),
+       [.69,.98,.93,.48][r],metal))
+     }
+     if(side<0)continue;
+     const x=rail(1393);
+     patch(surface,1,[[1408,x-6,x+6,11],[1403,x-10,x+10,14],[1390,x-8,x+8,14],[1386,x-7,x+7,12]],5,.98,metal);
+     // Bent slider with an open rectangular drop loop and enamel tip.
+     for(const d of [-1,1])grid(9,5,1,(r,k)=>{
+      const t=r/8,a=k*TAU/5;
+      return surface(x+d*7*sin(t*PI)+2.45*cos(a),1395-29*t,15+3*t+2.45*sin(a),.96,metal)
+     },true);
+     patch(surface,1,[[1371,x-6,x+6,19],[1367,x-7,x+7,21],[1358,x-6,x+6,19]],4,.88,3)
+    }
+   }
+   if(tier&&(!denim&&!suit&&!buttonDown&&!tank)){
+    // Raised compass patch. Its white and bronze threads stay unprinted.
+    const px=-96,py=1325;
+    grid(7,24,-1,(j,k)=>{
+     const a=k*TAU/24,r=[29,28,26,25,22,20,0][j];
+     return surface(px+cos(a)*r,py+sin(a)*r,6+min(4,j),.85+.1*(j%2),j<4?metal:3)
+    },true);
+    grid(2,16,-1,(j,k)=>{
+     const a=k*TAU/16,r=j===1?0:k%4===0?20:k%2===0?13:7;
+     return surface(px+cos(a)*r,py+sin(a)*r,11+j*2,.96,metal)
+    },true);
+    stud(surface,px,py,3.9,13,3);
+   }
+   if(tier===2&&(jacket||blouse)){
+    // Double rope piping across the outer back yoke.
+    for(const sign of [-1,1])grid(63,5,1,(r,k)=>{
+     const t=r/62,a=k*TAU/5;
+     return surface(-138+276*t,1389-47*sin(PI*t)+sign*2.3*sin(t*TAU*12)+2.34*sin(a),
+       6+2.34*cos(a)+sign*2.3*cos(t*TAU*12),.96,2,true)
+    },true)
+   }
    if(outer){
     // Inset shirt with subtle turn-out at the bottom, a rolled facing on
     // either side, a folded collar, lapels and inset brass hardware.
@@ -2220,7 +2366,7 @@ const tailoring7=(()=>{
       patch(surface,side,hip,6,(_,u)=>.92-.22*gauss(u-.65,.16));
       if(denim)stud(surface,side*94,1058,3.5,5)
      }
-     if(side<0)for(const y of suit?[1083,1166]:[1001,1088,1175,1262,1348,1424])stud(surface,side*(gap(y)+10),y,suit?7.5:5.8,8.6,suit?0:2)
+     if(side<0)for(const y of suit?[1083,1166]:[1001,1088,1175,1262,1348,1424])stud(surface,side*(gap(y)+10),y,suit?7.5:5.8,8.6,metal)
     }
    }else if(hood){
     // A folded hood with an inset drawcord channel and two hanging cords.
@@ -2276,12 +2422,12 @@ const tailoring7=(()=>{
      if(buttonDown){
       const placket=[1450,1432,1410,1387,1362,1344,1324,1304,1284,1261,1236,1216,1184,1150,1121,1097,1071,1046,1026,1012,998,979,970];
       patch(surface,1,placket.map(y=>[y,-12,12,4.1]),6,(_,u)=>.97-.18*abs(2*u-1)**8);
-      for(let j=0;j<6;j++)stud(surface,0,1026.5+j*71,5.5,5.9,1);
+      for(let j=0;j<6;j++)stud(surface,0,1026.5+j*71,5.5,5.9,metal);
       patch(surface,1,[[1337,58,133,4],[1334,58,133,6],[1327,58,133,5],[1316,58,133,4],[1296,58,133,4],[1273,58,133,4],[1255,60,132,4],[1237,93,99,3]],8,(j,t)=>.97-.13*abs(2*t-1)**6);
-      stud(surface,95,1326,4.5,7,1)
+      stud(surface,95,1326,4.5,7,metal)
      }else{
       patch(surface,1,[[1440,-10,10,3],[1415,-10,10,5],[1376,-10,10,5],[1350,-10,10,4]],3,.8);
-      for(const y of [1419,1391,1362])stud(surface,0,y,4,6,1)
+      for(const y of [1419,1391,1362])stud(surface,0,y,4,6,metal)
      }
     }else patch(surface,1,[[1321,61,129,3,.95,-3],[1316,61,129,5,.78,-3],[1313,61,129,4,.96,-3],[1253,62,128,4,.98,-3],[1232,93,100,2,.83,-2]],9,(j,u)=>.984-.13*abs(2*u-1)**8)
    }
@@ -2331,7 +2477,9 @@ const tailoring7=(()=>{
      const press=gauss(s,.27)*(1-gauss(y-549,90))*2.5;
      const bend=sin(.112*y+3*s)*gauss(y-539,67)*2.35;
      const gather=3.6*sin(.16*y+4*s)*gauss(y-211,43);
-     const plies=(crease+press+bend+gather)*(tight?.52:1);
+     const lap=gauss(y-802,73)*gauss(s+.23,.38)*sin(.104*y+8*s);
+     const welts=2.1*gauss(abs(z)-.19,.072)*soft((922-y)/64);
+     const plies=(crease+press+bend+gather+welts+3*lap)*(tight?.52:1);
      const X=blend((cx+w)*sin(t),cx+(w+plies*.39)*s,transition);
      const Y=y-72*rise*inner*inner*(3-2*inner)+transition*(3.6*s-2*z)+bend*1.4;
      const Z=cz+blend(h*cos(t)*(1-inner),z*(h+plies),transition)-seat*5;
@@ -2369,6 +2517,16 @@ const tailoring7=(()=>{
      return vertex(x,y,z+d*(back?-1:1),skin(ax,y),q,m)
     };
     if(!jersey&&!sport){
+     // Twin lockstitch and turned belt loops at the slant pocket.
+     for(const d of [0,5])grid(16,3,side,(r,k)=>{
+      const t=r/15,x=side*(95+68*t+d+1.3*k);
+      return follow(x,964-86*t,6.8+1.1*(k%2),k===1?.92:.61,1)
+     });
+     if(tier){
+      stud(follow,side*104,954,4.75,8);
+      patch(follow,side,[[974,55,73,3],[966,53,73,8],[944,54,71,8],[934,54,71,2]],5,(j,u)=>.92-.14*abs(2*u-1)**4);
+      stud(follow,side*63,943,3.8,9,metal)
+     }
      if(side>0){
       const fly=[[968,16,20,2],[947,16,20,3],[926,16,20,3],[907,16,20,3],[890,14,18,3],[882,9,14,3],[877,2,8,2]];
       patch(follow,1,fly,3,(_,u)=>.94-.21*gauss(u-.34,.26))
@@ -2386,7 +2544,7 @@ const tailoring7=(()=>{
 
   }
   if(!p.length)return;
-  const pos=new Float32Array(p),mesh={...A,...palette(),pos,nrm:anatomy5165.normals(pos,idx),idx:new Uint16Array(idx),uv:new Float32Array(uv),jidx:new Uint8Array(ids),wts:new Float32Array(wts),map:null,area:null,g:null,motion516:null};
+  const pos=new Float32Array(p),mesh={...A,...palette(),pos,dye34:new Uint8Array(roles),nrm:anatomy5165.normals(pos,idx),idx:new Uint16Array(idx),uv:new Float32Array(uv),jidx:new Uint8Array(ids),wts:new Float32Array(wts),map:null,area:null,g:null,motion516:null};
   cache.set(A,mesh);piece.A=mesh
  };
  return dress

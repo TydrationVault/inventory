@@ -1,3 +1,6 @@
+import {swap34,hasModel34,dropModel34} from './models34.js';
+import {shelf34,finish34,tier34,surfaceKind34} from './pbr34.js';
+import {kinds34} from './weave34.js';
 import {aisles33} from './aisles33.js';
 import {collection26,cityDepartment33} from './city-stock26.js';
 import {pawsStock33,pawsDepartment33} from './paws-stock33.js';
@@ -78,23 +81,32 @@ export function lettering19(scene,signal,X,paw){
 // The fitting rooms reflect the actual posed avatar. Borrow geometry, live
 // bone uniforms and materials. No additional WebGL context or render target.
 export function fitRooms19({scene,player,m,signal}){
- let source,parts=[],partsCount=0;
+ let source,parts=[],partsCount=0,mounted=0;
  const glass=new T.Group();glass.matrixAutoUpdate=false;glass.visible=false;scene.add(glass);
  signal.addEventListener('abort',()=>{glass.removeFromParent();glass.clear();parts=[];source=null},{once:true});
  return ()=>{
   const g=player?.model?.group,d=m.x+21.59,fit=mirrors.find(q=>Math.abs(q.z-m.z)<.717);
   glass.visible=false;
   if(!g||!fit||d<.03||d>1.39||m.y>.32){if(source){glass.clear();source=null;parts=[]}return}
-  if(g!==source||partsCount!==g.children.length){
+  const count=g.children.reduce((n,c)=>n+Number(!!c.userData.model34),0);
+  if(g!==source||partsCount!==g.children.length||mounted!==count){
+   mounted=count;
    source=g;partsCount=g.children.length;glass.clear();parts=[];
-   for(const a of g.children)if(a.isMesh){
+   g.traverse(a=>{
+    if(!a.isMesh||a.layers.mask===0)return;
     const copy=new T.Mesh(a.geometry,a.material);
     copy.matrixAutoUpdate=false;copy.frustumCulled=false;
     glass.add(copy);parts.push([a,copy])
-   }
+   })
   }
-  g.updateWorldMatrix(true,false);
-  for(const [a,b] of parts){b.visible=a.visible;b.matrix.copy(a.matrix);b.matrixWorldNeedsUpdate=true}
+  g.updateWorldMatrix(true,true);
+  for(const [a,b] of parts){
+   b.visible=a.visible;b.matrix.copy(a.matrix);
+   for(let parent=a.parent;parent&&parent!==g;parent=parent.parent){
+    b.matrix.premultiply(parent.matrix);b.visible&&=parent.visible
+   }
+   b.matrixWorldNeedsUpdate=true
+  }
   // A slight compression keeps the reflection inside the 80 cm wall cavity.
   glass.matrix.copy(g.matrixWorld);
   const M=glass.matrix.elements;
@@ -203,19 +215,19 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   box(3.794*s,y-.05,z,.021,.024,length-.04,lamp)
  }
  const figure=(p,x,y,z,yaw,scale,tint=p.color)=>{
-  const f=displayCity19(p.sku,tint);f.position.set(X+x,y,z);f.rotation.y=yaw;
+  const f=displayCity19(p.sku,tint);f.userData.stock34={...p,color:tint};f.position.set(X+x,y,z);f.rotation.y=yaw;
   f.scale.setScalar(scale);scene.add(f);models.push(f);return f
  };
  const pet=(p,x,y,z,yaw=0,scale=1,tint=p.color)=>{
   if(p.sku==='charm'){
-   const f=diamond20(tint);f.userData.display19='paws';
+   const f=diamond20(tint);f.userData.stock34={...p,color:tint};f.userData.display19='paws';
    f.position.set(X+x,y+.217*scale,z);f.scale.setScalar(.193*scale);
    f.rotation.set(.08,-PI/2+.09,0);scene.add(f);models.push(f);return
   }
   const frames=kit.build(p.name,0,0,0,true);petDisplay(frames,{...p,color:tint},0,0);
   const g=frames.finish();g.translate(0,-1.185,0);
   const f=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
-  f.name=p.name;f.position.set(X+x,y,z);f.rotation.y=yaw;f.scale.setScalar(scale);scene.add(f);models.push(f);return f
+  f.userData.stock34={...p,color:tint};f.name=p.name;f.position.set(X+x,y,z);f.rotation.y=yaw;f.scale.setScalar(scale);scene.add(f);models.push(f);return f
  };
  b.caster(false);
  if(paw){
@@ -589,10 +601,19 @@ function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,she
 // Static collection models can share vertex data across an entire wall. Keep
 // unlike materials (glass, the signage atlas, kit trim) in their own passes.
 // Batch by bay to let the camera cull a section while shopping in another.
-export function batchMerch19(scene,models){
+export function batchMerch19(scene,models,signal){
  const chunks=new Map(),loose=[];
  for(const f of models){
   const [x,z]=[f.position.x,f.position.z];
+  const sku=f.userData.stock34;
+  if(sku&&hasModel34(sku)){
+   // Leave an individual cage only for an override. Static procedural
+   // merchandise below still draws as one batch per visible wall section.
+   const ms=[];f.traverse(m=>{if(m.isMesh)ms.push(m)});
+   for(const m of ms)finish34(m.material,sku,'fabric',m);
+   f.userData.load34=()=>swap34(f,sku,{signal});
+   loose.push(f);continue
+  }
   if(f.material?.transparent||f.userData.clock20){loose.push(f);continue}
   const key=(x< -22.5?'paws':'city')+' / '+Math.round((x+22.5)/3.3)+' / '+(z< -36.17?'back':'front');
   let bin=chunks.get(key);
@@ -603,24 +624,27 @@ export function batchMerch19(scene,models){
    const g=item.geometry;
    if(!g.index||!g.attributes.color||!g.attributes.normal)throw Error('Incomplete shop display: '+item.name);
    bin.count+=g.attributes.position.count;bin.faces+=g.index.count;
-   bin.parts.push({g,M:item.matrixWorld.elements,normal:item.normalMatrix.getNormalMatrix(item.matrixWorld).elements,material:item.material,print:item.userData.swatch33})
+   bin.parts.push({g,sku,M:item.matrixWorld.elements,normal:item.normalMatrix.getNormalMatrix(item.matrixWorld).elements,material:item.material,print:item.userData.swatch33})
   });
   f.removeFromParent()
  }
  models.length=0;models.push(...loose);
  for(const [name,{count,faces,parts}] of chunks){
   const p=new Float32Array(count*3),n=new Int8Array(count*3),c=new Uint16Array(count*3);
+  const skin=new Uint8Array(count*3);
   const idx=count>65535?new Uint32Array(faces):new Uint16Array(faces);
   // Carry each garment's local print coordinates through batching. This
   // keeps the actual catalogue graphics in one draw per section.
   const printed=parts.some(part=>part.print);
   const lay=printed?new Int16Array(count*4):null,dye=printed?new Uint8Array(count*3):null;
   let offset=0,face=0;
-  for(const {g,M,normal,material,print} of parts){
+  for(const {g,M,normal,material,print,sku} of parts){
+   const cloth=kinds34.indexOf(surfaceKind34(sku)),level=tier34(sku),mask=g.attributes.dye34;
    const {position:a,normal:b,color:q}=g.attributes;
    for(let j=0;j<a.count;j++){
     const i=(offset+j)*3;
     const x=a.getX(j),y=a.getY(j),z=a.getZ(j),nx=b.getX(j),ny=b.getY(j),nz=b.getZ(j);
+    skin[i]=cloth;skin[i+1]=level;skin[i+2]=mask?.getX(j)||0;
     if(print){
      const j4=(offset+j)*4;
      lay[j4]=Math.round(x*8192);lay[j4+1]=Math.round((y+print.y)*8192);lay[j4+2]=Math.round((z+print.z)*8192);
@@ -644,7 +668,8 @@ export function batchMerch19(scene,models){
   const mesh=new T.BufferGeometry();
   mesh.setAttribute('position',new T.BufferAttribute(p,3));mesh.setAttribute('normal',new T.BufferAttribute(n,3,true));
   mesh.setAttribute('color',new T.BufferAttribute(c,3,true));mesh.setIndex(new T.BufferAttribute(idx,1));
-  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  mesh.setAttribute('finish34',new T.BufferAttribute(skin,3));
+  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.79});
   if(printed){
    mesh.setAttribute('swatch33',new T.BufferAttribute(lay,4));
    mesh.setAttribute('dye33',new T.BufferAttribute(dye,3,true))
@@ -657,7 +682,7 @@ export function batchMerch19(scene,models){
      shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlay33=swatch33;ink33=dye33;');
     shader.fragmentShader=vars+textiles26+shader.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
-     if(lay33.w>.5){
+     if(lay33.w>.5&&lot34.z<.5){
       float id33=floor(lay33.w+.5);
       vec3 tint33=sRGBTransferOETF(vec4(diffuseColor.rgb,1.)).rgb;
       vec3 print33=print26(tint33,lay33.xyz/8192.,id33,id33>=144.&&id33<176.?tint33:ink33);
@@ -668,6 +693,7 @@ export function batchMerch19(scene,models){
     outgoingLight=outgoingLight*.78+diffuseColor.rgb*vec3(.35,.38,.4);
     #include <opaque_fragment>`)
   }
+  shelf34(mat);
   const model=new T.Mesh(mesh,mat);
   model.name='Street displays / '+name;mesh.computeBoundingSphere();
   model.userData.display19=name.startsWith('city')?'city':'paws';

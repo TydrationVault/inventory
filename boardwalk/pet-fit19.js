@@ -1,3 +1,5 @@
+import {tack34} from './pet-tack34.js';
+import {skinFinish34,tier34} from './pbr34.js';
 // Follow the breed's animated surface. The two planes cut the ribcage
 // and the diagonal shoulder line, never the back legs. Cache the bind
 // geometry once per breed, not per animal or per frame.
@@ -71,26 +73,40 @@ function pattern(id,source){
   const rise=a===Math.PI/2;
   tape(28,(t,x)=>trace(rear+(front-rear)*t,a+x/(unit*.147)+(rise?0:.12*Math.sin(t*Math.PI)*(a<1?1:-1)),.065+.545*t),rise?.025:.014,1)
  }
- return {pos,uv,idx,weights,joints}
+ const mounts=[];
+ for(const [angle,z,slope,type] of [[Math.PI*.5,rear,.065,'ring'],[Math.PI-.24,rear,.065,'buckle'],[.24,rear,.065,'buckle'],[Math.PI-.265,front,.61,'badge']]){
+  const bind=trace(z,angle,slope),axis=v(0,Math.sin(slope),Math.cos(slope));
+  const out=bind.ray,across=axis.clone().cross(out).normalize();
+  const at=(x,y,h)=>bind.p.clone().addScaledVector(out,(.011+h)*unit)
+    .addScaledVector(across,x*unit).addScaledVector(axis,y*unit);
+  mounts.push({type,bind,at})
+ }
+ return {pos,uv,idx,weights,joints,mounts}
 }
-export function harness19(mesh,id,tint,style=0){
+export function harness19(mesh,id,tint,style=0,item={}){
  const packed=!!mesh.material.uniforms.bones;
  const key=(packed?'skin/':'local/')+id;
  if(!cache.has(key))cache.set(key,pattern(id,mesh));
- const {pos,uv,idx,joints,weights}=cache.get(key),g=new T.BufferGeometry();
- for(const [name,data,size] of [['position',pos,3],['uv',uv,2],['ids',joints,4],['weights',weights,4]])g.setAttribute(name,new T.BufferAttribute(Float32Array.from(data),size));
- g.setIndex(idx);g.computeVertexNormals();
+ const cut=cache.get(key),{pos,uv,idx,joints,weights}=cut;
+ // Geometry is immutable across outfits. Each animal retains its own
+ // animation palette, material, dye, hardware and leash anchors.
+ if(!cut.geometry){
+  const g=cut.geometry=new T.BufferGeometry();
+  for(const [name,data,size] of [['position',pos,3],['uv',uv,2],['ids',joints,4],['weights',weights,4]])g.setAttribute(name,new T.BufferAttribute(Float32Array.from(data),size));
+  g.setIndex(idx);g.computeVertexNormals();g.userData.shared34=true
+ }
+ const g=cut.geometry;
  const bone=mesh.material.uniforms.bones||mesh.material.uniforms.rig;
  const vertexShader=packed?mesh.material.vertexShader:('uniform mat4 rig['+bone.value.length/16+'];varying vec3 N;varying vec2 tex;void main(){tex=uv;N=normal;gl_Position=projectionMatrix*modelViewMatrix*rig[0]*vec4(position,1.);}');
  const dye=new T.Color(tint).convertLinearToSRGB(),peak=Math.max(.01,dye.r,dye.g,dye.b);
  const neon=dye.clone().multiplyScalar(1/peak);
  if(peak<.08)neon.copy(dye).multiplyScalar(5).addScalar(.12);
- const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{style:{value:style},bones:bone,rig:bone,dye:{value:dye},neon:{value:neon}},vertexShader,
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{style:{value:style},...(packed?{bones:bone}:{rig:bone}),dye:{value:dye},neon:{value:neon}},vertexShader,
   fragmentShader:`varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform vec3 neon;uniform float style;
   void main(){
    float x=abs(tex.x), y=fract(tex.y), fold=max(0.,cos(3.14*x*.5));
    float stitches=step(.49,fract(y*(tex.y<1.?95.:25.)))*(1.-smoothstep(.035,.075,abs(x-.79)));
-   float buckle=tex.y<1.?0.:1.-smoothstep(.075,.08,abs(y-.31));
+   float cord=1.-smoothstep(.027,.069,abs(x-.88));
    vec3 web=dye*(.79+.18*fold+.047*sin(210.*x+sin(87.*y)))+.32*stitches;
    vec3 light=neon*(.82+.15*fold)+.15*pow(fold,16.);
    vec3 stripe=mix(web,light,1.-smoothstep(.28,.4,x))+.12*neon*pow(fold,1.6);
@@ -104,9 +120,15 @@ export function harness19(mesh,id,tint,style=0){
     stripe=mix(style==5.?stripe:web,vec3(1.,.95,.78),accent*.78);
    }
    vec3 brass=mix(vec3(.22,.15,.1),vec3(1.,.81,.36),.43+.48*fold);
-   gl_FragColor=vec4(mix(stripe,brass,buckle),1.);
+   vec3 n=normalize(N);
+   float lit=.80+.21*dot(n,normalize(vec3(-.42,.91,.51)))+.08*n.y;
+   float braid=1.-smoothstep(.012,.053,abs(tex.x-.58-.061*sin(155.*y)));
+   if(style==3.||style==5.)stripe=mix(stripe,brass,braid);
+   gl_FragColor=vec4(mix(stripe,style==5.?light*1.23:vec3(.93,.88,.75),cord*.76)*lit,1.);
   }`});
  const band=new T.Mesh(g,mat);band.frustumCulled=false;band.name=style===0||style===5?'Glow harness':'Fitted harness';mesh.add(band);
+ skinFinish34(mat,item,band,style===4?'quilt':style===3?'rope':tier34(item)===1?'leather':'webbing','vec2(tex.x,tex.y*9.)','N');
+ tack34(band,mesh,item,cache.get(key).mounts.filter(m=>m.type!=='badge'||tier34(item)));
  if(style>0&&style!==5)return band;
  // Bake a soft light footprint into bind space at the first fitting.
  // The existing coat shader carries it through every animation without
@@ -262,5 +284,8 @@ export function apparel33(mesh,id,item){
   }`});
  const garment=new T.Mesh(g,mat);
  garment.name='Salty Paws • fitted apparel';garment.frustumCulled=false;
- mesh.add(garment);return garment
+ mesh.add(garment);
+ const kind=['','quilt','cotton','knit','neoprene','neoprene','knit','cotton','quilt'][style33(item)]||'cotton';
+ skinFinish34(mat,item,garment,kind,'vec2(.132*atan(cut33.x,cut33.y-cy),cut33.z)*8./unit','N');
+ return garment
 }

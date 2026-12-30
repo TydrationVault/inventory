@@ -1,3 +1,5 @@
+import {finish34} from './pbr34.js';
+import {swap34,dropModel34} from './models34.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
 import {finish19} from './pet-fit19.js';
@@ -56,10 +58,12 @@ export function spaShot19(scene,p,item,t){
   shape.box(0,0,0,.096,.038,.124,0xffae59);
   for(let i=-3;i<=3;i++)shape.box(0,-.042,i*.018,.083,.049,.005,0x132b47)
  }
- shape.mesh(tool);
+ const device=shape.mesh(tool);
+ finish34(device.material,item,wash?'hardware':'fabric',device);
+ swap34(device,item);
  function dispose(){
   if(removed)return;
-  removed=true;fade.remove?.();fx.removeFromParent();fx.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
+  removed=true;dropModel34(device);fade.remove?.();fx.removeFromParent();fx.traverse(o=>{if(!o.geometry?.userData?.shared34)o.geometry?.dispose();o.material?.dispose()});
   p.g.position.copy(start);p.g.rotation.y=facing;p.g.visible=true;p.spa19=null
  }
  return {dispose,tick(time){

@@ -1,3 +1,6 @@
+import {tack34} from './pet-tack34.js';
+import {skinFinish34,tier34} from './pbr34.js';
+import {dropModel34,swap34} from './models34.js';
 // Boardwalk companions. +Z forward and Y up, dimensions in metres.
 // Local rigs render immediately while the mobile breeds stream in on demand.
 import {playerAsset} from './player-asset.js?v=0728212e06';
@@ -18,6 +21,7 @@ const ease=t=>(t=max(0,min(1,t)),t*t*(3-2*t)),mix=(a,b,k)=>a+(b-a)*k;
 const color=n=>[(n>>>16)/255,((n>>>8)&255)/255,(n&255)/255];
 const lit=`
 varying vec3 N;
+varying vec3 hair34;
 varying float nearLed;
 uniform vec3 glow19;
 uniform float shine19;
@@ -27,7 +31,13 @@ void main(){
  vec3 n=normalize(N);
  float light=max(0.,dot(n,normalize(vec3(-.73,.91,.62))));
  vec3 k=vec3(.76,.78,.84)+.11*n.y+light*vec3(.38,.32,.21);
- float sheen=pow(1.-abs((mat3(viewMatrix)*n).z),3.)*.19+.18*pow(max(0.,dot(n,normalize(vec3(-.32,.89,.38)))),12.);
+ // Bind-space fibers move with the animal rather than the camera.
+ float rim=pow(1.-min(1.,abs((mat3(viewMatrix)*n).z)),3.);
+ float grain=dot(hair34,vec3(683.,884.,211.))+.7*sin(dot(hair34,vec3(190.,324.,151.)));
+ float nap=sin(grain)*cos(dot(hair34,vec3(223.5,114.,88.)));
+ k*=1.+.062*nap*(1.-smoothstep(.7,3.,fwidth(grain)));
+ k+=vec3(.084,.064,.036)*rim;
+ float sheen=rim*.19+.18*pow(max(0.,dot(n,normalize(vec3(-.32,.89,.38)))),12.);
  gl_FragColor=vec4(min(vec3(1.),pigment*k+shine19*sheen*gloss24+nearLed*glow19),1.);
 }`;
 function segment(parent,x=0,y=0,z=0){
@@ -116,13 +126,13 @@ function sculpt(){
   g.setAttribute('spill',new T.BufferAttribute(new Float32Array(pos.length/3),1));
   const matrices=new Float32Array(nodes.length*16);
   const mat=new T.ShaderMaterial({uniforms:{shine19:{value:0},gloss24:{value:new T.Color(1,1,1)},glow19:{value:new T.Color(0)},rig:{value:matrices}},vertexShader:`
-    uniform mat4 rig[${nodes.length}];attribute float part;attribute float spill;varying float nearLed;
+    uniform mat4 rig[${nodes.length}];attribute float part;attribute float spill;varying float nearLed;varying vec3 hair34;
     attribute vec3 coat; varying vec3 N; varying vec3 pigment;
     void main(){
      mat4 m=rig[int(part)];
      vec3 norm=normal/max(vec3(1e-7),vec3(dot(m[0].xyz,m[0].xyz),dot(m[1].xyz,m[1].xyz),dot(m[2].xyz,m[2].xyz)));
      N=mat3(modelMatrix*m)*norm;
-     nearLed=spill; pigment=coat;
+     nearLed=spill;hair34=position; pigment=coat;
      gl_Position=projectionMatrix*modelViewMatrix*m*vec4(position,1.);
     }`,fragmentShader:lit});
   const mesh=new T.Mesh(g,mat);mesh.frustumCulled=false;
@@ -313,7 +323,7 @@ function pup(id){
 
 // Two skin-weighted contact loops, traced on the breed's actual neck during
 // export. They flex with the throat, shoulders and head in every animation.
-function fittedCollar(A,mesh){
+function fittedCollar(A,mesh,item={price:0}){
  const rings=A.band,count=rings[0].length,small=A.small ? .74 : 1;
  const pos=[],ids=[],wts=[],uv=[],faces=[],vec=(...a)=>new T.Vector3(...a);
  const point=u=>vec(...u.slice(0,3)).multiplyScalar(.00001);
@@ -361,7 +371,7 @@ function fittedCollar(A,mesh){
     if(k)faces.push(j,t-1,t)
    }
   }
-  if(front){
+  {
    // The rivet starts in the bottom seam. A brass jump ring connects
    // it to a solid pendant with a raised enamel paw.
    box(0,.002,.004,.005,.006,.006);
@@ -384,26 +394,43 @@ function fittedCollar(A,mesh){
    disc(0,-.018,.012,.0087,3);
    disc(0,-.020,.014,.003,2);
    for(let k=-1;k<=1;k++)disc(.0039*k,-.014+.001*(1-Math.abs(k)),.014,.00145,2);
-  }else{
-   for(const k of [-1,1]){
-    box(k*.011,0,.0063,.0028,.021,.0029);
-    box(0,k*.010,.0063,.022,.0028,.0029)
-   }
-   box(.004,0,.0084,.015,.002,.002);
-   box(-.0195,0,.0045,.005,.019,.004,3);
-   disc(.019,0,.004,.0022,2)
   }
  }
- // Keep the stock ring and ID coin last. An equipped pendant replaces both.
- hardware(Math.round(count*.58),false);hardware(0,true);
+ // The release catch sits off-center to leave room for the swivel.
+ const mounts=[];
+ for(const [type,ratio] of [['ring',.5],['buckle',.685]]){
+  const i=Math.round(count*ratio),b=rings[0][i],f=frame(i);
+  const size=(type==='ring'?.81:.66);
+  mounts.push({type,at:(x,y,z)=>f.at(x*size,type==='ring'?z*size:y*size,.004+(type==='ring'?-y*size+z*.28:z*size)),
+   bind:{ids:b.slice(3,7),wts:b.slice(7,11).map(n=>n/255)}})
+ }
+ if(tier34(item)===2){
+  // Two genuine helixes following the neck loops. The original
+  // band stays a separate dye channel under the polished braid.
+  for(let strand=0;strand<2;strand++){
+   const at=(i,y,z)=>{
+    const j=Math.floor(i)%count;
+    return frame(j).at(0,y,z).lerp(frame((j+1)%count).at(0,y,z),i%1)
+   };
+   const n=count*4;
+   for(let j=0;j<=n;j++)for(let k=0;k<5;k++){
+    const a=TAU*j/n*16+strand*PI,h=k*TAU/5;
+    const r=.0022;
+    const u=j*count/n;
+    const s=vertex(at(u,.0035*cos(a)+r*cos(h),.008+.00196*sin(a)+r*sin(h)),rings[0][Math.round(u)%count],0,2);
+    if(j){const t=k===4?s-4:s+1;faces.push(s-5,t-5,t,s-5,t,s)}
+   }
+  }
+ }
+ hardware(0,true);
  const g=geometry([['position',new Float32Array(pos),3],['uv',new Float32Array(uv),2],
    ['ids',new Uint8Array(ids),4],['weights',new Float32Array(wts),4]]);
  g.setIndex(faces);g.computeVertexNormals();
  const mat=new T.ShaderMaterial({
-  side:T.DoubleSide,uniforms:{pattern33:{value:0},designer:{value:0},bones:mesh.material.uniforms.bones,dye:{value:new T.Color()}},
+  side:T.DoubleSide,uniforms:{trimTier:{value:tier34(item)},pattern33:{value:0},designer:{value:0},bones:mesh.material.uniforms.bones,dye:{value:new T.Color()}},
   vertexShader:mesh.material.vertexShader,
   fragmentShader:`
-    varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform float designer,pattern33;
+    varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform float designer,pattern33,trimTier;
     void main(){
       vec3 n=normalize(N);
       vec3 light=normalize(vec3(-.47,.81,.69));
@@ -413,7 +440,9 @@ function fittedCollar(A,mesh){
       float seam=(1.-smoothstep(.012,.034,abs(edge-.165)))*smoothstep(.19,.32,fract(tex.x*84.));
       vec3 leather=dye*(.72+.22*smoothstep(0.,.095,edge)+.027*grain);
       leather=mix(leather,vec3(1.,.9,.69),seam*.74);
-      vec3 brass=vec3(.99,.74,.34)+.56*pow(max(0.,dot(n,light)),12.);
+      vec3 brass=mix(vec3(.78,.83,.9),vec3(.99,.74,.34),step(.1,trimTier));
+      brass*=.69+.38*abs((mat3(viewMatrix)*n).y);
+      brass+=.56*pow(max(0.,dot(n,light)),12.);
       float monogram=1.-smoothstep(.15,.195,abs(fract(tex.x*22.)-.5)+.47*abs(tex.y-.5));
       leather=mix(leather,brass,designer*monogram);
       if(pattern33>0.&&edge>.21){
@@ -431,29 +460,28 @@ function fittedCollar(A,mesh){
     }`
  });
  const belt=new T.Mesh(g,mat);belt.name='Fitted leather collar';belt.frustumCulled=false;
- belt.userData.tagStart=tagStart;belt.userData.clasp=clasp;mesh.add(belt);return belt
+ belt.userData.tagStart=tagStart;belt.userData.clasp=clasp;mesh.add(belt);
+ skinFinish34(mat,item,belt,tier34(item)?'leather':'webbing','vec2((tex.y-.5)*2.,tex.x*6.)','N');
+ tack34(belt,mesh,item,mounts);
+ return belt
 }
 
 // Separate collar band and brass ID tag are toggled when equipped.
 function makeTag(){
- const tag=segment(),band=new T.Mesh(new T.SphereGeometry(1,18,8),
-    new T.MeshLambertMaterial({color:0x2388bf}));
- // Flatten the sides and leave a small, rounded bevel on both edges.
- const pos=band.geometry.attributes.position;
- for(let i=0;i<pos.count;i++){
-  const y=pos.getY(i),r=hypot(pos.getX(i),pos.getZ(i));
-  const f=r<.0001?0:r**(-.79);
-  pos.setXYZ(i,pos.getX(i)*f,Math.sign(y)*Math.abs(y)**.44,pos.getZ(i)*f)
- }
- band.geometry.computeVertexNormals();
- band.scale.set(.143,.009,.145);
+ const tag=segment(),band=new T.Mesh(new T.CylinderGeometry(.146,.148,.026,36,1,true),
+    new T.MeshStandardMaterial({color:0x2388bf,roughness:.75,side:T.DoubleSide}));
+ // Keep the fallback opening hollow while the weighted collar streams in.
+ const fittings=new T.Group();tag.add(fittings);
+ const point=(a,x,y,z)=>new T.Vector3(Math.sin(a)*(.146+z)+x*Math.cos(a),y,Math.cos(a)*(.146+z)-x*Math.sin(a));
+ tack34(fittings,fittings,{},[{type:'ring',at:(x,y,z)=>point(PI,x,-y,z)},
+   {type:'buckle',at:(x,y,z)=>point(-2.,x*.8,y*.8,z)}]);
  const coin=new T.Mesh(new T.SphereGeometry(.014,12,7),new T.MeshLambertMaterial({color:0xffcb53}));
  coin.position.set(0,-.016,.147);coin.scale.z=.27;
  tag.add(band,coin);tag.visible=false;
  let fitted,custom=false;
  function attach(belt){
   if(!belt)return;
-  fitted=belt;band.visible=coin.visible=false;fitted.visible=tag.visible;
+  fitted=belt;fittings.visible=band.visible=coin.visible=false;fitted.visible=tag.visible;
   fitted.geometry.setDrawRange(0,custom?fitted.userData.tagStart:Infinity);
   fitted.material.uniforms.dye.value.copy(band.material.color).convertLinearToSRGB()
  }
@@ -463,10 +491,11 @@ function makeTag(){
   if(tag.visible)band.material.color.set((typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))||Number.isInteger(c)?c:'#188bb5');
   if(fitted)attach(fitted);
  }
- return {tag,collar,attach}
+ return {tag,collar,attach,fittings}
 }
 function release(g){
- g.traverse(o=>{o.geometry?.dispose();o.material?.uniforms?.map?.value?.dispose();o.material?.dispose()});g.removeFromParent();
+ dropModel34(g);
+ g.traverse(o=>{if(!o.geometry?.userData?.shared34)o.geometry?.dispose();if(!o.material?.userData?.coastShared)o.material?.uniforms?.map?.value?.dispose();o.material?.dispose()});g.removeFromParent();
 }
 function shadow(){
  const m=new T.Mesh(new T.PlaneGeometry(.83,1.55),new T.ShaderMaterial({
@@ -478,7 +507,7 @@ function shadow(){
 }
 export function petArt(breed,opts={}){
  const id=Object.hasOwn(BREEDS,breed)?breed:'shepherd',size=BREEDS[id][0];
- const group=segment(),pivot=segment(group),rig=segment(pivot),{tag,collar,attach}=makeTag();
+ const group=segment(),pivot=segment(group),rig=segment(pivot),{tag,collar,attach,fittings}=makeTag();
  const model=pup(id),height=model.height;
  let active=model,dead=false,age=0,action='idle',t=0,look=0;
  rig.scale.setScalar(size);rig.add(shadow(),tag);pivot.add(active.mesh);
@@ -495,13 +524,18 @@ export function petArt(breed,opts={}){
   look=mix(look,target,1-exp(-dt*11));
   active.update(dt,action,speed,t,age,tag,look);
  }
- function dispose(){if(!dead){dead=true;release(group)}}
+ function dispose(){if(!dead){dead=true;if(active.belt)dropModel34(active.belt);release(group)}}
  update(0);
  const ready=(!PACK||PACK.revision&&PACK.breeds?.includes(id))?loadPacked(id,height).then(exported=>{
    if(dead||opts.signal?.aborted){release(exported.mesh);return false}
    release(active.mesh);active=exported;attach(active.belt);pivot.add(active.mesh);update(0,action);return true;
  }).catch(e=>{if(!dead)console.warn('Using built-in dog.',e.message);return false}):Promise.resolve(false);
- return {group,height,collar,update,dispose,ready,rig,tag,size,breed:id,get skin(){return active.mesh},get belt(){return active.belt},clasp(out,rivet){return active.anchor?.(out,0,rivet)},
+ return {group,height,collar,update,dispose,ready,rig,tag,size,breed:id,
+  fitCollar34(item){
+   const next=active.fit34?.(item);
+   if(next)attach(next);
+   if(item&&active.belt)swap34(active.belt,item);
+  },get skin(){return active.mesh},get belt(){return active.belt},clasp(out,rivet){return active.anchor?.(out,0,rivet)},
   muzzle(out,bite=false){active.muzzle(out,bite);return pivot.localToWorld(out)},
   leadClip33(out){
    if(!active.anchor?.(out,active.side33))out.set(-.144,0,0).applyQuaternion(tag.quaternion).add(tag.position);
@@ -509,6 +543,8 @@ export function petArt(breed,opts={}){
   },
   forehead(out){active.forehead(out);return pivot.localToWorld(out)},
   nape22(out){
+   if(active.belt?.userData.eye34)return active.belt.userData.eye34(out);
+   if(fittings.userData.eye34)return fittings.userData.eye34(out);
    // The leash swivels at the dorsal edge opposite the pendant.
    if(!active.anchor?.(out,active.back))out.set(0,.018,-.148).applyQuaternion(tag.quaternion).add(tag.position);
    return rig.localToWorld(out)
@@ -595,14 +631,14 @@ async function loadPacked(id,height){
  const bones=new Float32Array(12*J);
  const material=new T.ShaderMaterial({uniforms:{shine19:{value:0},gloss24:{value:new T.Color(1,1,1)},glow19:{value:new T.Color(0)},map:{value:tex},bones:{value:bones}},
   vertexShader:`
-   uniform vec4 bones[${J*3}]; attribute float spill;varying float nearLed;attribute vec4 ids,weights; varying vec3 N; varying vec2 tex;
+   uniform vec4 bones[${J*3}]; attribute float spill;varying float nearLed;varying vec3 hair34;attribute vec4 ids,weights; varying vec3 N; varying vec2 tex;
    mat4 skin(float id){
     int i=int(id)*3;
     return transpose(mat4(bones[i],bones[i+1],bones[i+2],vec4(0.,0.,0.,1.)));
    }
    void main(){
     mat4 m=skin(ids.x)*weights.x+skin(ids.y)*weights.y+skin(ids.z)*weights.z+skin(ids.w)*weights.w;
-    nearLed=spill; N=mat3(modelMatrix*m)*normal;
+    nearLed=spill;hair34=position; N=mat3(modelMatrix*m)*normal;
     tex=uv;
     gl_Position=projectionMatrix*modelViewMatrix*m*vec4(position,1.);
    }`,
@@ -611,7 +647,7 @@ async function loadPacked(id,height){
  });
  const mesh=new T.Mesh(g,material);mesh.scale.setScalar(scale);mesh.frustumCulled=false;
  nailFinish(mesh,A.clawFaces??=clawFaces(A));
- const belt=A.band?fittedCollar(A,mesh):null;
+ let belt=A.band?fittedCollar(A,mesh):null;
  const W=new Float32Array(A.n*16),local=new Float32Array(16),skin=new Float32Array(16);
  const base=[A.T,A.R,A.S],pose=base.map(v=>v.slice()),target=base.map(v=>v.slice());
  const collarWidth={shepherd:.78,golden:.965,labrador:.79,frenchie:.91,rottweiler:.92}[id];
@@ -769,7 +805,13 @@ async function loadPacked(id,height){
   return out.set(axis(j),axis(j+4)+mesh.position.y,axis(j+8))
  }
  const side33=A.band?.[0]?.reduce((best,p,i,list)=>p[0]<list[best][0]?i:best,0);
- return {mesh,belt,update,muzzle,forehead,side33,back:(A.band?.[0]?.length||0)>>1,anchor,pad(out){
+ return {mesh,get belt(){return belt},fit34(item){
+   if(!A.band||belt.userData.sku34===item?.sku)return;
+   release(belt);
+   belt=fittedCollar(A,mesh,item);
+   belt.userData.sku34=item?.sku;
+   return belt
+  },update,muzzle,forehead,side33,back:(A.band?.[0]?.length||0)>>1,anchor,pad(out){
   if(frontLeg<0||frontLeg+4>=J)return null;
   const a=(frontLeg+3)*16+12,b=a+16;
   return mesh.localToWorld(out.set(mix(W[a],W[b],.48),mix(W[a+1],W[b+1],.48),mix(W[a+2],W[b+2],.48)))

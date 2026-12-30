@@ -1,3 +1,5 @@
+import {finish34,sparks34} from './pbr34.js';
+import {swap34,dropModel34} from './models34.js';
 import {model33} from './paws-design33.js';
 import {style33,toyKind33} from './paws-stock33.js';
 import {ball23} from './grip23.js';
@@ -18,9 +20,29 @@ function sphere(parent,color,x,y,z,r,h=r,d=r){
  const o=new T.Mesh(new T.SphereGeometry(1,18,12),new T.MeshLambertMaterial({color}));
  parent.add(o);o.scale.set(r,h,d);o.position.set(x,y,z);return o
 }
+// Batched accessories already have their dye in vertex colors. Reuse those
+// exact colors so the fitter never recolors ferrules, stitching or logos.
+function dress34(group,item){
+ if(!group||!item)return group;
+ const meshes=[];
+ group.traverse(o=>{if(o.isMesh&&!o.material.isShaderMaterial)meshes.push(o)});
+ for(const mesh of meshes){
+  const mat=mesh.material;
+  const m=new T.MeshStandardMaterial({color:mat.color,vertexColors:mat.vertexColors,side:mat.side});
+  mat.dispose();mesh.material=m;
+  finish34(m,mesh===meshes.at(-1)?item:{...item,noSparks34:true},item.slot==='charm'||item.slot==='bowl'?'hardware':'fabric',mesh)
+ }
+ if(!meshes.length)sparks34(group,item);
+ group.userData.swapTarget34=true;swap34(group,item);
+ return group
+}
 function discard(g){
  if(!g)return;
- g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});g.removeFromParent()
+ dropModel34(g);
+ const nested=[];
+ g.traverse(o=>{if(o!==g&&o.userData.swapTarget34)nested.push(o)});
+ for(const o of nested)dropModel34(o);
+ g.traverse(o=>{if(!o.geometry?.userData?.shared34)o.geometry?.dispose();o.material?.dispose()});g.removeFromParent()
 }
 function toyShape(scene,item){
  const {color}=item,sku=item.slot==='treat'?'treat':toyKind33(item.sku),v=style33(item);
@@ -55,7 +77,7 @@ function toyShape(scene,item){
   g.length20=length=>{
    braid.scale.x=length/.26;knots[0].position.x=-length*.5;knots[1].position.x=length*.5
   };
-  return g
+  return dress34(g,item)
  }else{
   b.tube(-.103,0,0,.103,0,0,.035,.035,color,12);
   for(const side of [-1,1]){
@@ -64,7 +86,7 @@ function toyShape(scene,item){
    if(v)b.tube(side*.022,0,0,side*.032,0,0,.037,.037,v===5?0xe34c48:0xffce5a,14)
   }
  }
- b.mesh(g);return g
+ b.mesh(g);return dress34(g,item)
 }
 const along=new T.Vector3(1,0,0);
 function place20(model,hand,sku,axis){
@@ -117,6 +139,7 @@ export function dogKit17(scene,p,id){
   const old=gear;gear=Object.fromEntries(rows.map(g=>[g.slot,{...g}]));
   discard(kit);pendant=coil=null;kit=neck=straps=clothes=bed=stars=bubbles=null;
   p.rig.collar(p.displayName||'',gear.collar?.color||base||((gear.charm||gear.leash)?'#244460':null),gear.charm);
+  p.rig.fitCollar34(gear.collar);
   const spa=gear.groom?.sku;
   skin.material.uniforms.glow19.value.set(0);
   if(p.rig.belt){
@@ -139,8 +162,9 @@ export function dogKit17(scene,p,id){
    clear();discard(toy);p.fetch17=p.ball17=p.tug20=null;toy=gear.toy?toyShape(scene,gear.toy):null
   }
   if(old.leash?.sku!==gear.leash?.sku||old.leash?.color!==gear.leash?.color){
-   lead?.dispose();lead=gear.leash&&!p.preview19?harborLead22(scene,p,gear.leash.color,style33(gear.leash)):null
+   lead?.dispose();lead=gear.leash&&!p.preview19?harborLead22(scene,p,gear.leash.color,style33(gear.leash),gear.leash):null
   }
+  p.dRing34=null;
   if(!rows.length)return;
   kit=group(rig,'Salty Paws');
   if((gear.collar?.sku==='designer'&&!p.rig.belt)||gear.charm||gear.leash){
@@ -153,7 +177,7 @@ export function dogKit17(scene,p,id){
      const jewel=batch();model33(jewel,gear.charm);pendant=jewel.mesh(kit)
     }else pendant=diamond20(gear.charm.color);
     pendant.scale.setScalar(.037);
-    kit.add(pendant)
+    kit.add(pendant);dress34(pendant,gear.charm)
    }
    if(!p.rig.belt&&gear.collar?.sku==='designer')b.mesh(neck);
    if(gear.leash&&p.preview19?.at(-1)?.slot==='leash'){
@@ -167,14 +191,21 @@ export function dogKit17(scene,p,id){
     }
     reel.box(-.056,-.017,0,.052,.022,.027,0x392a22);
     reel.box(-.056,-.017,0,.054,.014,.031,0xefbd68);
-    coil=reel.mesh(kit)
+    coil=dress34(reel.mesh(kit),gear.leash)
    }
   }
-  if(gear.apparel)clothes=apparel33(skin,p.rig.breed,gear.apparel);
-  if(gear.harness)straps=harness19(skin,p.rig.breed,gear.harness.color,style33(gear.harness));
+  if(gear.apparel){
+   clothes=apparel33(skin,p.rig.breed,gear.apparel);
+   swap34(clothes,gear.apparel)
+  }
+  if(gear.harness){
+   straps=harness19(skin,p.rig.breed,gear.harness.color,style33(gear.harness),gear.harness);
+   swap34(straps,gear.harness)
+  }
+  p.dRing34=straps?.userData.eye34;
   if(p.preview19?.at(-1)?.slot==='bowl'){
    const b=batch();model33(b,gear.bowl,{x:-.16,z:small?.65:.77});
-   b.mesh(kit).name='Dinner bowl'
+   dress34(b.mesh(kit),gear.bowl).name='Dinner bowl'
   }
   if(gear.bed){
    bed=group(kit,'Travel bed');
@@ -209,7 +240,7 @@ export function dogKit17(scene,p,id){
     if(design===5)for(let x=-1;x<=1;x++)for(let z=-2;z<=2;z++)
      sphere(bed,color,x*.18,.103-.004*x*x-.003*z*z,z*.19,.022,.005,.022)
    }
-   b.mesh(bed)
+   b.mesh(bed);dress34(bed,gear.bed)
   }
   if(spa){
    if(['sparkle','bath','glowmist'].includes(spa))stars=finish19(kit,false,gear.groom.color);
@@ -223,7 +254,12 @@ export function dogKit17(scene,p,id){
    neck.quaternion.copy(tag.quaternion);neck.scale.copy(tag.scale);
    if(!p.rig.clasp(neck.position))neck.position.copy(tag.position)
   }
-  if(coil)p.rig.leadClip33(coil.position);
+  if(coil){
+   if(p.dRing34){
+    p.dRing34(coil.position);rig.worldToLocal(coil.position);
+    coil.position.x-=.03
+   }else p.rig.leadClip33(coil.position)
+  }
   if(pendant){
    if(!p.rig.clasp(pendant.position,true))pendant.position.set(0,-.004,.148).applyQuaternion(neck.quaternion).add(neck.position);
    const speed=animation==='run'?1:animation==='walk'?.52:.1;

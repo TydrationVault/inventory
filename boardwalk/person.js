@@ -1,3 +1,5 @@
+import {finish34,tier34} from './pbr34.js';
+import {swap34,modelsReady34} from './models34.js';
 import {premium26,sparks26,trainNormals26} from './starlight26.js';
 import {fingers23} from './grip23.js';
 import {coastProfile,coastOutfit,castOutfit,groundContact} from './coast-avatars.js';
@@ -352,10 +354,14 @@ vec3 enamel516(vec3 lit,vec3 raw,vec2 uv,vec3 n){
 `;
 export function dispose(root){
  root.traverse(o=>{
-  o.geometry?.dispose();
+  if(!o.geometry?.userData?.shared34)o.geometry?.dispose();
   const m=o.material;
   if(m){
-   if(!m.userData?.coastShared){m.uniforms?.map?.value?.dispose();m.map?.dispose()}
+   if(!m.userData?.coastShared){
+    const map=m.uniforms?.map?.value;
+    if(!map?.userData?.shared34)map?.dispose();
+    if(map!==m.map&&!m.map?.userData?.shared34)m.map?.dispose()
+   }
    m.dispose()
   }
   o.shadow?.dispose()
@@ -400,6 +406,7 @@ export async function person(avatar,signal,visitor=false){
   const attribute=(name,data,n)=>g.setAttribute(name,new T.BufferAttribute(data,n));
   const shape=slot==='body'?coastProfile(A):A;
   if(A.grasp)attribute('grasp',A.grasp,4);attribute('position',shape.pos,3);attribute('normal',shape.nrm,3);attribute('uv',A.uv,2);if(A.motion516)attribute('motion516',A.motion516,4);
+  if(A.dye34)attribute('dye34',A.dye34,1);
   if(A.skin){attribute('ids',A.jidx,4);attribute('weights',A.wts,4)}
   g.setIndex(new T.BufferAttribute(indices,1));
   const tex=A.img?new T.Texture(A.img):new T.DataTexture(new Uint8Array([238,238,238,255]),1,1);
@@ -444,6 +451,12 @@ export async function person(avatar,signal,visitor=false){
   const mesh=new T.Mesh(g,mat); mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;
   castOutfit(mesh,vs);
   mesh.name=slot;
+  if(!visitor&&(x.item34||['top','bottom','shoes','hat'].includes(slot))){
+   const item=x.item34||{slot,cut:x.k.split('/')[1]?.replace(/-(fem|masc)$/,''),price:0};
+   mesh.userData.item34=item;
+   finish34(mat,item,'fabric',mesh);
+   if(x.item34)swap34(mesh,item,{signal})
+  }
   mesh.userData.design516=x.design516;group.add(mesh);pieces.push({mesh,x})
  }
  // An opaque matching lining under the moving hem joins the two
@@ -698,5 +711,6 @@ export async function person(avatar,signal,visitor=false){
   return {pieces,scale,floorY,sample,palm,crown:out=>crown671(actor.W,r,out),skin:cfg.skin,hair:cfg.c.hairColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255),
    bones:x=>joints(actor,x.A),rigid:x=>seat(actor,x)}
  }
- return {group,starlit26,dayRig,crown:out=>group.localToWorld(crown671(v.W,r,out)),voice153:["male","female"].includes(avatar?.voice22)?avatar.voice22:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,toyGrip20:gestures.toyGrip20,hand25:gestures.hand25,gripAxis23:gestures.gripAxis23,surf};
+ return {group,starlit26,shimmer34:!visitor&&pieces.some(({x})=>tier34(x.item34)===2),
+  models34:!visitor&&pieces.some(({x})=>x.item34?.modelUrl)?modelsReady34(group):null,dayRig,crown:out=>group.localToWorld(crown671(v.W,r,out)),voice153:["male","female"].includes(avatar?.voice22)?avatar.voice22:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,toyGrip20:gestures.toyGrip20,hand25:gestures.hand25,gripAxis23:gestures.gripAxis23,surf};
 }

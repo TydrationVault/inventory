@@ -66,7 +66,7 @@ const tintCode=`
  // A second mapping stays in bind space. Flattened swatch UVs are still
  // used for logos and dye, but the fabric runs across the whole garment.
  #ifdef CITY17
-   if(cityCode.x<32. || dye.a>.74)pigment=cityFabric17(pigment,tailorRest);
+   if(dye.a>.74 && vMapUv.x<=1.5)pigment=cityFabric17(pigment,tailorRest);
  #endif
  vec2 weave=vec2(tailorRest.x+.67*tailorRest.z,tailorRest.y-.23*tailorRest.z);
  // Mirror tiles so derivatives and atlas mip levels stay continuous at joins.
@@ -162,7 +162,8 @@ export function coastOutfit(slot,texture,defines,side,uniforms,pose,ornament){
     #endif
    `)
    .replace('#include <metalnessmap_fragment>',`
-    float metalnessFactor=metalness*(.68+.69*finish.b);
+    #include <metalnessmap_fragment>
+    metalnessFactor=max(metalnessFactor,metalness*(.68+.69*finish.b));
     #ifdef STARS26
       metalnessFactor=mix(metalnessFactor,.69,trimWeight);
     #endif

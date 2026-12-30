@@ -1,5 +1,6 @@
 // City N Surf. These are reversible visual layers over the account's saved
 // outfit. A preview, local actor and peer are dressed from the same recipe.
+import {entry} from './store-layout6817.js';
 import {collection26,newCity26} from './city-stock26.js';
 import {textiles26,code26} from './textiles26.js';
 import {garland26,hats26,flower} from './surf-jewelry26.js';
@@ -31,9 +32,9 @@ function shade(col,to,q){
  return mix(16)<<16|mix(8)<<8|mix(0)
 }
 const hex=c=>typeof c==='number'?c&0xffffff:/^#?[0-9a-f]{6}$/i.test(c)?parseInt(c.replace('#',''),16):0x1da0c0;
-const css=c=>'#'+c.toString(16).padStart(6,'0'),navy=0x12273f,pearl=0xfff3d9,gold=0xffcc62;
+const css=c=>'#'+(c&0xffffff).toString(16).padStart(6,'0'),navy=0x212273f,pearl=0x2fff3d9,gold=0x1ffcc62;
 function palette(sku,color){
- const a=hex(color),l=shade(a,0xffffff,.59),d=shade(a,0x061628,.55),accent=((a>>16)+2*((a>>8)&255)+(a&255))>716?navy:pearl;
+ const a=hex(color),l=shade(a,0xffffff,.59),d=shade(a,0x061628,.55),stock=hex(entry[sku]?.color),accent=((stock>>16)+2*((stock>>8)&255)+(stock&255))>716?navy:pearl;
  const cols={main:a,neck:a,top:a,bottom:a,shoes:a,hat:a,glasses:a,light:l,dark:d,contrast:accent};
  if(sku==='farmer')Object.assign(cols,{shoes:0x8d4d29,hat:0xe7b468});
  if(sku==='beachgirl')Object.assign(cols,{bottom:shade(a,pearl,.64),hat:shade(a,0xffdc8d,.78)});
@@ -63,21 +64,32 @@ export function plan17(avatar){
 // A single indexed mesh per static display or attachment. The same patterns
 // feed dye swatches on rigid bone attachments and linear colours on displays.
 function loom(){
- const pos=[],idx=[],rgb=[],indices=[],colors=new Map();
+ const pos=[],idx=[],rgb=[],indices=[],colors=new Map(),roles=[];
+ // Store the role independently of the RGB. A player can choose a gold
+ // dye without turning the shirt into metal or recoloring the zip.
+ // High byte = semantic channel, low 24 bits = original sRGB.
+ let roleOverride=-1;
+ function role(role,build){
+  const prev=roleOverride;roleOverride=role;
+  try{build()}finally{roleOverride=prev}
+ }
  function vertex(p,c){
+  roles.push(roleOverride>=0?roleOverride:c>>>24);
+  c&=0xffffff;
   let i=colors.get(c);
   if(i==null){i=colors.size;colors.set(c,i)}
   indices.push(i);pos.push(...p);return indices.length-1
  }
- function join(a,b){
+ function join(a,b,include){
   for(let j=0;j<a.length;j++){
+   if(include&&!include(j))continue;
    const k=(j+1)%a.length;
    idx.push(a[j],a[k],b[j],a[k],b[k],b[j])
   }
  }
  // Closed horizontal bands. Vertical profiles use small folded edges to
  // catch highlights on seams, zippers, hats and structured leather.
- function bands(rows,c,n=20,squareness=1,fn){
+ function bands(rows,c,n=20,squareness=1,fn,include){
   let last;
   const curve=x=>Math.sign(x)*pow(abs(x),squareness);
   for(let j=0;j<rows.length;j++){
@@ -88,7 +100,7 @@ function loom(){
     if(fn)p=fn(p,t,j);
     row.push(vertex(p,typeof c==='function'?c(j,i):c))
    }
-   if(last)join(last,row);
+   if(last)join(last,row,include?i=>include(i,j):null);
    last=row
   }
  }
@@ -135,6 +147,16 @@ function loom(){
   for(const k of [slide,slide+2])tape([[-1.12,-.004],[-1.17,.006],[-1.11,.0105],[1.11,.0105],[1.17,.006],[1.12,-.004]],k,k+1,.0005,metal);
   for(const s of [-1,1])tape([[s*.94,0],[s*.94,.009],[s*1.17,.009],[s*1.17,0]],slide,slide+3,0,metal)
  }
+ // Open mesh ribbons: each strip has edges (no blended alpha). The
+ // viewer sees the actual hair, sky or inner panel through the gaps.
+ function ribbon(points,c){
+  let left,right;
+  for(const [a,b] of points){
+   const j=vertex(a,c),k=vertex(b,c);
+   if(left!=null)idx.push(left,j,right,right,j,k);
+   left=j;right=k
+  }
+ }
  function gem(x,y,z,w,h,c){
   const pts=[[0,-1,0],[1,0,0],[0,1,0],[-1,0,0],[0,0,.62]];
   const sides=pts.map(([a,b,d],i)=>vertex([x+w*a,y+h*b,z+w*d],i===4?0xffffff:c));
@@ -142,6 +164,7 @@ function loom(){
  }
  function mesh(){
   const g=new T.BufferGeometry();
+  g.setAttribute('dye34',new T.BufferAttribute(new Uint8Array(roles),1));
   g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setIndex(idx);g.computeVertexNormals();
   return g
  }
@@ -167,11 +190,14 @@ function loom(){
  }
  function piece(slot,sku,bone){
   const g=mesh(),uv=[],img=document.createElement('canvas');
-  img.width=colors.size*4;img.height=4;
+  img.width=colors.size*4;img.height=12;
   const ctx=img.getContext('2d');
-  colors.forEach((id,c)=>{ctx.fillStyle=css(c);ctx.fillRect(4*id,0,4,4)});
-  for(const id of indices)uv.push((id+.5)/colors.size,.5);
-  const A={img,skin:false,pos:g.attributes.position.array,nrm:g.attributes.normal.array,idx:g.index.array,uv:Float32Array.from(uv)};
+  for(let k=0;k<3;k++){
+   ctx.globalAlpha=k?.25:1;
+   colors.forEach((id,c)=>{ctx.fillStyle=css(c);ctx.fillRect(4*id,4*k,4,4)})
+  }
+  for(let j=0;j<indices.length;j++)uv.push((indices[j]+.5)/colors.size,(roles[j]+.5)/3);
+  const A={img,dye34:g.attributes.dye34.array,skin:false,pos:g.attributes.position.array,nrm:g.attributes.normal.array,idx:g.index.array,uv:Float32Array.from(uv)};
   return {slot,k:'city/'+sku,A,t:[[1,1,1],[1,1,1]],e:{bone,twoSided:true},mantle10:slot==='back',shine:.12}
  }
  function shape(start,fn){
@@ -180,7 +206,7 @@ function loom(){
    pos[i]=x;pos[i+1]=y;pos[i+2]=z
   }
  }
- return {bands,orb,cushion,cord,gem,show,piece,web,mark:()=>pos.length,shape}
+ return {role,ribbon,bands,orb,cushion,cord,gem,show,piece,web,mark:()=>pos.length,shape}
 }
 function pack(b,sku,dye,fit){
  const small=sku==='mini',surf=sku==='surfpack',school=sku==='school';
@@ -303,6 +329,12 @@ function pack(b,sku,dye,fit){
    }
   }
   if(leather){
+   // A braided keeper chain on the leather flap sits forward of the
+   // buckle housing and follows its curvature when the bag is fitted.
+   for(const side of [-1,1])cord(Array.from({length:97},(_,i)=>{
+    const t=i/96;
+    return [w*.54*(t-.5),y+.113-.049*sin(PI*t)+.0028*sin(t*tau*14)*side,face+f*(.054+.003*cos(t*tau*14)*side)]
+   }),.0031,side<0?gold:0x1ffe591,5);
    cushion(0,y+h*.26,face,w*.93,.135,.044,trim,.4);
    for(let j=-9;j<=9;j++)cord([[j*.013,y+.042,face+f*.032],[(j+.65)*.013,y+.042,face+f*.032]],.0018,rim,4);
    gem(0,y+.091,face+f*.032,.023,.027,rim);
@@ -331,6 +363,13 @@ function pack(b,sku,dye,fit){
 }
 function millinery(b,sku,dye,dy=0){
  const {bands,orb,cushion,cord,gem}=b,c=dye.hat;
+ if(['princess','hipcity','beachgirl','farmer'].includes(sku)){
+  // Two twisted strands follow the lower crown below the ornament.
+  for(let side of [-1,1])cord(Array.from({length:129},(_,i)=>{
+   const t=tau*i/128,r=.0022*cos(22*t)*side;
+   return [(.107+r)*sin(t),dy+.172+.0022*sin(t*22)*side,(.126+r)*cos(t)-.006]
+  }),.0026,side<0?gold:0x1ffe591,5);
+ }
  const circle=(y,w,d,z=0)=>Array.from({length:41},(_,i)=>[sin(tau*i/40)*w,dy+y,cos(tau*i/40)*d+z]);
  if(sku==='tiara'||sku==='princess'){
   for(const delta of [0,.014])cord(circle(.16+delta,.098,.121,-.007),.0053,delta?gold:c,8);
@@ -349,7 +388,18 @@ function millinery(b,sku,dye,dy=0){
   }
  }else if(sku==='cap'||sku==='hipcity'){
   bands([[.153,.099,.119],[.179,.101,.118],[.22,.085,.099],[.244,.062,.078],[.254,.039,.061],[.261,0,0]].map(([y,w,d])=>[dy+y,w,d,0,-.007]),c,24);
-  bands([[dy+.151,.086,.064,0,.102],[dy+.159,.092,.069,0,.103],[dy+.16,0,0,0,.103]],dye.dark);
+  const bend=x=>dy-.017*(x/.093)**2;
+  bands([[.151,.086,.064,0,.102],[.159,.092,.069,0,.103],[.16,0,0,0,.103]],dye.dark,32,1,([x,y,z])=>[x,y+bend(x),z]);
+  for(const radius of [.079,.084])cord(Array.from({length:23},(_,i)=>{
+   const angle=PI*(i/22-.5),x=radius*sin(angle);
+   return [x,.16+bend(x),.103+(radius-.02)*cos(angle)]
+  }),.0014,dye.light,5);
+  for(let i=0;i<6;i++){
+   const a=(i+.5)*tau/6;
+   cord([[.159,.1,.119],[.179,.102,.12],[.22,.086,.1],[.244,.063,.079],[.254,.040,.062],[.261,.008,.012]].map(
+    ([y,w,d])=>[w*sin(a),dy+y,d*cos(a)-.007]),.0018,dye.dark,5);
+   orb(.086*sin(a),dy+.22,.1*cos(a)-.007,.004,.003,.004,dye.contrast,6,4)
+  }
   orb(0,dy+.261,-.007,.011,.006,.011,dye.contrast);
   if(sku==='hipcity'){
    // The complete Metro look has its own gold monogram and laurels.
@@ -388,7 +438,7 @@ function millinery(b,sku,dye,dy=0){
 export function display17(sku,color){
  const b=loom(),c=palette(sku,color),items=Object.hasOwn(styles,sku)?styles[sku]:{};
  if(items.back){pack(b,sku,c);const bag=b.show();bag.name='City N Surf · '+sku;return bag}
- const china=0xf8dcca,under=0xb2c1c5,head=1.537;
+ const china=0x2f8dcca,under=0x2b2c1c5,head=1.537;
  const {bands,cushion,cord,orb,gem}=b;
  const {top,bottom,shoes,hat,glasses}=items;
  const shirt=top?(sku==='farmer'?pearl:c.top):under,pant=bottom?c.bottom:under;
@@ -649,19 +699,41 @@ function accessoryFit33(cfg,withPack){
  };
  return {width33,depth33,withPack,front:sample(base.front),rear:sample(base.rear)}
 }
+// Headwear has a rigid local mesh. Keep only its bind data and palette,
+// never a bone matrix, avatar-specific size or GPU resource. The LRU
+// bounds memory while browsing custom dyes. Straps are fitted per torso.
+const caps34=new Map();
+function cap34(sku,p,dye){
+ const key=sku+':'+dye.main;
+ let A=caps34.get(key);
+ if(A)caps34.delete(key);
+ else{
+  const b=loom();
+  if(p)hats26(b,p,dye,millinery);else millinery(b,sku,dye);
+  A=b.piece('hat',sku,'Head').A;
+  if(caps34.size>=18)caps34.delete(caps34.keys().next().value)
+ }
+ caps34.set(key,A);
+ return {slot:'hat',k:'city/'+sku,A,t:[[1,1,1],[1,1,1]],e:{bone:'Head',twoSided:true},shine:.12}
+}
 export function fit17(cfg,look){
  const picked=look.cityPieces17;if(!picked)return;
  const fit=picked.neck||picked.back?accessoryFit33(cfg,!!picked.back):null;
- for(const [slot,{sku,dye}] of Object.entries(picked)){
+ for(const [slot,{sku,dye,cut}] of Object.entries(picked)){
+  const item34={...entry[sku],part34:slot,cut:entry[sku].cut||cut,color:css(dye.main)};
   const rgb=k=>[(k>>16)/255,((k>>8)&255)/255,(k&255)/255];
   const cloth={id:designs[sku],slot:numbers[slot],color:rgb(dye.main),trim:rgb(dye.contrast)};
   if(slot==='back'||slot==='hat'||slot==='neck'){
-   const b=loom(),p=newCity26[sku];
-   if(slot==='neck')garland26(b,p,dye,fit);
-   else if(slot==='back')pack(b,p?.cut||sku,dye,fit);
-   else if(p)hats26(b,p,dye,millinery);
-   else millinery(b,sku,dye);
-   const item=b.piece(slot,sku,slot==='hat'?'Head':'Spine2');
+   const p=newCity26[sku];
+   let item;
+   if(slot==='hat')item=cap34(sku,p,dye);
+   else{
+    const b=loom();
+    if(slot==='neck')garland26(b,p,dye,fit);
+    else pack(b,p?.cut||sku,dye,fit);
+    item=b.piece(slot,sku,'Spine2')
+   }
+   item.item34=item34;
    if(slot==='neck')item.draped10=true;
    else if(p&&p.cut!=='flora')item.city17=cloth;
    if(slot==='hat'){
@@ -671,6 +743,7 @@ export function fit17(cfg,look){
   }else{
    const x=cfg.parts.find(x=>x.slot===slot);
    if(!x)continue;
+   x.item34=item34;
    x.t[0]=rgb(dye[slot]);
    if(x.e.accent!=='skin')x.t[1]=rgb(dye.contrast);
    if(designs[sku])x.city17=cloth;
@@ -817,14 +890,14 @@ export function display26(p,color,standard){
      printOffset:{value:new T.Vector3(0,y,z)},printDesign:{value:code26(p)},
      printColor:{value:new T.Color(d.main).convertLinearToSRGB()}
     });
-    shader.vertexShader='varying vec3 lay26; uniform vec3 printOffset;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-     '#include <begin_vertex>\nlay26=position+printOffset;');
-    shader.fragmentShader='varying vec3 lay26; uniform float printDesign; uniform vec3 printColor;\n'+textiles26+
+    shader.vertexShader='attribute float dye34; varying float printLock34; varying vec3 lay26; uniform vec3 printOffset;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\nlay26=position+printOffset; printLock34=dye34;');
+    shader.fragmentShader='varying float printLock34; varying vec3 lay26; uniform float printDesign; uniform vec3 printColor;\n'+textiles26+
      shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec3 dye26=sRGBTransferOETF(vec4(diffuseColor.rgb,1.)).rgb;
       vec3 pattern26=print26(dye26,lay26,printDesign,printDesign>=144.&&printDesign<176.?dye26:printColor);
-      diffuseColor.rgb=sRGBTransferEOTF(vec4(pattern26,1.)).rgb;`)
+      if(printLock34<.5)diffuseColor.rgb=sRGBTransferEOTF(vec4(pattern26,1.)).rgb;`)
    }
   })
  }

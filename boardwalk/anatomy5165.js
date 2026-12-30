@@ -174,7 +174,17 @@ export const anatomy5165=(()=>{
    const i=a*3,j=b*3,dx=p[i]-p[j],dy=p[i+1]-p[j+1],dz=p[i+2]-p[j+2];
    if(A.seam.has(a)&&A.seam.has(b)||dx*dx+dy*dy+dz*dz<.000482||grasp[4*a]||grasp[4*b]||max(p[i+1],p[j+1])<.105)return -1;
    const k=p.length/3;mids.set(key,k);
-   p.push(p[i]-.5*dx,p[i+1]-.5*dy,p[i+2]-.5*dz);
+   // Project the shared midpoint toward both endpoint tangent planes.
+   // Reconstruct the curvature of biceps, knees and the collarbone
+   // instead of bisecting the same flat face. Bound displacement at
+   // articulation seams, which must not rise through a fitted cuff.
+   const n=A.nrm,cap=min(.0025,.072*hypot(dx,dy,dz));
+   const l=.125*(dx*n[i]+dy*n[i+1]+dz*n[i+2]);
+   const r=-.125*(dx*n[j]+dy*n[j+1]+dz*n[j+2]);
+   for(let q=0;q<3;q++){
+    const d=l*n[i+q]+r*n[j+q];
+    p.push(.5*(p[i+q]+p[j+q])+max(-cap,min(cap,d)))
+   }
    uv.push((uv[2*a]+uv[2*b])*.5,(uv[2*a+1]+uv[2*b+1])*.5);
    grasp.push(0,0,0,0);
    const sum=new Map();
@@ -230,7 +240,16 @@ export const anatomy5165=(()=>{
     // distribute spine flex over the whole abdominal wall.
     const t=bell(y-1.139,.101),belt=bell(y-.975,.131);
     p[j]*=1+t*(feminine?.044:.025)-belt*(feminine?.091:.038);
-    p[j+2]=z*(1-.067*belt+.025*t)-.005*t;
+    // Sternum and clavicle transition into the deltoid along a
+    // shallow S rather than a straight extrusion from the neck.
+    const front=ease((z-.008)/.078);
+    const clavicle=bell(y-1.443+.015*cos(x*30),.014)*bell(x-.089,.054);
+    const sternum=bell(x,.019)*bell(y-1.359,.077);
+    const blade=bell(x-.086,.044)*bell(y-1.34,.086);
+    const waist=bell(y-1.167,.088)*ease((x-.063)/.086);
+    p[j]*=1-.022*waist;
+    p[j+2]=z*(1-.067*belt+.025*t)-.005*t+front*(.0028*clavicle-.0018*sternum)-.0026*blade*ease(-z/.069);
+    uv[2*i]*=1-.061*front*bell(y-1.417+.015*cos(x*30),.014)*bell(x-.089,.054);
     if(y>.991&&y<1.318){
      const a=y<1.087?0:y<1.209?1:2;
      skin(k,a,a+1,ease((y-[.974,1.087,1.209][a])/[.113,.122,.144][a]))
@@ -240,7 +259,11 @@ export const anatomy5165=(()=>{
     const upper=bell(y-1.292,.077),low=bell(y-1.105,.077);
     const cx=y>1.1755?.2504-.261*(y-1.1755):.2504-.19*(y-1.1755);
     const cz=y>1.1755?.008-.033*(y-1.1755):.008-.192*(y-1.1755);
-    const flesh=.058*cap+.031*upper+.047*low;
+    const bend=bell(y-1.176,.027),outer=ease((x-cx+.003)/.035);
+    const flesh=.079*cap+.043*upper+.056*low-.029*bend;
+    p[j+2]+=.0027*upper*ease((z-cz)/.034)-.0025*bend*ease((cz-z)/.031);
+    p[j]+=s*(.0029*cap*outer+.0019*low*outer);
+    uv[2*i]*=1-.049*bend*ease((z-cz)/.024);
     p[j]+=s*((x-cx)*flesh+.0026*cap);
     p[j+1]+=.011*cap*ease((y-1.35)/.09);
     p[j+2]+=(z-cz)*flesh+.0019*(upper-low);
@@ -261,7 +284,12 @@ export const anatomy5165=(()=>{
     const knee=bell(y-.557,.063),calf=bell(y-.393,.099),ankle=bell(y-.146,.093);
     const dx=x-.11,dz=z-.01;
     p[j]+=s*((.053*knee+.028*calf)*dx-.005*calf-.004*ankle);
-    p[j+2]+=.005*knee+.028*calf*dz+.003*ankle;
+    const patella=bell(y-.561,.037)*bell(x-.108,.027);
+    const gastro=bell(y-.417-.028*s*(x-.112),.091)*ease(-z/.041);
+    const tendon=bell(y-.229,.095)*bell(x-.118,.017);
+    p[j+2]+=.005*knee+.028*calf*dz+.003*ankle
+     +.0036*patella*ease(z/.066)-.004*gastro-.0021*tendon*ease(-z/.025);
+    p[j]+=s*(x-.112)*.024*gastro;
     if(y>=.398&&y<.684)skin(k,leg,leg+1,ease((.654-y-.13*z)/.189));
     else if(y<=.205)skin(k,leg+1,leg+2,ease((.184-y)/.081))
    }
@@ -305,7 +333,10 @@ export const anatomy5165=(()=>{
    Neck:pair(1-.154*fem),Spine2:pair(1-.093*fem,1-.062*fem),Spine1:pair(1-.101*fem,1-.067*fem),
    Spine:pair(1-.089*fem,1-.079*fem),Hips:pair(1-.039*fem,1-.019*fem),UpLeg:pair(1-.014*fem),
    Leg:pair(1-.059*fem),Foot:pair(1-.063*fem,1-.04*fem),ToeBase:pair(1-.063*fem,1-.04*fem)};
-  cfg.armClearance18= .043*mass+.022*tone;
+  // The shoulder socket as well as its girth has to move outwards
+  // on broad torsos. Keep upper arms clear of both the coat and pelvis.
+  cfg.armClearance18=.043*mass+.022*tone+.032*max(0,chestX-1.04)+.039*max(0,pelvis-1);
+  if(/puffer|zipup|hoodie|jacket|leather|denim/.test(c.top))cfg.armClearance18+=.013;
   if(cfg.shortSleeve||cfg.cover.includes('arms'))cfg.cover.push('upperArm');
   cfg.eb={skin:true,tint:'skin'}
  }

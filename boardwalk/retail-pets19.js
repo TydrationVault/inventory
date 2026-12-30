@@ -1,3 +1,4 @@
+import {tier34} from './pbr34.js';
 import {model33} from './paws-design33.js';
 import {toyKind33,style33} from './paws-stock33.js';
 const {sin,cos,PI}=Math,ink='metal:#14293d',gold='metal:#e0ad56',silver='metal:#b9c9cd',linen='paint:#fff4db';
@@ -16,6 +17,25 @@ export function petDisplay(b,p,x,z){
  const {tube,ball,torus,box}=b;
  const rod=(u,y,v,U,Y,V,r,t,m,n=12)=>tube(x+u,y,z+v,x+U,Y,z+V,r,t,m,n);
  const bulb=(u,y,v,w,h,d,m,n=12)=>ball(x+u,y,z+v,w,h,d,m,n);
+ const level=tier34(p),hardware=level?(v===4?'metal:#efa379':gold):silver;
+ // Counter samples and the inspection studio use identical geometry.
+ const release=(u,y,w,scale=1)=>{
+  const block=(a,h,d,l,H,D,shade)=>box(x+u+scale*a,y+scale*h,z+w+scale*d,l*scale,H*scale,D*scale,shade);
+  block(0,0,0,.035,.091,.064,ink);
+  block(0,0,.086,.035,.088,.062,ink);
+  for(const sign of [-1,1]){
+   block(.006,sign*.033,.043,.028,.025,.041,hardware);
+   block(0,sign*.042,.043,.036,.012,.163,ink)
+  }
+  block(0,0,.043,.024,.017,.045,hardware);
+  for(let i=0;i<3;i++)block(.018*side,0,-.013+.012*i,.008,.041,.005,hardware)
+ };
+ const dRing=(u,y,w,r)=>{
+  const pt=t=>[u,y+r*.33+r*sin(PI*t),w+r*cos(PI*t)];
+  for(let j=0;j<12;j++)rod(...pt(j/12),...pt((j+1)/12),.011,.011,hardware,7);
+  rod(...pt(0),...pt(1),.011,.011,hardware,8);
+  box(x+u,y+.009,z+w,.032,.044,.049,ink)
+ };
  if(k==='charm'){
   torus(x,1.454,z,.062,.017,gold,0,1.57);
   rod(0,1.371,0,0,1.257,0,.133,.221,c,8);
@@ -139,31 +159,59 @@ export function petDisplay(b,p,x,z){
   rod(0,1.377,0,0,1.38,.295,.032,.014,gold);
   bulb(0,1.38,.295,.062,.071,.107,c)
  }else if(k==='leash'){
+  // An oval padded handle with a rolled lining, stitched coil and
+  // a forged spring clip. Keep the front of the peg open.
+  const cable=(a,r,h,u)=>[u,1.19+h*cos(a),r*sin(a)];
   for(const i of [-1,0,1]){
-   const s=1+.115*i;
-   const curve=t=>[.01*i,1.21+.248*s*cos(t),.174*s*sin(t)];
-   for(let j=0;j<20;j++)rod(...curve(j*PI/10),...curve((j+1)*PI/10),.022,.019,i===1?ink:v&&j%4===0?(v===5?'glow:#9be8ff':v===4?gold:linen):c,6)
+   const r=.149+.031*i,h=.164+.031*i;
+   for(let j=0;j<24;j++){
+    const pt=t=>cable(t*PI/12,r,h,.008*i);
+    rod(...pt(j),...pt(j+1),.017,.017,i===1&&j%5===0&&v?v===5?'glow:#9be8ff':linen:c,7)
+   }
   }
-  box(x,1.216,z+.174,.081,.109,.084,gold);
-  rod(0,1.23,.174,0,.947,.212,.025,.028,c);
-  torus(x,.908,z+.218,.047,.012,gold,0,1.57)
+  const loop=a=>[0,1.351+.176*sin(a),-.058+.108*cos(a)];
+  for(let j=0;j<16;j++){
+   rod(...loop(j*PI/16),...loop((j+1)*PI/16),.019,.019,c,8);
+   rod(...loop(j*PI/16).map((n,k)=>k?n-.009*(k===1):n+.011*side),...loop((j+.63)*PI/16).map((n,k)=>k?n-.009*(k===1):n+.011*side),.004,.004,linen,6)
+  }
+  rod(0,1.351,-.171,0,1.351,.055,.023,.024,ink);
+  for(const w of [-.162,.048])rod(0,1.351,w-.011,0,1.351,w+.011,.025,.025,hardware);
+  release(.018*side,1.216,.105,.72);
+  rod(0,1.18,.184,0,1.044,.21,.022,.022,c);
+  rod(0,1.061,.207,0,1.002,.218,.023,.023,hardware);
+  torus(x,.968,z+.218,.041,.009,hardware,0,1.57);
+  rod(0,1.026,.22,0,.987,.264,.006,.008,ink)
  }else if(k==='harness'){
-  // Broad Y yoke and sternum buckle connect both padded neon tapes.
-  const neon=!v||v===5?'glow:'+p.color:v===3?gold:linen;
+  const neon=level===2?'glow:'+p.color:v===3?gold:linen;
+  // Two tapered, hollow tapes with dimensional edge binding and
+  // diagonal shoulder connections. No solid disks across the leg holes.
   for(const u of [-1,1]){
-   torus(x+u*.162,1.19,z,.217,.049,ink,0,1.57);
-   torus(x+u*.162,1.19,z,.249,.018,neon,0,1.57);
-   rod(u*.15,1.38,.091,0,1.14,.234,.051,.056,c);
-   rod(u*.156,1.412,.124,0,1.143,.273,.013,.015,neon)
+   const at=(j,d,r=0)=>{
+    const a=j*PI/16;
+    return [x+u*(.16+d+.037*sin(a)),1.2+(.216+r)*cos(a),z+(.189+r)*sin(a)]
+   };
+   for(let j=0;j<32;j++){
+    for(const r of [0,.026])b.quad(at(j,-.041,r),at(j,.041,r),at(j+1,.041,r),at(j+1,-.041,r),r?c:ink);
+    for(const f of [-1,1]){
+     b.quad(at(j,f*.041,0),at(j+1,f*.041,0),at(j+1,f*.041,.026),at(j,f*.041,.026),ink);
+     b.tube(...at(j,f*.03,.026),...at(j+1,f*.03,.026),.005,.005,neon,5)
+    }
+    if(v===2&&j%2===0)b.tube(...at(j,-.023,.027),...at(j+.67,.023,.027),.006,.006,linen,5)
+   }
+   for(const f of [-1,1]){
+    rod(u*.17,1.378,.117*f,0,1.165,.213*f,.041,.038,c,10);
+    rod(u*.17,1.39,.149*f,0,1.17,.247*f,.009,.009,neon,7)
+   }
   }
-  box(x,1.399,z,.331,.07,.098,ink);
-  box(x,1.425,z,.352,.032,.066,neon);
-  box(x,1.124,z+.224,.196,.14,.073,ink);
-  box(x,1.124,z+.261,.119,.101,.027,neon);
-  torus(x,1.46,z,.06,.014,gold);
-  if(v)for(const j of [-1,1])for(let k=1;k<=v+1;k++){
-   const a=2*PI*k/(v+2);bulb(j*.208,1.19+.217*cos(a),.217*sin(a),.017,.021,.021,v%2?gold:linen,8)
+  box(x,1.42,z,.376,.041,.094,ink);
+  box(x,1.44,z,.363,.016,.063,c);
+  for(const f of [-1,1]){
+   box(x,1.166,z+f*.21,.186,.093,.047,ink);
+   box(x,1.166,z+f*.233,.091,.074,.022,hardware)
   }
+  release(.224*side,1.217,-.055,1.17);
+  dRing(0,1.45,0,.055);
+  if(level)for(const t of [-1,1])rod(.233*side,1.186+t*.028,0,.25*side,1.186+t*.028,0,.009,.009,hardware)
  }else{
   const fancy=k==='designer';
   for(let i=0;i<36;i++){
@@ -181,7 +229,19 @@ export function petDisplay(b,p,x,z){
   }
   if(v===6)for(let i=0;i<20;i++)bulb(.275*sin(i*PI/10),1.18,.275*cos(i*PI/10),.024,.024,.024,linen,10);
   if(fancy)for(let i=0;i<16;i++)bulb(.275*sin(i*PI/8),1.183,.275*cos(i*PI/8),.025,.025,.025,gold,8);
-  torus(x+side*.278,1.09,z,.041,.009,gold,0,1.57);
-  bulb(.287*side,1,0,.024,.078,.081,gold);bulb(.305*side,1,0,.018,.054,.054,c)
+  release(side*.241,1.178,-.177,.98);
+  dRing(-side*.274,1.218,0,.052);
+  if(level)for(let i=0;i<36;i++){
+   for(const h of [1.14,1.216]){
+    const st=j=>[.277*cos(j*PI/18),h,.277*sin(j*PI/18)];
+    rod(...st(i),...st(i+.56),.0029,.0029,linen,4)
+   }
+  }
+  if(fancy)for(let i=0;i<72;i++)for(const f of [-1,1]){
+   const cord=j=>[.284*cos(j*PI/36),1.178+f*.019*sin(j*PI/3),.284*sin(j*PI/36)];
+   rod(...cord(i),...cord(i+1),.006,.006,hardware,6)
+  }
+  torus(x+side*.278,1.09,z,.041,.009,hardware,0,1.57);
+  bulb(.287*side,1,0,.024,.078,.081,hardware);bulb(.305*side,1,0,.018,.054,.054,c)
  }
 }

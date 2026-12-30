@@ -3,10 +3,11 @@
 // and cut library as wardrobe attachments and the four full looks.
 import {newCity26} from './city-stock26.js';
 import {loom,millinery,palette,display17,display26} from './city-gear17.js';
-const {sin,cos,PI,abs}=Math,cream=0xfff1d5,brass=0xeeb95e,ink=0x182136;
+const {sin,cos,PI,abs}=Math,cream=0x2fff1d5,brass=0x1eeb95e,ink=0x2182136;
 export function displayCity19(sku,color,variant){
  if(Object.hasOwn(newCity26,sku))return display26(newCity26[sku],color,displayCity19);
- const b=loom(),c=palette(sku,color),{bands,cushion,cord,orb}=b;
+ const b=loom(),c=palette(variant?.sku||sku,color),{bands,cushion,cord,orb}=b;
+ const hardware=(variant?.price??(sku==='tee'||sku==='tank'||sku==='shorts'?0:3900))<3000?0x1d8e5f0:variant?.design%2?0x1e5a68d:brass;
  const jacket=sku==='jacket',hood=sku==='hoodie',tee=sku==='tee',tank=sku==='tank';
  if(tee||tank||jacket||hood){
   const long=jacket||hood,hems=long?.02:.068;
@@ -31,6 +32,28 @@ export function displayCity19(sku,color,variant){
     [.47,.071,.075,.266*s],[.557,.069,.074,.231*s],[.589,.058,.062,.204*s],[.615,.047,.044,.171*s],[.624,0,0,.164*s]],
     j=>j===1?c.dark:varsity?cream:c.main,18,.83)
   }
+  if(!tank){
+   // Double turned hem, front saddle seam and a raised woven flag.
+   for(const side of [-1,1]){
+    cord(Array.from({length:9},(_,i)=>[side*(.107+.0141*i),.621-.0055*i,.065+.013*sin(i*.3)]),.0016,c.dark,4);
+    cord(Array.from({length:15},(_,i)=>[side*(.237-.025*sin(PI*i/14)),hems+.015+i*(.355-hems)/14,.018]),.00185,c.dark,4);
+   }
+   if((variant?.price||0)>=3000&&!dress){
+    cushion(-.104,.433,.104,.071,.045,.005,ink);
+    cord([[-.132,.428,.11],[-.12,.439,.11],[-.108,.427,.11],[-.092,.438,.11],[-.079,.425,.11]],.0021,hardware,5);
+    orb(-.089,.443,.11,.005,.005,.003,cream,7,4)
+   }
+  }
+  if(jacket&&!dress&&!crew&&variant?.cut!=='suit'){
+   // Individual zipper teeth, slider, ring and rounded pull tab.
+   const z=y=>variant?.cut==='puffer'?.119:.091+.016*sin(y*4.3);
+   for(let i=0;i<45;i++){
+    const y=.042+.012*i;
+    cushion((i%2?1:-1)*.0048,y,z(y),.009,.005,.004,hardware,.51,6)
+   }
+   cushion(0,.585,z(.585)+.006,.024,.026,.008,hardware);
+   cord([[0,.58,z(.58)+.013],[.008,.56,z(.56)+.018],[.002,.542,z(.542)+.021],[-.01,.56,z(.56)+.018],[0,.58,z(.58)+.013]],.003,hardware)
+  }
   if(dress){
    // Raised placket, folded points, cuff buttons and a five-sided pocket.
    const front=y=>.062+.031*sin(3.64*y);
@@ -38,7 +61,7 @@ export function displayCity19(sku,color,variant){
    cord(seam,.012,c.main,8,.004);
    for(let i=0;i<6;i++){
     const y=.1645+.071*i;
-    orb(0,y,front(y)+.013,.007,.007,.004,cream,10,5)
+    orb(0,y,front(y)+.013,.007,.007,.004,hardware,10,5)
    }
    for(const s of [-1,1]){
     bands([[.545,.006,.005,.067*s,.087],[.59,.051,.008,.067*s,.083],[.632,.034,.008,.072*s,.049],
@@ -167,9 +190,17 @@ export function displayCity19(sku,color,variant){
     bands([[.033,.064,.14,at],[.041,.064,.14,at],[.068,.063,.136,at],[.079,.062,.109,at,-.017],
      [.128,.061,.079,at,-.061],[.141,.056,.067,at,-.071],[.14,.045,.058,at,-.067],[.066,.039,.044,at,-.064],[.065,0,0,at,-.067]],
      j=>j>=6?c.dark:c.main,24,.82);
-    for(let i=0;i<4;i++){
-     const v=t=>[at+.028*t,.081+i*.014,.064-i*.021];
-     cord([v(-1),[at,.085+i*.014,.064-i*.021],v(1)],.004,c.dark)
+    if(cut!=='skate')for(let i=0;i<5;i++){
+     const v=(t,k)=>[at+.029*t,.087+k*.0118,.065-k*.018];
+     for(const sign of [-1,1]){
+      const eye=v(sign,i);
+      orb(...eye,.0065,.003,.0065,hardware,8,4);
+      if(i<4)cord([eye,v(0,i+.5+sign*.16),v(-sign,i+1)],.0037,cream,6)
+     }
+    }
+    for(let j=0;j<7;j++){
+     const x=.011*(j-3);
+     orb(at+x,.068-.002*(j-3)**2,.101,.0026,.0033,.0026,ink,6,3)
     }
     for(const h of [-1,1])cord([[at+h*.064,.049,.013],[at+h*.063,.092,-.049],[at+h*.059,.108,-.089]],.007,brass)
    }else{
