@@ -48,11 +48,11 @@ export function showroom26({scene,signal,X,b,paw=false}){
 
 // Keep lit materials local. The coastal kit shares its atlas and instancing
 // shader with every building, including the shop on the other side of the wall.
-export function displayLight26(group,signal,paw=false){
+export function displayLight26(group,signal,paw=false,name=paw?'Salty Paws':'City N Surf'){
  for(const child of group.children){
   if(!child.isMesh)continue;
   const src=child.material,mat=src.clone();
-  child.material=mat;mat.name=(paw?'Salty Paws':'City N Surf')+' • light coves';
+  child.material=mat;mat.name=name+' • light coves';
   mat.customProgramCacheKey=()=>child.isInstancedMesh?'cove-26-trim':'cove-26-shell';
   mat.onBeforeCompile=shader=>{
    src.onBeforeCompile(shader);

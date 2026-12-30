@@ -142,9 +142,39 @@ export function soloToy20(scene,item){
   dispose(){hide();discard(toy)}
  }
 }
+// Resolve worn rows from the same checked inventory that dresses dogs.
+// The owner may have dismissed the dog, or replaced the whole avatar.
+const mounted42=new WeakMap();
+export function bags42(model,rows){
+ if(!model?.strap42)return;
+ const state=mounted42.get(model)||{};
+ let changed=false;
+ for(const side of ['Left','Right']){
+  const type=side==='Left'?'treat':'waste';
+  const row=rows.find(g=>entry[g.sku]?.trail37===type);
+  const prior=state[side],key=row&&row.sku+'#'+row.color;
+  if(prior?.key===key)continue;
+  if(prior){discard(prior.root);delete state[side];changed=true}
+  if(!row)continue;
+  const socket=model.strap42(side);
+  if(!socket)continue;
+  const item={...entry[row.sku],color:row.color||entry[row.sku].color};
+  const root=group(socket,'Strap clip · '+type);
+  const pocket=travel37(item);
+  // Model origin is on the floor of the pouch. Bridge its carabiner to
+  // the webbing, and tilt the bottom away from the wearer's chest.
+  const link=new T.Mesh(new T.TorusGeometry(.016,.0028,6,18),new T.MeshStandardMaterial({color:0xd8e4ec,metalness:.58,roughness:.29}));
+  link.position.set(0,-.004,.013);link.rotation.y=Math.PI*.5;
+  pocket.rotation.x=-.15;
+  pocket.position.set(-.005,-.111,.041);
+  root.add(pocket,link);
+  state[side]={key,root};changed=true
+ }
+ if(changed){mounted42.set(model,state);model.syncStraps42()}
+}
 export function dogKit17(scene,p,id){
  const {rig,tag,size}=p.rig,small=size<.8;
- let skin,pendant,lead,coil,pouch;
+ let skin,pendant,lead,coil;
  let gear={},key='',poll=-1,base,kit,neck,straps,clothes,boots,bed,stars,bubbles,toy,actorData;
  const hand=new T.Vector3(),goal=new T.Vector3(),axis=new T.Vector3(),turn22=p.g.quaternion.clone();
  const fingers={lift:0,reach:0,bite:0,pull:0};
@@ -163,8 +193,9 @@ export function dogKit17(scene,p,id){
   if(key===signature&&p.baseCollar===base&&skin===p.rig.skin)return;
   skin=p.rig.skin;key=signature;discard(straps);discard(clothes);discard(boots);base=p.baseCollar;
   const old=gear;gear=Object.fromEntries(rows.map(g=>[g.slot,{...entry[g.sku],...g}]));
-  discard(kit);pouch=pendant=coil=null;kit=neck=straps=clothes=boots=bed=stars=bubbles=null;
-  p.rig.collar(p.displayName||'',gear.collar?.color||base||((gear.charm||gear.treat?.trail37||gear.leash&&!(gear.harness||jacket35(gear.apparel)))?'#244460':null),gear.charm||gear.treat?.trail37);
+  discard(kit);pendant=coil=null;kit=neck=straps=clothes=boots=bed=stars=bubbles=null;
+  const jewel=gear.charm&&!gear.charm.trail37;
+  p.rig.collar(p.displayName||'',gear.collar?.color||base||((jewel||gear.leash&&!(gear.harness||jacket35(gear.apparel)))?'#244460':null),jewel);
   p.rig.fitCollar34(gear.collar);
   const spa=gear.groom?.sku;
   skin.material.uniforms.glow19.value.set(0);
@@ -193,22 +224,9 @@ export function dogKit17(scene,p,id){
   p.frontRing37=p.backRing37=p.dRing34=null;
   if(!rows.length)return;
   kit=group(rig,'Salty Paws');
-  if(gear.charm||gear.leash||gear.treat?.trail37){
+  if(jewel||gear.leash){
    neck=group(kit,'Neck jewellery');
-   function dispenser(item){
-    const hook=group(kit,'Collar clip'),pocket=travel37(item);
-    // The hardware sits on the OUTER side of the weighted collar.
-    // The model's authored hook, not the centre of the bag, is its pivot.
-    const link=new T.Mesh(new T.TorusGeometry(.013,.0026,6,16),new T.MeshStandardMaterial({color:0xd8e4ec,metalness:.58,roughness:.29}));
-    link.position.set(0,-.004,.010);
-    link.rotation.y=Math.PI*.5;
-    pocket.position.set(-.005,-.119,.021);
-    hook.add(pocket,link);
-    return hook
-   }
-   if(gear.treat?.trail37)pouch=dispenser(gear.treat);
-   if(gear.charm?.trail37)pendant=dispenser(gear.charm);
-   else if(gear.charm){
+   if(jewel){
     if(style33(gear.charm)){
      const jewel=batch();model33(jewel,gear.charm);pendant=jewel.mesh(kit)
     }else pendant=diamond20(gear.charm.color);
@@ -321,16 +339,7 @@ export function dogKit17(scene,p,id){
    else p.rig.nape22(coil.position);
    rig.worldToLocal(coil.position)
   }
-  if(pouch||gear.charm?.trail37){
-   for(const clip of [pouch,pendant]){
-    if(!clip||clip.name!=='Collar clip')continue;
-    const side=clip===pouch?-1:1;
-    p.rig.leadClip33(clip.position,side);
-    clip.rotation.order='YXZ';
-    clip.rotation.set(-.39-.065*Math.sin(t*5),side*Math.PI*.5,.048*Math.sin(t*7))
-   }
-  }
-  if(pendant&&!gear.charm?.trail37){
+  if(pendant){
    if(!p.rig.clasp(pendant.position,true))pendant.position.set(0,-.004,.148).applyQuaternion(neck.quaternion).add(neck.position);
    const speed=animation==='run'?1:animation==='walk'?.52:.1;
    pendant.rotation.set(-.225-.13*speed*Math.sin(t*10),.095*Math.cos(t*2),.17*speed*Math.sin(t*7));
@@ -360,6 +369,7 @@ export function dogKit17(scene,p,id){
    return
   }
   if(!toy||!actor?.model?.grip||actor.model.group?.userData?.detector22)return;
+  if(actor.model.group?.userData?.tech42&&!p.fetch17&&!(p.ball17?.until>t))return;
   const sku=toyKind33(gear.toy.sku);
   toy.scale.setScalar((sku==='chew'?.78:1)*(small&&p.fetch17?.caught?.67:1));
   toy.length20?.(.22);

@@ -29,7 +29,8 @@ const places=[
  ['E-Bikes',bikePavilion.x,3.5,bikePavilion.z,'#13705e','M9 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m13 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 16l4-7h7l-5 7H5m6 0L8 6H6m12 10L15 5h3'],
  ['Salty Paws',-27.6,6.4,-28.5,'#207569','M6 14Q12 5 18 14Q23 23 12 19Q1 23 6 14ZM4 8v1m5-5v1m6-1v1m5 3v1'],
  ['City N Surf',-17.4,6.4,-28.5,'#5256af','M4 8L9 4Q12 8 15 4L20 8L18 11L16 10V20H8V10L6 11Z'],
- ['Arena',-43,9.45,-27.48,'#784392','M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8']
+ ['Tyde Tech',-59,7.882,-27.91,'#148bba','M13 2L4 14h7l-1 8 10-12h-8z'],
+ ['Arena',-43,12.935,-27.48,'#784392','M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8']
 ];
 // One shared turned brass profile. Front, bevel and illuminated rim
 // share a single draw call per visible destination and no shadow pass.

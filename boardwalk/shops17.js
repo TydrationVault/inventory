@@ -124,10 +124,10 @@ const use37={
  apparel:'The leash clips to this coat. Equipping it removes your harness.',
  harness:'Fits over a collar. Equipping it removes any coat or life jacket.',
  boots:'Includes all four fitted boots. Wear them with any coat or harness.',
- charm:'Clips to the collar. Equip under Salty Paws Gear.',
+ charm:'Clips to your right backpack strap. Walking straps are included if you have no pack.',
  bed:'Equip under Salty Paws Gear, then choose Use to settle your dog.',
  toy:'Equip in Toys & Fetch. Throw it to practice Fetch with Rosie.',
- treat:'Clips to the collar. Use Give training treat under Hunger & Feeding.'
+ treat:'Clips to your left backpack strap. Walking straps are included if you have no pack. Give treats in Animal.'
 };
 const desc={apparel:'Tailored to your dog. Wear it with a collar or harness.',bowl:'Equip in Salty Paws Gear. Your dog uses this bowl at mealtime.',leash:'Deploy the lead from Salty Paws gear to walk your dog. It reels in for Fetch and rides.',toy:'Equip in Salty Paws gear, then throw it for your dog to retrieve.',groom:'A 30-minute service for your active dog. The color applies to the grooming finish.',back:'Replaces your cape while worn. Remove the pack to restore it.',set:'A matching outfit with coordinated headwear, top, bottom and footwear.',bed:'A place for your dog to settle.',treat:'Use this reusable reward in Hunger & Feeding.'};
 // Edge distance works for both the long service counter and the narrow clothing bays.

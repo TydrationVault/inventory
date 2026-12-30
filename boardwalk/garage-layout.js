@@ -1,11 +1,16 @@
 import {circuit} from './terrain518.js';
 // The open face looks down the sand toward the courts, across the
 // promenade-to-marina footpath. The pickup leads into the near gantry.
-export const garage={x:-69,z:30,yaw:Math.PI/2};
-export const pickup=[-66.525,24];
+// The court, spur, counter and entrance sign line up on the midpoint
+// between the two long walks. The till sits half a metre off the bay axis.
+export const walkLimits={north:10.72,south:45.1};
+export const beachAxis=(walkLimits.north+walkLimits.south)*.5;
+export const garage={x:-69,z:beachAxis-.5,yaw:Math.PI/2};
+const {x,z,yaw}=garage,c=Math.cos(yaw),s=Math.sin(yaw);
+export const pickup=localBay(6,2.475);
 // One cubic joins the bay to the +Z start tangent. The tread, arrows,
 // pickup orientation and race approach corridor use this same geometry.
-const a1=[-68.1,10.2],a2=[-89,2.9];
+const a1=[pickup[0],4.6],a2=[circuit[0][0],4.6];
 export const pitYaw=Math.atan2(a1[0]-pickup[0],pickup[1]-a1[1]);
 export function pitCurve(t,d=0){
  const [x,z]=pickup,[u,v]=a1,[m,n]=a2,[X,Z]=circuit[0],a=1-t;
@@ -14,9 +19,10 @@ export function pitCurve(t,d=0){
  const dx=tangent(x,u,m,X),dz=tangent(z,v,n,Z),h=Math.hypot(dx,dz);
  return [value(x,u,m,X)-d*dz/h,value(z,v,n,Z)+d*dx/h]
 }
-export const approach=[pickup,pitCurve(.19),pitCurve(.38),pitCurve(.58),pitCurve(.78),circuit[0]];
+// Sample the very same curve for tyres, race arrows and the overhead map.
+export const approach=Array.from({length:15},(_,i)=>pitCurve(i/14));
+export const pitRadius=2.29;
 export const parked=[[-3.12,4.68],[2.32,4.68],[4.25,4.68]];
-const {x,z,yaw}=garage,c=Math.cos(yaw),s=Math.sin(yaw);
 export function localBay(u,v){return [x+u*c+v*s,z+v*c-u*s]}
 export const till=localBay(-.5,1.71),service=localBay(-.5,2.68);
 export function atCounter(m){

@@ -1,6 +1,6 @@
 // Walks use the same XZ anchors and clearance test as the player. Outbound
 // and return visits have separate look targets, dwell times and activities.
-import {courts,courtBenches,courtYaw} from './shore-layout.js';
+import {courts,courtBenches,courtView} from './shore-layout.js';
 import {wheelStand,itemWheelStand,vaultCenter} from './layout.js?v=0728212e06';
 import {marinaX,fingers} from './fishing-route5166.js?v=18cdd21ccb';
 import {seats} from './amenity-layout.js';
@@ -32,7 +32,7 @@ export const dayTrips=[
  ['dock',.14,-1.34,[-58.9,51.5],[-54.56,50.24],[-45.89,50.24]],
  ['view',-1.27,pi,[-35.18,51.65],[-31.9,51.41],[-20.15,51.65]],
  ['sand',pi,.13,[-46.75,9.5],[-31,9.5],[-15.25,9.5]],
- ['volley',.92,-.61,[-42.5,16],[-30.5,16]],
+ ['volley',.92,-.61,[courtView[0]-6,courtView[1]-1],[courtView[0]+6,courtView[1]-1]],
  ['view',1.19,-.94,[-47.15,-3.42],[-27.14,-3.42]],
  ['snack',pi,-.44,[-32.32,-4.15],[-19.38,-4.15],[-12.57,-4.33]],
  ['talk',.68,-1.19,[-14.61,-3.38],[-2.94,-3.38],[8.64,-3.66]],
@@ -119,7 +119,7 @@ export const hubTrips=[0,1,2].map(i=>({
 
 // Room-clock 4v4. Each side has two back-row passers, a front
 // setter and an outside hitter. Mirror their positions around the net.
-// Mirrored local X becomes world -Z when onCourt rotates the batch.
+// The two halves now face each other along the world X axis.
 export const roles687=['Bumper','Bumper','Setter','Spiker'];
 const taps=[];
 let clock687=0;
@@ -185,12 +185,10 @@ export function motionAt(route,t,out,a,b){
  out.walk=a.walk+u*(b.walk-a.walk);out.browse=a.browse+u*(b.browse-a.browse);
  return out
 }
-// Rotate each contact, athlete and shadow from local court coordinates
+// Translate each contact, athlete and shadow from local court coordinates
 // into the same frame as the instanced net. No allocation per frame.
 export function onCourt(p,x,z){
- const u=p.x;
- p.x=x+p.z;p.z=z-u;
- if(p.yaw!==undefined)p.yaw+=courtYaw;
+ p.x+=x;p.z+=z;
  return p
 }
 export {courts,courtBenches};

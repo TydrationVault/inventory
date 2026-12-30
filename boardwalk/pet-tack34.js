@@ -75,7 +75,7 @@ function hardware(tier,style){
  fixture.set(key,geom);return geom
 }
 function locate(mesh,bind,out){
- const {bones,rig}=mesh.material.uniforms;
+ const {bones,rig}=mesh.material?.uniforms||{};
  const {p:{x,y,z},ids,wts}=bind;
  if(bones){
   const m=bones.value;out.set(0,0,0);

@@ -407,6 +407,8 @@ export function soundscape(signal,settings,ctx,places=null){
    tone('triangle',cue==='open'?82:122,cue==='open'?124:77,1.22,.136);
    tone('sine',130,47,.22,.221,1.12)
   }
+  if(cue==='pulse-saber'){tone('triangle',103,73,.59,.042);tone('sine',198,89,.39,.034)}
+  if(cue==='bubble-jet'){tone('sine',510,1120,.064,.029,.29);tone('sine',427,810,.083,.026,.52)}
   if(cue==='charge'){tone('triangle',142,813,.95,.073);tone('sine',55,186,.95,.19)}
   if(cue==='boom')tone('sine',119,41,.69,.246);
   if(cue==='snap'){tone('sine',218,81,.18,.29);tone('triangle',136,47,.28,.087,.065)}

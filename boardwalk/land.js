@@ -1,3 +1,5 @@
+import {techFloor42,tech42} from './tech-layout42.js';
+import {garage} from './garage-layout.js';
 import {fishingT} from './fishing-pier25.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {sandCaps684} from './beach.js?v=7f56554600';
@@ -75,7 +77,7 @@ export function surface(x,z,level=0){
   const h=terrain(x,z,level);
   return bridgeClear(x,z,h,.27)?[h,h>.01?'dirt':'sand']:null
  }
- if(z< -27.33)return z>=-44.5&&x>=-32.7&&x<=-12.3?[0,'street']:null;
+ if(z< -27.33)return (z>=-44.5&&x>=-32.7&&x<=-12.3||techFloor42(x,z))?[0,'street']:null;
  if(z< -26.25&&Math.abs(x+43)<8.84)return null;
  if(post689.onSteps(x,z))return [2.65*(post689.foot-z)/5.4,'wood'];
  if(x>=-54.1&&x<=-44.6&&z>=55&&z<=63)return [.86,'wood'];
@@ -369,7 +371,8 @@ export function gateEye688(focus,eye,radius){
 // Lower the chase camera under the transom as the sight line crosses a
 // shop threshold. Release it toward ceiling height deeper in the aisle.
 export function shopEye6817(focus,eye){
- if(focus.x<-32.8||focus.x>-12.2||focus.y>4.4||focus.z>-24.5)return;
+ if(focus.y>4.4||focus.z>-24.5)return;
+ if((focus.x<-32.8||focus.x>-12.2)&&Math.abs(focus.x-tech42.x)>tech42.half+.1)return;
  const far=Math.min(focus.z,eye.z),near=Math.max(focus.z,eye.z);
  const gap=Math.max(0,-28.5-near,far+28.5);
  const k=clamp(1-gap/3.65,0,1);
@@ -456,7 +459,7 @@ export function quadFloor(x,z,extended=false){return quadClear(x,z,.04,extended)
 // practice lines, chairs, towels and plantings all use their real bounds.
 const noSweep687=[...beachToys,...paths,...sandClearings];
 export function treasureSand(x,z){
- if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=-73&&x<=-62&&z>=22&&z<=36)return false;
+ if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=garage.x-4&&x<=garage.x+7&&z>=garage.z-8&&z<=garage.z+6)return false;
  if(Math.abs(x)<Math.max(3.6,entranceWidth(z)+.5))return false;
  if(x< -59&&(onTrack62(x,z,.55)||beside(courses.atv.entry,x,z,5.8)))return false;
  if(!sandClear(x,z,.47)||noSweep687.some(b=>intersects(x,z,b,.47)))return false;

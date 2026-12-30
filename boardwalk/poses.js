@@ -1,4 +1,4 @@
-import {sockets23,rodAngle23} from './grip23.js';
+import {sockets23,rodAngle23,swing42} from './grip23.js';
 import {stroke65} from './waves518.js';
 import {performMission,clearMission,foldPatch25} from './mission-poses.js';
 import {flightSeconds} from './visitor-launch667.js';
@@ -51,7 +51,11 @@ export function actions(v,r,group){
   const tide=group.userData.tide14;
   const nudge25=group.userData.recoil669||group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
   const mount=group.userData.mount673;
-  const surfing=group.userData.cycle682||group.userData.lead22||group.userData.fetch17||group.userData.rushPose6816||mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const tech=group.userData.tech42;
+  const scooter=tech?.kind==='sea-scooter'&&(surfStage==='swim'||tide?.weight);
+  const handheld=tech&&!scooter&&!mounted515&&!mount&&!prep&&!climbing&&!job&&!chore&&!pull&&
+   !group.userData.cycle682&&!group.userData.scan173&&!group.userData.sail25&&(!surfStage||surfStage==='idle');
+  const surfing=handheld||group.userData.cycle682||group.userData.lead22||group.userData.fetch17||group.userData.rushPose6816||mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -230,8 +234,27 @@ export function actions(v,r,group){
    }
    return
   }
+  // Both grips use the same world-metre spacing as the remote and
+  // scooter handles. A scooter transfers a deployed lead to the wrist.
+  function pairedGrip42(controller,swimming){
+   const pitch=swimming?group.rotation.x-(group.userData.dive517||0):0;
+   const forward=[0,sin(pitch),cos(pitch)];
+   const half=(controller?.078:.202)/group.scale.x;
+   const reach=swimming?Math.min(1,Math.max(0,pitch/(Math.PI*.5))):0;
+   const y=controller?1.261:1.241+.55*reach,z=controller?.402:.443-.195*reach;
+   const weight=k;
+   k=1;
+   for(const [side,sign] of both){
+    if(controller&&side==='Left'&&group.userData.lead22)continue;
+    const axis=controller?Y:[-sign,0,0];
+    const goal=[half*sign,y,z],wrist=sub(goal,mul(forward,.085));
+    arm(side,wrist,forward,1.37,axis);
+    arm(side,plus(wrist,sub(goal,palm(side))),forward,1.37,axis)
+   }
+   k=weight
+  }
   const lead=group.userData.lead22;
-  if(lead&&!group.userData.cycle682&&!group.userData.scan173&&!group.userData.fetch17?.praise22&&!group.userData.fetch17?.bite){
+  if(lead&&tech?.kind!=='sea-scooter'&&!group.userData.cycle682&&!group.userData.scan173&&!group.userData.fetch17?.praise22&&!group.userData.fetch17?.bite){
    // Solve from the shoulder and the measured length of both links. Keep
    // the fist next to the thigh, clear of the hip even on broad builds.
    const a=pos('LeftArm'),elbow=pos('LeftForeArm'),wrist=pos('LeftHand');
@@ -241,7 +264,36 @@ export function actions(v,r,group){
    const drop=Math.sqrt(Math.max(0,length*length-(x-a[0])**2-(z-a[2])**2));
    k=1;
    arm('Left',[x,a[1]-drop+.012+.024*strain,z],[0,-1,.193+.17*strain],1.41,[-1,0,0]);
-   if(!group.userData.fetch17)return
+   if(!group.userData.fetch17&&!handheld)return
+  }
+  if(handheld){
+   // The gait and jump supply spine, legs and the free arm. Only override the
+   // right chain, after the lead has independently solved the left chain.
+   if(tech.kind==='rc-car'||tech.kind==='sea-scooter'){
+    pairedGrip42(tech.kind==='rc-car',false);return
+   }
+   const use=smooth(tech.use||0),sweep=Math.PI*smooth(tech.swing||0);
+   const shoulder=pos('RightArm'),swing=sin(sweep);
+   let forward=[.155,0,1],axis=Y;
+   let x=Math.min(-.28,shoulder[0]-.085),y=shoulder[1]-.404,z=.275;
+   if(tech.kind==='pocket-phone'||tech.kind==='slate-tablet'){
+    x=-.175+.05*use;
+    y+=.196+.162*use;
+    z+=.104+.03*use;
+   }else if(tech.kind==='pulse-saber'||tech.kind==='glow-wand'){
+    x+=swing*(.17-.201*cos(sweep));
+    y+=.083+swing*(.235+.109*cos(sweep));
+    z+=.187*swing;
+    const [pitch,roll]=swing42(tech.swing||0);
+    forward=[0,-sin(pitch),cos(pitch)];
+    axis=[-sin(roll),cos(roll)*cos(pitch),cos(roll)*sin(pitch)];
+   }else{
+    y+=.198*use;
+    z+=.212*use;
+   }
+   k=1;
+   arm('Right',[x,y,z],forward,1.37,axis);
+   return
   }
   if(group.userData.fetch17){
    const praise=group.userData.fetch17.praise22;
@@ -1122,20 +1174,24 @@ export function actions(v,r,group){
    const scull=floating?1-drive:0;
    if(floating)k=tide.weight;
    const cycle=surfTime*(floating?5.28:swim?4.7+.65*drive:4.45);
-   body(swim?-.34+.24*scull:-.265,(swim?.36:.12)*Math.sin(cycle)*drive,0,-.87+.68*scull);
+   if(scooter)body(-.105+.033*scull,.05*sin(cycle)*drive,0,-.8+.63*scull);
+   else body(swim?-.34+.24*scull:-.265,(swim?.36:.12)*Math.sin(cycle)*drive,0,-.87+.68*scull);
    for(const [side,g] of both){
     const a=cycle+(g>0?Math.PI:0),stroke=sin(a),lead=cos(a);
     const base=side+'Arm',hand=side+'Hand';
     const x=g*((swim?.32:.40)+.13*Math.abs(stroke)+.06*(1-drive));
     const y=1.29+drive*.63*lead+scull*(-.12+.08*lead);
     const z=.19+drive*((swim?.415:.34)*stroke-.157)+.24*scull*stroke;
-    reach(base,side+'ForeArm',hand,[x,y,z],[g,-.36,-.84]);
-    direct(hand,hand+'Middle4',[.12*g,.85*lead*drive,.98-.44*stroke]);
+    if(!scooter){
+     reach(base,side+'ForeArm',hand,[x,y,z],[g,-.36,-.84]);
+     direct(hand,hand+'Middle4',[.12*g,.85*lead*drive,.98-.44*stroke])
+    }
     const kick=g*sin(cycle*2);
     rot(side+'UpLeg',X,swim?.23*kick*drive-.085+scull*(.20*g*sin(cycle)-.23):.075+.052*kick);
     rot(side+'Leg',X,swim?.18+.18*g*sin(cycle*2-.82)*drive+scull*(.30-.24*g*sin(cycle-.62)):.09);
     rot(side+'Foot',X,.86)
    }
+   if(scooter)pairedGrip42(false,true);
    if(group.userData.guestSwim667){
     const hip=pos('Hips');
     turn(W,r.kids[r.i.Hips],hip,X,1.39);

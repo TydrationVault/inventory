@@ -1,3 +1,5 @@
+import {tech42 as buildTech42} from './tech42.js';
+import {techFloor42} from './tech-layout42.js';
 import {onSea} from './seas.js';
 import {sovereign29} from './sovereign29.js';
 import {whatsNew20} from './whats-new20.js';
@@ -365,11 +367,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   }
  }
  let rodTier=1;const peerRods=new Map();
- const deck=sovereign29(T,scene,root,signal,{available:canRide29,paused:()=>paused||dead,
+ const deck=sovereign29(T,scene,root,signal,{available:()=>!tools42?.key&&canRide29(),paused:()=>paused||dead,
   toggle:toggleSovereign,preflight:()=>send518({t:'hover29'})});
  const board=deck.motion;
  function canRide29(){
-  return !dead&&!room&&!arcade&&!current&&!tour&&!job&&!spin&&!tidal?.busy()&&!race?.competing&&
+  return !techFloor42(m.x,m.z)&&!dead&&!room&&!arcade&&!current&&!tour&&!job&&!spin&&!tidal?.busy()&&!race?.competing&&
    !water673?.busy()&&!launch674?.busy()&&!mobility682?.busy()&&!tools173?.flying&&!tools173?.scanning&&
    !watch518?.active&&!window.hall516?.inside&&!town?.entering&&!town?.amenities?.observing&&
    !town?.dogs?.aiming22&&!town?.dogs?.tugging&&!vaultStation?.viewing22&&!town?.training&&
@@ -399,7 +401,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(!board.coasting)settleBoard30()
   }else{
    if(force||!canRide29()||!board.mount(m,player.air,drive,player.model.clearance))return false;
-   streetTraffic.get(scene)?.ride.clear();surf.sea.clear()
+   tools42?.pack();streetTraffic.get(scene)?.ride.clear();surf.sea.clear()
   }
   deck.clear();input.stand();input.cancelRun();m.crouching=false;
   player.position.y=m.y;delay=0;broadcast();return true
@@ -415,7 +417,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  // Signed heights identify the animation on the existing wire. Only a
  // real pickup, gate reset or dismount should snap a remote interpolator.
  const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='kayak'||pose==='rescue';
- const inMap518=p=>p.x>=(p.z>=0?-260.01:-124.01)&&p.x<=(p.z>=0?(p.z<=60.15?184.01:110.01):90.01)&&(p.z>=-27.35||p.x>=-32.7&&p.x<=-12.3&&p.z>=-44.5)&&p.z<=openSeaLimit+.01;
+ const inMap518=p=>p.x>=(p.z>=0?-260.01:-124.01)&&p.x<=(p.z>=0?(p.z<=60.15?184.01:110.01):90.01)&&(p.z>=-27.35||techFloor42(p.x,p.z)||p.x>=-32.7&&p.x<=-12.3&&p.z>=-44.5)&&p.z<=openSeaLimit+.01;
  let sentReset=0,spawning14=false,summon26;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
@@ -702,7 +704,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
- let newBadges20,streetShop17,tidal,nudge25,water673,launch674,mobility682,sky683,sailSky21;
+ let tools42,newBadges20,streetShop17,tidal,nudge25,water673,launch674,mobility682,sky683,sailSky21;
  // Send only the activity category. A shooter never receives the player's
  // dialog, inventory, score or quest progress. Local protection takes effect
  // synchronously, even when a burst and opening a dialog cross in flight.
@@ -1072,6 +1074,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   water673?.pose(a);
   const runner6812=tidal?.pre(a);
   const flight674=runner6812||mobility682?.pre(a)||launch674?.pose(a);
+  if(self)tools42?.prepare();
   const contact=a.model?.update(dt,flight674?flight674.walk*dt:a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,flight674?flight674.walk:pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,runner6812?.air||a.air,a.low);
   tools173.visual(a);
   if(a.model){
@@ -1081,6 +1084,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     a.line(a.kind,a.elapsed,a.model,a.striped?-rank:rank)
    }
   }
+  if(self)tools42?.pose(dt,yaw,pitch);
   deck.pose(a,self,a.h29,dt,!room&&!current&&!tour&&!arcade&&a.pivot.visible);
   a.spot.visible=!motion29&&!wet&&(!!room||floor[0]===0||floor[0]===3.15||charterDeck(p.x,p.z));
   a.spot.rotation.x=-Math.PI/2;a.spot.position.set(0,.019-a.air.lift+(a.tide14?.ground||0),0);
@@ -1273,6 +1277,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
 
    tidal?.update(dt,x,z,jump,dx,dy);
    streetShop17?.tick(dt);
+   if(tools42?.tick(dt,x,z,jump,yaw)){x=z=jump=jog=drive=0;input.cancelSprint();input.stand()}
    if(tidal?.busy())x=z=dx=dy=jump=jog=drive=0;
    if(mobility682)yaw=mobility682.step(dt,x,z,jump,yaw);
    const grab=player.punchCatch672,fall=player.punchRecoil669;
@@ -1319,6 +1324,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const arcadeView=!room&&!surf.wet&&m.z>=65.9&&m.z<=96&&Math.abs(m.x)<8.5;
    pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?(outerPier674?-1.45:-1.21):-.14,arcadeView?1.32:.96+.44*rail);
    const s=Math.sin(yaw),c=Math.cos(yaw);let ax=x*c-z*s,az=x*s+z*c;
+   if(tools42?.towing()&&Math.hypot(x,z)<.08){ax=s;az=-c;z=-1}
    const streetScene=streetTraffic.get(scene);
    const traffic=!hover29&&!room&&!surf.wet&&streetScene;
    streetScene?.drive(dt,room?null:m,room?null:others,time);
@@ -1392,10 +1398,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     const perk=town?.bar.active();
     const stride=m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
     const stroke=2.85*(perk==='mango'?1.35:1);
-    const target=swimming?2.64:tools173.scanning?1.7:surf.stage==='saved'?2.18:surf.voyage?.riding?6.25:
+    const base42=swimming?2.64:tools173.scanning?1.7:surf.stage==='saved'?2.18:surf.voyage?.riding?6.25:
      surf.sea.wading?shoreSpeed(m.z-coastRise689(m.x),stride,stroke):surf.wet&&!surf.sea.lower?(surf.pose==='paddle'?strokeSpeed65:stroke):stride;
     // Use speed straight from the gamepad on foot. Applying another easing
     // curve or waiting for the animated hips to turn makes reversals sticky.
+    const target=tools42?.speed(base42)??base42;
     const direct=input.padMove&&(!surf.wet||surf.sea.wading)&&!swimming&&!surf.voyage?.riding;
     const stick=Math.hypot(ax,az);
     drive=stick?(direct?target:approach(drive,target,1-Math.exp(-dt*17))):0;
@@ -1637,6 +1644,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     if(job?.palm)job.cinematic(cam);else if(job?.dive)job.dive.frame(job.age);else surf.voyage.frame25(cam);
     pivot.visible=true;cam.updateMatrixWorld();
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
+   }else if(!room&&tools42?.place(yaw,pitch)){
+    player.pivot.visible=true;tags();bubbles()
    }else if(!room&&tidal?.place(cam,dt)){
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(!room&&mobility682?.place(cam,yaw,pitch,radius)){
@@ -1755,7 +1764,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   window.addEventListener('resize',size,{signal});
   applyMeter();
   refreshQuality=()=>{if(!dead){size();water?.setLight(prefs.light)}};
-  input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>board.active&&button===6||!tidal?.canZoom()&&(nudge25?.holds(button)||
+  input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>tools42?.reserved(button)||board.active&&button===6||!tidal?.canZoom()&&(nudge25?.holds(button)||
     button===(window.BWPad?.button("zoomout")??7)&&!!(town?.dogs?.canToss()||town?.dogs?.throwing||town?.dogs?.tugging)),
     ()=>!paused&&(water673?.parasailing()||tidal?.canZoom()),()=>town?.tug20?.());audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
    const praise22=()=>{
@@ -1819,7 +1828,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      pack:town.local,unpack:town.world}
    },
    canWatch:()=>!dead,
-   allowed:()=>!board.active&&!board.coasting&&!tidal?.busy()&&!mobility682?.busy()&&!launch674?.busy()&&!water673?.busy()&&!dead&&!paused&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
+   allowed:()=>!tools42?.key&&!board.active&&!board.coasting&&!tidal?.busy()&&!mobility682?.busy()&&!launch674?.busy()&&!water673?.busy()&&!dead&&!paused&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
     !watch518?.active&&!town.amenities?.observing&&!town.entering&&!window.hall516?.inside&&!window.bwActionPose&&
     !player.air.flying&&!player.car21?.onTop&&!player.car21?.exiting&&!player.kind&&!m.crouching&&
     !player.model?.group?.userData?.missionPose&&
@@ -1865,6 +1874,13 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   report(.03);await yieldBuild39(signal);
   streetShop17=shops17({...sports674,town,attach,canvas,cam,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   report(.03);await yieldBuild39(signal);
+  tools42=buildTech42({...sports674,town,canvas,cam,valid,fraction,stop:()=>{stop();input.stand();input.cancelRun?.()},
+   water:(x,z)=>x==null?!!(surf.sea.swim()||surf.sea.diving):z>59.9+coastRise689(x),
+   paused:()=>paused||hostPaused||document.hidden||typeof BWK!=="undefined"&&!!(BWK._?.S?.win||BWK._?.S?.menu||BWK._?.S?.hold?.size),
+   blocked:()=>!!(dead||room||current||arcade||tour||spin||job||board.active||board.coasting||race?.competing||tidal?.busy()||mobility682?.busy()||water673?.busy()||launch674?.busy()||
+    tools173.scanning||tools173.flying||watch518.active||window.hall516?.inside||town.entering||town.training||town.amenities?.observing||player.kind||
+    surf.sea.climbing||surf.patrol.riding||surf.voyage?.riding||player.punchCatch672||player.punchRecoil669||vaultStation?.viewing22)
+  });
   newBadges20=whatsNew20(scene,signal,root,meId);
   sky683=buildSky683(root,signal,scene);
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
@@ -1879,7 +1895,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   await yieldBuild39(signal);
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   streetShop17,tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
+   tools42,streetShop17,tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;

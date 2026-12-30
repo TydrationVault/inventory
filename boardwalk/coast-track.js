@@ -1,4 +1,4 @@
-import {pitCurve} from './garage-layout.js';
+import {pitCurve,pitRadius} from './garage-layout.js';
 import {nearLip689,coastRise689,terrain,deck,bridgeJump,bridgeXZ,bridgeUV,floods as lamps,width62,route62,C,S,bridgeAngle,bermEdge} from './terrain518.js';
 import {avatarFinish} from './coast-atlas.js';
 import * as T from './three.js?v=18a1fb25';
@@ -171,8 +171,11 @@ function road(kit,rows){
  // the outside of the last turn. Never lay texture over the garage slab.
  const start=positions.length/3;
  for(let i=0;i<=27;i++)for(let j=-6;j<=6;j++){
-  const k=j/6,t=i/27,[x,z]=pitCurve(t,(1.58+.92*t)*k);
-  vertex(x,floor(x,z)+.056,z,(1+k/1.43)/2,.75*t,saturate(4*(1-Math.abs(k)))*saturate(i/4)*saturate((27-i)/9))
+  // Match the striped bay at the start. Fade the outer shoulder
+  // beyond the usable lane instead of cutting a hard edge in the sand.
+  const k=j/6,t=i/27,width=1.31+(pitRadius+.4-1.31)*smooth(saturate(t*7));
+  const [x,z]=pitCurve(t,width*k);
+  vertex(x,floor(x,z)+.056,z,(1+k/1.43)/2,1.14*t,saturate(6*(1-Math.abs(k)))*saturate(i/1.4)*saturate((27-i)/5))
  }
  for(let i=0;i<27;i++)for(let j=0;j<12;j++){
   const u=start+13*i+j;indices.push(u,u+1,u+13,u+1,u+14,u+13)
@@ -450,9 +453,9 @@ function markers(b,rows){
    b.quad(p(-.49,-.061),p(-.49,.058),p(.49,.059),p(.49,-.06),'paint:#ffe5b3')
   }
  }
- for(const t of [.21,.32,.52,.63])for(const s of both){
+ for(const t of [.11,.155,.355,.405,.61,.655,.817,.87])for(const s of both){
   const p=(v,d)=>{const [x,z]=pitCurve(t+v,s*d);return [x,floor(x,z)+.104,z]};
-  b.quad(p(0,0),p(-.042,.66),p(-.012,.66),p(.03,0),ivory)
+  b.quad(p(0,0),p(-.018,.66),p(-.005,.66),p(.013,0),ivory)
  }
 }
 export function buildTrack(kit){

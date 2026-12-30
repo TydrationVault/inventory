@@ -166,8 +166,9 @@ function boulevard(parent){
   }
   prev=p
  }
- // Side gardens and low boundary walls frame each end of the road.
- for(const side of [-1,1]){
+ // The former west garden and its beige street wall are now Tyde Tech.
+ {
+  const side=1;
   for(const i of [0,1,2,3]){
    const x=side*(56.35+i*3.16);
    box(x,.69,-3.85,3.27,1.38,.46,0xe3d6c5);
@@ -175,7 +176,7 @@ function boulevard(parent){
    box(x,1.34,-5.85,3.32,2.68+Math.sin(i)*.24,3.33,i%2?0x528060:0x497c57);
    palm(b,x,-6.72+i*.29,4.8+2*Math.sin(i*2))
   }
-  for(const [x,z,h] of [[11.5,-2.75,7.6],[side<0?33.5:32.12,-1.69,6.29],[54.95,-2.68,7.18],[48,-15.1,11.35]])if(side>0||x!==48)palm(b,x*side,z,h);
+  for(const [x,z,h] of [[11.5,-2.75,7.6],[side<0?33.5:32.12,-1.69,6.29],[54.95,-2.68,7.18],[48,-15.1,11.35]])palm(b,x*side,z,h);
   planter(b,60.35*side,-.63,10.88)
  }
  finish(b,parent);

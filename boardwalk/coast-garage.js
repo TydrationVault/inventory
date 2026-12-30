@@ -85,7 +85,7 @@ function structure(b){
 }
 
 function nameplate(b){
- const x=-.484,z=2.271;
+ const x=-.5,z=2.271;
  b.box(x,3.307,z,5.173,.919,.146,bark);
  b.box(x,3.307,z+.077,5.046,.821,.039,ink);
  for(const s of sides){

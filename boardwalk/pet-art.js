@@ -762,7 +762,7 @@ async function loadPacked(id,height){
    for(let f=r;f<r+4;f++)R[f]/=norm;
    trs(local,0,P,j,R,r,S,j);
    if(p<0)W.set(local,16*i);else mul(W,16*i,W,16*p,local,0);
-   if((i===neck||i===head)&&look>.001){
+   if((i===neck||i===head)&&Math.abs(look)>.001){
     // Rotate the two pivots in model space before evaluating descendants.
     // This preserves joint lengths, animated paws, jaw and fitted collar.
     const angle=-look*(i===neck?.32:.68),s=sin(angle),c=cos(angle);

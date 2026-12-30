@@ -186,7 +186,13 @@ export function harborLead22(scene,pet,color,style=0,item={shop:'paws',slot:'lea
    frame.decompose(loop.position,loop.quaternion,loop.scale);
    loop.position.add(a.set(0,.071,.011).multiply(loop.scale).applyQuaternion(loop.quaternion))
   }else{
-   if(model.gripAxis23){
+   if(actorData.tech42?.kind==='sea-scooter'){
+    // The scooter occupies both palms. Slip the lead over the left wrist,
+    // keeping the hanging loop and moving webbing clear of both handles.
+    model.hand25('Left',loop.position,true);
+    model.group.getWorldQuaternion(loop.quaternion);
+    loop.position.add(a.set(.002,.043,-.012).applyQuaternion(loop.quaternion))
+   }else if(model.gripAxis23){
     model.gripAxis23('Left',loop.position,a);
     b.crossVectors(a,up);if(b.lengthSq()<1e-7)b.set(0,0,1);
     b.normalize();n.crossVectors(b,a);

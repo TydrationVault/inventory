@@ -101,11 +101,56 @@ function board(p,x,y,z,w,h,title,sub='',yaw=0,color='#ffca67',size=1024,raised=f
 }
 // The sky beams are feathered, transparent volumes. They do not add
 // shadow passes to every mesh in the outdoor world.
+// All four pleated standards share a small surface and one shader clock.
+// Wave in the vertex shader so the club does not rebuild cloth each frame.
+function standards42(f){
+ const pts=[],uv=[],index=[],time={value:0};
+ for(const x of [-7.212,7.212])for(const z of [-3.66,-15.33]){
+  const n=pts.length/3;
+  for(let j=0;j<2;j++)for(let i=0;i<=16;i++){
+   const t=i/16;
+   pts.push(x+t*1.789,11.146+j*.943-.103*t,z);
+   uv.push(t,j);
+   if(i<16&&j===0){
+    const a=n+i;index.push(a,a+1,a+17,a+17,a+1,a+18)
+   }
+  }
+ }
+ const cloth=new T.BufferGeometry();
+ cloth.setAttribute('position',new T.BufferAttribute(new Float32Array(pts),3));
+ cloth.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));cloth.setIndex(index);
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{clock:time},
+ vertexShader:`uniform float clock;
+ varying vec2 st;varying float shade;
+ void main(){
+  vec3 p=position;
+  float phase=uv.x*7.4-clock*2.6+p.z*.63+p.x*.44;
+  shade=.85+.19*cos(phase);
+  p.z+=uv.x*(.43*sin(phase)+.12*sin(phase*1.67));
+  p.y+=uv.x*.103*sin(phase*1.87);
+  st=uv;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+ }`,
+ fragmentShader:`varying vec2 st;varying float shade;
+ void main(){
+  vec2 p=abs(st-.5);
+  vec3 c=vec3(.76,.035,.045);
+  float border=max(p.x,p.y);
+  if(border>.426&&border<.457||p.x*1.88+p.y<.283)c=vec3(1.,.63,.092);
+  if(p.x*1.88+p.y<.148)c=vec3(.34,.015,.013);
+  gl_FragColor=vec4(c*shade,1.);
+  #include <colorspace_fragment>
+ }`});
+ const flag=new T.Mesh(cloth,mat);flag.name='The Arena • rooftop flags';f.add(flag);
+ return time
+}
+
 function fightNight(f){
+ const flags=standards42(f);
  const heads=[];
  for(let side of [-1,1])for(let i=0;i<2;i++){
   const root=group(f,side*(i?3.51:6.77),i?10.22:9.68,-.34);
-  const housing=batch(),lamp=batch(),pivot=group(root,0,.44),tint=i?0xbdeaff:0xffe4a1;
+  const housing=batch(),lamp=batch(),pivot=group(root,0,.44),tint=i?0xfff4ca:0xffe4a1;
   housing.tube(0,-.22,0,0,.275,0,.221,.286,0x192939,16);
   housing.tube(0,.275,0,0,.35,0,.285,.285,0x997242,16);
   finishBatch(housing,pivot,'metal');lamp.tube(0,.349,0,0,.36,0,.233,.233,tint,16);finishBatch(lamp,pivot,'glow');
@@ -119,13 +164,21 @@ function fightNight(f){
      rim=dot(normalize(normalMatrix*normal),normalize(-view.xyz));
      fade=1.-(position.y-.36)/28.;gl_Position=projectionMatrix*view;}`,
    fragmentShader:`uniform vec3 tint; varying float rim; varying float fade;
-    void main(){gl_FragColor=vec4(tint,.39*fade*fade*smoothstep(.0,.75,rim));
+    void main(){gl_FragColor=vec4(tint,.62*fade*fade*smoothstep(.0,.75,rim));
     #include <colorspace_fragment>
     }`});
   pivot.add(new T.Mesh(geo,haze));heads.push({pivot,i,side})
  }
- f.userData.tick=time=>{
+ // The main silhouette, lettering and beams remain legible at a distance.
+ // Small moving yokes and glass hardware cannot be seen across the bay.
+ let last=-Infinity;
+ f.userData.tick=(time,camera)=>{
+  const distance=camera?Math.hypot(camera.position.x+43,camera.position.z+28.5):0;
+  if(distance>68&&time>=last&&time-last<.08)return;
+  last=time;
+  flags.value=time;
   for(const {pivot,i,side} of heads){
+   pivot.children[0].visible=pivot.children[1].visible=distance<74;
    const t=time*(i?.61:.46)+(i?pi:0);
    pivot.rotation.set(.19+.151*Math.cos(t),0,side*(.48*Math.sin(t)+(i?.18:-.25)))
   }
@@ -156,7 +209,7 @@ function facade(scene){
  b.box(0,6.56,.36,14.23,3.5,.5,0x091525);
  for(let i=-35;i<=35;i++){
   b.box(i*.23,6.73,.03,.07,4.94,.1,i%3?0x17374d:0x245066);
-  if(i%2===0)for(let h of [4.884,8.214])e.tube(i*.19,h,.64,i*.19,h,.73,.035,.046,0xffdf96,8)
+
  }
  // Broad cornices, graduated bronze reveals, clerestory and illuminated soffit.
  for(const [w,h,z] of [[17.35,9.24,.22],[15.65,9.51,.26],[10.1,9.78,.3],[8.72,10.05,.33]]){
@@ -208,11 +261,17 @@ function facade(scene){
  for(let i=-9;i<=9;i++){
   e.tube(i*.375,4.08,1.286,i*.375,3.995,1.286,.069,.052,0xffecc4,8)
  }
- board(f,0,6.54,.645,13.4,3.09,'THE ARENA','F I G H T   N I G H T     /     S H O R E   S T R E E T',0,'#ffca67',1536,true);
+ const ribbon=painted(f,[0,4.697,2.426],8.953,.816,0,(g,w,h)=>{
+  g.fillStyle='#fff3ba';g.fillRect(0,0,w,h);
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#25181b';g.font='900 91px sans-serif';
+  g.fillText('FIGHT NIGHT   ★   HEROES   ★   LIVE DUELS',w/2,h/2+3,w*.95)
+ },[1536,128]);
+ ribbon.material.emissiveIntensity=.65;
+ board(f,0,6.11,2.392,9.06,1.556,'THE ARENA','',0,'#ffca67',1536,true);
  board(f,0,3.216,.39,4.118,.621,'ENTER','',0,'#f0d196',512,true);
  metalType(e,'ENTER',0,3.216,.392,2.56,.371,.083,.75);
- metalType(e,'THE ARENA',0,6.84,.647,8.51,1.3,.245,.106);
- metalType(e,'FIGHT NIGHT / SHORE STREET',0,5.74,.647,7.97,.374,.083,.43);
+ metalType(e,'THE ARENA',0,6.11,2.405,6.189,1.069,.202,.12);
  fightNight(f);
  finish();return f
 }
@@ -368,6 +427,18 @@ function grandstand(room,steel,led,fans,rnd,fit,details){
     }
    }
    for(let k=0;k<4;k++)led.box(0,4.14,22.39+k*1.67,6.7,.029,.046,0xffebc0);
+   // Recessed Art Deco inlays lead into the main concourse.
+   for(const s of [-1,1]){
+    for(let j=0;j<4;j++){
+     const z=22.96+1.612*j,x=s*3.367;
+     fit.leather.box(x,2.306,z,.016,2.224,1.254,0x7c2338);
+     for(const t of [-1,1]){
+      fit.brass.box(x-s*.02,2.306,z+t*.608,.039,2.209,.027,0xf4c879);
+      fit.brass.box(x-s*.02,2.306+t*1.087,z,.039,.037,1.23,0xf4c879);
+      for(const k of [-1,1])fit.brass.tube(x-s*.051,2.306+k*.821,z,x-s*.051,2.306,z+t*.421,.024,.024,0xc69656,8)
+     }
+    }
+   }
    // Face the sign toward arrivals at the doors and people looking back.
    board(room,0,3.65,21.673,4.1,.74,'EXIT   /   SHORE STREET','',pi,'#ffecbd',640);
    steel.box(0,3.71,21.94,6.86,.87,.19,0x15273c);
@@ -383,6 +454,25 @@ function grandstand(room,steel,led,fans,rnd,fit,details){
     if(j%3===0)fit.brass.tube(...P(-.07,l,.18),...P(-.07,l,upperY-.53),.022,.022,0x9d7e56,6)
     rail(-.057,a+.085,b-.085,.27,.023,0xbc955f);
     rail(-.057,a+.085,b-.085,upperY-.68,.023,0x4e6e81)
+   }
+   // Layered club wall panels. Radius and depth follow the octagonal wall,
+   // leaving the four stair gates and circulation clear.
+   const bays=Math.max(1,Math.floor(span0/1.82));
+   for(let j=0;j<bays;j++){
+    const mid=span0*((j+.5)*2/bays-1),r=span0/bays-.147;
+    const wood=fit.oak,brass=fit.brass;
+    for(const h of [1.279,3.487])rail(-.093,mid-r,mid+r,h,.019,0xe5bd7c,brass);
+    for(const k of [-1,1]){
+     const t=mid+r*k;
+     brass.tube(...P(-.093,t,1.279),...P(-.093,t,3.487),.018,.018,0xc58640,8);
+     for(const v of [.062,.113,.159])wood.tube(...P(-.074,t-v*k,1.331),...P(-.074,t-v*k,3.441),.019,.019,0x774725,8)
+    }
+    const cap=(k,h)=>P(-.079,mid+r*k,h);
+    fit.leather.panel(cap(-.83,1.362),cap(.83,1.362),cap(.83,3.404),cap(-.83,3.404),blue?0x133653:0x552131);
+    for(const k of [-1,1])for(const h of [1.831,2.877]){
+     brass.tube(...P(-.127,mid,2.354+(h>2?-.087:.087)),...P(-.127,mid+k*.53,2.354),.018,.018,0xf2c77c,8);
+     brass.tube(...P(-.124,mid,h),...P(-.124,mid+k*.251,2.354),.016,.016,0xe3b875,8)
+    }
    }
    // Cast bronze wall sconces accent the continuous circulation route.
    for(const j of [-1,1]){
@@ -580,7 +670,9 @@ function houseFinish(mesh,map,key){
    vec3 eyeClub=normalize(vViewPosition);
    float gleam=pow(max(0.,dot(normal,normalize(eyeClub+vec3(-.3,.68,.59)))),${finish[1]}.);
    float edgeClub=pow(max(0.,1.-abs(dot(normal,eyeClub))),3.);
-   outgoingLight+=vec3(${tint})*(.41*gleam+.21*edgeClub);
+   float brushed=.94+.06*clamp(1.-fwidth(vViewPosition.y)*55.,0.,1.)*sin(vViewPosition.y*110.);
+   outgoingLight+=vec3(${tint})*(.52*gleam*brushed+.23*edgeClub);
+   outgoingLight+=diffuseColor.rgb*.145;
    #include <opaque_fragment>`);
  };
  return mesh
@@ -657,7 +749,7 @@ function bowl(){
  return {room,rank,masks,gate,score:details.finish(),releaseFans:fans.dispose,anim(t,on,cheer,camera){
   light.intensity=on?.93:1.38;key.intensity=on?1.85:1.43;
   lamps(cheer,on);markAisle(camera?.aspect||1.6);
-  fans.animate(t,cheer,camera)
+  details.cull(camera);fans.animate(t,cheer,camera)
  }}
 }
 // The crest is hand drawn in local coordinates so signs, the woven entrance
@@ -765,7 +857,13 @@ function furnishing(room,steel,led,fit){
    fit.brass.box(s*(1.294+j*1.061),1.79,28.471,.027,2.974,.019,0xdbbb7b);
    fit.brass.box(s*1.294,1.79+j*1.48,28.471,2.145,.027,.019,0xdbbb7b)
   }
-  steel.tube(s*.322,1.106,28.383,s*.322,1.951,28.383,.049,.049,0xe3c48d);
+  for(const k of [-1,1]){
+   const x=s*(1.293+k*.754);
+   fit.brass.tube(x, .64,28.416,x,2.904,28.416,.021,.021,0xe1b773,12);
+   for(const h of [.65,2.9])fit.brass.tube(x,h,28.416,s*1.295,h+(h<1?-.178:.178),28.416,.027,.027,0xc78d49,12);
+   for(const h of [1.15,1.922])fit.brass.tube(s*.322,h,28.302,s*.322,h,28.494,.062,.062,0xd8aa69,12);
+  }
+  fit.brass.tube(s*.322,1.106,28.302,s*.322,1.951,28.302,.049,.049,0xe3c48d,16);
   led.box(s*2.572,1.74,28.435,.048,3.456,.06,0xddbe91)
  }
 }
@@ -815,7 +913,7 @@ function groundPaint(room,ring,map){
     float aisle=abs(q.x-3.48);
     if(p.y>7.1&&p.y<29.){
      if(q.x<3.56){
-      col=vec3(.073,.127,.18)*(.61+.23*grain+.34*surf.b+.11*sin(p.y*1.7));
+      col=mix(vec3(.073,.127,.18),vec3(.443,.052,.109),smoothstep(15.,22.,p.y))*(.61+.23*grain+.34*surf.b+.11*sin(p.y*1.7));
       col+=vec3(.055,.089,.12)*exp(-.34*pow(abs(q.x-2.28),2.));
       float braid=abs(fract(.71*p.y)-.5)*.82+abs(q.x-3.);
       col+=vec3(.136,.109,.048)*(1.-smoothstep(.02,.024+aa,abs(braid-.22)));
@@ -2354,7 +2452,7 @@ export function arenaFacade(env){
    if(o.until<now||o.off){peers.delete(id);if(a?.pivot){a.pivot.visible=true;if(a.tag)a.tag.style.display=''}continue}
    if(a?.pivot){a.pivot.visible=false;if(a.tag)a.tag.style.display='none'}
   }
-  if(!inside&&!observer){building.userData.tick(time);approach(dt);if(!inside)return false}
+  if(!inside&&!observer){building.userData.tick(time,env.cam);approach(dt);if(!inside)return false}
   if(inside){roster12(now);refreshDuel?.(now)}
   if(fighting&&!api.run)ground()
 

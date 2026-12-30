@@ -1,3 +1,4 @@
+import {techSolids42,techRoof42,tech42} from './tech-layout42.js';
 import {stores,fixtures} from './store-layout6817.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {restBases,restShades} from './coast-rest.js';
@@ -33,7 +34,7 @@ const rentalHull=(dx,dz)=>{
  return [[-1.97,-1.56,.17],[-1.56,-.96,.35],[-.96,.96,.45],[.96,1.56,.35],[1.56,1.963,.18]]
   .map(([a,b,w])=>[x-w*1.59,x+w*1.59,z+a*1.04,z+b*1.04,0,.53,'wood'])
 };
-export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.12,2.48,5.8],[-7.17,2.1,6],[13.03,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
+export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,0],[-35.14,2.76,6.43],[-29.12,2.48,5.8],[-7.17,2.1,6],[13.03,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
  // Match the stage rim with narrow world-space strips. The base
  // keeps its narrow rear lip so the railing closes the last gap in
  // legacy saves. The upper volumes follow the lock and the two posts.
@@ -83,7 +84,11 @@ export default [
  ...vaultBounds,
  // Walk-in shops share the street floor. The glass, shared wall, shelving,
  // counter tops and lintels block movement and camera rays at their true heights.
- [-66,-32.7,-55,-27.42,0,14],[-12.3,66,-55,-27.42,0,14],
+ [-66,tech42.x-tech42.half,-55,-27.42,0,14],
+ ...techSolids42,
+ // Velvet ropes on the Arena runner, leaving its full central approach clear.
+ ...[-1,1].map(s=>[-43+s*2.61-.13,-43+s*2.61+.13,-26.32,-25.168,0,1.08]),
+ [tech42.x+tech42.half,-32.7,-55,-27.42,0,14],[-12.3,66,-55,-27.42,0,14],
  [-32.7,-12.3,-55,-44.4,0,5.8],
  ...[-32.7,-22.5,-12.3].map(x=>[x-.10,x+.10,-44.5,-28.4,0,4.8]),
  ...Object.values(stores).flatMap(({x})=>[
@@ -136,6 +141,8 @@ export default [
 
 // Overhangs stop the camera and constrain jumps while leaving the floor clear.
 export const roofs=[
+ ...techRoof42,
+ [-48.52,-37.48,-27.47,-24.95,4.01,7.12],
  [-32.7,-12.3,-44.5,-28.5,4.8,6.08],
  ...Object.values(stores).map(({x})=>[x-1.5,x+1.5,-28.7,-28.27,3.45,4.8]),
  ...amenityRoofs,

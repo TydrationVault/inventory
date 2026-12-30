@@ -1,5 +1,6 @@
 import {finish34,tier34,sparks34} from './pbr34.js';
 import {swap34,hasModel34,dropModel34,modelsReady34} from './models34.js';
+import {bags42} from './dog-kit17.js';
 import {diamond20} from './pendant20.js';
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
@@ -279,6 +280,7 @@ export function inspect19(stage,kit,p,o,getGear){
  function reset(tryOn=false){
   spin=['back','keychain'].includes(p.slot)&&tryOn?Math.PI-.33:p.slot==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.slot==='harness'?-.43:-.8:p.slot==='neck'?.09:.32;zoom=(!tryOn&&p.slot==='neck')?.78:1;
   tilt=p.slot==='charm'?.055:tryOn?.09:p.slot==='harness'?.24:p.shop==='paws'||['shoes','hat'].includes(p.slot)?.39:.09;
+  if(tryOn&&strapItem){spin=p.trail37==='treat'?.26:-.26;tilt=.03}
   if(!tryOn)[spin,tilt]=angle35(p);
   draw()
  }
@@ -313,14 +315,15 @@ export function inspect19(stage,kit,p,o,getGear){
   stamp=now;if(dirty)draw()
  }
  frame=requestAnimationFrame(tick);
+ const strapItem=p.trail37==='treat'||p.trail37==='waste';
  const ac=new AbortController();let display=null;
  async function replace(row,tryOn){
   const own=++version;
   let release;display?.abort();display=null;
   try{
    let group,bounds,preview;
-   if(tryOn&&row.shop==='city'){
-    const extra=p.mirror?row.extra:[row],worn=[...getGear().filter(v=>v.shop==='city')];
+   if(tryOn&&(row.shop==='city'||strapItem)){
+    const extra=strapItem?[]:p.mirror?row.extra:[row],worn=[...getGear().filter(v=>v.shop==='city')];
     for(const x of extra){
      for(let j=worn.length-1;j>=0;j--){
       const s=worn[j].slot,body=['top','bottom','hat','shoes'];
@@ -333,8 +336,11 @@ export function inspect19(stage,kit,p,o,getGear){
     if(worn.some(i=>i.slot==='keychain')&&!worn.some(i=>i.slot==='back')&&!worn.some(i=>i.sku==='spacewalk'))
      worn.push({shop:'city',sku:'riptidepack',color:'#476f67',slot:'back'});
     const avatar={...o.player.avatar,wear:{...o.player.wear},city17:worn};
-    const model=await person(avatar,ac.signal);group=model.group;release=()=>dispose(group);model.update(.02,0,0);
-    const h=Math.max(model.height,model.clearance||0);bounds=row.slot==='keychain'?[h*.66,h*.52,h*.39]:[h*.5,h,h*.52]
+    const model=await person(avatar,ac.signal);group=model.group;release=()=>dispose(group);
+    const gear=getGear();
+    bags42(model,strapItem?[row,...gear]:gear);
+    model.update(.02,0,0);
+    const h=Math.max(model.height,model.clearance||0);bounds=strapItem?[h*.715,h*.35,h*.4]:row.slot==='keychain'?[h*.66,h*.52,h*.39]:[h*.5,h,h*.52]
    }else if(tryOn){
     const dog=o.town?.dogs?.try19?.(row);if(!dog)throw Error('Bring your dog to preview this item');
     release=()=>dog.dispose();await dog.ready;if(dead||own!==version)return release();

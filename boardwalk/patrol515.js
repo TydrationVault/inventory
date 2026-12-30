@@ -8,6 +8,7 @@ import {meetKai,atSchool,schoolSpot} from './school-layout.js';
 import {floatPose,floatInstances} from './sea-motion.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
 import {coastalKit} from './coast-kit.js';
+import {courts} from './shore-layout.js';
 import {pickup as pit,pitYaw} from './garage-layout.js';
 import {terrain} from './terrain518.js';
 import {tracks,tireDust} from './coast-trails.js';
@@ -46,7 +47,7 @@ function buoy(b,x,y,z,r,flat=false){
 }
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
-const road=[atv,[-62,24],[-62,29.5],[-59.4,32.8],[-58.1,37],[-57.7,40],[-54,40],
+const road=[atv,[-62,pit[1]],[-62,24],[-62,29.5],[-59.4,32.8],[-58.1,37],[-57.7,40],[-54,40],
  [-48,44],[-37,44],[-26,44],[-18,44],[-12,46.1],
  [-4,46.1],[5.5,46.1],[10,44],[15,42.3],[22,41.45],[36,42.55],kai];
 const channel=[dock,[-57,64],[-61,78],[-61,103],[-27,123],[-18,152],[15,154],swimmer];
@@ -54,7 +55,8 @@ const points=route=>route.map(p=>Array.isArray(p)?{x:p[0],z:p[1]}:p);
 const bikeLane=(x,z)=>street.quadClear(x,z);
 // Prefer the aisle behind the courts and the broad opening beyond the
 // sand sculptures. Keep detours possible without routing through a plinth.
-const tightApproach=(x,z)=>x> -45.8&&x< -27.2&&z>16.9&&z<43.1||
+const [[courtX,courtZ]]=courts;
+const tightApproach=(x,z)=>Math.abs(x-courtX)<13.1&&Math.abs(z-courtZ)<9.3||
  x> -48&&x< -20&&z>1&&z<8;
 const channelLane=(x,z)=>rideWater(x,z,'ski');
 export function pilot516(){

@@ -192,6 +192,7 @@ function flock(scene){
 // A 3-blade R8 directory takes 1 MiB including the mip chain. Keep
 // the final strokes at 1024 by 256 on every blade.
 function stencil(canvas,colors){
+ const count=colors.length;
  const {width:w,height:h}=canvas;
  const rgba=canvas.getContext('2d').getImageData(0,0,w,h).data;
  const pixels=new Uint8Array(w*h);
@@ -206,10 +207,10 @@ function stencil(canvas,colors){
  ink.onBeforeCompile=shader=>{
   for(const [i,key] of ['bladeTop','bladeBase','bladeTrim'].entries())
    shader.uniforms[key]={value:colors.map(c=>new T.Color(c[i]))};
-  shader.fragmentShader='uniform vec3 bladeTop[3],bladeBase[3],bladeTrim[3];\n'+shader.fragmentShader
+  shader.fragmentShader=`uniform vec3 bladeTop[${count}],bladeBase[${count}],bladeTrim[${count}];\n`+shader.fragmentShader
    .replace('#include <map_fragment>',`
-    float yBlade=(1.-vMapUv.y)*3.;
-    int rowBlade=int(clamp(floor(yBlade),0.,2.));
+    float yBlade=(1.-vMapUv.y)*${count}.;
+    int rowBlade=int(clamp(floor(yBlade),0.,${count-1}.));
     vec3 bgBlade=mix(bladeTop[rowBlade],bladeBase[rowBlade],fract(yBlade));
     vec2 localBlade=abs(vec2(vMapUv.x,fract(yBlade))-.5);
     float trimBlade=smoothstep(.375,.442,max(localBlade.x,localBlade.y));
@@ -219,13 +220,13 @@ function stencil(canvas,colors){
    `)
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=faceBlade;')
  };
- ink.customProgramCacheKey=()=>'directory-stencil-1';
+ ink.customProgramCacheKey=()=>'directory-stencil-'+count;
  return ink
 }
 // Each junction has one frame, one solid and one blade stack. The far
 // face reads from the other curb, so derive arrows from world X on both.
 export function streetDirections(x,side){
- const town=x<0?[['The Arena',-43,2],['Salty Paws',-27.6,1],['City N Surf',-17.4,0]]:
+ const town=x<0?[['Tyde Tech',-59,0],['The Arena',-43,2],['Salty Paws',-27.6,1],['City N Surf',-17.4,0]]:
   [['Beach House',0,0],['Cottage',22,1],['Starter Home',43,2]];
  const sea=x<0?[['Pier & Vault',0,0],['Marina',-46,1],['ATV Rentals',-69,2]]:
   [['Surf & Mack',42.8,2],['Beach Rentals',22,1],['Pier & Vault',0,0]];
@@ -233,17 +234,18 @@ export function streetDirections(x,side){
 }
 function directoryFace(group,x,side){
  const rows=streetDirections(x,side);
- const c=signCanvas(1440,660,false,3,true),g=c.getContext('2d'),step=220;
+ const step=220,c=signCanvas(1440,step*rows.length,false,rows.length,true),g=c.getContext('2d');
  const palette=[['#134060','#071f35','#ffd782'],['#08776d','#0d4546','#bcffe3'],['#b85730','#7a2e21','#ffe3a7']];
  for(const [i,[text,dir]] of rows.entries()){
   g.save();g.translate(0,step*i);
+  const height=3/rows.length;
   g.fillStyle='#000';g.fillRect(0,0,1440,step);
   g.strokeStyle='white';g.lineWidth=6;g.strokeRect(13,12,1414,196);
   g.save();g.translate(dir<0?141:1299,110);g.scale(dir,1);
   g.lineWidth=23;g.lineJoin='round';g.lineCap='round';
   g.beginPath();g.moveTo(-59,0);g.lineTo(54,0);g.moveTo(6,-49);g.lineTo(55,0);g.lineTo(6,49);g.stroke();g.restore();
-  g.font='bold 137px Georgia,serif';
-  letter(g,text,720-dir*89,110,1068,124,'#fff4d8',5);
+  g.font='bold '+Math.round(137/height)+'px Georgia,serif';
+  letter(g,text,720-dir*89,110,1068,124/height,'#fff4d8',5);
   g.restore()
  }
  const mesh=new T.Mesh(new T.PlaneGeometry(2.36,1.082),stencil(c,rows.map(([, ,style])=>palette[style])));

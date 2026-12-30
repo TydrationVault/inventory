@@ -249,17 +249,28 @@ function pack(b,sku,dye,fit,style,link){
   let crest=.08;
   for(let v=.085;v<=.157;v+=.005)if(F(.118,v,0)>.022&&R(.118,v,0)>.022)crest=v;
   const peak=crest+.003;
-  const path=[[.081*ratioX,y+h*.36*bagScale,z],[.09,.054,-depth-.006],
+  const strapsOnly=style?.strapsOnly42;
+  const path=[[.081*ratioX,y+h*.36*bagScale,strapsOnly?-rear(y+h*.36*bagScale)-.009:z],[.09,.054,-depth-.006],
     [.112,.088,-max(.064,R(.113,.088,0))-.009],
     [.12,peak-.011,-.053],[.12,peak,-.024],[.118,peak+.001,.003],[.115,peak-.004,.026]];
   for(let u=peak-.015;u>-.109;u-=.012){
    const X=.115-.012*sin(PI*min(1,(peak-u)/.215))+.009*max(0,-u)/.11;
    path.push([X,u,front(X,u)])
   }
-  const rib=F(.093,-.14,.061),outer=min(.183,max(.161,.096+.71*rib));
+  const rib=F(.093,-.14,.061),outer=min(.211,max(.174,.121+.685*rib));
   path.push([.124,-.112,front(.124,-.112)],[.139,-.133,max(.048,F(.134,-.133,.046))+.01],
     [outer-.016,-.15,max(.045,.61*rib)],[outer-.004,-.168,.032],[outer,-.18,.007],[outer-.002,-.193,-.027],
-    [outer-.011,-.211,-.062],[outer-.029,-.226,-.085],[w*.39*ratioX,y-h*.37*bagScale,z+.02]);
+    [outer-.007,-.211,-.069],[outer-.023,-.226,-.098]);
+  if(strapsOnly){
+   // Close the walking straps down the back, tracing the same hood and
+   // lumbar profile as a full pack. Continue the edge binding at the join.
+   const [A,B]=path[0];
+   for(let j=0;j<=16;j++){
+    const x=A+.031*(1-j/16),u=-.222+(B+.222)*j/16;
+    path.push([x,u,-max(R(x,u,.05),R(x-.01,u,.05))-.01])
+   }
+   path.push(path[0])
+  }else path.push([w*.39*ratioX,y-h*.37*bagScale,z+.02]);
   const smooth=pts=>pts.map((p,i)=>!i||i===pts.length-1?p:p.map((v,k)=>v*.5+.25*(pts[i-1][k]+pts[i+1][k])));
   const shape=smooth(smooth(path)),path3=shape.map(([x,Y,Z])=>new T.Vector3(s*x,Y,Z));
   const frames=path3.map((p,i)=>{
@@ -273,6 +284,8 @@ function pack(b,sku,dye,fit,style,link){
   });
   const ends=frames.findIndex(({p})=>p.y<-.072&&p.z>0);
   b.web(frames,trim,a,dye.light,rim,ends);
+  const clip=frames.find(({p})=>p.z>.038&&p.y<-.021);
+  if(clip)(fit.frontClips42??={})[s>0?'Left':'Right']=clip.p.toArray();
  }
  if(!sling&&!fit)for(const s of [-1,1]){
   const route=[[.22,.405,.18],[.226,.36,.51],[.248,.254,.78],[.29,.13,.94],[.334,-.132,1],[.39,-.278,.84],[.41,-.355,.36]]
@@ -282,6 +295,7 @@ function pack(b,sku,dye,fit,style,link){
   cushion(s*w*.334,y-h*.132,z-d*1.36,.042,.031,.017,rim);
   cushion(s*w*.334,y-h*.132,z-d*1.36-.007,.031,.018,.008,trim)
  }
+ if(style?.strapsOnly42)return;
  const shellStart=b.mark();
  if(style?.custom35)baggage35(b,style,dye,{w,h,d,y,z,f});else{
  cord(arc(0,y+h*.45,z-f*d*.23,w*.18,h*.16),.012,trim);
@@ -741,6 +755,14 @@ function accessoryFit33(cfg,withPack){
  };
  return {width33,depth33,withPack,front:sample(base.front),rear:sample(base.rear)}
 }
+// Built lazily only for an equipped charm on a player without a pack.
+// Keep the socket IDs and the fit independent of any one shop's SKUs.
+export function shoulderRig42(cfg){
+ const fit=accessoryFit33(cfg,true),b=loom();
+ if(!fit)return null;
+ pack(b,'mini',palette('mini','#394e64'),fit,{strapsOnly42:true});
+ return {clips:fit.frontClips42,webbing:b.show()}
+}
 // Headwear has a rigid local mesh. Keep only its bind data and palette,
 // never a bone matrix, avatar-specific size or GPU resource. The LRU
 // bounds memory while browsing custom dyes. Straps are fitted per torso.
@@ -786,6 +808,7 @@ export function fit17(cfg,look){
     });
     item=b.piece(slot,sku,'Spine2')
    }
+   if(slot==='back')cfg.frontClips42=fit?.frontClips42;
    item.item34=item34;
    if(slot==='neck')item.draped10=true;
    else if(p&&!p.custom35&&slot!=='back'&&p.cut!=='flora')item.city17=cloth;

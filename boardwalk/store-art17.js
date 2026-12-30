@@ -1,3 +1,4 @@
+import {techStore42} from './tech-store42.js';
 import {signTexture,printLayer} from './sign-resolution.js';
 import * as T from './three.js?v=18a1fb25';
 import {showroom26,displayLight26} from './showroom26.js';
@@ -115,7 +116,7 @@ export function storesArt(o){
   }
  },{once:true});
  batchMerch19(scene,models,signal);
- const reflect=fitRooms19(o);
+ const reflect=fitRooms19(o),tech=techStore42(o,glaze);
  for(const f of models){
   const id=f.userData.display19||(f.position.x< -22.5?'paws':'city');
   roomById[id].items.push(f)
@@ -141,7 +142,7 @@ export function storesArt(o){
   return portal.z<7&&Math.abs(portal.x)<7+(7-portal.z)/P[0]&&Math.abs(portal.y)<7+(7-portal.z)/P[5]
  }
  function tick(dt){
-  reflect();
+  reflect();tech(dt);
   for(const d of doors){
    let nearest=10,dir=d.dir;
    function measure(p){

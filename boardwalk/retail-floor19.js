@@ -13,22 +13,22 @@ import {displayCity19,folded19} from './retail-fashion19.js';
 import {petDisplay} from './retail-pets19.js';
 const {sin,cos,PI,abs}=Math,tau=2*PI,ink='metal:#172b39',gold='metal:#e3ba74',linen='paint:#fff4db',oak='wood:#c69062',light='glow:#ffebb0',silver='metal:#becdd0',iron='metal:#354252',aqua='paint:#31bba7',white='paint:#f6ecdf',walnut='wood:#916142';
 const colors=['#ff8546','#6bd5c7','#d75178','#314986','#ffa955','#955dba','#6e994b','#fcd3b5'];
-export function lettering19(scene,signal,X,paw){
+export function lettering19(scene,signal,X,paw,sheetHeight=2048){
  // Label, trim and inlaid rugs share one atlas and one draw call.
- const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=2048;
+ const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=sheetHeight;
  const ctx=atlas.getContext('2d'),v=[],uv=[],ix=[];
  const add=(x,y,z,w,h,a,b,W,H,angle,flat)=>{
   const i=v.length/3;
   for(const [j,k] of [[0,0],[1,0],[1,1],[0,1]]){
    v.push(X+x+(j-.5)*w*cos(angle),y+(flat?0:(k-.5)*h),z-(flat?(k-.5)*h:(j-.5)*w*sin(angle)));
-   uv.push((a+3+j*(W-6))/1024,1-(b+3+(1-k)*(H-6))/2048)
+   uv.push((a+3+j*(W-6))/1024,1-(b+3+(1-k)*(H-6))/sheetHeight)
   }
   ix.push(i,i+1,i+2,i,i+2,i+3)
  };
  let count=0;
  function sign(text,x,y,z,w,h,bg,fg,angle=0){
   const n=count++,a=n%2*512,b=Math.floor(n/2)*72;
-  if(n>=(paw?42:56))throw Error('Retail lettering overflow');
+  if(n>=Math.min(paw?42:56,2*Math.floor(sheetHeight/72)))throw Error('Retail lettering overflow');
   ctx.save();ctx.translate(a,b);
   ctx.fillStyle=bg;ctx.fillRect(0,0,512,72);
   const scale=512*h/(72*w);

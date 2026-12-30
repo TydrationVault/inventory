@@ -118,6 +118,12 @@ export function slingStrap36(b,fit,d,{y,z,w,h,depth}){
  ribbon(left.map((a,i)=>[a,right[i]]),d.dark);
  cord(left,.0032,onyx,6);cord(right,.0032,onyx,6);
  for(const s of sides)cord(seam(s*.012),.00135,d.light,5);
+ // The two clips on a sling share one diagonal strap. Sample its centre
+ // line on either side of the adjuster so both stay on the actual webbing.
+ if(fit){
+  const line=seam(0);
+  fit.frontClips42={Left:line[27],Right:line[14]}
+ }
  const middle=fit?22:3;
  for(const j of [middle-1,middle])cord([left[j],right[j]],.004,steel,6);
  for(const line of [left,right])cord(line.slice(middle-1,middle+1),.004,steel,6)

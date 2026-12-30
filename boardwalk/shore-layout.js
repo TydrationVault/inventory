@@ -1,9 +1,12 @@
 // One regulation-shaped court with expanded run-up space for 4v4.
 import {footprint} from './placement.js';
-export const courts=[[-36.5,30]],courtYaw=Math.PI/2;
+import {beachAxis} from './garage-layout.js';
+// The long axis points from the pier toward the ATV Rentals counter.
+export const courts=[[-36.5,beachAxis]],courtYaw=0;
+export const courtView=[courts[0][0],beachAxis-8.8];
 export const courtBenches=courts.flatMap(([x,z])=>[-1,1].flatMap(side=>
- [-1,1].map(end=>[x+8.1*side,z+6.12*end,-side*courtYaw])));
-export const sandClearings=courts.map(([x,z])=>[x-6.25,x+6.25,z-12.25,z+12.25]);
+ [-1,1].map(end=>[x+6.12*end,z+8.1*side,side>0?Math.PI:0])));
+export const sandClearings=courts.map(([x,z])=>[x-12.25,x+12.25,z-6.25,z+6.25]);
 export const duneCenters=[[-66,35],[-56,42],[-60,24],[-49,9],[-21,18],[-23,31],[-42,41],[-29,41],[-15,49],[-66,11],[14.3,31],[33.7,38.4],[43.5,9.8],[36,52.5]];
 // Matched planting beds bracket the cabanas, Tiki garden and Surf School.
 // The south-east trunk and its landward approach belong to Coco #4.
@@ -46,18 +49,18 @@ export const grassIslands688=[
 ];
 export const shoreSolid=[],boundaryStrips=[];
 for(const [x,z] of courts){
- shoreSolid.push([x-6.46,x+6.46,z-.066,z+.066,.88,2.443]);
+ shoreSolid.push([x-.066,x+.066,z-6.46,z+6.46,.88,2.443]);
  for(const s of [-1,1]){
-  const X=x+s*6.54;
-  shoreSolid.push([X-.27,X+.27,z-.27,z+.27,0,2.794]);
-  boundaryStrips.push([x+6*s-.051,x+6*s+.051,z-12.05,z+12.05],
-   [x-6.05,x+6.05,z+12*s-.051,z+12*s+.051])
+  const Z=z+s*6.54;
+  shoreSolid.push([x-.27,x+.27,Z-.27,Z+.27,0,2.794]);
+  boundaryStrips.push([x-12.05,x+12.05,z+6*s-.051,z+6*s+.051],
+   [x+12*s-.051,x+12*s+.051,z-6.05,z+6.05])
  }
 }
 for(const [x,z,yaw] of courtBenches){
- const back=x-.323*Math.sin(yaw);
- shoreSolid.push([x-.37,x+.37,z-1.36,z+1.36,0,.468,'wood'],
-  [back-.075,back+.075,z-1.36,z+1.36,0,.976,'wood'])
+ const back=z-.323*Math.cos(yaw);
+ shoreSolid.push([x-1.36,x+1.36,z-.37,z+.37,0,.468,'wood'],
+  [x-1.36,x+1.36,back-.075,back+.075,0,.976,'wood'])
 }
 export const duneTrees=dunePalms.map(([x,z,yaw,k])=>footprint(x,z,0,.274*k,.256*k,4.64*k,yaw));
 shoreSolid.push(...duneTrees);

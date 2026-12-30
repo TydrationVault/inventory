@@ -574,5 +574,5 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if(x||y||rx||ry)window.BW6?.input(!!(x||y),autoRun,Math.abs(rx)+Math.abs(ry)>.0005);rx=ry=0;return result
  }
  return {swim,poll,rushInput,get weightAxis(){return weightAxis},get freeLook(){return freeLook},get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
-  boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
+  boostTap=false;return active&&!paused&&!document.hidden},cancelRun,cancelSprint(){if(holdStart!==null||autoRun||padRun.active)disarm()},get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

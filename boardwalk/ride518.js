@@ -2,7 +2,8 @@ import {crossWake683} from './impact683.js';
 import {boardWater25} from './board-water25.js';
 import {terrain,bridgeClear,bridgeUV,bridgeJump,C as bridgeCos,S as bridgeSin,tables,onTrack62,coastRise689} from './terrain518.js';
 import {courses,beside} from './courses518.js';
-const dirt=(x,z)=>x< -66&&z>.35&&z<=59.65+coastRise689(x)&&(onTrack62(x,z)||beside(courses.atv.entry,x,z,2.73));
+import {pickup,pitRadius} from './garage-layout.js';
+const dirt=(x,z)=>x<=pickup[0]+pitRadius&&z>.35&&z<=59.65+coastRise689(x)&&(onTrack62(x,z)||beside(courses.atv.entry,x,z,pitRadius+.44));
 import {shoreDepth} from './shore-depth20.js';
 import {waterHeight,surfFace,stroke65} from './waves518.js';
 

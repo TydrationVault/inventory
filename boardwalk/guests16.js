@@ -244,7 +244,12 @@ export function visitors16(scene,signal,speech,requestVault){
    if(!visible(sample.set(x,deck[0]+.93,z),cam,range))continue;
 
    const p=root.position;
-   if(g.bench&&seated&&me&&Math.abs(me.x-p.x)<.76&&Math.abs(me.z-p.z)<1.62)continue;
+   if(g.bench&&seated&&me){
+    // Reserve the spectator's place along the actual bench, even after
+    // rotating the court. Check the seat width in its local frame.
+    const dx=me.x-p.x,dz=me.z-p.z,c=cos(m.yaw),s=sin(m.yaw);
+    if(Math.abs(c*dx-s*dz)<1.62&&Math.abs(s*dx+c*dz)<.76)continue
+   }
    // Walking groups already avoid players in stepVisitor. A camera ray
    // through a passerby is not grounds for removing their entire body.
    const wardrobe=styles.get(g.style);

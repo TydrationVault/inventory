@@ -2,8 +2,9 @@
 // two S bends are laid out from the same tangencies as the planked turns.
 import {stairPairs} from './promenade-layout.js';
 import {marinaX,moor} from './fishing-route5166.js';
-import {service} from './garage-layout.js';
-const half=1.4,r=3.12,step=Math.PI/2,west=-57.8,north=10.72,south=45.1;
+import {service,walkLimits} from './garage-layout.js';
+const half=1.4,r=3.12,step=Math.PI/2,west=-57.8,{north,south}=walkLimits;
+export const rentalJunction=[west,service[1]];
 const [[x0,z0],[x1,z1]]=stairPairs.map(({to,z})=>[-to,z]);
 const angle=(x,z,k)=>({x,z,k,r,half});
 const near=-14.35,far=-15;

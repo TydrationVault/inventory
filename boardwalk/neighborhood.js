@@ -1,3 +1,4 @@
+import {tech42} from './tech-layout42.js';
 import {head24,face24,plate24} from './nameplates24.js';
 import {crewBadge} from './tackle.js?v=2612271115';
 import {lookout689 as post689} from './rescue-layout689.js';
@@ -6,6 +7,7 @@ import {circuit} from './terrain518.js';
 import {lightStation} from './ocean-layout.js';
 import {validTerrace20,poolSwimming20} from './beach-house20.js';
 import {meetKai,schoolDoor,atSchool,schoolSpot} from './school-layout.js';
+import {courtView} from './shore-layout.js';
 import {atCounter,till,pickup,service} from './garage-layout.js';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 import {tiki} from './tiki.js?v=2612271115';
@@ -27,9 +29,9 @@ import {bikeLaunch} from './coast-rest.js';
 export const tourHeight=-4;
 const sx=[0,43,22,0],sy=[0,0,0,penthouseDeck],sz=-36;
 export const points={
- snacks64:[-19.4,-4.7],souvenirs64:[44,-4.7],telescope64:[28,-2.8],volley64:[-36.5,16.5],
+ snacks64:[-19.4,-4.7],souvenirs64:[44,-4.7],telescope64:[28,-2.8],volley64:courtView,
  atvTrack64:circuit[0],light64:[lightStation.x-7,lightStation.z],
- saltyPaws:[-27.6,-29.85],citySurf:[-17.4,-29.85],arena:[-43,-26.1],kaiGuide:meetKai,mackGuide:post689.approach,tidal:[100,30.2],rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:bikeLaunch,marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
+ tydeTech:tech42.waypoint,saltyPaws:[-27.6,-29.85],citySurf:[-17.4,-29.85],arena:[-43,-26.1],kaiGuide:meetKai,mackGuide:post689.approach,tidal:[100,30.2],rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:bikeLaunch,marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:vaultCenter.at(0,2.88),
  starter:[43,-26.2],cottage:[22,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.70),sand:sandApproach,bait:baitApproach,welcome:[welcome.x,welcome.z-1.37],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))

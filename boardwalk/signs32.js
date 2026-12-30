@@ -9,6 +9,7 @@ import {schoolSpot} from './school-layout.js';
 // counter or on the roof). Keep all reservations in CSS pixels.
 const a=raceBoard;
 const faces=[
+ [-59,5.815,-27.893,11.04,2.85],[-43,5.674,-24.921,9.56,3.127],
  [a.x,a.y,a.z,a.w+.56,a.h+.56,1],
  [welcome.x,promenadeY+welcomeRise+1.414,welcome.z,welcomeWidth,1.12],
  [schoolSpot.x-.43,3.985,schoolSpot.z-2.825,5.33,1.12],
@@ -16,7 +17,7 @@ const faces=[
  [rentals.x,2.66,rentals.z-1.964,3.28,1.1],
  [rentals.x,2.6,rentals.z+1.821,3.28,1.06]
 ];
-const custom=new Set(['welcome','school','rentals','juniper','dot','trainer','kai','scope','coconut64',
+const custom=new Set(['arena','welcome','school','rentals','juniper','dot','trainer','kai','scope','coconut64',
  'kayak','surfboard','surf_lesson','volley','cannon','launch','fishing','sand']);
 for(const s of spots22){
  if(s.ocean||custom.has(s.id))continue;

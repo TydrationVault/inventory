@@ -3,6 +3,7 @@ import {PADS as rushPads} from './tidal-sim.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {courtStraights,courtBends} from './court-walk6810.js';
 import {resortPaths,schoolSpot} from './hub-layout.js';
+import {garage,approach} from './garage-layout.js';
 import {dunePalms,courts} from './shore-layout.js';
 // 6.4: geometry, routes, and the visitor dot all use the same world metres.
 // Label anchors are percentages, with leader lines to the actual landmarks.
@@ -35,9 +36,9 @@ const pages=[
   ['skiLaunch','Jet skis',13,74],['surfWest','Board hire',55,72],['kayakLaunch','Kayaks',54,55],
   ['mooredBoat','Fishing boat',17,90],['sailboat','Sailboat',89,56]
  ]],
- ['Town',[-64,-47,129,65],[
-  ['arena','Arena',10,10],['saltyPaws','Salty Paws',32,10],['citySurf','City N Surf',40,26],
-  ['trainer','Trainer',15,27],['beach_house','Beach House',57,10],['cottage','Cottage',71,27],['starter','Starter Home',86,10],
+ ['Town',[-68,-47,133,65],[
+  ['tydeTech','Tyde Tech',13,10],['arena','Arena',12,28],['saltyPaws','Salty Paws',38,10],['citySurf','City N Surf',56,28],
+  ['trainer','Trainer',32,28],['beach_house','Beach House',62.5,10],['cottage','Cottage',80,27],['starter','Starter Home',87.2,10],
   ['juniperGuide','Juniper',85,42],['snacks64','Tide & Sundae',21,54],['souvenirs64','Souvenirs',82,62],
   ['ebike','E-Bikes',54,45],['welcome','Welcome sign',42,83],['telescope64','Telescope',79,79]
  ]],
@@ -50,11 +51,11 @@ const pages=[
 const directory=[
  ['Pier & games',['rings','cans','hoops','laser','prizes','market','dotGuide','wheel516','itemwheel517','vaultlive','bait','compassRose','jumpSpot','pierMiddle',...bayPoints.flatMap(({retired},i)=>retired?[]:['bay'+(i+1)])]],
  ['Beach & ocean',['rentals','marina','atvShop','surfSchool','kaiGuide','mackGuide','tidal','sand','tiki','coconut64','volley64','quad','skiLaunch','surfWest','surfLaunch','kayakLaunch','mooredBoat','sailboat','beachEast','beachWest','beachFarWest','buoy1','redBoat','beacon','pierBack','westMark','gearEast','gearMid','gearFar']],
- ['Shore Street & promenade',['welcome','trainer','ebike','arena','saltyPaws','citySurf','beach_house','cottage','starter','juniperGuide','snacks64','souvenirs64','telescope64']],
+ ['Shore Street & promenade',['welcome','trainer','ebike','tydeTech','arena','saltyPaws','citySurf','beach_house','cottage','starter','juniperGuide','snacks64','souvenirs64','telescope64']],
  ['Rides & tours',['tidal','ebike','atvTrack64','rentals','light64','atvShop','marina','quad','skiLaunch','redBoat']]
 ]
 const names={
- saltyPaws:'Salty Paws',citySurf:'City N Surf',
+ tydeTech:'Tyde Tech',saltyPaws:'Salty Paws',citySurf:'City N Surf',
  tidal:'TYDAL RUSH',beachEast:'East beach',beachWest:'Mack’s beach',beachFarWest:'Far west beach',bait:'Bait & Tackle · Marlow',market:'Pier Supply · Pip',
  trainer:'Salty Paws · Pet Trainer',tiki:'Tiki Bar · Coco',arena:'The Arena · Coach Rook',ebike:'E-Bike Rentals · Shore Street',marina:'Marina · Jet skis & boats',
  rentals:'Beach Rentals · Tubing, parasailing & more',surfSchool:'Surf School · Boards',surfWest:'Rental board pickup · Past Surf School',surfLaunch:'Surf launch · Kai’s lessons',coconut64:'Coconut palm · Coco #4',
@@ -64,7 +65,7 @@ function el(tag,cls,t=''){
  const b=document.createElement(tag);b.className=cls;b.textContent=t;if(tag==='button')b.type='button';return b
 }
 const dirt=route62.filter((_,i)=>i%3===0).map(p=>[p.x,p.z])
-const trace=pts=>'M'+pts.map(([x,z])=>x.toFixed(1)+' '+z.toFixed(1)).join('L')+'Z'
+const trace=(pts,loop=true)=>'M'+pts.map(([x,z])=>x.toFixed(1)+' '+z.toFixed(1)).join('L')+(loop?'Z':'')
 function atlas(box){
  const deck=([l,r,t,b])=>'<rect x="'+l+'" y="'+t+'" width="'+(r-l)+'" height="'+(b-t)+'"/>'
  const boat=(x,z,color,yaw)=>'<g transform="translate('+x+' '+z+') rotate('+(-yaw*180/Math.PI)+')"><path fill="'+color+'" stroke="#fff2cd" stroke-width=".64" d="M-1.8-4H1.8L2 1Q1.8 3 0 5Q-1.8 3-2 1Z"/><rect x="-1.2" y="-2" width="2.4" height="3.8" fill="#fcf5ce"/></g>'
@@ -79,7 +80,9 @@ function atlas(box){
  '<path d="M-360 -105H360V60H-170'+Array.from({length:95},(_,i)=>'L'+(-172-i*2)+' '+(60+coastRise689(-172-i*2)).toFixed(2)).join('')+'Z" fill="#f5d795" stroke="#e2ffea" stroke-width="2"/>'+
  '<rect x="-310" y="-105" width="620" height="104" fill="#8bb577"/><path d="M-290-18H290" stroke="#516578" stroke-width="15"/><path d="M-290-18H290" stroke="#fff5be" stroke-width=".8" stroke-dasharray="6 4"/>'+
  '<rect x="-124" y="-9.4" width="214" height="8.5" fill="url(#plank64)"/>'+
- [-85,-64,-43,0,22,43,65,86].map(x=>house(x,-34)).join('')+
+ [-85,0,22,43,65,86].map(x=>house(x,-34)).join('')+
+ '<g transform="translate(-59,-34)"><rect x="-6" y="-6" width="12" height="11.5" rx=".45" fill="#112642" stroke="#21f6ff" stroke-width=".7"/><path fill="#68ffff" d="M1-5L-3 1H0L-1 4L3-1H0Z"/></g>'+
+ '<g transform="translate(-43,-34)"><path d="M-8 6V-4H-3V-6H3V-4H8V6Z" fill="#393248" stroke="#ffc95b" stroke-width=".65"/><path fill="#ffd873" d="M-6-3H6V0H-6ZM-5 1h1v4h-1zM4 1h1v4H4Z"/><path d="M-2 2H2L3 8H-3Z" fill="#c23a30"/></g>'+
  [-27.6,-17.4].map((x,i)=>'<g transform="translate('+x+' -34)"><rect x="-4.9" y="-4" width="9.8" height="9.5" rx=".7" fill="#fff4d9"/><path d="M-5 -1L-4 -6H4L5 -1Z" fill="'+(i?'#5956bc':'#21857c')+'"/><path d="M-1.5 0h3v5.5h-3Z" fill="#214969"/></g>').join('')+
  '<g stroke="#8f5c36" stroke-width=".5" fill="url(#plank64)"><path d="M-2-4H2V59H3V66H8.35V96H3V101H-3V96H-8.35V66H-3V59H-2Z"/><circle cx="0" cy="109" r="10"/><path d="M-2 118.5H2V'+fishingT.back+'H'+fishingT.half+'V'+fishingT.front+'H-'+fishingT.half+'V'+fishingT.back+'H-2Z"/>'+
  fishingT.xs.map(x=>'<circle cx="'+x+'" cy="'+fishingT.bays+'" r=".78" fill="#214b5e" stroke="#ffde88" stroke-width=".31"/>').join('')+
@@ -87,7 +90,7 @@ function atlas(box){
  marinaFloors.map(deck).join('')+
  resortPaths.concat(courtStraights).map(deck).join('')+
  courtBends.map(({x,z,k,r,half})=>'<path transform="translate('+x+' '+z+') rotate('+(k*90)+')" d="M'+r+' 0A'+r+' '+r+' 0 0 1 0 '+r+'" stroke="#cd854d" stroke-width="'+(half*2)+'" fill="none"/>').join('')+'</g>'+
- '<g fill="#ffe7ae" stroke="#c86635" stroke-width=".56">'+courts.map(([x,z])=>'<g transform="translate('+x+' '+z+')"><rect x="-6" y="-12" width="12" height="24"/><path d="M-6.5 0H6.5"  stroke="#154064" stroke-width=".94"/></g>').join('')+'</g>'+
+ '<g fill="#ffe7ae" stroke="#c86635" stroke-width=".56">'+courts.map(([x,z])=>'<g transform="translate('+x+' '+z+')"><rect x="-12" y="-6" width="24" height="12"/><path d="M0 -6.5V6.5"  stroke="#154064" stroke-width=".94"/></g>').join('')+'</g>'+
  '<rect x="98" y="4" width="80" height="52" rx="1" fill="#20c6d8" stroke="#fffbe7" stroke-width="1.25"/>'+
  '<path d="M98 30.2L'+rushPads.map(p=>p.x+' '+p.z).join('L')+'" stroke="#fff3de" stroke-width="2.7" fill="none"/>'+
  rushPads.filter(p=>p.kind==='ball').map(p=>'<circle cx="'+p.x+'" cy="'+p.z+'" r="2.12" fill="#e73847"/>').join('')+
@@ -100,9 +103,9 @@ function atlas(box){
  [[-8.1,69,2.5,4.8,'#ba504b'],[-8.1,77,2.5,4.8,'#168e86'],[-8.1,85,2.5,4.8,'#31528e'],[-12.6,93,7,4.4,'#654983'],
   [redemption.x,redemption.z,redemption.depth,redemption.width,'#ab4770'],[market149.x,market149.z,market149.depth,market149.width,'#196566'],
   [counter.x-2.5,counter.z,2.5,2.85,'#9f6745']].map(([x,z,w,h,c])=>'<rect x="'+x+'" y="'+(z-h/2)+'" width="'+w+'" height="'+h+'" rx=".55" fill="'+c+'" stroke="#fff4c7" stroke-width=".4"/>').join('')+
- [[-69,30],[-49.1,58.65],[post689.x,post689.z-2.2],[rentals.x,rentals.z],[22,11],[schoolSpot.x,schoolSpot.z]].map(([x,z])=>house(x,z)).join('')+
+ [[garage.x,garage.z],[-49.1,58.65],[post689.x,post689.z-2.2],[rentals.x,rentals.z],[22,11],[schoolSpot.x,schoolSpot.z]].map(([x,z])=>house(x,z)).join('')+
  dunePalms.map(([x,z])=>'<use href="#palm64" x="'+x+'" y="'+z+'"/>').join('')+
- '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+trace(dirt)+'" stroke="#9a6345" stroke-width="9"/><path d="'+trace(dirt)+'" stroke="#ffd17d" stroke-width=".9" stroke-dasharray="3 3"/><path d="M-133 37L-115 23" stroke="#663f30" stroke-width="8"/><path d="M-133 37L-115 23" stroke="#e6ad64" stroke-width="6"/>'+
+ '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+trace(approach,false)+'" stroke="#9a6345" stroke-width="4.95"/><path d="'+trace(approach,false)+'" stroke="#fff1bd" stroke-width=".56" stroke-dasharray="1.3 1.5"/><path d="'+trace(dirt)+'" stroke="#9a6345" stroke-width="9"/><path d="'+trace(dirt)+'" stroke="#ffd17d" stroke-width=".9" stroke-dasharray="3 3"/><path d="M-133 37L-115 23" stroke="#663f30" stroke-width="8"/><path d="M-133 37L-115 23" stroke="#e6ad64" stroke-width="6"/>'+
  '<path d="M44 81q24 4 45 0M44 98q27 4 50 0M43 116q27 4 55 0" stroke="#b1ffef" stroke-width="1.3"/></g>'+
  tables.map(({x,z})=>'<circle cx="'+x+'" cy="'+z+'" r="2.1" fill="#ff953d" stroke="#fff1bd" stroke-width=".85"/>').join('')+
  '<g transform="translate('+lightStation.x+' '+lightStation.z+')"><ellipse rx="7" ry="3" fill="#093c5e"/><path d="M-4 0L-2-10H2L4 0Z" fill="white"/><path d="M-3-6h6v3h-6zM-4-10l4-4 4 4z" fill="#e54943"/></g></svg>'

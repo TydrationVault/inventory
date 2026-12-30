@@ -1,6 +1,6 @@
 // All scenery uses the coast texture atlas. Reuse the repeated trim and
 // geometry on each beach without adding lights, shadows or frame updates.
-import {courts,courtYaw,courtBenches,grassIslands688,duneCenters,dunePalms,driftwood,duneLogs} from './shore-layout.js';
+import {courts,courtYaw,courtBenches,sandClearings,grassIslands688,duneCenters,dunePalms,driftwood,duneLogs} from './shore-layout.js';
 import {sandRise} from './coast-tide.js';
 
 import {hubBoxes,hubRoofs,paths,cabins,umbrellas} from './hub-layout.js';
@@ -20,8 +20,8 @@ function checkPlacements(){
  const own=new Set([...hubBoxes,...hubRoofs]);
  reserve('Existing buildings and furniture',[...solids,...roofs].filter(b=>!own.has(b)&&b[3]>0&&b[2]<60));
  reserve('Walkway',paths.map(b=>b.concat([.01,2.27])));
- for(const [i,[x,z]]of courts.entries())reserve('Court '+i,[footprint(x,z,0,6.81,12.06,2.94)]);
- for(const [i,[x,z]]of courtBenches.entries())reserve('Court bench '+i,[footprint(x,z,0,.425,1.36,1)]);
+ for(const [i,[x,z]]of courts.entries())reserve('Court '+i,[footprint(x,z,0,12.06,6.81,2.94)]);
+ for(const [i,[x,z]]of courtBenches.entries())reserve('Court bench '+i,[footprint(x,z,0,1.36,.425,1)]);
  for(const [i,[x,z,a]]of cabins.entries())reserve('Cabana '+i,[footprint(x,z,0,1.59,1.46,3.35,a)]);
  for(const [i,[x,z]]of umbrellas.entries())reserve('Parasol '+i,[footprint(x,z,0,1.51,1.51,2.92)]);
  for(const [i,[x,z,a,k]]of dunePalms.entries())reserve('Palm '+i,[footprint(x,z,0,.26*k,.26*k,4.64*k,a)]);
@@ -155,7 +155,7 @@ function sunbleachedLog(b){
 }
 // Keep low grasses out of doorways, gaming surfaces and planks.
 const noGrass=[...paths,...solids.filter(q=>q[4]<.59&&q[2]<60&&q[3]>0),
- ...courts.map(([x,z])=>[x-6.25,x+6.25,z-12.25,z+12.25])];
+ ...sandClearings];
 const onSand=(x,z)=>!noGrass.some(([l,r,t,b])=>x>l-.22&&x<r+.22&&z>t-.22&&z<b+.22);
 export function sportsAndDunes(kit,tuft){
  checkPlacements();

@@ -1,6 +1,7 @@
 import {finish34,tier34} from './pbr34.js';
 import {swap34,modelsReady34} from './models34.js';
 import {premium26,sparks26,trainNormals26} from './starlight26.js';
+import {shoulderRig42} from './city-gear17.js';
 import {fingers23} from './grip23.js';
 import {coastProfile,coastOutfit,castOutfit,groundContact} from './coast-avatars.js';
 import {mastery} from './mastery.js?v=c4d75a3f08';
@@ -487,6 +488,32 @@ export async function person(avatar,signal,visitor=false){
   if(!on&&cloth)cloth(null)
  }
  const anchor={mantle10:true,slot:'back',e:{bone:'Spine2'}};
+ // Front sockets use the same Spine2 seat and garment samples as the
+ // fitted webbing. Keep them separate from the existing rear keychain.
+ let carrier42,sockets42;
+ function strap42(side){
+  if(!carrier42){
+   const fallback=cfg.frontClips42?null:shoulderRig42(cfg);
+   const points=cfg.frontClips42||fallback?.clips;
+   if(!points?.Left||!points?.Right)return null;
+   carrier42=new T.Group();carrier42.name='Backpack straps';carrier42.matrixAutoUpdate=false;
+   group.add(carrier42);
+   if(fallback)carrier42.add(fallback.webbing);
+   sockets42={};
+   for(const key of ['Left','Right']){
+    const socket=new T.Group();
+    socket.name=key+' front strap';socket.position.fromArray(points[key]);socket.position.z+=.008;
+    carrier42.add(socket);sockets42[key]=socket
+   }
+  }
+  return sockets42[side]
+ }
+ function syncStraps42(){
+  if(!carrier42)return;
+  carrier42.visible=!group.userData.diveKit&&!!(sockets42.Left.children.length||sockets42.Right.children.length);
+  if(!carrier42.visible)return;
+  carrier42.matrix.fromArray(seat(v,anchor));carrier42.matrixWorldNeedsUpdate=true
+ }
  const gestures=actions(v,r,group);
  const contactShadow=groundContact(group,v,r);
  const floorY=group.position.y;
@@ -600,7 +627,7 @@ export async function person(avatar,signal,visitor=false){
   wasFlying=!!air?.flying;
   const lift=wasFlying?ease(Math.min(air.age/.145,air.lift/.38)):0;
   const beach=group.userData.beachPose;
-  const stage=surfStage&&surfStage!=='idle',task=!!(stage||signal516||low||group.userData.missionPose||wasFlying||group.userData.cup149||group.userData.scan173||(beach&&beach.role!=='talk')||group.userData.rescuePose||group.userData.work517||group.userData.pull517);
+  const stage=surfStage&&surfStage!=='idle',task=!!(stage||group.userData.tech42||signal516||low||group.userData.missionPose||wasFlying||group.userData.cup149||group.userData.scan173||(beach&&beach.role!=='talk')||group.userData.rescuePose||group.userData.work517||group.userData.pull517);
   v.task67=mix(v.task67,task?1:0,1-Math.exp(-dt*(task?18:8)));
   if(task&&v.task67>.9999)v.task67=1;
   if(!task&&v.task67<.0001)v.task67=0;
@@ -624,6 +651,7 @@ export async function person(avatar,signal,visitor=false){
   const flare=air?.tidalFlare;
   capeFlare=flare==null||group.userData.tidalDoll?0:
    mix(capeFlare,flare,1-Math.exp(-dt*(flare>capeFlare?29:16)));
+  syncStraps42();
   if(wearingMastery)(cloth??=mastery(group,cfg.fit10))(seat(v,anchor),v.life,weight,run,lift,low,mounted515,wearingMastery,capeFlare);
   const yaw516=group.parent?.rotation?.y||0;
   turn516=Math.min(1,turn516*Math.exp(-dt*7)+Math.abs(Math.sin(yaw516-lastYaw516))*1.8);
@@ -712,5 +740,5 @@ export async function person(avatar,signal,visitor=false){
    bones:x=>joints(actor,x.A),rigid:x=>seat(actor,x)}
  }
  return {group,starlit26,shimmer34:!visitor&&pieces.some(({x})=>tier34(x.item34)===2),
-  models34:!visitor&&pieces.some(({x})=>x.item34?.modelUrl)?modelsReady34(group):null,dayRig,crown:out=>group.localToWorld(crown671(v.W,r,out)),voice153:["male","female"].includes(avatar?.voice22)?avatar.voice22:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,toyGrip20:gestures.toyGrip20,hand25:gestures.hand25,gripAxis23:gestures.gripAxis23,surf};
+  models34:!visitor&&pieces.some(({x})=>x.item34?.modelUrl)?modelsReady34(group):null,dayRig,crown:out=>group.localToWorld(crown671(v.W,r,out)),voice153:["male","female"].includes(avatar?.voice22)?avatar.voice22:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,toyGrip20:gestures.toyGrip20,hand25:gestures.hand25,strap42,syncStraps42,techGrip42:(out,axis)=>gestures.gripAxis23('Right',out,axis),gripAxis23:gestures.gripAxis23,surf};
 }

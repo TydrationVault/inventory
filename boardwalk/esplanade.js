@@ -93,8 +93,10 @@ function paving(parent,b){
  // Precast curb segments with beveled return at the lowered ramps.
  for(const s of [-1,1]){
   const z=-22+s*4;
+  // The red carpet ends flush at the curb cut outside the Arena.
+  const cuts=s<0?[...walks,-43]:walks;
   for(let x=-108;x<108;x+=.5){
-   const edge=t=>.006+.061*Math.min(1,Math.max(0,Math.min(...walks.map(X=>Math.abs(t-X)))-1.56));
+   const edge=t=>.006+.061*Math.min(1,Math.max(0,Math.min(...cuts.map(X=>Math.abs(t-X)-(X===-43?.84:0)))-1.56));
    const y=edge(x),Y=edge(x+.5),r=z-s*.097;
    b.panel([x,-.03,r],[x+.5,-.03,r],[x+.5,Y-.008,r],[x,y-.008,r],0x908982);
    b.panel([x,y-.008,r],[x+.5,Y-.008,r],[x+.5,Y,z-s*.075],[x,y,z-s*.075],0xd8cdb9);

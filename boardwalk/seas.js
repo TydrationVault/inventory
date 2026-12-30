@@ -1,3 +1,4 @@
+import {pickup,pitRadius} from './garage-layout.js';
 import {fishingT} from './fishing-pier25.js';
 import {coastRise689,inAtvPark,onTrack62} from './terrain518.js';
 import {onPierStairs} from './promenade-layout.js';
@@ -41,8 +42,8 @@ export function rideWater(x,z,kind){
 export function rentalGo(x,z,kind,ride){
  // Rental traffic stays on the loop and its short pit road. Mack's rescue
  // bike bypasses this filter and keeps access to the lifeguard route.
- if(kind==='atv')return x<=-65.55&&z<59.6+coastRise689(x)&&
-  (onTrack62(x,z,-.15)||beside(courses.atv.entry,x,z,2.29)||
+ if(kind==='atv')return x<=pickup[0]+pitRadius&&z<59.6+coastRise689(x)&&
+  (onTrack62(x,z,-.15)||beside(courses.atv.entry,x,z,pitRadius)||
    (ride?.air||ride?.recoverAtv)&&inAtvPark(x,z))&&land.quadClear(x,z,0,true);
  if(z<=59.82)return land.quadClear(x,z);
  if(z<60.44)return land.quadClear(x,59.82)&&rideWater(x,60.44,kind);

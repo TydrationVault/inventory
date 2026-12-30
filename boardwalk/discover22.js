@@ -35,7 +35,7 @@ const sea=(id,title,x,z,y,r)=>({...coast(id,title,x,z,y,r,near(x,z,r),null,2),oc
 export const spots22=[
  ...Object.entries(stores).map(([id,{name,x}])=>coast(id,name,x,-28.28,6.67,9,door(x))),
  coast('tidal','TYDAL RUSH',97.82,30.2,6.52,8.52,m=>Math.abs(m.z-30.2)<1.7&&m.x>=96.8&&m.x<=103.5,'tidal',1),
- coast('arena','The Arena',-43,-27.48,9.45,15,room(-43,-26,4.1,3)),
+ coast('arena','The Arena',-43,-27.48,12.97,15,room(-43,-26,4.1,3)),
  house('starter','Starter Home',43,6.68,-4.55),
  house('cottage','Cottage',22,9.31,4.55),
  house('beach_house','Beach House',0,12.2,4.55),
@@ -48,7 +48,7 @@ export const spots22=[
  coast('sand','Sand Sculptures',...sandSign,6.2,7.8,m=>Math.abs(m.z-sandDisplays[0][1])<5&&shoreAction(m)?.id==='sand'),
  coast('tiki','Tiki Bar',tikiSpot.x,tikiSpot.z,5.24,7.3,room(22,14.65,3.65,2.1)),
  coast('mack','Mack · Missions',lookout689.x,lookout689.signZ,8.03,4.52,room(lookout689.x,11,1.62,5.15)),
- coast('volley','Beach Volleyball',...courts[0],3.4,13,room(...courts[0],6.7,13.7)),
+ coast('volley','Beach Volleyball',...courts[0],3.4,13,room(...courts[0],13.7,6.7)),
  coast('atv','ATV Rentals',garage.x,garage.z,5.2,9,atCounter,'atv',1),
  coast('atvrace','ATV Track',...circuit[0],5.9,11,m=>m.x< -82&&onTrack62(m.x,m.z)),
  coast('rentals','Beach Rentals',rentals.x,rentals.z-3.06,5.18,8.4,atRentalDesk,null),

@@ -1,6 +1,11 @@
 // Contact radii in world metres. The same radius drives the posed skin,
 // the position of the held prop and the airborne/grounded toy.
 export const ball23=.0335;
+// Pitch then roll about the handle, shared by the wrist and held mesh.
+export function swing42(turn){
+ const phase=Math.PI*turn;
+ return [.25+Math.sin(phase)*1.31,.14+Math.sin(2*phase)*.79]
+}
 const toy={tennis:ball23,chew:.0273,rope:.022,treat:.029};
 export function sockets23(v,r,group){
  v.contacts23??=new Float32Array(8);v.girth23??=new Float32Array(2);
@@ -47,7 +52,14 @@ export function sockets23(v,r,group){
    const size=stage==='atv'||stage==='ski'||stage==='rescue'?.022:
     a.cycle682?.021:a.sail25?.022:a.mount673?.024:.019;
    left.fit(a.lead22?.016:fishing?.014:a.ride518?.rear6812?.026:size);
-   if(f)holdToy(f.sku);
+   if(a.tech42){
+    const device=a.tech42.kind;
+    const radius=device==='slate-tablet'||device==='pocket-phone'?.014:
+     device==='rc-car'?.028:.024;
+    right.fit(radius);
+    if(device==='sea-scooter'||device==='rc-car'&&!a.lead22)left.fit(radius)
+   }
+   else if(f)holdToy(f.sku);
    else if(fishing)right.fit(.029);
    else if(a.missionPose?.kind==='coconut64')right.fit(.027);
    else if(a.scan173||a.rushPose6816)right.fit(.022);
