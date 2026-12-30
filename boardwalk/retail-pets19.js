@@ -1,4 +1,6 @@
-import {tier34} from './pbr34.js';
+import * as T from './three.js?v=18a1fb25';
+import {swap34} from './models34.js';
+import {tier34,finish34} from './pbr34.js';
 import {model33} from './paws-design33.js';
 import {pawShop35} from './paw-shop35.js';
 import {toyKind33,style33,jacket35} from './paws-stock33.js';
@@ -11,7 +13,7 @@ const hoop=(b,x,y,z,w,d,r,c)=>{for(let j=0;j<18;j++){
 // The object origins stay level with the shared .91 m plinth in previews.
 // Pegboard, grooming and basket displays use these same sculpted objects.
 export function petDisplay(b,p,x,z){
- if(p.slot==='harness'||p.slot==='collar'||jacket35(p))return pawShop35(b,p,x,z);
+ if(p.trail37||p.slot==='harness'||p.slot==='collar'||jacket35(p))return pawShop35(b,p,x,z);
  const c=pigment(p.color),v=style33(p),side=x<0?1:-1;
  if(['apparel','bowl'].includes(p.slot)||p.slot==='charm'&&v)return model33(b,p,{x,y:p.slot==='charm'?1.455:.91,z,scale:p.slot==='charm'?.248:p.slot==='bowl'?1.29:1,display:true});
  const k=p.slot==='toy'?toyKind33(p.sku):p.slot==='groom'?p.sku:
@@ -178,4 +180,25 @@ export function petDisplay(b,p,x,z){
   torus(x,.968,z+.218,.041,.009,hardware,0,1.57);
   rod(0,1.026,.22,0,.987,.264,.006,.008,ink)
  }
+}
+
+// These lengths include handles, clips and soft toes. All objects use +Z
+// for the entrance and a ground-level origin. Field gear doesn't need a
+// storefront texture atlas. The collider and dog rest point stay in meters.
+const lengths37={flat:.26,braid:.26,bungee:.26,waist:.26,traffic:.26,retract:.26,tent:1.35,roll:1.15,bowl:.28,treat:.11,waste:.11,bumper:.32};
+export function travel37(p,{signal}={}){
+ const width=lengths37[p.trail37];
+ if(!width)throw Error('Not a travel item: '+p.sku);
+ const g=new T.BufferGeometry();
+ pawShop35({patch35(pos,nrm,col,faces,roles,uv){
+  for(const [key,values,n] of [['position',pos,3],['normal',nrm,3],['color',col,3],['uv',uv,2]])g.setAttribute(key,new T.Float32BufferAttribute(values,n));
+  g.setAttribute('dye34',new T.BufferAttribute(Uint8Array.from(roles),1));g.setIndex(faces);g.userData.pawShop35=true
+ }},p,0,0);
+ g.computeBoundingBox();
+ const span=g.boundingBox.getSize(new T.Vector3()),k=width/Math.max(span.x,span.y,span.z);
+ g.translate(0,-g.boundingBox.min.y,0);g.scale(k,k,k);
+ const root=new T.Group(),mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}));
+ root.name=mesh.name=p.name;root.add(mesh);mesh.receiveShadow=true;
+ root.userData.deck37=p.trail37==='tent'?.087*k:p.trail37==='roll'?.107*k:0;
+ finish34(mesh.material,p,'fabric',mesh);swap34(mesh,p,{signal});return root
 }

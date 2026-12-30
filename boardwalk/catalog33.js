@@ -9,6 +9,10 @@ import {section36} from './tide36.js';
 const stock=Object.values(entry).filter(p=>!p.retired36);
 const fit=p=>p.fit26||featuredSets33[p.sku]?.fit26||globalThis.bwFits22?.fit('city',p.sku)||'unisex';
 const icons={
+ tents:'M2 20L14 3M10 3l12 17H2M8 20l4-7 4 7',
+ boots:'M5 4h8v7l6 3q3 1 2 6H3V4h2M3 17h18M8 8h5M8 11h5',
+ life:'M5 3h4l3 6 3-6h4v5l2 2v11H3V10l2-2zM3 13h18M3 17h18M12 9v12',
+ travel:'M4 7h16q2 0 2 2v10H2V9q0-2 2-2M8 7V4h8v3M7 7v12M17 7v12',
  glasses:'M1 9h3m16 0h3M3 9c0 10 8 9 8 1m2 0c0 8 8 9 8-1M3 9q4-3 8 1q1-1 2 0q4-4 8-1',
  featured:'M12 2l3 6.5 7 .9-5 5 1.2 7-6.2-3.5-6.2 3.5 1.2-7-5-5 7-.9z',
  head:'M5 14V9a7 6 0 0114 0v5M5 14c-7 3-3 6 7 6s14-3 7-6H5z',
@@ -76,7 +80,7 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
  foot.append(make('span',state.notice||(city?'Choose a style to try it on.':'Choose a style to preview it on your dog.')),button('Cart ('+items.length+')'+(bill?' · '+money(bill):''),()=>cart(shop),'gold'));
  function paint(restore=false){
   const q=search.value.trim().toLowerCase(),match=p=>!city||filter.value==='all'||fit(p)==='unisex'||fit(p)===filter.value;
-  const results=goods.filter(p=>match(p)&&(q?[p.name,names.get(department(p)),section36[department(p)]?.group,p.slot==='keychain'?'charms clips':p.slot,...(featuredSets33[p.sku]?.pieces||[])].join(' ').toLowerCase().includes(q):department(p)===active));
+  const results=goods.filter(p=>match(p)&&(q?[p.name,names.get(department(p)),p.trail37,section36[department(p)]?.group,p.slot==='keychain'?'charms clips':p.slot,...(featuredSets33[p.sku]?.pieces||[])].join(' ').toLowerCase().includes(q):department(p)===active));
   const sorters={low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,name:(a,b)=>a.name.localeCompare(b.name)};
   if(sorters[sort.value])results.sort(sorters[sort.value]);
   else {

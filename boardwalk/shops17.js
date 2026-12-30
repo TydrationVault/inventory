@@ -110,6 +110,15 @@ const style=`
 @media(max-width:700px){#bw .s17 .card17:has(.photo26){grid-template-columns:39px minmax(0,1fr) auto}}
 `;
 const stock=[...aisles33,...extras,...mirrors,...desks];
+const use37={
+ apparel:'The leash clips to this coat. Equipping it removes your harness.',
+ harness:'Fits over a collar. Equipping it removes any coat or life jacket.',
+ boots:'Includes all four fitted boots. Wear them with any coat or harness.',
+ charm:'Clips to the collar. Equip under Salty Paws Gear.',
+ bed:'Equip under Salty Paws Gear, then choose Use to settle your dog.',
+ toy:'Equip in Toys & Fetch. Throw it to practice Fetch with Rosie.',
+ treat:'Clips to the collar. Use Give training treat under Hunger & Feeding.'
+};
 const desc={apparel:'Tailored to your dog. Wear it with a collar or harness.',bowl:'Equip in Salty Paws Gear. Your dog uses this bowl at mealtime.',leash:'Deploy the lead from Salty Paws gear to walk your dog. It reels in for Fetch and rides.',toy:'Equip in Salty Paws gear, then throw it for your dog to retrieve.',groom:'A 30-minute service for your active dog. The color applies to the grooming finish.',back:'Replaces your cape while worn. Remove the pack to restore it.',set:'A matching outfit with coordinated headwear, top, bottom and footwear.',bed:'A place for your dog to settle.',treat:'Use this reusable reward in Hunger & Feeding.'};
 // Edge distance works for both the long service counter and the narrow clothing bays.
 function gap33(p,m){
@@ -401,7 +410,7 @@ export function shops17(o){
   if(!previous)line.append(button('Cart ('+items.length+')',()=>cart(shop)));
   const actions=make('div',null,'add19');actions.append(button('Close',()=>w.close()),buy);
   const offer=featuredSets33[p.sku];
-  const hint=make('p',(offer?'Sold as one set · '+offer.pieces.join(' + ')+'.':p.slot==='keychain'?'Clips onto your equipped bag. The preview uses a sample bag if needed. Bag sold separately.':p.area26==='wetsuit'?'Full-body surf suit · uses the outfit slot in Sets & Wetsuits.':p.slot==='apparel'&&[1,4,9,10,11,12].includes(p.style33)?'Built-in leash ring. Wear this jacket over your harness. Remove it to use the harness again.':p.cloth36&&p.slot==='set'?'Wear as a single outfit.':p.area26==='dresses'?'A coordinated top and skirt worn together.':(p.kind33||p.sku)==='rope'?'Equip in hand for Tug-of-War or Fetch.':desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
+  const hint=make('p',(p.trail37==='bumper'&&p.kind33==='rope'?'Equip in Toys & Fetch for Tug-of-War or Fetch.':p.trail37&&use37[p.slot]?use37[p.slot]:offer?'Sold as one set · '+offer.pieces.join(' + ')+'.':p.slot==='keychain'?'Clips onto your equipped bag. The preview uses a sample bag if needed. Bag sold separately.':p.area26==='wetsuit'?'Full-body surf suit · uses the outfit slot in Sets & Wetsuits.':p.slot==='apparel'&&[1,4,9,10,11,12].includes(p.style33)?'Built-in leash ring. Wear this jacket over your harness. Remove it to use the harness again.':p.cloth36&&p.slot==='set'?'Wear as a single outfit.':p.area26==='dresses'?'A coordinated top and skirt worn together.':(p.kind33||p.sku)==='rope'?'Equip in hand for Tug-of-War or Fetch.':desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
   if(shop==='city'&&window.bwFits22)hint.prepend((p.fit26==='female'?'Female fit':window.bwFits22.label('city',p.sku))+' · ');
   node.append(strip(make('h3',p.name),make('b',money(p.price),'price')),stage,choice,hint,info,line,actions);
   const w=sheet(shop,stores[shop].name,node,()=>model?.end());if(!w)return;

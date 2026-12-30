@@ -6,7 +6,8 @@ const specs={
  cotton:[.94,0,.00062], denim:[.84,.01,.00095], knit:[.92,0,.00145],
  neoprene:[.68,0,.00041], quilt:[.58,.06,.0017], leather:[.61,.015,.00094],
  webbing:[.76,0,.001], rope:[.83,0,.0015], chrome:[.36,.88,.00016],
- gold:[.29,.91,.00012], black:[.8,.025,.00039]
+ gold:[.29,.91,.00012], black:[.8,.025,.00039],
+ ripstop:[.63,.04,.00072],mesh:[.83,0,.0016]
 };
 export const kinds34=Object.keys(specs);
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -64,6 +65,18 @@ export function surfaces34(kind='cotton'){
     case 'rope':{
      const braid=wave(7*u+5*v+.33*cos(4*u-6*v));
      h=.17+.55*braid+.14*wave(28*u+20*v);a=.81+.18*braid+.033*grain;break
+    }
+    case 'ripstop':{
+     const reinforced=Math.min(wave(4*u),wave(4*v))<.021;
+     const threads=cos(32*u)*cos(32*v);
+     h=(reinforced?.84:.45)+.083*threads+.08*grain;
+     a=(reinforced?.845:.956)+.026*threads+.028*grain;
+     r=reinforced?.78:.92+.036*grain;break
+    }
+    case 'mesh':{
+     const pocket=wave(10*u+5*v)*wave(10*u-5*v);
+     h=.76-.6*pocket+.052*grain;a=.961-.36*pocket+.031*grain;
+     r=.84+.14*pocket;break
     }
     case 'webbing':{
      const cross=wave(15*u+wave(12*v)*.4);

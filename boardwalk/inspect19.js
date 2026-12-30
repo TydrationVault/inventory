@@ -118,6 +118,12 @@ function product(kit,p){
 // +Z faces the camera at yaw zero. Keep both sleeve openings and the
 // underside of a harness visible, with a level horizon across each row.
 function angle35(r){
+ if(r.trail37){
+  if(['leash','toy','charm','treat','boots'].includes(r.slot))return [.26,.16];
+  if(r.slot==='apparel')return [.43,.28];
+  if(r.trail37==='tent')return [.47,.24];
+  if(['roll','bowl'].includes(r.trail37))return [.41,.51]
+ }
  if(r.slot==='harness')return [.47,.25];
  if(r.slot==='collar')return [0,.34];
  if(r.slot==='apparel'&&[1,4,9,10,11,12].includes(r.style33))return [.43,.28];
@@ -256,7 +262,8 @@ export function inspect19(stage,kit,p,o,getGear){
     const dog=o.town?.dogs?.try19?.(row);if(!dog)throw Error('Bring your dog to preview this item');
     release=()=>dog.dispose();await dog.ready;if(dead||own!==version)return release();
     dog.update(.03);group=dog.group;preview={pet:dog,last:performance.now()};
-    bounds=[dog.height*.51,dog.height*1.2,dog.height*1.84]
+    bounds=row.trail37&&row.slot==='bed'?[dog.height*.51,dog.height*1.42,dog.height*2.23]:[dog.height*.51,dog.height*1.2,dog.height*1.84]
+    if(row.trail37==='tent')spin=-.28
    }else{
     group=product(kit,row);if(group.userData.clock20)preview={gem:group.userData.clock20,last:0};
     release=()=>{dropModel34(group);dispose(group)};

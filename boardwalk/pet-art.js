@@ -327,11 +327,11 @@ function pup(id){
 function collarMaterial35(skin){
  const cloth=surfaces34('webbing');
  const mat=new T.ShaderMaterial({
-  side:T.DoubleSide,uniforms:{trimTier:{value:0},pattern33:{value:0},designer:{value:0},now:clock34,weave:{value:cloth.map},height35:{value:cloth.bumpMap},
+  side:T.DoubleSide,uniforms:{form37:{value:0},trimTier:{value:0},pattern33:{value:0},designer:{value:0},now:clock34,weave:{value:cloth.map},height35:{value:cloth.bumpMap},
    ...(skin?{bones:skin.material.uniforms.bones}:{}),dye:{value:new T.Color()}},
   vertexShader:skin?skin.material.vertexShader:'varying vec3 N;varying vec2 tex;void main(){N=mat3(modelMatrix)*normal;tex=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`
-   varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform float designer,pattern33,trimTier,now;
+   varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform float designer,pattern33,trimTier,now,form37;
    uniform sampler2D weave,height35;
    void main(){
     vec2 tile=vec2(tex.x*8.,tex.y*.49);
@@ -347,7 +347,22 @@ function collarMaterial35(skin){
     vec3 brass=mix(vec3(.78,.83,.9),vec3(.99,.74,.34),step(.1,trimTier));
     brass*=.69+.38*abs((mat3(viewMatrix)*n).y);
     brass+=.56*pow(max(0.,dot(n,light)),12.);
-    if(tex.y>1.5){gl_FragColor=vec4((tex.y>2.5?vec3(.19,.14,.088):brass)*lit,1.);return;}
+    if(tex.y>1.5){gl_FragColor=vec4((tex.y>3.5?vec3(.078,.089,.093):tex.y>2.5?vec3(.19,.14,.088):brass)*lit,1.);return;}
+    if(form37==1.){
+     float rope=u*48.+tex.y*3.;
+     float stage=fract(rope);
+     web=dye*(.76+.24*sin(stage*3.14159));
+     web=mix(web,vec3(.91,.93,.84),step(.806,stage));
+     web*=.78+.27*grain;
+    }else if(form37==2.){
+     web*=.93+.07*cos(u*1156.);
+     if(pattern33==2.&&abs(w)<.125)web=mix(web,vec3(.9,.94,.89),.72);
+    }else if(form37==3.){
+     web=mix(web,vec3(.13,.147,.163),1.-smoothstep(.24,.34,edge));
+     web=mix(web,vec3(.92,.94,.83),seam);
+    }else if(form37==4.){
+     web=mix(web,vec3(.09,.108,.126),.74);
+    }else 
     if(pattern33>0.&&pattern33<7.&&edge>.31){
      float phase=24.*u;
      float motif=pattern33==1.?step(abs(w),.16):
@@ -364,13 +379,14 @@ function collarMaterial35(skin){
      float t=now*2.1,phase=u*37.6991-t;
      vec3 hue=dye/max(.02,max(max(dye.r,dye.b),dye.g));
      float pulse=.54+.46*sin(phase);
-     float shape=pattern33==8.?abs(fract(16.*u-.29*t-.36*abs(w))-.5)*1.7:
-       pattern33==9.?abs(abs(w)-abs(.48*sin(2.*phase))):
+     float shape=(pattern33==8.||form37==4.&&pattern33==1.)?abs(fract(16.*u-.29*t-.36*abs(w))-.5)*1.7:
+       (pattern33==9.||form37==4.&&pattern33==2.)?abs(abs(w)-abs(.48*sin(2.*phase))):
        designer>.5?abs(abs(fract(u*25.)-.5)+.5*abs(w)-.29):
        max(abs(w)-.09,abs(fract(32.*u)-.5)-.23);
      float led=(1.-smoothstep(.055,.17,shape))*smoothstep(.28,.39,edge);
      float rim=1.-smoothstep(.038,.122,abs(edge-.16));
      vec3 lightTint=mix(hue,vec3(1.,.67,.15),designer);
+     if(form37==4.&&pattern33==3.)lightTint=mix(hue,hue.gbr,.5+.5*cos(phase*.74));
      web=mix(web*.64,lightTint*(.63+pulse)+vec3(.14+.39*pulse),max(led,rim));
      web+=lightTint*.19*(.37+pulse)*(exp(-4.*shape)+exp(-8.*abs(edge-.18)));
     }
@@ -383,6 +399,7 @@ function collarMaterial35(skin){
 
 // Two skin-weighted contact loops, traced on the breed's actual neck during
 // export. They flex with the throat, shoulders and head in every animation.
+const form37=item=>['rope','nylon','neoprene','led'].indexOf(item?.trail37)+1;
 function fittedCollar(A,mesh,item={price:0}){
  const rings=A.band,count=rings[0].length,small=A.small ? .74 : 1;
  const pos=[],ids=[],wts=[],uv=[],faces=[],vec=(...a)=>new T.Vector3(...a);
@@ -402,14 +419,18 @@ function fittedCollar(A,mesh,item={price:0}){
   return {normal,at:(u,v,w)=>origin.clone().addScaledVector(x,u*small).addScaledVector(y,v*small).addScaledVector(normal,w*small)}
  }
  // Rolled webbing edges and padded underside. Follow the neck at each sample.
- const strips=[[0,.0003],[0,.0042],[.08,.0062],[.92,.0062],[1,.0042],[1,.0003]];
+ const shape=form37(item);
+ const strips=shape===1?Array.from({length:13},(_,i)=>[(1-cos(TAU*i/12))/2,.005+.011*sin(TAU*i/12)]):
+  shape===3?[[0,.0001],[0,.006],[.067,.01],[.21,.011],[.79,.011],[.933,.01],[1,.006],[1,.0001]]:[[0,.0003],[0,.0042],[.08,.0062],[.92,.0062],[1,.0042],[1,.0003]];
  for(let n=0;n<=count;n++){
   const i=n%count,{at}=frame(i);
   for(const [j,[t,lift]] of strips.entries()){
    const b=rings[t<.5?0:1][i];
-   const p=at(0,(t-.5)*.033,lift);
+   const braid=shape===1?1+.046*cos(n/count*TAU*12-TAU*j/4):1;
+   const p=at(0,(t-.5)*(shape===1?.023*braid:shape===3?.044:.033),lift*braid);
    const k=vertex(p,b,n/count,t);
-   if(n&&j)faces.push(k-7,k-1,k,k-7,k,k-6)
+   const stride=strips.length;
+   if(n&&j)faces.push(k-stride-1,k-1,k,k-stride-1,k,k-stride)
   }
  }
  // The keeper, buckle and rivets sit toward the nape, visible from behind.
@@ -444,6 +465,15 @@ function fittedCollar(A,mesh,item={price:0}){
      faces.push(ix-6,nx-6,nx,ix-6,nx,ix)
     }
    }
+   // Shock-absorbing silencer wraps the edge of the engraved ID disc.
+   for(let j=0;j<=20;j++)for(let k=0;k<6;k++){
+    const a=TAU*j/20,b=TAU*k/6,r=.0115+.0018*cos(b);
+    const ix=vertex(at(r*cos(a),-.018+r*sin(a),.009+.0027*sin(b)),anchor,0,4);
+    if(j){
+     const nx=k===5?ix-5:ix+1;
+     faces.push(ix-6,nx-6,nx,ix-6,nx,ix)
+    }
+   }
    for(let j=0;j<=16;j++){
     const a=TAU*j/16,x=.011*cos(a),y=-.018+.011*sin(a);
     const ix=vertex(at(x,y,.006),anchor,0,2);
@@ -460,7 +490,7 @@ function fittedCollar(A,mesh,item={price:0}){
  const mounts=[];
  for(const [type,ratio] of [['ring',.5],['buckle',.66],['slider',.33],['badge',.796]]){
   const i=Math.round(count*ratio),b=rings[0][i],f=frame(i);
-  mounts.push({type,at:(x,y,z)=>f.at(x,y,.007+z),
+  mounts.push({type,at:(x,y,z)=>f.at(x,y,(shape===1?.014:shape===3?.012:.007)+z),
    bind:{ids:b.slice(3,7),wts:b.slice(7,11).map(n=>n/255)}})
  }
  hardware(0,true);
@@ -468,7 +498,7 @@ function fittedCollar(A,mesh,item={price:0}){
    ['ids',new Uint8Array(ids),4],['weights',new Float32Array(wts),4]]);
  g.setIndex(faces);g.computeVertexNormals();
  const mat=collarMaterial35(mesh);
- mat.uniforms.trimTier.value=tier34(item);
+ mat.uniforms.trimTier.value=tier34(item);mat.uniforms.form37.value=shape;
  const belt=new T.Mesh(g,mat);belt.name='Padded nylon collar';belt.frustumCulled=false;
  belt.userData.tagStart=tagStart;belt.userData.clasp=clasp;mesh.add(belt);
  tack34(belt,mesh,item,mounts);
@@ -484,7 +514,7 @@ function makeTag(){
  let fallbackSKU;
  function refit(item={}){
   const u=band.material.uniforms;
-  u.pattern33.value=style33(item);u.designer.value=+(item.sku==='designer');u.trimTier.value=tier34(item);
+  u.form37.value=form37(item);u.pattern33.value=style33(item);u.designer.value=+(item.sku==='designer');u.trimTier.value=tier34(item);
   if(fallbackSKU===item.sku&&fittings.children.length)return;
   fallbackSKU=item.sku;
   for(const o of [...fittings.children])release(o);

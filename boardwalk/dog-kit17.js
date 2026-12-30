@@ -1,3 +1,6 @@
+import {travel37} from './retail-pets19.js';
+import {entry} from './store-layout6817.js';
+import {boots37} from './pet-boots37.js';
 import {finish34,sparks34} from './pbr34.js';
 import {swap34,dropModel34} from './models34.js';
 import {model33} from './paws-design33.js';
@@ -12,7 +15,7 @@ import {harness19,finish19,apparel33} from './pet-fit19.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
 const tau=Math.PI*2;
-const slots=new Set(['toy','collar','harness','bed','charm','groom','treat','leash','bowl','apparel']);
+const slots=new Set(['toy','collar','harness','bed','charm','groom','treat','leash','bowl','apparel','boots']);
 function group(parent,name){
  const g=new T.Group();parent.add(g);g.name=name;return g
 }
@@ -47,6 +50,29 @@ function discard(g){
 function toyShape(scene,item){
  const {color}=item,sku=item.slot==='treat'?'treat':toyKind33(item.sku),v=style33(item);
  const g=group(scene,sku),b=batch();
+ if(item.trail37==='bumper'){
+  const float=travel37(item);
+  float.position.set(.047,-.039,0);
+  g.add(float);
+  // A tug extends a braided loop between the rigid bumper and the mouth.
+  // The hand and jaw animation set the length on every frame.
+  if(sku==='rope'){
+   const cord=group(g,'Floating tug loop'),strands=batch();
+   for(const side of [-1,1]){
+    const strand=t=>[t,.007*Math.sin(t*37)*side,.007*Math.cos(t*37)*side];
+    for(let i=0;i<32;i++)strands.tube(...strand(i/32),...strand((i+1)/32),.006,.006,side>0?color:0xffe7a8,5)
+   }
+   strands.mesh(cord);
+   g.length20=length=>{
+    const span=Math.max(0,length-.22);
+    cord.visible=span>.001;
+    cord.scale.x=Math.max(.001,span);
+    float.position.x=.047-span*.5;cord.position.x=.104-span*.5
+   };
+   g.length20(.22)
+  }
+  return g
+ }
  if(sku==='treat'){
   b.tube(-.058,0,0,.058,0,0,.029,.029,v?color:0xbd6230,8);
   for(const s of [-1,1])for(const t of [-1,1])sphere(g,0xffbf63,.062*s,.022*t,0,.028)
@@ -118,8 +144,8 @@ export function soloToy20(scene,item){
 }
 export function dogKit17(scene,p,id){
  const {rig,tag,size}=p.rig,small=size<.8;
- let skin,pendant,lead,coil;
- let gear={},key='',poll=-1,base,kit,neck,straps,clothes,bed,stars,bubbles,toy,actorData;
+ let skin,pendant,lead,coil,pouch;
+ let gear={},key='',poll=-1,base,kit,neck,straps,clothes,boots,bed,stars,bubbles,toy,actorData;
  const hand=new T.Vector3(),goal=new T.Vector3(),axis=new T.Vector3(),turn22=p.g.quaternion.clone();
  const fingers={lift:0,reach:0,bite:0,pull:0};
  const clear=()=>{
@@ -128,17 +154,17 @@ export function dogKit17(scene,p,id){
   if(toy)toy.visible=false;
  };
  function hide(){lead?.hide();clear();rig.parent.position.y=0;p.praise22=null;p.fetch17=p.ball17=p.stay17=p.tug20=null}
- function dispose(){hide();lead?.dispose();discard(kit);discard(straps);discard(clothes);discard(toy);rig.parent.scale.x=1}
+ function dispose(){hide();lead?.dispose();discard(kit);discard(straps);discard(clothes);discard(boots);discard(toy);rig.parent.scale.x=1}
  function sync(t){
   if(t<poll&&skin===p.rig.skin)return;
   poll=t+.23;
   const rows=(p.preview19||window.bwStreet17?.gear(id)||[]).filter(g=>slots.has(g.slot)&&(!g.until||Number(g.until)>Date.now()));
   const signature=rows.map(g=>g.sku+g.color).join('/')+(p.preview19?'preview':'');
   if(key===signature&&p.baseCollar===base&&skin===p.rig.skin)return;
-  skin=p.rig.skin;key=signature;discard(straps);discard(clothes);base=p.baseCollar;
-  const old=gear;gear=Object.fromEntries(rows.map(g=>[g.slot,{...g}]));
-  discard(kit);pendant=coil=null;kit=neck=straps=clothes=bed=stars=bubbles=null;
-  p.rig.collar(p.displayName||'',gear.collar?.color||base||((gear.charm||gear.leash&&!(gear.harness||jacket35(gear.apparel)))?'#244460':null),gear.charm);
+  skin=p.rig.skin;key=signature;discard(straps);discard(clothes);discard(boots);base=p.baseCollar;
+  const old=gear;gear=Object.fromEntries(rows.map(g=>[g.slot,{...entry[g.sku],...g}]));
+  discard(kit);pouch=pendant=coil=null;kit=neck=straps=clothes=boots=bed=stars=bubbles=null;
+  p.rig.collar(p.displayName||'',gear.collar?.color||base||((gear.charm||gear.treat?.trail37||gear.leash&&!(gear.harness||jacket35(gear.apparel)))?'#244460':null),gear.charm||gear.treat?.trail37);
   p.rig.fitCollar34(gear.collar);
   const spa=gear.groom?.sku;
   skin.material.uniforms.glow19.value.set(0);
@@ -153,23 +179,30 @@ export function dogKit17(scene,p,id){
   skin.material.uniforms.shine19.value=({bath:1,sparkle:.85,trim:.4,softbrush:.42,shorecomb:.68,breezemist:.55,glowmist:1})[spa]||0;
   const finish=skin.userData.claws;
   if(finish){
-   finish.visible=spa==='nails';finish.name=finish.visible?'Paw polish':'Glossy claws';
+   finish.visible=!gear.boots&&spa==='nails';finish.name=finish.visible?'Paw polish':'Glossy claws';
    if(finish.visible)finish.material.uniforms.dye.value.set(gear.groom.color).convertLinearToSRGB()
   }
   rig.parent.scale.x=spa==='trim'?.948:1;
-  if(p.preview19&&gear.treat&&p.preview19.at(-1)?.slot==='treat')gear.toy=gear.treat;
+  if(p.preview19&&gear.treat&&!gear.treat.trail37&&p.preview19.at(-1)?.slot==='treat')gear.toy=gear.treat;
   if(old.toy?.sku!==gear.toy?.sku||old.toy?.color!==gear.toy?.color){
    clear();discard(toy);p.fetch17=p.ball17=p.tug20=null;toy=gear.toy?toyShape(scene,gear.toy):null
   }
   if(old.leash?.sku!==gear.leash?.sku||old.leash?.color!==gear.leash?.color){
    lead?.dispose();lead=gear.leash&&!p.preview19?harborLead22(scene,p,gear.leash.color,style33(gear.leash),gear.leash):null
   }
-  p.dRing34=null;
+  p.frontRing37=p.backRing37=p.dRing34=null;
   if(!rows.length)return;
   kit=group(rig,'Salty Paws');
-  if(gear.charm||gear.leash){
+  if(gear.charm||gear.leash||gear.treat?.trail37){
    neck=group(kit,'Neck jewellery');
-   if(gear.charm){
+   function dispenser(item){
+    const hook=group(kit,'Collar clip'),pocket=travel37(item);
+    hook.add(pocket);pocket.position.set(0,-.101,.008);
+    return hook
+   }
+   if(gear.treat?.trail37)pouch=dispenser(gear.treat);
+   if(gear.charm?.trail37)pendant=dispenser(gear.charm);
+   else if(gear.charm){
     if(style33(gear.charm)){
      const jewel=batch();model33(jewel,gear.charm);pendant=jewel.mesh(kit)
     }else pendant=diamond20(gear.charm.color);
@@ -177,17 +210,23 @@ export function dogKit17(scene,p,id){
     kit.add(pendant);dress34(pendant,gear.charm)
    }
    if(gear.leash&&p.preview19?.at(-1)?.slot==='leash'){
-    // Clip the display coil onto the breed-specific outside seam.
-    const reel=batch(),style=style33(gear.leash);
-    reel.tube(0,0,0,-.06,-.009,0,.009,.01,0xffce6b);
-    for(let j=0;j<3;j++)for(let i=0;i<24;i++){
-     const pt=a=>[-.043-j*.013,-.087+.065*Math.cos(a),.048*Math.sin(a)];
-     const trim=style===4?0xffc5a3:style===5?0x9be8ff:0xffefc8;
-     reel.tube(...pt(i*tau/24),...pt((i+1)*tau/24),.008,.008,style&&i%5===0?trim:gear.leash.color,6)
-    }
-    reel.box(-.056,-.017,0,.052,.022,.027,0x392a22);
-    reel.box(-.056,-.017,0,.054,.014,.031,0xefbd68);
-    coil=dress34(reel.mesh(kit),gear.leash)
+    // Hang the same coiled model as the shop sample from the active
+    // socket. Its topmost point is on the handle, even on the reel.
+    const product=travel37({trail37:'braid',...gear.leash}),shape=product.children[0].geometry;
+    const edge=shape.attributes.position,strap=batch();
+    let at=0;
+    for(let i=1;i<edge.count;i++)if(edge.getY(i)>edge.getY(at))at=i;
+    const x=gear.harness?.trail37==='saddle'?-.30:-.23;
+    coil=group(kit,'Stowed leash');
+    product.rotation.y=-1.37;
+    product.position.fromBufferAttribute(edge,at).applyQuaternion(product.quaternion)
+     .negate().add(new T.Vector3(x,-.025,0));
+    coil.add(product);
+    strap.tube(0,0,0,-.045,.015,0,.008,.009,0xe4b777);
+    strap.tube(-.045,.015,0,x*.68,.007,0,.009,.009,gear.leash.color);
+    strap.tube(x*.68,.007,0,x,-.025,0,.009,.009,gear.leash.color);
+    strap.tube(x,-.025,0,x,-.042,0,.011,.011,0xe4b777);
+    strap.mesh(coil)
    }
   }
   // A jacket contains an integral harness. Keep the owner's separate
@@ -203,12 +242,28 @@ export function dogKit17(scene,p,id){
    straps=harness19(skin,p.rig.breed,gear.harness.color,style33(gear.harness),gear.harness);
    swap34(straps,gear.harness)
   }
-  p.dRing34=clothes?.userData.eye34||straps?.userData.eye34;
-  if(p.preview19?.at(-1)?.slot==='bowl'){
+  p.backRing37=p.dRing34=clothes?.userData.eye34||straps?.userData.eye34;
+  p.frontRing37=clothes?.userData.front37||straps?.userData.front37;
+  if(gear.boots){
+   boots=boots37(skin,p.rig.breed,gear.boots);
+   swap34(boots,gear.boots)
+  }
+  if(p.preview19?.at(-1)?.slot==='bowl'&&gear.bowl?.trail37){
+   const dish=travel37(gear.bowl);
+   kit.add(dish);dish.position.set(-.16,.005,small?.65:.77)
+  }else if(p.preview19?.at(-1)?.slot==='bowl'){
    const b=batch();model33(b,gear.bowl,{x:-.16,z:small?.65:.77});
    dress34(b.mesh(kit),gear.bowl).name='Dinner bowl'
   }
-  if(gear.bed){
+  if(gear.bed?.trail37){
+   bed=group(kit,gear.bed.name);
+   const mat=travel37(gear.bed),tent=gear.bed.trail37==='tent';
+   mat.scale.setScalar(tent?1.17:1.28);
+   if(!tent)mat.rotation.y=-Math.PI/2;
+   mat.position.z=tent?.026:0;
+   bed.userData.deck37=mat.userData.deck37*mat.scale.y;
+   bed.add(mat)
+  }else if(gear.bed){
    bed=group(kit,'Travel bed');
    const design=style33(gear.bed),color=gear.bed.color,cream=0xffedd4;
    const accent=design===3?0xe64242:design===5?0x9ee5ff:0xffd785;
@@ -256,12 +311,23 @@ export function dogKit17(scene,p,id){
    if(!p.rig.clasp(neck.position))neck.position.copy(tag.position)
   }
   if(coil){
-   if(p.dRing34){
-    p.dRing34(coil.position);rig.worldToLocal(coil.position);
-    coil.position.x-=.03
-   }else p.rig.leadClip33(coil.position)
+   if(p.dRing34)p.dRing34(coil.position);
+   else p.rig.nape22(coil.position);
+   rig.worldToLocal(coil.position)
   }
-  if(pendant){
+  if(pouch||gear.charm?.trail37){
+   for(const clip of [pouch,pendant]){
+    if(!clip||clip.name!=='Collar clip')continue;
+    if(!p.rig.clasp(clip.position,true))clip.position.set(0,-.004,.148).applyQuaternion(neck.quaternion).add(neck.position);
+    {
+     const side=pouch&&pendant?(clip===pouch?-1:1):0;
+     clip.position.x+=side*.047;
+     clip.position.z+=.022;
+     clip.rotation.set(-.37-.12*Math.sin(t*5),side*.26,.08*Math.sin(t*7))
+    }
+   }
+  }
+  if(pendant&&!gear.charm?.trail37){
    if(!p.rig.clasp(pendant.position,true))pendant.position.set(0,-.004,.148).applyQuaternion(neck.quaternion).add(neck.position);
    const speed=animation==='run'?1:animation==='walk'?.52:.1;
    pendant.rotation.set(-.225-.13*speed*Math.sin(t*10),.095*Math.cos(t*2),.17*speed*Math.sin(t*7));
@@ -270,8 +336,9 @@ export function dogKit17(scene,p,id){
   // Let the whole rig (including the collar, not just the body) settle
   // on the cushion. Keep the bed's base and the network root on the floor.
   const onBed=bed&&lying&&!p.bedded&&!p.rest;
-  rig.parent.position.y=onBed?.097*size:0;
-  if(bed){bed.visible=!!onBed;bed.position.y=onBed?-.097:0}
+  const lift=bed?.userData.deck37??.097;
+  rig.parent.position.y=onBed?lift*size:0;
+  if(bed){bed.visible=!!onBed;bed.position.y=onBed?-lift:0}
   if(lead){
    const ready=canHold&&!p.fetch17&&!p.tug20&&!p.stay17&&!p.rest&&!p.bedded&&!p.spa19&&
     !(p.ball17?.until>t)&&!(p.praise22&&t-p.praise22.t<.75);

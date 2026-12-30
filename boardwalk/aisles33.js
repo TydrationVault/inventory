@@ -19,14 +19,11 @@ wall('city',4.333,-29.68,[...wall36(sections36.slice(6,12),1.29),...wall36(secti
 for(const p of products)if(p.shop==='city'&&p.slot==='set'){
  aisles33.push({...p,department:'featured',name:'Featured Sets',y:.09,hit19:[2.19,.581,.653]})
 }
-wall('paws',-4.333,-29.78,[
- ['toys','Toys & Fetch',2.76],['treat','Treats',1.52],['bowls','Bowls',1.98]
-]);
-wall('paws',4.333,-29.97,[
- ['groom','Grooming Spa',4.10],['apparel','Dog Apparel',2.93],
- ['beds','Beds',2.36],['charm','Charms',2.68]
-]);
-for(const [department,name] of [['collar','Collars'],['harness','Harnesses'],['leash','Leashes']]){
- const p=products.find(p=>p.sku===department);
- aisles33.push({shop:'paws',department,name,x:p.x,z:p.z,y:.04,yaw:p.yaw,hit19:[2.72,.46,.85]})
+import {sections37} from './trail37.js';
+const title37=Object.fromEntries(sections37);
+for(const p of products.filter(p=>p.shop==='paws')){
+ aisles33.push({...p,name:title37[p.department],y:.04,hit19:[2.72,.46,.85]})
 }
+const side37=(dx,front,rows)=>wall('paws',dx,front,rows.map(([k,w])=>[k,title37[k],w]));
+side37(-4.333,-29.78,[['travel',3.49],['boots',2.77]]);
+side37(4.333,-29.97,[['life',2.92],['apparel',3.18],['beds',2.76],['tents',3.18]]);

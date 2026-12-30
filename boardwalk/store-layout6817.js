@@ -45,8 +45,8 @@ const anchors=[
 });
 import {newCity26} from './city-stock26.js';
 import {bundles36} from './tide36.js';
-for(const row of anchors)if(row.shop==='city')row.retired36=true;
-export const products=[...anchors.filter(p=>p.shop==='paws'),...bundles36.map((p,i)=>Object.assign(p,{
+for(const row of anchors)row.retired36=true;
+export const products=[...anchors.filter(p=>['collar','harness','leash'].includes(p.sku)).map(({x,z,y,yaw,shop,sku})=>({x,z,y,yaw,shop,department:sku})),...bundles36.map((p,i)=>Object.assign(p,{
  x:stores.city.x+(i?1.38:-1.38),z:-34.78,y:.211,yaw:i?-.29:.29,hit19:[2.19,.581,.653]
 }))];
 // Physical display anchors remain independent of the full sale catalog.

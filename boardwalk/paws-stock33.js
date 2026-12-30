@@ -85,12 +85,13 @@ const ranges={
   ['pawpack','Paw print treat bag',1250,'d86386']
  ]
 };
+import {trailStock37} from './trail37.js';
 export const pawsStock33=Object.entries(ranges).flatMap(([slot,list])=>list.map(([sku,name,price,color,kind33],i)=>({
- shop:'paws',sku,slot,name,price,color:'#'+color,style33:i+1,...(kind33?{kind33}:{})
-})));
+ retired36:true,shop:'paws',sku,slot,name,price,color:'#'+color,style33:i+1,...(kind33?{kind33}:{})
+}))).concat(trailStock37);
 const stock=new Map(pawsStock33.map(p=>[p.sku,p]));
-export const pawsDepartment33=p=>({bed:'beds',bowl:'bowls',toy:'toys'}[p.slot]||p.slot);
+export const pawsDepartment33=p=>p.department33||({bed:'beds',bowl:'bowls',toy:'toys'}[p.slot]||p.slot);
 export const toyKind33=sku=>stock.get(sku)?.kind33||sku;
 export const style33=p=>p?.style33||stock.get(p?.sku)?.style33||0;
 
-export const jacket35=p=>p?.slot==='apparel'&&[1,4,9,10,11,12].includes(style33(p));
+export const jacket35=p=>p?.slot==='apparel'&&(!!p.trail37||[1,4,9,10,11,12].includes(style33(p)));

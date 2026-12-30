@@ -1,6 +1,7 @@
 // Salty Paws studio patterns. The product is a hollow assembly with bound
 // edges and a lining. All webbing, hardware and piping share one indexed draw.
 // The dog's nose points along +X, the shopper sees the +Z side.
+import {outdoor37} from './trail-forms37.js';
 import {Color} from './three.js?v=18a1fb25';
 import {style33} from './paws-stock33.js';
 const {sin,cos,PI,abs,min,max}=Math,tau=PI*2;
@@ -23,7 +24,7 @@ const tint=(c,k,r=c[3])=>[c[0]*k,c[1]*k,c[2]*k,r];
 const blend=(a,b,t,role=0)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t),role];
 const nickel=shade('#c0ccd2',1),gum=shade('#252a31',2),mark=shade('#f3f2e8',2),liner=shade('#39383c'),black=shade('#131821',2);
 export function pawShop35(b,p,x,z){
- const wall=p.wall35,style=style33(p),lit=p.price>=8000,dye=shade(p.color);
+ const cut=p.trail37,edition=p.variant37||0,wall=p.wall35,style=cut?({trail:2,mesh:3,saddle:6,float:1,wind:9,fleece:10,puffer:11,slicker:4,nylon:1,neoprene:5,led:9}[cut]||0):style33(p),lit=p.price>=8000,dye=shade(p.color);
  const night=blend(tint(dye,.11),gum,.57),tone=lit?blend(tint(dye,.39),gum,.4):dye;
  const led=blend(dye,mark,.08,3),edge=blend(tone,mark,.085),deep=tint(tone,.62);
  const pos=[],nrm=[],col=[],faces=[],roles=[],uv=[];
@@ -49,7 +50,13 @@ export function pawShop35(b,p,x,z){
     uv[2*k]=min(1,length*.42);uv[2*k+1]=min(1,breadth*.42)
    }
    const dx=diff(k+stride*(i<n?1:wrap?1-n:0),k+stride*(i?-1:wrap?n-1:0));
-   const dy=diff(k+(j<m?1:loop?1-m:0),k-(j?1:loop?1-m:0));
+   let dy=diff(k+(j<m?1:loop?1-m:0),k-(j?1:loop?1-m:0));
+   // A lathed cap converges to one point. At its center take the tangent
+   // of the next ring, otherwise shader normalization produces black fans.
+   if(loop&&Math.hypot(...dy)<1e-8){
+    const near=k+(i<n?stride:-stride);
+    dy=diff(near+(j<m?1:1-m),near-(j?1:1-m))
+   }
    nrm.push(...unit(cross(dx,dy)))
   }
  }
@@ -156,10 +163,22 @@ export function pawShop35(b,p,x,z){
   const A=(t,w,h)=>at(t*tau,.061*w,h);
   const mount=(a,shift=0)=>(u,v,h)=>at(a+u/rx,v,h+shift);
   const n=wall?28:80;
-  binding(A,n,lit?led:deep,.012,blend(tone,liner,.34));
+  if(cut==='rope'){
+   // The woven core is round and flexible. A flat landing keeps the
+   // buckle, forged ring and sewn badge clear of the hand splice.
+   const tube=(q,r=.029,d=.015,f=0)=>t=>{
+    const a=tau*(.302+t*.506),theta=t*tau*13+q;
+    return at(a,r*cos(theta),d*sin(theta)+f)
+   };
+   pipe(t=>at(tau*(.302+t*.506),0,-.002),.042,deep,wall?20:58,wall?6:10);
+   for(let j=0;j<3;j++)pipe(tube(j*tau/3),.023,j===1?lit?led:mark:j?deep:tone,wall?41:108,wall?5:8);
+   if(!wall)pipe(tube(.28,.035,.022,.01),.004,lit?led:mark,156,5);
+   binding((t,v,d)=>at(tau*(.79+t*.54),v*.054,d),wall?18:53,lit?led:deep,.015,deep,tone);
+   for(const s of [-1,1])for(const a of [1.855,1.91])pipe(t=>at(s>0?a:-1.267+a-1.855,.059*cos(tau*t),.043*sin(tau*t)),.009,gum,wall?10:22,5);
+  }else binding(A,n,lit?led:deep,cut==='neoprene'?.028:.012,blend(tone,liner,.34));
   // Folded return and the keeper that locks the sliding end.
-  grid(wall?8:26,4,(t,v)=>at(.99+t*1.66,(v-.5)*.117,.006),deep);
-  for(const a of [.99,2.57]){
+  grid(wall?8:26,4,(t,v)=>at(.99+t*(cut==='rope'?.829:1.66),(v-.5)*.117,.006),deep);
+  for(const a of [.99,cut==='rope'?1.747:2.57]){
    const F=mount(a,.006);
    frame(F,.031,.063,0,.009,night);
    stroke(F,[[0,-.062,.004],[0,.062,.004]],.007,night)
@@ -174,12 +193,23 @@ export function pawShop35(b,p,x,z){
   badge(mount(.31),1.22);
   if(!wall){
    for(const s of [-1,1])for(let i=0;i<128;i++){
-    const a=tau*i/128;
+    const a=tau*i/128;if(cut==='rope'&&a>1.89&&a<5.04)continue;
     grid(1,1,(t,u)=>at(a+.031*t,s*(.049+u*.0021),.0015),blend(tone,mark,.18))
    }
   }
+  if(cut==='neoprene'){
+   // Soft rolled lining, wider than the shell. Reinforced reflective bar.
+   for(const s of [-1,1])pipe(t=>at(t*tau,.052*s,-.022),.018,deep,n,wall?5:10);
+   for(let j=0;j<12;j++)grid(1,1,(u,v)=>at(.522+j*.074+u*.03,-.019+u*.039+.01*v,.004),mark)
+  }
+  if(cut==='rope')return;
+  if(cut==='led'&&edition===0){
+   for(let s of [-1,1])pipe(t=>at(t*tau,.018*s,.002),.008,led,n,wall?4:6);
+   const F=mount(.758,.007);plate(F,.036,.051,.004,.015,black);frame(F,.021,.019,.011,.006,led);
+   return
+  }
   if(lit){
-   if(style===8)for(let i=0;i<30;i++)stroke(mount(i*tau/30,.003),[[-.012,-.024,0],[.014,0,0],[-.012,.024,0]],.004,led);
+   if(style===8||cut==='led'&&edition===1)for(let i=0;i<30;i++)stroke(mount(i*tau/30,.003),[[-.012,-.024,0],[.014,0,0],[-.012,.024,0]],.004,led);
    else for(const s of [-1,1]){
     const path=(t,z=0)=>at(t*tau,s*.019+z+(style===7?0:.015*sin(t*tau*(style===9?7:14))),.002);
     if(wall)grid(64,1,(t,v)=>path(t,(v-.5)*.008),led);
@@ -200,13 +230,13 @@ export function pawShop35(b,p,x,z){
    const c=style===5?mark:blend(tone,mark,.48);
    for(const s of [-1,1])grid(n,1,(t,u)=>at(t*tau,s*.031+u*.006,.002),c);
    if(style===2)for(let i=0;i<44;i++)for(let j=0;j<2;j++)grid(1,1,(t,u)=>at((i+(j+t)*.5)*tau/44,(u+j-1)*.029,.002),c);
-   if(style===1)grid(n,1,(t,u)=>at(t*tau,(u-.5)*.03,.002),c)
+   if(style===1&&edition===0)grid(n,1,(t,u)=>at(t*tau,(u-.5)*.03,.002),c)
   }else if(style===6)for(let i=0;i<48;i++)grid(wall?3:6,1,(t,u)=>
    at(i*tau/48+.029*cos(t*PI),(.001+.009*sin(t*PI))*(2*u-1),.002),mark)
  }
  function harness(){
   const active=lit?led:style===1?night:edge;
-  const broad=style===6||style===8,thin=style===2||style===3;
+  const broad=style===6||style===8,thin=style===3||!cut&&style===2;
   const width=thin?.032:broad?.041:.038;
   const rgb=style===3?blend(dye,mark,.24):tone;
   // The soft top piece curves over the shoulders. Scallops cradle both
@@ -258,6 +288,48 @@ export function pawShop35(b,p,x,z){
    if(!front)buckle(R(.265),width/.057,style===6?tint(deep,.57,2):night);
    if(front&&!wall)frame(R(.302),.011,width+.004,.002,.005,night)
   }
+  if(cut==='mesh'||cut==='trail'){
+   // Ventilated spacer fabric and a softly shaped sternum support.
+   for(const side of [-1,1]){
+    const panel=(t,v,h)=>{
+     // Follow the fore strap from its adjuster down to the belly. Only
+     // the inside edge rises to meet the Y-shaped sternum panel.
+     const q=.5+.5*v,w=.024+.079*sin(t*PI),a=.09+t*.13;
+     const z=.153+.043*sin(t*PI)-.041*t;
+     return [a+w*q,.142-.242*t-.073*q*(1-t),(z+.029*sin(t*PI)-q*q*(.009+.062*sin(t*PI))+h)*side]
+    };
+    binding(panel,wall?9:21,lit?led:deep,cut==='mesh'?.009:.017,night,tone);
+    if(cut==='mesh'){
+     if(!wall)for(let j=0;j<7;j++)for(let k=0;k<4;k++){
+      const a=.125+j*.121,r=.346*(k-1.24)+.069*(j%2);
+      grid(4,3,(u,v)=>panel(a+.022*cos(u*tau)*v,r+.094*sin(u*tau)*v,.003),night,true)
+     }
+    }else for(const s of [-1,1])pipe(t=>panel(t,s*.69,.001),.0038,lit?led:mark,wall?9:19,5)
+   }
+  }
+  if(cut==='saddle')for(const side of [-1,1]){
+   // Separate panniers with turned-under side gussets, a padded flap,
+   // front stash pocket, zip pull and two independent webbing closures.
+   const pocket=(a,v,h)=>[-.081+a,.031+v,side*(.209+h-.78*v*v)];
+   plate(pocket,.176,.117,.006,.106,deep,.04);
+   const facia=(a,v,h)=>pocket(a,v-.028,.057+h);
+   plate(facia,.161,.074,.008,.034,tone,.027);
+   frame(facia,.159,.072,.023,.006,lit?led:deep);
+   const flap=(a,v,h)=>pocket(a,v+.073,.07+h);
+   plate(flap,.176,.047,0,.027,edge,.021);
+   pipe(t=>flap((t-.5)*.337,-.03,.017),.004,lit?led:mark,3,5);
+   for(const s of [-1,1]){
+    const buckleSeat=(a,v,h)=>pocket(.105*s+a,v,.09+h);
+    plate(buckleSeat,.021,.095,0,.013,night,.007);
+    buckle((a,v,h)=>buckleSeat(v,a-.017,h+.008),.467,gum)
+   }
+   badge((a,v,h)=>facia(a,v,h+.026),.943);
+   if(edition>0)frame((a,v,h)=>flap(a-.061,v-.025,h+.025),.01,.022,0,.005,nickel)
+  }
+  if(cut==='saddle'||cut==='trail'){
+   const lift=spline([[-.17,.202,0],[-.147,.288,0],[-.091,.301,0],[.042,.301,0],[.074,.222,0]]);
+   pipe(lift,.011,gum,wall?12:25,wall?5:8);pipe(t=>lift(.31+.384*t),.017,active,8,6)
+  }
   // D ring on top webbing. A separate lower ring is sewn to the chest.
   const bridge=(a,h,d)=>saddle((a+.191)/.329,h/.172,d);
   const F=(u,v,h)=>bridge(-.106-u,v,h+.018);
@@ -278,7 +350,7 @@ export function pawShop35(b,p,x,z){
   const cut=(q,t,d=0,s=1)=>{
    const a=cos(q),c=sin(q),tail=-.392+.302*smooth((q-.58)/2.18);
    const stretch=.004*cos(q*4+t*23)*sin(PI*t)**2;
-   const stitch=puff?.011*Math.abs(sin(t*22)):life?.008*Math.abs(sin(t*15)):.002*cos(t*45);
+   const stitch=puff?.023*Math.pow(abs(sin(t*PI*7)),.66):life?.017*Math.abs(sin(t*15)):.002*cos(t*45);
    const path=spline([
     [tail,.042+.158*a,.127*c],
     [mix(tail,.11,.52),.005+.208*a,.166*c],
@@ -325,7 +397,28 @@ export function pawShop35(b,p,x,z){
      grid(1,1,(u,v)=>A(.744+(i+u*.56)*.049,.332+s*v*.002,.015),night)
    }
    if(slick||lit)pipe(u=>A(mix(.32,1.42,u),.047,.003),.004,piping,16);
-   if(life)for(const h of [.118,.203])grid(2,12,(t,u)=>A(.154+1.177*u,h+t*.029,.004),mark)
+   if(puff)for(let j=1;j<6;j++)pipe(u=>A(u*1.47,j/7,-.001),.0021,deep,wall?7:16,4);
+   if(p.trail37==='wind'||slick){
+    // Storm yoke and raised reflective seam.
+    const slash=(t,w,h)=>A(.071+t*1.296,.114+w*.079+(slick?0:.097*t),.01+h);
+    binding(slash,wall?7:16,piping,.006,night,slick?shell:edge);
+    pipe(t=>slash(t,.78,.004),.005,lit?led:mark,wall?8:19,6)
+   }
+   if(p.trail37==='fleece'){
+    binding((t,w,h)=>A(.053+t*1.52,.037+w*.046,.007+h),wall?9:17,night,.006,night,deep);
+    for(let j=0;j<4;j++)pipe(t=>A(.109+t*1.233,.012+j*.021,.009),.0035,edge,wall?8:17,5)
+   }
+   if(life){
+    // Segmented high buoyancy foam with reflective side rails.
+    const a=(t,v,d)=>A(t*1.24+.196,.144+v*.119,.027+d);
+    binding(a,wall?8:19,deep,.023,night,tone);
+    for(const s of [-1,1])pipe(t=>a(t,.69*s,.001),.009,lit?led:mark,wall?8:19,6);
+    binding((t,w,d)=>A(t*PI,.092+w*.031,.031+d),wall?10:22,black,.008,night,gum);
+    buckle((u,v,h)=>A(1.12+v*4,.091+u*1.6,.034+h),.381,gum);
+    if(edition>0)badge((u,v,h)=>a(.612-3.1*v,u*11.7,.004+h),.741);
+    pipe(t=>A(.35+t*1.117,.926,.006),.009,lit?led:mark,12,6)
+   }
+   if(life)for(const h of [.118,.203])grid(2,12,(t,u)=>A(.154+1.177*u,h+t*.029,.029),mark)
   }
   // The neck opening rises from the chest along the dog's neck axis.
   const collar=(u,v,h)=>{
@@ -333,17 +426,36 @@ export function pawShop35(b,p,x,z){
    return [.274+.055*t-a*.757*r,.139+.087*t+a*.69*r,d*r]
   };
   binding(collar,wall?15:48,piping,.017,night,shell);
+  if(slick||p.trail37==='fleece'){
+   for(const v of [.43,.69])pipe(t=>collar(t,v,.007),slick?.007:.012,lit?led:edge,wall?15:38,6)
+  }
   grid(wall?12:32,3,(u,v)=>cut(.076*(v*2-1),u,.007),black);
   if(!wall)for(let j=0;j<40;j++)grid(1,1,(u,v)=>cut((u-.5)*.071,(j+v*.48)/40,.012),tint(nickel,.62));
-  const C=(a,b,h)=>add(cut(0,.308,.021),[a,h,b]);
+  if(life){
+   const handle=spline([cut(0,.149,.018),[-.26,.301,0],[-.201,.309,0],[-.063,.307,0],cut(0,.461,.018)]);
+   pipe(handle,.018,gum,wall?12:24,wall?5:8);pipe(t=>handle(.347+.323*t),.022,lit?led:night,8,8);
+   if(!wall)for(const s of [-1,1])pipe(t=>add(handle(.323+.411*t),[0,.015,.013*s]),.002,mark,7,5)
+  }
+  const C=(a,b,h)=>add(cut(0,life?.474:.308,.021),[a,h,b]);
   plate(C,.026,.033,0,.013,gum,.004);
   dRing((a,b,h)=>C(-a,b,h+.007),.604);
   const pull=(a,b,h)=>add(cut(0,.855,.008),[a,h+.47*a,b]);
   plate(pull,.027,.015,0,.014,black);
   frame((a,b,d)=>pull(a-.035,b,d+.003),.028,.011,.003,.005,nickel)
  }
- if(p.slot==='harness')harness();
+ if(cut&&!['harness','collar','apparel'].includes(p.slot)){
+  outdoor37(p,{pipe,grid,badge,plate,dRing,buckle,binding,stroke,frame,night,dye,edge,tone,led,deep,lit,wall,shade,blend,spline,mix,mark,liner,black,nickel,gum});
+ }else if(p.slot==='harness')harness();
  else if(p.slot==='collar')collar();
  else jacket();
+ // The shelf placement and the orbit camera share a centered pivot.
+ if(cut){
+  const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<pos.length;i++){const k=i%3;low[k]=min(low[k],pos[i]);high[k]=max(high[k],pos[i])}
+  for(let k=0;k<3;k++){
+   const offset=[x,1.185,z][k]-(high[k]+low[k])/2;
+   for(let i=k;i<pos.length;i+=3)pos[i]+=offset
+  }
+ }
  b.patch35(pos,nrm,col,faces,roles,uv)
 }

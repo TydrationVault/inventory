@@ -332,60 +332,35 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
 }
 function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,shelf,place}){
  const {box,tube,ball,torus}=b;
- const by=k=>list.find(p=>p.sku===k);
+ const by=k=>list.find(p=>p.department===k);
  const departments=aisles33.filter(p=>p.shop==='paws');
  const bay=key=>departments.find(q=>q.department===key);
- const stock=key=>pawsStock33.filter(p=>pawsDepartment33(p)===key);
+ const stock=key=>pawsStock33.filter(p=>p.trail37&&pawsDepartment33(p)===key);
  for(const q of departments){
   const s=Math.sign(q.x-X),w=q.hit19[2]*2;
   if(abs(q.x-X)<3)continue;
-  if(q.department!=='groom')cabinet(b,s,q.z,w-.025);
+  cabinet(b,s,q.z,w-.025);
   banner(s,q.z,q.name.toUpperCase(),w-.182)
  }
  banner(-1,-39.804,'ROSIE    /    TRAINING',4.391);
- // The play wall has open wicker baskets and elevated demo shelves.
- for(const [i,k] of ['tennis','chew'].entries()){
-  const p=by(k),z=bay('toys').z+(i-.5)*1.32;
-  tag(-1,z,i?'TUG & CHEW':'FETCH',1.17);
-  for(const h of [.351,1.287,1.952]){
-   box(-4.337,h,z,1.084,.063,1.302,linen);box(-3.812,h-.029,z,.061,.044,1.302,light)
-  }
-  // Basket rim, reed stake and woven banding.
-  tube(-4.297,.388,z,-4.297,.891,z,.319,.473,'rope:#c89352',20);
-  for(let j=0;j<8;j++)torus(-4.297,.404+j*.069,z,.321+j*.022,.023,j%2?'rope:#e9aa61':'rope:#f0c784',PI/2,0,0,20);
-  for(let n=0;n<18;n++){
-   const c=cos(n*tau/18),s=sin(n*tau/18);
-   tube(-4.297+.32*c,.414,z+.32*s,-4.297+.478*c,.903,z+.478*s,.017,.016,walnut,5)
-  }
-  for(let j=0;j<7;j++){
-   const h=.883+(j===6?.112:0),a=tau*j/6;
-   const r=j===6?0:.272;
-   if(i===0)ball(-4.297+r*cos(a),h,z+r*sin(a),.131,.131,.131,'fabric:'+(j%2?colors[j]:p.color),10);
-   else if(j<3)pet(p,-4.509+j*.184,h+.052,z,.09*j,.761,j%2?p.color:colors[2*i+j-1])
-  }
-  const toys=stock('toys');
-  place(pet(i?by('rope'):toys[4],0,0,0,PI),-4.27,1.327,z,.692,.482,1.08);
-  for(let j=0;j<3;j++)place(pet(toys[3*i+j],0,0,0,PI),-4.26,1.991,z+(j-1)*.398,.613,.343,.323)
- }
- // Three tiers of treats, ceramics and travel dishes, with brushed brass lips.
- for(const key of ['treat','bowls','apparel','beds']){
-  const q=bay(key),s=Math.sign(q.x-X),w=q.hit19[2]*2;
-  const items=stock(key),beds=key==='beds',coats=key==='apparel';
-  if(coats)items.unshift(...items.splice(8,4));
-  if(key==='treat')items.unshift(by('treat'));
-  if(beds)items.unshift(by('bed'));
-  const n=coats?4:2,rows=coats||beds?2:3;
-  tag(s,q.z,({beds:'REST & RELAX',treat:'TRAINING SNACKS',bowls:'FOOD & WATER',apparel:'COATS & KNITS'})[key],w*.82);
+ // Each bay has an illuminated ash shelf and brass edge. The upper
+ // rail leaves the compartment in front of Rosie's practice mat open.
+ const ranges={
+  travel:['FETCH   /   FEED   /   CLIP',3,3],boots:['ALL TERRAIN',3,2],
+  life:['RESCUE   /   FLOAT',3,2],apparel:['WIND   /   RAIN   /   COLD',4,2],
+  beds:['CAMP ROLLS',2,2],tents:['BEACH   /   TRAIL',2,2]
+ };
+ for(const [key,[label,n,rows]] of Object.entries(ranges)){
+  const q=bay(key),s=Math.sign(q.x-X),w=q.hit19[2]*2,items=stock(key);
+  tag(s,q.z,label,w*.8);
   for(let i=0;i<rows;i++){
-   const y=.318+i*(2.058/rows);
-   shelf(s,y,q.z,w-.153);
-   if(coats)tube(s*4.294,y+.801,q.z-w*.5+.058,s*4.294,y+.801,q.z+w*.5-.058,.017,.017,gold,8);
+   const h=2.17/rows,y=.29+i*h,u=(w-.23)/n;
+   shelf(s,y,q.z,w-.151);
    for(let j=0;j<n;j++){
-    const u=(w-.21)/n,z=q.z+(j-(n-1)*.5)*u;
-    const p=items[(i*n+j)%items.length];
-    const f=pet(p,0,0,0,coats&&p.style33>8?-PI/2+.28:s===1?0:PI,1,i*n+j>=items.length?colors[2*j+i]:p.color);
-    if(coats)place(f,4.295*s,y+.835,z,.828,.783,u-.069,true);
-    else place(f,4.295*s,y+.004,z,.828,2.058/rows-.174,u-.069)
+    const slot=i*n+j,p=items[slot%items.length],z=q.z+(j-(n-1)*.5)*u;
+    const f=pet(p,0,0,0,-s*PI/2+(j%2?-.28:.26),1,slot<items.length?p.color:'#2eafaa');
+    place(f,4.273*s,y+.01,z,.857,h-.146,u-.071);
+    box(s*3.795,y-.047,z,.021,.066,.146,slot<items.length&&p.price>=8000?gold:trim)
    }
   }
  }
@@ -413,15 +388,13 @@ function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,she
    const p=by(k);
    for(let i=0;i<8;i++)for(let j=0;j<5;j++)
     box(cx+.043*v,.58+.192*i,p.z-.596+j*.291,.013,.036,.036,ink);
-   const variants=[p,...stock(k)];
-   if(k==='collar')variants.push(by('designer'));
-   if(k!=='leash')variants.sort((a,b)=>Number(!a.rail35&&(a.style33||0)>0&&a.price<8000&&a.sku!=='tidetrek')-Number(!b.rail35&&(b.style33||0)>0&&b.price<8000&&b.sku!=='tidetrek'));
+   const variants=stock(k);
    for(let i=0;i<2;i++)for(let j=-1;j<=1;j++){
     const z=p.z+j*.501,y=1.832-i*.951;
-    const item=variants[(i*3+j+1+(v===1?3:0))%variants.length];
+    const item=variants[(i*3+j+1+(v===1?6:0))%variants.length];
     tube(cx,y,z,cx+v*.364,y,z,.02,.019,gold,8);
     tube(cx+v*.341,y-.002,z,cx+v*.34,y+.039,z,.018,.018,gold,8);
-    const f=pet(item,0,0,0,k==='leash'?0:v*PI/2+.27);
+    const f=pet(item,0,0,0,k==='leash'?v*PI/2:v*PI/2+.27);
     if(k==='collar')f.rotation.x=.56;
     place(f,cx+v*.265,y+.029,z,.373,.635,.432,true)
    }
@@ -429,137 +402,6 @@ function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,she
    box(cx+.053*v,2.281,p.z,.019,.424,1.502,trim);
    sign(bay(k).name.toUpperCase(),cx+.065*v,2.287,p.z,1.366,.352,'#132c3e',theme,PI*v/2)
   }
- }
- // Diamond in the centre, flanked by the new jewellery on velvet busts.
- const charms=stock('charm'),jewels=bay('charm');
- tag(1,jewels.z,'FINE JEWELLERY',2.061);
- for(let i=0;i<2;i++){
-  const y=.476+1.001*i;
-  shelf(1,y,jewels.z,2.489);
-  for(let j=-1;j<=1;j++){
-   const z=jewels.z+j*.779,x=4.271;
-   for(const [h,H,r,R,col] of [[0,.035,.325,.329,gold],[.035,.139,.329,.301,'fabric:#452c51'],[.139,.165,.303,.302,gold]])
-    tube(x,y+h,z,x,y+H,z,r,R,col,20);
-   ball(x,y+.375,z,.201,.29,.237,'fabric:#382741',16);
-   torus(x,y+.467,z,.224,.012,gold,PI/2,0,0,18);
-   if(!i&&!j)pet(by('charm'),x-.247,y+.262,z,0,.692);
-   else place(pet(charms[i?3+j:j<0?0:1],0,0,0),x-.23,y+.224,z,.127,.271,.282)
-  }
- }
- // Hydrotherapy basin, recessed stainless liner, sprayer and backsplash.
- const steel='metal:#bcd1d4',rim='metal:#e2edf4';
- const bath=by('bath'),clip=by('trim');
- for(const p of [bath,clip]){
-  const z=p.z;
-  box(4.957,1.302,z,.08,2.553,2.009,'paint:#bed7cc');
-  for(let j=0;j<9;j++)for(let i=0;i<6;i++)
-    box(4.901,.621+j*.197,z-.804+i*.313,.043,.188,.301,(i+j)%2?'glass:#e8f7ef':'glass:#8dd9c5');
-  box(4.447,1.977,z,.802,.085,1.884,oak);
-  box(4.05,1.945,z,.038,.032,1.867,light);
-  for(let j=0;j<7;j++){
-   const h=.201+.126*(j%3)/2,u=z-.751+j*.239;
-   tube(4.312,2.03,u,4.312,2.03+h,u,.09,.085,'paint:'+colors[j]);
-   tube(4.312,2.03+h,u,4.312,2.093+h,u,.036,.038,ink);
-   tube(4.312,2.096,u,4.312,2.161,u,.093,.09,linen)
-  }
-  for(const s of [-1,1])for(const q of [-1,1]){
-   const top=p===bath?.54:.801;
-   tube(4.28+.39*s,.06,z+.771*q,4.28+.39*s,top,z+.771*q,.041,.041,steel);
-   ball(4.28+.39*s,.081,z+.771*q,.077,.063,.071,ink)
-  }
- }
- box(4.28,.52,bath.z,1.10,.076,1.89,steel);
- box(4.28,.583,bath.z,.963,.06,1.764,'glow:#72cadd');
- for(const s of [-1,1]){
-  box(4.28,.692,bath.z+s*.916,1.09,.372,.052,steel);
-  box(4.28+.516*s,.678,bath.z,.051,.34,1.823,steel);
-  tube(4.28+.516*s,.865,bath.z-.914,4.28+.516*s,.865,bath.z+.914,.033,.033,rim);
-  tube(4.28-.528,.865,bath.z+s*.91,4.28+.531,.865,bath.z+s*.91,.035,.035,rim);
-  box(4.28-.547,.67,bath.z+s*.851,.023,.201,.034,iron)
- }
- // Fresnel foam on the surface. Each soap film is a single orientable
- // quad with a view-dependent rim and highlights. One draw for the basin.
- const position=[],uv=[],index=[],radius=[];
- for(let j=0;j<86;j++){
-  const a=j*2.39996,r=.023+.049*((j*.38196)%1),h=.048*cos(2.48*a);
-  const center=[.365*sin(a)+.029*cos(8*a),.654+h,-.702*cos(2*a)+.067*sin(a)];
-  for(let v=0;v<4;v++){
-   position.push(...center);uv.push(v&1?1:-1,v&2?1:-1);radius.push(r)
-  }
-  const u=4*j;index.push(u,u+1,u+2,u+1,u+3,u+2)
- }
- const foam=new T.BufferGeometry();
- for(const [attr,data,n] of [['position',position,3],['uv',uv,2],['radius',radius,1]])
-  foam.setAttribute(attr,new T.BufferAttribute(Float32Array.from(data),n));
- foam.setIndex(index);
- const soap=new T.ShaderMaterial({
-  transparent:true,depthWrite:false,uniforms:{clock:{value:0}},
-  vertexShader:`attribute float radius;
-   uniform float clock;
-   varying vec2 at;varying float seed;
-   void main(){
-    at=uv;seed=radius*186.;
-    float phase=clock*.19+seed;
-    vec3 p=position;
-    float scale=.94+.06*sin(phase*6.);
-    if(seed>11.){
-     float t=fract(phase);
-     p.y+=t*.476;
-     p.x+=sin(phase*6.28)*.061;
-     p.z+=cos(phase*6.28)*.045;
-     scale*=1.-smoothstep(.74,1.,t);
-    }else p.y+=.013*sin(phase*4.);
-    vec4 pt=modelViewMatrix*vec4(p,1.);
-    pt.xy+=uv*radius*scale;
-    gl_Position=projectionMatrix*pt;
-   }`,
-  fragmentShader:`varying vec2 at;varying float seed;
-   void main(){
-    float r=length(at);if(r>1.)discard;
-    float f=smoothstep(.64,.99,r),g=1.-smoothstep(.08,.29,length((at-vec2(-.4,.47))*vec2(.77,1.28)));
-    g+=1.-smoothstep(.02,.125,length(at-vec2(.49,-.57)));
-    vec3 col=.83+.17*cos(vec3(.04,2.,4.1)+at.y*3.84+seed);
-    gl_FragColor=vec4(col+g,(.124+.632*f+g)*(1.-smoothstep(.951,1.,r)));
-   }`
- });
- const suds=new T.Mesh(foam,soap);
- suds.userData.clock20=soap.uniforms.clock;
- suds.position.set(X+4.28,0,bath.z);scene.add(suds);models.push(suds);
- // Curved rubber hose and wall sprayer.
- for(let i=0;i<18;i++){
-  const bend=j=>[4.753-.233*sin(PI*j/18),1.553-.594*sin(PI*j/18),-31.804+j*.082];
-  tube(...bend(i),...bend(i+1),.018,.018,iron,7)
- }
- tube(4.914,1.553,-30.328,4.753,1.553,-30.328,.078,.041,steel);
- tube(4.754,1.553,-31.804,4.929,1.553,-31.804,.063,.091,steel);
- tube(4.75,1.569,-31.78,4.528,1.394,-31.67,.041,.034,steel);
- tube(4.751,1.535,-31.79,4.582,1.504,-31.773,.055,.107,rim);
- tube(4.581,1.504,-31.773,4.55,1.49,-31.773,.101,.102,iron);
- for(let j=0;j<8;j++)ball(4.535-.021*cos(j*PI/4),1.486+.069*cos(j*PI/4),-31.773+.067*sin(j*PI/4),.009,.011,.011,silver,6);
- tube(4.634,1.741,-33.635,4.76,1.866,-33.635,.021,.023,gold);
- for(let i=-1;i<=1;i++)tube(4.916,1.158,-30.774+i*.231,4.723,1.154,-30.774+i*.231,.041,.054,steel);
- // Raised grooming table, dryer, comb and slicker brushes.
- box(4.28,.773,clip.z,1.125,.081,1.889,steel);
- box(4.28,.823,clip.z,1.113,.033,1.854,'rubber:#15777e');
- for(const z of [-33.801,-32.315])tube(4.764,.811,z,4.764,1.87,z,.021,.021,steel);
- tube(4.764,1.866,-33.802,4.764,1.866,-32.315,.023,.023,gold);
- tube(4.634,1.667,-33.678,4.634,1.667,-33.337,.14,.102,ink);
- tube(4.634,1.667,-33.332,4.634,1.667,-33.177,.101,.061,aqua);
- tube(4.634,1.567,-33.52,4.636,1.346,-33.551,.051,.063,aqua);
- for(let j=0;j<3;j++){
-  const z=-32.866+j*.189;
-  tube(4.673,1.454,z,4.673,1.839,z,.029,.024,walnut);
-  torus(4.673,1.824,z,.046,.012,gold,0,PI/2);
-  ball(4.666,1.394,z,.056,.121,.076,j===1?aqua:oak,12);
-  for(let i=0;i<5;i++)tube(4.633,1.331+i*.031,z,4.547,1.331+i*.031,z,.011,.011,white,6)
- }
- // Grooming services stay directly above their original stations.
- const polish=[by('nails'),by('sparkle')];
- for(const [i,p] of polish.entries()){
-  const z=[bath,clip][i].z;
-  for(const side of [-1,1])box(4.492,2.414,z+.875*side,.623,.071,.033,gold);
-  shelf(1,2.497,z,1.898);
-  for(let j=-1;j<=1;j++)place(pet(j===0?p:stock('groom')[i*2+(j+1)/2],0,0,0),4.234,2.501,z+j*.573,.565,.47,.453)
  }
  // Rosie's agility mat stays clear all the way to the trainer. Practice
  // hoop and ground poles are stowed at the edges, off the approach.

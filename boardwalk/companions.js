@@ -1,3 +1,4 @@
+import {travel37} from './retail-pets19.js';
 import {finish34} from './pbr34.js';
 import {swap34} from './models34.js';
 import {model33} from './paws-design33.js';
@@ -71,6 +72,10 @@ export function lesson({scene,m,signal,audio,refresh}){
 function feedingBowl(scene,item){
  const bowl=new T.Group(),food=new T.Group(),rim=batch(),bites=batch();
  scene.add(bowl);bowl.add(food);bowl.visible=false;bowl.name='Pet dinner';
+ if(item?.trail37){
+  const dish=travel37(item);
+  dish.scale.setScalar(1.37);bowl.add(dish)
+ }else{
  if(item)model33(rim,item);
  else{
  rim.tube(0,0,0,0,.036,0,.20,.20,0x113b51,24);
@@ -80,11 +85,13 @@ function feedingBowl(scene,item){
  rim.tube(0,.148,0,0,.149,0,.148,.148,0x254a58,24);
  }
  const shape=rim.mesh(bowl);if(item){finish34(shape.material,item,'hardware',shape);swap34(shape,item)}
+ }
  for(let i=0;i<29;i++){
   const t=i*2.399963,r=.124*Math.sqrt(i/29),h=.067-.056*r/.124;
   bites.box(Math.sin(t)*r,h,Math.cos(t)*r,.035,.034,.03,[0xffb145,0xba6330,0xe08738,0xf8d281][i%4])
  }
- bites.mesh(food);food.position.y=.15;
+ bites.mesh(food);food.position.y=item?.trail37?.105:.15;
+ if(item?.trail37)food.children[0].scale.setScalar(.79);
  return {bowl,food}
 }
 const unit=n=>Math.min(1,Math.max(0,n)),ease=n=>unit(n)**2*(3-2*unit(n));
@@ -250,7 +257,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  function try19(item){
   const pet=pets.get(me),key=pet?.key||'german_shepherd',rig=petArt(breeds[key],{signal});
   const group=new T.Group();group.add(rig.group);
-  const rows=(window.bwStreet17?.gear?.(me)||[]).filter(g=>g.shop!=='city'&&g.slot!==item.slot&&g.slot!=='toy');
+  const rows=(window.bwStreet17?.gear?.(me)||[]).filter(g=>g.shop!=='city'&&g.slot!==item.slot&&g.slot!=='toy'&&!(item.slot==='apparel'&&g.slot==='harness'||item.slot==='harness'&&g.slot==='apparel'));
   const d={displayName:pet?.displayName,baseCollar:pet?.baseCollar,rig,g:rig.group,key,preview19:[...rows,item]};
   const kit=dogKit17(group,d,me);
   let time=.5,closed=false;
@@ -516,7 +523,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     b.tube(side*.12,end*.045,-.04,side*.12,end*.045,.04,.055,.055,0xffbe59,10);
    for(const x of [-.055,0,.055])b.box(x,0,.038,.018,.018,.012,0x98501d);
    const snack=b.mesh(bone);p.g.add(bone);p.biscuit=bone;
-   if(p.kit.gear.treat){
+   if(p.kit.gear.treat&&!p.kit.gear.treat.trail37){
     finish34(snack.material,p.kit.gear.treat,'fabric',snack);
     swap34(snack,p.kit.gear.treat)
    }

@@ -95,16 +95,16 @@ export function tack34(target,skin,item,mounts){
  const tier=tier34(item),pos=[],index=[],ids=[],weights=[],kinds=[];
  const {bones,rig}=skin.material?.uniforms||{};
  for(const {type,at,bind} of mounts){
-  const data=hardware(tier,type),start=pos.length/3;
+  const data=hardware(tier,type==='front'?'ring':type),start=pos.length/3;
   for(let i=0;i<data.pos.length;i+=3){
    pos.push(...at(data.pos[i],data.pos[i+1],data.pos[i+2]).toArray());
    if(bones){ids.push(...bind.ids);weights.push(...bind.wts)}
   }
   for(const n of data.indices)index.push(start+n);
   kinds.push(...data.kind);
-  if(type==='ring'){
+  if(type==='ring'||type==='front'){
    const socket={...bind,p:at(0,0,.03)};
-   target.userData.eye34=out=>locate(skin,socket,out)
+   target.userData[type==='ring'?'eye34':'front37']=out=>locate(skin,socket,out)
   }
  }
  const g=new T.BufferGeometry();

@@ -11,7 +11,9 @@ const cuts={
  rottweiler:[.439,.155,.3,.996],frenchie:[.213,.126,.262,.866]
 };
 const {PI,cos,sin,abs}=Math;
-function pattern(id,source,jacket){
+function pattern(id,source,jacket,trail){
+ const floating=trail==='float',bags=trail==='saddle',air=trail==='mesh',puffer=trail==='puffer';
+ const thick=puffer||floating;
  const packed=!!source.material.uniforms.bones;
  const [cy,rise,run,pitch]=packed?cuts[id]:[0,.06,.33,.8],unit=id==='frenchie'&&packed?.58:1;
  const pos=[],uv=[],idx=[],weights=[],joints=[],layers=[];
@@ -83,7 +85,7 @@ function pattern(id,source,jacket){
    const h=i/steps,x=Math.max(-1,Math.min(1,2*(j-1)/across-1));
    const [t,a]=route(h,x),{p,ray,ids,wts}=trace(t,a),k=pos.length/3;
    const side=j===0||j===across+2;
-   const lift=depth+(side?-roll:.0012*(1-x*x));
+   const lift=(typeof depth==='function'?depth(h,x):depth)+(side?-roll:.0012*(1-x*x));
    pos.push(...p.addScaledVector(ray,lift*unit).toArray());
    weights.push(...wts);joints.push(...ids);uv.push(x,h);layers.push(kind,side?0:1);
    if(i&&j)idx.push(k-across-4,k-across-3,k,k-across-4,k,k-1)
@@ -105,23 +107,51 @@ function pattern(id,source,jacket){
   // Scalloped rear, narrow behind the armpit, then flare ahead of each
   // foreleg. Bridge the legs on the sternum with a separate padded bib.
   const route=(h,x)=>{
-   const start=(-.294+.105*x*x)/(1.2*(run-.04));
+   const start=((floating?-.276:trail==='slicker'?-.324:-.294)+.105*x*x)/(1.2*(run-.04));
    const t=start+(.891-start)*h;
    const opening=packed?Math.exp(-(((t-.4)/.225)**2)):1.31*Math.exp(-(((t-.535)/.31)**2));
    return [t,x*(2.45-.94*opening+.48*Math.tanh(3.4*t)-(packed?0:.42*Math.exp(-(((t+.5)/.31)**2))))]
   };
-  cut(3,40,34,route,.0085,.006);
-  cut(4,12,42,(u,x)=>[.771+.157*u+.013*cos(PI*x),x*PI],.012,.008);
-  cut(5,32,4,(u,x)=>[(-.281/(1.2*(run-.04)))*(1-u)+.922*u,x*.057],.016,.006);
-  hardware('pull',.69,.08,0,.017,.8);
+  const wall=thick?.026:.011;
+  cut(3,puffer?68:42,36,route,(u,x)=>wall+(puffer?.012*Math.sin(PI*8*u)**2:floating?.012*(1-x*x):0),wall-.003);
+  // Raised collar with soft binding. A detachable flotation panel keeps
+  // the head up and closes across the chest ahead of the leg windows.
+  cut(4,12,42,(u,x)=>[.738+.166*u+.013*cos(PI*x),x*PI],floating?.034:wall+.004,floating?.031:.012);
+  if(floating){
+   for(const s of [-1,1]){
+    cut(3,14,10,(u,x)=>[.56+.26*u,s*(2.53+x*.52)],(u,x)=>.025+.014*(1-x*x),.023);
+    cut(7,28,3,(u,x)=>[-.717+1.31*u,s*(.997+x*.097)],.042,.018)
+   }
+  }else{
+   cut(5,32,4,(u,x)=>[(-.281/(1.2*(run-.04)))*(1-u)+.886*u,x*.052],wall+(puffer?.013:.006),.009);
+   hardware('pull',.686,.063,0,wall+.014,.84)
+  }
   for(const s of [-1,1]){
-   cut(6,20,4,(u,x)=>[.006+.62*u+x*.037,u*1.595*s],.014,.004);
-   hardware('slider',.396,1.01*s,.67*s,.016,.89)
+   cut(6,20,4,(u,x)=>[.006+.724*u+x*.037,u*1.928*s],wall+(thick?.015:.007),.007);
+   hardware('slider',.388,1.01*s,.67*s,wall+(thick?.017:.009),.89)
   }
  }else{
   // Hourglass shoulder pad and two wide chest straps. No horizontal
   // crossbar through the leg windows.
-  cut(1,24,10,(u,x)=>[-.155+.961*u+.04*x*x*(1-2*u),x*(.65-.29*sin(PI*u))],.012,.008);
+  cut(1,28,14,(u,x)=>[-.155+.961*u+.04*x*x*(1-2*u),x*(air?.97-.22*sin(PI*u):.69-.29*sin(PI*u))],.012,.008);
+  if(air)for(const s of [-1,1]){
+   cut(1,18,10,(u,x)=>[.106+.477*u,x*(.21-.08*cos(PI*u))+(1.3-.35*sin(PI*u))*s],.014,.009)
+  }
+  if(bags){
+   cut(1,22,28,(u,x)=>[-.645+.858*u+.046*x*x*(1-2*u),x*1.61],.013,.009);
+   for(const s of [-1,1]){
+    // Bellows panels on both sides. Their depth falls away around the
+    // corners. Separate raised lids, lash tabs, reflective tape and pulls.
+    const flap=(u,x)=>[-.62+.813*u+.064*x*x*(1-2*u),s*(1.241+x*.587)];
+    cut(8,23,16,flap,(u,x)=>.062+.019*(1-x*x)*sin(PI*u),.053);
+    cut(9,21,8,(u,x)=>flap(u,-.62+.45*x),.091,.032);
+    cut(7,19,2,(u,x)=>flap(.052+.896*u,-.36+.055*x),.094,.006);
+    for(const t of [.22,.78]){
+     cut(6,14,3,(u,x)=>flap(t+.047*x,-.71+1.52*u),.096,.038);
+     hardware('buckle',...flap(t,.147),0,.096,.91)
+    }
+   }
+  }
   cut(2,60,6,(u,x)=>[(packed?.705:.784)+x*.058+.036*cos(tau*u),tau*u],.009,.005);
   for(const s of [-1,1])hardware('slider',packed?.717:.795,1.27*s,0,.011,1);
   hardware('badge',.346,0,0,.014,1);
@@ -132,19 +162,41 @@ function pattern(id,source,jacket){
   const width=.194+.67*Math.min(1,((t-.337)/.325)**2);
   return [t,PI+x*width]
  },jacket?.010:.013,.006);
- const height=jacket?.019:.013;
- cut(jacket?6:2,64,6,(u,x)=>[x*(jacket?.044:.059)+.018*cos(tau*u),tau*u],height,.004);
+ const height=thick?.044:jacket?.021:.016;
+ // The bulky upper panels stop short of the belly. Ease the girth
+ // straps back down to the breast plate instead of bridging empty air.
+ const cinch=u=>{
+  const f=Math.max(0,Math.min(1,(-cos(tau*u)-.39)*2.02));
+  return height+(jacket?.013-height:-.003)*f*f*(3-2*f)
+ };
+ if(floating||bags){
+  const z=floating?-.534:-.588;
+  cut(6,54,5,(u,x)=>[z+x*.061,tau*u],(u,x)=>floating?cinch(u)-.003:.013-.004*Math.max(0,-cos(tau*u)),.009);
+  if(floating)for(const s of [-1,1])hardware('buckle',z,1.37*s,0,.041,1.14)
+ }
+ cut(jacket?6:2,64,6,(u,x)=>[x*(jacket?.044:.059)+.018*cos(tau*u),tau*u],cinch,.005);
  for(const s of [-1,1]){
   hardware('buckle',0,1.28*s,0,height+.001,jacket?.91:1.06);
   if(!jacket)hardware('slider',-.011,2.08*s,0,height+.001,1.12)
  }
- hardware('ring',.018,0,0,height+.001,1);
+ if(floating||bags||trail==='trail'){
+  const end=floating?-.535:bags?-.563:.473;
+  // Webbing carry loop follows several spine weights rather than
+  // rotating as a rigid handle on a single shoulder joint.
+  const handle=(u,x)=>[.021+u*(end-.021),x*.103];
+  const arch=u=>height+.005+.056*Math.pow(Math.max(0,sin(PI*u)),.58);
+  cut(6,18,4,handle,arch,.008);
+  cut(7,10,2,(u,x)=>handle(.175+.65*u,.42*x),u=>arch(.175+.65*u)+.002,.002)
+ }
+ hardware('front',packed?.703:.783,PI,0,floating?.04:.018,.84);
+ hardware('ring',.034,0,0,height+.005,1.09);
  return {pos,uv,idx,weights,joints,mounts,layers}
 }
 function tech35(mesh,id,item,jacket){
  const packed=!!mesh.material.uniforms.bones;
- const key=(packed?'skin/':'local/')+id+(jacket?'/coat':'/harness');
- if(!cache.has(key))cache.set(key,pattern(id,mesh,jacket));
+ const trail=item.trail37;
+ const key=(packed?'skin/':'local/')+id+'/'+(trail||(jacket?'coat':'harness'));
+ if(!cache.has(key))cache.set(key,pattern(id,mesh,jacket,trail));
  const cut=cache.get(key),{pos,uv,idx,joints,weights,layers}=cut;
  if(!cut.geometry){
   const g=cut.geometry=new T.BufferGeometry();
@@ -157,15 +209,15 @@ function tech35(mesh,id,item,jacket){
  const vertexShader='attribute vec2 layer35;varying vec2 piece;\n'+vertex.replace('void main(){','void main(){piece=layer35;');
  const dye=new T.Color(item.color).convertLinearToSRGB();
  const neon=dye.clone().multiplyScalar(1/Math.max(.02,dye.r,dye.g,dye.b));
- const cloth=surfaces34(jacket?'neoprene':'webbing');
- const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{style:{value:style},lux:{value:+lux},now:clock34,
+ const cloth=surfaces34(item.fabric34||(jacket?'neoprene':'webbing'));
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{shape:{value:['trail','mesh','saddle','float','wind','puffer','fleece','slicker'].indexOf(trail)+1},style:{value:style},lux:{value:+lux},now:clock34,
    weave:{value:cloth.map},height35:{value:cloth.bumpMap},...(packed?{bones:bone}:{rig:bone}),dye:{value:dye},neon:{value:neon}},vertexShader,
   fragmentShader:`
-  varying vec3 N;varying vec2 tex,piece;uniform vec3 dye,neon;uniform float now,lux,style;
+  varying vec3 N;varying vec2 tex,piece;uniform vec3 dye,neon;uniform float now,lux,style,shape;
   uniform sampler2D weave,height35;
   void main(){
    float k=piece.x,x=abs(tex.x),y=tex.y;
-   bool plate=k<1.5,shell=k>2.5&&k<4.5,zip=k>4.5&&k<5.5,strap=k>5.5;
+   bool plate=k<1.5,shell=k>2.5&&k<4.5,zip=k>4.5&&k<5.5,strap=k>5.5&&k<6.5,tape=k>6.5&&k<7.5;
    vec2 tile=vec2(tex.x*(shell?4.:plate?1.74:.34),y*(shell?7.:plate?2.92:9.4));
    vec3 grain=texture2D(weave,tile).rgb;
    vec2 relief=texture2D(height35,tile).rg;
@@ -181,7 +233,24 @@ function tech35(mesh,id,item,jacket){
    vec3 graphite=vec3(.09,.114,.14);
    vec3 tone=strap?graphite:mix(dye,dye*.65,1.-piece.y);
    if(plate)tone=mix(dye,vec3(.91),.1);
-   if(shell){
+   if(shape>0.){
+    if(k>7.5)tone=mix(dye,graphite,k>8.5?.11:.26);
+    if(tape)tone=lux>.5?dye*.61:vec3(.94,.99,.89);
+    if(shell&&shape==4.){
+     tone=mix(tone,graphite,.28*smoothstep(.48,.55,x));
+     tone=mix(tone,vec3(.97,.96,.69),step(abs(y-.368),.022));
+    }
+    if(shell&&shape==5.)tone=mix(tone,graphite,.48*smoothstep(.51,.53,y+.35*x));
+    if(shell&&shape==6.)tone*=.837+.163*cos(6.283*(8.*y+.5));
+    if(shell&&shape==7.)tone+=.07*sin(519.*tex.x+sin(y*992.));
+    if(shell&&shape==8.){tone+=shine*.52;tone=mix(tone,vec3(.88,.98,.97),step(abs(border-.066),.012));}
+    if(plate&&shape==2.){
+     vec2 grid=vec2(18.*tex.x,y*31.);
+     grid.x+=.5*mod(floor(grid.y),2.);
+     tone*=.56+.44*smoothstep(.12,.34,length(fract(grid)-.5));
+    }
+    if(style==2.&&!zip&&!strap&&!tape)tone=mix(tone,vec3(.93,.95,.87),step(abs(border-1.94*w),.19*w));
+   }else if(shell){
     float b=y*9.+tex.x*tex.x*.47;
     if(k<3.5)tone*=.913+.087*cos(6.283*b);
     if(style==1.&&k<3.5)tone=mix(tone,vec3(.93,.92,.83),step(abs(y-.422),.027));
@@ -199,7 +268,13 @@ function tech35(mesh,id,item,jacket){
     float beam=.43+.57*pow(.5+.5*cos(phase-x*(style==5.?9.:2.)),4.);
     vec3 color=neon;
     if(style==5.||style==12.)color=mix(neon,neon.gbr,.5+.46*sin(phase*.23+now*1.28));
-    float line=1.-smoothstep(.0,w*.6,abs(border-w));
+    float line=1.-smoothstep(.0,w*.77,abs(border-w));
+    if(shell&&shape>=4.){
+     float tracer=abs(x-.43-.032*cos(y*14.+now*.79));
+     line=max(line,1.-smoothstep(.009,.025,tracer));
+     out35+=color*(.32*exp(-tracer*17.)*(1.+beam));
+    }
+    if(tape)line=1.;
     if(k<2.5)line=max(line,(1.-smoothstep(.05,.146,abs(tex.x-.31*sin(phase))))*step(0.,5.5-style));
     out35+=color*(beam*(.26*exp(-border*4.)+line*1.72)+.14*line);
    }
@@ -306,7 +381,7 @@ function jacketPattern(g,packed,cy,unit){
  return {attrs,faces}
 }
 export function apparel33(mesh,id,item){
- if(jacket35(item))return tech35(mesh,id,item,true);
+ if(item.trail37||jacket35(item))return tech35(mesh,id,item,true);
  const {bones,rig}=mesh.material.uniforms,source=mesh.geometry;
  const unit=bones&&id==='frenchie'?.58:1,cy=bones?cuts[id][0]:0;
  const key=source.attributes.position.array;
