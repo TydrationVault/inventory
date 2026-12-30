@@ -987,7 +987,8 @@ export function actions(v,r,group){
     // then the trail foot follows. Crouch and grasp before lifting.
     const off=smooth((h-.31)/.33),reachDown=sin(Math.PI*smooth((h-.43)/.53));
     const shift=sin(Math.PI*off),tuckArm=smooth((h-.33)/.32),weight=1-smooth((h-.84)/.13);
-    const drop=(.11+.044*drive+.013*pulse+.212*flex+.144*tuck)*upright*(1-off)+.268*reachDown;
+    const duck=ride?.duck30||0;
+    const drop=(.11+.28*duck+.044*drive+.013*pulse+.212*flex+.144*tuck)*upright*(1-off)+.268*reachDown;
     const feet=both.map(([side])=>pos(side+'Foot')[1]);
     for(let i=0;i<v.body.n;i++){
      W[16*i+13]-=drop;
@@ -998,7 +999,7 @@ export function actions(v,r,group){
     const sit=(group.userData.straddle651||0)*paddle,flat=paddle-sit;
     const roll65=.114*sin(2*Math.PI*(ride?.stroke65||0))*(ride?.effort65||0)*flat;
     const balanceWeight=upright*(1-off);
-    body((.228+.2*flex+.12*tuck)*balanceWeight-.205*flat+(.11+.018*pulse)*sit+.54*reachDown,
+    body((.228+.27*duck+.2*flex+.12*tuck)*balanceWeight-.205*flat+(.11+.018*pulse)*sit+.54*reachDown,
      (.54+.12*steer+.037*pulse)*balanceWeight+roll65+.046*sin(surfTime*1.34)*sit-.34*reachDown,
      (.13+.25*roll-.38*bank)*balanceWeight+.31*reachDown,-.044-.97*flat+.15*reachDown);
     rot('Neck',Y,(.70-.45*steer)*balanceWeight+.092*sin(surfTime*1.34+.38)*sit);

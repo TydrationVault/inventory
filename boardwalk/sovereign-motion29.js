@@ -11,7 +11,9 @@ import {valid,surface,headroom,fraction,clamp,airClear671,railSupport,entranceWi
 import {sandRise} from './coast-tide.js';
 import {onSea,swimLane24} from './seas.js?v=2612271115';
 import {waterHeight,roomTime518} from './waves518.js';
-import {pierY,rampHeight} from './promenade-layout.js';
+import {tables,bridgeJump,C,S,width62,bermEdge} from './terrain518.js';
+import {waterline} from './shore-depth20.js';
+import {pierY,rampHeight,rampEnd,promenadeY,stairPairs} from './promenade-layout.js';
 
 const cruise=9.25,surge=21,gravity=18.6,hover=.5,coreGap=.405;
 // From a standing start the rise clears all sixteen risers over six metres,
@@ -20,10 +22,50 @@ const impulse=Math.sqrt(2*gravity*(pierY+1.35));
 const lengths={ollie:.48,kickflip:.62};
 const decay=(rate,h)=>-Math.expm1(-rate*h);
 
+// Use the track's own lip planes, including the diagonal cuts and the
+// tapered shoulders. Do not launch off waves, piles or the lower ATV lane.
+// The crossing is evaluated on each accepted sweep, even at low frame rates.
+const floatGravity=14.4,duckHeight=1.64;
+function rampLift(x,z,px,pz,vx,vz,height){
+ const lift=(speed,grade)=>speed<3?0:Math.min(7.3,3.72+speed*(.054+.31*grade));
+ if(x<bermEdge){
+  if(height>3.5){
+   const u=Math.abs((x+124)*C-(z-30)*S);
+   if(u<=bridgeJump.lip&&Math.abs((px+124)*C-(pz-30)*S)>bridgeJump.lip&&
+    Math.abs((x+124)*S+(z-30)*C)<4.32)return lift(Math.abs(vx*C-vz*S),bridgeJump.slope)
+  }else if(height>.07){
+   for(const r of tables){
+    const dx=x-r.x,dz=z-r.z;
+    if(Math.abs(dx)>7+width62||Math.abs(dz)>7+width62)continue;
+    const u=dx*r.dx+dz*r.dz-r.length,old=(px-r.x)*r.dx+(pz-r.z)*r.dz-r.length;
+    if(!(old<0&&u>=0||old>0&&u<=0))continue;
+    const offset=Math.abs(dx*r.dz-dz*r.dx);
+    if(offset>width62-.1)continue;
+    const speed=vx*r.dx+vz*r.dz;
+    return lift(Math.abs(speed),r.height/(speed>0?r.length:r.runout)*Math.min(1,(width62-offset)/1.17))
+   }
+  }
+ }else if(height>pierY-.18&&Math.abs(x)<5){
+  if(pz<rampEnd&&z>=rampEnd&&Math.abs(x)<entranceWidth(z))
+   return lift(vz,(pierY-promenadeY)/(rampEnd+1));
+  for(const stair of stairPairs)if(Math.abs(z-stair.z)<=stair.half&&Math.abs(px)>stair.from&&Math.abs(x)<=stair.from)
+   return lift(Math.abs(vx),pierY/(stair.to-stair.from))
+ }
+ return 0
+}
+
+// The lower passage continues out beyond the beach. Test the actual
+// footprint so free water beside the pier does not inherit its ceiling.
+export function belowPier30(x,z,y,f=surface(x,z,y)){
+ return z>=underpassStart&&y<rampHeight(z)-.56&&
+  (z<60.15?f?.[1]==='sand'&&Math.abs(x)<=entranceWidth(z)+.24:
+   f?.[1]==='wood'&&f[0]>=pierY-.01)
+}
+
 export function createSovereignMotion(){
  const state={mount,step,coast,dismount,reset,pause};
  const from={x:0,y:0,z:0},to={...from};
- let vx,vz,spring,clearance,ground,trickTime,boostHeld,ahead,hold;
+ let vx,vz,spring,clearance,ground,trickTime,boostHeld,ahead,hold,fall;
 
  // The original camera segment tracer indexes the actual stairs, hulls,
  // furniture and static + dynamic solids. Cast through the accepted layer
@@ -32,7 +74,23 @@ export function createSovereignMotion(){
  // directly. Neither branch traverses the render scene or its particles.
  function down(x,z,y,allowance,time,out){
   const f=surface(x,z,y);
-  const sea=!f&&onSea(x,z);
+  const lower=out.under=belowPier30(x,z,y,f);
+  const sea=lower?z>=waterline:!f&&onSea(x,z);
+  if(lower){
+   // A compressed stance keeps the rider below the timber without
+   // transferring the hover spring to the roof or tunnelling in midair.
+   const cap=rampHeight(z)-(sea?.50:.43)-duckHeight;
+   if(y>cap+.055)return false;
+   if(sea){
+    if(!swimLane24(x,z))return false;
+    out.ground=waterHeight(x,z,time)
+   }else{
+    if(!valid(x,z,Math.min(y,cap),duckHeight))return false;
+    out.ground=Math.max(f[0],sandRise(x,z))
+   }
+   out.wet=sea;out.ceiling=Math.min(cap,out.ground+hover+.04);
+   return out.ceiling>=out.ground+(state.active?coreGap:0)
+  }
   // The 24 cm margin beyond the pier is a ceiling only for the lower
   // passage. A rider crossing its cap from above must be able to leave.
   const rim=f?.[1]==='sand'&&z>=underpassStart&&z<60.15&&
@@ -66,6 +124,7 @@ export function createSovereignMotion(){
  }
  const bed={},probe={};
  function reset(){
+  fall=gravity;state.under=false;
   state.active=state.wet=state.coasting=state.tookOff=state.landed=false;
   state.boost=state.boostStarted=boostHeld=false;
   state.boostLeft=state.speed=state.progress=trickTime=vx=vz=spring=ground=hold=0;
@@ -88,10 +147,11 @@ export function createSovereignMotion(){
    state.active=false;return false
   }
   if(!state.coasting){
+   fall=gravity;
    state.speed=clamp(speed,0,surge);
    vx=Math.sin(m.yaw)*state.speed;vz=-Math.cos(m.yaw)*state.speed
   }
-  state.coasting=false;state.wet=bed.wet;ground=bed.ground;
+  state.coasting=false;state.under=bed.under;state.wet=bed.wet;ground=bed.ground;
   state.tookOff=state.landed=false;
   air.glide=false;air.land=spring=hold=0;
   if(!air.flying)air.v=air.age=0;
@@ -117,27 +177,33 @@ export function createSovereignMotion(){
  function move(m,h,air,time){
   // Sweep the controller in short intervals. The second test lets a glancing
   // impact slide along a wall, without applying a recoil or vertical kick.
-  const dx=vx*h,dz=vz*h,x=m.x+dx,z=m.z+dz;
+  const px=m.x,pz=m.z,dx=vx*h,dz=vz*h,x=px+dx,z=pz+dz;
   const reach=air.flying?0:.73;
   if(down(x,z,m.y,reach,time,bed)){m.x=x;m.z=z}
   else if(dx&&down(x,m.z,m.y,reach,time,bed)){m.x=x;vz=0}
   else if(dz&&down(m.x,z,m.y,reach,time,bed)){m.z=z;vx=0}
   else {vx=vz=0;down(m.x,m.z,m.y,reach,time,bed)}
   state.speed=Math.hypot(vx,vz);
-  // Gliding off a deck is a controlled ballistic drop, not a four-metre
-  // spring correction. Preserve the outgoing heading until touchdown.
-  if(!air.flying&&ground-bed.ground>1.5){
-   air.flying=true;air.age=air.v=hold=0
+  if(state.active&&!air.flying&&!bed.under&&bed.ceiling>m.y+.35){
+   const kick=state.speed>=3?rampLift(m.x,m.z,px,pz,vx,vz,bed.ground):0;
+   if(kick||ground-bed.ground>1.5){
+    // Release the suspension. The deck keeps its heading and the same
+    // ballistic arc through tricks, boost expiry and midair toggles.
+    fall=floatGravity;air.flying=state.tookOff=true;
+    air.v=kick||Math.min(1.65,state.speed*.13);
+    spring=hold=air.age=air.land=0
+   }
   }
+  state.under=bed.under;
   ground=bed.ground;state.wet=bed.wet;
   const rest=state.active?hover:0;
   if(air.flying){
    air.age+=h;
-   m.y+=(air.v-.5*gravity*h)*h;air.v-=gravity*h;
+   m.y+=(air.v-.5*fall*h)*h;air.v-=fall*h;
    if(m.y>=bed.ceiling){m.y=bed.ceiling;air.v=Math.min(0,air.v)}
    if(m.y<=ground+rest&&air.v<=0){
     m.y=Math.min(ground+rest,bed.ceiling);air.flying=false;
-    air.age=air.v=spring=0;state.landed=true;state.coasting=false;
+    fall=gravity;air.age=air.v=spring=0;state.landed=true;state.coasting=false;
     state.trick=null;state.progress=0
    }
   }else{
@@ -215,7 +281,8 @@ export function createSovereignMotion(){
    state.boostStarted=true;state.boostLeft=4
   }
   boostHeld=!!boost;
-  if(jump&&!air.flying&&m.y+.08<bed.ceiling){
+  if(jump&&!air.flying&&!state.under&&m.y+.08<bed.ceiling){
+   fall=gravity;
    air.v=impulse;air.flying=state.tookOff=true;
    spring=air.age=air.land=hold=0
   }

@@ -9,7 +9,8 @@ import {launcher674} from './launch674.js';
 import { atvPad,atvCommand,atvPrompt,atvKey } from './atv-input655.js';
 export { bindAtv655,atvHint655 } from './atv-input655.js';
 import {stroke65,waterHeight,roomTime518} from './waves518.js';
-import {pierY} from './promenade-layout.js';
+import {pierY,rampHeight} from './promenade-layout.js';
+import {belowPier30} from './sovereign-motion29.js';
 import {shoreDepth,shoreSpeed,swimDepth} from './shore-depth20.js';
 import * as harborUI18 from './harbor-ui18.js';
 import {shoreMotion} from './shore-motion14.js';
@@ -374,11 +375,16 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    !!surf&&!surf.sea.diving&&!surf.sea.climbing&&!surf.patrol.riding&&!surf.voyage?.riding&&
    (surf.pose==='idle'||surf.sea.wet&&surf.sea.depth<.08)
  }
+ function settleBoard30(){
+  // Use the same lower passage for standing up as for getting off
+  // a rental. The upper deck can occupy this exact x/z as well.
+  if(board.wet||board.under)surf.sea.dismount(board.wet)
+ }
  function toggleSovereign(force=false){
   if(dead||!player||!force&&(paused||!deck.owned))return false;
   if(board.active){
    drive=board.dismount(m,player.air);
-   if(board.wet&&!board.coasting)surf.sea.dismount(true)
+   if(!board.coasting)settleBoard30()
   }else{
    if(force||!canRide29()||!board.mount(m,player.air,drive,player.model.clearance))return false;
    streetTraffic.get(scene)?.ride.clear();surf.sea.clear()
@@ -407,7 +413,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    // a mantle or a ballistic transition, including jumps onto dry sand.
    const code=surf?.sea?.climbing?-2-.1*clamp(m.y,-1,6):
     surf?.sea?.diving?-1.65-.03*clamp(m.y,0,6):surf?.sea?.wet?(surf.sea.lower?-.61:surf.sea.wading?-.62:surf.sea.depth>.01?-4.1-surf.sea.depth/10:-3.5):surf?.stage==='saved'?-.64:{carry:-1,sail:-2.75,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,surfboard:-3.15,kayak:-3.1,rescue:-3.75}[surf?.pose];
-   if(code){packet.y=code;packet.crouching=false}
+   if(code&&!packet.h29){packet.y=code;packet.crouching=false}
    const patrol=surf?.patrol;
    if(patrol?.riding){
     if(!inMap518(packet))return;
@@ -630,6 +636,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     rec.face=angle(p.yaw);rec.snap518=true
    }
    rec.h29=open&&inMap518(p)&&Array.isArray(p.h29)&&p.h29.length===4?p.h29:null;
+   // A newly streamed rider might be below the default walking deck.
+   if(rec.h29&&(rec.received<0||resetRide)&&Number.isFinite(p.y)){
+    rec.position.set(p.x,p.y,p.z);rec.air.y=p.y;rec.lastX=p.x;rec.lastZ=p.z
+   }
    rec.touring=open&&p.y===tourHeight;
    rec.medic515=open&&p.y===-1.5;
    rec.deep517=open&&p.y< -4.09&&seaFloor(p.x,p.z)?Math.min(8.35,(-p.y-4.1)*10):0;
@@ -971,8 +981,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   if(landed&&a.air.glide){a.air.land=0;a.air.glide=false}
   p.y=a.air.y;a.lastX=p.x;a.lastZ=p.z;
   a.face+=delta(a.face,t.yaw)*(1-Math.exp(-dt*(self&&tools173.scanning?7.5:15)));a.pivot.rotation.y=Math.PI-a.face;
-  const step=self&&town?.entering?town.entrySpeed*dt:self&&facade516?.entrySpeed?facade516.entrySpeed*dt:dist>(isRide12(pose)?11:.75)?0:dist;
-  const speed=dt>0?Math.min(step/dt,isRide12(pose)?13.4:JOG_SPEED*1.2):0;
+  const step=self&&town?.entering?town.entrySpeed*dt:self&&facade516?.entrySpeed?facade516.entrySpeed*dt:dist>(motion29||isRide12(pose)?11:.75)?0:dist;
+  const speed=dt>0?Math.min(step/dt,motion29?21:isRide12(pose)?13.4:JOG_SPEED*1.2):0;
   a.speed=approach(a.speed,speed,1-Math.exp(-dt*(self?22:12)));
   if(!self&&a.kind&&(a.air.flying||t.moving&&step>.001))a.kind=null;
   if(self&&a.kind==='cast'&&a.elapsed<.87&&a.elapsed+dt>=.87)audio.cue?.('land');
@@ -1039,6 +1049,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    stance.speed=self?board.speed:a.speed;
    stance.steer=clamp(delta(a.face,t.yaw),-.8,.8);
    stance.lean=stance.steer*.4;
+   const low=self?board.under:belowPier30(p.x,p.z,p.y);
+   stance.duck30=low?1:(stance.duck30||0)*Math.exp(-dt*11);
    rig29.ride518=stance
   }else if(rig29&&a.stance29&&rig29.ride518===a.stance29)delete rig29.ride518;
   a.model?.surf?.(on29?'surfboard':(self&&job?.dive)||wet&&a.air.flying?'idle':pose==='sail'?'ski':pose,time);
@@ -1338,7 +1350,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      drive=board.speed
     }else{
      board.coast(dt,m,air,ax,az);drive=board.speed;
-     if(board.landed&&board.wet)surf.sea.dismount(true)
+     if(board.landed)settleBoard30()
     }
    }else if(surf.patrol.riding){
     if((race.holding19||held)&&surf.patrol.state){
@@ -1478,6 +1490,13 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     }
    }
    if(traffic)tilt+=traffic.tilt(D,-s,c,radius,tilt,dt);
+   if(hover29&&board.under){
+    // Keep the camera and target below the fascia while preserving
+    // manual zoom and pitch outside. Still sweep against the piles.
+    const limit=rampHeight(p.z)-.76;
+    D.y=Math.min(limit-.12,D.y);
+    tilt=Math.min(tilt,Math.asin(clamp((limit-D.y)/radius,0,1)))
+   }
    B.set(-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)).multiplyScalar(radius).add(D);
    if(aboard&&B.z>60.1)B.y=Math.max(B.y,waterHeight(B.x,B.z,roomTime518()%86400)+.29);
    if(surf.voyage.riding){B.x-=c*1.45;B.z-=s*1.45}
