@@ -5,7 +5,7 @@ import {sandRise} from './coast-tide.js';
 import {valid,surface,clamp,headroom,railSupport,railBlocks,airClear671} from './land.js';
 import {stepsAt,stepHeight} from './promenade-layout.js';
 import {swimLane24,onSea} from './seas.js';
-import {shoreDepth,waterline,swimDepth} from './shore-depth20.js';
+import {shoreDepth,waterline,swimDepth,wadingLength} from './shore-depth20.js';
 export {createCycle682,installCycleStand682} from './cycle-art682.js';
 
 import {bikeLaunch} from './coast-rest.js';
@@ -210,6 +210,34 @@ function suspension(s,q,f,u,w,travel,h){
  if(s.deep)s.y=0
 }
 
+// While airborne a bike can clear a dock or a moored hull. A splashdown
+// can therefore overlap a water-level collider, with no legal first step
+// in any direction. Slide the frame out at a bounded rate, including on a
+// restored rental with no trail. Never cross a solid deck or the depth limit.
+const outlets32=Array.from({length:16},(_,i)=>[Math.sin(i*tau/16),-Math.cos(i*tau/16)]);
+function releaseWash32(s,q,h){
+ const {x,z}=s;
+ if(!q.outlet32){
+  let blocked=0;
+  search:for(let n=1;n<=20;n++)for(let i=0;i<outlets32.length;i++){
+   if(blocked&(1<<i))continue;
+   const [u,w]=outlets32[i],X=x+u*n*.1,Z=z+w*n*.1;
+   if(Z<waterline||Z>=waterline+wadingLength||surface(X,Z)){
+    blocked|=1<<i;continue
+   }
+   if(swimLane24(X,Z)){q.outlet32=[X,Z];break search}
+  }
+  if(!q.outlet32)return false
+ }
+ const [X,Z]=q.outlet32,dx=X-x,dz=Z-z,d=Math.hypot(dx,dz);
+ const k=Math.min(1,8*h/d);
+ s.x=x+dx*k;s.z=z+dz*k;
+ s.y=q.floor=-shoreDepth(s.z);
+ s.speed=q.vy=q.wedge31=0;s.pitch=damping(s.pitch||0,0,h,20);
+ if(k===1)q.outlet32=null;
+ return true
+}
+
 // A few corners have a floor but no room for a bike. If a rider holds the
 // throttle there without moving, return along the last clear positions.
 function freeWedge31(s,q,x,z,throttle,h){
@@ -270,6 +298,8 @@ export function moveCycle682(s,dt,steer=0,gas=0,brake=0,clock=null,ticks=0){
    clock.ticks++;
    if(i===steps-1)for(const key of cycleFields22)clock.last[key]=s[key]||0
   }
+  if(s.wet&&!q.air&&s.x>=-56&&s.x<=-30&&s.z>=waterline&&s.z<waterline+wadingLength&&
+   (q.outlet32||!swimLane24(s.x,s.z))&&releaseWash32(s,q,h))continue;
   q.impact=Math.max(0,(q.impact||0)-h);
   const depth=s.wet?-s.y:0,v=s.speed||0;
   const throttle=brake>.02?-brake:gas;

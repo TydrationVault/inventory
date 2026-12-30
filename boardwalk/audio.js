@@ -47,7 +47,7 @@ export function soundscape(signal,settings,ctx,places=null){
    const buf=await ac.decodeAudioData(bytes.buffer);if(!dead)clips[key]=buf;
    return
   }
-  const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
+  const r=await fetch(new URL(key+'.mp3'+(key==='fetch-m22'?'?v=6.8.32':''),import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
  for(const name of ['surf','wood','sand','angler-hello','trainer','kai-hello','pip','bob516','fish-cast5166','fish-hook5166','fish-crank5166','fish-land5166','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i),voiceBank])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});

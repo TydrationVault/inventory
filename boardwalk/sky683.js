@@ -4,8 +4,7 @@ const {Vector3}=T;
 import * as T from './three.js?v=18a1fb25';
 import {schoolSpot} from './school-layout.js';
 import {bikePavilion} from './coast-rest.js';
-import {promenadeY} from './promenade-layout.js';
-import {rentals,welcome,welcomeRise,welcomeWidth} from './beach.js';
+import {rentals} from './beach.js';
 import {marinaOrigin} from './public-rails.js';
 
 // Keep both wayfinding and discovery pointers on visible landmarks.
@@ -150,21 +149,9 @@ export function buildSky683(root,signal,scene,sailing=false){
   }
   cam.updateMatrixWorld();
   used.length=0;
-  // Block just the projected ink while reading the welcome board. Draw
-  // nearby destination pins again as soon as they clear its silhouette.
-  if(sailing){
-   for(const {l,r,t,b} of labels)used.push({px:(l+r)/2,safe:(r-l)/2,py:t,tip:b});
-   used.push({px:w*.5,safe:Math.min(w*.105,h*.12),py:h*.38,tip:h*.62})
-  }else if(Math.hypot(cam.position.x-welcome.x,cam.position.z-welcome.z)<18){
-   let left=w,right=0,up=h,down=0;
-   for(let j=0;j<4;j++){
-    p.set(welcome.x+(j&1?.5:-.5)*welcomeWidth,promenadeY+welcomeRise+1.414+(j&2?.56:-.56),welcome.z).project(cam);
-    if(p.z< -1||p.z>=1)continue;
-    const x=(1+p.x)*w*.5,y=(1-p.y)*h*.5;
-    left=Math.min(left,x);right=Math.max(right,x);up=Math.min(up,y);down=Math.max(down,y)
-   }
-   if(right>left&&down>up)used.push({px:(left+right)/2,safe:(right-left)/2,py:up,tip:down})
-  }
+  // Nameplates, speech and physical signs have priority in both views.
+  for(const {l,r,t,b} of labels)used.push({px:(l+r)/2,safe:(r-l)/2,py:t,tip:b});
+  if(sailing)used.push({px:w*.5,safe:Math.min(w*.105,h*.12),py:h*.38,tip:h*.62});
   // Each icon is tethered to the *projected roof*, not the projection
   // of a point high in the air. Pitch and camera roll otherwise introduce
   // substantial parallax. Only the compact flight labels can fan out.
@@ -174,6 +161,10 @@ export function buildSky683(root,signal,scene,sailing=false){
    p.set(mark.x,mark.y,mark.z).project(cam);
    mark.depth=p.z;mark.sx=Math.round((1+p.x)*w*.5);
    mark.tip=Math.round((1-p.y)*h*.5);
+   // Leave a small gap above a sloped lintel. A much larger correction
+   // would detach the pin, so the overlap check drops it instead.
+   for(const q of labels)if(q.sign32&&mark.sx>=q.l&&mark.sx<=q.r&&
+     mark.tip>q.t-10&&mark.tip<q.t+24)mark.tip=Math.floor(q.t)-10;
    mark.rank=Math.round(Math.abs(p.x)*16);
    let j=i;
    while(j&&markers[j-1].rank>mark.rank){markers[j]=markers[j-1];j--}
@@ -183,7 +174,7 @@ export function buildSky683(root,signal,scene,sailing=false){
   for(const mark of markers){
    const {tag,stem,half,tip,depth}=mark;
    let px=mark.sx;
-   const safe=half;
+   const safe=Math.max(half,diameter/2+2);
    const ceiling=Math.max(gliding?Math.min(100,h*.16):8,track&&Math.abs(px-w/2)<track+safe?top:8);
    // Never draw a line through the pilot or their wing. Keep destinations
    // visible off to the sides and restore the others as the pilot turns.
@@ -197,7 +188,7 @@ export function buildSky683(root,signal,scene,sailing=false){
     // roof even if crowded labels must fan out to either side.
     visible=depth>=-1&&depth<1&&px>=0&&px<w&&tip>=0&&tip<h;
     if(visible){
-     shown++;
+
      const minX=safe+5,maxX=w-minX,step=2*safe+7;
      let best=Infinity;
      const floor=Math.min(h-head-6,Math.max(6,tip-head-12));
@@ -209,11 +200,16 @@ export function buildSky683(root,signal,scene,sailing=false){
        let cost=(mark.sx-x)**2+(floor-y)**2;
        if(cost>=best)break;
        for(const q of used)if(Math.abs(x-q.px)<safe+q.safe+4&&y+head>q.py-4&&y<q.tip+4)cost+=2e6;
-       if(cost<best){best=cost;px=x;py=y}
+       if(cost<2e6&&cost<best){best=cost;px=x;py=y}
        if(y===minY)break
       }
      }
-     stem.hidden=tip<=py+head+5;
+     visible=best<Infinity;
+     if(visible)shown++;
+     // A displaced flight pin can remain visible without drawing its
+     // diagonal pointer through text below it.
+     stem.hidden=tip<=py+head+5||used.some(q=>Math.min(px,mark.sx)<q.px+q.safe+4&&
+      Math.max(px,mark.sx)>q.px-q.safe-4&&tip>q.py-4&&py+head<q.tip+4);
      stem.style.transform='rotate('+Math.atan2(px-mark.sx,tip-py-head)+'rad)'
     }
    }else if(!inFront&&depth>=-1&&depth<1&&px-safe>=edge&&px+safe<=w-edge&&tip<=h*.69&&py>=ceiling&&!occluded(cam.position,mark)){

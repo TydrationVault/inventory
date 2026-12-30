@@ -1,3 +1,4 @@
+import {staff32} from './staff32.js';
 import {bindHead24} from './nameplates24.js';
 import {shoreDepth} from './shore-depth20.js';
 import {boardWater25} from './board-water25.js';
@@ -366,12 +367,12 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
  bindHead24(scene,'kai',out=>showLabel&&kai.visible&&model?.crown(out));
  const shadow=new T.Mesh(new T.CircleGeometry(.36,16),new MeshStandardMaterial({color:ink,opacity:.27,transparent:true,depthWrite:false}));
  shadow.position.y=.016;shadow.rotation.x=-PI/2;shadow.scale.y=.79;kai.add(shadow);
- let model,stopped=false,near=false,wave=0;
+ let model,animate,stopped=false,near=false,wave=0;
  person({body:'masc',build:'athletic',skin:'#bd7950',hair:'wavy',hairColor:'#f6cf7a',mouth:'grin',
    top:'tank',topColor:'#09a8aa',accent:'#ffe2a5',bottom:'shorts',bottomColor:'#f45b39',neck:'pendant',
    glasses:'shades',glassesColor:'#133040',shoes:'sandals',shoeColor:'#422736'},signal).then(p=>{
   if(stopped||signal?.aborted){dispose(p.group);return}
-  model=p;kai.add(p.group);refresh?.()
+  animate=staff32(p,signal);model=p;kai.add(p.group);refresh?.()
  }).catch(e=>{if(!signal?.aborted)console.warn('Surfer',e.message)});
  // The cloth and its halyard move with the physical hull during launch.
  const cloth=scene.getObjectByName('Kai’s mainsail');
@@ -494,13 +495,13 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   const approach=look(npc.x,npc.z);
   if(d<7&&!near)wave=1.94;
   near=d<7;
-  kai.visible=d<92;
+  kai.visible=d<92||portrait;
   if(model&&kai.visible){
    const yaw=near?approach:-1.93;
    const turn=yaw-model.group.rotation.y;
    model.group.rotation.y+=Math.atan2(sin(turn),cos(turn))*(1-Math.exp(-dt*6));
    model.act(wave>0?'wave':null,1.94-wave);
-   wave=Math.max(0,wave-dt);model.update(dt,0,0)
+   wave=Math.max(0,wave-dt);animate(cam,dt)
   }
   guideScale=Math.min(1.85,1+.066*Math.max(0,d-5));
   const relay=touring||progress>=0&&stage==='paddle';

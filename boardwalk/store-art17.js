@@ -49,14 +49,18 @@ function marquee(scene,signal,x,paw){
  signal.addEventListener('abort',()=>{sign.removeFromParent();sign.geometry.dispose();tex.dispose();sign.material.dispose()},{once:true})
 }
 export function storesArt(o){
- const {scene,signal,others,m}=o,kit=scene[Symbol.for('boardwalk.shoreKit')],doors=[],models=[];
+ const {scene,signal,others,m,cam}=o,kit=scene[Symbol.for('boardwalk.shoreKit')],doors=[],models=[];
+ const rooms=[],roomById={},portal=new T.Vector3();
  const glass=new T.MeshBasicMaterial({color:0x8adff9,transparent:true,opacity:.112,depthWrite:false,side:T.DoubleSide}),pane=new T.PlaneGeometry(1,1);
  const glaze=(parent,x,y,z,w,h)=>{const v=new T.Mesh(pane,glass);v.position.set(x,y,z);v.scale.set(w,h,1);parent.add(v)};
  for(const [id,{x:X,name}] of Object.entries(stores)){
   const paw=id==='paws',theme=paw?mint:'paint:#ee7252',trim=paw?'paint:#104554':ink,light=paw?'glow:#66ffde':'glow:#ff9866';
   const b=kit.build(name,X,0,0),{box,ball,tube}=b;
   const {sign,finish}=lettering19(scene,signal,X,paw);
-  if(!paw)showroom26({scene,signal,X,b});
+  // Keep the frontage, walls, floor and door pivots in their original
+  // batches. Only the fixtures behind the glass follow room visibility.
+  const fittings=kit.build(name+' • interior',X,0,0);
+  if(!paw)showroom26({scene,signal,X,b:fittings});
   else for(let j=0;j<32;j++){
    box(0,-.046,-28.75-j*.5,10.19,.118,.496,'cedar'+(j%3)+':'+(paw?'#edd8ae':'#cd9462'))
   }
@@ -90,9 +94,9 @@ export function storesArt(o){
    }
    for(let i=0;i<6;i++){
     const z=-30-i*2.48;
-    tube(s*2.7,4.04,z,s*2.7,4.8,z,.017,.017,gold);
-    tube(s*2.7,3.94,z,s*2.7,4.23,z,.243,.112,trim);
-    ball(s*2.7,3.94,z,.157,.085,.157,'glow:#fff1b4')
+    fittings.tube(s*2.7,4.04,z,s*2.7,4.8,z,.017,.017,gold);
+    fittings.tube(s*2.7,3.94,z,s*2.7,4.23,z,.243,.112,trim);
+    fittings.ball(s*2.7,3.94,z,.157,.085,.157,'glow:#fff1b4')
    }
   }
   if(paw)box(0,.023,-30.26,2.82,.021,1.31,trim);
@@ -106,8 +110,10 @@ export function storesArt(o){
   box(-.96,1.232,-42.46,.15,.39,.15,ink);box(-.96,1.5,-42.45,.819,.49,.082,ink,-.15);
   box(-.96,1.5,-42.394,.739,.399,.027,light,-.15);
   ball(1.5,1.145,-42.235,.133,.112,.133,gold);
-  retail19({b,scene,signal,X,id,paw,sign,models,kit});
-  finish();
+  retail19({b:fittings,scene,signal,X,id,paw,sign,models,kit});
+  const fixtures=fittings.finish(),labels=finish();
+  if(!paw)displayLight26(fixtures,signal);
+  rooms.push(roomById[id]={X,fixtures,labels,items:[],visible:true});
   const shell=b.finish();if(!paw)displayLight26(shell,signal);
   marquee(scene,signal,X,paw)
  }
@@ -118,7 +124,31 @@ export function storesArt(o){
  },{once:true});
  batchMerch19(scene,models);
  const reflect=fitRooms19(o);
- return (dt)=>{
+ for(const f of models){
+  const id=f.userData.display19||(f.position.x< -22.5?'paws':'city');
+  roomById[id].items.push(f)
+ }
+ function inside(p,X){
+  return Math.abs(p.x-X)<5.1&&p.z< -28.5&&p.z> -44.5&&p.y<4.94
+ }
+ function inView({X,visible}){
+  if(inside(m,X))return true;
+  if(!cam)return Math.hypot(m.x-X,m.z+36.5)<33;
+  const eye=cam.position;
+  if(inside(eye,X))return true;
+  // Opaque sides, roof and back. From outside, the only view into
+  // the room is through the ten-metre-wide front glass and doors.
+  if(eye.z< -28.65)return false;
+  const P=cam.projectionMatrix.elements;
+  const range=(visible?30:27)*Math.max(1,P[5]/1.8);
+  portal.set(X,1.82,-28.5);
+  if(!cam.userData.telescope518&&portal.distanceToSquared(eye)>range*range)return false;
+  // Conservative sphere around the full opening with extra margin
+  // for motion between the simulation tick and camera update.
+  portal.applyMatrix4(cam.matrixWorldInverse);
+  return portal.z<7&&Math.abs(portal.x)<7+(7-portal.z)/P[0]&&Math.abs(portal.y)<7+(7-portal.z)/P[5]
+ }
+ function tick(dt){
   reflect();
   for(const d of doors){
    let nearest=10,dir=d.dir;
@@ -133,13 +163,15 @@ export function storesArt(o){
    d.angle+=(target-d.angle)*(1-Math.exp(-dt*(target?16:5.8)));
    d.pivot.rotation.y=d.s*d.dir*d.angle
   }
-  const inside=m.z< -29.3&&m.z> -44.49&&m.y<4.83;
-  const active=m.x< -22.5?'paws':'city';
-  const near=Math.hypot(m.x+22.5,m.z+36.5)<33;
-  for(const fig of models){
-   const owner=fig.userData.display19;
-   if(near&&fig.userData.clock20)fig.userData.clock20.value+=dt;
-   fig.visible=near&&(!inside||!owner||owner===active)
+  for(const room of rooms){
+   const show=inView(room);
+   if(show!==room.visible){
+    room.visible=room.fixtures.visible=room.labels.visible=show;
+    for(const f of room.items)f.visible=show
+   }
+   if(show)for(const f of room.items)if(f.userData.clock20)f.userData.clock20.value+=dt
   }
  }
+ tick.visible32=id=>roomById[id].visible;
+ return tick
 }

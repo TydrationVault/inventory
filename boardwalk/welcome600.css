@@ -100,12 +100,12 @@ html.bwon #vaultmodal.open{z-index:2147483000}
 /* One six-row grid, mirrored at the screen edges. Account and preference
    actions stay opposite gameplay. Only the dock owns the user's zoom. */
 #bw.tidy18{
- --ui63:var(--hud63,1);--tile65:62px;--gap65:8px;
+ --ui63:var(--hud63,1);--tile65:72px;--tileMaxH65:62px;--gap65:8px;
  --left65:max(14px,env(safe-area-inset-left));--right65:max(14px,env(safe-area-inset-right));
  --mobileRide65:0px;--start65:calc(var(--top18) / var(--ui63) + var(--mobileRide65));
  --row65:calc(var(--start65) + var(--tileH65) + var(--gap65));
  --railEnd65:calc(80px + env(safe-area-inset-bottom));
- --tileH65:clamp(calc(44px / var(--ui63)),calc((100dvh - var(--railEnd65)) / var(--ui63) / 6 - var(--start65) / 6 - var(--gap65)),var(--tile65));
+ --tileH65:clamp(calc(44px / var(--ui63)),calc((100dvh - var(--railEnd65)) / var(--ui63) / 6 - var(--start65) / 6 - var(--gap65)),var(--tileMaxH65));
  --surface65:linear-gradient(155deg,#103955f5,#061e35ed);
  --footScale65:var(--ui63);--footY65:calc(15px + env(safe-area-inset-bottom))
 }
@@ -126,7 +126,7 @@ html:is(.acombat516,.ashop516) #bw.tidy18 :is(.tools65,.quick63){display:none!im
  display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;
  position:relative;inset:auto;box-sizing:border-box;padding:1px;gap:4px;cursor:pointer;overflow:visible;
  width:var(--tile65);min-width:var(--tile65);height:var(--tileH65);min-height:var(--tileH65);
- border-radius:15px;font:750 11px/1.06 system-ui,sans-serif;letter-spacing:-.015em;touch-action:manipulation;
+ border-radius:15px;font:750 12px/1.06 system-ui,sans-serif;letter-spacing:-.015em;touch-action:manipulation;
  box-shadow:0 4px 12px #00162938,inset 0 1px 0 #ffffff13
 }
 #bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature]{
@@ -165,13 +165,13 @@ html body #bw.tidy18:has(.shell18) button.mic5164{top:auto;left:50%;right:auto;t
 #bw.tidy18 .rideHUD12 button{height:46px}
 #bw.tidy18 .rideHUD12 .exitRace19{height:38px}
 @media(pointer:coarse),(max-width:880px),(max-height:630px){
- #bw.tidy18{--tile65:max(44px / var(--ui63),48px);--gap65:5px;--left65:max(8px,env(safe-area-inset-left));--right65:max(8px,env(safe-area-inset-right))}
+ #bw.tidy18{--tile65:62px;--tileMaxH65:48px;--gap65:5px;--left65:max(8px,env(safe-area-inset-left));--right65:max(8px,env(safe-area-inset-right))}
  #bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature],
- #bw.tidy18 .tools65 button.bw6-shop{gap:2px;font-size:9.5px;border-radius:12px}
+ #bw.tidy18 .tools65 button.bw6-shop{gap:2px;font-size:11.5px;border-radius:12px}
  #bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature] svg,
  #bw.tidy18 .tools65 button.bw6-shop svg{width:21px;height:min(21px,calc(var(--tileH65) - 16px))}
- #bw.tidy18 .quick63 [data-open=bag] span{display:none}
- #bw.tidy18 .quick63 [data-open=bag]::after{content:"Bag"}
+ #bw.tidy18 .quick63 [data-feature=bag] span{display:none}
+ #bw.tidy18 .quick63 [data-feature=bag]::after{content:"Bag"}
  #bw.tidy18 .tools65 button[aria-pressed]::after{top:4px;right:4px;width:6px;height:6px}
  #bw.tidy18 .rideHUD12 .rideDial12{display:none}
  #bw.tidy18 .quick63 button.online20[data-feature] b,#bw.tidy18 .quick63 button.shortcut63 kbd{top:1px;right:1px;font-size:9px;min-width:12px;height:13px}
@@ -408,3 +408,26 @@ html body #bw.tidy18 .bw-settings .bw-scroll > .bw6-tip[data-key^="settings"] {
 :has(>.bw6-slot31){align-items:start}
 @media(min-width:641px){.bw6-toast.bw6-toast{top:calc(92px + env(safe-area-inset-top))}}
 @media(max-width:340px){.tr6812 .go{bottom:35%}}
+/* Keep counted purchase badges inside their own row. A controller binding
+   replaces the glyph, leaving the full label and purchase count visible. */
+#bw.tidy18 :is(.tools65,.quick63) button[data-feature] .new19{
+ position:static;transform:none;order:-2;padding:1px 4px;flex:none
+}
+#bw.tidy18 :is(.tools65,.quick63) button[data-feature]:has(.new19){
+ gap:1px;container:hudNotice / size
+}
+#bw.tidy18 :is(.tools65,.quick63) button[data-feature]:has(.new19) svg{
+ height:min(21px,calc(var(--tileH65) - 33px))
+}
+#bw.tidy18[data-hud-input=pad] button.shortcut63:has(kbd:not([hidden])) svg,
+#bw.tidy18 .quick63 button.shortcut63:has(.new19):has(kbd:not([hidden])) svg{display:none}
+#bw.tidy18[data-hud-input=pad] button.shortcut63 kbd:not([hidden]),
+#bw.tidy18 .quick63 button.shortcut63:has(.new19) kbd:not([hidden]){
+ position:static;order:-1;min-height:0;padding:0 2px
+}
+@container hudNotice (height < 42px){
+ #bw.tidy18 :is(.tools65,.quick63) button[data-feature] svg{display:none}
+ #bw.tidy18 .quick63 button.shortcut63:has(.new19) kbd:not([hidden]){background:none;border:0;height:auto;font-weight:700}
+ #bw.tidy18 :is(.tools65,.quick63) button[data-feature] .new19{padding-block:0;border:0;line-height:1.15}
+}
+#bw.tidy18[data-hud-input=pad] .tools65 button[aria-pressed]::after{top:2px;right:2px;width:5px;height:5px}

@@ -73,7 +73,8 @@ export function lettering19(scene,signal,X,paw){
   const labels=new T.BufferGeometry();labels.setAttribute('position',new T.BufferAttribute(new Float32Array(v),3));
   labels.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));labels.setIndex(ix);
   const type=new T.Mesh(labels,new T.MeshBasicMaterial({map}));scene.add(type);
-  signal.addEventListener('abort',()=>{type.removeFromParent();labels.dispose();map.dispose();type.material.dispose()},{once:true})
+  signal.addEventListener('abort',()=>{type.removeFromParent();labels.dispose();map.dispose();type.material.dispose()},{once:true});
+  return type
  }}
 }
 // The fitting rooms reflect the actual posed avatar. Borrow geometry, live

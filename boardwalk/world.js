@@ -3,6 +3,7 @@ import {sovereign29} from './sovereign29.js';
 import {whatsNew20} from './whats-new20.js';
 import {shops17} from './shops17.js';
 import {tidalRush} from './tidal-runtime.js';
+import {signBounds32} from './signs32.js';
 import {buildSky683} from './sky683.js';
 import {quadSeats6812} from './quad-seat6812.js';
 import {mobility682 as buildMobility682} from './mobility682.js';
@@ -1097,7 +1098,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  // Full opacity from the Boardwalk arch to the far dock, including
  // the camera boom. Private rooms and balcony projections keep their limits.
- const labels=[],tagOrder11=[];
+ const labels=[],tagOrder11=[],reserveSigns32=signBounds32();
  function tags(onlyLaser=false){
   const w=width,h=height;labels.length=0;tagOrder11.length=0;
   const sign=beach?.signBounds(cam,w,h);if(sign)labels.push(sign);
@@ -1425,7 +1426,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     water673?.place(cam,false,radius);launch674?.place(cam,false);tidal?.place(cam,dt)
    }
    const watching=watch518.frame(dt);
-   let regularView22=false;
+   let regularView22=false;labels.length=0;
    const aboard=surf.patrol.vehicle==='surfboard'&&!surf.patrol.state?.boardStep;
    water.boardView652(aboard&&!watching?p:null);
    for(const a of views.values()){a.pivot.visible=false;a.tag.style.display="none"}
@@ -1669,7 +1670,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const sailing=water673?.parasailing();
    // Chat takes input focus during a flight, but the tour keeps running.
    const skyView=!room&&!current&&!tour&&(!paused||sailing)&&!arcade&&!watching&&!job&&!tools173.flying&&!window.hall516?.inside;
-   if(sky683&&!sky683(cam,width,height,skyView&&!sailing,!!launch674?.active()))sky683=null;
+   if(skyView){
+    cam.updateMatrixWorld();
+    reserveSigns32(cam,width,height,labels)
+   }
+   if(sky683&&!sky683(cam,width,height,skyView&&!sailing,!!launch674?.active(),labels))sky683=null;
    // Flights are independent of the introductory five-minute guide.
    if(sailing){
     sailSky21??=buildSky683(root,signal,scene,true);

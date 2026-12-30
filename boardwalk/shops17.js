@@ -1,3 +1,4 @@
+import {staff32} from './staff32.js';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import * as T from './three.js?v=18a1fb25';
 import {stores,products,desks,entry,mirrors,extras} from './store-layout6817.js';
@@ -572,17 +573,18 @@ export function shops17(o){
    if(signal.aborted){dispose(mdl.group);return}
    mdl.group.name=shop.name+' • Cashier';
    mdl.group.position.x=shop.x;mdl.group.position.z=-43.49;
+   mdl.animate32=staff32(mdl,signal);mdl.store32=key;
    scene.add(mdl.group);crew.push(mdl);mdl.update(0,0,0)
   }).catch(e=>{if(!signal.aborted)console.warn('Shop staff',e)})
  }
  signal.addEventListener('abort',()=>{for(const a of crew){a.group.removeFromParent();dispose(a.group)}},{once:true});
  function tick(dt){
+  doors(dt);
   for(const a of crew){
    const g=a.group,dx=m.x-g.position.x,dz=m.z-g.position.z;
-   g.visible=dx*dx+dz*dz<35*35;
-   if(g.visible){a.update(dt,0,0);g.rotation.y+=((dz>0&&dz<6?Math.min(.71,Math.max(-.71,Math.atan2(dx,dz))):0)-g.rotation.y)*(1-Math.exp(-dt*6))}
+   g.visible=doors.visible32(a.store32);
+   if(g.visible){a.animate32(cam,dt);g.rotation.y+=((dz>0&&dz<6?Math.min(.71,Math.max(-.71,Math.atan2(dx,dz))):0)-g.rotation.y)*(1-Math.exp(-dt*6))}
   }
-  doors(dt);
   clock+=dt;
   if(clock>=nextInbox&&!checking&&!document.hidden&&ready())reconcile();
   if(clock>=refresh){

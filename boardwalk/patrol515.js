@@ -1,3 +1,4 @@
+import {staff32} from './staff32.js';
 import {bindHead24} from './nameplates24.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {routeAround24,wet24} from './mission-route24.js';
@@ -161,10 +162,10 @@ function boardingSpot(parent,kayak=false){
 }
 function guard(parent,signal,scene){
  const figure=node(parent,'Mack · Lifeguard',post689.x,2.65,post689.figureZ);
- let model,clock=0;
+ let model,animate,clock=0;
  person({guard517:true,body:'masc',build:'athletic',hair:'wavy',skin:'#bc764d',hairColor:'#613422',mouth:'grin',top:'tank',bottom:'shorts',bottomColor:'#de2436',glasses:'shades',glassesColor:'#091935',shoes:'sandals',shoeColor:'#172535',neck:'pendant'},signal).then(v=>{
   if(signal?.aborted)return dispose(v.group);
-  figure.add(v.group);model=v;
+  animate=staff32(v,signal);figure.add(v.group);model=v;
   const badge=batch();cross(badge,.138,.718,.154,.064,white);badge.mesh(figure,true)
  }).catch(()=>{});
  bindHead24(scene,'mack',out=>parent.visible&&model?.crown(out));
@@ -173,7 +174,7 @@ function guard(parent,signal,scene){
   const diff=(d<17?angle:0)-figure.rotation.y;
   figure.rotation.y+=Math.atan2(sin(diff),cos(diff))*(1-Math.exp(-dt*5));
   clock+=dt;
-  if(model){model.act(d<5&&clock%6<1.56?'wave':null,clock%6);model.update(dt,0,0)}
+  if(model){model.act(d<5&&clock%6<1.56?'wave':null,clock%6);animate(cam,dt)}
  }
 }
 // Load one jointed swimmer per visible rescue. Idle rental vehicles

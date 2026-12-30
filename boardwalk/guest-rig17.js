@@ -30,7 +30,7 @@ const hair64=['#35201c','#a05c36','#211815','#51332a','#bf8151','#29201e','#4c29
 // LOD is a remap of each individual garment's indices. Keep its fitted
 // player vertices, weighted joints and UVs even on the far silhouettes.
 // Use a finer spacing at the head and fingers than on the shirt and legs.
-function simplify(g,slot,stride){
+export function simplify(g,slot,stride){
  const p=g.attributes.position.array,idx=g.index.array,remap=new Int32Array(p.length/3).fill(-1);
  const unique=new Map(),out=[];
  const face=slot.startsWith('face/')||slot==='glasses';
