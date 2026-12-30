@@ -99,7 +99,7 @@ const style=`
 
 `;
 const stock=[...products,...extras,...mirrors,...desks];
-const desc={toy:'Equip in Salty Paws gear, then throw it for your dog to retrieve.',groom:'A 30-minute service for your active dog. The color applies to the grooming finish.',back:'Replaces your cape while worn. Remove the pack to restore it.',set:'A matching outfit with coordinated headwear, top, bottom and footwear.',bed:'A place for your dog to settle.',treat:'A reusable treat pouch for your dog.'};
+const desc={leash:'Deploy the lead from Salty Paws gear to walk your dog. It reels in for Fetch and rides.',toy:'Equip in Salty Paws gear, then throw it for your dog to retrieve.',groom:'A 30-minute service for your active dog. The color applies to the grooming finish.',back:'Replaces your cape while worn. Remove the pack to restore it.',set:'A matching outfit with coordinated headwear, top, bottom and footwear.',bed:'A place for your dog to settle.',treat:'A reusable treat pouch for your dog.'};
 function make(tag,text,cls=''){
  const el=document.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el
 }
@@ -267,7 +267,10 @@ export function shops17(o){
      feedback.update(rows(meId));counts()
     }
    },{threshold:[.55]});
-   const groups=shop==='city'?[['Outfits & accessories',ordered]]:[
+   const groups=shop==='city'?['unisex','female','male'].map(fit=>[
+    {male:'Male fits',female:'Female fits',unisex:'Unisex'}[fit],
+    ordered.filter(row=>(window.bwFits22?.fit('city',row.sku)||'unisex')===fit)
+   ]):[
     ['Wearable Gear',ordered.filter(r=>!['toy','groom','bed','treat'].includes(r.slot))],
     ['Active Grooming Buffs',ordered.filter(r=>r.slot==='groom')],
     ['Equipable Toys',ordered.filter(r=>r.slot==='toy')],
@@ -277,14 +280,14 @@ export function shops17(o){
     list.append(make('div',title,'section19'));
     for(const row of group){
      const toy=row.slot==='toy',treatment=row.slot==='groom';
-     const b=treatment?make('span','','timer19'):button(toy?(row.worn?'Stow toy':'Equip in Hand'):(row.worn?'Take off':'Equip'),async()=>{
+     const b=treatment?make('span','','timer19'):button(row.slot==='leash'?(row.worn?'Stow leash':'Deploy leash'):toy?(row.worn?'Stow toy':'Equip in Hand'):(row.worn?'Take off':'Equip'),async()=>{
       if(checking)return;checking=true;b.disabled=true;status.textContent='Saving…';
       try{
        await equip(row,!row.worn);
        if(open===w){
         const offset=list.scrollTop;sendRead();paint();list.scrollTop=offset;
         list.querySelector('[data-item="'+rowKey(row)+'"] button')?.focus({preventScroll:true});
-        status.textContent=row.name+(row.worn?' removed':toy?(row.sku==='rope'?' in hand · Choose Tug-of-War or Throw toy':' in hand · Click or choose Throw toy'):' equipped')
+        status.textContent=row.name+(row.slot==='leash'?(row.worn?' stowed':' ready · Walk with your dog'):row.worn?' removed':toy?(row.sku==='rope'?' in hand · Choose Tug-of-War or Throw toy':' in hand · Click or choose Throw toy'):' equipped')
        }
       }catch(e){status.textContent=e.message}finally{b.disabled=false;checking=false}
      },row.worn?'active':'');
@@ -352,6 +355,7 @@ export function shops17(o){
   line.append(button('Cart',()=>cart(shop)));
   const actions=make('div',null,'add19');actions.append(button('Close',()=>previous?cart(shop):w.close()),buy);
   const hint=make('p',(p.sku==='rope'?'Equip in hand for Tug-of-War or Fetch.':desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
+  if(shop==='city'&&window.bwFits22)hint.prepend(window.bwFits22.label('city',p.sku)+' · ');
   node.append(strip(make('h3',p.name),make('b',money(p.price),'price')),stage,choice,hint,info,line,actions);
   const w=sheet(shop,stores[shop].name,node,()=>model?.end());if(!w)return;
   model=inspect19(stage,kit,p,o,()=>gear(meId));
@@ -501,7 +505,23 @@ export function shops17(o){
   const label=p?[key,p.desk?'Checkout':p.mirror?'Fitting room':'View Item',p.desk?carts[p.shop].length+' in cart':''].filter(Boolean).join(' • '):'';
   if(label!==lastHint){hint.hidden=!label;hint.textContent=label;lastHint=label}
  }
- const api={feedback,open:inventory,recheck,gear,owns:sku=>rows(meId).some(i=>i.sku===sku),ask,receive,tick};
+ async function stowToy22(){
+  o.town?.dogs?.cancelAim22?.();o.town?.dogs?.cancelTug?.();
+  try{
+   if(!data.has(meId)){
+    const version=revision.get(meId)||0;
+    const {data:list,error}=await rpc('bw_shop17_list',{p_people:[meId]});
+    if(signal.aborted||version!==(revision.get(meId)||0))return;
+    if(error||!Array.isArray(list))throw Error();
+    apply(meId,list)
+   }
+   const held=gear(meId).find(item=>item.slot==='toy');
+   if(held)await equip(held,false)
+  }catch{
+   if(!signal.aborted)notice('Sweeping now. Toy storage could not sync. Check your pet gear when you reconnect.')
+  }
+ }
+ const api={stowToy22,feedback,open:inventory,recheck,gear,owns:sku=>rows(meId).some(i=>i.sku===sku),ask,receive,tick};
  globalThis.bwStreet17=api;
  signal.addEventListener('abort',()=>{if(globalThis.bwStreet17===api)delete globalThis.bwStreet17;css.remove();hint.remove();for(const o of Object.values(orders)){clearTimeout(o.check);clearTimeout(o.deadline)}},{once:true});
  return api

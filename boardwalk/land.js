@@ -64,6 +64,16 @@ export function surface(x,z,level=0){
  // The beach continues to the west hairpin. Riders and people stepping
  // off the same bike must agree on the sand and both bridge layers.
  if(!Number.isFinite(x+z)||x>(z>=0?184:90)||x<(z>=0?-259.9:-124)||Math.abs(x)>sidewalkEdge&&z<curbZ||z>143.34)return null;
+ // The dirt circuit lies entirely west of the pier, marina, rescue
+ // stairs and resort paths. Use the same surveyed deck and beach edge
+ // without probing those distant structures for each wheel contact.
+ if(x<bermEdge&&z>=0){
+  const rise=coastRise689(x),edge=60+rise;
+  if(z>=60.15+rise)return null;
+  if(z>=edge)return [logFloor(x,z),'sand'];
+  const h=terrain(x,z,level);
+  return bridgeClear(x,z,h,.27)?[h,h>.01?'dirt':'sand']:null
+ }
  if(z< -27.33)return z>=-44.5&&x>=-32.7&&x<=-12.3?[0,'street']:null;
  if(z< -26.25&&Math.abs(x+43)<8.84)return null;
  if(post689.onSteps(x,z))return [2.65*(post689.foot-z)/5.4,'wood'];
@@ -97,11 +107,6 @@ export function surface(x,z,level=0){
   if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
   if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.12,'wood'];
   if(onHubWalk(x,z))return [.027,'wood'];
-  if(x<bermEdge&&z<60+coastRise689(x)){
-   const h=terrain(x,z,level);
-   if(!bridgeClear(x,z,h,.27))return null;
-   return [h,h>.01?'dirt':'sand']
-  }
   return [logFloor(x,z),'sand']
  }
  return null
@@ -127,12 +132,14 @@ function walkSurface(x,z,feet){
   return z<=-1?[promenadeY,'wood']:[0,'sand'];
  return null
 }
+const roofWest22=Math.min(...roofs.map(box=>box[0]))-.32;
 export function headroom(x,z,feet=0){
  if(x< -75&&feet<2.72){
   const [u,v]=bridgeUV(x,z);
   if(Math.abs(u)<6.5&&Math.abs(v)<4.75)return 3.44
  }
  const g=walkSurface(x,z,feet)||railSupport(x,z,feet);if(!g)return 0;
+ if(x<Math.min(bermEdge,roofWest22))return Infinity;
  let h=z>=underpassStart&&z<60.15&&Math.abs(x)<=entranceWidth(z)+.24&&g[0]<.3?rampHeight(z)-.43:Infinity;
  for(const [l,r,t,b,y] of roofs)if(x>l-.32&&x<r+.32&&z>t-.32&&z<b+.32)h=Math.min(h,y-g[0]);
  return h
@@ -172,8 +179,8 @@ export function addSolid517(box){
    cells.get(key).push(box);spots.push(cells.get(key))
   }
  }
- cameraBoxes.push(box);added517.push(box);
- return ()=>{for(const list of [...spots,cameraBoxes,added517]){const i=list.indexOf(box);if(i>=0)list.splice(i,1)}}
+ cameraBoxes.push(box);if(box[0]<bermEdge)westCamera22.push(box);added517.push(box);
+ return ()=>{for(const list of [...spots,cameraBoxes,westCamera22,added517]){const i=list.indexOf(box);if(i>=0)list.splice(i,1)}}
 }
 function intersects(x,z,box,r){
  const dx=Math.max(box[0]-x,0,x-box[1]),dz=Math.max(box[2]-z,0,z-box[3]);
@@ -192,7 +199,9 @@ export function valid(x,z,feet=-Infinity,height=1.7,cycling=false){
  if(!floor)return null;
  if(x<bermEdge&&z>0&&z<60){
   if(!bridgeClear(x,z,feet,.27))return null;
-  const h=terrain(x,z,feet);
+  // This surface already sampled the same height and bridge layer.
+  // Use a fresh height only if we got a rail or an off-mesh fallback.
+  const h=!rail&&surfaceHere?surfaceHere[0]:terrain(x,z,feet);
   if(Number.isFinite(feet)&&h>feet+.28)return null;
   if(h>floor[0]){floor[0]=h;floor[1]='wood'}
  }
@@ -204,7 +213,7 @@ export function valid(x,z,feet=-Infinity,height=1.7,cycling=false){
   if(!material||y+.045<top)return null;
   if(floor[0]<top){floor[0]=top;floor[1]=material;floor[2]=true}
  }
- if(y>0)for(const box of roofs){
+ if(y>0&&x>=roofWest22)for(const box of roofs){
   if(box[4]<y+height-.00001&&intersects(x,z,box,.32))return null
  }
  return floor
@@ -324,6 +333,9 @@ for(const {z,half,from,to,risers:n} of stairPairs)for(const s of [-1,1])for(let 
  const a=s*(from+(to-from)*i/n),b=s*(from+(to-from)*(i+1)/n);
  cameraBoxes.push([Math.min(a,b),Math.max(a,b),z-half,z+half,.01,pierY*(1-(i+.5)/n)])
 }
+// A western chase ray cannot hit any of the hundreds of downtown
+// colliders. Keep registration/removal in sync with addSolid517.
+const westCamera22=cameraBoxes.filter(box=>box[0]<bermEdge);
 export const quadRamps=ramps518;
 // Gradually lower a high chase camera before the viewing ray meets
 // the illuminated lintel. Preserve horizontal orbit and the user's pitch.
@@ -377,7 +389,7 @@ export function fraction(a,b,pad=.13,under=false){
    }
   }
  }
- for(const box of cameraBoxes){
+ for(const box of x1<bermEdge?westCamera22:cameraBoxes){
   if(under&&overhead.has(box))continue;
   if(box[0]>x1||box[1]<x0||box[2]>z1||box[3]<z0)continue;
   let lo=0,hi=best;

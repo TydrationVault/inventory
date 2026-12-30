@@ -1,6 +1,5 @@
 import * as T from './three.js?v=18a1fb25';
-import {stores} from './store-layout6817.js';
-import {markerScale} from './guide-markers18.js';
+import {discovery22,spots22,indoor22,reserved22} from './discover22.js';
 
 // One small, shared atlas and plane. Both strings, neon and the pointer are
 // baked once, so the live badges require no text layout or canvas uploads.
@@ -33,50 +32,157 @@ function artwork(){
  return map
 }
 
-export function whatsNew20(scene,signal){
- const map=artwork(),material=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,fog:false,toneMapped:false});
- const plane=new T.PlaneGeometry(3.2,1.6);
+const project=new T.Vector3();
+const isOpen=id=>!id||globalThis.BWActivities?.open?.(id)!==false;
+const containsStore=p=>Math.abs(p.x+22.5)<10.23&&p.z< -28.46&&p.z> -44.54;
+const byDistance=(a,b)=>a.rank-b.rank;
+function intersects(box,list,gap=5){
+ for(const q of list)if(q.l<box.r+gap&&q.r>box.l-gap&&q.t<box.b+gap&&q.b>box.t-gap)return true;
+ return false
+}
+function anchors(scene,marks){
  const group=new T.Group();group.name='New on the Boardwalk';scene.add(group);
- function add(name,x,y,z){
-  const badge=new T.Mesh(plane,material);badge.name=name+' • NEW';
-  badge.position.set(x,y,z);badge.renderOrder=765;
-  group.add(badge);return {badge,y}
- }
- // Tops of the shop fascias and Tydal arch. Keep the point above the sign
- // even when the camera zooms out and we enlarge distant markers.
- const marks=[add(stores.paws.name,stores.paws.x,6.67,-28.28),
-              add(stores.city.name,stores.city.x,6.67,-28.28),
-              add('TYDAL RUSH',98.03,6.52,30.2)];
- const lowMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
- signal.addEventListener('abort',()=>{
-  group.removeFromParent();plane.dispose();material.dispose();map.dispose()
- },{once:true});
- const prior=new T.Vector3(),here=new T.Vector3();
- return (cam,time,visible,course)=>{
-  group.visible=visible;if(!visible)return;
-  const h=cam.userData?.viewportHeight18||globalThis.innerHeight||720;
-  const reduced=lowMotion?.matches;
-  for(let i=0;i<marks.length;i++){
-   const {badge,y}=marks[i],p=badge.position;
-   badge.visible=!(i===2&&course);
-   if(!badge.visible)continue;
-   p.y=y+.9;
-   const size=markerScale(cam,p,3.2,52,116);
-   const lift=reduced?0:Math.sin(time*2.8+i*.83)*.13;
-   badge.scale.setScalar(size);badge.quaternion.copy(cam.quaternion);
-   p.y=y+.28+size*(.91+lift);
-   // Viewed obliquely from the pier the two signs may line up. Stagger
-   // vertically only while their projected edges would intersect.
-   if(i<2){
-    const dot=(i?here:prior).copy(p).applyMatrix4(cam.matrixWorldInverse);
-    if(i&&dot.z<-.1&&prior.z<-.1){
-     const focal=cam.projectionMatrix.elements[5]*h*.5;
-     const a=1.6*size/-dot.z,b=1.6*marks[0].badge.scale.x/-prior.z;
-     const gap=Math.abs(dot.x/dot.z-prior.x/prior.z);
-     const overlap=Math.min(1,Math.max(0,(1.08-gap/(a+b))*2.5));
-     if(focal>0&&overlap>0)p.y+=overlap*(.57*(a+b)+3/focal)*(-dot.z)
-    }
-   }
+ const texture=artwork(),material=new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,fog:false,toneMapped:false});
+ const geo=new T.PlaneGeometry(1,.5);
+ const data=marks.map((site,index)=>{
+  const badge=new T.Mesh(geo,material);badge.visible=false;badge.name=site.name+' • NEW';badge.renderOrder=765;
+  badge.userData.discovery=site.id;group.add(badge);
+  return {site,index,badge,box:{},sign:{}}
+ });
+ return {group,data,dispose(){group.removeFromParent();geo.dispose();material.dispose();texture.dispose()}}
+}
+
+export function whatsNew20(scene,signal,root,owner){
+ const history=discovery22(owner,signal),hud=reserved22(root,signal);
+ const outside=anchors(scene,spots22);
+ const host=root?.closest('#bw')||root;
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+ const candidates=[],taken=[],queued=[],staticRects=[];
+ const X=new T.Vector3(),Y=new T.Vector3();
+ let stories,hall;
+ signal.addEventListener('abort',()=>outside.dispose(),{once:true});
+ function visit(list,player){
+  for(const site of list){
+   if(history.seen.has(site.id)||!site.test(player))continue;
+   if(site.ocean?player.y>5:site.id==='atvrace'?player.y>8:player.y< -1||player.y>4.6)continue;
+   // In-air travel and interior coordinates are filtered by the caller.
+   history.visit(site.id)
   }
  }
+ function draw(a,cam,time,visible,player,w,h,labels,pins,models){
+  const group=a.group,indoor=!!models;
+  group.visible=false;
+  if(a.revision!==history.seen.size){
+   a.revision=history.seen.size;
+   a.remaining=a.data.some(row=>!history.seen.has(row.site.id))
+  }
+  if(!a.remaining||!visible||!history.ready()||!w||!h||document.hidden||document.getElementById('notice518')||
+   host?.matches('.clear515,.lens518,.choosing18,.vl-on,.spectating518')||document.querySelector('dialog[open]'))return;
+  if(!indoor&&player&&(player.y< -1||player.z>55&&player.y<.16&&Math.abs(player.x)<3.62))return;
+  cam.updateMatrixWorld();
+  const e=cam.projectionMatrix.elements,fx=w*.5*e[0],fy=h*.5*e[5];
+  const inside=!indoor&&!!player&&containsStore(player);
+  const compact=w<=650||h<535,size=compact?55:68,limit=indoor?2:compact?3:5;
+  const ceiling=Math.max(8,h*.025),floor=h*(compact?.69:.74),edge=compact?8:10;
+  let n=0;
+  candidates.length=queued.length=taken.length=0;
+  for(const {l,r,t,b} of labels)taken.push({l,r,t,b});
+  for(const {l,r,t,b} of hud(w,h))taken.push({l,r,t,b});
+  const protect=(x,y,z,width,height,pad=0)=>{
+   project.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);
+   const d=-project.z;
+   if(d<.1||d>95)return;
+   const u=w*.5+project.x*fx/d,v=h*.5-project.y*fy/d,dx=width*.5*fx/d+pad,dy=height*.5*fy/d+pad;
+   if(u+dx<0||u-dx>w||v+dy<0||v-dy>h)return;
+   const box=staticRects[n]??={};n++;
+   box.l=u-dx;box.r=u+dx;box.t=v-dy;box.b=v+dy;
+   taken.push(box)
+  };
+  if(indoor){
+   for(const {pivot,label} of models.values())if(pivot?.visible){
+    const {x,y,z}=pivot.position;
+    protect(x,y+(label?2.22:1.8),z,label?1.47:.62,.66,15)
+   }
+  }else{
+   // Story characters, quest symbols and the introductory beacon layer all
+   // take priority. These bounds are computed after the camera and poses.
+   stories??=scene.children.find(o=>o.name==='Stories');
+   if(stories?.visible)for(const o of stories.children)if(o.visible){
+    const {x,y,z}=o.position;
+    if(o.name.startsWith('Story badge'))protect(x,y,z,.62*o.scale.x,.62*o.scale.x,2);
+    else if(o.isGroup&&y>1.91)protect(x,y,z,2*o.scale.x,.46*o.scale.y,2)
+   }
+   if(pins)for(const mark of pins)taken.push(mark)
+  }
+  // Only the markers in front of the player are candidates. Even visited
+  // locations still reserve their physical fascia so a farther NEW label
+  // cannot slide in front of a nearer shop, arch or hanging sign.
+  for(const row of a.data){
+   const {site:s,badge,sign}=row;
+   row.was=badge.visible;badge.visible=false;
+   if(!indoor&&inside!==(s.id==='trainer'))continue;
+   const {x,z,top,axis,width}=s;
+   project.set(x,top,z).applyMatrix4(cam.matrixWorldInverse);
+   const depth=-project.z;
+   if(depth<.5||depth>Math.min(cam.far-.2,s.ocean?139:84))continue;
+   const u=w*.5+project.x*fx/depth,v=h*.5-project.y*fy/depth;
+   if(u< -width*fx/depth||u>w+width*fx/depth||v>h)continue;
+   const span=.5*width,dx=axis===1?0:span,dz=axis===0?0:span;
+   X.set(x-dx,top,z-dz).applyMatrix4(cam.matrixWorldInverse);
+   Y.set(x+dx,top,z+dz).applyMatrix4(cam.matrixWorldInverse);
+   // Keep the badge above the higher corner of a foreshortened sign.
+   const signTop=Math.min(v,h*.5-X.y*fy/Math.max(.4,-X.z),h*.5-Y.y*fy/Math.max(.4,-Y.z));
+   const side=axis===2?span*fx/depth:Math.max(2,Math.abs(u-w*.5-X.x*fx/Math.max(.4,-X.z)),Math.abs(u-w*.5-Y.x*fx/Math.max(.4,-Y.z)));
+   sign.l=u-side;sign.r=u+side;sign.t=signTop;sign.b=v+Math.min(3.15,top)*fy/depth;
+   taken.push(sign);
+   if(history.seen.has(s.id)||!isOpen(s.enabled)||u<edge||u>w-edge||v<ceiling+24||signTop>floor+20)continue;
+   if(player&&(x-player.x)**2+(z-player.z)**2>(s.ocean?125:68)**2)continue;
+   row.depth=depth;row.x=u;row.y=signTop;
+   row.rank=depth+(row.was?-2:0)+7*Math.abs(u/w-.5);
+   candidates.push(row)
+  }
+  if(!candidates.length)return;
+  candidates.sort(byDistance);
+  for(const row of candidates){
+   if(queued.length>=limit)break;
+   const {depth:d,x,badge,index,box,site}=row;
+   const diameter=Math.max(size,Math.min(size*1.25,2.38*fx/d)),half=diameter*.5;
+   if(x-half<edge||x+half>w-edge)continue;
+   const bob=reduced?.matches?0:Math.sin(time*2.75+index*1.21)*2.2;
+   const top=row.y-9-half;
+   let y=top;
+   box.l=x-half;box.r=x+half;
+   // Slide upward only. A bounded lift keeps the pointer tied to the
+   // destination. Reserve the full bob range so a label never flickers.
+   const maxLift=site.id==='trainer'?48:(compact?98:124);
+   for(let i=0;i<=taken.length;i++){
+    let next=y;
+    for(const q of taken){
+     if(box.l<q.r+5&&box.r>q.l-5&&y+half+3>q.t-5&&y-3<q.b+5)next=Math.min(next,q.t-half-8)
+    }
+    if(next===y)break;
+    y=next
+   }
+   box.t=y-3;box.b=y+half+3;
+   if(box.t<ceiling||box.b>floor||top-y>maxLift||intersects(box,queued,12))continue;
+   const px=(x-w*.5)*d/fx,py=(h*.5-y-half*.5-bob)*d/fy;
+   badge.position.set(px,py,-d).applyQuaternion(cam.quaternion).add(cam.position);
+   badge.quaternion.copy(cam.quaternion);badge.scale.setScalar(diameter*d/fx);
+   badge.visible=group.visible=true;queued.push(box);taken.push(box)
+  }
+ }
+ const update=(cam,time,visible,m,w,h,labels=[],pins)=>{
+  if(m)visit(spots22,m);
+  draw(outside,cam,time,visible,m,w,h,labels,pins)
+ };
+ update.indoor=(room,cam,time,m,visible,models,w,h)=>{
+  // The Arena has a different scene, coordinate system and lifetime.
+  if(!hall||hall.group.parent!==room){hall?.dispose();hall=anchors(room,indoor22)}
+  if(m){history.visit('arena');visit(indoor22,m)}
+  draw(hall,cam,time,visible,m,w,h,[],null,models)
+ };
+ update.indoor.release=()=>{hall?.dispose();hall=null};
+ signal.addEventListener('abort',update.indoor.release,{once:true});
+ update.visit=history.visit;
+ return update
 }

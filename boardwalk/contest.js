@@ -307,7 +307,7 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
  }
  function back(){if(confirm){say('');confirm=false;draw()}else close()}
  window.addEventListener('keydown',e=>{
-  if(editing||dead||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(editing||dead||host.parentElement?.inert||e.ctrlKey||e.metaKey||e.altKey)return;
   e.stopImmediatePropagation();
   if(e.key==='Escape'){e.preventDefault();if(!e.repeat)back()}
   if(e.key==='Tab'){e.preventDefault();focus(e.shiftKey?-1:1)}
@@ -318,7 +318,7 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
  function pad(){
   if(dead)return;
   frame=requestAnimationFrame(pad);
-  if(editing){held=null;return}
+  if(editing||host.parentElement?.inert){held=null;return}
   const g=window.BWPad?.current(),padMode=window.BWPad?.mode()==='pad';
   const msg=own()?(padMode?'Right stick to turn · Save front':'Drag to turn · Front faces the boardwalk'):padMode?'D-pad to move · Right stick to turn':'Drag to turn';
   if(el('turn').textContent!==msg)el('turn').textContent=msg;

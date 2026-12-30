@@ -152,7 +152,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   const b=bindings.get(e.code)
   // G already has press, hold, release and contextual emote handling.
   if(!b||e.code==='KeyG'||quick.hidden||b.hidden||e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
-  if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),[role="textbox"],[role="dialog"]')||!A.free()||A.flag('fishing')||s.v.world?.tools173?.flying)return
+  if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),[role="textbox"],[role="dialog"]')||!(A.hudFree22?.()??A.free())||A.flag('fishing')||s.v.world?.tools173?.flying)return
   if(e.code==='KeyQ'&&(steering.size||performance.now()-lastSteer<115))return
   e.preventDefault();e.stopImmediatePropagation();b.click()
  },{signal:quickLife.signal,capture:true})
@@ -208,23 +208,28 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   const store=find('button.bw6-shop')
   if(store&&store.parentNode!==tools)tools.prepend(store)
   const chatting=!!find('.bws-chat:not([hidden])')
-  const arena=hall(),inside=!!s.town.room,free=arena?(!arena.fighting&&!arena.menuOpen&&!s.v.win&&!s.v.menu):A.free()||chatting
+  const {v}=s,w=v.world,arena=hall(),inside=!!s.town.room
+  const free=arena?(!arena.fighting&&!arena.menuOpen&&!v.win&&!v.menu):(A.hudFree22?.()??A.free())||chatting
+  const inGame=!!(v.win?.el?.matches('.bw512-tour,.bw513-live,.bw511-arcade')&&!v.menu&&!v.door149&&!v.padText&&!v.read149&&!v.award10)
+  const riding=!!(w?.mobility682?.busy()||w?.water673?.busy()||w?.launch674?.busy()||w?.tidal?.busy())
+  const compact=inGame||w?.tidal?.busy()||w?.launch674?.busy()||w?.water673?.busy()&&!w.water673.parasailing()
+  shell.classList.toggle('game22',inGame)
   const busy=!!find('.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan,#hall516 .hcard:not([hidden])')
   const count=String(s.v.lobby?.length||s.v.people?.size+1||1)
   if(total.textContent!==count){
    set(total,count);online.setAttribute('aria-label',count+' Players Online · This session')
   }
-  status.hidden=!free||busy
+  status.hidden=!free||busy||riding
   const allowed=!!canManage?.()
   if(admin.hidden===allowed)admin.hidden=!allowed
-  shell.hidden=!free||busy||(!arena&&!chatting&&!!find('.bw-top')?.hidden)
-  const tucked=shell.hidden||!details.hidden||!!s.v.world?.tools173?.flying
+  shell.hidden=!inGame&&(!free||busy||(!arena&&!chatting&&!!find('.bw-top')?.hidden))
+  const tucked=shell.hidden||!!compact||!details.hidden||!!s.v.world?.tools173?.flying
   if(quick.hidden!==tucked){quick.hidden=tucked;tools.hidden=tucked}
   if(!tucked){
    const hide=(id,v)=>{if(rows[id].hidden!==v)rows[id].hidden=v}
    hide('book',!s.quests);hide('home',!inside||!!arena)
    hide('arena',!arena);hide('exit',!arena);hide('activities',!!(arena||inside))
-   hide('dogs',!!arena)
+   hide('dogs',!!arena||riding);hide('emote',riding)
    const active=String(!s.navOff)
    if(rows.guide.getAttribute('aria-pressed')!==active){
     rows.guide.setAttribute('aria-pressed',active)
@@ -233,7 +238,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   }
   const n=s.town.tourGuide?{}:s.quests?.guide18?.()||{},route=!arena&&!s.tip.hidden,active=find('.q517-hud:not([hidden])')
   cuing.sync(n)
-  panel.hidden=(!route&&!active)||(!s.request&&s.navOff)||!free||busy
+  panel.hidden=(!route&&!active)||(!s.request&&s.navOff)||!free||busy||riding
   if(s.navOff&&minimized)minimize(false)
   if(panel.hidden){if(!details.hidden)expand(false);return}
   const own=!!(route&&(s.town.tourGuide||s.request||s.petGuide||inside||s.target&&n.key!==s.target&&!n.step?.ways?.some(w=>w.match?.place===s.target)))

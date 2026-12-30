@@ -448,5 +448,5 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   render(main);if(own?.event)render(own)
  }
  signal.addEventListener('abort',()=>{endDemo();over=true;showcase=null;main.event=null;if(own)own.event=null},{once:true});
- return {coords,near,demo,setDemoMedia(v){showcase=v},focus(b=true,view=''){focused=!!b;menu=view==='menu'||view==='review'},setHost,play,clear,begin,camera,frame,dance,party,legendaryNear}
+ return {coords,near,demo,get viewing22(){return focused},setDemoMedia(v){showcase=v},focus(b=true,view=''){focused=!!b;menu=view==='menu'||view==='review'},setHost,play,clear,begin,camera,frame,dance,party,legendaryNear}
 }

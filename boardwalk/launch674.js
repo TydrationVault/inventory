@@ -58,7 +58,7 @@ export function launcher674(opts){
  for(const k of ['pointerup','pointercancel','lostpointercapture'])events(stick,k,e=>{if(joy===e.pointerId)resetStick()});
  events(window,'blur',()=>{keys.clear();resetStick()});
  events(window,'keydown',e=>{
-  if(!mine()||!actions.has(e.code)||e.altKey||e.metaKey||e.ctrlKey||e.target.closest?.('input,textarea,[contenteditable=true]'))return;
+  if(!mine()||opts.blocked22?.()||!actions.has(e.code)||e.altKey||e.metaKey||e.ctrlKey||e.target.closest?.('input,textarea,[contenteditable=true]'))return;
   e.preventDefault();keys.add(e.code)
  });
  events(window,'keyup',e=>keys.delete(e.code));
@@ -97,6 +97,7 @@ export function launcher674(opts){
   }
  }
  function control(){
+  if(opts.blocked22?.()){keys.clear();resetStick();rx=ry=0;return}
   const pad=BWPad.current(),d=clamp((prefs.deadzone??15)/100,.03,.82);
   const axis=i=>{const n=pad?.axes?.[i]||0;return Math.sign(n)*Math.max(0,Math.abs(n)-d)/(1-d)};
   const key=(a,b)=>+(keys.has('Key'+a)||keys.has('Arrow'+b));

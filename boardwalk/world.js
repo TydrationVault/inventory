@@ -1168,7 +1168,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   if(dead)return;
   // Allow high-refresh phones to draw every active course frame. The
   // fixed-step runner still advances at 120 Hz on slower displays.
-  const paintInterval=tidal?.running()?1000/120:worldInterval;
+  const paintInterval=tidal?.running()?1000/120:mobility682?.cycling22()?Math.min(worldInterval,1000/120):worldInterval;
   if(now+.35<nextPaint){frame=requestAnimationFrame(tick);return}
   nextPaint=(now-nextPaint>paintInterval?now:nextPaint)+paintInterval;
   if(recovering517?.()){prev=now;frame=requestAnimationFrame(tick);return}
@@ -1319,13 +1319,15 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    m.x=player.position.x;m.z=player.position.z;
    const displaced=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    const moved=walking&&displaced;
-   if(moved&&!surf.patrol.riding&&!surf.sea.climbing&&!climbing)m.yaw=Math.atan2(m.x-oldX,oldZ-m.z);
+   const aiming22=town?.dogs?.aiming22&&!paused&&!held&&!player.air.flying&&!surf.patrol.riding&&!tools173.scanning&&!tools173.flying;
+   if(aiming22){m.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));town.dogs.aimView22(pitch)}
+   else if(moved&&!surf.patrol.riding&&!surf.sea.climbing&&!climbing)m.yaw=Math.atan2(m.x-oldX,oldZ-m.z);
    const landed=body(player,dt,true);for(const a of crowd)if(a!==player){body(a,dt,false);surf.peer(a,a.sea||'idle',time)}
    if(!room&&mobility682)for(const a of crowd)mobility682.pose(a);
    projectLaser661(dt);
    shoreline.step(dt);surf.tick(time,dt);if(!room)mobility682?.seatFrame();if(!pool)town.publicDeck20.tick(time);
    delay-=dt;
-   if(changedPose||tookOff||landed||swimming!==!!pool?.wet(m)||climbing!==!!pool?.climbing||displaced&&!walking||moved!==m.moving||((moved||car21?.carrier||pool&&poolY!==m.y||surf.patrol.riding||surf.sea.climbing||beforeDepth!==surf.sea.depth||player.air.flying)&&delay<=0)){
+   if(changedPose||tookOff||landed||swimming!==!!pool?.wet(m)||climbing!==!!pool?.climbing||displaced&&!walking||moved!==m.moving||((moved||aiming22||car21?.carrier||pool&&poolY!==m.y||surf.patrol.riding||surf.sea.climbing||beforeDepth!==surf.sea.depth||player.air.flying)&&delay<=0)){
     m.moving=moved;delay=.10;broadcast()
    }
    const p=player.pivot.position;
@@ -1334,6 +1336,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     water673?.place(cam,false,radius);launch674?.place(cam,false);tidal?.place(cam,dt)
    }
    const watching=watch518.frame(dt);
+   let regularView22=false;
    const aboard=surf.patrol.vehicle==='surfboard'&&!surf.patrol.state?.boardStep;
    water.boardView652(aboard&&!watching?p:null);
    for(const a of views.values()){a.pivot.visible=false;a.tag.style.display="none"}
@@ -1527,7 +1530,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }else if(!room&&tidal?.place(cam,dt)){
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(!room&&mobility682?.place(cam,yaw,pitch,radius)){
-    player.pivot.visible=true;tags();bubbles()
+    player.pivot.visible=true;tags();bubbles();regularView22=true
    }else if((water673?.place(cam,!!room||!!window.hall516?.inside,radius)|launch674?.place(cam,!!room||!!window.hall516?.inside))){
     player.pivot.visible=true;tags();bubbles()
    }else if(tools173.camera()){
@@ -1552,7 +1555,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     tour.move(Math.min(.24,sceneDelta),cam,D,cam.aspect<.9);
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null;a.pivot.visible=true}
     layoutSpeech(crowd,width,height,[])
-   }else{projectViews(dt);tags();bubbles()}
+   }else{projectViews(dt);tags();bubbles();regularView22=true}
    }
    // Hysteresis avoids repeated allocation on phones during short stalls.
    if(!prefs.light&&(width<850||mobileDisplay)&&!document.hidden&&sceneDelta>0&&sceneDelta<.25){
@@ -1578,7 +1581,19 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }else if(sailSky21){sailSky21.dispose();sailSky21=null}
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
    if(!room)launch674?.guardCrowd();
-   newBadges20?.(cam,time,!sailing&&!room&&!current&&!tour&&!arcade&&!window.hall516?.inside,tidal?.busy());
+   // Only the local avatar can discover a place. Spectating, free flight
+   // and remote dog or guest movement never count as visiting.
+   const public22=!room&&!current&&!tour&&!arcade&&!watching&&!window.hall516?.inside&&!tools173.flying;
+   const tow22=water673?.flying(),launch22=launch674?.active();
+   if(public22){
+    if(tow22)newBadges20?.visit(sailing?'parasail':'tube');
+    if(launch22)newBadges20?.visit('launch');
+    if(tidal?.active())newBadges20?.visit('tidal')
+   }
+   const local22=public22&&!tow22&&!launch22&&!tidal?.active();
+   const allow22=local22&&skyView&&regularView22&&!tidal?.busy()&&!water673?.active()&&
+    !town?.entering&&!town?.amenities?.observing&&!isFishing(player.kind)&&!surf?.voyage?.cinematic25&&!race.competing;
+   newBadges20?.(cam,time,allow22,local22?m:null,width,height,labels,sky683?.bounds22);
    audio.listenerView674?.(cam);
    if(!arcade){previewFrames.flush();vaultStation.frame();nudge25?.draw(cam);beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
    tidal?.restore();mobility682?.restore();launch674?.restore();water673?.restore();
@@ -1629,6 +1644,13 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>nudge25?.holds(button)||
     button===(window.BWPad?.button("zoomout")??7)&&!!(town?.dogs?.canToss()||town?.dogs?.throwing||town?.dogs?.tugging),
     ()=>!paused&&water673?.parasailing(),()=>town?.tug20?.());audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
+   const praise22=()=>{
+    if(dead||signal.aborted)return;
+    say(meId,"Good boy!");
+    audio.command153?.("fetch22",player.model?.voice153)
+   };
+   window.bwPraise22=praise22;
+   signal.addEventListener("abort",()=>{if(window.bwPraise22===praise22)delete window.bwPraise22},{once:true});
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
   wheel516=mountWheel516(scene,{signal});
@@ -1636,7 +1658,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   player=actor(me,true);
   scene.userData.find25=()=>supplies25('treasure');
   tools173=shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,send518,landAvatar14,
-   available:flying=>!dead&&!watch518?.active&&!town?.amenities?.observing&&!paused&&!current&&!tour&&!room&&(!job||job.action==="dig")&&!arcade&&!player.air.flying&&!player.kind&&(surf?.sea.lower||!surf?.wet&&surf?.pose==='idle'||flying&&surf?.sea.wet&&!surf.sea.diving&&!surf.sea.climbing&&surf.sea.depth<.05)&&!town?.entering&&!window.hall516?.inside});
+   available:flying=>!dead&&!mobility682?.busy()&&!tidal?.busy()&&!water673?.busy()&&!launch674?.busy()&&!watch518?.active&&!town?.amenities?.observing&&!paused&&!current&&!tour&&!room&&(!job||job.action==="dig")&&!arcade&&!player.air.flying&&!player.kind&&(surf?.sea.lower||!surf?.wet&&surf?.pose==='idle'||flying&&surf?.sea.wet&&!surf.sea.diving&&!surf.sea.climbing&&surf.sea.depth<.05)&&!town?.entering&&!window.hall516?.inside});
   itemStage517=mountItemWheel517({scene,signal,player,others,m,audio,cam,send688:send518,onPier:()=>!dead&&!room&&!window.hall516?.inside});
   for(const p of players)upsert(p);
   // Progress reports completed stages. No timer is used to guess bytes transferred.
@@ -1700,7 +1722,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     !surf.wet&&!surf.patrol.riding&&!surf.voyage?.riding&&(mounted||!m.crouching&&!player.kind&&!window.bwActionPose&&!player.model?.group?.userData?.missionPose)
   };
   water673=waterSports673({...sports674,safe676:()=>!!protected676(),ready:mounted=>!launch674?.busy()&&sports674.ready(mounted)});
-  launch674=launcher674({...sports674,ready:()=>!water673.busy()&&sports674.ready(false),land:landRide682});
+  launch674=launcher674({...sports674,blocked22:()=>paused,ready:()=>!water673.busy()&&sports674.ready(false),land:landRide682});
   function landRide682(at){
    if(at.wet){
     Object.assign(m,{x:at.x,y:0,z:at.z,yaw:at.yaw,moving:false});
@@ -1718,11 +1740,16 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   };
   mobility682=quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812));
   tidal=tidalRush({...sports674,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
+  town.petBike22=id=>!room&&mobility682?.petBike22?.(id);
+  town.petStow22=()=>!!(current||tour||arcade||job||race?.competing||spin?.a===player||itemStage517?.packet()||
+   tidal?.busy()||water673?.busy()||launch674?.busy()||vaultStation?.viewing22||town.amenities?.observing||
+   isFishing(player?.kind)||tools173.scanning||surf?.voyage?.riding||surf?.patrol?.riding||
+   window.hall516?.inside||facade516?.entrySpeed||mobility682?.riding(player)&&!town.petBike22(meId));
   streetShop17=shops17({...sports674,town,attach,canvas,cam,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
-  newBadges20=whatsNew20(scene,signal);
+  newBadges20=whatsNew20(scene,signal,root,meId);
   sky683=buildSky683(root,signal,scene);
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
-  facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena});
+  facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena,discover22:newBadges20.indoor,viewport22:()=>[width,height]});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});
   watch518=watchPlayers({root,cam,others,signal,owner:showOwner518,authorize:owner173,freeze:freeze518,notice:notice173,
    arena:facade516,publicActor:a=>!room&&present(a)&&(!window.hall516?.inside||facade516.hasVisitor(a.id)),

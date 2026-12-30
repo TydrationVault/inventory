@@ -253,7 +253,7 @@ function pup(id){
   gait=mix(gait,+(pace>0),gain);
   run=mix(run,+(pace===4),gain);
   const cycle=leg*size*(.88+.68*run);
-  phase=(phase+min(4.6,stride/max(.22,cycle))*dt)%1;
+  phase=(phase+min(5.15,stride/max(.22,cycle))*dt)%1;
   step=mix(step,min(.5,cycle*.5/size),gain);
   const breath=sin((t+wagSeed)*2.95),beat=cos(TAU*2*phase)*gait;
   const spring=max(0,sin(t*11))*.06*joy,low=(1-leg)*.43;
@@ -307,7 +307,7 @@ function pup(id){
   }
   draw.bake()
  }
- return {mesh:draw.mesh,height,update,muzzle(out){return head.localToWorld(out.set(0,-.075,muzzle+.04)).multiplyScalar(size)}}
+ return {mesh:draw.mesh,height,update,forehead(out){return head.localToWorld(out.set(0,.134,.085)).multiplyScalar(size)},muzzle(out){return head.localToWorld(out.set(0,-.075,muzzle+.04)).multiplyScalar(size)}}
 }
 
 // Two skin-weighted contact loops, traced on the breed's actual neck during
@@ -492,6 +492,12 @@ export function petArt(breed,opts={}){
  }).catch(e=>{if(!dead)console.warn('Using built-in dog.',e.message);return false}):Promise.resolve(false);
  return {group,height,collar,update,dispose,ready,rig,tag,size,breed:id,get skin(){return active.mesh},get belt(){return active.belt},clasp(out,rivet){return active.anchor?.(out,0,rivet)},
   muzzle(out){active.muzzle(out);return pivot.localToWorld(out)},
+  forehead(out){active.forehead(out);return pivot.localToWorld(out)},
+  nape22(out){
+   // The leash swivels at the dorsal edge opposite the pendant.
+   if(!active.anchor?.(out,active.back))out.set(0,.018,-.148).applyQuaternion(tag.quaternion).add(tag.position);
+   return rig.localToWorld(out)
+  },
   pad(out){
   // Keep the training hand under the live paw, including collar/breed scale.
   if(active.pad)return active.pad(out);
@@ -604,13 +610,22 @@ async function loadPacked(id,height){
   const settling=(action==='sit'||action==='paw')&&age<.65&&clips.lower;
   const clip=settling?clips.lower:spinning?clips.trot||clips.walk:action==='spin'?clips.idle:
    Object.hasOwn(clips,action)?clips[action]:substitute;
-  if(clip!==prev){phase=0;prev=clip}
-  const rate=size*(action==='run'?4:action==='trot'?2:1);
-  phase+=dt*(speed>0?max(.65,min(1.7,speed/rate)):1);
+  // Preserve the stride phase at gait boundaries. Damping every joint
+  // heavily during a gallop erased paw travel on the 13-key run clip.
+  const moving=clip===clips.walk||clip===clips.trot||clip===clips.run;
+  const running=clip===clips.run;
+  const changing=clip!==prev;
+  if(changing){
+   phase=moving&&(prev===clips.walk||prev===clips.run||prev===clips.trot)&&prev?
+    phase%prev.dur*clip.dur/prev.dur:0;prev=clip
+  }
+  const rate=size*(running?4:clip===clips.trot?2:1);
+  const pace=moving&&speed>0?max(.45,min(running?2.55:1.94,speed/rate)):1;
+  phase=(phase+dt*pace)%clip.dur;
   const time=settling?clip.dur*age/.65:phase%clip.dur;
   for(let i=0;i<3;i++)target[i].set(clip.base?.[i]||base[i]);
   for(const ch of clip.ch)sample(ch,time,target[ch.path],ch.node*(ch.path===1?4:3));
-  const k=started?1-exp(-dt*22):1;started=true;
+  const k=started?1-exp(-dt*(moving&&!changing?min(78,24+21*pace):22)):1;started=true;
   // Some in-place sets omit a shake. Locate the front leg on the bind
   // skeleton, then turn its entire branch around the shoulder in world space.
   if(!clips.paw&&frontLeg===-1){
@@ -708,7 +723,20 @@ async function loadPacked(id,height){
   out.y+=mesh.position.y/size;
   return out
  }
- return {mesh,belt,update,muzzle,anchor,pad(out){
+ // Track a point on the skull between the ears. Ignore the tall ears
+ // on the shepherd and Frenchie by restricting the selection to the midline.
+ let brow=-1;
+ for(let j=0;j<A.pos.length/3;j++){
+  if(A.jidx[4*j]!==head||Math.abs(A.pos[3*j])>.018)continue;
+  if(brow<0||A.pos[3*j+1]>A.pos[3*brow+1])brow=j
+ }
+ function forehead(out){
+  if(brow<0){muzzle(out);out.y+=.125*size;out.z-=.11*size;return out}
+  const j=12*head,y=A.pos[3*brow+1],z=A.pos[3*brow+2]+(A.small?.014:.024);
+  const axis=k=>(bones[k+1]*y+bones[k+2]*z+bones[k+3])*scale;
+  return out.set(axis(j),axis(j+4)+mesh.position.y,axis(j+8))
+ }
+ return {mesh,belt,update,muzzle,forehead,back:(A.band?.[0]?.length||0)>>1,anchor,pad(out){
   if(frontLeg<0||frontLeg+4>=J)return null;
   const a=(frontLeg+3)*16+12,b=a+16;
   return mesh.localToWorld(out.set(mix(W[a],W[b],.48),mix(W[a+1],W[b+1],.48),mix(W[a+2],W[b+2],.48)))

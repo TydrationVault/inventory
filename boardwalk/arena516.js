@@ -1537,7 +1537,7 @@ export function arenaFacade(env){
   if(!inside||(!force&&(fighting||observer)))return;
   refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
   release();clearCup657();sipStart657=0;stands?.close();stands=null;env.audio?.arena516?.('');doc.classList.remove('ah516','acombat516');
-  api.leave();layer?.remove();stage?.clear();hall.releaseFans();free(hall.room);models.clear();
+  api.leave();layer?.remove();stage?.clear();hall.releaseFans();env.discover22?.release?.();free(hall.room);models.clear();
   window.dispatchEvent(new CustomEvent('boardwalk-hall-change',{detail:{inside:false}}));
   // The stage closure owns the mount and its entire parent scene.
   stage=local=hall=null;calls++
@@ -2307,7 +2307,7 @@ export function arenaFacade(env){
   if(!observer)return;
   viewId=observer.viewId;observer=null;boom=0;padIndex=null;release();
   if(!inside){
-   stands?.close();stands=null;stage.clear();hall.releaseFans();free(hall.room);models.clear();hall=stage=null
+   stands?.close();stands=null;stage.clear();hall.releaseFans();env.discover22?.release?.();free(hall.room);models.clear();hall=stage=null
   }
  }
  function follow(p,dt){
@@ -2448,6 +2448,8 @@ export function arenaFacade(env){
   }else hall.line24?.hide();
   if(inside)drawCup657(now);
   if(inside)env.drawChase?.(hall.room,camera);
+  env.discover22?.(hall.room,camera,time,inside&&!observer?local?.pivot.position:null,
+   inside&&!observer&&!fighting&&!podium&&pose==='walk'&&menu.hidden&&!mounted(),models,...env.viewport22());
   env.renderer.render(hall.room,camera);
   if(!observer)for(const [id,o] of models)if(!id.startsWith('npc'))talkBadge(id,o);
   return true

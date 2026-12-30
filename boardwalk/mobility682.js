@@ -1,5 +1,5 @@
 import {cycleFall21} from './cycle-fall21.js';
-import {bikeNear682,createCycle682,installCycleStand682,moveCycle682,poseCycle682,dismount683} from './cycle682.js';
+import {bikeNear682,createCycle682,installCycleStand682,driveCycle22,cycleView22,poseCycle682,dismount683} from './cycle682.js';
 import {berths682,cruiser682,drive682,carryHull6812,deck682,deckMove682,seat682,poseBoat682,board682,swimExit682} from './cruiser682.js';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -346,17 +346,19 @@ export function mobility682(o){
     s.suspension683={...b.suspension683,floor:undefined};
    if(b&&b.kind===s.kind&&!msg.correct&&s.ms>0){
     if(a?.seat===0&&r?.seat===0&&!s.riders.some(q=>q.seat<0)){
-     for(const k of [...smoothKeys,'speed','roll','crank','wet','deep','suspension683','up683','alt683','lastLip683','rest683','previous683','cool6812'])s[k]=b[k]
+     for(const k of [...smoothKeys,'speed','roll','crank','wet','deep','suspension683','clock22','up683','alt683','lastLip683','rest683','previous683','cool6812'])s[k]=b[k]
     }else if(r?.seat!==0&&a?.seat!==0&&Math.hypot(s.x-b.x,s.z-b.z)<5){
      s.goal={};
      for(const k of smoothKeys){s.goal[k]=s[k];s[k]=b[k]}
      s.goal.yaw=b.yaw+Math.atan2(Math.sin(s.goal.yaw-b.yaw),Math.cos(s.goal.yaw-b.yaw));
      s.roll=b.roll;s.crank=b.crank;
-     if(s.kind==='boat'){
-      // Interpolate matched samples over one packet interval so a
-      // passenger sees continuous travel between helm updates.
-      s.from={};for(const k of smoothKeys)s.from[k]=s[k];
-      s.sample=now;s.span=clamp(now-(b.sample??now-100),75,145)
+     // Share one bracket between both seats. Fit the span to recent
+     // packet cadence, keeping occasional jitter out of the drivetrain.
+     s.from={};for(const k of smoothKeys)s.from[k]=s[k];
+     s.sample=now;s.span=clamp(now-(b.sample??now-100),75,145);
+     if(s.kind==='bike'){
+      s.age22=0;
+      s.span=(b.span??100)*.75+s.span*.25
      }
     }
     if(a?.seat===-1&&r?.seat===-1)Object.assign(r,a)
@@ -393,14 +395,19 @@ export function mobility682(o){
   for(const s of rides.values()){
    if(s.until+30000<=now&&sync-now>900)sync=now+500;
    if(s.goal&&s.from){
-    const t=unit6812((now-s.sample)/s.span);
-    for(const k of smoothKeys)s[k]=s.from[k]+t*(s.goal[k]-s.from[k])
-   }else if(s.goal){
-    const alpha=-Math.expm1(-dt*18);
-    for(const k of smoothKeys)s[k]+=(s.goal[k]-s[k])*alpha
+    const bike=s.kind==='bike',x0=s.x,z0=s.z;
+    const t=unit6812((bike?s.age22+=dt*1000:now-s.sample)/s.span);
+    for(const k of smoothKeys)s[k]=s.from[k]+t*(s.goal[k]-s.from[k]);
+    if(bike){
+     // Spin by actual rendered travel. A stopped or delayed network
+     // sample must not leave the rear tyre or pedals rotating in place.
+     const dx=s.x-x0,dz=s.z-z0;
+     const travel=Math.hypot(dx,dz)*Math.sign(dx*Math.sin(s.yaw)-dz*Math.cos(s.yaw));
+     s.roll=((s.roll||0)+travel/.342)%(2*Math.PI);
+     s.crank=((s.crank||0)+Math.min(9*dt,Math.max(0,travel)*1.55))%(2*Math.PI)
+    }
    }
    if(s.kind==='bike'){
-    if(s.owner!==meId){s.roll=(s.roll||0)+dt*s.speed/.35;s.crank=(s.crank||0)+dt*Math.max(0,s.speed)}
     if(!art.has(s.owner))art.set(s.owner,createCycle682(scene,signal));
    }
   }
@@ -421,11 +428,11 @@ export function mobility682(o){
   if(r&&now<s.until&&!pending&&!crossingNow&&o.outside()){
    let move;
    if(r.seat===0&&!s.riders.some(q=>q.seat<0)){
-    const was=heading(s);
-    if(s.kind==='bike')moveCycle682(s,dt,x,-z,Math.max(0,z));
+    const was=heading(cycleView22(s));
+    if(s.kind==='bike')driveCycle22(s,dt,x,-z,Math.max(0,z));
     else if(stopping)drive682(s,dt,0,1,1,all);
     else drive682(s,dt,x,-z,z,all);
-    yaw+=heading(s)-was;
+    yaw+=s.kind==='bike'?angle6812(was,cycleView22(s).yaw):heading(s)-was;
     s.yaw%=Math.PI*2;
     move=motion(s);
     if(s.kind==='bike'&&s.impact21&&!move.air&&!s.wet&&!s.deep){
@@ -459,13 +466,13 @@ export function mobility682(o){
   all.forEach((b,i)=>hulls[i].update(b));
   for(const [id,b] of art){
    const v=rides.get(id);
-   b.update(v,id===meId&&!v.riders.length&&o.outside())
+   b.update(cycleView22(v),id===meId&&!v.riders.length&&o.outside())
   }
   panel(now);return yaw
  }
  function pre(a){
   const s=aboard(a.id),r=by(s,a.id);
-  poseCycle682(a,s?.kind==='bike'?s:null,r?.seat===1);
+  poseCycle682(a,s?.kind==='bike'?cycleView22(s):null,r?.seat===1);
   const f=falls.get(a.id),data=a.model?.group?.userData;
   if(f&&data){
    // Seed the solver with the actual saddle pose, including rear pegs.
@@ -480,7 +487,7 @@ export function mobility682(o){
   return {walk:r.seat===-1?r.walk||0:0}
  }
  function pose(a){
-  const b=aboard(a.id),r=by(b,a.id),j=transfers.get(a.id),f=falls.get(a.id);if(!r&&!j&&!f)return;
+  const b=cycleView22(aboard(a.id)),r=by(b,a.id),j=transfers.get(a.id),f=falls.get(a.id);if(!r&&!j&&!f)return;
   // Preserve the Euler angles themselves. A quaternion round trip can leave
   // a half turn in X/Z when the next walking frame only writes yaw.
   const pos=a.position.clone(),rot=a.pivot.rotation.clone(),face=a.face,visible=a.spot.visible;
@@ -502,7 +509,7 @@ export function mobility682(o){
  }
  function restore(){while(restoreList.length)restoreList.pop()()}
  function place(cam,yaw,pitch,radius){
-  const s=on(),j=transfers.get(meId),f=falls.get(meId);
+  const s=cycleView22(on()),j=transfers.get(meId),f=falls.get(meId);
   if(!s&&!j&&!f){
    art.get(meId)?.face(cam);
    if(!o.swimming())return false;
@@ -542,6 +549,12 @@ export function mobility682(o){
   cam.position.copy(eye);cam.lookAt(p);cam.updateMatrixWorld();return true
  }
  signal.addEventListener('abort',()=>{restore();hud.remove();style.remove()},{once:true});
- return {step,pre,pose,place,restore,busy,parked,ask,primary,command,receive,driving:()=>seat()===0,
+ // The pet follower must use the rendered chassis, including the passenger
+ // seat, while the player's walking capsule remains at the rental station.
+ function petBike22(id){
+  const b=aboard(id);
+  return b?.kind==='bike'&&!b.deep&&!falls.has(id)?cycleView22(b):null
+ }
+ return {step,pre,pose,place,restore,busy,parked,ask,primary,command,receive,petBike22,cycling22:()=>on()?.kind==='bike',driving:()=>seat()===0,
   riding:a=>!!aboard(a.id)||falls.has(a.id)||transfers.has(a.id),reset:()=>{rearHeading=null;stopping=false;transfers.clear();falls.clear();sync=0;pending='';prev=''},rentBoat:()=>rent('boat'),interacting:()=>!!near||busy()}
 }

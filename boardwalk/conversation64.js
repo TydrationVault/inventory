@@ -7,7 +7,7 @@ export function actorVoice(g){
  if(g.voiceKey)return ({shore3:0,shore4:3,shore5:1,shore6:2})[g.voiceKey];
  const look=g.style??id;
  if(g.s<.87)return -1;
- const low=masculine.has(look);
+ const low=g.model?.voice153?g.model.voice153==='male':masculine.has(look);
  return (low?0:1)+2*((Math.floor(id/6)+look+(g.style==null?1:0))%2)
 }
 export function overheard(scene,audio){

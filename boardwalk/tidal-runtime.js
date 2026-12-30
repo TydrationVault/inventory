@@ -229,7 +229,7 @@ export function tidalRush(o){
   else if(state==='run'&&code==='exit')action('quit')
  }
  window.addEventListener('keydown',e=>{
-  if(!state||e.repeat||state==='run'&&e.code!=='KeyQ')return;
+  if(!state||e.repeat||e.target.closest?.('.bw-pan,dialog')||state==='run'&&e.code!=='KeyQ')return;
   const key=({ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'go',KeyR:'go',KeyQ:'exit'})[e.code];
   if(!key||state==='run'&&key!=='exit'||e.code==='KeyR'&&state!=='submerged')return;
   if(e.target.closest?.('input,textarea,[contenteditable=true]'))return;

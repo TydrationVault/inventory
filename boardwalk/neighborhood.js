@@ -253,9 +253,18 @@ export function neighborhood(env){
   const hit=o.clone().addScaledVector(ray,depth);
   return Math.abs(hit.x-welcome.x)<welcomeWidth/2+touch&&Math.abs(hit.y-promenadeY-welcomeRise-1.414)<.564+touch&&street.fraction(o,hit,0)>=1-.22/depth
  }
- let tap;
- document.addEventListener('pointerlockchange',()=>{tap=null},{signal});
- root.addEventListener('pointercancel',()=>{tap=null},{signal,capture:true});
+ let tap,charge22;
+ const cancel22=()=>{clearTimeout(charge22);tap=null;town.cancelAim22?.('mouse')};
+ for(const type of ['pointerlockchange','visibilitychange'])document.addEventListener(type,cancel22,{signal});
+ window.addEventListener('blur',cancel22,{signal});signal.addEventListener('abort',cancel22,{once:true});
+ root.addEventListener('pointercancel',cancel22,{signal,capture:true});
+ // A long press on the world starts aim. A short click still tests
+ // stations first. Starting a drag immediately keeps free camera orbit.
+ window.addEventListener('pointerup',e=>{
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  clearTimeout(charge22);
+  if(town.releaseAim22?.('mouse',e.pointerId))tap=null
+ },{signal,capture:true});
  root.addEventListener('pointermove',e=>{
   if(tap?.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>(e.pointerType==='mouse'?5:10))tap=null
  },{signal,capture:true});
@@ -264,7 +273,15 @@ export function neighborhood(env){
    const pad=root.querySelector('[data-bw-stick]')?.getBoundingClientRect();
    if(pad?.width&&Math.hypot(e.clientX-pad.left-pad.width/2,e.clientY-pad.top-pad.height/2)<=Math.min(pad.width,pad.height)/2)return
   }
-  tap={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.timeStamp}},{signal,capture:true});
+  tap={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.timeStamp};
+  if(e.pointerType==='mouse'&&!entry&&!blocked){
+   const start=tap;
+   clearTimeout(charge22);
+   charge22=setTimeout(()=>{
+    if(!signal.aborted&&tap===start&&!blocked&&!entry&&town.beginAim22?.('mouse',start.id))tap=null
+   },135)
+  }
+ },{signal,capture:true});
  root.addEventListener('pointerup',e=>{
   if(entry){skipEntry();tap=null;return}
   if(blocked||!tap||tap.id!==e.pointerId||e.timeStamp-tap.t>525||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>(e.pointerType==='mouse'?5:10))return;

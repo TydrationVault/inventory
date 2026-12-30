@@ -1,3 +1,5 @@
+import {rideDog22,remoteDog22,peerTarget22} from './pet-follow22.js';
+import {target22,guide22} from './fetch-flight22.js';
 import {throw19,chase19,tug20,pull20} from './retrieve19.js';
 import {spaShot19} from './dog-spa19.js';
 import {dogKit17,soloToy20} from './dog-kit17.js';
@@ -83,7 +85,7 @@ const tau=Math.PI*2;
 const onCar20=a=>!!(a?.car21?.carrier||a?.car21?.onTop||a?.car21?.exiting);
 function busyHands20(a){
  const pose=a?.model?.group?.userData;
- return a?.kind||a?.ride518||a?.touring||onCar20(a)||a?.air?.flying||pose?.cycle682||pose?.rushPose6816||pose?.sail25||pose?.cup149||pose?.missionPose
+ return a?.kind||a?.ride518||a?.touring||onCar20(a)||a?.air?.flying||pose?.detector22||pose?.scan173||pose?.cycle682||pose?.tidalDoll||pose?.rushPose6816||pose?.sail25||pose?.cup149||pose?.missionPose
 }
 export function companions({scene,audio,signal,me,m,others,valid,surface,street,player,cam},town){
  const dryPassage=(x,z)=>town.surf?.sea?.passage(x,z)?[0,'sand']:street.valid(x,z)?.[1]==='sand'?[0,'sand']:null;
@@ -100,25 +102,28 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   clearSolo(id);
   if(item)solo.set(id,soloToy20(scene,item))
  }
+ function resend22(){last=-1;prior='';const p=pets.get(me);if(p)p.stowed22=undefined}
  function set(id,d){
   id=String(id);
   if(!Object.hasOwn(breeds,d?.k)){remove(id);return}
   let p=pets.get(id);
   if(!p||p.key!==d.k||p.id!==d.id){
    remove(id);
-   // Reserve one dog slot for the owner, even if peer snapshots arrive first.
-   if(id!==me&&pets.size>=(pets.has(me)?10:9))return;
+   // One verified dog per player. The room already enforces its player
+   // capacity, so a second, lower cap would drop the last player to join.
    clearSolo(id);
    const rig=petArt(breeds[d.k],{signal});
    scene.add(rig.group);rig.group.visible=false;
    pets.set(id,p={rig,key:d.k,id:d.id,g:rig.group,trail:[]});p.kit=dogKit17(scene,p,id);
-   if(id===me){cmd='';prior=''}
+   if(id===me){cmd='';resend22()}
   }
   p.displayName=d.n;
   p.baseCollar=collars[d.c]||null;p.kit.invalidate();p.rig.collar(d.n||'',p.baseCollar)
  }
- function recv(id,d,a,ball){
-  const p=pets.get(String(id));if(!p||String(id)===me||!Array.isArray(d)||d.length!==5||!d.every(Number.isFinite))return;
+ function recv(id,d,a,ball,stowed22,fetch22){
+  const p=pets.get(String(id));if(!p||String(id)===me)return;
+  if(stowed22!==undefined)p.stowed22=stowed22===true;
+  if(p.stowed22||!Array.isArray(d)||d.length!==5||!d.every(Number.isFinite))return;
   const pos=town.world({x:d[0],y:d[1],z:d[2]});
   const bed=town.room?.bed;
   // The room service already supports stationary pets. A settled dog at
@@ -139,8 +144,12 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    if(turns>=11&&turns<=13&&a==='wag')a='spin';
    if(turns>=13&&turns<=15&&a==='sit')a='lie'
   }
-  p.aim={...pos,r:yaw(d[3]),g:d[4]};
-  if(ball!==undefined)p.ball17=Array.isArray(ball)&&ball.length===3&&ball.every(Number.isFinite)?{point:ball,until:seconds+.8}:null;
+  p.aim=remoteDog22(p.aim,{...pos,r:yaw(d[3]),g:d[4]},seconds);
+  if(ball!==undefined){
+   const loc=Array.isArray(ball)&&ball.length===3&&ball.every(Number.isFinite)?town.world({x:ball[0],y:ball[1],z:ball[2]}):null;
+   p.ball17=loc?{point:[loc.x,loc.y,loc.z],until:seconds+.8}:null;
+   p.praise22=Number.isFinite(fetch22)?{age:fetch22,t:seconds}:null
+  }
   if(a!==undefined){
    if(p.a!==a||p.end<=seconds)p.cueAt=seconds;
    p.a=a;p.end=p.cueAt+(a==='sit'||a==='lie'?120:a==='eat'?4.4:a==='paw'?4:2)
@@ -170,10 +179,11 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  }
  // Compute once per command, never per frame. All edges are tested against
  // the real walking surface, including the narrow cottage stair landings.
+ function busy22(){return !!(town.petStow22?.()||town.petHold22?.()||town.offPets)}
  function canToss(){
   const p=pets.get(me);
   return !!(p?.kit.toy&&p.g.visible&&!town.room?.preview&&!p.boarded&&!p.fetch17&&!p.spa19&&!p.rest&&!p.bedded&&
-   !town.offPets&&!town.petLesson&&!town.surf?.patrol?.riding&&!town.entering&&!busyHands20(player)&&!p.tug20&&
+   !busy22()&&!town.petLesson&&!town.surf?.patrol?.riding&&!town.entering&&!busyHands20(player)&&!p.tug20&&
    player.model?.grip)
  }
  function cancelTug(){
@@ -188,11 +198,43 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   const plan=tug20(p,m,ground,town.room);if(!plan)return false;
   action('');p.kerb=null;p.tug20=plan;return true
  }
+ let aiming22;
+ function cancelAim22(){
+  if(!aiming22)return false;
+  aiming22.guide.dispose();
+  aiming22=null;return true
+ }
+ function beginAim22(){
+  if(!canToss()||aiming22)return false;
+  const p=pets.get(me),sku=p.kit.gear.toy.sku;
+  if(sku!=='tennis'&&sku!=='chew')return false;
+  aiming22={guide:guide22(scene),sku,room:town.room,started:seconds};
+  updateAim22();
+  return true
+ }
+ function updateAim22(){
+  const a=aiming22;
+  if(!a)return;
+  if(!canToss()||pets.get(me).kit.gear.toy.sku!==a.sku||a.room!==town.room){cancelAim22();return}
+  // Charge with hold duration and fine-tune distance by looking up/down.
+  // Replan only when the target actually moves.
+  const u=ease((seconds-a.started)/1.18);
+  const distance=Math.round(Math.max(1.36,Math.min(7.08,2.7+4.1*u-4.3*((a.pitch??.16)-.16)))*50)/50;
+  const ground=town.surf?.sea?.lower?dryPassage:valid;
+  if(!a.plan||a.distance!==distance||a.yaw!==m.yaw||a.x!==m.x||a.z!==m.z||a.y!==m.y){
+   a.plan=target22(m,distance,ground,a.sku,town.room);
+   Object.assign(a,{distance,x:m.x,y:m.y,z:m.z,yaw:m.yaw})
+  }
+  const from=player.model.toyGrip20?.(hand,a.sku)||player.model.grip(hand);
+  a.guide.tick(a.plan,from,seconds)
+ }
  function toss(){
   if(!canToss())return false;
   const p=pets.get(me);action('');p.kerb=null;
   const ground=town.surf?.sea?.lower?dryPassage:valid;
-  p.fetch17=throw19(p,player,m,seconds,ground,town.room);
+  p.fetch17=throw19(p,player,m,seconds,ground,town.room,aiming22?.plan);
+  if(p.fetch17)audio?.preparePraise22?.(player.model?.voice153);
+  cancelAim22();
   return true
  }
  function try19(item){
@@ -311,6 +353,11 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   const p=pets.get(actor.id);
   if(!p?.g.visible||p.rest||p.bedded)return;
   const a=actor.id===me?cmd:p.a,age=t-p.cueAt;
+  const praise=actor.id===me?p.fetch17?.praise22:p.praise22&&t-p.praise22.t<.75?p.praise22.age+t-p.praise22.t:null;
+  if(praise!=null&&praise<=3.15){
+   const pivot=actor.pivot,q=p.g.position,o=actor.position,blend=ease(praise/.28)*(1-ease((praise-2.68)/.47));
+   pivot.rotation.y+=yaw(Math.atan2(q.x-o.x,q.z-o.z)-pivot.rotation.y)*blend;return
+  }
   if(!a||actor.speed>.38||age<0||age>4.4||dist(p.g.position,actor.position)>2.5)return;
   if(a!=='eat'&&a!=='paw'&&a!=='spin'&&a!=='sit'&&a!=='lie')return;
   const g=actor.pivot,q=p.g.position,o=actor.position;
@@ -486,7 +533,8 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   return {x:Math.min(83,Math.max(17,(v.x+1)*50)),y:Math.max(23,(1-v.y)*50)}
  }
  function tick(t,dt){
-  seconds=t;
+  seconds=t;updateAim22();
+  const event22=busy22();
   if(t>=gearPoll){
    gearPoll=t+.25;syncSolo(me);
    for(const id of others.keys())syncSolo(id)
@@ -494,13 +542,37 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   for(const [id,toy] of solo){
    const actor=id===me?player:others.get(id);
    if(!actor||pets.has(id)){clearSolo(id);continue}
-   const busy=busyHands20(actor)||actor.atSea19||id===me&&(town.surf?.wet||town.surf?.patrol?.riding);
+   const busy=busyHands20(actor)||actor.atSea19||id===me&&(event22||town.surf?.wet||town.surf?.patrol?.riding);
    toy.show(!busy&&town.present(id)&&actor.pivot?.visible!==false&&!town.offPets&&!town.room?.preview&&!town.entering?actor:null)
   }
   for(const [id,p] of pets){
-   const self=id===me,o=self?m:others.get(id)?.position,g=p.g,q=g.position;
-   if(p.biscuit)p.biscuit.visible=false;
+   const self=id===me,actor=self?player:others.get(id),bike=town.petBike22?.(id);
+   const o=bike||(self?m:actor?.position),g=p.g,q=g.position;
+   const stow=self?event22||(!bike&&!!(town.surf?.wet&&!town.surf?.sea?.lower||town.surf?.sea?.climbing)):
+    !bike&&p.stowed22;
    if(p.bowl)p.bowl.visible=false;
+   if(stow){
+    if(self&&(!p.stowed22||t-last>=3)){
+     // This state is visual only and must never call the paid pet RPC.
+     const l=town.local(m);
+     if(town.sendPet?.([l.x,l.y||0,l.z,0,0],null,null,true)){last=t;p.stowed22=true}
+    }
+    if(self){cancelAim22();prior='';cmd=''}
+    if(!p.parked22){
+     p.spa19?.dispose();g.visible=false;p.kit.hide();p.parked22=true;
+     p.boarded=p.release=p.kerb=p.aim=p.a=p.rest=p.praise22=null;
+     p.bedded=false;p.end=0;p.trail.length=0
+    }
+    continue
+   }
+   if(p.parked22){p.parked22=false;if(self)resend22()}
+   if(!!p.wasBike22!==!!bike){
+    p.wasBike22=!!bike;p.aim=p.a=p.rest=p.boarded=p.kerb=p.praise22=null;
+    p.bedded=p.away=false;p.end=0;p.trail.length=0;
+    if(self){resend22();cmd='';cancelAim22()}
+    if(bike)p.kit.hide()
+   }
+   if(p.biscuit)p.biscuit.visible=false;
    if(p.spa19&&(town.room||town.entering||town.offPets||!o||onCar20(player)||!town.present(id)||dist(o,p.spa19.at)>.50||
     Math.abs(o.x+27.6)>5.3||o.z> -27.9||o.z< -45))p.spa19.dispose();
    if(p.spa19){
@@ -517,11 +589,13 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    // The pet stays equipped. Suppress the rig and its network trail together
    // until the owner lands. A lower passage under the deck is still dry.
    const poolAway=!!(town.room?.deck20&&!outside&&(town.room.deck20.wet(o)||self&&town.room.deck20.climbing));
-   if(!town.room||outside||poolAway||p.away&&town.room?.deck20){
+   if(!bike&&(!town.room||outside||poolAway||p.away&&town.room?.deck20)){
     const actor=self?player:others.get(id),surf=town.surf;
     const away=self?surf?.patrol?.riding||surf?.wet&&!surf.sea?.lower||surf?.sea?.climbing:
      actor.atSea19||actor.ride518||actor.touring;
-    if(poolAway||away||!footing(o.x,o.z,o.y)||p.away&&actor.air?.flying){
+    // An airborne owner, prop or collision margin is not proof of a swim.
+    // Leave ground pets on the last dry support during short gaps.
+    if(poolAway||away||(!floor(o.x,o.z,o.y)&&!actor.air?.flying&&!g.visible)||p.away&&actor.air?.flying){
      if(self){cmd='';prior='';last=-1}
      g.visible=false;p.kit.hide();p.boarded=p.release=p.kerb=null;p.away=true;p.aim=null;p.a=null;p.end=0;p.trail.length=0;
      continue
@@ -530,7 +604,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    }
    // A rotation in place is not a request to change sides. Base heel position
    // on a short trail of actual movement, with a bounded turn rate on reversals.
-   const liveFace=self?m.yaw:others.get(id).face;
+   const liveFace=bike?bike.yaw:self?m.yaw:others.get(id).face;
    if(!p.heel65||!g.visible||dist(p.heel65,o)>4||p.boarded||p.rest||p.bedded){
     p.heel65={x:o.x,z:o.z,face:liveFace}
    }
@@ -543,7 +617,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    }
    const face=h65.face;
    const s=Math.sin(face),c=Math.cos(face);
-   let goal=p.aim,speed=0,r,sleeping=false;
+   let goal=peerTarget22(p.aim,t,footing),speed=0,r,sleeping=false;
    const deck=self&&!town.room&&player.car21?.dog;
    if(self){
     if(p.stay17&&(deck||town.room||dist(o,p.stay17)>9))p.stay17=null;
@@ -554,7 +628,9 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     if(f&&(deck||f.room!==town.room||town.entering||town.offPets||t-f.start>24||dist(o,q)>14))p.fetch17=null
    }
    if(p.kerb&&(town.room||cmd||dist(p.kerb,o)>.52))p.kerb=null;
-   if(deck){
+   if(bike){
+    ({speed,r}=rideDog22(p,bike,id,dt,street))
+   }else if(deck){
     cmd='';p.rest=null;p.kerb=null;p.release=null;
     if(!p.boarded){
      // Start where the dog was actually standing. Blend into the moving
@@ -573,6 +649,10 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    }else if(self&&p.fetch17){
     const step=chase19(p,o,t,dt,footing);
     speed=step.speed;r=step.r;
+    if(p.fetch17.praise22>=1.37&&!p.fetch17.voiced22){
+     p.fetch17.voiced22=true;
+     window.bwPraise22?.()
+    }
     if(step.complete){p.fetch17=null;affection24(me,p.id);town.fetched17?.(p.id)}
    }else if(p.rest){
     ({speed,r}=bedStep(p,town.room.bed,dt));sleeping=p.rest.progress===1
@@ -607,8 +687,8 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    const d=dist(q,goal),snap=!g.visible||d>9;
    r=goal.r;
    if(snap){q.x=goal.x;q.z=goal.z;g.rotation.y=r}
-   else if(d>.075){
-    const step=Math.min(d,dt*Math.min(10.4,d*(self?5:9)));
+   else if(d>.018){
+    const step=Math.min(dt*14.8,d*(-Math.expm1(-dt*(self?8.2:11))));
     r=Math.atan2(goal.x-q.x,goal.z-q.z);
     const x=q.x+step*Math.sin(r),z=q.z+step*Math.cos(r);
     if(footing(x,z,q.y)){q.x=x;q.z=z;speed=step/Math.max(dt,.001)}
@@ -628,7 +708,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    }else{q.y=ground;p.release=null}
    g.visible=true;
    }
-   const pose=sleeping?'lie':self?cmd:t<p.end?p.a:null,gait=speed>3.7?2:speed>.45?1:0;
+   const pose=sleeping?'lie':self?(p.fetch17?.praise22!=null?'sit':cmd):t<p.end?p.a:null,gait=speed>3.7?2:speed>.45?1:0;
    // Resolve the handler from the live owner on both clients. The spin is a
    // child rotation, never a heading to feed back into the follow steering.
    const age=t-p.cueAt,range=dist(q,o),handler=self?player:others.get(id);
@@ -644,7 +724,12 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    }
    g.rotation.y+=yaw(r-g.rotation.y)*(1-Math.exp(-dt*(command?16:11)));
    // Keep the existing wire gait codes while matching the stride to follow speed.
-   const gaitName=gait===2?'run':speed>1.68?'trot':gait===1?'walk':null;
+   // Hysteresis keeps jitter in peer packets from re-starting a clip on
+   // every frame. Feed the rig a low-pass ground speed, not packet distance.
+   p.pace22=command&&!gait?0:(p.pace22||0)+(speed-(p.pace22||0))*(-Math.expm1(-dt*22));
+   const pace=p.pace22;
+   const gaitName=p.gait22=pace>(p.gait22==='run'?3.33:3.78)?'run':
+    pace>(p.gait22==='trot'?1.43:1.68)?'trot':pace>(p.gait22?.12:.25)?'walk':null;
    const dining=pose==='eat';
    if(dining)meal(p,o,(self?player:others.get(id))?.model,t);
    const sharing153=!deck&&!sleeping&&!gaitName&&(!pose||pose==="sit"||pose==="wag")&&snack153(p,t);
@@ -653,20 +738,25 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    const waiting=dining&&age<1.25||pose==='spin'&&age<.32;
    heart24(p,t);
    const animation=gaitName||(sharing153?'eat':!pose&&t-p.love<1.55?'happy':waiting?'idle':pose==='wag'?'happy':pose||'idle');
+   if(p.fetch17?.praise22!=null||p.praise22&&t-p.praise22.t<.75)gaze=.2;
    if(p.tug20?.bite){
     if(!self)p.tug20.pull=Math.sin(6.5*t);
     gaze=(.25-.19*p.tug20.pull)*p.tug20.bite
    }
-   p.rig.update(dt,animation,speed,age,gaze);
-   p.kit.tick(t,dt,handler,animation,self,!deck&&!sleeping&&!town.room?.preview&&!town.entering&&!town.petLesson&&
+   p.rig.update(dt,animation,pace,age,gaze);
+   p.kit.tick(t,dt,handler,animation,self,!bike&&!deck&&!sleeping&&!town.room?.preview&&!town.entering&&!town.petLesson&&
     !sharing153&&!command&&!p.boarded&&!busyHands20(handler)&&(!self||!town.surf?.patrol?.riding));
-   if(self&&t-last>=.21&&!town.room?.preview&&(!p.rest?.onBed||sleeping)){
+   if(self&&t-last>=(p.fetch17?.151:.172)&&!town.room?.preview&&(!p.rest?.onBed||sleeping)&&(!bike||!prior||t-last>=3)){
     const turns=p.tug20?.bite?8:pose==='paw'?10:pose==='spin'?12:pose==='lie'&&!sleeping?14:0;
     const l=town.local(q),d=[l.x,l.y,l.z,yaw(g.rotation.y)+turns*tau,gait].map(x=>Math.round(x*100)/100);
     const wire=turns===8?'wag':pose==='paw'||pose==='lie'?'sit':pose==='spin'?'wag':pose;
-    const ball=p.fetch17&&p.kit.toy?.visible?p.kit.toy.position.toArray().map(v=>Math.round(v*100)/100):null;
-    const msg=d.join('/')+pose+(ball?.join('/')||'');
-    if((msg!==prior||sleeping&&t-last>4)&&town.sendPet?.(d,sleeping?'sit':wire||null,ball)){last=t;prior=msg}
+    const point=p.fetch17&&p.kit.toy?.visible?town.local(p.kit.toy.position):null;
+    const ball=point?[point.x,point.y,point.z].map(v=>Math.round(v*100)/100):null;
+    const fetch22=p.fetch17?.praise22??undefined;
+    const msg=d.join('/')+pose+(ball?.join('/')||'')+(fetch22??'');
+    if((msg!==prior||t-last>=3)&&town.sendPet?.(d,sleeping?'sit':wire||null,ball,false,fetch22)){
+     p.stowed22=false;last=t;prior=msg
+    }
    }
   }
  }
@@ -680,6 +770,6 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {gear20,try19,groom19,spaView19,toss,canToss,tug,canTug,cancelTug,get tugging(){return !!pets.get(me)?.tug20},get throwing(){return !!pets.get(me)?.fetch17},stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.spa19?.dispose();p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
- dispose(){for(const id of solo.keys())clearSolo(id);for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}
+ return {resend22,gear20,try19,groom19,spaView19,toss,canToss,beginAim22,cancelAim22,get aiming22(){return !!aiming22},aimView22(pitch){if(aiming22)aiming22.pitch=pitch},tug,canTug,cancelTug,get tugging(){return !!pets.get(me)?.tug20},get throwing(){return !!pets.get(me)?.fetch17},stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){cancelAim22();resend22();cmd='';for(const p of pets.values()){p.praise22=null;p.parked22=false;p.spa19?.dispose();p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
+ dispose(){cancelAim22();for(const id of solo.keys())clearSolo(id);for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}
 }

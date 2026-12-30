@@ -121,7 +121,9 @@ export function buildSky683(root,signal,scene,sailing=false){
   return false
  }
  let start;
+ const bounds22=[];
  const draw=(cam,w,h,show,gliding=false,labels=[])=>{
+  bounds22.length=0;
   const now=Date.now();
   if(start===undefined){if(!show)return true;start=now}
   const fade=sailing?0:(now-start-300000)/3000;
@@ -237,6 +239,7 @@ export function buildSky683(root,signal,scene,sailing=false){
    const len=sailing?Math.max(0,Math.hypot(px-mark.sx,tip-py-head)-5):tip-py-head;
    if(len!==mark.len){stem.style.height=len+'px';mark.len=len}
    mark.safe=safe;
+   if(!sailing)bounds22.push({l:px-Math.max(safe,diameter/2),r:px+Math.max(safe,diameter/2),t:py-2,b:tip+2});
    used.push(sailing?{px,safe,py,tip:py+head}:mark)
   }
   if(sailing){
@@ -250,6 +253,6 @@ export function buildSky683(root,signal,scene,sailing=false){
   }
   return true
  };
- draw.dispose=dispose;
+ draw.bounds22=bounds22;draw.dispose=dispose;
  return draw
 }

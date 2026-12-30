@@ -210,7 +210,34 @@ function suspension(s,q,f,u,w,travel,h){
  if(s.deep)s.y=0
 }
 
-export function moveCycle682(s,dt,steer=0,gas=0,brake=0){
+// In-game physics runs on whole 120 Hz ticks. The renderer, IK, camera
+// and pet followers share one interpolated sample. Neither a slow frame
+// nor a 144/240 Hz display changes the size of a tyre/contact sweep.
+const cycleHz22=120;
+const cycleFields22=['x','y','z','yaw','roll','crank','pitch','lean','steer','speed'];
+const phase22=(a,b)=>{const d=(b-a)%tau;return d>Math.PI?d-tau:d< -Math.PI?d+tau:d};
+export function cycleView22(s){return s?.clock22?.view??s}
+export function driveCycle22(s,dt,steer=0,gas=0,brake=0){
+ const clock=s.clock22??={ticks:0,phase:0,last:{},view:{}};
+ const {last,view}=clock;
+ const total=clock.phase+clamp(dt,0,.25)*cycleHz22,steps=Math.floor(total+1e-8);
+ clock.phase=Math.max(0,total-steps);
+ // Save only the two neighboring poses, never an unbounded frame queue.
+ if(!clock.ticks)for(const key of cycleFields22)last[key]=s[key]||0;
+ s.bump684=0;s.impact21=null;
+ if(steps&&!s.deep)moveCycle682(s,steps/cycleHz22,steer,gas,brake,clock,steps);
+ for(const key of cycleFields22){
+  const a=last[key],b=s[key]||0;
+  const delta=key==='roll'||key==='crank'||key==='yaw'?phase22(a,b):b-a;
+  view[key]=a+delta*clock.phase
+ }
+ view.kind=s.kind;view.owner=s.owner;view.riders=s.riders;view.until=s.until;
+ view.wet=s.wet;view.deep=s.deep;view.air=!!s.suspension683?.air;
+ return view
+}
+// The room and offline path probes can also request an exact finite
+// distance, including a shorter final contact at the end of a test path.
+export function moveCycle682(s,dt,steer=0,gas=0,brake=0,clock=null,ticks=0){
  s.bump684=0;s.impact21=null;
  if(s.deep||!(dt>0))return s;
  dt=Math.min(dt,.25);steer=clamp(steer,-1,1);
@@ -218,8 +245,12 @@ export function moveCycle682(s,dt,steer=0,gas=0,brake=0){
  // At top speed each sweep covers at most 11.25 cm. Brake to a stop
  // before walking the bike back. Keep low-speed steering for tight exits.
  const q=s.suspension683??={air:!!s.air,vy:0,grade:0,rise:0,cool:0};
- const steps=Math.ceil(dt*120),h=dt/steps;
+ const steps=clock?ticks:Math.ceil(dt*cycleHz22),h=clock?1/cycleHz22:dt/steps;
  for(let i=0;i<steps;i++){
+  if(clock){
+   clock.ticks++;
+   if(i===steps-1)for(const key of cycleFields22)clock.last[key]=s[key]||0
+  }
   q.impact=Math.max(0,(q.impact||0)-h);
   const depth=s.wet?-s.y:0,v=s.speed||0;
   const throttle=brake>.02?-brake:gas;

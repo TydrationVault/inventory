@@ -780,7 +780,7 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   }else add(keyX,keyZ)
  }
  on(window,'keydown',e=>{
-  if(killed||e.isComposing)return;
+  if(killed||e.isComposing||container.parentElement?.inert)return;
   e.stopImmediatePropagation();padMode=false;
   if(e.key==='Tab'){
    e.preventDefault();
@@ -804,7 +804,7 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
    e.preventDefault();if(!e.repeat)action()
   }
  },true);
- on(window,'keyup',e=>e.stopImmediatePropagation(),true);
+ on(window,'keyup',e=>{if(!container.parentElement?.inert)e.stopImmediatePropagation()},true);
  on(host,'pointerdown',()=>{padMode=false;padFocus?.classList.remove('pad');padFocus=null},true);
  on(window,'bwinputchange',()=>{
   if(killed)return;
@@ -817,7 +817,7 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
  function pad(now){
   if(killed)return;
   frame=requestAnimationFrame(pad);
-  if(document.hidden||busy){armed=false;return}
+  if(document.hidden||busy||container.parentElement?.inert){armed=false;return}
   if(now-prior<30)return;
   prior=now;
   const g=window.BWPad?.current();

@@ -1,3 +1,4 @@
+import {target22,bounce22} from './fetch-flight22.js';
 // Short local paths on the same walking surfaces used by the dog. First
 // try a direct path, then A* only for obstructed legs of a retrieval.
 const hypot=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -55,34 +56,24 @@ function route(a,b,valid){
   }
  }
 }
-// At a wall a throw glances to the nearest long playable lane. In a
-// confined corner a short lob always lands on the current floor.
-export function throw19(p,player,m,t,valid,room){
- let best=-1,landing={x:m.x,y:m.y,z:m.z};
- for(const angle of [0,.32,-.32,.68,-.68,1.04,-1.04,1.45,-1.45,1.85,-1.85,2.4,-2.4,Math.PI]){
-  const s=Math.sin(m.yaw+angle),c=Math.cos(m.yaw+angle),weight=(1+Math.abs(angle)*.73);
-  if(6.1/weight<=best)break;
-  let y=m.y;
-  for(let j=1;j<=121;j++){
-   const d=j*.05,x=m.x+s*d,z=m.z-c*d,f=valid(x,z,y);
-   if(!f||Math.abs(f[0]-y)>.23)break;
-   y=f[0];
-   if(d/weight>best){best=d/weight;landing={x,y,z}}
-  }
- }
- const {x,y,z}=landing,q=p.g.position;
+export function throw19(p,player,m,t,valid,room,aim){
+ const q=p.g.position,sku=p.kit?.gear?.toy?.sku||'tennis';
+ const f=aim||target22(m,5.4,valid,sku,room);
+ const from=player.model.toyGrip20?.(q.clone(),sku)||player.model.grip(q.clone());
+ Object.assign(f,{start:t,from,release:aim?0:.16,room});
+ bounce22(f,valid,sku);
+ const {landing}=f,{x,z}=landing;
  let path=route(q,landing,valid);
  if(!path){
   // Retry through the last valid heel position after a reconnect.
-  if(line(q,m,valid))path=[{x:m.x,y:m.y,z:m.z},landing];
+  if(line(q,m,valid))path=[{x:m.x,y:m.y,z:m.z},f.impact,landing];
   else{
    const trail=p.trail.find(point=>line(q,point,valid)&&line(point,m,valid));
-   if(trail)path=[trail,{x:m.x,y:m.y,z:m.z},landing];
-   else{q.set(m.x,m.y,m.z);path=[landing]}
+   if(trail)path=[trail,{x:m.x,y:m.y,z:m.z},f.impact,landing];
+   else{q.set(m.x,m.y,m.z);path=[f.impact,landing]}
   }
  }
- return {start:t,from:player.model.toyGrip20?.(q.clone(),p.kit?.gear?.toy?.sku)||player.model.grip(q.clone()),target:q.clone().set(x,y+(p.kit?.gear?.toy?.sku==='rope'?.034:.043),z),
-  landing,path,room,owner:{x:m.x,y:m.y,z:m.z},r:Math.atan2(x-q.x,z-q.z),next:t+.45}
+ return Object.assign(f,{path,owner:{x:m.x,y:m.y,z:m.z},r:Math.atan2(x-q.x,z-q.z),next:t+.45})
 }
 // Plan once, using the same ground and collision checks as fetch. Walk
 // around the owner's feet before turning to latch onto the second knot.
@@ -119,24 +110,53 @@ export function pull20(p,dt,valid){
  const y=valid(x,z,q.y)?.[0];if(y!=null&&Math.abs(y-q.y)<.1)q.set(x,y,z);
  return {r:r+.114*Math.sin(a*1.4)*s.bite,speed:0}
 }
+function return22(p,m,valid){
+ const span=p.key==='french_bulldog'?.76:.965;
+ const q=p.g.position;
+ // Face the owner at a muzzle-to-palm distance. Try adjacent positions
+ // if furniture is blocking the ideal sit or there is a step in the way.
+ for(const offset of [0,.27,-.27,.59,-.59,.93,-.93,1.43,-1.43,2.35,-2.35,Math.PI]){
+  const a=m.yaw+offset,x=m.x+span*Math.sin(a),z=m.z-span*Math.cos(a),y=valid(x,z,m.y)?.[0];
+  if(y==null||Math.abs(y-m.y)>.14||!line(m,{x,y,z},valid))continue;
+  const plan=route(q,{x,y,z},valid);
+  if(plan)return plan
+ }
+ return route(q,m,valid)
+}
 export function chase19(p,m,t,dt,valid){
  const f=p.fetch17,q=p.g.position,age=t-f.start;
  const stop={r:p.g.rotation.y,speed:0};
- if(age<.24)return {r:f.r,speed:0};
- if(!f.caught&&age>.88&&hypot(q,f.landing)<.16&&Math.abs(q.y-f.landing.y)<.23){
-  f.caught=t;f.path=[];f.next=0
+ if(age<.17)return {r:f.r,speed:0};
+ if(!f.caught&&age>=f.release+f.travel-.035&&hypot(q,f.landing)<.165&&Math.abs(q.y-f.landing.y)<.23){
+  f.caught=t;f.path=[];f.next=0;f.speed=.5
  }
- if(f.caught&&t-f.caught>.23&&hypot(q,m)<.95&&Math.abs(q.y-m.y)<.26&&line(q,m,valid))return {...stop,complete:true};
  if(f.caught&&t-f.caught<.2)return stop;
- if(t>=f.next&&(f.blocked||f.caught&&(!f.path.length||hypot(m,f.owner)>.45||Math.abs(m.y-f.owner.y)>.28))){
-  f.owner={x:m.x,y:m.y,z:m.z};f.next=t+.32;
-  const plan=route(q,f.caught?f.owner:f.landing,valid);
+ if(f.caught&&f.praise22!=null){
+  // Never lock the player's movement for a cosmetic interaction.
+  if(hypot(m,f.owner)>.24||Math.abs(m.y-f.owner.y)>.23||Math.abs(m.yaw-f.owner.yaw)>.48){
+   if(f.praise22>=1.04)return {...stop,complete:true};
+   f.praise22=null;f.next=0
+  }else{
+   f.praise22+=dt;
+   if(f.praise22>=3.15)return {...stop,complete:true};
+   return {r:Math.atan2(m.x-q.x,m.z-q.z),speed:0,sit:true}
+  }
+ }
+ if(t>=f.next&&(f.blocked||f.caught&&(!f.path.length||hypot(m,f.owner)>.16||Math.abs(m.y-f.owner.y)>.18||Math.abs(m.yaw-f.owner.yaw)>.2))){
+  f.owner={x:m.x,y:m.y,z:m.z,yaw:m.yaw};f.next=t+.21;
+  const plan=f.caught?return22(p,m,valid):route(q,f.landing,valid);
   if(plan){f.path=plan;f.blocked=false}
  }
  const goal=f.path[0];
  if(!goal||f.blocked)return stop;
  const d=hypot(q,goal),r=Math.atan2(goal.x-q.x,goal.z-q.z);
- f.speed=Math.min(f.caught?6.8:5.8,(f.speed||1)+dt*18);
+ if(f.caught&&f.path.length===1&&d<.045&&hypot(q,m)<1.32&&Math.abs(q.y-m.y)<.25&&!m.moving&&line(q,m,valid)){
+  f.praise22=0;f.owner={x:m.x,y:m.y,z:m.z,yaw:m.yaw};p.cueAt=t;
+  return {r:Math.atan2(m.x-q.x,m.z-q.z),speed:0,sit:true}
+ }
+ const cap=f.caught?7.1:6.2;
+ const desired=f.path.length===1?Math.min(cap,Math.sqrt(32*d)):cap;
+ f.speed=Math.min(desired,(f.speed||1)+dt*18);
  const step=Math.min(d,dt*f.speed);
  const x=q.x+step*Math.sin(r),z=q.z+step*Math.cos(r);
  const y=valid(x,z,q.y)?.[0];

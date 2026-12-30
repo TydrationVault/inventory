@@ -369,7 +369,7 @@ export function tourPanel(host,close,finish){
  }
  const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'next',Enter:'next',Escape:'skip',KeyP:'pause',KeyT:'stops'};
  window.addEventListener('keydown',e=>{
-  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||done||window.__VCHK?.pending)return;
+  if(host.parentElement?.inert||e.altKey||e.metaKey||e.ctrlKey||e.isComposing||done||window.__VCHK?.pending)return;
   if(e.code==='Tab'){
    const visible=[...root.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.disabled);
    const i=visible.indexOf(root.activeElement),n=(i+(e.shiftKey?-1:1)+visible.length)%visible.length;
@@ -385,14 +385,15 @@ export function tourPanel(host,close,finish){
  $('nav').addEventListener('focusin',e=>{const i=route.indexOf(e.target);if(i>=0)jumpIndex=i},{signal});
  select(0);btn.focus({preventScroll:true});
  function move(dt,cam){
+  if(host.parentElement?.inert){padIndex=null;return}
   if(done||document.hidden||window.__VCHK?.pending)return;
   const pad=currentPad(),signature=[pad?.id||'',window.BWPad?.revision,window.BWPad?.mode(),coarse.matches].join('/');
   if(signature!==device){device=signature;caption(pad)}
   if(pad){
    const now=Array.from(pad.buttons||[],b=>!!b?.pressed);
-   const key=padIndex===pad.index?[1,9,0,2,3,14,15,12,13].find(k=>now[k]&&!buttons[k]):-1;
+   const key=padIndex===pad.index?[1,0,2,3,14,15,12,13].find(k=>now[k]&&!buttons[k]):-1;
    padIndex=pad.index;buttons=now;
-   if(key>=0)action(({1:'skip',9:'skip',0:'next',2:'pause',3:'stops',14:'left',15:'right',12:'up',13:'down'})[key])
+   if(key>=0)action(({1:'skip',0:'next',2:'pause',3:'stops',14:'left',15:'right',12:'up',13:'down'})[key])
   }else padIndex=null;
   if(done)return;
   const s=stopsList[page],step=Math.min(.12,Math.max(0,dt));

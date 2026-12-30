@@ -973,6 +973,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   }
  }
  function input(dt){
+  if(container.parentElement?.inert){resetHands();keys.clear();padArmed=resultReady=ringPadReady=false;cancel();return}
   const g=window.BWPad?.current();
   if(mode==='pad'&&currentMode()!=='pad'&&!charge&&!flight&&!ended){
    mode=currentMode()==='touch'?'touch':'desktop';help()
@@ -1111,7 +1112,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   on(el,'contextmenu',e=>e.preventDefault())
  }
  on(window,'keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||!keyboard.includes(e.code))return;
+  if(container.parentElement?.inert||e.altKey||e.ctrlKey||e.metaKey||!keyboard.includes(e.code))return;
   if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();return leave()}
   if(ended&&lines&&!over.hidden&&/^(Arrow|Key[WASD]$)/.test(e.code)){
    const k=e.code;e.preventDefault();e.stopImmediatePropagation();
@@ -1121,7 +1122,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
   keys.add(e.code);if(!charge&&!flight){mode='keys';help()}if(e.code==='Space'||e.code==='Enter')down('key')
  },true);
- on(window,'keyup',e=>{keys.delete(e.code);if(e.code==='Space'||e.code==='Enter')release('key')},true);
+ on(window,'keyup',e=>{keys.delete(e.code);if(container.parentElement?.inert)return;if(e.code==='Space'||e.code==='Enter')release('key')},true);
  on(window,'blur',()=>{resetHands();keys.clear();padArmed=resultReady=ringPadReady=false;cancel()});
  on(document,'visibilitychange',()=>{resetHands();keys.clear();padArmed=resultReady=ringPadReady=false;cancel();prev=0});
  on($('#close'),'click',leave);on($('#back'),'click',leave);on($('#again'),'click',start);

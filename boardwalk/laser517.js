@@ -582,7 +582,9 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
    const dt=previousFrame?clamp((now-previousFrame)/1000,0,.05):1/60;
    previousFrame=now;
    const t=now-go;
-   advance(t,false);gamepad(now,dt);
+   advance(t,false);
+   if(container.parentElement?.inert){if(pad||held.size||directions.size||stickX||stickZ)releaseAll();pad=null;endLook()}
+   else gamepad(now,dt);
    if(state.free&&mode==='play'){
     const down=(a,b)=>Number(directions.has(a)||directions.has(b));
     const x=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z=down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
@@ -608,6 +610,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
  const keys={KeyA:'L',ArrowLeft:'L',KeyD:'R',ArrowRight:'R',Space:'J',ArrowUp:'J',KeyW:'J',Enter:'J',KeyC:'C',KeyS:'C',ArrowDown:'C'};
  const moveKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
  listen(window,'keydown',e=>{
+  if(container.parentElement?.inert)return;
   if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
   if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();return board.hidden?leave():hideBoard()}
   if(e.code==='KeyL'&&!e.repeat&&!rank.hidden){

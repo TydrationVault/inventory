@@ -1,3 +1,5 @@
+import {harborLead22} from './harbor-lead22.js';
+import {fly22} from './fetch-flight22.js';
 import {diamond20} from './pendant20.js';
 // Shared appearance comes from the checked Street inventory. Movement
 // packets can move a toy, never decide which products another player owns.
@@ -78,7 +80,7 @@ export function soloToy20(scene,item){
  return {
   sku:item.sku,color:item.color,
   show(actor){
-   if(!actor?.model?.grip)return hide();
+   if(!actor?.model?.grip||actor.model.group?.userData?.detector22)return hide();
    if(data!==actor.model.group.userData)hide();
    data=actor.model.group.userData;data.fetch17=fingers;
    place20(actor.model,toy.position,item.sku,axis);
@@ -89,17 +91,17 @@ export function soloToy20(scene,item){
 }
 export function dogKit17(scene,p,id){
  const {rig,tag,size}=p.rig,small=size<.8;
- let skin,pendant;
+ let skin,pendant,lead;
  let gear={},key='',poll=-1,base,kit,neck,straps,bed,stars,bubbles,toy,actorData;
- const hand=new T.Vector3(),goal=new T.Vector3(),axis=new T.Vector3();
+ const hand=new T.Vector3(),goal=new T.Vector3(),axis=new T.Vector3(),turn22=p.g.quaternion.clone();
  const fingers={lift:0,reach:0,bite:0,pull:0};
  const clear=()=>{
   if(actorData?.fetch17===fingers)delete actorData.fetch17;
   actorData=null;
   if(toy)toy.visible=false;
  };
- function hide(){clear();p.fetch17=p.ball17=p.stay17=p.tug20=null}
- function dispose(){hide();discard(kit);discard(straps);discard(toy);rig.parent.scale.x=1}
+ function hide(){lead?.hide();clear();p.praise22=null;p.fetch17=p.ball17=p.stay17=p.tug20=null}
+ function dispose(){hide();lead?.dispose();discard(kit);discard(straps);discard(toy);rig.parent.scale.x=1}
  function sync(t){
   if(t<poll&&skin===p.rig.skin)return;
   poll=t+.23;
@@ -124,6 +126,9 @@ export function dogKit17(scene,p,id){
   if(old.toy?.sku!==gear.toy?.sku||old.toy?.color!==gear.toy?.color){
    clear();discard(toy);p.fetch17=p.ball17=p.tug20=null;toy=gear.toy?toyShape(scene,gear.toy):null
   }
+  if(old.leash?.color!==gear.leash?.color){
+   lead?.dispose();lead=gear.leash&&!p.preview19?harborLead22(scene,p,gear.leash.color):null
+  }
   if(!rows.length)return;
   kit=group(rig,'Salty Paws');
   if((gear.collar?.sku==='designer'&&!p.rig.belt)||gear.charm||gear.leash||spa==='trim'){
@@ -136,7 +141,7 @@ export function dogKit17(scene,p,id){
     pendant.scale.setScalar(.037);
     kit.add(pendant)
    }
-   if(gear.leash){
+   if(gear.leash&&p.preview19){
     // A rolled lead clipped to a brass swivel, attached at the collar.
     b.tube(-.004,0,.158,-.138,-.013,.097,.011,.011,0xffce6b);b.tube(-.138,-.013,.097,-.17,-.029,.044,.011,.011,0xffce6b);
     for(let j=0;j<3;j++)for(let i=0;i<24;i++){
@@ -150,7 +155,7 @@ export function dogKit17(scene,p,id){
     for(const s of [-1,1])b.tube(0,0,.168,s*.077,0,.17,.013,.043,gear.groom.color);
     b.box(0,0,.17,.034,.036,.036,0xffe997)
    }
-   if(!p.rig.belt&&gear.collar?.sku==='designer'||gear.leash||spa==='trim'){
+   if(!p.rig.belt&&gear.collar?.sku==='designer'||gear.leash&&p.preview19||spa==='trim'){
     const jewels=b.mesh(neck);
     if(p.rig.belt&&jewels)jewels.position.z=-.148
    }
@@ -187,6 +192,12 @@ export function dogKit17(scene,p,id){
    pendant.userData.clock20.value=t
   }
   if(bed)bed.visible=lying&&!p.bedded&&!p.rest;
+  if(lead){
+   const ready=canHold&&!p.fetch17&&!p.tug20&&!p.stay17&&!p.rest&&!p.bedded&&!p.spa19&&
+    !(p.ball17?.until>t)&&!(p.praise22&&t-p.praise22.t<.75);
+   if(ready)lead.update(actor?.model,dt);
+   else lead.hide()
+  }
   for(const part of [stars,bubbles])if(part){
    part.material.uniforms.clock.value=t;
    part.position.y=tag.position.y*.95;
@@ -198,14 +209,31 @@ export function dogKit17(scene,p,id){
    toy.position.copy(scene.worldToLocal(p.rig.muzzle(goal)));
    return
   }
-  if(!toy||!actor?.model?.grip)return;
+  if(!toy||!actor?.model?.grip||actor.model.group?.userData?.detector22)return;
   const sku=gear.toy.sku;
   toy.scale.setScalar((sku==='chew'?.78:1)*(small&&p.fetch17?.caught?.67:1));
   toy.length20?.(.22);
   const f=p.fetch17,remote=!self&&p.ball17?.until>t?p.ball17:null;
-  if(!canHold&&!f&&!remote)return;
+  const praise=self?f?.praise22:p.praise22&&t-p.praise22.t<.75?p.praise22.age+t-p.praise22.t:null;
+  if(!canHold&&!f&&!remote&&praise==null)return;
   toy.visible=true;
   const age=f?t-f.start:0;
+  fingers.praise22=null;
+  if(praise!=null){
+   // Both actors resolve the pose against their live skeletons. The
+   // socket positions move with the dog's breed, breathing and sit.
+   actorData=actor.model.group.userData;actorData.fetch17=fingers;
+   const local=point=>actor.model.group.worldToLocal(point).toArray();
+   p.rig.muzzle(goal);
+   fingers.praise22={age:praise,jaw:local(goal.clone()),brow:local(p.rig.forehead(axis))};
+   fingers.sku=sku;
+   const u=Math.max(0,Math.min(1,(praise-.91)/.16)),blend=u*u*(3-2*u);
+   place20(actor.model,hand,sku,axis);
+   toy.position.lerpVectors(goal,hand,blend);
+   toy.scale.setScalar((sku==='chew'?.78:1)*(small?.67+.33*blend:1));
+   toy.quaternion.copy(p.g.quaternion).slerp(turn22.setFromUnitVectors(along,axis),blend);
+   return
+  }
   if(!remote&&(!f||age<.50)){
    actorData=actor.model.group.userData;actorData.fetch17=fingers;
    fingers.sku=sku;
@@ -215,7 +243,7 @@ export function dogKit17(scene,p,id){
    fingers.reach=f?Math.sin(Math.min(1,Math.max(0,(age-.12)/.36))*Math.PI):0
   }
   if(remote)toy.position.lerp(goal.fromArray(remote.point),1-Math.exp(-dt*18));
-  else if(!f||age<.22){
+  else if(!f||age<f.release){
    place20(actor.model,hand,sku,axis);
    toy.position.copy(hand);
    if(f)f.from.copy(hand);
@@ -237,9 +265,7 @@ export function dogKit17(scene,p,id){
    p.rig.muzzle(goal);
    toy.position.lerp(goal,1-Math.exp(-dt*45));toy.rotation.copy(p.g.rotation)
   }else{
-   const u=Math.min(1,(age-.22)/.65);
-   toy.position.copy(f.from).lerp(f.target,u);toy.position.y+=4.5*u*(1-u);
-   if(u<1)toy.rotation.x+=dt*13
+   fly22(f,age,toy)
   }
  }
  return {tick,hide,dispose,get toy(){return toy},get gear(){return gear},invalidate(){poll=-1;base=undefined}}

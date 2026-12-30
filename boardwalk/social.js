@@ -74,7 +74,7 @@ export function layoutSpeech(actors,w,h,labels=[]){
   }
   if(t<2||b>h)continue;
   taken.push({l,r,t,b});
-  if(flight)labels.push({l,r,t,b})
+  labels.push({l,r,t,b})
   bubble.style.transform='translate3d('+Math.round(l)+'px,'+Math.round(t)+'px,0)';
   bubble.style.opacity=String(Math.min(1,age/120,(s.duration-age)/420,(24-d)/4));
   bubble.style.visibility='visible'

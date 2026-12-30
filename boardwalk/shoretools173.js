@@ -71,7 +71,7 @@ async function display(where,mode,options={}){
  try{h=options.state||await rpc('status');if(wrap.isConnected)draw()}catch(e){note.textContent=e.message}
 }
 function buildRig(scene,tier,local){
- const group=new T.Group();scene.add(group);
+ const group=new T.Group();group.name=tier===2?'Deepwave Pro':'Sand Scout';scene.add(group);
  const pro=tier===2,accent=pro?0x34e7da:0xffb439,ink=0x102038;
  const vec=(...xyz)=>new T.Vector3(...xyz),up=vec(0,1,0);
  function add(geo,color,opacity){
@@ -238,6 +238,10 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
    release14();stopLift();cam.zoom=flight.zoom;cam.far=flight.far;
    delete cam.userData.survey6815;cam.updateProjectionMatrix()
   }
+  if(hunt&&player.model?.group){
+   const pose=player.model.group.userData;
+   pose.detector22=false;pose.scan173=null
+  }
   hunt=flight=null;looking=false;held.clear();seq++;hud.hidden=true;delete root.dataset.shore173;input.resetRide();
   if(message)report(message)
  }
@@ -345,7 +349,11 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
    }
    if(globalThis.BWActivities?.deny('detect',report))return end();
    const r=await rpc(action,data);if(hunt!==g)return;
-   if(action==='begin'){g.session=r.session;g.tier=r.tier;g.next=0;g.msg=0}
+   if(action==='begin'){
+    // Only commit the hand change for an accepted sweep. The detector
+    // already owns the visual pose while the gear request is in flight.
+    window.bwStreet17?.stowToy22?.();
+    g.session=r.session;g.tier=r.tier;g.next=0;g.msg=0}
    else if(action==='dig'){
     scene.userData.find25?.();
     g.tone=0;g.msg=performance.now()+2400;status.textContent=r.found+' · '+r.value+' tickets in pouch';audio.ping173?.(g.tier,6,false)
@@ -362,6 +370,8 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  function start(h){
   if(globalThis.BWActivities?.deny('detect',report))return;
   end();if(!ok()||m.y>.25||!sand(m.x,m.z)||!sweepSite687(m.x,m.z))return report('Stand on dry beach sand, then choose your detector in Backpack → Gear.');
+  const data=player.model?.group?.userData;
+  if(data){data.detector22=true;delete data.fetch17}
   status.textContent='Starting sweep…';
   hunt={tier:h.tier,u:0,v:1,toU:0,toV:1,tone:0,next:0,msg:0,seq:++seq};show('hunt');sample('begin')
  }
@@ -398,7 +408,10 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  function pose(a){
   if(!a.model?.group)return;
   const g=a===player?hunt:peers.get(a.id);
-  a.model.group.userData.scan173=!a.model.group.userData.missionPose&&g&&(a===player||g.until>performance.now()&&!a.kind&&sand(a.position.x,a.position.z))?g:null
+  const state=a.model.group.userData;
+  state.detector22=!!g&&(a===player||g.until>performance.now()&&!a.kind&&sand(a.position.x,a.position.z));
+  if(state.detector22)delete state.fetch17;
+  state.scan173=state.detector22&&!state.missionPose?g:null
  }
  function visual(a){
   const g=a.model?.group?.userData.scan173;

@@ -51,7 +51,7 @@ function motion(s,age){
 }
 const ageOf=(s,now)=>clamp(150-(s.until-now)/1000,0,150);
 const css=`
-#bw:has(.ws673 .live:not([hidden]):not(.sail6810)) :is(.shell18,.tracker18,.quick63,.tools65,.bw6-shop,.bw-use,.rideHUD12,.camera63,.owner20,.t14-arrow,.bw512-use,.bw-punch658,.punch658,.nav148-track,.bw-top,.bw-hint,.bw-chat,.crew20){visibility:hidden!important;pointer-events:none!important}
+#bw:has(.ws673 .live:not([hidden]):not(.sail6810)) :is(.tracker18,.bw-use,.rideHUD12,.camera63,.owner20,.t14-arrow,.bw512-use,.bw-punch658,.punch658,.nav148-track,.bw-top,.bw-hint,.bw-chat,.crew20){visibility:hidden!important;pointer-events:none!important}
 .ws673,.ws673 *{box-sizing:border-box;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 .ws673{position:absolute;inset:0;z-index:6;pointer-events:none;color:#effaff;font:600 14px/1.28 system-ui,sans-serif}
 .ws673 [hidden],.ws673[hidden]{display:none!important}

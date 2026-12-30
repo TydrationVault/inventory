@@ -72,7 +72,7 @@ export function actions(v,r,group){
   const tide=group.userData.tide14;
   const nudge25=group.userData.recoil669||group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
   const mount=group.userData.mount673;
-  const surfing=group.userData.fetch17||group.userData.rushPose6816||mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const surfing=group.userData.lead22||group.userData.fetch17||group.userData.rushPose6816||mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -244,14 +244,54 @@ export function actions(v,r,group){
    }
    return
   }
+  const lead=group.userData.lead22;
+  if(lead&&!group.userData.cycle682&&!group.userData.scan173&&!group.userData.fetch17?.praise22&&!group.userData.fetch17?.bite){
+   // Keep the handle below the palm, with a little elbow give as it tightens.
+   const strain=lead.strain;k=1;
+   arm("Left",[.342+.046*strain,1.012+.033*strain,.22-.09*strain+.015*sin(lead.phase)],[.23,-.41,1],1.41,Y);
+   if(!group.userData.fetch17)return
+  }
   if(group.userData.fetch17){
-   k=1;const {lift,reach,sku,bite,pull}=group.userData.fetch17;
+   const praise=group.userData.fetch17.praise22;
+   if(praise){
+    k=1;
+    const {age,jaw,brow}=praise;
+    const down=smooth((age-.17)/.63)*(1-smooth((age-2.4)/.73));
+    const take=smooth((age-.5)/.4)*(1-smooth((age-1.08)/.36));
+    const pet=smooth((age-1.13)/.36)*(1-smooth((age-2.18)/.32));
+    const short=smooth((.65-jaw[1])/.31);
+    const lift=down*(pos('Hips')[1]-.47+.045*short);
+    // Kneel on the right knee, bring the other foot forward, and
+    // preserve ankle height while the pelvis descends and rises.
+    for(let i=0;i<v.body.n;i++){W[16*i+13]-=lift;W[16*i+14]+=.052*down}
+    for(const [side,g] of both){
+     const ankle=pos(side+'Foot'),rear=g<0;
+     const toe=sub(pos(side+'ToeBase'),ankle);
+     const target=plus(ankle,[.039*g*down,lift+.04*sin(down*Math.PI),down*(rear?-.422:.28)]);
+     reach(side+'UpLeg',side+'Leg',side+'Foot',target,[g*.12,rear?-down:0,1-.43*down]);
+     direct(side+'Foot',side+'ToeBase',plus(toe,[0,rear?-.013*down:0,.004*down]))
+    }
+    body((.53+.38*short+.126*pet)*down,(.1*take-.28*pet)*down,-.04*take,.24*down);
+    // The right hand takes the toy, then holds it away from the muzzle.
+    // The left rubs the forehead, tracking the animated skull.
+    const hold=[-.30-.034*down,1.06-lift+.132*down,.286-.071*down];
+    const grasp=[jaw[0]-.026,jaw[1]-.008,jaw[2]-.102];
+    const lerp=(a,b,u)=>plus(a,mul(sub(b,a),u));
+    arm('Right',lerp(hold,grasp,take),[.067,-.03,1],(group.userData.fetch17.sku==='tennis'?.82:1.09)*(1-take*(1-smooth((age-.85)/.23))*.86),Y);
+    const fore=pos('LeftHand');
+    const stroke=[brow[0]+.044*cos(12*age),brow[1]+.027+.009*sin(16*age),brow[2]-.118+.054*sin(10*age)];
+    if(down>.001){
+     arm('Left',lerp(lerp(fore,[.251,1.03-lift,.24],down),stroke,pet),[-.22,-1+pet*.88,.18+pet*.82],.08,[-1,0,0])
+    }
+    return
+   }
+   k=1;const {lift,reach:reaching,sku,bite,pull}=group.userData.fetch17;
    if(bite){
     const lean=(.26+.135*pull)*bite;
     body(lean,-.13*bite,.065*bite,.17*bite);
     arm("Left",[.31,1.04+.08*pull,.21],[0,-.35,1],.64,Y)
    }
-   arm("Right",[-.30+.15*bite,1.06+.53*lift-(.135+.08*pull)*bite,.286+.30*reach-.29*lift+(.17+.095*pull)*bite],
+   arm("Right",[-.30+.15*bite,1.06+.53*lift-(.135+.08*pull)*bite,.286+.30*reaching-.29*lift+(.17+.095*pull)*bite],
     [0,.34*lift-.43*bite,1],sku==='tennis'?.82:1.09,Y);return
   }
   if(group.userData.cycle682){
