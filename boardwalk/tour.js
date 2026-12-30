@@ -27,7 +27,7 @@ const stage=shot(vaultCenter.x,pierY+2.45,vaultCenter.z,vaultCenter.yaw,10.3,2.4
 const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim at a bottle with the left stick or D-pad. Tap {A} once to toss.':touch?'Aim with your left thumb. Swipe up on the right when the dot meets a bottle top.':'Aim the swaying dot at a bottle top and release over it.'):
  pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Aim with your left thumb. Tap on the right when the marker hits gold.':'Aim, hold the mouse button and release in gold.';
 export const tourStops=[
- stop('gate','Welcome sign','Welcome to the Boardwalk',
+ stop('gate','Pier entrance','Welcome to the Boardwalk',
   (pad,touch)=>pad?'Move with the left stick. Press {jog} to auto-sprint, steer with the right stick and nudge the left to stop. Press {interact} at a station.':
   touch?'Drag the left stick to walk. Hold the top for 3 seconds to auto sprint. Swipe on the right to steer. Tap the stick to stop.':
   'Move with WASD and drag to steer. Hold Shift + W for 3 seconds to auto-run. Tap W or Shift to stop. Press E to interact or Esc for controls.',gate),

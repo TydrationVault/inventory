@@ -3,8 +3,8 @@
 import * as T from './three.js?v=18a1fb25';
 import {coastInk} from './coast-finish.js';
 import {marquee} from './beach.js?v=7f56554600';
-import {flights,risers,promenadeY as y,curbZ,promenadeBack,rails} from './promenade-layout.js';
-import {cedar,pine,navy,gold,amber,dark,baluster,rail} from './harbor518.js';
+import {flights,risers,promenadeY as y,curbZ,promenadeBack,rails,boothX45,welcomeArc45} from './promenade-layout.js';
+import {cedar,pine,navy,gold,amber,dark,baluster,rail,span} from './harbor518.js';
 const sides=[-1,1],tau=2*Math.PI;
 const stains=['wood:#d59a64','wood:#dea367','wood:#dc995a','wood:#e7a968','wood:#d59459','wood:#d89760'];
 const stone=['stone:#ead8ba','stone:#decdb6','stone:#e7d5b9'];
@@ -70,6 +70,26 @@ function run(kit,left,right,seed){
    b.box(x,y+.975,-1.102,east-west,.044,.092,gold);
    b.box(x,y+.075,-1.102,east-west,.107,.103,navy);
    for(const dx of [-2.4,-1.8,-.62,.62,1.8,2.4])b.box(x+dx,y+.163,-1.102,.092,.186,.104,gold)
+  }
+ }
+ // A small cantilever with a rounded fascia. Each timber slice shares its
+ // two end points with the handrail and the contact lines in public-rails.
+ if(left<=boothX45&&right>boothX45){
+  const run=welcomeArc45;
+  for(let i=1;i<run.length;i++){
+   const [x,z]=run[i-1],[X,Z]=run[i];
+   const a=z+.102,A=Z+.102,lo=y-.19;
+   const face=(H,h,m)=>b.quad([x,h,a],[X,h,A],[X,H,A],[x,H,a],m);
+   face(y-.006,lo,navy);face(y-.101,y-.13,gold);
+   if(a>-.998||A>-.998){
+    b.quad([x,y,a],[X,y,A],[X,y,-1],[x,y,-1],stains[i%6]);
+    b.quad([x,lo,-1],[X,lo,-1],[X,lo,A],[x,lo,a],dark);
+   }
+   span(b,x,y,z,X,y,Z);
+   if(i%5===0&&i<run.length-1){
+    baluster(b,X,y,Z,-Math.atan2(Z-z,X-x));
+    b.box(X,y+1.032,Z,.14,.023,.14,amber)
+   }
   }
  }
  // Open the curb to every sidewalk crossing. Only the narrower, tapered

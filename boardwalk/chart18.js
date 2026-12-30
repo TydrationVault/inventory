@@ -15,7 +15,7 @@ import {marinaFloors,moor} from './fishing-route5166.js'
 import {wheelStand,itemWheelStand,vaultCenter,market149,redemption} from './layout.js'
 const pages=[
  ['All',[-264,-57,451,345],[
-  ['welcome','Welcome sign',21,10],['arena','Arena',87,10],
+  ['welcome','Welcome Guide',21,10],['arena','Arena',87,10],
   ['atvShop','ATV Rentals',47,19],['tiki','Tiki Bar',86,26],
   ['marina','Marina',24,43],['surfSchool','Surf School',86,43],['rentals','Beach Rentals',59,35],
   ['rings','Ring Toss',43,53],['bay1','Fishing pier',46,76],['vaultlive','The Vault',16,61],['redBoat','Red boat',84,79],
@@ -40,7 +40,7 @@ const pages=[
   ['tydeTech','Tyde Tech',13,10],['arena','Arena',12,28],['saltyPaws','Salty Paws',38,10],['citySurf','City N Surf',56,28],
   ['trainer','Trainer',32,28],['beach_house','Beach House',62.5,10],['cottage','Cottage',80,27],['starter','Starter Home',87.2,10],
   ['juniperGuide','Juniper',85,42],['snacks64','Tide & Sundae',21,54],['souvenirs64','Souvenirs',82,62],
-  ['ebike','E-Bikes',54,45],['welcome','Welcome sign',42,83],['telescope64','Telescope',79,79]
+  ['ebike','E-Bikes',54,45],['welcome','Welcome Guide',42,83],['telescope64','Telescope',79,79]
  ]],
  ['Rides',[-264,-21,451,309],[
   ['atvShop','ATV Rentals',31,10],['atvTrack64','ATV start',16,39],['quad','ATV pickup',55,21],

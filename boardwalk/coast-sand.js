@@ -1,10 +1,8 @@
-import {greeting} from './entry-art24.js';
 import {signCanvas} from './sign-resolution.js';
 import * as T from './three.js?v=18a1fb25';
 import {coastalKit} from './coast-kit.js';
 import {coastInk} from './coast-finish.js';
-import {sandDisplays,sandSign,welcome,welcomeRise,welcomeWidth,marquee,dais} from './beach.js?v=7f56554600';
-import {promenadeY} from './promenade-layout.js';
+import {sandDisplays,sandSign,marquee,dais} from './beach.js?v=7f56554600';
 
 const navy='paint:#113e56',aqua='paint:#308f94',cedar='wood:#ae6039',oak='wood:#dc975b',
  bronze='metal:#d48344',gold='metal:#ffce6b',brass='glow:#ffdf88',
@@ -70,25 +68,6 @@ function stanchion(p){
   p.box(0,1.719,s*.093,.026,.883,.01,brass)
  }
 }
-// Keep the Welcome Center interaction at its existing landmark. Both
-// approaches share a single trim and ink atlas, with no hanging signs.
-function welcomeFace(parent){
- const canvas=signCanvas(1440,532,false,2),g=canvas.getContext('2d');
- const pos=[],uv=[];
- greeting(g);
- for(const side of [-1,1]){
-  for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
-   pos.push((u-.5)*side*(welcomeWidth-.133),(v-.5)*.997,side*.084);
-   uv.push(u,v)
-  }
- }
- const geo=new T.BufferGeometry();
- geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
- geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
- geo.computeVertexNormals();
- const panel=new T.Mesh(geo,coastInk(canvas,{emissiveIntensity:.49}));
- panel.name='Welcome to the Boardwalk · Guide';panel.position.y=1.414+welcomeRise;parent.add(panel)
-}
 function plinth(b,r,h,featured){
  const tint=featured?navy:aqua;
  for(const [a,c,u,v,m] of [[.006,.047,0,.016,stone],[.047,h-.085,.016,.025,tint],
@@ -146,23 +125,10 @@ export function exhibit(scene){
  const fixtures=b.finish();
  const panel=print(fixtures,'Sand Sculptures · Live standings',0,Y,panelZ,W-.336,H-.336,1536,390);
  const champion=print(fixtures,'Champion',middle,.62,ground+dais.offset+.097,dais.width-.151,.99,960,313);
- const h=kit.build('Welcome Center',welcome.x,promenadeY,welcome.z);h.caster(false);
- for(const s of sides){
-  const x=s*(welcomeWidth/2-.224);
-  h.box(x,.508+welcomeRise/2,0,.14,1.016+welcomeRise,.142,cedar);
-  h.box(x,.138,0,.209,.276,.192,navy);
-  for(const y of [.27,.373,.778+welcomeRise])h.box(x,y,0,.18,.043,.176,gold);
-  for(const side of sides)h.box(x,.558+welcomeRise*.5,side*.075,.048,.37+welcomeRise,.011,oak);
-  h.box(x,2.019+welcomeRise,0,.136,.087,.136,oak);
-  h.box(x,2.066+welcomeRise,0,.151,.026,.145,gold)
- }
- bevel(h,1.414+welcomeRise,0,welcomeWidth,1.128,.068,.076);
- const greeting=h.finish();
- welcomeFace(greeting);
  function turn(mesh,side,z){
   mesh.position.z=side*z;mesh.rotation.y=side<0?Math.PI:0
  }
- return {panel,greeting,champion,orient(cam){
+ return {panel,champion,orient(cam){
   turn(panel,cam.position.z<Z?-1:1,panelZ);
   turn(champion,cam.position.z<Z+ground?-1:1,dais.offset+.097);
   champion.position.z+=ground

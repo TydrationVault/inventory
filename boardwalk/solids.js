@@ -5,7 +5,7 @@ import {restBases,restShades} from './coast-rest.js';
 import {amenitySolids,amenityRoofs} from './amenity-layout.js';
 import {stringSolids} from './light-layout.js';
 import {pierY,flights,promenadeY,rampHeight,beachWidth,gateZ} from './promenade-layout.js';
-import {sandSolids,sandSign,marquee,pierPiles,rentals,welcome,welcomeRise,welcomeWidth} from "./beach.js?v=7f56554600";
+import {sandSolids,sandSign,marquee,pierPiles,rentals,welcome} from "./beach.js?v=7f56554600";
 import {fairSolids,vaultCenter,pierPlan,arcadeSeats} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 import {hubBoxes,hubRoofs} from './hub-layout.js';
@@ -100,9 +100,7 @@ export default [
   [x-6,x+6,-17.64,-17.56,0,1,'street'],
   ...[-6,-4,-2,0,2,4,6].map(t=>[x+t-.051,x+t+.051,-17.65,-17.55,0,1.1,'street'])
  ]),
- // Bandstand, three open street rest stops and the directory posts.
- [-56.6,-51.4,-16.55,-11.35,0,4.2],
- [-54.92,-53.08,-11.48,-10.16,0,1.08,'wood'],
+ // Three open street rest stops and the directory posts.
  ...restBases,
  ...wayposts.map(x=>[x-.143,x+.143,-17.343,-17.057,0,3.64]),
  ...[-32,16.5,32.5].flatMap(streetBench),
@@ -127,7 +125,9 @@ export default [
  [-54.1,-44.6,55,63,-.45,.85],
  [-52.58,-48.86,56.23,61.07,.86,5.16],[-48.86,-47.22,58.04,60.76,.86,4.24],
  ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,gateBase-.05,sill]),
- [welcome.x-welcomeWidth/2,welcome.x+welcomeWidth/2,welcome.z-.10,welcome.z+.10,promenadeY,promenadeY+2.08+welcomeRise],
+ // Counter and staff enclosure. Three overlapping strips trace the chamfered corners.
+ ...[[.48,1.02],[.82,.82],[1.02,.48]].map(([a,b])=>[welcome.x-a,welcome.x+a,welcome.z-b,welcome.z+b,0,promenadeY+2.24]),
+ [welcome.x-1.24,welcome.x+1.24,welcome.z-1.24,welcome.z+1.24,promenadeY+2.18,promenadeY+3.15],
  // Posts line up with the edge of the sculpture sign.
  ...[-marquee.post,marquee.post].map(t=>[marqueeX+t-.12,marqueeX+t+.12,marqueeZ-.12,marqueeZ+.12,0,marquee.y+marquee.height/2+.184]),
  [rentals.x-4.2,rentals.x+4.2,rentals.z-2.41,rentals.z+2.41,0,3.76],
@@ -154,8 +154,7 @@ export const roofs=[
   [s*gx-1.02,s*gx+1.02,gz-.13,gz+.13,sill-.58,sill],
   [s*gx-1.405,s*gx+1.405,gz-.13,gz+.13,sill-.26,sill]
  ]),
- // Bandstand and street canopies
- [-56.91,-51.09,-16.86,-11.04,4.2,8.3],
+ // Street canopies
  ...restShades,
  ...hubRoofs,
  [rentals.x-4.96,rentals.x+4.96,rentals.z-3.24,rentals.z+2.92,2.95,4.96],

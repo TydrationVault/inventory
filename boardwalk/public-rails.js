@@ -1,6 +1,6 @@
 import {fishingT,castingRails} from './fishing-pier25.js';
 import {pierPlan,arcadeRails} from './layout.js?v=0728212e06';
-import {pierY,stairPairs,rampHeight,rampEnd,promenadeY,rails} from './promenade-layout.js';
+import {pierY,stairPairs,rampHeight,rampEnd,promenadeY,rails,welcomeArc45} from './promenade-layout.js';
 import {entranceWidth,pierGate} from './solids.js?v=0728212e06';
 import {railR,steps,turn,polar} from './dock.js?v=7f56554600';
 import {swimLadders} from './courses518.js';
@@ -74,6 +74,7 @@ for(const [x,z,X,Z] of castingRails)index(x,z,X,Z,pierY,pierY,fishingT.cap,.089)
 // both approaches meet the exact same timber cap as coast-promenade.
 for(const [lo,hi] of rails)
  index(lo+.082,-1.102,hi-.082,-1.102,0,0,promenadeY+1.032,.084);
+for(let i=1;i<welcomeArc45.length;i++)index(...welcomeArc45[i-1],...welcomeArc45[i],0,0,promenadeY+1.032,.084);
 for(const [x,z,X,Z] of wharfRailLines)
  index(marinaOrigin[0]+x,marinaOrigin[1]+z,marinaOrigin[0]+X,marinaOrigin[1]+Z,.86,.86,1.038,.079);
 for(const side of [-1,1])for(let i=1;i<charterRailStations.length;i++){

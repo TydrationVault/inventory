@@ -1536,7 +1536,7 @@ export function quests517(kit,first){
  /* ---------- start and stop ---------- */
  for(const [k,[x,z,,title,find]] of Object.entries(stops)){town.points[k]=[x,z];lessons[k]=[title,find,'compass',find]}
  const newName=!lessons.welcome;
- if(newName)lessons.welcome=['Welcome sign','Look for the sunset on the upper boardwalk by the pier entrance.','compass','Tap the sign or interact to open the Boardwalk Guide.'];
+ if(newName)lessons.welcome=['Welcome Guide','Meet Isla in the blue gazebo beside the binoculars at the pier entrance.','compass','Talk to Isla to see the map, find an activity or learn the controls.'];
  // The shared router handles the entire trip, including beach entries,
  // the pier jump, and the swim to the actual marker.
  const world=town.env517?crew(town.env517,null,town):null;

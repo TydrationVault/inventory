@@ -31,9 +31,6 @@ export function upgradeCoast(p,color,norm,idx){
   // Preserve the slant of the awning by removing the door-frame stretch.
   for(let i=a*3+1;i<b*3;i+=3)p[i]=1.18+(p[i]-1.18)/(1+1.36/2.36)+1.4
  }
- // Move the bandstand off the new lower landing and leave a promenade behind.
- move(166317,172243,-54*.22,-13.91+11.95*.78,.78,.78);
- raise(166317,172243,1.2,2.94,.8);
  // Extend the real beach plane to the wash line.
  for(let i=11894;i<11996;i++)if(p[3*i+2]===34)p[3*i+2]=60.1;
  // The coastal kit builds the replacement tower on its braced stilts.
@@ -57,7 +54,9 @@ export function upgradeCoast(p,color,norm,idx){
  let end=0;
  for(let i=0;i<cursor;i+=3){
   const a=idx[i],b=idx[i+1],c=idx[i+2];
-  if(a>=172243&&a<185681)continue; // Retired scoop, visitor bays and octagonal café.
+  // Whole independent faces in coast.bin. The old street bandstand
+  // ends at 172243, where the retired shops and café begin.
+  if(a>=166317&&a<185681)continue;
   if(a>=305754&&a<311033)continue; // Replaced beach bar.
   if(a>=295868&&a<305754)continue; // Retired tower and west lounger groups.
   // Both pier scopes and their steps were baked at the old deck height.

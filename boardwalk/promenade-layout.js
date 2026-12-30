@@ -5,7 +5,12 @@ export const promenadeY=.32,curbZ=-9.4,sidewalkEdge=65.5;
 export const pierY=3.15;
 export const underpassStart=12,rampEnd=15,risers=3;
 export const flights=[[-60,-50,-1,1.2],[-12,-5.3,-1,1.2],[31,41,-1,1.2]];
-export const rails=[[-124,-60],[-50,-12],[-5.3,-5],[5,31],[41,90]];
+export const rails=[[-124,-60],[-50,-12],[-5.3,-5],[5,5.812],[9.488,31],[41,90]];
+export const boothX45=7.65;
+export const welcomeArc45=Array.from({length:21},(_,i)=>{
+ const a=(i-10)*Math.PI/20;
+ return [boothX45+1.92*Math.sin(a),-1.102+.52*Math.cos(a)**2]
+});
 // Both wood paths have a dedicated pair of stairs. Match the guard
 // breaks, visual treads, route graph and vehicle contact at each landing.
 export const gateZ=58.4,beachY=pierY;

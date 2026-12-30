@@ -43,7 +43,7 @@ export const spots22=[
  coast('trainer','Pet Trainer',trainer149.x,-39.9,3.38,2.35,m=>trainer149.near(m,2.16,2.93)),
  coast('bike','E-Bikes',bikePavilion.x,bikePavilion.z,3.63,4.3,room(...bikeLaunch,2.12,1.32)),
  ...stands.map(s=>coast(s.kind,s.label,s.x,s.z,s.kind==='snacks'?5.38:3.82,4.5,room(s.x,s.z,2.4,2.9))),
- coast('welcome','Welcome Center',welcome.x,welcome.z,3.45,3,near(welcome.x,welcome.z,2.62)),
+ coast('welcome','Welcome Guide',welcome.x,welcome.z,4.68,2.5,near(welcome.x,welcome.z,2.62)),
  coast('scope','Binoculars',viewers[4].x,viewers[4].z,2.25,1.2,m=>scopes.some(p=>Math.abs(m.y-p.y)<1&&Math.hypot(m.x-p.x,m.z-p.z)<1.8)),
  coast('sand','Sand Sculptures',...sandSign,6.2,7.8,m=>Math.abs(m.z-sandDisplays[0][1])<5&&shoreAction(m)?.id==='sand'),
  coast('tiki','Tiki Bar',tikiSpot.x,tikiSpot.z,5.24,7.3,room(22,14.65,3.65,2.1)),

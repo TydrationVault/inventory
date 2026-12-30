@@ -19,7 +19,9 @@ import {homeRoom} from './home-room.js?v=2612271115';
 import {companions,lesson,collars,breeds} from './companions.js?v=2612271115';
 import {kiosks,vaultCenter,wheelStand,itemWheelStand,laserStand} from './layout.js?v=0728212e06';
 
-import {rentals,rentalsApproach,atRentalDesk,welcome,welcomeRise,welcomeWidth,sandApproach,surfLaunch,surfWest,kayakLaunch} from './beach.js?v=7f56554600';
+import {buildKiosk45} from './kiosk45.js';
+import {guide45} from './guide45.js';
+import {rentals,rentalsApproach,atRentalDesk,welcome,welcomeApproach45,atGuide45,sandApproach,surfLaunch,surfWest,kayakLaunch} from './beach.js?v=7f56554600';
 import {baitApproach} from './dock.js?v=7f56554600';
 const keys=['','starter','cottage','beach_house'];
 // Free tours stay on the public socket. A stopped sample at the original
@@ -33,7 +35,7 @@ export const points={
  atvTrack64:circuit[0],light64:[lightStation.x-7,lightStation.z],
  tydeTech:tech42.waypoint,saltyPaws:[-27.6,-29.85],citySurf:[-17.4,-29.85],arena:[-43,-26.1],kaiGuide:meetKai,mackGuide:post689.approach,tidal:[100,30.2],rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:bikeLaunch,marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:vaultCenter.at(0,2.88),
- starter:[43,-26.2],cottage:[22,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.70),sand:sandApproach,bait:baitApproach,welcome:[welcome.x,welcome.z-1.37],
+ starter:[43,-26.2],cottage:[22,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.70),sand:sandApproach,bait:baitApproach,welcome:welcomeApproach45,
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
 };
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -52,6 +54,18 @@ export function neighborhood(env){
   railPoint(p){return room?.tier===3?p:block.railPoint(p)},
   present(id){return id===me||(!room?.preview||env.others.has(id))&&!env.others.get(id)?.touring},
   local:p=>shift(p,-1),world:p=>shift(p,1)
+ };
+ // Walk-up counter, independent of the Harbor Book being loaded.
+ buildKiosk45(scene,welcome.x,promenadeY,welcome.z,signal);
+ const host45=guide45(scene,welcome.x,promenadeY+.04,welcome.z,signal);
+ const metKey45='bw.welcome.guide45.'+me;
+ let met45=false;
+ try{met45=localStorage.getItem(metKey45)==='1'}catch{}
+ town.metGuide45=()=>met45;
+ town.meetGuide45=()=>{
+  if(met45)return;
+  met45=true;
+  try{localStorage.setItem(metKey45,'1')}catch{}
  };
  // 5.17. The story module adds its figures and badges here once it is loaded.
  town.env517={scene,cam,m,signal,refresh,audio:env.audio};
@@ -143,7 +157,7 @@ export function neighborhood(env){
    if(room.deck20){const seat=town.amenities?.near();if(seat)return seat}
    return roomStation(m)
   }
-  if(distance(m,welcome)<2.6&&m.z<-.93&&Math.abs(m.y-promenadeY)<.8)return station('welcome','Boardwalk guide');
+  if(atGuide45(m.x,m.z)&&Math.abs(m.y-promenadeY)<.8)return station('welcome','Talk to Isla');
   const friend517=town.people517?.near();if(friend517)return friend517;
   const amenity=town.amenities?.near();if(amenity)return amenity;
   if(m.z>13.46&&m.z<16.7&&Math.abs(m.x-22)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
@@ -175,6 +189,7 @@ export function neighborhood(env){
   return {x:vec.x,y:vec.y,aim,angle:bearing148(cam,m,aim),front:v.z<0,meters:Math.round(meters24??Math.hypot(tx-m.x,tz-m.z)),hint,path24}
  }
  function tick(t,dt,b){
+  host45(t,dt,!room&&distance(m,welcome)<4.6,met45,cam);
   if(starterNames.parent){
    if(town.people517)clearNames();
    else if(starterNames.visible=!room&&!b&&!entry){
@@ -267,16 +282,15 @@ export function neighborhood(env){
   }
   return result
  }
- // Both faces of the Welcome Center use the same rectangle. Intersect its
- // plane, not a fixed radius in screen pixels. A swipe still turns the camera.
+ // Intersect the counter front before testing other stations.
  function welcomeHit(e,rect){
-  if(room||document.pointerLockElement||distance(m,welcome)>18||town.amenities?.observing)return false;
+  if(room||document.pointerLockElement||distance(m,welcome)>6||m.z>=welcome.z-.45||Math.abs(m.y-promenadeY)>.9||cam.position.z>=welcome.z-1.02||town.amenities?.observing)return false;
   const o=cam.position,ray=new T.Vector3(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height,.5).unproject(cam).sub(o).normalize();
-  const depth=(welcome.z+Math.sign(o.z-welcome.z)*.084-o.z)/ray.z;
+  const depth=(welcome.z-1.03-o.z)/ray.z;
   if(!(depth>.02&&depth<30))return false;
   const touch=Math.min(.22,depth*(e.pointerType==='touch'?12:4)/rect.height);
   const hit=o.clone().addScaledVector(ray,depth);
-  return Math.abs(hit.x-welcome.x)<welcomeWidth/2+touch&&Math.abs(hit.y-promenadeY-welcomeRise-1.414)<.564+touch&&street.fraction(o,hit,0)>=1-.22/depth
+  return Math.abs(hit.x-welcome.x)<.98+touch&&hit.y>promenadeY+.22&&hit.y<promenadeY+2.33+touch&&street.fraction(o,hit,0)>=1-.22/depth
  }
  let tap,charge22;
  const cancel22=()=>{clearTimeout(charge22);tap=null;town.cancelAim22?.('mouse')};
@@ -318,7 +332,7 @@ export function neighborhood(env){
   };
   if(welcomeHit(e,rect)){
    // Some touch browsers retarget the compatibility click after pointerup.
-   // Suppress that one click so tapping the sign cannot also choose a pin.
+   // Suppress that one click so tapping the guide cannot also choose a pin.
    if(e.pointerType!=='mouse'){
     const finish=()=>{
      window.removeEventListener('click',guard,true)
@@ -333,7 +347,7 @@ export function neighborhood(env){
     window.addEventListener('click',guard,{capture:true,signal})
     window.addEventListener('pointerdown',finish,{capture:true,signal})
    }
-   town.onTap?.(station('welcome','Boardwalk guide'));return
+   town.onTap?.(station('welcome','Talk to Isla'));return
   }
   let stationHit;const a=near();
   const picked=dogs.pick24(e,rect);

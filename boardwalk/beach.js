@@ -1,10 +1,12 @@
-import {flights} from './promenade-layout.js';
+import {flights,boothX45} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 // Ground birds and their takeoff headings. Keep the middle bird's
 // flight path clear of both the canopy and the rental loungers.
 export const shoreGulls=[[-19.6,45.2,.38,1],[54,16,Math.PI,-1],[48,31,-.98,-1]];
 // Landward service counter and recovery position on its wider front deck.
-export const rentals={x:22,z:47.85},welcome={x:7.65,z:-1.78};
+export const rentals={x:22,z:47.85},welcome={x:boothX45,z:-1.94};
+export const welcomeApproach45=[welcome.x,welcome.z-1.85];
+export const atGuide45=(x,z)=>z<welcome.z-.54&&Math.abs(x-welcome.x)<1.68&&Math.hypot(x-welcome.x,z-welcome.z)<2.8;
 export const rentalsApproach=[rentals.x,rentals.z-3.30];
 export function atRentalDesk(m){
  return Math.abs(m.x-rentals.x)<4.31&&m.z>rentals.z-5.02&&m.z<rentals.z-2.22&&Math.abs(m.y||0)<1.5
@@ -54,7 +56,7 @@ for(const s of [-1,1]){
 export function shoreAction(p){
  if(!p)return null;
  const {x,z}=p;
- if(Math.hypot(x-welcome.x,z-welcome.z)<2.35&&z< -1.4)return {id:'welcome',name:'Boardwalk guide'};
+ if(atGuide45(x,z))return {id:'welcome',name:'Talk to Isla'};
  if(Math.abs(p.y||0)<1.2&&sandDisplays.some(([u,v],i)=>Math.hypot(x-u,z-v)<(i?3.38:4.9)))return {id:'sand',name:'Sand sculptures'};
  return null
 }

@@ -1,9 +1,7 @@
-import {signCanvas} from './sign-resolution.js';
-import {bezel,letter} from './label-art.js';
 // All measurements in metres. Gaps between the six sections of ironwork
 // line up with the dashed crossings, the curb ramps and the visitor routes.
 import * as T from './three.js?v=18a1fb25';
-import {batch,boxVisible,signInk} from './tackle.js?v=2612271115';
+import {batch,boxVisible} from './tackle.js?v=2612271115';
 import {streetBeds} from './solids.js?v=0728212e06';
 const ink=0x123247, blue=0x206073,brass=0xcb8842, ivory=0xffedd1, white=0xfff8ea;
 const walks=[-49,-25,0,23,50.9],tau=2*Math.PI;
@@ -198,24 +196,10 @@ function backdrop(b){
   b.box(side*161.65,.002,-13.46,190,.045,8.8,0xb9b29f);
  }
 }
-function signage(parent,b){
- const x=-54,y=3.35,z=-16.69,w=3.23;
- const c=signCanvas(960,150),pen=c.getContext('2d');
- pen.fillStyle='#0b3046';pen.fillRect(0,0,960,150);
- bezel(pen,960,150,6,7);pen.font='bold 111px Georgia';
- letter(pen,'BANDSTAND',480,75,839,91,'#fff4d9',4);
- b.box(x,y,z,w+.09,w*.156+.09,.118,0xb98645);
- for(const k of [-1,1]){
-  b.box(x+k*w*.397,y,z+.215,.066,.064,.43,ink);
-  b.box(x+k*w*.397,y+.135,z+.43,.065,.313,.064,ink)
- }
- const sign=new T.Mesh(new T.PlaneGeometry(w,w*.156),signInk(c));
- sign.position.set(x,y,z-.064);sign.rotation.y=Math.PI;parent.add(sign)
-}
 export function avenue(scene,idx){
  const parent=new T.Group();parent.name='Shore Street';scene.add(parent);
  const b=batch();
- paving(parent,b);railing(b);landscape(b);backdrop(b);signage(parent,b);
+ paving(parent,b);railing(b);landscape(b);backdrop(b);
  const street=b.staticMesh(parent);street.castShadow=street.receiveShadow=true;
  // The long street's bounding sphere extends halfway down the beach.
  // Cull with the tight box instead when the town is behind the camera.

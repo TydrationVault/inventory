@@ -2,7 +2,7 @@ import {Vector3} from './three.js?v=18a1fb25';
 import {spots22} from './discover22.js';
 import {raceBoard} from './rush-marquee26.js';
 import {promenadeY} from './promenade-layout.js';
-import {welcome,welcomeRise,welcomeWidth,rentals} from './beach.js';
+import {welcome,rentals} from './beach.js';
 import {schoolSpot} from './school-layout.js';
 
 // Match the print planes, not just the discovery triggers (often at the
@@ -11,7 +11,7 @@ const a=raceBoard;
 const faces=[
  [-59,5.815,-27.893,11.04,2.85],[-43,5.674,-24.921,9.56,3.127],
  [a.x,a.y,a.z,a.w+.56,a.h+.56,1],
- [welcome.x,promenadeY+welcomeRise+1.414,welcome.z,welcomeWidth,1.12],
+ [welcome.x,promenadeY+2.23,welcome.z-1,2.56,3.94],
  [schoolSpot.x-.43,3.985,schoolSpot.z-2.825,5.33,1.12],
  [schoolSpot.x-.15,1.723,schoolSpot.z+3.088,2.4,.55],
  [rentals.x,2.66,rentals.z-1.964,3.28,1.1],
