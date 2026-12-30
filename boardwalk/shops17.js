@@ -191,12 +191,13 @@ export function shops17(o){
  const gear=id=>data.get(id)?.filter(r=>r.worn&&!expired(r))||empty;
  function apply(id,list){
   const before=JSON.stringify(gear(id).filter(r=>r.shop==='city'));
-  const next=list.filter(v=>v.uid===id&&Object.hasOwn(entry,v.sku)&&/^#[a-f0-9]{6}$/.test(v.color)).map(v=>({...entry[v.sku],...v}));
+  const next=list.filter(v=>v.uid===id&&Object.hasOwn(entry,v.sku)&&/^#[a-f0-9]{6}$/i.test(v.color)).map(v=>({...entry[v.sku],...v,color:v.color.toLowerCase()}));
   data.set(id,next);o.town?.dogs?.gear20?.(id);if(id===meId)feedback.update(next);
   if(before!==JSON.stringify(gear(id).filter(r=>r.shop==='city'))){
    const actor=id===meId?player:others.get(id);
    if(actor)attach(actor,{}).catch(()=>{})
   }
+  if(id===meId)document.dispatchEvent(new CustomEvent('bw:store24'))
  }
  const invalid=id=>revision.set(id,(revision.get(id)||0)+1);
  async function load(ids){
@@ -242,7 +243,7 @@ export function shops17(o){
    if(marks.length)flush=setTimeout(sendRead,180);
    rpc('bw_shop19_seen',{p_items}).catch(()=>{})
   }
-  const w=sheet(shop,'My Street Gear',node,()=>{refreshBrowser=null;observer?.disconnect();clearInterval(interval);sendRead()});if(!w)return;
+  const w=sheet(shop,'My purchases',node,()=>{refreshBrowser=null;observer?.disconnect();clearInterval(interval);sendRead()});if(!w)return;
   const shopBtn=k=>button(stores[k].name,()=>inventory(k),shop===k?'active':'');
   const paws=shopBtn('paws'),city=shopBtn('city');
   function counts(){
@@ -351,7 +352,7 @@ export function shops17(o){
    if(items.some(i=>i!==previous&&i.sku===p.sku&&i.color===color)||rows(meId).some(i=>i.sku===p.sku&&i.color===color)){
     info.textContent='That color is already yours or in the cart.';return
    }
-   if(p.slot==='groom'&&rows(meId).some(t=>t.slot==='groom')){info.textContent='A treatment is active. Check its timer under My Street Gear.';return}
+   if(p.slot==='groom'&&rows(meId).some(t=>t.slot==='groom')){info.textContent='A treatment is active. Check its timer under My purchases.';return}
    if(!previous&&items.length>=16){info.textContent='The cart holds 16 items.';return}
    const row={...p,color};
    if(previous)items[items.indexOf(previous)]=row;
@@ -531,7 +532,12 @@ export function shops17(o){
    if(!signal.aborted)notice('Sweeping now. Toy storage could not sync. Check your pet gear when you reconnect.')
   }
  }
- const api={stowToy22,feedback,open:inventory,recheck,gear,owns:sku=>rows(meId).some(i=>i.sku===sku),ask,receive,tick};
+ const api={
+  closet24:()=>rows(meId).filter(r=>r.shop==='city'),
+  paws24:()=>rows(meId).filter(r=>r.shop==='paws'),
+  equip24:equip,gallery24:pics=>cards19(kit,pics),colorName24:colorName,
+  seen24:marks=>{feedback.update(rows(meId));return rpc('bw_shop19_seen',{p_items:marks})},
+  stowToy22,feedback,open:inventory,recheck,gear,owns:sku=>rows(meId).some(i=>i.sku===sku),ask,receive,tick};
  globalThis.bwStreet17=api;
  signal.addEventListener('abort',()=>{if(globalThis.bwStreet17===api)delete globalThis.bwStreet17;css.remove();hint.remove();for(const o of Object.values(orders)){clearTimeout(o.check);clearTimeout(o.deadline)}},{once:true});
  return api

@@ -7,7 +7,8 @@ import {pierY} from './promenade-layout.js';
 // shows them, reports the few things the server cannot see and points the way.
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
-import {sign,signInk} from './tackle.js?v=2612271115';
+import {bindHead24,head24,plate24,face24,lift24} from './nameplates24.js';
+import {crewBadge,signInk} from './tackle.js?v=2612271115';
 import * as land from './land.js?v=2612271115';
 import {bayPoints,centerZ,radius as hubRadius,marlowSpot} from './dock.js?v=7f56554600';
 import {market149,trainer149,kiosks} from './layout.js?v=0728212e06';
@@ -122,33 +123,26 @@ function crew(env,onReady,town){
   mesh.position.set(x,y,z);mesh.visible=false;mesh.renderOrder=815;mesh.name='Story badge • '+id;root.add(mesh);
   marks[id]={mesh,y,kind:null}
  }
- // Mack's sign rises and grows for the long sightline from the beach.
- // Respect the animated sign top, including when zoomed out on a phone.
- marks.mack.label=scene.getObjectByName('Mack sign');
+ // Head sockets are registered by the renderer that owns each pose.
+ for(const [id,caption,w,h] of [
+  ['kai','Kai · Missions',1.91,.35],['mack','Mack · Missions',2.03,.36],
+  ['pip','Pip',.82,.29],['coco','Coco',.97,.29],
+  ['marlow','Marlow',1.18,.307],['rosie','Rosie',1.06,.30],
+  ['dot',newcomers.dot.label,1.78,.34],['juniper',newcomers.juniper.label,1.87,.34]
+ ]){
+  marks[id].label=plate24(root,crewBadge,caption,w,h)
+ }
  for(const [id,d] of Object.entries(newcomers)){
-  const body=new T.Group(),plate=new T.Group();
+  const body=new T.Group();
   body.position.set(d.x,d.y,d.z);body.rotation.y=d.home;body.name=folk[id].name;root.add(body);
-  plate.position.set(d.x,d.y+2.32,d.z);root.add(plate);
-  marks[id].label=plate;
-  sign(plate,1.92,.36,0,0,0,d.label);
   const shade=new T.Mesh(new T.CircleGeometry(.36,16),new T.MeshBasicMaterial({color:0x07364b,opacity:.27,transparent:true,depthWrite:false}));
   shade.rotation.x=-PI/2;shade.position.y=.016;body.add(shade);
-  const f={id,d,body,plate,model:null,near:false,wave:0,age:0,solid:null};figures.push(f);
+  const f={id,d,body,model:null,near:false,wave:0,age:0,solid:null};figures.push(f);
+  bindHead24(scene,id,out=>body.visible&&f.model?.crown(out))
   person(d.look,signal).then(p=>{
    if(stopped||signal?.aborted)return dispose(p.group);
    f.model=p;body.add(p.group);refresh?.();onReady?.(id)
   }).catch(e=>{if(!signal?.aborted)console.warn('Story figure',e.message)})
- }
- // Hang badges on the same plane as the projecting shop signs. A
- // physical gap keeps the name clear even on a glancing approach.
- for(const [name,x,y,z,face,w,h] of [
-  ['Marlow',marlowSpot.x,pierY+2.23,marlowSpot.z,-PI/2,1.24,.310],
-  ['Rosie',trainer149.x-.46,2.26,trainer149.z,trainer149.yaw,1.435,.334]
- ]){
-  const plate=new T.Group();plate.position.set(x,y,z);plate.rotation.y=face+PI;root.add(plate);
-  plate.name=name+' • Quest sign';
-  if(name==='Marlow')marks.marlow.label=plate;
-  sign(plate,w,h,0,0,0,name)
  }
  function seen(x,y,z,far,margin){
   probe.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);
@@ -157,15 +151,12 @@ function crew(env,onReady,town){
  }
  function tick(t,dt){
   clock+=dt;followPath(t,quiet,knownPeople.has(town.guideKey18));
-  const marlow=marks.marlow.label;
-  marlow.visible=!quiet&&seen(marlowSpot.x,marlow.position.y,marlowSpot.z,48,1.6);
-  if(marlow.visible)marlow.rotation.y=PI+Math.atan2(cam.position.x-marlowSpot.x,cam.position.z-marlowSpot.z);
   for(const f of figures){
    const {x,y,z,home}=f.d,d=Math.hypot(m.x-x,m.z-z);
    // Never close a footprint around somebody who already stands on it.
    if(!f.solid&&f.model&&d>.62)f.solid=land.addSolid517([x-.2,x+.2,z-.2,z+.2,y,y+1.83]);
    const show=!quiet&&!!f.model&&seen(x,y+1.1,z,48,1.6);
-   if(f.body.visible!==show)f.body.visible=f.plate.visible=show;
+   if(f.body.visible!==show)f.body.visible=show;
    if(!show)continue;
    const close=d<6.2&&Math.abs(m.y-y)<1.4;
    if(close&&!f.near)f.wave=1.94;
@@ -177,12 +168,18 @@ function crew(env,onReady,town){
     f.model.act(f.wave>0?'wave':null,1.94-f.wave);
     f.wave=Math.max(0,f.wave-f.age);f.model.update(f.age,0,0);f.age=0
    }
-   f.plate.rotation.y=PI+Math.atan2(cam.position.x-x,cam.position.z-z);
-   const s=Math.min(1.7,1+.055*Math.max(0,d-6));
-   f.plate.scale.setScalar(s);f.plate.position.y=y+2.32+(s-1)*.32
   }
   for(const id of ORDER){
-   const b=marks[id],{mesh}=b;
+   const b=marks[id],{mesh,label}=b;
+   if(label){
+    const [x,y,z]=folk[id].mark;
+    const range=id==='mack'?53:id==='rosie'?24:40;
+    const head=!quiet&&seen(x,y-1,z,range+3,3.4)&&head24(scene,id,probe);
+    label.visible=!!head&&face24(label,head,cam,range);
+    // Quest icons follow the moving plate and never cover its text.
+    if(label.visible)mesh.position.copy(label.position);
+    else mesh.position.set(x,y,z)
+   }
    const selected=town.aim148&&town.guideKey18;
    const check=(town.guideOff17||town.minimized65)&&town.questPerson===id;
    if((town.guideOff17||town.minimized65)?!check:town.tourGuide){mesh.visible=false;continue}
@@ -200,8 +197,9 @@ function crew(env,onReady,town){
    mesh.renderOrder=focus?840:815;
    const s=markerScale(cam,mesh.position,.62,focus?29:b.kind==='lock'?14:21,focus?51:38);
    mesh.scale.setScalar(s);
-   const above=b.label?b.label.position.y+.235*b.label.scale.y+.31*s+.2:0;
-   mesh.position.y=Math.max(above,b.y+Math.max(0,s-1)*.4)+(reducedMotion.matches?0:.05*Math.sin(clock*2.6));
+   const bob=reducedMotion.matches?0:.038*Math.sin(clock*2.6);
+   if(label?.visible)lift24(mesh.position,cam,label.userData.h24*label.scale.y*.5+.31*s+.086+bob);
+   else mesh.position.y=b.y+Math.max(0,s-1)*.4+bob;
    mesh.quaternion.copy(cam.quaternion)
   }
  }

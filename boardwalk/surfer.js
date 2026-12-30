@@ -1,3 +1,4 @@
+import {bindHead24} from './nameplates24.js';
 import {shoreDepth} from './shore-depth20.js';
 import {boardWater25} from './board-water25.js';
 import {roomTime518,waterHeight} from './waves518.js';
@@ -7,7 +8,7 @@ import {actionProgress,rescueFloat} from './coast-dive.js';
 import {weather,coastInk} from './coast-finish.js';
 import {MeshStandardMaterial} from './coast-pbr.js';
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=2612271115';
+import {batch} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 
 const {PI,sin,cos}=Math,TAU=PI*2;
@@ -361,8 +362,8 @@ function spray(parent,p,time,high){
 export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,lights=[],cam,guideKey}){
  const stageRoot=group(scene,'Surf quest');
  const kai=group(stageRoot,'Kai',npc.x,0,npc.z);
- const name=group(kai,'Surfer sign',0,2.28,0);
- sign(name,2.17,.404,0,0,0,'Kai · Missions');
+ let showLabel=true,guideScale=1;
+ bindHead24(scene,'kai',out=>showLabel&&kai.visible&&model?.crown(out));
  const shadow=new T.Mesh(new T.CircleGeometry(.36,16),new MeshStandardMaterial({color:ink,opacity:.27,transparent:true,depthWrite:false}));
  shadow.position.y=.016;shadow.rotation.x=-PI/2;shadow.scale.y=.79;kai.add(shadow);
  let model,stopped=false,near=false,wave=0;
@@ -475,7 +476,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   scene.userData.sail25?.checkpoint(checkpoint,sailing);
   // The tour camera visits Kai while the avatar stays at the entrance.
   // Keep distance-scaled labels and remote mission numbers out of his shot.
-  name.visible=!touring;
+  showLabel=!touring;
   const portrait=touring&&cam?.position?.distanceTo(kai.position)<14;
   const key=guideKey?.();
   const guide=!touring&&navigation&&(!key||key==='surfer');
@@ -501,8 +502,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
    model.act(wave>0?'wave':null,1.94-wave);
    wave=Math.max(0,wave-dt);model.update(dt,0,0)
   }
-  name.rotation.y=approach+PI;
-  name.scale.setScalar(Math.min(1.85,1+.066*Math.max(0,d-5)));name.position.y=2.42+(name.scale.y-1)*.5;
+  guideScale=Math.min(1.85,1+.066*Math.max(0,d-5));
   const relay=touring||progress>=0&&stage==='paddle';
   const beacon=relay?lights[progress]:null;
   const water=stage==='paddle'&&!relay,shore=stage==='carry'||stage==='swim'||stage==='shore'||relay&&!beacon,grab=stage==='accepted';
@@ -555,7 +555,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   target.visible=guide&&(!!beacon||stage!=='done'&&(stage!=='idle'||key==='surfer'));
   if(!target.visible)return;
   const buoyHeight=beacon?1.86+markerScale(cam,{x:goal.x,y:0,z:goal.z},1,23,44):0;
-  target.position.set(goal.x,(beacon?buoyHeight:grab?2.7:water?1.13:shore?.69:3.13+(name.scale.y-1)*.86)+.108*sin(time*3.2),goal.z);
+  target.position.set(goal.x,(beacon?buoyHeight:grab?2.7:water?1.13:shore?.69:3.13+(guideScale-1)*.86)+.108*sin(time*3.2),goal.z);
   target.position.y+=.23*faceMarker(target,cam,.598)
  }
  return {tick,peer,remove,set navigation(v){navigation=v},dispose(){

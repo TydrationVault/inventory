@@ -1,3 +1,4 @@
+import {bindHead24} from './nameplates24.js';
 import {rodAngle23} from './grip23.js';
 import {pierY} from './promenade-layout.js';
 import {floatPose} from './sea-motion.js';
@@ -87,7 +88,7 @@ export function signInk(canvas,settings={}){
  signTexture(ink.map);printLayer(ink);
  return ink
 }
-function crewBadge(label,w,h){
+export function crewBadge(label,w,h){
  const ratio=w/h,half=128*ratio,c=signCanvas(half*2,256);
  const a=c.getContext('2d');
  a.translate(half,128);
@@ -116,13 +117,6 @@ function crewBadge(label,w,h){
  return c
 }
 export function sign(parent,w,h,x,y,z,label){
- if(/^(?:Marlow|Rosie|Dot|Kai|Mack|Juniper)\b/.test(label)){
-  const frame=new T.Group();frame.name='Sign • '+label;frame.position.set(x,y,z);frame.rotation.y=Math.PI;parent.add(frame);
-  const mat=signInk(crewBadge(label,w,h),{transparent:true,alphaTest:.15,depthWrite:false,toneMapped:false,emissiveIntensity:.74});
-  const badge=new T.Mesh(new T.PlaneGeometry(w,h),mat);
-  badge.renderOrder=793;badge.position.z=.014;frame.add(badge);
-  return
- }
  const c=shopMark(label,w,h);
  const frame=new T.Group();frame.name='Sign • '+label;frame.position.set(x,y,z);frame.rotation.y=Math.PI;parent.add(frame);
  const m=new T.Mesh(new T.PlaneGeometry(w,h),signInk(c));
@@ -216,6 +210,7 @@ export async function pier(scene,signal){
  const keeper=new T.Group();keeper.name='Marlow • Keeper';
  keeper.position.set(shop.z-marlowSpot.z,0,marlowSpot.x-shop.x);keeper.rotation.y=Math.PI;
  stand.add(keeper);keeper.add(npc.group);
+ bindHead24(scene,'marlow',out=>keeper.visible&&npc.crown(out));
  let age=0;
  return (dt,time,player,cam)=>{
   // The animated outfit parts skip per-mesh culling. Cull the whole

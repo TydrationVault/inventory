@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
@@ -487,7 +488,7 @@ export function tubeArt675(scene,signal){
    parent.visible=show;if(!show)return;
    if(!model&&!loading){
     loading=true;
-    person({...avatar,build:'average',top:'tee',bottom:'shorts',shoes:'runners'},signal,true).then(o=>{
+    person(parent===visitor?styleVisitor(avatar,0,'surf'):{...avatar,build:'average',top:'tee',bottom:'shorts',shoes:'runners'},signal,true).then(o=>{
      if(signal?.aborted)return dispose(o.group);
      model=o;parent.add(o.group)
     }).catch(()=>{})

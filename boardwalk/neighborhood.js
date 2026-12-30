@@ -1,3 +1,5 @@
+import {head24,face24,plate24} from './nameplates24.js';
+import {crewBadge} from './tackle.js?v=2612271115';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {pierY,promenadeY} from './promenade-layout.js';
 import {circuit} from './terrain518.js';
@@ -52,6 +54,21 @@ export function neighborhood(env){
  // 5.17. The story module adds its figures and badges here once it is loaded.
  town.env517={scene,cam,m,signal,refresh,audio:env.audio};
  const dogs=town.dogs=companions(env,town);
+ // Kai and Mack still offer missions when the Harbor Book is disabled,
+ // offline, or loading. Yield their plates as soon as Stories takes over.
+ const starterNames=new T.Group(),crown24=new T.Vector3();starterNames.visible=false;
+ const kai24=plate24(starterNames,crewBadge,'Kai · Missions',1.91,.35);
+ const mack24=plate24(starterNames,crewBadge,'Mack · Missions',2.03,.36);
+ scene.add(starterNames);
+ function starterLabel(label,key,range){
+  const head=head24(scene,key,crown24);
+  label.visible=!!head&&face24(label,head,cam,range)
+ }
+ function clearNames(){
+  if(!starterNames.parent)return;
+  starterNames.removeFromParent();
+  for(const plate of starterNames.children){plate.material.map.dispose();plate.material.dispose();plate.geometry.dispose()}
+ }
  function shift(p,k){
   if(!offset||room?.preview)return p;
   return {...p,x:p.x+k*offset.x,z:p.z+k*sz,y:(p.y||0)+k*offset.y}
@@ -156,6 +173,12 @@ export function neighborhood(env){
   return {x:vec.x,y:vec.y,aim,angle:bearing148(cam,m,aim),front:v.z<0,meters:Math.round(meters24??Math.hypot(tx-m.x,tz-m.z)),hint,path24}
  }
  function tick(t,dt,b){
+  if(starterNames.parent){
+   if(town.people517)clearNames();
+   else if(starterNames.visible=!room&&!b&&!entry){
+    starterLabel(kai24,'kai',40);starterLabel(mack24,'mack',53)
+   }
+  }
   blocked=b;bar.tick(t,dt,b||!!entry||town.training||!!town.demo||!!town.surf&&town.surf.pose!=='idle');
   if(!b&&town.aim148&&town.needle148){
    const rad=bearing148(cam,m,town.aim148);
@@ -347,7 +370,7 @@ export function neighborhood(env){
   }
  },{signal,capture:true});
  function dispose(){
-  skipEntry();stopped=true;room?.dispose();pip.dispose();bar.dispose();block.dispose();coach.dispose();dogs.dispose()
+  clearNames();skipEntry();stopped=true;room?.dispose();pip.dispose();bar.dispose();block.dispose();coach.dispose();dogs.dispose()
  }
  return town
 }

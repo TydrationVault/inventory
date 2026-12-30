@@ -1,3 +1,4 @@
+import {bindHead24} from './nameplates24.js';
 import {signCanvas} from './sign-resolution.js';
 // Local +Z is the ramp to the beach walk.
 import {tikiSpot} from './hub-layout.js';
@@ -150,8 +151,9 @@ function barArt(root){
  b.mesh(root);
  weather(root,'wood')
 }
-function bartender(root){
+function bartender(root,scene){
  const body=new T.Group(),head=new T.Group();root.add(body);body.add(head);
+ bindHead24(scene,'coco',out=>head.localToWorld(out.set(0,.56,0)));
  const torso=batch(),face=batch();
  oval(torso,0,1.69,0,.412,.534,.318,ink,14,9);
  oval(torso,0,1.705,0,.43,.374,.341,teal,14,9);
@@ -202,7 +204,7 @@ function bartender(root){
 }
 export function tiki({scene,player,m,me,others,views,audio}){
  const root=new T.Group();root.name="Coco’s Tiki Bar";root.position.set(tikiSpot.x,0,tikiSpot.z);scene.add(root);
- barArt(root);const coco=bartender(root);
+ barArt(root);const coco=bartender(root,scene);
  let glass=null,until=0,prev=null,held=null;
  // Only the owner receives a receipt. Viewers receive the color of a held cup
  // and the end of a high-jump window. A late response cannot resurrect a cup.

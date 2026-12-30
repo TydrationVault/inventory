@@ -89,6 +89,23 @@ export const indoor22=[
  coast('standings','Standings',0,-19.09,2.72,3.38,room(0,-17.68,2,1.64),'arena'),
  ...[-1,1].map(s=>coast('ringside','Ringside',s*7.15,14.85,1.81,4.7,room(s*7.15,14.85,3.42,2.27)))
 ];
+// Discovery history retains each server key. Only these nine destinations
+// own a mesh, including one for the shared shops and one for the homes.
+const fixed=(id,ids,name,options={})=>{
+ const old=spots22.find(p=>p.id===id);
+ return {...old,name,ids,y:options.top??old.top,...options}
+};
+export const destinations24=[
+ fixed('school',['school','kai','surf_lesson'],'Surf School',{x:schoolSpot.x-.43,z:schoolSpot.z}),
+ fixed('rentals',['rentals'],'Beach Rentals',{z:rentals.z}),
+ fixed('tidal',['tidal'],'TYDAL RUSH'),
+ fixed('cottage',['cottage','starter','beach_house'],'Houses',{x:22,z:-31}),
+ fixed('atvrace',['atvrace','atv'],'ATV Track'),
+ fixed('marina',['marina','ski','boat'],'Marina',{x:-49.4-1.32}),
+ fixed('paws',['paws','city','trainer'],'Shops',{x:(stores.paws.x+stores.city.x)*.5,width:19.4}),
+ fixed('arena',['arena'],'The Arena'),
+ fixed('pier',['pier'],'Boardwalk')
+];
 const valid=new Set([...spots22,...indoor22].map(p=>p.id));
 
 // Use local storage immediately, including offline and guest sessions. Sync a

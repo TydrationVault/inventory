@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 // A seated spectator is a regular visitor. The stands share a small number
 // of sampled seated poses, plus individual seat transforms. No per-seat
 // models or per-frame clothing allocations, even with every seat taken.
@@ -40,7 +41,7 @@ export function seatSections(parent,details){
     mesh.name='Arena spectators • '+index+' / '+draws.length;
     mesh.frustumCulled=false;mesh.count=0;mesh.visible=false;draws.push(mesh);parent.add(mesh);return mesh
    }
-   person({...styles[index],shoes:'sneakers',hairColor:'#332621'},signal,true).then(avatar=>{
+   person(styleVisitor({...styles[index],hairColor:'#332621'},[0,1,5,3][index],'arena'),signal,true).then(avatar=>{
     if(signal.aborted){dispose(avatar.group);return}
     signal.addEventListener('abort',()=>dispose(avatar.group),{once:true});
     prepareRig(avatar,'stand'+index,seats.length,pool,atlas,signal,wardrobe=>{

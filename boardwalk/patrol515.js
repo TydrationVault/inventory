@@ -1,3 +1,4 @@
+import {bindHead24} from './nameplates24.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {routeAround24,wet24} from './mission-route24.js';
 import {medic25,rescue25,unload25} from './handoffs25.js';
@@ -16,7 +17,7 @@ export {rentalSpeed};
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=2612271115';
+import {batch} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {rentalBoard173} from './surfer.js?v=2612271115';
 import {rentalKayak23} from './kayak23.js';
@@ -158,7 +159,7 @@ function boardingSpot(parent,kayak=false){
  const spot=b.mesh(parent,true);spot.name='Marina · active launch';spot.visible=false;
  return spot
 }
-function guard(parent,signal){
+function guard(parent,signal,scene){
  const figure=node(parent,'Mack · Lifeguard',post689.x,2.65,post689.figureZ);
  let model,clock=0;
  person({guard517:true,body:'masc',build:'athletic',hair:'wavy',skin:'#bc764d',hairColor:'#613422',mouth:'grin',top:'tank',bottom:'shorts',bottomColor:'#de2436',glasses:'shades',glassesColor:'#091935',shoes:'sandals',shoeColor:'#172535',neck:'pendant'},signal).then(v=>{
@@ -166,24 +167,13 @@ function guard(parent,signal){
   figure.add(v.group);model=v;
   const badge=batch();cross(badge,.138,.718,.154,.064,white);badge.mesh(figure,true)
  }).catch(()=>{});
- const label=node(parent,'Mack sign',post689.x,5.12,post689.signZ);sign(label,2.31,.433,0,0,0,'Mack · Missions');
- // The sign is a rotating mission label. Draw its face after the two
- // deck railings when viewed from under the pier, never behind the rim.
- const face=label.children[0].children[0];
- markerLayer(face,805);
- const inks=[];
- face.traverse(o=>{if(o.isMesh)inks.push(o.material)});
+ bindHead24(scene,'mack',out=>parent.visible&&model?.crown(out));
  return (m,t,dt,cam)=>{
   const angle=Math.atan2(m.x-post689.x,m.z-post689.figureZ),d=distance(m,mack);
   const diff=(d<17?angle:0)-figure.rotation.y;
   figure.rotation.y+=Math.atan2(sin(diff),cos(diff))*(1-Math.exp(-dt*5));
   clock+=dt;
   if(model){model.act(d<5&&clock%6<1.56?'wave':null,clock%6);model.update(dt,0,0)}
-  // Foreground signs (especially the contest board) must occlude this
-  // distant label. Preserve priority over the pier rails on Mack's approach.
-  for(const ink of inks)ink.depthTest=cam.position.z<22;
-  label.scale.setScalar(Math.min(2.9,1+.066*Math.max(0,d-5)));label.position.y=4.26+(label.scale.y-1)*.95;
-  label.rotation.y=PI+Math.atan2(cam.position.x-post689.x,cam.position.z-post689.signZ)
  }
 }
 // Load one jointed swimmer per visible rescue. Idle rental vehicles
@@ -313,7 +303,7 @@ export function patrol515(env){
  const boarding=boardingSpot(root),trails=tracks(scene,root);
  const guide=pilot516(),float=markers516(root);
  let state=null;
- const direct=directions(street),updateGuard=guard(root,env.signal),mark=tracker(root),lost=survivor(root,'float',env.signal);
+ const direct=directions(street),updateGuard=guard(root,env.signal,scene),mark=tracker(root),lost=survivor(root,'float',env.signal);
  lost.position.set(swimmer.x,0,swimmer.z);
  const garage=vehicle(root,false,env.signal),mooring=vehicle(root,true,env.signal),riders=new Map();
  garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=Math.PI-pitYaw;

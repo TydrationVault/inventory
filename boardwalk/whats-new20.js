@@ -1,5 +1,6 @@
+import {occluded} from './sky683.js';
 import * as T from './three.js?v=18a1fb25';
-import {discovery22,spots22,indoor22,reserved22} from './discover22.js';
+import {discovery22,spots22,indoor22,reserved22,destinations24} from './discover22.js';
 
 // One small, shared atlas and plane. Both strings, neon and the pointer are
 // baked once, so the live badges require no text layout or canvas uploads.
@@ -54,12 +55,14 @@ function anchors(scene,marks){
 
 export function whatsNew20(scene,signal,root,owner){
  const history=discovery22(owner,signal),hud=reserved22(root,signal);
- const outside=anchors(scene,spots22);
+ const outside=anchors(scene,destinations24);
+ const known=site=>site.ids.some(key=>history.seen.has(key));
+ const enabled=s=>s.id==='paws'?isOpen('city')||isOpen('paws'):isOpen(s.enabled);
  const host=root?.closest('#bw')||root;
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  const candidates=[],taken=[],queued=[],staticRects=[];
  const X=new T.Vector3(),Y=new T.Vector3();
- let stories,hall;
+ let stories;
  signal.addEventListener('abort',()=>outside.dispose(),{once:true});
  function visit(list,player){
   for(const site of list){
@@ -69,20 +72,20 @@ export function whatsNew20(scene,signal,root,owner){
    history.visit(site.id)
   }
  }
- function draw(a,cam,time,visible,player,w,h,labels,pins,models){
-  const group=a.group,indoor=!!models;
+ function draw(a,cam,time,visible,player,w,h,labels,pins){
+  const group=a.group;
   group.visible=false;
   if(a.revision!==history.seen.size){
    a.revision=history.seen.size;
-   a.remaining=a.data.some(row=>!history.seen.has(row.site.id))
+   a.remaining=a.data.some(row=>!known(row.site))
   }
   if(!a.remaining||!visible||!history.ready()||!w||!h||document.hidden||document.getElementById('notice518')||
    host?.matches('.clear515,.lens518,.choosing18,.vl-on,.spectating518')||document.querySelector('dialog[open]'))return;
-  if(!indoor&&player&&(player.y< -1||player.z>55&&player.y<.16&&Math.abs(player.x)<3.62))return;
+  if(player&&(player.y< -1||player.z>55&&player.y<.16&&Math.abs(player.x)<3.62))return;
   cam.updateMatrixWorld();
   const e=cam.projectionMatrix.elements,fx=w*.5*e[0],fy=h*.5*e[5];
-  const inside=!indoor&&!!player&&containsStore(player);
-  const compact=w<=650||h<535,size=compact?55:68,limit=indoor?2:compact?3:5;
+  if(player&&containsStore(player))return;
+  const compact=w<=650||h<535,size=compact?55:68,limit=compact?3:5;
   const ceiling=Math.max(8,h*.025),floor=h*(compact?.69:.74),edge=compact?8:10;
   let n=0;
   candidates.length=queued.length=taken.length=0;
@@ -98,19 +101,14 @@ export function whatsNew20(scene,signal,root,owner){
    box.l=u-dx;box.r=u+dx;box.t=v-dy;box.b=v+dy;
    taken.push(box)
   };
-  if(indoor){
-   for(const {pivot,label} of models.values())if(pivot?.visible){
-    const {x,y,z}=pivot.position;
-    protect(x,y+(label?2.22:1.8),z,label?1.47:.62,.66,15)
-   }
-  }else{
+  {
    // Story characters, quest symbols and the introductory beacon layer all
    // take priority. These bounds are computed after the camera and poses.
    stories??=scene.children.find(o=>o.name==='Stories');
    if(stories?.visible)for(const o of stories.children)if(o.visible){
     const {x,y,z}=o.position;
     if(o.name.startsWith('Story badge'))protect(x,y,z,.62*o.scale.x,.62*o.scale.x,2);
-    else if(o.isGroup&&y>1.91)protect(x,y,z,2*o.scale.x,.46*o.scale.y,2)
+    else if(o.userData.w24)protect(x,y,z,o.userData.w24*o.scale.x,o.userData.h24*o.scale.y,3)
    }
    if(pins)for(const mark of pins)taken.push(mark)
   }
@@ -120,11 +118,10 @@ export function whatsNew20(scene,signal,root,owner){
   for(const row of a.data){
    const {site:s,badge,sign}=row;
    row.was=badge.visible;badge.visible=false;
-   if(!indoor&&inside!==(s.id==='trainer'))continue;
    const {x,z,top,axis,width}=s;
    project.set(x,top,z).applyMatrix4(cam.matrixWorldInverse);
    const depth=-project.z;
-   if(depth<.5||depth>Math.min(cam.far-.2,s.ocean?139:84))continue;
+   if(depth<.5||depth>Math.min(cam.far-.2,72))continue;
    const u=w*.5+project.x*fx/depth,v=h*.5-project.y*fy/depth;
    if(u< -width*fx/depth||u>w+width*fx/depth||v>h)continue;
    const span=.5*width,dx=axis===1?0:span,dz=axis===0?0:span;
@@ -135,8 +132,11 @@ export function whatsNew20(scene,signal,root,owner){
    const side=axis===2?span*fx/depth:Math.max(2,Math.abs(u-w*.5-X.x*fx/Math.max(.4,-X.z)),Math.abs(u-w*.5-Y.x*fx/Math.max(.4,-Y.z)));
    sign.l=u-side;sign.r=u+side;sign.t=signTop;sign.b=v+Math.min(3.15,top)*fy/depth;
    taken.push(sign);
-   if(history.seen.has(s.id)||!isOpen(s.enabled)||u<edge||u>w-edge||v<ceiling+24||signTop>floor+20)continue;
-   if(player&&(x-player.x)**2+(z-player.z)**2>(s.ocean?125:68)**2)continue;
+   if(known(s)||!enabled(s)||occluded(cam.position,s)||u<edge||u>w-edge||v<ceiling+24||signTop>floor+20)continue;
+   if(player&&(x-player.x)**2+(z-player.z)**2>56**2)continue;
+   // The badge belongs at the center of the feature. If the silhouette
+   // is too oblique or occupied, skip it instead of detaching from it.
+   if(v-signTop>22)continue;
    row.depth=depth;row.x=u;row.y=signTop;
    row.rank=depth+(row.was?-2:0)+7*Math.abs(u/w-.5);
    candidates.push(row)
@@ -152,19 +152,8 @@ export function whatsNew20(scene,signal,root,owner){
    const top=row.y-9-half;
    let y=top;
    box.l=x-half;box.r=x+half;
-   // Slide upward only. A bounded lift keeps the pointer tied to the
-   // destination. Reserve the full bob range so a label never flickers.
-   const maxLift=site.id==='trainer'?48:(compact?98:124);
-   for(let i=0;i<=taken.length;i++){
-    let next=y;
-    for(const q of taken){
-     if(box.l<q.r+5&&box.r>q.l-5&&y+half+3>q.t-5&&y-3<q.b+5)next=Math.min(next,q.t-half-8)
-    }
-    if(next===y)break;
-    y=next
-   }
    box.t=y-3;box.b=y+half+3;
-   if(box.t<ceiling||box.b>floor||top-y>maxLift||intersects(box,queued,12))continue;
+   if(box.t<ceiling||box.b>floor||intersects(box,taken,4)||intersects(box,queued,12))continue;
    const px=(x-w*.5)*d/fx,py=(h*.5-y-half*.5-bob)*d/fy;
    badge.position.set(px,py,-d).applyQuaternion(cam.quaternion).add(cam.position);
    badge.quaternion.copy(cam.quaternion);badge.scale.setScalar(diameter*d/fx);
@@ -175,14 +164,11 @@ export function whatsNew20(scene,signal,root,owner){
   if(m)visit(spots22,m);
   draw(outside,cam,time,visible,m,w,h,labels,pins)
  };
- update.indoor=(room,cam,time,m,visible,models,w,h)=>{
-  // The Arena has a different scene, coordinate system and lifetime.
-  if(!hall||hall.group.parent!==room){hall?.dispose();hall=anchors(room,indoor22)}
+ // Arena visits still persist. The lobby itself has no NEW markers.
+ update.indoor=(room,cam,time,m)=>{
   if(m){history.visit('arena');visit(indoor22,m)}
-  draw(hall,cam,time,visible,m,w,h,[],null,models)
  };
- update.indoor.release=()=>{hall?.dispose();hall=null};
- signal.addEventListener('abort',update.indoor.release,{once:true});
+ update.indoor.release=()=>{};
  update.visit=history.visit;
  return update
 }

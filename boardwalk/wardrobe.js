@@ -382,10 +382,33 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
         u[0]+=g*(width+.006*air+(C.armClearance18||0))+.030*bearing;u[2]+=swing-.028*g*idle;
         f[0]+=.018*bearing;f[2]+=swing*.57+.024*g*idle;
         h[0]+=.019*bearing;h[2]+=.56*swing+.025*idle*Math.sin(.76*clock+g);
+        // Let the elbow hang just behind the seam, the forearm slope
+        // forward, and the palm fall along the thigh rather than into it.
+        if(idle>0){
+          u[0]+=g*.074*idle; u[2]-=.038*idle;
+          f[0]+=g*.074*idle; f[2]+=.067*idle;
+          h[0]+=g*.203*idle; h[2]+=.044*idle;
+        }
         aim(W,r,s+"Arm",s+"ForeArm",u);
         aim(W,r,s+"ForeArm",s+"Hand",f);
         aim(W,r,s+"Hand",s+"HandMiddle4",h);
-        bend(s+"Hand",.041*idle,g*(-.243-.039*g)*idle,-.048*g*idle);
+        bend(s+"Hand",.041*idle,g*(-.164-.027*g)*idle,-.006*g*idle);
+        if(idle>0){
+          // Cache the actual hip panel, including flared hems and pockets,
+          // once per fitted outfit. Hand and leg spans scale independently.
+          if(C.hip24==null){
+            const piece=C.parts.find(p=>p.slot==='bottom'),pos=piece?.A?.pos;
+            let half=.181;
+            if(pos)for(let j=1;j<pos.length;j+=3)
+              if(pos[j]>.757&&pos[j]<.975)half=Math.max(half,Math.abs(pos[j-1]));
+            const hips=b.Hips?.[0]||1,thigh=b.UpLeg?.[0]||1;
+            const reach=C.c.body==='fem'?.069:.081;
+            C.hip24=Math.min(.329,half*(.37*hips+.31*thigh+.32)+reach+(/skirt/.test(piece?.k)?.010:.004))
+          }
+          const p=at(W,r.i[s+"Arm"]),w=at(W,r.i[s+"Hand"]);
+          const gap=C.hip24-g*(w[0]-shift);
+          if(gap>0)turn(W,r.kids[r.i[s+"Arm"]],p,[0,0,1],g*idle*Math.asin(Math.min(.27,gap/Math.max(.3,p[1]-w[1]))))
+        }
         if(idle>0){
           const foot=at(W,r.i[s+"Foot"]);
           const x=g*(.112+.012*width+.006*g*bias);

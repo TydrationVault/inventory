@@ -1,3 +1,4 @@
+import {printCode17} from './city-gear17.js';
 import {fabric18} from './coast-avatars.js';
 // The original pier visitors already fit the player wardrobe. Reuse those
 // outfits, including their face, hair, hands, garment masks and skin weights.
@@ -119,7 +120,7 @@ function geometry(parts,unit,capacity){
      }
     }else{ids[i*4]=offset;weights[i*4]=255}
     dye[3*i]=pigment;dye[3*i+1]=Math.round(mesh.material.uniforms.bias.value*1e4);
-    dye[3*i+2]=x.slot==='body'?1:x.slot==='face/eyes'?2:x.slot==='face/closed'?3:x.slot==='face/skull'?4:x.slot==='hair'||x.slot==='face/facial'?5:x.slot==='face/detail'?6:woven18.has(x.slot)?7:0
+    dye[3*i+2]=x.city17?100+x.city17.slot*32+x.city17.id:x.slot==='body'?1:x.slot==='face/eyes'?2:x.slot==='face/closed'?3:x.slot==='face/skull'?4:x.slot==='hair'||x.slot==='face/facial'?5:x.slot==='face/detail'?6:woven18.has(x.slot)?7:0
    }
    indices.push(table[j])
   }
@@ -131,13 +132,19 @@ function geometry(parts,unit,capacity){
  geo.setAttribute('guestIndex',new InstancedBufferAttribute(new Uint8Array(capacity),1));
  geo.setIndex(indices);return geo
 }
-function summer(atlas,map,texture){
+// Feed the same City N Surf print function from each instance's dye row.
+const cityPrint24=printCode17
+ .replace('uniform vec2 cityCode;','')
+ .replace('uniform vec3 cityColor,cityContrast;','')
+ .replace('vec3 color,vec3 q)','vec3 color,vec3 q,vec2 cityCode,vec3 cityColor,vec3 cityContrast)');
+function summer(atlas,map,texture,city){
  const mat=new MeshStandardMaterial({
   map,side:T.DoubleSide,bumpMap:atlas.material.bumpMap,roughnessMap:atlas.material.roughnessMap,
   bumpScale:.0013,roughness:.84
  });
  mat.name='Summer wardrobe • skin and woven cotton';
- mat.customProgramCacheKey=()=> 'visitor-rig-18';
+ if(city)mat.defines.CITY17=1;
+ mat.customProgramCacheKey=()=> city?'visitor-rig-24-city':'visitor-rig-24';
  mat.onBeforeCompile=program=>{
   Object.assign(program.uniforms,{
    dayPalette:{value:texture},visitorCloth:{value:atlas.material.map},
@@ -173,7 +180,7 @@ function summer(atlas,map,texture){
     vec3 transformed=(rig*vec4(hidden?vec3(0.):position,1.)).xyz;
    `)
    .replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z+=projectionMatrix[3][2]*guestDye.y*.0001/gl_Position.w;');
-  program.fragmentShader=vars+'uniform sampler2D visitorCloth; uniform vec4 visitorSkin,visitorWeave;\n'+program.fragmentShader;
+  program.fragmentShader=vars+cityPrint24+'uniform sampler2D visitorCloth; uniform vec4 visitorSkin,visitorWeave;\n'+program.fragmentShader;
   program.fragmentShader=program.fragmentShader
    .replace('#include <map_fragment>',`
     float guestLayer=floor(guestKind+.5);
@@ -182,7 +189,13 @@ function summer(atlas,map,texture){
     // Portrait and hair maps are already in color. Shift their source
     // pigment once, preserving painted shading and the white sclera.
     if(guestLayer==6.)garment=swatch.rgb;
-    else if(guestLayer==7.){
+    else if(guestLayer==7.||guestLayer>=100.){
+     #ifdef CITY17
+     if(guestLayer>=100.){
+      float code=guestLayer-100.;
+      garment=cityFabric17(garment,guestRest,vec2(mod(code,32.),floor(code/32.)),guestBase,guestAccent);
+     }
+     #endif
      ${fabric18.replaceAll('pigment','garment').replaceAll('tailorRest','guestRest').replaceAll('dye.r','swatch.r')}
     }
     else if(guestLayer>=2.){
@@ -223,7 +236,7 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete,standPo
  const rig=avatar.dayRig(),parts=rig.pieces.filter(p=>bins[p.x.slot]).map(p=>({...p}));
  const data=new Float32Array(poseRows*row*4);
  const texture=new T.DataTexture(data,row,poseRows,1023,1015);
- const map=palette(parts),mat=summer(atlas,map,texture),levels=[];
+ const map=palette(parts),mat=summer(atlas,map,texture,parts.some(p=>p.x.city17)),levels=[];
  signal.addEventListener('abort',()=>{texture.dispose();map.dispose();mat.dispose()},{once:true});
  function schedule(fn){
   if(globalThis.requestIdleCallback)requestIdleCallback(fn,{timeout:250});
@@ -260,7 +273,8 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete,standPo
      for(let a=0;a<3;a++)for(let b=0;b<4;b++)data[at+4*a+b]=M[4*b+a]
     }
     const U=mesh.material.uniforms,k=start+4*pigment;
-    if(x.slot==='top')data.set(shirts[style%shirts.length],k);
+    if(x.design516||x.pierId||x.k?.startsWith('city/')||x.city17)U.base.value.toArray(data,k);
+    else if(x.slot==='top')data.set(shirts[style%shirts.length],k);
     else if(x.slot==='bottom')data.set(trunks[style*3%trunks.length],k);
     else if(x.slot==='hat')data.set(shirts[(style+4)%shirts.length],k);
     else if(x.slot==='body'||x.slot==='face/skull'||x.slot==='face/eyes'||x.slot==='face/closed')
@@ -269,7 +283,8 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete,standPo
     else if(x.slot==='hair'||x.slot==='face/facial')data.set(hair64[(g.id*5+3)%(g.s<.87?9:hair64.length)],k);
     else if(x.slot==='shoes')data.set(trunks[(style+3)%trunks.length],k);
     else U.base.value.toArray(data,k);
-    if(x.slot==='face/skull'||x.slot==='face/eyes'||x.slot==='face/closed')data.set(rig.skin,k+4);
+    if(x.A.open18)data.set(complexions64[(g.id*7)%complexions64.length],k+4);
+    else if(x.slot==='face/skull'||x.slot==='face/eyes'||x.slot==='face/closed')data.set(rig.skin,k+4);
     else if(x.slot==='hair'||x.slot==='face/facial')data.set(rig.hair,k+4);
     else if(x.slot==='face/detail')data.set(complexions64[(g.id*7)%complexions64.length],k+4);
     else U.accent.value.toArray(data,k+4);

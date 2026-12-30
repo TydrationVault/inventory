@@ -1,3 +1,4 @@
+import {bindHead24} from './nameplates24.js';
 import {pierY} from './promenade-layout.js';
 import {market149 as supplyArc} from './layout.js?v=0728212e06';
 // Pier Supply · local +Z faces the promenade, local X runs along the counter.
@@ -38,6 +39,7 @@ export function supply(scene){
  }
  feet.mesh(pip);
  const body=new T.Group(),head=new T.Group();pip.add(body);body.add(head);
+ bindHead24(scene,'pip',out=>head.localToWorld(out.set(0,.47,0)));
  const chest=batch();
  oval(chest,0,.432,0,.357,.337,.303,white,14,9);
  oval(chest,0,.365,.038,.354,.257,.285,0x129696,14,8);

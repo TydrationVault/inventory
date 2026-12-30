@@ -8,6 +8,18 @@ import {promenadeY} from './promenade-layout.js';
 import {rentals,welcome,welcomeRise,welcomeWidth} from './beach.js';
 import {marinaOrigin} from './public-rails.js';
 
+// Keep both wayfinding and discovery pointers on visible landmarks.
+const blocks24=roofs.filter(([l,r,t,b,y,Y])=>r-l>3.4&&b-t>2&&Y>=4.4);
+export function occluded(eye,{x,y,z}){
+ const dx=x-eye.x||1e-9,dz=z-eye.z||1e-9;
+ for(const [l,r,t,b,,top] of blocks24){
+  if(x>=l&&x<=r&&z>=t&&z<=b)continue;
+  const x0=(l-eye.x)/dx,x1=(r-eye.x)/dx,z0=(t-eye.z)/dz,z1=(b-eye.z)/dz;
+  const a=Math.max(0,Math.min(x0,x1),Math.min(z0,z1)),end=Math.min(1,Math.max(x0,x1),Math.max(z0,z1));
+  if(a<end&&eye.y+(y-eye.y)*(y>=eye.y?a:end)<top)return true
+ }
+ return false
+}
 // World space anchors. Only the medallions turn, keeping the names legible at every angle.
 const places=[
  ['Surf School',schoolSpot.x-.43,5.53,schoolSpot.z,'#008582','M3 16c7 1 6-13 15-10 2 1 3 3 3 5-3-4-8-1-6 3 1 2 4 2 6 1M3 19q2-2 5 0t5 0 5 0l2 .5'],
@@ -109,17 +121,6 @@ export function buildSky683(root,signal,scene,sailing=false){
  const p=new Vector3(),used=[];
  // A roof line is a poor pointer if the viewer is on the opposite side
  // of a nearer hut. Reuse a short list of major building silhouettes.
- const blocks=roofs.filter(([l,r,t,b,y,Y])=>r-l>3.4&&b-t>2&&Y>=4.4);
- function occluded(eye,{x,y,z}){
-  const dx=x-eye.x||1e-9,dz=z-eye.z||1e-9;
-  for(const [l,r,t,b,,top] of blocks){
-   if(x>=l&&x<=r&&z>=t&&z<=b)continue;
-   const x0=(l-eye.x)/dx,x1=(r-eye.x)/dx,z0=(t-eye.z)/dz,z1=(b-eye.z)/dz;
-   const a=Math.max(0,Math.min(x0,x1),Math.min(z0,z1)),end=Math.min(1,Math.max(x0,x1),Math.max(z0,z1));
-   if(a<end&&eye.y+(y-eye.y)*(y>=eye.y?a:end)<top)return true
-  }
-  return false
- }
  let start;
  const bounds22=[];
  const draw=(cam,w,h,show,gliding=false,labels=[])=>{

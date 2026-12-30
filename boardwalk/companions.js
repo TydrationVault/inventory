@@ -1,3 +1,4 @@
+import {bindHead24} from './nameplates24.js';
 import {rideDog22,remoteDog22,peerTarget22} from './pet-follow22.js';
 import {target22,guide22} from './fetch-flight22.js';
 import {throw19,chase19,tug20,pull20} from './retrieve19.js';
@@ -28,6 +29,7 @@ export function lesson({scene,m,signal,audio,refresh}){
  for(const x of [-.09,.09])for(const y of [-.026,.026])u.box(x,y,0,.05,.048,.05,0xffe2a8);
  u.mesh(treat);
  let trainer,stopped=false,clock=0,last=-60;
+ bindHead24(scene,'rosie',out=>trainer?.crown(out));
  person({body:'fem',skin:'#c7865e',hair:'ponytail',hat:'cap',hatColor:'#0d5863',hairColor:'#54332a',top:'tee',topColor:'#0e8278',bottom:'jeans',bottomColor:'#293349',shoes:'sneakers'},signal).then(p=>{
   if(stopped||signal.aborted){dispose(p.group);return}
   trainer=p;const bag=batch();bag.box(.18,.95,.105,.175,.16,.125,0x573d2f);bag.box(.18,.995,.174,.18,.045,.018,sun);

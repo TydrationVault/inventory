@@ -451,13 +451,15 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const pad=BWPad.current(),index=pad?(pad.index??0):null;
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
   padIndex=index;padRevision=BWPad.revision;
+  // Only the pad that owns the current fetch gesture can change zoom mode.
+  const aiming24=!!pad&&!vehicle&&!blocked&&visit()?.world?.()?.town?.padHold24?.(index);
   if(pad){
    const live=name=>{
     const button=BWPad.button(name);
     return !(atv&&atvPad(button)||ski&&(name==='zoomin'||name==='zoomout'))&&!punchReserved(button)&&BWPad.pressed(name,pad)
    };
    const b=!atv&&live('menu'),south=live('jump'),j=live('jog'),low=live('crouch');
-   const closer=live('zoomin'),farther=live('zoomout');
+   const closer=!aiming24&&live('zoomin'),farther=!aiming24&&live('zoomout');
    if(!blocked){
     if(b&&!menu){cancelRun();endLook();onMenu()}
     else if(!b){
@@ -507,7 +509,14 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
      padCarve=!thumb&&!!(mx||my);
     }else{mx+=j;my+=k}
    }
-   rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
+   rx+=u*dt*2.3*amount(s.stick);
+   if(aiming24&&!BWPad.pressed('zoomin',pad)){
+    // Camera radius changes independently of pitch, which controls range.
+    if(!menu&&!drag&&!thumb&&jumpID===null&&!document.activeElement?.closest?.('[role=dialog]')){
+     const vertical=radial(0,a[3],d)[1];
+     if(vertical)onZoom(vertical*dt*1.3)
+    }
+   }else ry+=v*dt*1.5*amount(s.stick);
   }
   if(atv){
    const drive=readAtvInput(atvKeys,atvButtons,pad,stickX,x,y);

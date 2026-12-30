@@ -31,7 +31,7 @@ export function spaShot19(scene,p,item,t){
  fade.style&&(fade.style.cssText='position:fixed;inset:0;background:#082d40;opacity:0;pointer-events:none;z-index:80');
  document.body?.append(fade);
  const h=p.rig.height,head=wash?.91*h:.83*h;
- const motes=finish19(fx,wash);motes.position.y=.48*h;
+ const motes=finish19(fx,wash,item.color);motes.position.y=.48*h;
  if(wash){
   shape.tube(.11,.18,0,0,.05,0,.021,.026,0x8dbac7);
   shape.tube(0,.08,0,0,.014,0,.046,.085,0xddeef3,16);
@@ -44,7 +44,7 @@ export function spaShot19(scene,p,item,t){
   shape.tube(0,0,0,0,.13,0,.008,.012,item.color);
   shape.tube(0,.052,0,0,.13,0,.023,.022,0xffc253,12)
  }else if(item.sku==='sparkle'){
-  shape.tube(.10,.025,0,0,-.03,0,.042,.031,0xffc358,16);
+  shape.tube(.10,.025,0,0,-.03,0,.042,.031,item.color,16);
   shape.tube(.12,.017,0,.12,-.11,0,.022,.021,0x145979)
  }else{
   shape.tube(0,0,0,.155,.075,0,.025,.019,0x1ebdb3);

@@ -100,8 +100,19 @@ export function visitors16(scene,signal,speech,requestVault){
  // Each companion steers through the same collision checks as other guests.
  for(const [route,...scales] of families64){
   const host=all[route];host.family64=route+1;
+  const familyLooks=new Set([host.style]);
   scales.forEach((s,i)=>{
    const slot=actor({route:host.route,topic:host.topic,host,family64:route+1,s});
+   // Reserve an unused cut in this family. Move the pose row with
+   // its template so the swap cannot overrun an instance buffer.
+   if(familyLooks.has(slot.style)){
+    const spare=all.find(g=>g.bench&&!familyLooks.has(g.style));
+    if(spare){
+     [slot.style,spare.style]=[spare.style,slot.style];
+     [slot.slot17,spare.slot17]=[spare.slot17,slot.slot17]
+    }
+   }
+   familyLooks.add(slot.style);
    slot.side64=[.94,-.13,.85][i];slot.trail64=[.18,1.06,1.24][i]
   })
  }

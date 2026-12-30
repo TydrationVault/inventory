@@ -80,16 +80,16 @@ export function harness19(mesh,id,tint){
  const vertexShader=packed?mesh.material.vertexShader:('uniform mat4 rig['+bone.value.length/16+'];varying vec3 N;varying vec2 tex;void main(){tex=uv;N=normal;gl_Position=projectionMatrix*modelViewMatrix*rig[0]*vec4(position,1.);}');
  const dye=new T.Color(tint).convertLinearToSRGB(),peak=Math.max(.01,dye.r,dye.g,dye.b);
  const neon=dye.clone().multiplyScalar(1/peak);
- if(peak<.08)neon.setRGB(.14,.77,1);
+ if(peak<.08)neon.copy(dye).multiplyScalar(5).addScalar(.12);
  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{bones:bone,rig:bone,dye:{value:dye},neon:{value:neon}},vertexShader,
   fragmentShader:`varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform vec3 neon;
   void main(){
    float x=abs(tex.x), y=fract(tex.y), fold=cos(3.14*x*.5);
    float stitches=step(.49,fract(y*(tex.y<1.?95.:25.)))*(1.-smoothstep(.035,.075,abs(x-.79)));
    float buckle=tex.y<1.?0.:1.-smoothstep(.075,.08,abs(y-.31));
-   vec3 web=mix(vec3(.08,.13,.2),dye,.83)*(.79+.18*fold+.047*sin(210.*x+sin(87.*y)))+.32*stitches;
-   vec3 light=neon*(.95+.45*fold)+.36*pow(fold,11.);
-   vec3 stripe=mix(web,light,1.-smoothstep(.28,.4,x))+.19*neon*pow(fold,1.6);
+   vec3 web=dye*(.79+.18*fold+.047*sin(210.*x+sin(87.*y)))+.32*stitches;
+   vec3 light=neon*(.82+.15*fold)+.15*pow(fold,16.);
+   vec3 stripe=mix(web,light,1.-smoothstep(.28,.4,x))+.12*neon*pow(fold,1.6);
    vec3 brass=mix(vec3(.22,.15,.1),vec3(1.,.81,.36),.43+.48*fold);
    gl_FragColor=vec4(mix(stripe,brass,buckle),1.);
   }`});
@@ -119,7 +119,7 @@ export function harness19(mesh,id,tint){
 }
 // Camera-facing soft particles. A single draw per animal, no texture
 // loads. Soap film uses a thin iridescent rim and two curved highlights.
-export function finish19(parent,foam){
+export function finish19(parent,foam,color){
  const n=foam?13:25,g=new T.BufferGeometry(),position=[],idx=[],uv=[],seeds=[];
  for(let i=0;i<n;i++){
   const a=i*2.399963;
@@ -131,7 +131,7 @@ export function finish19(parent,foam){
  }
  for(const [name,data,size] of [['position',position,3],['uv',uv,2],['seed',seeds,1]])g.setAttribute(name,new T.BufferAttribute(Float32Array.from(data),size));
  g.setIndex(idx);
- const mat=new T.ShaderMaterial({depthWrite:false,transparent:true,uniforms:{clock:{value:0},soap:{value:foam?1:0}},
+ const mat=new T.ShaderMaterial({depthWrite:false,transparent:true,uniforms:{clock:{value:0},dye:{value:new T.Color(color||'#ffe578').convertLinearToSRGB()},soap:{value:foam?1:0}},
   vertexShader:`uniform float clock,soap;attribute float seed;varying vec2 xy;varying float a,f;
    void main(){
     float t=fract(seed+clock*(.36+seed*.17));
@@ -143,7 +143,7 @@ export function finish19(parent,foam){
     c.xy+=uv*r*length(modelMatrix[0].xyz);
     gl_Position=projectionMatrix*c;xy=uv;
    }`,
-  fragmentShader:`varying vec2 xy;varying float a,f;uniform float soap;
+  fragmentShader:`varying vec2 xy;varying float a,f;uniform float soap;uniform vec3 dye;
    void main(){
     float r=length(xy);if(r>=1.)discard;
     if(soap>.5){
@@ -151,10 +151,11 @@ export function finish19(parent,foam){
      float rim=smoothstep(.53,.96,r);
      float glint=1.-smoothstep(.02,.26,length((xy-vec2(-.38,.54))*vec2(.69,1.7)));
      glint+=1.-smoothstep(.03,.13,length(xy-vec2(.59,-.39)));
-     gl_FragColor=vec4(film+glint,a*(.07+.55*rim+glint)*smoothstep(0.,.085,1.-r));
+     gl_FragColor=vec4(mix(dye,film,.26)+glint,a*(.07+.55*rim+glint)*smoothstep(0.,.085,1.-r));
     }else{
-     float glint=exp(-11.*r*r)+exp(-61.*r*r);
-     gl_FragColor=vec4(1.,.79+.3*glint,.36+.62*glint,a*(glint+.34*pow(1.-r,2.)));
+     float glint=exp(-85.*r*r);
+     vec3 pearl=mix(dye,vec3(1.),.52*glint);
+     gl_FragColor=vec4(pearl,a*(exp(-6.4*r*r)+.29*pow(1.-r,2.)));
     }
    }`});
  const o=new T.Mesh(g,mat);o.frustumCulled=false;o.name=foam?'Bath bubbles':'Fresh coat';o.renderOrder=5;parent.add(o);return o

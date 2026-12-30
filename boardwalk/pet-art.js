@@ -21,13 +21,14 @@ varying vec3 N;
 varying float nearLed;
 uniform vec3 glow19;
 uniform float shine19;
+uniform vec3 gloss24;
 varying vec3 pigment;
 void main(){
  vec3 n=normalize(N);
  float light=max(0.,dot(n,normalize(vec3(-.73,.91,.62))));
  vec3 k=vec3(.76,.78,.84)+.11*n.y+light*vec3(.38,.32,.21);
  float sheen=pow(1.-abs((mat3(viewMatrix)*n).z),3.)*.19+.18*pow(max(0.,dot(n,normalize(vec3(-.32,.89,.38)))),12.);
- gl_FragColor=vec4(min(vec3(1.),pigment*k+shine19*sheen*vec3(.92,.98,1.)+nearLed*glow19),1.);
+ gl_FragColor=vec4(min(vec3(1.),pigment*k+shine19*sheen*gloss24+nearLed*glow19),1.);
 }`;
 function segment(parent,x=0,y=0,z=0){
  const o=new T.Group();o.position.set(x,y,z);parent?.add(o);return o
@@ -114,7 +115,7 @@ function sculpt(){
   g.setIndex(tri);g.computeVertexNormals();
   g.setAttribute('spill',new T.BufferAttribute(new Float32Array(pos.length/3),1));
   const matrices=new Float32Array(nodes.length*16);
-  const mat=new T.ShaderMaterial({uniforms:{shine19:{value:0},glow19:{value:new T.Color(0)},rig:{value:matrices}},vertexShader:`
+  const mat=new T.ShaderMaterial({uniforms:{shine19:{value:0},gloss24:{value:new T.Color(1,1,1)},glow19:{value:new T.Color(0)},rig:{value:matrices}},vertexShader:`
     uniform mat4 rig[${nodes.length}];attribute float part;attribute float spill;varying float nearLed;
     attribute vec3 coat; varying vec3 N; varying vec3 pigment;
     void main(){
@@ -578,7 +579,7 @@ async function loadPacked(id,height){
  g.setAttribute('spill',new T.BufferAttribute(new Float32Array(A.pos.length/3),1));
  const tex=new T.Texture(A.img);tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
  const bones=new Float32Array(12*J);
- const material=new T.ShaderMaterial({uniforms:{shine19:{value:0},glow19:{value:new T.Color(0)},map:{value:tex},bones:{value:bones}},
+ const material=new T.ShaderMaterial({uniforms:{shine19:{value:0},gloss24:{value:new T.Color(1,1,1)},glow19:{value:new T.Color(0)},map:{value:tex},bones:{value:bones}},
   vertexShader:`
    uniform vec4 bones[${J*3}]; attribute float spill;varying float nearLed;attribute vec4 ids,weights; varying vec3 N; varying vec2 tex;
    mat4 skin(float id){

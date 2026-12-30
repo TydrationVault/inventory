@@ -116,6 +116,9 @@ export function dogKit17(scene,p,id){
   const spa=gear.groom?.sku;
   skin.material.uniforms.glow19.value.set(0);
   if(p.rig.belt)p.rig.belt.material.uniforms.designer.value=+(gear.collar?.sku==='designer');
+  // Color the coat and effects together for previews, local and remote dogs.
+  // A trim is a grooming service. It must never add neckwear.
+  skin.material.uniforms.gloss24.value.set(gear.groom?.color||'#ffffff').convertLinearToSRGB();
   skin.material.uniforms.shine19.value=spa==='bath'?1:spa==='sparkle'?.85:spa==='trim'?.4:0;
   const finish=skin.userData.claws;
   if(finish){
@@ -132,7 +135,7 @@ export function dogKit17(scene,p,id){
   }
   if(!rows.length)return;
   kit=group(rig,'Salty Paws');
-  if((gear.collar?.sku==='designer'&&!p.rig.belt)||gear.charm||gear.leash||spa==='trim'){
+  if((gear.collar?.sku==='designer'&&!p.rig.belt)||gear.charm||gear.leash){
    neck=group(kit,'Neck jewellery');const b=batch();
    if(gear.collar?.sku==='designer'&&!p.rig.belt){
     for(let i=0;i<16;i++)b.box(.15*Math.sin(tau*i/16),0,.151*Math.cos(tau*i/16),.022,.023,.022,0xffcf54)
@@ -152,11 +155,7 @@ export function dogKit17(scene,p,id){
     b.box(-.18,-.034,.023,.052,.018,.027,0x392a22);
     b.box(-.18,-.034,.023,.054,.012,.031,0xefbd68)
    }
-   if(spa==='trim'){
-    for(const s of [-1,1])b.tube(0,0,.168,s*.077,0,.17,.013,.043,gear.groom.color);
-    b.box(0,0,.17,.034,.036,.036,0xffe997)
-   }
-   if(!p.rig.belt&&gear.collar?.sku==='designer'||gear.leash&&p.preview19||spa==='trim'){
+   if(!p.rig.belt&&gear.collar?.sku==='designer'||gear.leash&&p.preview19){
     const jewels=b.mesh(neck);
     if(p.rig.belt&&jewels)jewels.position.z=-.148
    }
@@ -175,8 +174,8 @@ export function dogKit17(scene,p,id){
    b.mesh(bed)
   }
   if(spa){
-   if(spa==='sparkle'||spa==='bath')stars=finish19(kit,false);
-   if(spa==='bath')bubbles=finish19(kit,true);
+   if(spa==='sparkle'||spa==='bath')stars=finish19(kit,false,gear.groom.color);
+   if(spa==='bath')bubbles=finish19(kit,true,gear.groom.color);
   }
  }
  function tick(t,dt,actor,animation,self,canHold){

@@ -81,9 +81,9 @@ export function diamond20(tint){
      vec3 facet=normalize(vec3(cos(kind*42.),sin(kind*42.),.84));
      vec3 ray=reflect(inner,facet);
      float light=.5+.5*sin(dot(ray,vec3(3.,5.,7.))+kind*35.);
-     vec3 tint=mix(vec3(.59,.88,1.),dye,.54);
+     vec3 tint=dye;
      vec3 dispersion=.09*cos(vec3(.4,2.5,4.7)+kind*31.+inner.x*7.);
-     col=mix(tint*.47,tint*1.12,light)+dispersion+.25*studio(ray)+.16*env+.24*fres;
+     col=mix(tint*.47,tint*1.12,light)+dispersion+.15*studio(ray)+.1*env+.2*fres;
      col=mix(col,vec3(.98,1.,1.),smoothstep(.80,1.,light)*.91);
      float twinkle=pow(max(0.,sin(3.6*clock+kind*56.+dot(ray,vec3(3.,-2.,4.)))),25.);
      col+=twinkle*.36;

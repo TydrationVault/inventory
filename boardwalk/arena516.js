@@ -12,7 +12,8 @@ import * as T from './three.js?v=18a1fb25';
 import {arenaFront,arenaDeck,slidingLeaves,concessions20,turnbuckles,joinSignage,finishBatch,venueShared,disposeVenueMaterial,drape} from './coast-arena.js';
 import {coastInk} from './coast-finish.js';
 import {MeshStandardMaterial} from './coast-pbr.js';
-import {batch} from './tackle.js?v=2612271115';
+import {plate24,face24} from './nameplates24.js';
+import {batch,crewBadge} from './tackle.js?v=2612271115';
 import {fruitCup657} from './tiki.js';
 import {person} from './person.js?v=519c85d9ec';
 const pi=Math.PI,tau=pi*2,V=T.Vector3,midnight=0x11182f,rim=0x384461,metal=0x798398,ice=0x63f6ff,gold=0xffc055;
@@ -2081,6 +2082,7 @@ export function arenaFacade(env){
   function attach(model){
    if(models.get(id)!==o){free(model.group);return}
    pivot.add(model.group);o.model=model;
+   if(id==='npc-1')o.coachLabel=plate24(pivot.parent,crewBadge,'Coach Rook',1.66,.326);
    if(cape){
     // Keep the resident, already uploaded embroidered map. Exterior and
     // interior still have separate skinning, wave and animation uniforms.
@@ -2438,6 +2440,11 @@ export function arenaFacade(env){
     if(self&&footfall&&!air.flying&&air.land<=0&&pose==='walk'&&!fighting&&dist>0&&!document.hidden)
      env.audio?.step?.('street',Math.min(4.36,dist/Math.max(.001,dt)))
    }
+  }
+  const coach=models.get('npc-1');
+  if(coach?.coachLabel){
+   camera.updateMatrixWorld();
+   coach.coachLabel.visible=inside&&!fighting&&!podium&&menu.hidden&&coach.pivot.visible&&face24(coach.coachLabel,coach.model.crown(origin),camera,28)
   }
   const objective=!observer&&!fighting&&pose==='walk'&&menu.hidden&&!mounted()&&api.questPath27?.on!==false&&window.quests517?.indoor24?.('arena');
   if(objective){

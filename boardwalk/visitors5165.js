@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import {pierY} from './promenade-layout.js';
 import {vaultTurns,visitorKey} from './visitor-vault22.js';
 import {stepVisitor} from './visitor-motion20.js';
@@ -40,11 +41,7 @@ function character(scene,signal,id,contact,share){
  const root=new T.Group();root.scale.setScalar(s);root.visible=false;
  root.name='Visitor • '+id;scene.add(root);
  const actor={root,id,s,age:0,sample:new T.Vector3(),last:new T.Vector3(),fresh:true};
- const options={body,skin,hairColor,hair,topColor,bottomColor,top,bottom,build,shoes:'sneakers',shoeColor:'#f9efd5'};
- if([1,2,7].includes(id)){options.hat=id===2?'bucket':'cap';options.hatColor=['#fed054','#294c8d','#bb4434'][[1,2,7].indexOf(id)]}
- if([0,3,6,9,10].includes(id))options.glasses='shades';
- const bag={1:'Day Trip Sack',4:'Rattan Lunch Basket',7:'Day Trip Sack'}[id];
- if(bag)options.wear={back:bag};
+ const options=styleVisitor({body,skin,hairColor,hair,topColor,bottomColor,top,bottom,build},id,share?'walk':id>=11?'atv':'surf');
  actor.appearance671=options;
  person(options,signal,true).then(avatar=>{
   if(signal.aborted){dispose(avatar.group);return}
