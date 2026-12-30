@@ -230,7 +230,7 @@ function createAtlas(){
   }
   // Rasterize glyphs once at their final angular proportions. Copy
   // only alpha, using separate foreground and background pigments.
-  const canvas=signCanvas(W,H),ctx=canvas.getContext('2d');
+  const canvas=signCanvas(W,H,false,1,true),ctx=canvas.getContext('2d');
   ctx.font='900 189px "Trebuchet MS", sans-serif';
   // A condensed face for longer names preserves cap height from the path.
   const sx=Math.max(.69,Math.min(1,(W-214)/ctx.measureText(text).width));

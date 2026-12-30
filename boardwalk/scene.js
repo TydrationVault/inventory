@@ -309,6 +309,14 @@ function harborLights(scene,night,legacy,signal,torches){
  },{once:true})
 }
 
+// Leave the loading UI, room heartbeat and cancel button responsive while
+// building independent groups. Never resume an abandoned mount.
+export async function yieldBuild39(signal){
+ signal.throwIfAborted();
+ if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+ else await new Promise(resolve=>setTimeout(resolve,0));
+ signal.throwIfAborted()
+}
 export async function coast(scene,renderer,signal){
  guardScene(scene,signal);
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
@@ -319,7 +327,9 @@ export async function coast(scene,renderer,signal){
  if(!n||!m||bytes.byteLength!==8+n*12+m*4)throw Error('Incomplete scenery');
  const pos=new Int16Array(bytes,8,n*3),colors=new Uint8Array(bytes,8+n*9,n*3);
  const xyz=new Float32Array(n*3),c=new Float32Array(n*3);
- for(let i=0;i<c.length;i++){xyz[i]=pos[i]/128;c[i]=Math.pow(colors[i]/255,2.2)}
+ const linear=new Float32Array(256);
+ for(let i=0;i<256;i++)linear[i]=Math.pow(i/255,2.2);
+ for(let i=0;i<c.length;i++){xyz[i]=pos[i]/128;c[i]=linear[colors[i]]}
  const normals=new Int8Array(bytes,8+n*6,n*3);
  const oldCoast=upgradeCoast(xyz,c,normals,new Uint32Array(bytes,8+n*12,m));
  const uniform={time:{value:0},lightMode:{value:false},night518:{value:0},twilight518:{value:0},sunDir518:{value:new T.Vector3()}};
@@ -331,6 +341,7 @@ export async function coast(scene,renderer,signal){
   const x=xyz[i],y=xyz[i+1],z=xyz[i+2];
   if(z>62&&Math.abs(x)<17&&(y===0||Math.abs(y+.23)<.001))xyz[i+1]=seabed(z)-.15;
  }
+ await yieldBuild39(signal);
  buildBeach(scene,uniform,signal);
  buildBackdrop676(scene,signal);
  const geo=compactCoast(xyz,c,normals,omitFlatBeach(triangles));
@@ -433,17 +444,21 @@ export async function coast(scene,renderer,signal){
  const fill=new T.HemisphereLight(0xfff3ff,0xffccbd,1.60);
  scene.add(light,light.target,fill);
  scene.fog=new T.FogExp2(atmosphere,hazeDensity(false));
+ await yieldBuild39(signal);
  entrance(scene);
  const neon=coastalNeon(scene,uniform,signal);
  const shore=coastalKit(scene,signal);
  buildPromenade(shore);
+ await yieldBuild39(signal);
  scene.userData.scopes23=buildAmenities(shore);buildRest(shore);
  scene[Symbol.for('boardwalk.shoreKit')]=shore; signal?.addEventListener('abort',()=>delete scene[Symbol.for('boardwalk.shoreKit')],{once:true});
+ await yieldBuild39(signal);
  buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
  const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);attachLaser(scene,shore);
  uniform.torches688={value:0};
  const flames688=torchFire688(scene,uniform,signal);
  harborLights(scene,uniform.night518,mat,signal,uniform.torches688);
+ await yieldBuild39(signal);
  const trail=buildTrack(shore);
  trail.name='Sandbar • dirt circuit';
  // Both the world and the preview share this scenery. The race controller
@@ -452,6 +467,7 @@ export async function coast(scene,renderer,signal){
  signal.addEventListener('abort',()=>{
   delete scene.userData.scopes23;delete scene.userData.dirt5182
  },{once:true});
+ await yieldBuild39(signal);
  const daylight=new T.Color(),sun=sunlight(uniform,renderer,light,fill,daylight,signal);
  const update=(_,indoor=false)=>{
   const t=roomTime518()%86400;

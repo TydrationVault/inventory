@@ -235,7 +235,7 @@ function lagoon(root){
 
 export function tidalArt(scene,signal){
  const root=new T.Group();root.name='TYDAL RUSH';scene.add(root);
- const water=lagoon(root),panels=scoreboard(root),updates=[],moving=[],batches=new Map();
+ const water=lagoon(root),panels=scoreboard(root),updates=[],moving=[],plumes=[],batches=new Map();
  const shapes={box:block(),led:block(),pad:pillow(),can:barrel(10,false),drum:barrel(20,true),orb:new T.SphereGeometry(.5,20,12),bulb:new T.SphereGeometry(.5,6,4)};
  const finish=new T.MeshLambertMaterial({emissive:0x040606}),bulbs=new T.MeshBasicMaterial();
  // A mild curved rubber highlight on the pads. The regular Lambert pass
@@ -535,6 +535,7 @@ export function tidalArt(scene,signal){
    rig=null
   }else if(sliding){
    const wind=turbines27(root,p,post);
+   plumes.push(wind.plume);
    updates.push(t=>wind(t,activeRate))
   }
  }
@@ -602,8 +603,14 @@ export function tidalArt(scene,signal){
   if(dynamic)moving.push({mesh,batch});
  }
  batches.clear();
- let initialized=false;
+ let initialized=false,operating=false;
+ function stop(){
+  if(!operating)return;
+  operating=false;
+  for(const plume of plumes)plume.visible=false
+ }
  function tick(seconds,realTime=seconds,rate=1){
+  if(!operating){operating=true;for(const plume of plumes)plume.visible=true}
   activeRate=rate;
   water(realTime);
   for(const step of updates)step(seconds);
@@ -616,7 +623,7 @@ export function tidalArt(scene,signal){
   }
   initialized=true
  }
- tick(0);
+ tick(0);stop();
  signal?.addEventListener('abort',()=>{
   const materials=new Set(),geometry=new Set();
   for(const child of root.children){
@@ -627,6 +634,6 @@ export function tidalArt(scene,signal){
   for(const g of geometry)g.dispose();
   scene.remove(root)
  },{once:true});
- return {group:root,tick}
+ return {group:root,tick,stop}
 }
 

@@ -129,7 +129,7 @@ export function tidalRush(o){
  }
  const preview={},previewEvents=[],previewTarget={},slope={};
  let heading=0,face=0,height=0,expire=0,near=false,lastWarm=0,airAge=0,fallAge=0;
- let lastArt=-Infinity,ascent=0,climb=0,fallCarry=0;
+ let boardAt39=0,ascent=0,climb=0,fallCarry=0;
  const board=records(scene,signal),ladder={mix:0,step:0};
  let show=null,rankTier=0,hints='',toCloset=false,veil=null;
  signal.addEventListener('abort',()=>{show?.dispose();veil?.remove()},{once:true});
@@ -179,7 +179,7 @@ export function tidalRush(o){
   r=null;id='';near=false;expire=0;pressed=false;batch=[];
   set('');lock(false)
  }
- function reset(){remote.clear();if(state)clear()}
+ function reset(){remote.clear();art.stop();if(state)clear()}
  function back(message){
   const entered=!!r;
   clear();
@@ -187,29 +187,39 @@ export function tidalRush(o){
   if(message)notice(message)
  }
  // A pass run counts towards times and skill awards, never Ticket payouts.
- let left31=null,quoting38=false;
- const modes38=['rush','rush_win','rush_free'];
+ let left31=null,quoting38=false,query39=0;
+ const modes38=['rush','rush_win'];
  let entry38='rush';
  const available38=()=>Number(globalThis.BWPass38?.value?.()?.available)||0;
- const enabled38=(kind)=>kind==='rush'?available38()>=FEES[tier]:kind==='rush_win'?left31!=null&&left31>=REWARDS[tier]:true;
+ const enabled38=kind=>kind==='rush'?available38()>=FEES[tier]:kind==='rush_win'&&left31!=null&&left31>=0;
+ const prize39=()=>left31!=null&&left31>=REWARDS[tier];
  function daily31(){
   const amount=available38();
-  return 'Pass '+amount.toLocaleString('en-US')+' · '+(left31==null?'Checking prizes…':left31+' Tickets left to win today')+
-   (entry38==='rush_win'?' · Ticket entries can win Tickets.':' · No Ticket prizes on this run.')
+  return 'Pass '+amount.toLocaleString('en-US')+' · '+(left31==null?'Checking prizes…':left31<0?'Ticket check unavailable.':left31+' Tickets left to win today')+
+   (entry38==='rush'?' · Pass run. No Ticket prize.':left31==null||left31<0?'':prize39()?' · Ticket race.':' · Daily allowance too low for the prize. This timed run pays no Tickets.')
  }
  function askDaily31(){
+  const request=++query39;
+  left31=null;fee31();
   Promise.resolve(globalThis.bwRushLeft31?.()).then(n=>{
-   if(!Number.isInteger(n))return;
-   left31=n;if(state==='select')fee31()
-  }).catch(()=>{})
+   if(query39!==request||state!=='select'||signal.aborted)return;
+   if(!Number.isInteger(n))throw Error('No balance');
+   left31=n;fee31()
+  }).catch(()=>{
+   if(query39!==request||state!=='select'||signal.aborted)return;
+   left31=-1;fee31()
+  })
  }
  function fee31(){
-  if(!enabled38(entry38))entry38=enabled38('rush')?'rush':'rush_free';
+  if(entry38==='rush'&&!enabled38('rush'))entry38='rush_win';
   for(const k of modes38){
    const b=el.querySelector('[data-do='+k+']');b.disabled=!enabled38(k);
    b.classList.toggle('picked',entry38===k);b.setAttribute('aria-pressed',String(entry38===k));
   }
-  el.querySelector('[data-do=buy]').textContent=entry38==='rush_free'?'Practice free':entry38==='rush'?'Use '+FEES[tier]+' pass':'Pay '+FEES[tier]+' Tickets';
+  const buy=el.querySelector('[data-do=buy]');
+  buy.disabled=entry38==='rush_win'&&left31==null;
+  buy.textContent=entry38==='rush'?'Use '+FEES[tier]+' pass':left31==null?'Checking…':left31<0?'Retry':'Pay '+FEES[tier]+' Tickets';
+  el.querySelector('[data-do=rush_win]').textContent=left31!=null&&left31>=0&&!prize39()?'Timed run · Tickets':'Ticket race';
   el.querySelector('.daily31').textContent=daily31();
  }
  function choose(){
@@ -218,7 +228,7 @@ export function tidalRush(o){
    '<div class="columns"><span>Difficulty</span><span>Fare</span><span>Timer</span><span>Ticket prize</span></div>'+
    modes.map((mode,i)=>'<button class="tier '+(tier===i?'picked':'')+'" aria-pressed="'+(tier===i)+'" data-do="'+i+'"><span>'+mode+'</span><span>'+FEES[i]+'</span><em>'+clock(LIMITS[i])+'</em><span>'+REWARDS[i]+' tickets'+'</span></button>').join('')+
    '<p class="reward"><strong>Extreme exclusive</strong> · Tydal Sovereign Crown &amp; Cape</p>'+
-   '<div class="row fare38"><button data-do="rush">Day pass</button><button data-do="rush_win">Ticket race</button><button data-do="rush_free">Practice</button></div>'+
+   '<div class="row fare38"><button data-do="rush">Day pass</button><button data-do="rush_win">Ticket race</button></div>'+
    '<p class="daily31" role="status">'+daily31()+'</p>'+
    '<div class="row"><button data-do="close">Back</button><button class="times" data-do="times">Fastest Times</button><button class="hot" data-do="buy">Enter</button></div></section>',true);
   fee31()
@@ -226,13 +236,13 @@ export function tidalRush(o){
  function ask(){
   if(busy()||!valid())return false;
   if(globalThis.BWActivities?.deny('tidal',notice))return true;
-  lock(true);sound.warm();left31=null;entry38=enabled38('rush')?'rush':'rush_free';choose();askDaily31();return true
+  lock(true);sound.warm();left31=null;entry38=enabled38('rush')?'rush':'rush_win';choose();askDaily31();return true
  }
  async function action(k){
   if(quoting38)return;
   if(k==='ask')return ask();
   if(state==='ranks'){
-   if(k==='close')return choose();
+   if(k==='close'){choose();askDaily31();return}
    rankTier=(rankTier+(k==='prev'?3:1))%4;return times()
   }
   if(state==='won')return endScene(k==='closet'&&!!el.querySelector('[data-do=closet]'));
@@ -243,10 +253,13 @@ export function tidalRush(o){
    if(modes38.includes(k)&&enabled38(k)){entry38=k;return fee31()}
    if(k==='buy'){
     if(globalThis.BWActivities?.deny('tidal',notice))return clear();
+    if(entry38==='rush_win'&&left31===-1)return askDaily31();
+    if(!enabled38(entry38)){fee31();return}
+    const kind=entry38==='rush_win'&&!prize39()?'rush_ride':entry38;
     const section=el.querySelector('section');
     quoting38=true;
     try{
-     if(!await window.bwFare38(entry38,FEES[tier],'Tydal Rush · '+modes[tier],notice)){askDaily31();return}
+     if(!await window.bwFare38(kind,FEES[tier],'Tydal Rush · '+modes[tier]+(kind==='rush_ride'?' · No Ticket prize':''),notice)){askDaily31();return}
     }finally{quoting38=false}
     if(signal.aborted||state!=='select'||section!==el.querySelector('section'))return;
     id=crypto.randomUUID();
@@ -255,7 +268,7 @@ export function tidalRush(o){
     if(!send({t:'tidal6812',op:'start',id,tier,course:6828,fee:FEES[tier]}))back('Reconnect before entering TYDAL RUSH.')
    }
   }else if(state==='run'&&k==='quit'){
-   send({t:'tidal6812',op:'quit',id});back('Run ended. Choose a new entry or practice free.')
+   send({t:'tidal6812',op:'quit',id});back('Run ended. Choose a new entry to race again.')
   }else if(state==='submerged'&&k==='respawn')back()
  }
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.preventDefault();e.stopPropagation();action(b.dataset.do)}},{signal});
@@ -313,7 +326,7 @@ export function tidalRush(o){
    return
   }
   if(op==='start'&&state==='pending'){
-   if(msg.tier!==tier||msg.fee!==0&&msg.fee!==FEES[tier]||msg.limit!==LIMITS[tier]||!(msg.ascent>0)||!Number.isSafeInteger(msg.seed)){
+   if(msg.tier!==tier||msg.fee!==FEES[tier]||msg.limit!==LIMITS[tier]||!(msg.ascent>0)||!Number.isSafeInteger(msg.seed)){
     send({t:'tidal6812',op:'quit',id});return back('Course updated. Refresh before entering TYDAL RUSH.')
    }
    r=createRunner(tier);seed=msg.seed;limit=LIMITS[tier];
@@ -453,14 +466,14 @@ export function tidalRush(o){
   }
  }
  function update(dt,x,z,jump,dx=0,dy=0){
-  const now=performance.now(),t=(Number.isFinite(window.bwClock518)?window.bwClock518+now:Date.now())/1000;
+  const now=performance.now();
   if(state==='run'){
    if(dx||dy){steer=angle(steer+dx,0);tilt=clamp(tilt+dy,-.58,.68);lastTurn=now}
    else if(now-lastTurn>950){const ease=Math.exp(-3.8*dt);steer*=ease;tilt*=ease}
   }
   const dist=Math.hypot(m.x-GATE.x,m.z-GATE.z);
-  // Load while the player is still on the pier. The request is coalesced and cached.
-  if(dist<145&&!r)board.load();
+  // Keep the sign readable without a per-frame leaderboard poll on the pier.
+  if(dist<100&&!r&&now>=boardAt39){boardAt39=now+60000;board.load()}
   if(!el.hidden&&state!=='fade')bindings();
   if(show){
    show.tick(now);face+=angle(-Math.PI/2,face)*(1-Math.exp(-dt*6))
@@ -492,25 +505,24 @@ export function tidalRush(o){
    marker.position.set(r.target.x,r.target.y+.067,r.target.z);
    marker.rotation.set(-Math.atan(r.target.sz||0),0,Math.atan((r.target.sx||0)/Math.hypot(1,r.target.sz||0)),'YXZ')
   }
-  // A spectator only observes the shared wall clock. Remote packets
-  // carry poses, never a tier or a multiplier for this client's meshes.
-  const watching=remote.size>0;
-  const active=!!r;
-  const interval=active||watching?0:dist<50?1000/15:1000/4;
-  if(active||dist<185||watching){
-   if(now-lastArt+.1>=interval){
-    const phase=!r?t:state==='ladder'?seed/HZ+(now-start)/1000:
-     (seed+(state==='run'&&!renderRunner?tick:(now-start)*HZ/1000)*r.rate)/HZ;
-    art.tick(phase,t,r?.rate??1);lastArt=now
-   }
-  }
-  splashes.tick(dt);sound.frame(r);
+  splashes.tick(dt);
+  if(r)sound.frame(r);
+  // Expire missing runners before deciding whether the course needs a frame.
   for(const [who,a] of remote){
    if(a.until<now){remote.delete(who);continue}
    const f=1-Math.exp(-16*dt);
    for(const k of ['x','y','z'])a[k]+=(a.goal[k]-a[k])*f;
    a.yaw+=angle(a.goal.yaw,a.yaw)*f
   }
+  // Only an accepted start or server-replayed runner poses operate the ride.
+  // The previous pose stays visible when idle. Never accumulate simulated time.
+  const local=r&&(state==='ladder'||state==='run');
+  const spectators=remote.size>0&&dist<185;
+  if(!local&&!spectators){art.stop();return}
+  const t=(Number.isFinite(window.bwClock518)?window.bwClock518+now:Date.now())/1000;
+  const phase=!local?t:state==='ladder'?seed/HZ+(now-start)/1000:
+   (seed+(!renderRunner?tick:(now-start)*HZ/1000)*r.rate)/HZ;
+  art.tick(phase,t,local?r.rate:1)
  }
  function pre(a){
   const local=a===player,j=local?renderRunner||r:remote.get(a.id);

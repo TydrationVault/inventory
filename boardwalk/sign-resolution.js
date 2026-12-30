@@ -9,11 +9,11 @@ export function signRenderer(renderer){
  const gl=renderer.getContext?.();
  coverage=!!gl?.getContextAttributes()?.antialias;
 }
-export function signCanvas(w,h,large=false,rows=1){
+export function signCanvas(w,h,large=false,rows=1,readback=false){
  const c=document.createElement('canvas');
  c.width=large?2048:1024;c.height=(large?512:256)*rows;
  c[print]={width:w,height:h};
- const g=c.getContext('2d');
+ const g=c.getContext('2d',{willReadFrequently:readback});
  if(g)g.setTransform(c.width/w,0,0,c.height/h,0,0);
  return c
 }

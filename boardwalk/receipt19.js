@@ -216,18 +216,49 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   }
  }
  document.addEventListener('visibilitychange',drain,{signal});
+ // Never clear unseen purchases behind an overlay or in a closed visit.
+ // Direct intent is immediate. Briefly scrolling past a row is not a read.
+ function watch39(live,mark){
+  const pending=new Map();
+  function clear(node){
+   clearTimeout(pending.get(node));pending.set(node,0)
+  }
+  function stop(node){
+   clearTimeout(pending.get(node));pending.delete(node);io?.unobserve(node);
+   for(const name of events)node.removeEventListener(name,interact,true)
+  }
+  function read(node){
+   if(!pending.has(node)||signal.aborted||document.hidden||active||!node.isConnected||!live(node)||document.querySelector('dialog.receipt19[open]'))return;
+   stop(node);node.classList.remove('fresh23','unread24','fresh24');
+   node.querySelector('.new19,.new24')?.remove();
+   mark(node)
+  }
+  const events=['pointerenter','pointerdown','focusin','click'];
+  function interact(e){
+   if(e.type==='pointerenter'&&e.target!==e.currentTarget)return;
+   read(e.currentTarget)
+  }
+  const io=typeof IntersectionObserver==='function'&&new IntersectionObserver(entries=>{
+   for(const e of entries){
+    const n=e.target;
+    if(!pending.has(n))continue;
+    clear(n);
+    if(e.isIntersecting&&e.intersectionRatio>=.55)pending.set(n,setTimeout(()=>read(n),1500))
+   }
+  },{threshold:.55})||null;
+  return {observe(node){
+   if(signal.aborted||pending.has(node))return;
+   pending.set(node,0);io?.observe(node);
+   for(const name of events)node.addEventListener(name,interact,true)
+  },disconnect(){for(const node of pending.keys())stop(node);io?.disconnect()}}
+ }
  function bag(node){
   if(!pending.some(r=>!r.vault)||!node)return;
   const box=el('div','');box.style.gridColumn='1/-1';
   box.append(el('b','','New purchases'));
-  const io=new IntersectionObserver(changes=>{
-   for(const e of changes)if(e.isIntersecting&&e.intersectionRatio>.5&&box.isConnected&&!document.hidden&&!active){
-    const n=e.target;
-    pending=pending.filter(x=>x.ref!==n.dataset.ref);
-    io.unobserve(n);save();paint()
-   }
-   if(!box.isConnected||!pending.length)io.disconnect()
-  },{threshold:[.51]});
+  const io=watch39(node=>box.contains(node),node=>{
+   viewed([node.dataset.ref]);node.removeAttribute('aria-label')
+  });
   observer?.disconnect();observer=io;
   for(const r of pending){
    if(r.vault)continue;
@@ -260,7 +291,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   if(signal.aborted||!refs.length)return;
   pending=pending.filter(r=>!refs.includes(r.ref));save();paint()
  }
- const api={record,bag,paint,seenVault,newCount,resume,inspect,viewed,update:rows=>{street=rows;paint()}};
+ const api={record,bag,paint,watch39,seenVault,newCount,resume,inspect,viewed,update:rows=>{street=rows;paint()}};
  globalThis.bwReceipts19=api;
  signal.addEventListener('abort',()=>{active?.();observer?.disconnect();style.remove();fast?.remove();queue=[];if(globalThis.bwReceipts19===api)delete globalThis.bwReceipts19},{once:true});
  return api

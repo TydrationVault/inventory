@@ -232,7 +232,7 @@ export function streetDirections(x,side){
 }
 function directoryFace(group,x,side){
  const rows=streetDirections(x,side);
- const c=signCanvas(1440,660,false,3),g=c.getContext('2d'),step=220;
+ const c=signCanvas(1440,660,false,3,true),g=c.getContext('2d'),step=220;
  const palette=[['#134060','#071f35','#ffd782'],['#08776d','#0d4546','#bcffe3'],['#b85730','#7a2e21','#ffe3a7']];
  for(const [i,[text,dir]] of rows.entries()){
   g.save();g.translate(0,step*i);

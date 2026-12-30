@@ -2,11 +2,14 @@ import {entry,stores} from './store-layout6817.js';
 import {aisles33} from './aisles33.js';
 import {cityDepartment33,featuredSets33} from './city-stock26.js';
 import {pawsDepartment33} from './paws-stock33.js';
-import {cards19} from './inspect19.js';
+import {cards19,warmRack39} from './inspect19.js';
 
 const department=p=>p.shop==='city'?cityDepartment33(p):pawsDepartment33(p);
 import {section36} from './tide36.js';
 const stock=Object.values(entry).filter(p=>!p.retired36);
+export function warmDepartment39(shop,id){
+ warmRack39(stock.find(p=>p.shop===shop&&department(p)===id))
+}
 const fit=p=>p.fit26||featuredSets33[p.sku]?.fit26||globalThis.bwFits22?.fit('city',p.sku)||'unisex';
 const icons={
  tents:'M2 20L14 3M10 3l12 17H2M8 20l4-7 4 7',

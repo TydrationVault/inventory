@@ -216,7 +216,7 @@ export function turbines27(root,p,post){
   housings.setMatrixAt(i,pose.matrix);jets27.setMatrixAt(i,pose.matrix)
  }
  const uniforms=jets27.material.uniforms;
- return (t,rate)=>{
+ const turn=(t,rate)=>{
   uniforms.time.value=(t%16+16)%16;
   for(let i=0;i<banks.length;i++){
    const {s,x,y,z}=banks[i],phase=t*4.66+1.27*s;
@@ -226,5 +226,6 @@ export function turbines27(root,p,post){
    pose.updateMatrix();wheels.setMatrixAt(i,pose.matrix)
   }
   wheels.instanceMatrix.needsUpdate=true
- }
+ };
+ turn.plume=jets27;return turn
 }

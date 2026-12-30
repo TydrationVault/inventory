@@ -1,6 +1,6 @@
 import {aisles33} from './aisles33.js';
 import {featuredSets33} from './city-stock26.js';
-import {openCatalog33,catalogStyles33} from './catalog33.js';
+import {openCatalog33,catalogStyles33,warmDepartment39} from './catalog33.js';
 import {staff32} from './staff32.js';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import * as T from './three.js?v=18a1fb25';
@@ -217,6 +217,7 @@ export function shops17(o){
  function apply(id,list){
   const before=JSON.stringify(gear(id).filter(r=>r.shop==='city'));
   const next=list.filter(v=>v.uid===id&&Object.hasOwn(entry,v.sku)&&/^#[a-f0-9]{6}$/i.test(v.color)).map(v=>({...entry[v.sku],...v,color:v.color.toLowerCase()}));
+  if(id===meId)for(const row of next)if(read39.has(stamp39(row)))row.unread=false;
   data.set(id,next);o.town?.dogs?.gear20?.(id);if(id===meId)feedback.update(next);
   if(before!==JSON.stringify(gear(id).filter(r=>r.shop==='city'))){
    const actor=id===meId?player:others.get(id);
@@ -263,17 +264,45 @@ export function shops17(o){
   invalid(meId);pending.delete(meId);apply(meId,d.items);send({t:'shop17',op:'look'});return gear(meId)
  }
  const rowKey=i=>i.sku+':'+i.color;
+ // A delayed list/wear response can contain the previous unread state.
+ // Match the acquisition too, so replacing an item never inherits its badge state.
+ const read39=new Set(),queue39=new Map();
+ const stamp39=r=>rowKey(r)+':'+Math.floor(r.gained);
+ let sending39=false,flush39=0,backoff39=500;
+ function seen24(row){
+  if(signal.aborted||!Number.isFinite(row.gained))return;
+  const id=stamp39(row),current=rows(meId).find(r=>stamp39(r)===id);
+  if(!current)return;
+  row.unread=current.unread=false;feedback.update(rows(meId));
+  if(read39.has(id))return;
+  read39.add(id);
+  queue39.set(id,{sku:row.sku,color:row.color,stamp:Math.floor(row.gained)});
+  if(!sending39&&!flush39)flush39=setTimeout(send39,0)
+ }
+ async function send39(){
+  clearTimeout(flush39);flush39=0;
+  if(signal.aborted||sending39||!queue39.size)return;
+  const batch=[...queue39].slice(0,64);
+  sending39=true;
+  let failed=false;
+  try{
+   const {data,error}=await rpc('bw_shop19_seen',{p_items:batch.map(([,mark])=>mark)});
+   if(error||data!==true)throw Error('Unconfirmed badge update');
+   for(const [id] of batch)queue39.delete(id);
+   backoff39=500
+  }catch{failed=true}
+  finally{
+   sending39=false;
+   if(queue39.size&&!signal.aborted)flush39=setTimeout(send39,failed?(backoff39=Math.min(60000,backoff39*2)):0)
+  }
+ }
+ window.addEventListener('online',send39,{signal});
+ window.addEventListener('pagehide',send39,{signal});
+ signal.addEventListener('abort',()=>clearTimeout(flush39),{once:true});
  function inventory(shop='city'){
   const node=make('div',null,'s17'),list=make('div',null,'items17'),status=make('p');list.dataset.padScroll='';status.role='status';
-  let observer,interval,flush,marks=[],checking=false,seek=true;
-  function sendRead(){
-   clearTimeout(flush);
-   if(!marks.length)return;
-   const p_items=marks.splice(0,64);
-   if(marks.length)flush=setTimeout(sendRead,180);
-   rpc('bw_shop19_seen',{p_items}).catch(()=>{})
-  }
-  const w=sheet(shop,'My purchases',node,()=>{refreshBrowser=null;observer?.disconnect();clearInterval(interval);sendRead()});if(!w)return;
+  let observer,interval,checking=false,seek=true;
+  const w=sheet(shop,'My purchases',node,()=>{refreshBrowser=null;observer?.disconnect();clearInterval(interval);send39()});if(!w)return;
   const shopBtn=k=>button(stores[k].name,()=>inventory(k),shop===k?'active':'');
   const paws=shopBtn('paws'),city=shopBtn('city');
   function counts(){
@@ -286,18 +315,9 @@ export function shops17(o){
   function paint(){
    observer?.disconnect();clearInterval(interval);list.replaceChildren();counts();
    const timers=[],pics=[],ordered=rows(meId).filter(r=>r.shop===shop).sort((a,b)=>Number(!!b.unread)-Number(!!a.unread)||b.gained-a.gained);
-   observer=new IntersectionObserver(changes=>{
-    if(!list.isConnected||document.hidden||open!==w||document.querySelector('dialog.receipt19[open]'))return;
-    for(const c of changes)if(c.isIntersecting&&c.intersectionRatio>=.55&&list.contains(c.target)){
-     const row=ordered.find(t=>rowKey(t)===c.target.dataset.item);
-     if(!row?.unread)continue;
-     row.unread=false;observer.unobserve(c.target);marks.push({sku:row.sku,color:row.color,stamp:Math.floor(row.gained)});
-     clearTimeout(flush);flush=setTimeout(sendRead,250);
-     const current=rows(meId).find(x=>rowKey(x)===rowKey(row)&&x.gained===row.gained);
-     if(current)current.unread=false;
-     feedback.update(rows(meId));counts()
-    }
-   },{threshold:[.55]});
+   observer=feedback.watch39(card=>open===w&&list.contains(card),card=>{
+    seen24(card.gear39);counts()
+   });
    const groups=shop==='city'?['unisex','female','male'].map(fit=>[
     {male:'Male fits',female:'Female fits',unisex:'Unisex'}[fit],
     ordered.filter(row=>(row.fit26||window.bwFits22?.fit('city',row.sku)||'unisex')===fit)
@@ -316,7 +336,7 @@ export function shops17(o){
       try{
        await equip(row,!row.worn);
        if(open===w){
-        const offset=list.scrollTop;sendRead();paint();list.scrollTop=offset;
+        const offset=list.scrollTop;send39();paint();list.scrollTop=offset;
         list.querySelector('[data-item="'+rowKey(row)+'"] button')?.focus({preventScroll:true});
         status.textContent=row.name+(row.slot==='leash'?(row.worn?' stowed':' ready · Walk with your dog'):row.worn?' removed':toy?((row.kind33||row.sku)==='rope'?' in hand · Choose Tug-of-War or Throw toy':' in hand · Click or choose Throw toy'):' equipped')
        }
@@ -329,7 +349,7 @@ export function shops17(o){
       card.querySelector('small').after(bar);timers.push([row.until,b,bar])
      }
      list.append(card);
-     if(row.unread){card.classList.add('fresh23');card.querySelector('b').append(make('span','NEW','new19'));observer.observe(card)}
+     if(row.unread){card.gear39=row;card.classList.add('fresh23');card.querySelector('b').append(make('span','NEW','new19'));observer.observe(card)}
     }
    }
    if(pics.length)cards19(kit,pics);
@@ -468,7 +488,6 @@ export function shops17(o){
   if(globalThis.BWActivities?.deny(p.shop,notice))return true;
   if(orders[p.shop]){notice('Checkout is in progress.');return true}
   document.exitPointerLock?.();
-  latched=find()||p;
   p.desk?cart(p.shop):p.mirror?fittingRoom():catalog(p);return true
  }
  function ask(){return show(find())}
@@ -489,7 +508,7 @@ export function shops17(o){
  function click(e){
   if(!press||press.id!==e.pointerId)return;
   const t=press;press=null;
-  if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>8||!ready())return;
+  if(t.drag||performance.now()-t.at>600||Math.hypot(e.clientX-t.x,e.clientY-t.y)>8||!ready())return;
   const rect=canvas.getBoundingClientRect(),locked=document.pointerLockElement===canvas;
   const u=locked?0:(e.clientX-rect.left)/rect.width*2-1,v=locked?0:1-(e.clientY-rect.top)/rect.height*2;
   const a=Math.tan(cam.fov*Math.PI/360),dir=new T.Vector3(u*a*cam.aspect,v*a,-1).normalize().applyQuaternion(cam.quaternion);
@@ -519,7 +538,15 @@ export function shops17(o){
    show(choice)
   }
  }
- canvas.addEventListener('pointerdown',e=>{if(m.z< -28.46&&e.button===0)press={x:e.clientX,y:e.clientY,id:e.pointerId}},{signal});
+ canvas.addEventListener('pointerdown',e=>{if(press){press=null;return}
+  if(m.z< -28.46&&e.button===0&&e.isPrimary!==false&&ready())press={x:e.clientX,y:e.clientY,id:e.pointerId,at:performance.now(),distance:0}
+ },{signal});
+ canvas.addEventListener('pointermove',e=>{
+  if(press?.id!==e.pointerId)return;
+  press.distance+=Math.abs(e.movementX||0)+Math.abs(e.movementY||0);
+  if(press.distance>14||Math.hypot(e.clientX-press.x,e.clientY-press.y)>8)press.drag=true
+ },{signal,passive:true});
+ canvas.addEventListener('pointercancel',()=>{press=null},{signal});
  canvas.addEventListener('pointerup',click,{signal});
  function receive(msg){
   if(msg.op==='look'&&others.has(msg.id)){invalid(msg.id);pending.add(msg.id)}
@@ -544,19 +571,9 @@ export function shops17(o){
   }).catch(e=>{if(!signal.aborted)console.warn('Shop staff',e)})
  }
  signal.addEventListener('abort',()=>{for(const a of crew){a.group.removeFromParent();dispose(a.group)}},{once:true});
- // Arm once after a short stop at the rack. Do not interrupt a walk to
- // checkout, or reopen a dismissed catalog while the player stands still.
- let candidate=null,latched=null,elapsed=0,x0=0,z0=0;
- function approach(p,dt){
-  if(open||!ready())return;
-  if(latched&&(!inside(latched.shop)||!latched.hit19||gap33(latched,m)>1.17))latched=null;
-  if(!p?.department||p===latched||gap33(p,m)>.91){candidate=null;return}
-  if(candidate!==p||Math.hypot(m.x-x0,m.z-z0)>.072){
-   candidate=p;elapsed=0;x0=m.x;z0=m.z;return
-  }
-  elapsed+=dt;
-  if(elapsed>=.24){candidate=null;latched=p;show(p)}
- }
+ // Proximity only shows the action and warms a department image. Opening
+ // a window requires an explicit button, keyboard, controller or rack tap.
+ let rack39=null,warmAt39=0;
  function tick(dt){
   doors(dt);
   for(const a of crew){
@@ -576,7 +593,9 @@ export function shops17(o){
    refresh=clock+1.3
   }
   const p=find(),key=BWPad.hint('interact','E');
-  approach(p,dt);
+  const rack=!open&&p?.department?p:null;
+  if(rack!==rack39){rack39=rack;warmAt39=clock+.16}
+  if(rack&&clock>=warmAt39){warmAt39=Infinity;warmDepartment39(rack.shop,rack.department)}
   const label=p&&!open?[key,p.desk?'Checkout':p.mirror?'Fitting room':'Browse '+p.name,p.desk?carts[p.shop].length+' in cart':''].filter(Boolean).join(' • '):'';
   if(label!==lastHint){hint.hidden=!label;hint.textContent=label;lastHint=label}
  }
@@ -601,7 +620,7 @@ export function shops17(o){
   closet24:()=>rows(meId).filter(r=>r.shop==='city'),
   paws24:()=>rows(meId).filter(r=>r.shop==='paws'),
   equip24:equip,gallery24:pics=>cards19(kit,pics),colorName24:colorName,
-  seen24:marks=>{feedback.update(rows(meId));return rpc('bw_shop19_seen',{p_items:marks})},
+  seen24,
   stowToy22,feedback,open:inventory,recheck,gear,owns:sku=>rows(meId).some(i=>i.sku===sku),ask,receive,tick};
  globalThis.bwStreet17=api;
  signal.addEventListener('abort',()=>{if(globalThis.bwStreet17===api)delete globalThis.bwStreet17;css.remove();hint.remove();for(const o of Object.values(orders)){clearTimeout(o.check);clearTimeout(o.deadline)}},{once:true});

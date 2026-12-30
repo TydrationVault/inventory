@@ -91,7 +91,11 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'))
  quick.append(online)
  add('activities','Wallet',openWallet,'Wallet',tools)
- window.BWPass38?.refresh()
+ // The first inventory snapshot already includes the pass. Only fetch separately if needed.
+ const passTimer39=setTimeout(()=>{
+  if(!signal.aborted&&!window.BWPass38?.value?.())window.BWPass38?.refresh?.()
+ },1200);
+ signal.addEventListener('abort',()=>clearTimeout(passTimer39),{once:true})
  add('home','Home menu',guide,'Home',tools)
  add('exit','Exit Arena',()=>hall()?.leave(),'Exit',tools)
  add('edit6','Edit Your Avatar',()=>window.BW6.avatar(),'Avatar',tools)
@@ -122,7 +126,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  for(const id of ['settings','guide'])rows[id].append(el('kbd',''));
  const refreshKeys=()=>{
   const map=window.BWPad,mode=map?.mode()||'keyboard',pad=mode==='pad'?map.current():null;
-  root.dataset.hudInput=mode;
+  if(root.dataset.hudInput!==mode)root.dataset.hudInput=mode;
   const owner=s.v.world?.sovereignOwned?.();
   const q=owner?'J':'Q';
   if(rows.book&&bindLabels.get('book')!==q){
@@ -136,11 +140,11 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
     const title=tile.getAttribute('aria-label')+(key?' ('+key+')':'');
     if(tile.title!==title)tile.title=title
    }
-   badge.hidden=!key;
+   if(badge.hidden!==!key)badge.hidden=!key;
    if(key)set(badge,key.replace('D-pad ','D-'));
   }
   const badge=find('.chat515 kbd');
-  if(badge){const key=pad?map.prompt('chat',pad):mode==='touch'?'':'Enter';badge.hidden=!key;if(key)set(badge,key.replace('D-pad ','D-'))}
+  if(badge){const key=pad?map.prompt('chat',pad):mode==='touch'?'':'Enter';if(badge.hidden!==!key)badge.hidden=!key;if(key)set(badge,key.replace('D-pad ','D-'))}
  };
  window.addEventListener('bwinputchange',refreshKeys,{signal:quickLife.signal});
  for(const [id,key] of [['map','M'],['bag','B'],['emote','G'],['dogs','P'],['book','Q']]){
@@ -226,10 +230,12 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   if(total.textContent!==count){
    set(total,count);online.setAttribute('aria-label',count+' Players Online · This session')
   }
-  status.hidden=!free||busy||riding
+  const hidestatus39=!!(!free||busy||riding)
+  if(status.hidden!==hidestatus39)status.hidden=hidestatus39
   const allowed=!!canManage?.()
   if(admin.hidden===allowed)admin.hidden=!allowed
-  shell.hidden=!inGame&&(!free||busy||(!arena&&!chatting&&!!find('.bw-top')?.hidden))
+  const hideshell39=!!(!inGame&&(!free||busy||(!arena&&!chatting&&!!find('.bw-top')?.hidden)))
+  if(shell.hidden!==hideshell39)shell.hidden=hideshell39
   const tucked=shell.hidden||!!compact||!details.hidden||!!s.v.world?.tools173?.flying
   if(quick.hidden!==tucked){quick.hidden=tucked;tools.hidden=tucked}
   if(!tucked){
@@ -245,7 +251,8 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   }
   const n=s.ticketStop||s.town.tourGuide?{}:s.quests?.guide18?.()||{},route=!arena&&!s.tip.hidden,active=find('.q517-hud:not([hidden])')
   cuing.sync(n)
-  panel.hidden=(!route&&!active)||(!s.request&&!s.ticketStop&&s.navOff)||!free||busy||riding
+  const hidepanel39=!!((!route&&!active)||(!s.request&&!s.ticketStop&&s.navOff)||!free||busy||riding)
+  if(panel.hidden!==hidepanel39)panel.hidden=hidepanel39
   if((s.navOff||s.ticketStop)&&minimized)minimize(false)
   if(panel.hidden){if(!details.hidden)expand(false);return}
   const own=!!(route&&(s.ticketStop||s.town.tourGuide||s.request||s.petGuide||inside||s.target&&n.key!==s.target&&!n.step?.ways?.some(w=>w.match?.place===s.target)))

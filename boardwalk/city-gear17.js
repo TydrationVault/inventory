@@ -196,7 +196,7 @@ function loom(){
  function piece(slot,sku,bone){
   const g=mesh(),uv=[],img=document.createElement('canvas');
   img.width=colors.size*4;img.height=12;
-  const ctx=img.getContext('2d');
+  const ctx=img.getContext('2d',{willReadFrequently:true});
   for(let k=0;k<3;k++){
    ctx.globalAlpha=k?.25:1;
    colors.forEach((id,c)=>{ctx.fillStyle=css(c);ctx.fillRect(4*id,4*k,4,4)})

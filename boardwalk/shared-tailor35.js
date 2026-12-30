@@ -2,6 +2,16 @@ import {entry as cityEntry34} from './store-layout6817.js';
 import {tier34} from './pbr34.js';
 import {anatomy5165} from './anatomy5165.js?v=519c85d9ec';
 
+// The procedural palettes have a fixed alpha band per row. Build the same
+// one-hot mask directly instead of reading a newly painted GPU surface.
+export function rowMask39(w,h,bands){
+ const d=new Uint8Array(w*h*3);
+ for(let y=0;y<h;y++){
+  const channel=bands[Math.floor(y*bands.length/h)];
+  for(let x=0,k=3*y*w+channel;x<w;x++,k+=3)d[k]=255
+ }
+ return {w,h,d}
+}
 export function maskOf(A) {
     const im = A.img; if (!im) return null; const c = document.createElement("canvas"), w = c.width = im.naturalWidth || im.width, h = c.height = im.naturalHeight || im.height, g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); let d; try { d = g.getImageData(0, 0, w, h); } catch (e) { return null; }
     const p = d.data; let any = false; const o = new Uint8Array(w * h * 3); for (let i = 0, k = 0; i < p.length; i += 4, k += 3) { const a = p[i + 3] / 255; if (a >= .75) o[k] = 255; else { any = true; if (a >= .375) o[k + 1] = 255; else o[k + 2] = 255; } }
@@ -27,7 +37,7 @@ export const tailoring7=(()=>{
    data[k+3]=i===0?255:i===1?128:64
   }
   g.putImageData(im,0,0);
-  return fabric={img,mask:maskOf({img})}
+  return fabric={img,mask:rowMask39(128,128,[0,1,2,2])}
  }
  const dress=(piece,city)=>{
   const A=piece.A,kind=piece.k.split('/')[1]?.replace(/-(fem|masc)$/,'');

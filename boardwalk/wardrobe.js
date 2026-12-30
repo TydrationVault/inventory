@@ -1,4 +1,4 @@
-import {tailoring7,maskOf} from './shared-tailor35.js';
+import {tailoring7,maskOf,rowMask39} from './shared-tailor35.js';
 import {fit17,plan17} from './city-gear17.js';
 import {anatomy5165} from './anatomy5165.js?v=519c85d9ec';
 import {portrait5165} from './portrait5165.js?v=519c85d9ec';
@@ -1849,8 +1849,8 @@ function refitShoe18(piece){
  }
  if(Math.abs(floor)<.09)for(let i=1;i<p.length;i+=3)p[i]-=floor;
  const B={...A,pos:p,idx,uv,img,jidx,wts,nrm:anatomy5165.normals(p,idx),map:null,g:null,area:null};
- if(open){B.mask=maskOf(B);B.motion516=null;B.open18=true}
- if(upper){B.mask=maskOf(B);B.motion516=null;B.last34=true;B.dye34=upper.dye34}
+ if(open){B.mask=rowMask39(128,16,[0,1]);B.motion516=null;B.open18=true}
+ if(upper){B.mask=rowMask39(128,16,[0,2,2,2]);B.motion516=null;B.last34=true;B.dye34=upper.dye34}
  soles18.set(A,B);piece.A=B
 }
 

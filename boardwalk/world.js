@@ -71,7 +71,7 @@ import {valid,slots,clamp,surface} from './land.js?v=2612271115';
 import {neighborhood,tourHeight} from './neighborhood.js?v=2612271115';
 import {clearWardrobe} from './wardrobe.js?v=c4d75a3f08';
 import {person,dispose} from './person.js?v=c4d75a3f08';
-import {coast} from './scene.js?v=2612271115';
+import {coast,yieldBuild39} from './scene.js?v=2612271115';
 import {controls} from './controls.js?v=2612271115';
 import {soundscape} from './audio.js?v=c4d75a3f08';
 export {slots,nearestGame};
@@ -213,7 +213,7 @@ function fittingFrames517(renderer,signal){
   done(ok)
  }
  return {
-  flush,dispose,
+  flush,dispose,queued:()=>!!(pending||itemJob),
   // Use the world's signal for shared file reads. Closing a fitting room
   // must not abort the same model being loaded by another player.
   person(avatar,valid){
@@ -1225,7 +1225,17 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  // Let requestAnimationFrame schedule paints. Carry the fractional
  // refresh interval forward so e.g. 90Hz does not round down to 45.
  const worldInterval=1000/(mobile()?60:240);
- let nextPaint=-Infinity;
+ let nextPaint=-Infinity,lastMenuPaint39=-Infinity;
+ // Avoid submitting a full boardwalk scene on every refresh behind an
+ // idle dialog. Input, catalog thumbnails and UI use independent loops.
+ function idleMenu39(){
+  if(!hostPaused||watch518?.active||current||tour||arcade||job||spin||itemStage517?.packet()||
+     vaultStation.viewing22||player.air.flying||player.kind||town.entering||tools173.flying||tools173.scanning||
+     race.competing||tidal.busy()||water673.busy()||launch674.busy()||mobility682.busy()||
+     board.active||board.coasting||surf.wet||surf.patrol.riding||surf.voyage.riding||
+     window.hall516?.inside||previewFrames.queued())return false;
+  return !!container.parentNode?.querySelector('.bw-pan')
+ }
  let latestPickup12=0,velocityZoom12=0,eye518=0;
  const view651={until:0,orbit:0};
  const rest651={elapsed:0,manual:false};
@@ -1239,6 +1249,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   // fixed-step runner still advances at 120 Hz on slower displays.
   const paintInterval=tidal?.running()&&worldInterval<5?0:tidal?.running()||mobility682?.cycling22()?Math.min(worldInterval,1000/120):worldInterval;
   if(paintInterval&&now+.35<nextPaint)return schedule23();
+  const menu39=idleMenu39();
+  if(menu39&&now+.35<lastMenuPaint39+50)return schedule23();
+  lastMenuPaint39=menu39?now:-Infinity;
   nextPaint=(now-nextPaint>paintInterval?now:nextPaint)+paintInterval;
   if(recovering517?.()){prev=now;return schedule23()}
   try{
@@ -1655,7 +1668,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }else{projectViews(dt);tags();bubbles();regularView22=true}
    }
    // Hysteresis avoids repeated allocation on phones during short stalls.
-   if(!prefs.light&&(width<850||mobileDisplay)&&!document.hidden&&sceneDelta>0&&sceneDelta<.25){
+   if(!menu39&&!prefs.light&&(width<850||mobileDisplay)&&!document.hidden&&sceneDelta>0&&sceneDelta<.25){
     lag=sceneDelta>.037?lag+sceneDelta:Math.max(0,lag-2*sceneDelta);
     easy=sceneDelta<.023?easy+sceneDelta:0;
     if((lag>3&&adaptive>.62)||(easy>18&&adaptive<1)){
@@ -1754,6 +1767,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    signal.addEventListener("abort",()=>{if(window.bwPraise22===praise22)delete window.bwPraise22},{once:true});
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
+  await yieldBuild39(signal);
   wheel516=mountWheel516(scene,{signal});
   fair=fairground(scene,prefs);
   player=actor(me,true);
@@ -1771,6 +1785,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   signal.throwIfAborted();water.setLight(prefs.light);
   water.setSky15(window.bwSky15||'auto');
   window.addEventListener('boardwalk-sky15',e=>water.setSky15(e.detail),{signal});
+  await yieldBuild39(signal);
   beach=sandBeach(scene);course=fishingTour(scene);
   town=neighborhood({scene,cam,signal,root,me:meId,m,others,views,player,changeRoom,street,audio,prefs,
     renderer,refresh(){renderer.shadowMap.needsUpdate=true},valid,surface});
@@ -1839,6 +1854,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false),
    transition:()=>{input.cancelRun();input.stand();drive=0;boom=0;cancelAction()}
   };
+  await yieldBuild39(signal);
   mobility682=quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812));
   tidal=tidalRush({...sports674,rushInput:input.rushInput,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   town.petBike22=id=>!room&&mobility682?.petBike22?.(id);
@@ -1846,7 +1862,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    tidal?.busy()||water673?.busy()||launch674?.busy()||vaultStation?.viewing22||town.amenities?.observing||
    isFishing(player?.kind)||tools173.scanning||surf?.voyage?.riding||surf?.patrol?.riding||
    window.hall516?.inside||facade516?.entrySpeed||mobility682?.riding(player)&&!town.petBike22(meId));
+  report(.03);await yieldBuild39(signal);
   streetShop17=shops17({...sports674,town,attach,canvas,cam,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
+  report(.03);await yieldBuild39(signal);
   newBadges20=whatsNew20(scene,signal,root,meId);
   sky683=buildSky683(root,signal,scene);
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
@@ -1858,6 +1876,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      !player.air.flying&&!player.kind&&!surf.wet&&surf.pose==='idle'&&!town.entering});
   position(player,0,true,false);for(const a of others.values())position(a,0,false);
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=support(m.x,m.z,m.y)?.[0]??m.y;
+  await yieldBuild39(signal);
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
    streetShop17,tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
