@@ -2,6 +2,7 @@ import {sunline26} from './sunline26.js';
 import {waterline} from './shore-depth20.js';
 import {coastRise689} from './terrain518.js';
 import {tidalSound} from './tidal-sound.js';
+import {GATE} from './tidal-sim.js';
 import {voiceLines64} from './conversation64.js';
 import {voiceBank,voiceDirector} from './visitor-chatter20.js';
 import {centerZ,radius} from './dock.js?v=7f56554600';
@@ -182,14 +183,15 @@ export function soundscape(signal,settings,ctx,places=null){
  }
  const loops=new Map(),loading=new Set(),retryAt=new Map();
  const hallTheme='breakwater5165',atvTheme='atv-course662';
- let arenaMode='',resumeHall=0;
+ const tidal=tidalSound(ac,master,settings,signal);
+ let arenaMode='',resumeHall=0,exclusive=false;
  // The hall shares the unlocked Boardwalk AudioContext. The fight engine
  // owns its own music while in combat, including a 500 ms fade on return.
  function arena516(mode){
   if(dead||arenaMode===mode)return;
   const t=ac.currentTime;
   if(arenaMode==='fight')resumeHall=t+.52;
-  arenaMode=mode;
+  arenaMode=mode;exclusive=false;tidal.silence();
   for(const bus of [music,arcade,surf]){
    bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(0,t)
   }
@@ -491,12 +493,26 @@ export function soundscape(signal,settings,ctx,places=null){
   const activityTheme=activity==='atv'?atvTheme:activity==='surfboard'?'surf-session655':null;
   wakeMix(t);
   const active=tubeAt!==null?wakeSong:tourAt674!==null?tourKey674:booth?'pier-'+game:fishing?'tackle-shop':menu||activityTheme;
-  const level=activity!=='tidal'&&settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100:0;
-  focusKey=active;
+  // Equal power across the approach. Once inside, neither the lobby
+  // nor a nearby booth can leak through, even on a delayed theme load.
+  const rush=activity==='tidal';
+  const distance=rush?0:outside&&!active&&!activity&&!game?Math.hypot(x-GATE.x,z-GATE.z):Infinity;
+  const u=Math.max(0,Math.min(1,(23-distance)/12)),angle=u*u*(3-2*u)*Math.PI/2;
+  const full=u===1;
+  tidal.music(radio147?0:Math.sin(angle),!radio147&&distance<32);
+  const level=!full&&settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100*Math.cos(angle):0;
+  focusKey=rush?'tidal':active;
   const zone=settle(near,t,active);
   const theme=mix(level?zone:null,active?1:amount,t);
-  music.gain.setTargetAtTime(level*(1-theme),t,level?.54:.12);
-  set(arcade,level);
+  if(full){
+   if(!exclusive)for(const bus of [music,arcade]){
+    bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(0,t)
+   }
+  }else{
+   music.gain.setTargetAtTime(level*(1-theme),t,u?.072:level?.54:.12);
+   arcade.gain.setTargetAtTime(level,t,u?.072:.12)
+  }
+  exclusive=full;
   set(feet,settings.effects*.007);
   // On the track keep only a faint coast bed under the engine.
   const oceanScale=activity==='tidal'?.07:tubeAt!==null?.31:tourAt674!==null?.42:activity==='atv'?.085:activity==='surfboard'?.68:1;
@@ -518,7 +534,7 @@ export function soundscape(signal,settings,ctx,places=null){
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ac.suspend().catch(()=>{});else resume()},{signal});
  function destroy(){
-  if(dead)return;playlist.stop();cycleSound684(null);wing684(0,0);silenceMotor();dead=true;updatePunch676();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
+  if(dead)return;playlist.stop();tidal.destroy();cycleSound684(null);wing684(0,0);silenceMotor();dead=true;updatePunch676();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
   setTimeout(()=>{for(const s of playing)s.stop();master.disconnect();if(!ctx)ac.close().catch(()=>{})},90)
  }
  // Short nonmusical water and line cues on the same effects bus as footsteps.
@@ -855,7 +871,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {thanks26,preparePraise22,tidal:tidalSound(ac,master,settings,signal),cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {thanks26,preparePraise22,tidal,cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

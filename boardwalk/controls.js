@@ -434,6 +434,35 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if(right)endLook()
   });
  }
+ // Keyboard and mouse events already update pressed / jump / rx / ry
+ // synchronously. Sample the active pad between paints as well so a short
+ // jump that starts and ends within one render frame is still seen once.
+ let racing=false,padClock=null;
+ function rushInput(active){
+  racing=active;
+  if(!active){stopRushPad();return}
+  disarm();
+  const pad=BWPad.current();
+  if(pad){padHeld=BWPad.pressed('jump',pad);startRushPad(pad)}
+ }
+ function stopRushPad(){
+  if(padClock!==null)clearInterval(padClock);
+  padClock=null
+ }
+ function startRushPad(pad){
+  if(padClock!==null||!racing||!pad||signal.aborted)return;
+  const index=pad.index??0,revision=BWPad.revision;
+  padClock=setInterval(()=>{
+   if(!racing||paused||blurred||document.hidden||signal.aborted)return stopRushPad();
+   const current=BWPad.current();
+   if(!current||(current.index??0)!==index||revision!==BWPad.revision)return stopRushPad();
+   const down=BWPad.pressed('jump',current);
+   if(down&&!padHeld&&!BWPad.pressed('menu',current)&&!punchReserved(BWPad.button('jump'))&&
+    !document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]'))jump=true;
+   padHeld=down
+  },3)
+ }
+ signal.addEventListener('abort',stopRushPad,{once:true});
  function poll(dt,vehicle=null,boardStep=''){
   const atv=vehicle==='atv',road=vehicle==='road682',ski=vehicle==='ski'||road;
   syncAtvPrefs();
@@ -453,6 +482,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   padIndex=index;padRevision=BWPad.revision;
   // Only the pad that owns the current fetch gesture can change zoom mode.
   const aiming24=!!pad&&!vehicle&&!blocked&&visit()?.world?.()?.town?.padHold24?.(index);
+  if(racing&&!blocked)startRushPad(pad);
   if(pad){
    const live=name=>{
     const button=BWPad.button(name);
@@ -489,7 +519,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    const a=BWPad.movementAxes(pad),d=s.deadzone/100;
    const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
    const centred=!j&&!k,wasRunning=padRun.active;
-   const running=padRun.update(j,k,jogClick,(wasRunning||jogClick)&&!vehicle&&!mx&&!my&&
+   const running=padRun.update(j,k,jogClick,(wasRunning||jogClick)&&!racing&&!vehicle&&!mx&&!my&&
     !pressed.has('ShiftLeft')&&!pressed.has('ShiftRight')&&canAutoPad());
    if(running&&!wasRunning){
     crouch=false;holdStart=null;autoRun=true;indicate();
@@ -526,7 +556,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   }
   const look=clamp(rx,-1,1);
   if((mx||my)&&thumb&&dy<-.85){cancelRun();x=y=0}
-  if(road)disarm();else checkHold();
+  if(road||racing)disarm();else checkHold();
   const sprinting=autoRun||!!thumb&&dy<-.85;
   if(autoRun){x=0;y=-1}else{x+=mx;y+=my}
   if(jump||sprinting)crouch=false;
@@ -543,6 +573,6 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const n=padCarve||surfing||ski?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   if(x||y||rx||ry)window.BW6?.input(!!(x||y),autoRun,Math.abs(rx)+Math.abs(ry)>.0005);rx=ry=0;return result
  }
- return {swim,poll,get weightAxis(){return weightAxis},get freeLook(){return freeLook},get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
+ return {swim,poll,rushInput,get weightAxis(){return weightAxis},get freeLook(){return freeLook},get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
   boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

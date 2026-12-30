@@ -1,7 +1,7 @@
 import {records,awardView,ceremony} from './tidal-show6816.js';
 import * as T from './three.js?v=18a1fb25';
 import {tidalArt} from './tidal-art.js';
-import {courseYaw,stepRunner,createRunner,STAGES,WATER,HZ,FEES,REWARDS,LIMITS,GATE,START} from './tidal-sim.js';
+import {padPose,PADS,stepFall27,courseYaw,stepRunner,createRunner,STAGES,WATER,HZ,FEES,REWARDS,LIMITS,GATE,START} from './tidal-sim.js';
 import {impactDoll} from './tidal-ragdoll.js';
 
 const modes=['Easy','Medium','Hard','Extreme'];
@@ -114,6 +114,8 @@ export function tidalRush(o){
  plate.rotation.x=inset.rotation.x=-Math.PI/2;inset.position.y=.012;marker.add(plate,inset);
  marker.visible=false;scene.add(marker);
  let state='',r,id='',tier=0,seed=0,tick=0,start=0,limit=0,batch=[],pressed=false;
+ let steer=0,tilt=0,lastTurn=0,renderRunner=null;
+ const preview={},previewEvents=[],previewTarget={},slope={};
  let heading=0,face=0,height=0,expire=0,near=false,lastWarm=0,airAge=0,fallAge=0;
  let lastArt=-Infinity,ascent=0,climb=0,fallCarry=0;
  const board=records(scene,signal),ladder={mix:0,step:0};
@@ -152,6 +154,8 @@ export function tidalRush(o){
  const busy=()=>!!state;
  const valid=()=>Math.abs(m.x-GATE.x)<3.18&&Math.abs(m.z-GATE.z)<1.61&&Math.abs(m.y)<.52&&ready();
  function set(s,html='',dialog=false){
+  if(s==='run'||state==='run')o.rushInput?.(s==='run');
+  renderRunner=null;
   state=s;delete el.dataset.frame;el.className='tr6812'+(dialog?' dialog':'');el.innerHTML=html;el.hidden=!html;
   hints='';if(html)bindings();
   if(dialog||s==='submerged'||s==='won'){if(document.pointerLockElement)document.exitPointerLock?.()}
@@ -199,7 +203,7 @@ export function tidalRush(o){
     id=crypto.randomUUID();
     expire=performance.now()+16500;
     set('pending','<section><b>TYDAL RUSH</b><p>Checking your entry…</p></section>',true);
-    if(!send({t:'tidal6812',op:'start',id,tier,course:6816,fee:FEES[tier]}))back('Reconnect before entering TYDAL RUSH.')
+    if(!send({t:'tidal6812',op:'start',id,tier,course:6827,fee:FEES[tier]}))back('Reconnect before entering TYDAL RUSH.')
    }
   }else if(state==='run'&&k==='quit'){
    send({t:'tidal6812',op:'quit',id});back('Run ended. A new '+modes[tier]+' entry costs '+FEES[tier]+' tickets.')
@@ -257,7 +261,7 @@ export function tidalRush(o){
    r=createRunner(tier);seed=msg.seed;limit=LIMITS[tier];
    ascent=msg.ascent;start=performance.now()+ascent;
    tick=0;batch=[];expire=0;airAge=0;fallCarry=0;
-   heading=face=Math.PI/2;climb=0;
+   steer=tilt=lastTurn=0;heading=face=Math.PI/2;climb=0;
    Object.assign(origin,{x:m.x,y:m.y,z:m.z});Object.assign(steps,origin);
    set('ladder','<aside class="ride"><div><small>'+modes[tier]+'</small>Climbing to the start</div><strong>'+clock(limit)+'</strong></aside>');
    return
@@ -293,17 +297,16 @@ export function tidalRush(o){
  }
  function run(now,x,z,jump){
   pressed||=!!jump;
-  const next=Math.floor((now-start)*HZ/1000);
+  const exact=(now-start)*HZ/1000,next=Math.floor(exact);
   if(next>=limit*HZ||next-tick>HZ*1.3){
    send({t:'tidal6812',op:'quit',id});
    return back(next>=limit*HZ?'Time’s up. Choose a difficulty to try again.':'Run interrupted. Return to the gate.')
   }
   while(tick<next&&state==='run'){
-   const c=Math.cos(heading),s=Math.sin(heading);
+   const c=Math.cos(heading+steer),s=Math.sin(heading+steer);
    const ax=Math.round(100*clamp(c*x-s*z,-1,1)),az=Math.round(100*clamp(s*x+c*z,-1,1));
    batch.push(ax,az,+pressed);
    stepRunner(r,{x:ax/100,z:az/100,jump:pressed},dtStep,(seed+(++tick)*r.rate)/HZ);
-   if(r.y<3&&!r.grounded){r.x=clamp(r.x,99.1,176.9);r.z=clamp(r.z,5.1,54.9)}
    pressed=false;
    heading+=angle(courseYaw(r),heading)*turnGain;
    if(!r.hit)face+=angle(r.yaw,face)*faceGain;
@@ -323,43 +326,63 @@ export function tidalRush(o){
     set('check','<aside>Confirming finish…</aside>')
    }
   }
-  if(state==='run')draw()
+  if(state==='run'){
+   // Show the current partial step at high refresh, without scoring it,
+   // sending speculative input or firing effects twice.
+   renderRunner=null;
+   const fraction=exact-tick;
+   if(fraction>.001){
+    const c=Math.cos(heading+steer),s=Math.sin(heading+steer);
+    Object.assign(preview,r,{target:previewTarget,events:previewEvents});
+    stepRunner(preview,{x:Math.round(100*clamp(c*x-s*z,-1,1))/100,z:Math.round(100*clamp(s*x+c*z,-1,1))/100,jump:pressed},fraction/HZ,(seed+exact*r.rate)/HZ);
+    if(!preview.hit&&!preview.wet&&!preview.finished)renderRunner=preview
+   }
+   draw()
+  }
  }
  function enterSteps(now){
   const u=clamp(1-(start-now)/ascent,0,1);
   const segment=(a,b)=>clamp((u-a)/(b-a),0,1);
-  const approach=smooth(segment(0,.14)),lift=segment(.14,.76),exit=smooth(segment(.745,.835)),jog=smooth(segment(.81,1));
+  const approach=smooth(segment(0,.14)),h=segment(.11,.72);
+  // Constant climb speed between short acceleration and braking ramps.
+  const lift=(h<.1?5*h*h:h>.9?.9-5*(1-h)**2:h-.05)/.9;
+  const exit=smooth(segment(.702,.8)),jog=smooth(segment(.765,1));
   climb=u;
   steps.x=origin.x+(102.425-origin.x)*approach+.96*exit+(START.x-103.385)*jog;
   steps.y=GATE.y+(START.y-GATE.y)*lift+.09*Math.sin(exit*Math.PI);
   steps.z=origin.z+(START.z-origin.z)*approach;
-  ladder.mix=smooth(segment(.09,.155))*(1-smooth(segment(.745,.815)));
-  ladder.step=30*lift;
+  ladder.mix=smooth(segment(.07,.16))*(1-smooth(segment(.69,.78)));
+  ladder.step=8*lift;
   height=steps.y;
-  heading=face=Math.PI*.5*(1-smooth(segment(.825,1)));
+  heading=face=Math.PI*.5*(1-smooth(segment(.69,1)));
   if(now<start)return;
+  lock(false);
   set('run','<aside><div><small></small><span></span></div><strong></strong><em class="jump16"></em><button data-do="quit">Quit</button></aside>');
-  sound.run(true);lock(false);draw()
+  sound.run(true);draw()
  }
  function fallStep(dt,now){
-  if(state==='fall'){
-   fallAge+=dt;r.vy-=16.6*dt;
-   const drag=Math.exp(-1.45*dt);r.vx*=drag;r.vz*=drag;r.y+=r.vy*dt;
-   r.x=clamp(r.x+r.vx*dt,99.1,176.9);r.z=clamp(r.z+r.vz*dt,5.1,54.9);
-   if(r.y<=WATER)lost()
+  if(state==='fall'||state==='submerged'&&!r.wet){
+   fallAge+=dt;
+   stepFall27(r,dt,(seed+(tick+fallAge*HZ)*r.rate)/HZ);
+   r.doll.floor27=r.grounded;
+   if(r.y<=WATER){r.doll.floor27=false;lost()}
   }else if(state==='sink'||state==='submerged'){
    fallAge+=dt;
    r.vy+=(-r.vy*7+(WATER-2.65-r.y)*15)*dt;
    r.y+=r.vy*dt;r.x=clamp(r.x+r.vx*dt,99.1,176.9);r.z=clamp(r.z+r.vz*dt,5.1,54.9);
    r.vx*=Math.exp(-4*dt);r.vz*=Math.exp(-4*dt);
   }
-  if(state==='sink'&&r.y<WATER-2.02){
+  if(state==='sink'&&r.y<WATER-2.02||state==='fall'&&(r.grounded&&fallAge>.65||fallAge>2.2)){
    expire=now+3000;
    set('submerged','<section class="lost"><b>Out of the running</b><p>Back to the gate in <strong>3</strong> seconds</p><button class="hot" data-do="respawn">Respawn</button></section>')
   }
  }
- function update(dt,x,z,jump){
+ function update(dt,x,z,jump,dx=0,dy=0){
   const now=performance.now(),t=(Number.isFinite(window.bwClock518)?window.bwClock518+now:Date.now())/1000;
+  if(state==='run'){
+   if(dx||dy){steer=angle(steer+dx,0);tilt=clamp(tilt+dy,-.58,.68);lastTurn=now}
+   else if(now-lastTurn>950){const ease=Math.exp(-3.8*dt);steer*=ease;tilt*=ease}
+  }
   const dist=Math.hypot(m.x-GATE.x,m.z-GATE.z);
   // Load while the player is still on the pier. The request is coalesced and cached.
   if(dist<145&&!r)board.load();
@@ -402,7 +425,7 @@ export function tidalRush(o){
   if(active||dist<185||watching){
    if(now-lastArt+.1>=interval){
     const phase=!r?t:state==='ladder'?seed/HZ+(now-start)/1000:
-     (seed+(state==='run'?tick:(now-start)*HZ/1000)*r.rate)/HZ;
+     (seed+(state==='run'&&!renderRunner?tick:(now-start)*HZ/1000)*r.rate)/HZ;
     art.tick(phase,t,r?.rate??1);lastArt=now
    }
   }
@@ -415,7 +438,7 @@ export function tidalRush(o){
   }
  }
  function pre(a){
-  const local=a===player,j=local?r:remote.get(a.id);
+  const local=a===player,j=local?renderRunner||r:remote.get(a.id);
   if(a.model?.group){
    if(j?.doll)a.model.group.userData.tidalDoll=j.doll;
    else delete a.model.group.userData.tidalDoll
@@ -434,7 +457,13 @@ export function tidalRush(o){
   // Animation only. Neither equipment nor the pose reaches stepRunner.
   const flare=air&&!j.hit&&!j.wet&&!j.goal?.hit&&!j.goal?.wet?
    clamp(age/.12,0,1)*(.70+.30*clamp((vy+5)/9,0,1)):0;
-  return {walk:air?0:local?Math.hypot(j.vx,j.vz):j.goal.speed,air:{flying:air,v:vy,age,lift:air?.44:0,land:0,tidalFlare:flare}}
+  let tidalGround27;
+  if(!air&&!j.doll){
+   const a=Math.PI-face,c=Math.cos(a),s=Math.sin(a);
+   const k=local&&PADS[j.support]?padPose(PADS[j.support],(seed+(j===r?tick:(lastArt-start)*HZ/1000)*j.rate)/HZ,slope,j.rate):null;
+   tidalGround27={x:k?k.sx*c-k.sz*s:0,z:k?k.sx*s+k.sz*c:0,lift:.025}
+  }
+  return {walk:air?0:local?Math.hypot(j.vx,j.vz):j.goal.speed,air:{flying:air,v:vy,age,lift:air?.44:0,land:0,tidalFlare:flare,tidalGround27}}
  }
  function move(a,j,yaw){
   if(!a)return;
@@ -446,19 +475,19 @@ export function tidalRush(o){
  function place(cam,dt){
   for(const [who,a] of remote)move(others.get(who),a,a.yaw);
   if(!r)return false;
-  const climbing=state==='ladder',body=climbing?steps:r;
+  const climbing=state==='ladder',body=climbing?steps:renderRunner||r;
   move(player,body,face);
   if(show){show.draw(cam,r,performance.now(),lastRaceLens);return true}
-  const s=Math.sin(heading),c=Math.cos(heading);
+  const s=Math.sin(heading+steer),c=Math.cos(heading+steer);
   const lost=r.hit||r.wet,drag=r.wet?.66:1;
   height+=(body.y-height)*(1-Math.exp(-dt*(lost?9:5.4)));
   const back=(cam.aspect<.85?6.95:5.45)*drag;
-  const onLadder=climbing?1-smooth(clamp((climb-.77)/.22,0,1)):0;
+  const onLadder=climbing?1-smooth(clamp((climb-.66)/.34,0,1)):0;
   // Keep the lens below the marquee until it clears the back edge,
   // then ease out to race distance as we turn on the top landing.
   const offset=back+(3.23-back)*onLadder;
   cam.position.set(body.x-s*offset,height+(lost?3.5:3.8)-onLadder*1.02,body.z+c*offset);
-  cam.lookAt(body.x+s*1.33,height+.52+onLadder*.93,body.z-c*1.33);cam.updateMatrixWorld();
+  cam.lookAt(body.x+s*1.33,height+.52+onLadder*.93-tilt*5,body.z-c*1.33);cam.updateMatrixWorld();
   lastRaceLens.position.copy(cam.position);lastRaceLens.quaternion.copy(cam.quaternion);
   return true
  }

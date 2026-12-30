@@ -1,24 +1,48 @@
-// Decode on approach. A delayed fetch may warm the buffers, but never
-// starts a song after a fall, exit, reconnection or world teardown.
+// The lobby mixer owns the theme envelope. Race state owns only the
+// motor and event cues, so retries and the ladder never rewind the song.
 export function tidalSound(ac,master,prefs,signal){
- const empty={warm(){},run(){},event(){},frame(){}};
+ const empty={warm(){},run(){},event(){},frame(){},music(){},silence(){},destroy(){}};
  if(!ac||!master)return empty;
  function bus(){const b=ac.createGain();b.gain.value=0;b.connect(master);return b}
  const song=bus(),fx=bus(),clips={},pending=new Set();
- let playing=false,source=null,next=0,motor=null,phase=0;
+ const retryAt={};
+ let dead=false,playing=false,source=null,next=0,motor=null,phase=0;
+ let songLevel=0,release=0;
  const buffer=ac.createBuffer(1,ac.sampleRate*1.5,ac.sampleRate),noise=buffer.getChannelData(0);
  for(let i=0;i<noise.length;i++)noise[i]=Math.random()*2-1;
  function sample(name,path=fx,loop=false){
-  if(!clips[name]||signal.aborted)return;
+  if(!clips[name]||signal.aborted||dead)return;
   const s=ac.createBufferSource();s.buffer=clips[name];s.loop=loop;s.connect(path);s.start();return s
  }
  function warm(){
+  if(dead||signal.aborted)return;
   for(const name of ['theme','cheer','groan']){
-   if(pending.has(name)||clips[name])continue;
+   if(pending.has(name)||clips[name]||ac.currentTime<retryAt[name])continue;
    pending.add(name);
    fetch(new URL('tidal-'+name+'.mp3',import.meta.url),{signal}).then(r=>{if(r.ok)return r.arrayBuffer();throw Error('audio')})
-    .then(buf=>ac.decodeAudioData(buf)).then(b=>{if(!signal.aborted)clips[name]=b}).catch(()=>{}).finally(()=>pending.delete(name))
+    .then(buf=>ac.decodeAudioData(buf)).then(b=>{if(!dead&&!signal.aborted)clips[name]=b})
+    .catch(()=>{retryAt[name]=ac.currentTime+8}).finally(()=>pending.delete(name))
   }
+ }
+ function silence(){
+  const t=ac.currentTime;
+  song.gain.cancelScheduledValues(t);song.gain.setValueAtTime(0,t);songLevel=0;
+  if(source){source.stop();source.disconnect();source=null}
+ }
+ // Start only here, never in the async decoder. A late response cannot
+ // start a track after the player has walked back out of the sound zone.
+ function music(weight,approach=false){
+  if(dead||signal.aborted)return;
+  const t=ac.currentTime;
+  const volume=prefs.muted||prefs.master===0?0:(prefs.music??70)*.0058;
+  if(volume&&(approach||weight))warm();
+  if(weight&&volume&&ac.state==='running')source??=sample('theme',song,true);
+  const level=source?weight*volume:0;
+  if(level!==songLevel){
+   songLevel=level;song.gain.setTargetAtTime(level,t,.072);
+   if(!level)release=t+1.25
+  }
+  if(source&&!level&&t>=release)silence()
  }
  function sweep(type,lo,hi,duration,volume,delay=0){
   const at=ac.currentTime+delay,env=ac.createGain();
@@ -36,7 +60,7 @@ export function tidalSound(ac,master,prefs,signal){
   s.start(at);s.stop(at+duration+.01)
  }
  function event(k){
-  if(signal.aborted)return;
+  if(dead||signal.aborted)return;
   if(k==='splash'){
    sweep('noise',370,180,1.31,1.3);sweep('noise',5200,1370,1.32,.71,.105);
    for(let i=0;i<19;i++)sweep('sine',165+Math.random()*540,700+Math.random()*950,.09,.065,Math.random()*.69);
@@ -53,17 +77,17 @@ export function tidalSound(ac,master,prefs,signal){
   if(k==='stage'){sweep('sine',880,880,.18,.23);sweep('sine',1320,1320,.34,.25,.09)}
  }
  function run(on){
+  if(dead)return;
   playing=on;
   if(!on){
-   source?.stop();source=null;motor?.stop();motor=null;next=0
+   motor?.stop();motor=null;next=0
   }else{warm();ac.resume().catch(()=>{})}
  }
  function frame(r){
+  if(dead||signal.aborted)return;
   const t=ac.currentTime;
   fx.gain.setTargetAtTime((prefs.effects??70)*.006,t,.045);
-  song.gain.setTargetAtTime((prefs.music??70)*.0058,t,.05);
   if(!playing||!r)return;
-  source??=sample('theme',song,true);
   if(!motor){
    motor=ac.createOscillator();motor.type='triangle';
    const g=ac.createGain();g.gain.value=.065;g.connect(fx);motor.connect(g);motor.start()
@@ -79,6 +103,10 @@ export function tidalSound(ac,master,prefs,signal){
    }
   }
  }
- signal.addEventListener('abort',()=>{run(false);song.disconnect();fx.disconnect()},{once:true});
- return {run,event,warm,frame}
+ function destroy(){
+  if(dead)return;
+  run(false);silence();dead=true;song.disconnect();fx.disconnect()
+ }
+ signal.addEventListener('abort',destroy,{once:true});
+ return {run,event,warm,frame,music,silence,destroy}
 }

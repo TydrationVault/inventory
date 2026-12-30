@@ -1,8 +1,9 @@
+import {turbines27} from './rush-turbines27.js';
 import {raceFrame} from './rush-marquee26.js';
 import {signTexture,printLayer} from './sign-resolution.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
-import {WATER,PADS,STAGES,FINISH_TILE,SWEEPS,PUNCHES,SWINGS,SWING_LENGTH,padPose,punchZ,sweepAngle,swingAngle,ripEdge,gust} from './tidal-sim.js';
+import {WATER,PADS,STAGES,FINISH_TILE,SWEEPS,PUNCHES,SWINGS,SWING_LENGTH,padPose,punchZ,sweepAngle,swingAngle,ripEdge,SIGN_PANELS,COURSE_POSTS} from './tidal-sim.js';
 const {sin,cos,PI,hypot}=Math,half=PI/2;
 const red=0xf41636,berry=0x9a0f38,blue=0x165bf0,deep=0x163591,ink=0x082342,teal=0x12cbe1,
  white=0xfafff6,gold=0xffbe19,silver=0x9ab9cf,steel=0x45617f,lime=0xa6f728;
@@ -154,16 +155,7 @@ function scoreboard(root){
  logo(g);
  g.textAlign='center';g.textBaseline='middle';
  panel(gateX-.306,gateY,gateZ,-half,8.4,2.36,0,0,1024,288);
- const by=kind=>PADS.filter(p=>p.kind===kind);
- const tag=(p,dx,dz,yaw,lift=1.85)=>[p.x+dx,p.y+lift,p.z+dz,yaw];
- const panels=[
-  tag(by('piston')[1],-3.47,0,half),tag(by('ball')[1],2,-4.71,0),
-  tag(by('turn')[0],2.46,-4.1,0),tag(by('spring')[0],0,-4.1,0),
-  tag(by('sweep')[0],5.83,0,-half),tag(by('wall')[0],0,2.54,PI,3.128),
-  tag(by('beam')[0],0,3.632,PI,4.66),tag(by('roller')[1],0,-3.2,0,2.15),
-  tag(by('slide')[0],-3.65,0,half),tag(by('shuttle')[1],0,5.01,PI),
-  tag(by('blade')[0],1.73,5.01,PI),tag(by('sweep')[1],0,5.12,PI)
- ];
+ const panels=SIGN_PANELS;
  for(const [i,p] of panels.entries()){
   const x=(i%2)*512,y=288+Math.floor(i/2)*98;
   paint(x,y,512,98);
@@ -417,34 +409,21 @@ export function tidalArt(scene,signal){
 
  // Build each fixture in moving local coordinates once. Collision queries
  // and the drawing pass call the same phase functions in tidal-sim.
+ for(const args of COURSE_POSTS)post(...args);
  for(const p of PADS){
   const {x:X,y:Y0,z:Z,w,d,i,kind}=p,rotor=kind==='turn'||kind==='blade',sliding=kind==='slide';
   const c=i%2?blue:red;
-  if(kind==='wall'||kind==='beam'){
-   for(const s of [-1,1])post(X+s*(w/2-.72),Z,Y0-.3)
-  }else if(kind==='slide'){
-   for(const s of [-1,1])post(X,Z+s*d*.37,Y0-.31-s*.755)
-  }else if(kind==='shuttle'){
-   for(const s of [-1,1])post(X,Z+s*1.92,Y0-1.1,.1,.25);
+  if(kind==='shuttle'){
    box(X,Y0-1.2,Z,.5,.4,5.29,deep);
    for(const s of [-1,1])tube(X+s*.17,Y0-1,Z-2.54,X+s*.17,Y0-1,Z+2.54,.094,silver)
-  }else if(kind==='roller'){
-   for(const s of [-1,1])post(X+s*.91,Z,Y0-1.16,.01,.32)
   }else if(kind==='ball'){
-   post(X,Z,Y0-w+.11,0,.66);
    can(X,2.23,Z,1.11,2.18,berry);can(X,3.03,Z,1.22,.25,white)
   }else if(kind==='spring'){
-   post(X,Z,Y0-.54);
    box(X+.486,Y0-1.27,Z,1.763,.227,1.982,deep);
    for(const s of [-1,1])can(X+.91,Y0-.817,Z+s*.708,.23,1.03,steel)
-  }else if(kind==='piston'){
-   post(X,Z,Y0-1.46,.06,.596)
-  }else{
-   post(X,Z,Y0-.44,.09,kind==='sweep'?.91:.644);
-   if(kind==='hub'||kind==='finish'||kind==='sweep')for(const s of [-1,1]){
-    tube(X,1.66,Z,X+s*w*.33,Y0-.37,Z,.137,deep);
-    tube(X,1.68,Z,X,Y0-.37,Z+s*d*.38,.136,deep)
-   }
+  }else if(kind==='hub'||kind==='finish'||kind==='sweep')for(const s of [-1,1]){
+   tube(X,1.66,Z,X+s*w*.33,Y0-.37,Z,.137,deep);
+   tube(X,1.68,Z,X,Y0-.37,Z+s*d*.38,.136,deep)
   }
   const cache={};
   if(kind!=='hub'&&kind!=='finish'&&kind!=='beam'&&kind!=='wall'&&kind!=='sweep'){
@@ -555,32 +534,8 @@ export function tidalArt(scene,signal){
    }
    rig=null
   }else if(sliding){
-   // Two opposed banks of ducted fans. Bright streamers grow with
-   // the impulse and make the point of the wind change legible.
-   for(const s of [-1,1]){
-    const x=X-s*(w*.5+.885),y=Y0+.66+s*.51,z=Z-s*d*.25;
-    post(x,z,y-.38,.08,.255);
-    can(x,y,z,1.574,.828,blue,0,0,half);
-    can(x+s*.375,y,z,1.662,.204,white,0,0,half);
-    can(x+s*.484,y,z,1.436,.035,ink,0,0,half);
-    can(x+s*.557,y,z,.378,.206,gold,0,0,half);
-    animate((o,t)=>{
-     o.position.set(x+s*.523,y,z);
-     o.rotation.x=s*t*8.71
-    });
-    for(let i=0;i<3;i++)box(0,0,0,.05,1.29,.151,teal,0,i*PI/3);
-    rig=null;
-    animate((o,t)=>{
-     const wind=gust(p,z,t);
-     o.position.set(x+s*.665,y,z);
-     o.scale.x=.05+(.26+.82*(Math.abs(wind)-.64)/.36)*activeRate
-    });
-    for(let i=-1;i<=1;i++){
-     led(s*.42,i*.263,i*.18,.71,.042,.05,white);
-     led(s*.99,i*.263,i*.18,.237,.042,.05,teal)
-    }
-    rig=null
-   }
+   const wind=turbines27(root,p,post);
+   updates.push(t=>wind(t,activeRate))
   }
  }
  for(const h of SWEEPS){

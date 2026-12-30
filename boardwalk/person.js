@@ -71,7 +71,37 @@ function profile67(A){
  soles67.set(A,profile);
  return profile
 }
-function stride(v,phase,k,run,span,pace){
+// A plane in avatar space, evaluated on the same deformed sole as the
+// shader. Pull the plane back through each joint once. This keeps both the
+// pivot and the competitive hitbox independent of footwear and body size.
+function contact27(mesh){
+ const {position,weights,ids,motion516}=mesh.geometry.attributes;
+ const points=[],seen=new Uint8Array(position.count);
+ for(const i of mesh.geometry.index.array){
+  if(seen[i]||motion516?.array[i*4]||(mesh.name==='body'&&position.getY(i)>.2))continue;
+  seen[i]=1;points.push(i)
+ }
+ const b=mesh.material.uniforms.bones.value,plane=new Float32Array(b.length/3);
+ const w=weights.array,j=ids.array,p=position.array;
+ return ({x,z})=>{
+  for(let i=0,k=0;i<b.length;i+=12,k+=4){
+   for(let n=0;n<4;n++)plane[k+n]=b[i+n+4]-x*b[i+n]-z*b[i+n+8]
+  }
+  let low=Infinity;
+  for(let k=0;k<points.length;k++){
+   const i=points[k],a=i*3;
+   let h=0;
+   for(let q=i*4;q<i*4+4;q++){
+    if(!w[q])continue;
+    const m=j[q]*4;
+    h+=w[q]*(p[a]*plane[m]+p[a+1]*plane[m+1]+p[a+2]*plane[m+2]+plane[m+3])
+   }
+   low=Math.min(low,h)
+  }
+  return low
+ }
+}
+function stride(v,phase,k,run,span,pace,grade){
  if(k<.0001)return;
  const W=v.W,r=rig(v.body),a=phase*tau;
  const rotate=(bone,axis,angle)=>{
@@ -119,7 +149,10 @@ function stride(v,phase,k,run,span,pace){
   const footZ=strike+span*(ease(flight)-p);
   const footX=g*(.073-.015*run+.019*recovery);
   const rest=v.support67[g===1?0:1];
-  plant67(v,r,s,g,mix(rest[0],footX,k),heelY+swingHeight*drive*k,mix(rest[1],footZ,k)+push,pitch,mix(rest[2],g*(.049-.044*run),k));
+  const x=mix(rest[0],footX,k),z=mix(rest[1],footZ,k)+push;
+  // Bend the leading knee into the bank before correcting residual toe contact.
+  const bank=grade?Math.max(0,grade.x*x+grade.z*z):0;
+  plant67(v,r,s,g,x,heelY+swingHeight*drive*k+bank,z,pitch,mix(rest[2],g*(.049-.044*run),k));
   const swing=g*Math.cos(stepPhase-.136),front=.5-.5*swing;
   const theta=(.121+.298*run+(.323+.391*run)*swing)*drive;
   const flex=.244+(.184+1.031*run-(.116-.072*run)*g*Math.cos(stepPhase-.49))*drive;
@@ -444,6 +477,7 @@ export async function person(avatar,signal,visitor=false){
  const gestures=actions(v,r,group);
  const contactShadow=groundContact(group,v,r);
  const floorY=group.position.y;
+ let soleProbe27,soleLift27=0;
  v.deckFloor651=floorY+.105;
  let capeFlare=0,landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
  const calm516=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -458,6 +492,7 @@ export async function person(avatar,signal,visitor=false){
  }
  let phase=.25,blend=0,run=0,pace=1,lead=1,wasFlying=false;
  function update(dt,distance,speed=dt>0?distance/dt:0,air,low=0){
+  if(soleLift27)group.position.y=floorY;
   v.life+=dt;v.t=v.life;
   // Compass and rescue lessons transmit a paddle action, not a rental.
   // Animate both peers from the same shallow-water crossing, keeping
@@ -557,7 +592,8 @@ export async function person(avatar,signal,visitor=false){
   if(task&&v.task67>.9999)v.task67=1;
   if(!task&&v.task67<.0001)v.task67=0;
   v.locomotion=blend;pose(v);
-  stride(v,phase,weight*(1-lift),run,span,pace);
+  const grade=air?.tidalGround27;
+  stride(v,phase,weight*(1-lift),run,span,pace,grade);
   jumpPose(v,air,lift,lead);
   gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);
 
@@ -604,6 +640,12 @@ export async function person(avatar,signal,visitor=false){
     mesh.matrixWorldNeedsUpdate=true
    }
   }
+  if(grade){
+   soleProbe27??=contact27(shoe?.skin&&group.getObjectByName('shoes')||group.getObjectByName('body'));
+   const lift=grade.lift-floorY-scale*soleProbe27(grade);
+   soleLift27=Math.max(grade.lift,lift,soleLift27*Math.exp(-dt*30))
+  }else soleLift27=air?.tidalFlare!=null&&!data.tidalDoll?Math.max(0,soleLift27-1.8*dt):0;
+  if(soleLift27)group.position.y=floorY+soleLift27;
   contactShadow(water||immersion>.1,mounted515,air);
   return contact;
  }

@@ -21,8 +21,8 @@ export function impactDoll(hit,yaw){
   const axis=new V(c*vz+s*vx,2.1,s*vz-c*vx).normalize().multiplyScalar(5.7+Math.min(4,Math.hypot(vx,vz)*.37));
   if(road){
    axis.set(5.45+road.energy*2.8,road.side*.92,road.side*(1.35+road.energy*.66));
-   pads=b.names.map(n=>/Hips|Spine/.test(n)?.143:n==='Head'?.155:/UpLeg|Leg|Arm|Shoulder|Neck/.test(n)?.092:/Toe|Hand/.test(n)?.048:.073)
   }
+  pads=b.names.map(n=>/Hips|Spine/.test(n)?.143:n==='Head'?.155:/UpLeg|Leg|Arm|Shoulder|Neck/.test(n)?.092:/Toe|Hand/.test(n)?.048:.073)
   old=points.map((p,i)=>{
    const whip=/Hand|ForeArm|Toe|Foot/.test(b.names[i])?2.5:.32;
    v.crossVectors(axis,d.subVectors(p,center)).addScaledVector(tmp.set(Math.sin(i*2),Math.cos(i*4),Math.sin(i*5)),span*whip);
@@ -45,7 +45,7 @@ export function impactDoll(hit,yaw){
   link(r.i.LeftLeg,r.i.RightLeg,.44,3.3);
   link(r.i.LeftArm,r.i.RightArm,.87,1.18)
  }
- function solve(wet){
+ function solve(wet,floor){
   if(road)elapsedRoad+=dt;
   for(let i=0;i<points.length;i++){
    const p=points[i],q=old[i];
@@ -76,13 +76,15 @@ export function impactDoll(hit,yaw){
   }
   d.subVectors(rest[hip],points[hip]);
   if(road)d.y=0;
-  for(let i=0;i<points.length;i++){points[i].add(d);old[i].add(d)}
+  for(let i=0;i<points.length;i++){points[i].add(d);old[i].add(d);
+   if(floor&&points[i].y<pads[i])points[i].y=old[i].y=pads[i]
+  }
  }
  return {wet:false,apply(W,r,b,elapsed){
   if(!rig||road&&rig!==b)bind(W,r,b);
   if(rig!==b)return;
   remaining+=Math.min(.09,elapsed);
-  while(remaining>=dt){solve(this.wet);remaining-=dt}
+  while(remaining>=dt){solve(this.wet,this.floor27);remaining-=dt}
   for(let i=0;i<b.n;i++){
    const j=child[i]>=0?child[i]:b.parent[i];
    if(j<0)continue;

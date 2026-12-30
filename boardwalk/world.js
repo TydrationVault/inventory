@@ -1016,7 +1016,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(!tidal?.running()&&!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
    const ride=surf?.patrol;
    const activity=!room&&!tour&&(ride?.vehicle==='atv'||ride?.vehicle==='surfboard'&&!ride.state?.boardStep)?ride.vehicle:null;
-   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,tidal?.active()?'tidal':activity);
+   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,tidal?.busy()?'tidal':activity);
   }
   return landed
  }
@@ -1161,8 +1161,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   if(dead||signal.aborted)return;
   // Allow high-refresh phones to draw every active course frame. The
   // fixed-step runner still advances at 120 Hz on slower displays.
-  const paintInterval=tidal?.running()||mobility682?.cycling22()?Math.min(worldInterval,1000/120):worldInterval;
-  if(now+.35<nextPaint)return schedule23();
+  const paintInterval=tidal?.running()&&worldInterval<5?0:tidal?.running()||mobility682?.cycling22()?Math.min(worldInterval,1000/120):worldInterval;
+  if(paintInterval&&now+.35<nextPaint)return schedule23();
   nextPaint=(now-nextPaint>paintInterval?now:nextPaint)+paintInterval;
   if(recovering517?.()){prev=now;return schedule23()}
   try{
@@ -1180,8 +1180,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }
    syncSafety676(now);water673?.update(dt);launch674?.update(dt);
    let [x,z,dx,dy,jog,jump]=input.poll(dt,mobility682?.driving()?'road682':surf.patrol.vehicle,surf.patrol.state?.boardStep);
+
+   tidal?.update(dt,x,z,jump,dx,dy);
    streetShop17?.tick(dt);
-   tidal?.update(dt,x,z,jump);
    if(tidal?.busy())x=z=dx=dy=jump=jog=drive=0;
    if(mobility682)yaw=mobility682.step(dt,x,z,jump,yaw);
    const grab=player.punchCatch672,fall=player.punchRecoil669;
@@ -1732,7 +1733,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    transition:()=>{input.cancelRun();input.stand();drive=0;boom=0;cancelAction()}
   };
   mobility682=quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812));
-  tidal=tidalRush({...sports674,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
+  tidal=tidalRush({...sports674,rushInput:input.rushInput,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   town.petBike22=id=>!room&&mobility682?.petBike22?.(id);
   town.petStow22=()=>!!(current||tour||arcade||job||race?.competing||spin?.a===player||itemStage517?.packet()||
    tidal?.busy()||water673?.busy()||launch674?.busy()||vaultStation?.viewing22||town.amenities?.observing||
