@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import {beachBeds} from './seat-layout.js';
 import {shoreGulls} from './beach.js?v=7f56554600';
 import {sandRise} from './coast-tide.js';
@@ -27,7 +28,7 @@ function beachGuests(scene,signal,person,dispose,contact){
   try{
    const seat=role==='lounger'?beachBeds[i]:null;
    if(seat){x=seat.x;z=seat.z;yaw=seat.angle}
-   const a=await person({top:'tee',bottom:'shorts',shoes:'sandals',...look},signal,true);
+   const a=await person(styleVisitor(look,i+30,'shore'),signal,true);
    if(signal.aborted){dispose(a.group);return}
    const root=new T.Group(),pose={age:0,role,seat};
    a.group.userData.beachPose=pose;

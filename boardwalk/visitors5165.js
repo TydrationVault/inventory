@@ -516,7 +516,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   const locals=[me];
   if(others)for(const a of others.values())if(a.pivot?.visible!==false&&a.pivot?.position)locals.push(a.pivot.position);
   self?.nudge25?.attach(walkers);
-  speech.start(time,quiet,cam,self?!!self.busy||!!self.nudge25?.reacting:quiet,me);
+  speech.start(time,quiet,cam,self?!!self.busy||!!self.nudge25?.reacting:quiet,me,self?.dog);
   drive(dt,me,others,time);
   social.tick(time,dt,cam,me,quiet,self);
   remainder+=dt;

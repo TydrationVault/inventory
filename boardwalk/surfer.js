@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import {staff32} from './staff32.js';
 import {bindHead24} from './nameplates24.js';
 import {shoreDepth} from './shore-depth20.js';
@@ -368,9 +369,9 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
  const shadow=new T.Mesh(new T.CircleGeometry(.36,16),new MeshStandardMaterial({color:ink,opacity:.27,transparent:true,depthWrite:false}));
  shadow.position.y=.016;shadow.rotation.x=-PI/2;shadow.scale.y=.79;kai.add(shadow);
  let model,animate,stopped=false,near=false,wave=0;
- person({body:'masc',build:'athletic',skin:'#bd7950',hair:'wavy',hairColor:'#f6cf7a',mouth:'grin',
+ person(styleVisitor({body:'masc',build:'athletic',skin:'#bd7950',hair:'wavy',hairColor:'#f6cf7a',mouth:'grin',
    top:'tank',topColor:'#09a8aa',accent:'#ffe2a5',bottom:'shorts',bottomColor:'#f45b39',neck:'pendant',
-   glasses:'shades',glassesColor:'#133040',shoes:'sandals',shoeColor:'#422736'},signal).then(p=>{
+   glasses:'shades',glassesColor:'#133040',shoes:'sandals',shoeColor:'#422736'},20,'surf'),signal).then(p=>{
   if(stopped||signal?.aborted){dispose(p.group);return}
   animate=staff32(p,signal);model=p;kai.add(p.group);refresh?.()
  }).catch(e=>{if(!signal?.aborted)console.warn('Surfer',e.message)});

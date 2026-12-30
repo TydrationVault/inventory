@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import {bindHead24} from './nameplates24.js';
 import {rodAngle23} from './grip23.js';
 import {pierY} from './promenade-layout.js';
@@ -205,7 +206,7 @@ export async function pier(scene,signal){
  const stand=new T.Group();stand.position.set(shop.x,pierY,shop.z);stand.rotation.y=shop.yaw;scene.add(stand);stand.name='Bait and tackle';
  // The stall artwork and bait access still share the same counter.
  fishingPlates(scene);
- const npc=await person({body:'masc',hat:'cap',hatColor:'#e18d33',hair:'short',facial:'none',hairColor:'#463122',skin:'#ca8e67',top:'hoodie',topColor:'#136779',bottom:'jeans',shoes:'sneakers'},signal);
+ const npc=await person(styleVisitor({body:'masc',hat:'cap',hatColor:'#e18d33',hair:'short',facial:'none',hairColor:'#463122',skin:'#ca8e67',top:'hoodie',topColor:'#136779',bottom:'jeans',shoes:'sneakers'},19,'fishing'),signal);
  signal.throwIfAborted();
  const keeper=new T.Group();keeper.name='Marlow • Keeper';
  // The timber platform is 27 cm above the pier. Use the service frame

@@ -3,7 +3,7 @@ import {waterline} from './shore-depth20.js';
 import {coastRise689} from './terrain518.js';
 import {tidalSound} from './tidal-sound.js';
 import {GATE} from './tidal-sim.js';
-import {voiceLines64} from './conversation64.js';
+import {voiceLines64,conversation40} from './conversation64.js';
 import {voiceBank,voiceDirector} from './visitor-chatter20.js';
 import {centerZ,radius} from './dock.js?v=7f56554600';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
@@ -839,23 +839,26 @@ export function soundscape(signal,settings,ctx,places=null){
   return eq
  }
  const reaction=voiceDirector(),hostTone=tone(feet);
- const line64=voiceLines64(),pending64=new Set();
+ const line64=voiceLines64(),context40=conversation40(),pending64=new Set();
  const unavailable64=new Set();
- function passerby64(voice,volume){
+ function passerby64(voice,volume,topic='hello'){
   if(!visitorOpen||dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
      ac.state!=='running'||focusKey||arenaMode||ac.currentTime<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat))return false;
-  const key=line64(voice);
+  let cue=context40(voice,topic);
+  if(cue&&unavailable64.has(cue.key))cue=null;
+  const key=cue?.key||line64(voice);
   if(!key)return false;
   if(!clips[key]){
-   if(unavailable64.has(key)){line64(voice,true);return false}
+   if(unavailable64.has(key)){line64(voice,true);context40(voice,topic,true);return false}
    if(!pending64.has(key)){
     pending64.add(key);
     load(key).catch(()=>unavailable64.add(key)).finally(()=>pending64.delete(key))
    }
    return false
   }
-  visitorEnd=play(key,visitors,0,clips[key].duration,.018,.045,1,volume);
-  line64(voice,true);nextChat=visitorEnd+2;
+  visitorEnd=play(key,visitors,cue?.offset??0,cue?.length??clips[key].duration,.018,.045,cue?.rate??1,volume);
+  if(!cue)line64(voice,true);
+  context40(voice,topic,true);nextChat=visitorEnd+2;
   return true
  }
  let nextChat=0;

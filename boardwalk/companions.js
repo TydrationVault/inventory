@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import {travel37} from './retail-pets19.js';
 import {finish34} from './pbr34.js';
 import {swap34} from './models34.js';
@@ -36,7 +37,7 @@ export function lesson({scene,m,signal,audio,refresh}){
  u.mesh(treat);
  let trainer,stopped=false,clock=0,last=-60;
  bindHead24(scene,'rosie',out=>trainer?.crown(out));
- person({body:'fem',skin:'#c7865e',hair:'ponytail',hat:'cap',hatColor:'#0d5863',hairColor:'#54332a',top:'tee',topColor:'#0e8278',bottom:'jeans',bottomColor:'#293349',shoes:'sneakers'},signal).then(p=>{
+ person(styleVisitor({body:'fem',skin:'#c7865e',hair:'ponytail',hat:'cap',hatColor:'#0d5863',hairColor:'#54332a',top:'tee',topColor:'#0e8278',bottom:'jeans',bottomColor:'#293349',shoes:'sneakers'},18,'trainer'),signal).then(p=>{
   if(stopped||signal.aborted){dispose(p.group);return}
   trainer=p;const bag=batch();bag.box(.18,.95,.105,.175,.16,.125,0x573d2f);bag.box(.18,.995,.174,.18,.045,.018,sun);
   bag.mesh(p.group);p.group.rotation.y=shep.group.rotation.y+Math.PI;booth.add(p.group);refresh()
@@ -111,6 +112,15 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  function remove(id){const p=pets.get(id);if(p){if(visit24?.p===p)visit24=null;if(p.heart){p.heart.removeFromParent();p.heart.material.dispose()}p.spa19?.dispose();p.kit.dispose();p.rig.dispose();if(p.bowl)dispose(p.bowl);pets.delete(id)}}
  let gearPoll=-1;
  function gear20(id){pets.get(id)?.kit.invalidate();gearPoll=-1}
+ // World ticks are throttled while menus are open. Resolve a confirmed
+ // hand change before the user throws, without waiting on the renderer.
+ function syncToy40(item){
+  const kit=pets.get(me)?.kit;
+  if(!kit)return false;
+  kit.sync(seconds);
+  const hand=kit.gear.toy;
+  return !!hand&&hand.sku===item.sku&&hand.color===item.color
+ }
  function clearSolo(id){solo.get(id)?.dispose();solo.delete(id)}
  function syncSolo(id){
   if(pets.has(id))return;
@@ -807,6 +817,6 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {resend22,gear20,try19,groom19,spaView19,toss,canToss,beginAim22,cancelAim22,get aiming22(){return !!aiming22},aimView22(pitch){if(aiming22)aiming22.pitch=pitch},tug,canTug,cancelTug,get tugging(){return !!pets.get(me)?.tug20},get throwing(){return !!pets.get(me)?.fetch17},stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){cancelAim22();resend22();cmd='';for(const p of pets.values()){p.praise22=null;p.parked22=false;p.spa19?.dispose();p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
+ return {resend22,gear20,syncToy40,try19,groom19,spaView19,toss,canToss,beginAim22,cancelAim22,get aiming22(){return !!aiming22},aimView22(pitch){if(aiming22)aiming22.pitch=pitch},tug,canTug,cancelTug,get tugging(){return !!pets.get(me)?.tug20},get throwing(){return !!pets.get(me)?.fetch17},stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){cancelAim22();resend22();cmd='';for(const p of pets.values()){p.praise22=null;p.parked22=false;p.spa19?.dispose();p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
  dispose(){cancelAim22();for(const id of solo.keys())clearSolo(id);for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}
 }

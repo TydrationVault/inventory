@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import {seatSections} from './arena-crowd18.js';
 import {arenaWalk24} from './arena-walk24.js';
 import {goldLine24} from './gold-line24.js';
@@ -2149,7 +2150,7 @@ export function arenaFacade(env){
   window.dispatchEvent(new CustomEvent('boardwalk-hall-change',{detail:{inside:true}}));
   local=add('local',player);localPos(0,0,spawnZ,pi);pose='walk';viewId='';angle=0;
   for(const sign of [-1,1]){
-   const who=add('npc'+sign,{avatar:sign<0?{body:'masc',skin:'#a56846',hair:'short',build:'athletic'}:{body:'fem',hair:'wavy'}});
+   const who=add('npc'+sign,{avatar:styleVisitor(sign<0?{body:'masc',skin:'#a56846',hair:'short',build:'athletic'}:{body:'fem',hair:'wavy'},44+sign,'arena')});
    who.pivot.position.set(sign*counterX,0,counterZ+.73);who.pivot.rotation.y=pi
   }
   try{

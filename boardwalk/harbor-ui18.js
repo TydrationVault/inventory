@@ -16,7 +16,7 @@ const glyphs={
  shop6:'M3 10l2-7h14l2 7M3 10q2 5 6 0 3 5 6 0 4 5 6 0M5 13v8h14v-8M10 21v-6h4v6',
  account6:'M3 21v-2a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
  players:'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20q0-6 7-6t7 6M17 5q6 3 0 6m1 3q4 1 4 6',
- dogs:'M5 9v1M10 5v2M15 5v2M20 9v1M12 12C7 12 1 22 12 19 23 22 17 12 12 12Z',
+ dogs:'M12 10.2C9.6 10.2 8.5 12 6.2 14.3C2.2 18.4 4 23.3 8.2 22C11.3 21 12.7 21 15.8 22C20 23.3 21.8 18.4 17.8 14.3C15.5 12 14.4 10.2 12 10.2Z M4 6a2.4 3.6 -24 1 0 .01 0Z M9 1a2.45 3.75 -9 1 0 .01 0Z M15 1a2.45 3.75 9 1 0 .01 0Z M20 6a2.4 3.6 24 1 0 .01 0Z',
  activities:'M2 7l16-4v4M2 8h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4zM15 10v2m0 4v2',
  leave:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',
  home:'M2 11 12 2l10 9M5 9v12h14V9M10 21v-7h4v7', more:'M6 9l6 6 6-6'
@@ -25,6 +25,7 @@ function icon(id){
  const v=document.createElementNS('http://www.w3.org/2000/svg','svg')
  v.setAttribute('aria-hidden','true');v.setAttribute('viewBox','0 0 24 24')
  v.innerHTML='<path d="'+(glyphs[id]||glyphs.menu)+'" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>'
+ if(id==='dogs'){v.firstChild.setAttribute('fill','currentColor');v.firstChild.setAttribute('stroke','none')}
  return v
 }
 function el(tag,cls,label=''){
@@ -68,7 +69,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   const b=rows[id]=el('button','shortcut63')
   b.dataset.feature=id;b.title=name;b.setAttribute('aria-label',name)
   b.append(icon(id),el('span','',label))
-  b.onclick=()=>{closeChat();expand(false);if(!window.bwReceipts19?.inspect?.(id))action();sync()};group.append(b);return b
+  b.onclick=()=>{closeChat();expand(false);if(id==='dogs'||!window.bwReceipts19?.inspect?.(id))action();sync()};group.append(b);return b
  }
  const hall=()=>window.hall516?.inside?window.hall516:null
  const status=el('div','crew20'),online=el('button','online20'),total=el('b',''),admin=el('button','owner20')
@@ -86,7 +87,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  add('map','Map',openMap)
  add('book','Quests',book)
  add('bag','Backpack',()=>click('.bb-launch'))
- add('dogs','Dogs',()=>s.paw.click())
+ add('dogs','Animal',()=>s.paw.click())
  add('arena','Arena activities',()=>hall()?.hallMenu(),'Arena')
  add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'))
  quick.append(online)

@@ -488,7 +488,7 @@ export function tubeArt675(scene,signal){
    parent.visible=show;if(!show)return;
    if(!model&&!loading){
     loading=true;
-    person(parent===visitor?styleVisitor(avatar,0,'surf'):{...avatar,build:'average',top:'tee',bottom:'shorts',shoes:'runners'},signal,true).then(o=>{
+    person(styleVisitor(avatar,parent===visitor?45:46,parent===visitor?'surf':'boat'),signal,true).then(o=>{
      if(signal?.aborted)return dispose(o.group);
      model=o;parent.add(o.group)
     }).catch(()=>{})

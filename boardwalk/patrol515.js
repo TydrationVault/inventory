@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import {staff32} from './staff32.js';
 import {bindHead24} from './nameplates24.js';
 import {lookout689 as post689} from './rescue-layout689.js';
@@ -163,7 +164,7 @@ function boardingSpot(parent,kayak=false){
 function guard(parent,signal,scene){
  const figure=node(parent,'Mack · Lifeguard',post689.x,2.65,post689.figureZ);
  let model,animate,clock=0;
- person({guard517:true,body:'masc',build:'athletic',hair:'wavy',skin:'#bc764d',hairColor:'#613422',mouth:'grin',top:'tank',bottom:'shorts',bottomColor:'#de2436',glasses:'shades',glassesColor:'#091935',shoes:'sandals',shoeColor:'#172535',neck:'pendant'},signal).then(v=>{
+ person(styleVisitor({guard517:true,body:'masc',build:'athletic',hair:'wavy',skin:'#bc764d',hairColor:'#613422',mouth:'grin',top:'tank',bottom:'shorts',bottomColor:'#de2436',glasses:'shades',glassesColor:'#091935',shoes:'sandals',shoeColor:'#172535',neck:'pendant'},23,'guard'),signal).then(v=>{
   if(signal?.aborted)return dispose(v.group);
   animate=staff32(v,signal);figure.add(v.group);model=v;
   const badge=batch();cross(badge,.138,.718,.154,.064,white);badge.mesh(figure,true)
@@ -186,7 +187,7 @@ function survivor(parent,mode,signal){
  let model,last=0,loading=false,retry=-1;
  function load(){
   loading=true;
-  person({body:'fem',build:'average',skin:'#975635',hair:'ponytail',hairColor:'#23181b',top:'jersey',topColor:'#ffa026',accent:'#ffe681',bottom:'shorts',bottomColor:'#172944',shoes:'sandals',shoeColor:'#102c47'},signal).then(v=>{
+  person(styleVisitor({body:'fem',build:'average',skin:'#975635',hair:'ponytail',hairColor:'#23181b',top:'jersey',topColor:'#ffa026',accent:'#ffe681',bottom:'shorts',bottomColor:'#172944',shoes:'sandals',shoeColor:'#102c47'},24,'surf'),signal).then(v=>{
    if(signal?.aborted||!group.parent||!parent.parent)return dispose(v.group);
    model=v;
    v.group.userData.rescuePose=pose;

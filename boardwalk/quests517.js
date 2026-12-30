@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {missionSea} from './ocean-layout.js';
 import {moor} from './fishing-route5166.js?v=18cdd21ccb';
@@ -138,7 +139,7 @@ function crew(env,onReady,town){
   shade.rotation.x=-PI/2;shade.position.y=.016;body.add(shade);
   const f={id,d,body,model:null,near:false,wave:0,age:0,solid:null};figures.push(f);
   bindHead24(scene,id,out=>body.visible&&f.model?.crown(out))
-  person(d.look,signal).then(p=>{
+  person(styleVisitor(d.look,id==='dot'?40:41,'staff'),signal).then(p=>{
    if(stopped||signal?.aborted)return dispose(p.group);
    f.model=p;body.add(p.group);refresh?.();onReady?.(id)
   }).catch(e=>{if(!signal?.aborted)console.warn('Story figure',e.message)})

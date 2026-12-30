@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
@@ -294,9 +295,9 @@ export function parasailArt673(scene,signal){
  function visitor(){
   if(guest||boarding)return;
   boarding=true;
-  person({body:'fem',build:'average',skin:'#d99264',hair:'ponytail',hairColor:'#34241a',
+  person(styleVisitor({body:'fem',build:'average',skin:'#d99264',hair:'ponytail',hairColor:'#34241a',
    top:'tee',topColor:'#ffc145',bottom:'shorts',bottomColor:'#1762ad',
-   shoes:'runners',shoeColor:'#fff8dd'},signal,true).then(m=>{
+   shoes:'runners',shoeColor:'#fff8dd'},21,'surf'),signal,true).then(m=>{
     if(signal?.aborted){dispose(m.group);return}
     guest=m;seat.add(m.group);m.group.visible=false
    }).catch(()=>{})
@@ -304,9 +305,9 @@ export function parasailArt673(scene,signal){
  function crew(){
   if(loading||skipper)return;
   loading=true;
-  person({body:'masc',build:'average',skin:'#bc764f',hair:'wavy',hairColor:'#3d2115',
+  person(styleVisitor({body:'masc',build:'average',skin:'#bc764f',hair:'wavy',hairColor:'#3d2115',
    top:'tee',topColor:'#00a9a8',bottom:'shorts',bottomColor:'#142e47',
-   shoes:'runners',shoeColor:'#ffffff'},signal,true).then(m=>{
+   shoes:'runners',shoeColor:'#ffffff'},22,'boat'),signal,true).then(m=>{
     if(signal?.aborted){dispose(m.group);return}
     skipper=m;pilot.add(m.group);m.group.userData.ride518={speed:0};m.surf('ski',0);m.update(0,0,0)
    }).catch(()=>{})

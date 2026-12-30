@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import {aisles33} from './aisles33.js';
 import {featuredSets33} from './city-stock26.js';
 import {openCatalog33,catalogStyles33,warmDepartment39} from './catalog33.js';
@@ -348,6 +349,11 @@ export function shops17(o){
       const bar=make('progress');bar.max=1800000;bar.setAttribute('aria-label',row.name+' time remaining');
       card.querySelector('small').after(bar);timers.push([row.until,b,bar])
      }
+     if(!treatment&&window.BWBag?.resale40){
+      const sell=window.BWBag.resale40(row,()=>{if(open===w){const pos=list.scrollTop;paint();list.scrollTop=pos}},()=>checking);
+      card.append(sell);
+      card.querySelector('figure')?.addEventListener('click',()=>sell.click())
+     }
      list.append(card);
      if(row.unread){card.gear39=row;card.classList.add('fresh23');card.querySelector('b').append(make('span','NEW','new19'));observer.observe(card)}
     }
@@ -562,7 +568,7 @@ export function shops17(o){
    skin:paws?'#ba805e':'#e3a679',hairColor:paws?'#391f15':'#935339',
    top:paws?'polo':'tee',topColor:paws?'#1cafa3':'#f27648',bottom:'jeans',
    bottomColor:paws?'#214160':'#324468',shoes:'sneakers',shoeColor:'#f9f5ed'};
-  person(uniform,signal).then(mdl=>{
+  person(styleVisitor(uniform,paws?42:43,'staff'),signal).then(mdl=>{
    if(signal.aborted){dispose(mdl.group);return}
    mdl.group.name=shop.name+' • Cashier';
    mdl.group.position.x=shop.x;mdl.group.position.z=-43.49;
@@ -616,6 +622,10 @@ export function shops17(o){
   }
  }
  const api={
+  sold40(list){
+   if(signal.aborted||!Array.isArray(list))return;
+   invalid(meId);pending.delete(meId);apply(meId,list);send({t:'shop17',op:'look'})
+  },
   entry26:sku=>entry[sku],
   closet24:()=>rows(meId).filter(r=>r.shop==='city'),
   paws24:()=>rows(meId).filter(r=>r.shop==='paws'),

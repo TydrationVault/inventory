@@ -1,3 +1,4 @@
+import {visitorCues40} from './visitor-cues40.js';
 // A passerby is eligible once per encounter. Pick one nearby adult at the
 // end of the frame, after both the instanced and individual rigs have moved.
 import {visitorKey} from './visitor-vault22.js';
@@ -11,10 +12,10 @@ export function actorVoice(g){
  return (low?0:1)+2*((Math.floor(id/6)+look+(g.style==null?1:0))%2)
 }
 export function overheard(scene,audio){
- let now=0,me,quiet=true,next=2,previous=-1,best=null,score=Infinity;
+ let now=0,me,withDog=false,quiet=true,next=2,previous=-1,best=null,score=Infinity;
  const history=new Map();
- function start(time,muted,camera,blocked=muted,listener){
-  now=time;me=listener;quiet=!!(muted||blocked||document.hidden||!listener);
+ function start(time,muted,camera,blocked=muted,listener,dog=false){
+  now=time;me=listener;withDog=!!dog;quiet=!!(muted||blocked||document.hidden||!listener);
   audio?.hushVisitors?.(quiet);
   best=null;score=Infinity
  }
@@ -33,17 +34,21 @@ export function overheard(scene,audio){
   if(h.played||now<next||now-h.spoke<70)return false;
   const rank=d2+(voice===previous?30:0)-(urgent?4:0);
   if(rank>=score)return false;
-  score=rank;best={voice,h,d2};
+  const game=['volley','playBall','wheel','stage','watch','round','vault'].includes(topic);
+  const context=withDog&&Math.random()<.38?'dog':game?'game':
+   p.x>75&&p.z>5?'rush':p.z>65?'pier':p.z< -9?'shop':
+   p.z>0&&(p.x< -30||p.x>35)?'ride':p.z>6?'beach':'hello';
+  score=rank;best={voice,h,d2,context};
   return true
  }
  function draw(){
   if(!best||quiet)return;
-  const {voice,h,d2}=best;
+  const {voice,h,d2,context}=best;
   // Do not queue sound after leaving a guest while a clip is loading.
-  const ok=audio?.passerby64?.(voice,.83-.072*Math.sqrt(d2));
+  const ok=audio?.passerby64?.(voice,.83-.072*Math.sqrt(d2),context);
   if(ok){
    h.played=true;h.spoke=now;previous=voice;
-   next=now+13+Math.random()*9
+   next=now+10+Math.random()*8
   }else next=now+.32;
   best=null
  }
@@ -65,5 +70,32 @@ export function voiceLines64(){
   const k=d.left.at(-1);
   if(consume)d.last=d.left.pop();
   return 'crowd64-'+speaker+'-'+k
+ }
+}
+
+// Two lazy audio banks, shared between related speakers. Draw without
+// replacement across each cast, preferring lines that match the location.
+export function conversation40(){
+ const casts={};
+ return (speaker,topic,consume=false)=>{
+  const sex=speaker%2?'f':'m',bank=visitorCues40[sex];
+  const cast=casts[sex]??={recent:[],turn:0};
+  if(consume){
+   if(cast.next==null){cast.turn++;return}
+   if(cast.next!=null){
+    cast.recent.push(cast.next);
+    if(cast.recent.length>12)cast.recent.shift();
+    cast.turn++;cast.next=null
+   }
+   return
+  }
+  if(cast.turn%4===3)return; // Retain the established passerby recordings.
+  const good=bank.map((_,i)=>i).filter(i=>!cast.recent.includes(i));
+  const local=good.filter(i=>topic==='rush'?i===17:bank[i][2]===topic&&i!==17);
+  const general=good.filter(i=>['hello','shop','beach','pier','game','ride'].includes(bank[i][2])&&i!==17);
+  const matches=local.length?local:general;
+  const i=cast.next=matches[Math.floor(Math.random()*matches.length)];
+  const [offset,length]=bank[i];
+  return {key:'visitor-'+sex+'40',offset,length,rate:[.99,1.01,1.045,.96][speaker]}
  }
 }

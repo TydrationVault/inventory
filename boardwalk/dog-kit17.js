@@ -416,5 +416,5 @@ export function dogKit17(scene,p,id){
    fly22(f,age,toy)
   }
  }
- return {tick,hide,dispose,get toy(){return toy},get gear(){return gear},invalidate(){poll=-1;base=undefined}}
+ return {tick,hide,dispose,sync,get toy(){return toy},get gear(){return gear},invalidate(){poll=-1;base=undefined}}
 }
