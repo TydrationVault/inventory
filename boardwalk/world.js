@@ -75,7 +75,7 @@ import {neighborhood,tourHeight} from './neighborhood.js?v=2612271115';
 import {clearWardrobe} from './wardrobe.js?v=c4d75a3f08';
 import {person,dispose} from './person.js?v=c4d75a3f08';
 import {coast,yieldBuild39} from './scene.js?v=2612271115';
-import {controls} from './controls.js?v=2612271115';
+import {controls,anchorTouchActions} from './controls.js?v=2612271115';
 import {soundscape} from './audio.js?v=c4d75a3f08';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
@@ -119,7 +119,7 @@ function integrateJump(air,dt,floor,ceiling){
  if(air.lift>0||dt===0||air.v>0&&floor-air.y<.09)return false;
  air.y=floor;air.v=0;air.flying=false;air.land=.055;return true
 }
-export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:100,music:13.5,ocean:70,effects:55,footsteps:90,muted:false,light:false,showFps:false});
+export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:100,music:10,ocean:20,effects:65,footsteps:50,muted:false,light:false,showFps:false});
 const approach=(a,b,k)=>a+(b-a)*k;
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // The orbit belongs to this camera, never the networked rider or throttle.
@@ -186,7 +186,25 @@ function shadow(){
 function fittingFrames517(renderer,signal){
  let pending,loading=Promise.resolve();
  const source=renderer.domElement,copy={copy:rect=>rect.clone()};
- let itemJob=null;
+ let itemJob=null,prepared=null;
+ // Keep at most one detached, unchanged menu outfit. Never borrow the
+ // in-world actor or hold a preview beyond this renderer's lifetime.
+ function discardPrepared(){
+  const entry=prepared;
+  if(!entry)return;
+  prepared=null;clearTimeout(entry.expiry);
+  entry.task.then(actor=>{if(actor)dispose(actor.group)})
+ }
+ signal.addEventListener('abort',discardPrepared,{once:true});
+ function prepare(avatar){
+  if(signal.aborted)return;
+  const key=JSON.stringify(avatar);
+  if(prepared?.key===key)return;
+  discardPrepared();
+  const entry=prepared={key,expiry:setTimeout(discardPrepared,10000)};
+  entry.task=loading.then(()=>!signal.aborted&&person(avatar,signal)).catch(()=>null);
+  loading=entry.task.then(()=>{})
+ }
  function flush(){
   const job=pending||itemJob;
   if(pending)pending=null;else itemJob=null;
@@ -198,7 +216,7 @@ function fittingFrames517(renderer,signal){
    if(!ctx||renderer.getContext().isContextLost())throw Error('Preview unavailable');
    const w=job.art?canvas.width:canvas.clientWidth,h=job.art?canvas.height:canvas.clientHeight;
    if(!w||!h)return;
-   const density=job.art?Math.min(1,source.width/w,source.height/h):Math.min(1.5,pixelRatio(),source.width/w,source.height/h,Math.sqrt(210000/(w*h)));
+   const density=job.art?Math.min(1,source.width/w,source.height/h):Math.min(1.5,pixelRatio(),source.width/w,source.height/h,Math.sqrt((job.canvas.dataset.closetDesktop?620000:210000)/(w*h)));
    const x=Math.max(1,Math.floor(w*density)),y=Math.max(1,Math.floor(h*density));
    if(canvas.width!==x)canvas.width=x;
    if(canvas.height!==y)canvas.height=y;
@@ -216,10 +234,18 @@ function fittingFrames517(renderer,signal){
   done(ok)
  }
  return {
-  flush,dispose,queued:()=>!!(pending||itemJob),
+  flush,dispose,prepare,queued:()=>!!(pending||itemJob),
   // Use the world's signal for shared file reads. Closing a fitting room
   // must not abort the same model being loaded by another player.
-  person(avatar,valid){
+  person(avatar,valid,closet=false){
+   if(closet&&prepared&&valid()){
+    const entry=prepared;
+    if(entry.key===JSON.stringify(avatar)){
+     prepared=null;clearTimeout(entry.expiry);
+     return entry.task.then(actor=>actor||(!signal.aborted&&valid()?person(avatar,signal):null))
+    }
+    discardPrepared()
+   }
    const task=loading.then(()=>!signal.aborted&&valid()?person(avatar,signal):null);
    loading=task.then(()=>{},()=>{});return task
   },
@@ -1705,6 +1731,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     sailSky21(cam,width,height,skyView,false,labels)
    }else if(sailSky21){sailSky21.dispose();sailSky21=null}
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
+   if(touchPrompt?.matches&&!tour&&!current&&!arcade&&!watching&&!window.hall516?.inside&&!paused)
+    anchorTouchActions(container.parentElement,player,cam,B);
    if(!room)launch674?.guardCrowd();
    // Only the local avatar can discover a place. Spectating, free flight
    // and remote dog or guest movement never count as visiting.

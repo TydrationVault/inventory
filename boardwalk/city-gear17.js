@@ -261,6 +261,9 @@ function pack(b,sku,dye,fit,style,link){
   path.push([.124,-.112,front(.124,-.112)],[.139,-.133,max(.048,F(.134,-.133,.046))+.01],
     [outer-.016,-.15,max(.045,.61*rib)],[outer-.004,-.168,.032],[outer,-.18,.007],[outer-.002,-.193,-.027],
     [outer-.007,-.211,-.069],[outer-.023,-.226,-.098]);
+  // Use the lower rear bend, before the webbing joins the pack (or
+  // turns back up the spine on a standalone pair of walking straps).
+  const lower=path.length-1;
   if(strapsOnly){
    // Close the walking straps down the back, tracing the same hood and
    // lumbar profile as a full pack. Continue the edge binding at the join.
@@ -284,8 +287,7 @@ function pack(b,sku,dye,fit,style,link){
   });
   const ends=frames.findIndex(({p})=>p.y<-.072&&p.z>0);
   b.web(frames,trim,a,dye.light,rim,ends);
-  const clip=frames.find(({p})=>p.z>.038&&p.y<-.021);
-  if(clip)(fit.frontClips42??={})[s>0?'Left':'Right']=clip.p.toArray();
+  (fit.lowerClips42??={})[s>0?'Left':'Right']=path3[lower].toArray();
  }
  if(!sling&&!fit)for(const s of [-1,1]){
   const route=[[.22,.405,.18],[.226,.36,.51],[.248,.254,.78],[.29,.13,.94],[.334,-.132,1],[.39,-.278,.84],[.41,-.355,.36]]
@@ -414,6 +416,11 @@ function pack(b,sku,dye,fit,style,link){
    charm.item34={...entry[link.sku],part34:'keychain',color:css(link.dye.main)};
    link.put(charm)
   }
+ }
+ if(fit&&sling){
+  // A crossbody has just one strap. Use the two lower side seams at
+  // its buckle height, with the same fitted transform as the shell.
+  fit.lowerClips42={Left:adjust(w*.48,y-h*.288,z+.019),Right:adjust(-w*.48,y-h*.288,z+.019)}
  }
  if(fit)b.shape(shellStart,adjust);
 }
@@ -761,7 +768,7 @@ export function shoulderRig42(cfg){
  const fit=accessoryFit33(cfg,true),b=loom();
  if(!fit)return null;
  pack(b,'mini',palette('mini','#394e64'),fit,{strapsOnly42:true});
- return {clips:fit.frontClips42,webbing:b.show()}
+ return {clips:fit.lowerClips42,webbing:b.show()}
 }
 // Headwear has a rigid local mesh. Keep only its bind data and palette,
 // never a bone matrix, avatar-specific size or GPU resource. The LRU
@@ -808,7 +815,7 @@ export function fit17(cfg,look){
     });
     item=b.piece(slot,sku,'Spine2')
    }
-   if(slot==='back')cfg.frontClips42=fit?.frontClips42;
+   if(slot==='back')cfg.lowerClips42=fit?.lowerClips42;
    item.item34=item34;
    if(slot==='neck')item.draped10=true;
    else if(p&&!p.custom35&&slot!=='back'&&p.cut!=='flora')item.city17=cloth;

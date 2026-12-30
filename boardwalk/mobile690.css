@@ -1,0 +1,69 @@
+/* The tip is anchored to the stick, including its raised microphone layout. */
+#bw [data-bw-sprint]:not([hidden]){
+ position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;user-select:none;
+ bottom:calc(100% + min(2in, max(36px, 100dvh - var(--floor) - 1.25 * var(--size) - var(--tip-top690,128px))));
+ padding:8px 13px;border-radius:999px;border:1px solid #a1e7ff;
+ color:white;white-space:nowrap;font:750 13px/1.2 Inter,system-ui,sans-serif;
+ background:linear-gradient(#1267d1,#06448f);box-shadow:0 0 8px #47c8ff,0 0 20px #1378ffc2;
+}
+#bw [data-bw-stick=auto]::after{
+ content:"Tap to stop";position:absolute;top:calc(50% + 32px);left:50%;transform:translateX(-50%);
+ color:white;text-shadow:0 1px 3px #001a36;white-space:nowrap;font:700 12px/1.2 system-ui;pointer-events:none
+}
+@media(pointer:coarse){
+ /* Preserve both side rails at the player's preferred HUD scale. */
+ #bw.tidy18{
+  --rail690:calc(max(var(--left65,8px),var(--right65,8px)) + (var(--tile65,62px) + 5px) * var(--ui63,1))
+ }
+ @media(max-height:750px){
+  #bw.tidy18 [data-bw-sprint]{
+   left:max(50%,calc(var(--rail690) + 74px - max(clamp(16px,7vw,66px),env(safe-area-inset-left))))
+  }
+ }
+ #bw:has(.bf510-use:not([hidden]),.mob682:not([hidden]) [data-action=ask],.shopHint17:not([hidden]),
+   .browse42:not([hidden]),.ws673 .open:not([hidden]),.tr6812:not([hidden])>.go,[data-context690]) [data-bw-sprint]{
+  --tip-top690:calc(50dvh + 26px)
+ }
+ #bw #hall516 .hstick{width:147.5px;height:147.5px}
+ #bw #hall516 .hdock{width:calc(100% - 192px)}
+ #bw #hall516 .hmsg{bottom:194px}
+ /* Override the old action-specific bottom offsets while keeping every
+    original control, tap handler, visibility condition and input binding. */
+ #bw :is(.bw-use,.mob682.prompt,.quadSeat6812,.shopHint17,.browse42,.ws673 .open,
+          .tr6812>.go[data-do=ask],[data-context690],.q517-emote26,#hall516 .hContext){
+  left:var(--head-x690,50%)!important;right:auto!important;bottom:auto!important;
+  top:clamp(calc(124px + env(safe-area-inset-top)),calc(var(--head-y690,38%) - 18px),50%)!important;
+  translate:none!important;transform:translate(-50%,-100%)!important;
+  --lane690:min(var(--head-x690,50%),100% - var(--head-x690,50%));
+  max-width:min(82vw,440px,2 * (var(--lane690) - var(--rail690,10px)))!important;box-sizing:border-box
+ }
+ #bw.tidy18 .bw-use{width:min(244px,72vw)!important}
+ #bw.tidy18 .bw-use .bf510-use{min-width:0;max-width:100%}
+ #bw .bw-world [data-context690]{
+  width:max-content!important;height:54px!important;padding:0 16px!important;
+  border-radius:27px!important;flex-direction:row!important;gap:8px!important
+ }
+ #bw .bw-world [data-context690] span{max-width:none!important}
+ #bw .ws673 .open{white-space:normal}
+ #bw #hall516 .hContext{zoom:1;font-size:15px}
+ #bw .mob682.prompt button{white-space:normal;min-width:0;padding-inline:12px}
+ /* Keep the timer and the return/extend buttons on the top rail. */
+ #bw .mob682:not(.prompt)>[data-action=ask]{
+  position:absolute;left:calc(50% + var(--head-x690,50vw) - 50vw);
+  top:max(calc(100% + 58px),calc(var(--head-y690,38dvh) - var(--top18,8px) - 18px));
+  transform:translate(-50%,-100%);width:max-content;max-width:62vw;
+  padding:10px 16px;border-radius:24px;font-size:16px;box-shadow:0 3px 10px #03172961
+ }
+ /* Keep the onboarding instructions reachable beneath the action. */
+ #bw.tidy18:has(.bf510-use:not([hidden]))>.bw6-tip:not([data-key^=settings]){
+  bottom:var(--joy18,238px)!important
+ }
+ #bw.tidy18:has(.bf510-use:not([hidden]))>.bw6-tip:not(:has(.bw6-hand),[data-key^=settings]){
+  max-height:max(92px,calc(60dvh - var(--joy18,238px)));overflow:auto;
+  overscroll-behavior:contain;touch-action:pan-y;line-height:1.18
+ }
+ /* The nearby station stays available during a timed emote objective. */
+ #bw:has(.bf510-use:not([hidden]),#hall516:not([hidden]) .hContext:not([hidden])) .q517-emote26{
+  transform:translate(-50%,calc(-100% - 74px))!important
+ }
+}

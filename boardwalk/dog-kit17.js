@@ -162,11 +162,11 @@ export function bags42(model,rows){
   const root=group(socket,'Strap clip · '+type);
   const pocket=travel37(item);
   // Model origin is on the floor of the pouch. Bridge its carabiner to
-  // the webbing, and tilt the bottom away from the wearer's chest.
+  // the webbing, then tilt the base slightly away from the hip.
   const link=new T.Mesh(new T.TorusGeometry(.016,.0028,6,18),new T.MeshStandardMaterial({color:0xd8e4ec,metalness:.58,roughness:.29}));
   link.position.set(0,-.004,.013);link.rotation.y=Math.PI*.5;
   pocket.rotation.x=-.15;
-  pocket.position.set(-.005,-.111,.041);
+  pocket.position.set(-.005,-.111,.047);
   root.add(pocket,link);
   state[side]={key,root};changed=true
  }
@@ -369,6 +369,8 @@ export function dogKit17(scene,p,id){
    return
   }
   if(!toy||!actor?.model?.grip||actor.model.group?.userData?.detector22)return;
+  // Release the hand immediately during the server-confirmed return.
+  if(self&&p.stowing690?.sku===gear.toy.sku&&p.stowing690?.color===gear.toy.color)return;
   if(actor.model.group?.userData?.tech42&&!p.fetch17&&!(p.ball17?.until>t))return;
   const sku=toyKind33(gear.toy.sku);
   toy.scale.setScalar((sku==='chew'?.78:1)*(small&&p.fetch17?.caught?.67:1));
@@ -389,6 +391,9 @@ export function dogKit17(scene,p,id){
    fingers.sku=sku;
    const u=Math.max(0,Math.min(1,(praise-.91)/.16)),blend=u*u*(3-2*u);
    place20(actor.model,hand,sku,axis);
+   // The handoff is complete. Let the pat and praise finish without
+   // keeping a returned rope or chew in the player's hand.
+   if(blend===1&&sku!=='tennis'){toy.visible=false;return}
    toy.position.lerpVectors(goal,hand,blend);
    toy.scale.setScalar((sku==='chew'?.78:1)*(small?.67+.33*blend:1));
    toy.quaternion.copy(p.g.quaternion).slerp(turn22.setFromUnitVectors(along,axis),blend);

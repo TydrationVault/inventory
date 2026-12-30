@@ -8,7 +8,7 @@ import {ringside,saluteRig} from './ringside.js?v=6e00a677e9';
 import {interiorArt} from './interiors5164.js?v=0728212e06';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
-import {amount,radial,sprintLatch} from './controls.js?v=2612271115';
+import {amount,radial,sprintLatch,anchorTouchActions} from './controls.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
 import {arenaFront,arenaDeck,slidingLeaves,concessions20,turnbuckles,joinSignage,finishBatch,venueShared,disposeVenueMaterial,drape} from './coast-arena.js';
 import {coastInk} from './coast-finish.js';
@@ -1880,8 +1880,17 @@ export function arenaFacade(env){
   }
   const pad=node(layer,'div','hstick');joy=node(pad,'i');summary=node(layer,'div','hscore');msg=node(layer,'div','hmsg');msg.setAttribute('role','status');
   menu=node(layer,'section','hcard');menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Arena');menu.hidden=true;
-  pad.onpointerdown=e=>{if(stick!=null)return;pad.setPointerCapture(e.pointerId);stick=e.pointerId;pad.onpointermove(e)};
-  pad.onpointermove=e=>{if(e.pointerId!==stick)return;const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.max(40,Math.hypot(x,y));walk=[x/d,y/d];joy.style.transform='translate('+40*x/d+'px,'+40*y/d+'px)'};
+  let travel;
+  pad.onpointerdown=e=>{
+   if(stick!=null)return;
+   travel=Math.max(1,(pad.getBoundingClientRect().width-joy.getBoundingClientRect().width)/2);
+   pad.setPointerCapture(e.pointerId);stick=e.pointerId;pad.onpointermove(e)
+  };
+  pad.onpointermove=e=>{
+   if(e.pointerId!==stick)return;
+   const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.max(travel,Math.hypot(x,y));
+   walk=[x/d,y/d];joy.style.transform='translate('+travel*x/d+'px,'+travel*y/d+'px)'
+  };
   pad.onlostpointercapture=()=>{stick=null;walk=[0,0];joy.style.transform=''};
   layer.onpointerdown=e=>{
    if(!menu.hidden&&e.target===layer){hide();return}
@@ -1964,7 +1973,7 @@ export function arenaFacade(env){
    context='Sit at Afterglow';f=()=>settleBar(counterX+Math.sign(x-counterX)*1.59)
   }
   else if(y<.4&&Math.abs(Math.abs(x)-counterX)<3.15&&z>counterZ-3.22&&z<counterZ){
-   if(x<0){context='Talk to Coach Rook';f=trainer}
+   if(x<0){context='Talk to Coach Rook';f=()=>{window.quests517?.greet?.('rook');return trainer()}}
    else{context='Order at fruit bar';f=()=>api.bar()}
   }else if(y<.4&&z<3.15-rowZ&&Math.abs(x)<2){context='View standings';f=()=>stats()}
   else if(y>upperY-.06&&!stairs(z)){context='Watch from upper deck';f=()=>place('rail')}
@@ -1973,17 +1982,15 @@ export function arenaFacade(env){
   const key=BWPad.hint('interact','E');
   const text=key?key+' · '+t:t;
   if(action.textContent!==text)action.textContent=text;
-  // Use the same offer timeout as the beach. E and the Menu remain available.
-  const quiet=window.quests517?.coachPrompt18?.(f===trainer);
-  const bubble=context&&menu.hidden&&!mounted()&&!quiet;
+  const bubble=context&&menu.hidden&&!mounted();
   if(closeHint!==context){
    if(context&&help){help=false;msg.textContent='';clearTimeout(fade)}
    closeHint=context
   }
   if(prompt.hidden===!!bubble)prompt.hidden=!bubble;
-  if(action.hidden!==!!(bubble||quiet))action.hidden=!!(bubble||quiet);
+  if(action.hidden!==!!bubble)action.hidden=!!bubble;
   if(bubble){
-   const label=(key?key+'   ·   ':'')+context;
+   const label=(key?key+'   ·   ':'Tap · ')+context;
    if(prompt.textContent!==label)prompt.textContent=label
   }
   const touchJump=touchHall.matches&&pose==='walk'&&!fighting&&menu.hidden;
@@ -2557,6 +2564,8 @@ export function arenaFacade(env){
   env.discover22?.(hall.room,camera,time,inside&&!observer?local?.pivot.position:null,
    inside&&!observer&&!fighting&&!podium&&pose==='walk'&&menu.hidden&&!mounted(),models,...env.viewport22());
   env.renderer.render(hall.room,camera);
+  if(inside&&!observer&&!fighting&&menu.hidden&&touchHall.matches)
+   anchorTouchActions(layer.parentElement,local,camera,voicePoint,true);
   if(!observer)for(const [id,o] of models)if(!id.startsWith('npc'))talkBadge(id,o);
   return true
  }

@@ -254,9 +254,29 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   }
   return {speed:walked/Math.max(dt,.001),r}
  }
+ // Tie a return to the specific shop copy in hand at the start of play.
+ // A dog, account or toy change must never stow a replacement.
+ const sameToy690=(a,b)=>!!a&&!!b&&a.sku===b.sku&&(a.original44||a.color)===(b.original44||b.color);
+ async function finishToy690(p,toy){
+  if(!toy||toyKind33(toy.sku)==='tennis'||p.stowing690||signal.aborted||pets.get(me)!==p)return;
+  const shop=window.bwStreet17,held=shop?.gear(me)?.find(r=>r.slot==='toy');
+  if(!sameToy690(held,toy))return;
+  p.stowing690=held;
+  try{
+   await shop.equip24(held,false);
+  }catch{
+   if(!signal.aborted&&window.bwStreet17===shop){
+    shop.recheck?.();
+    if(typeof BWK!=='undefined')BWK.api.say('Couldn’t confirm toy storage. Check Animal → Toys & fetch.',4000)
+   }
+  }finally{
+   p.stowing690=null;
+   if(!signal.aborted&&pets.get(me)===p)p.kit.invalidate()
+  }
+ }
  function canToss(){
   const p=pets.get(me);
-  return !!(!player.model?.group?.userData?.tech42&&!camp.placing&&p?.kit.toy&&p.g.visible&&!town.room?.preview&&!p.boarded&&!p.fetch17&&!p.spa19&&!p.rest&&!p.bedded&&
+  return !!(!player.model?.group?.userData?.tech42&&!camp.placing&&p?.kit.toy&&!p.stowing690&&p.g.visible&&!town.room?.preview&&!p.boarded&&!p.fetch17&&!p.spa19&&!p.rest&&!p.bedded&&
    !busy22()&&!town.petLesson&&!town.surf?.patrol?.riding&&!town.entering&&!busyHands20(player)&&!p.tug20&&
    player.model?.grip)
  }
@@ -265,7 +285,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   p.tug20=null;prior='';return true
  }
  const isTug41=sku=>toyKind33(sku)==='rope';
- const tugOnly41=()=>{
+ const prefersTug41=()=>{
   const sku=pets.get(me)?.kit.gear.toy?.sku;
   return isTug41(sku)&&sku!=='tosslight'
  };
@@ -275,7 +295,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   if(!canTug())return false;
   const p=pets.get(me),ground=town.surf?.sea?.lower?dryPassage:valid;
   const plan=tug20(p,m,ground,town.room);if(!plan)return false;
-  cancelAim22();action('');p.kerb=null;p.tug20=plan;return true
+  cancelAim22();action('');p.kerb=null;plan.toy690=p.kit.gear.toy;p.tug20=plan;return true
  }
  let aiming22;
  function cancelAim22(){
@@ -286,7 +306,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  function beginAim22(){
   if(!canToss()||aiming22)return false;
   const p=pets.get(me),original=p.kit.gear.toy.sku,sku=toyKind33(original);
-  if(sku!=='tennis'&&sku!=='chew'&&original!=='tosslight')return false;
+  if(sku!=='tennis'&&sku!=='chew'&&sku!=='rope')return false;
   aiming22={guide:guide22(scene),sku,original,room:town.room,started:seconds};
   updateAim22();
   return true
@@ -309,11 +329,10 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  }
  function toss(){
   if(!canToss())return false;
-  if(tugOnly41())return tug();
   const p=pets.get(me);action('');p.kerb=null;
   const ground=town.surf?.sea?.lower?dryPassage:valid;
   p.fetch17=throw19(p,player,m,seconds,ground,town.room,aiming22?.plan);
-  if(p.fetch17)audio?.preparePraise22?.(player.model?.voice153);
+  if(p.fetch17){p.fetch17.toy690=p.kit.gear.toy;audio?.preparePraise22?.(player.model?.voice153)}
   cancelAim22();
   return true
  }
@@ -747,7 +766,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    }else if(self&&p.tug20){
     const step=pull20(p,dt,footing);
     speed=step.speed;r=step.r;
-    if(step.complete){cancelTug();affection24(me,p.id)}
+    if(step.complete){const toy=p.tug20.toy690;cancelTug();void finishToy690(p,toy);affection24(me,p.id)}
    }else if(self&&p.fetch17){
     const step=chase19(p,o,t,dt,footing);
     speed=step.speed;r=step.r;
@@ -755,7 +774,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
      p.fetch17.voiced22=true;
      window.bwPraise22?.()
     }
-    if(step.complete){p.fetch17=null;affection24(me,p.id);town.fetched17?.(p.id)}
+    if(step.complete){const toy=p.fetch17.toy690;p.fetch17=null;void finishToy690(p,toy);affection24(me,p.id);town.fetched17?.(p.id)}
    }else if(p.rest){
     ({speed,r}=bedStep(p,town.room.bed,dt));sleeping=p.rest.progress===1
    }else if(p.bedded){
@@ -878,7 +897,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {useTent41:camp.use,get tent41(){return camp.item},isTug41,get tugOnly41(){return tugOnly41()},
+ return {useTent41:camp.use,get tent41(){return camp.item},isTug41,get prefersTug41(){return prefersTug41()},
   laser42,resend22,gear20,syncToy40,try19,groom19,spaView19,toss,canToss,beginAim22,cancelAim22,get aiming22(){return !!aiming22},aimView22(pitch){if(aiming22)aiming22.pitch=pitch},tug,canTug,cancelTug,get tugging(){return !!pets.get(me)?.tug20},get throwing(){return !!pets.get(me)?.fetch17},stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){dot42=null;camp.clear();cancelAim22();resend22();cmd='';for(const p of pets.values()){p.praise22=null;p.parked22=false;p.spa19?.dispose();p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
  dispose(){camp.clear();cancelAim22();for(const id of solo.keys())clearSolo(id);for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}
 }

@@ -30,19 +30,43 @@ export function sprintLatch(){
  }
  return {update,reset,get active(){return active}}
 }
+// Context actions are mounted in several full-screen HUDs. Project the posed
+// avatar once, including seated/swimming poses, without changing the camera.
+const townActions690='.bf510-use,.mob682.prompt,.mob682:not(.prompt)>[data-action=ask],.quadSeat6812,.shopHint17,.browse42,.ws673 .open,.tr6812>.go[data-do=ask],[data-context690],.q517-emote26';
+export function anchorTouchActions(hud,actor,camera,point,hall=false){
+ if(!hud||!actor)return;
+ let left,top;
+ for(const action of hud.querySelectorAll(hall?'.hContext,.q517-emote26':townActions690)){
+  if(action.hidden)continue;
+  if(top==null){
+   if(actor.model?.crown)actor.model.crown(point);
+   else{point.copy(actor.pivot.position);point.y+=actor.model?.height||1.8}
+   point.y+=.1;point.project(camera);
+   const seen=actor.pivot.visible&&Math.abs(point.z)<=1;
+   // Keep labels stable during idle animation and away from the thumb zone
+   // even if the avatar leaves the frame at a wall or while zoomed in.
+   left=seen?clamp(Math.round((1+point.x)*200)/4,43,57):50;
+   top=seen?clamp(Math.round((1-point.y)*200)/4,0,50):38
+  }
+  const target=action.classList.contains('bf510-use')?action.parentElement:action;
+  // Ride again and Reboard are children of the countdown, not the full screen.
+  const inTimer=action.dataset.action==='ask',x=left+(inTimer?'vw':'%'),y=top+(inTimer?'dvh':'%');
+  if(target.style.getPropertyValue('--head-x690')!==x)target.style.setProperty('--head-x690',x);
+  if(target.style.getPropertyValue('--head-y690')!==y)target.style.setProperty('--head-y690',y)
+ }
+}
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved=()=>false,followZoom=()=>false,tug20=()=>false){
  let paused=false,blurred=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),atvKeys=new Set(),atvButtons=new Set(),stick=document.createElement('div');
  let onAtv=false,noBoost=false,atvRevision=atvBindingsVersion();
- stick.style.cssText='position:absolute;left:max(clamp(16px,7%,66px),env(safe-area-inset-left));--floor:calc(clamp(12px,25vh - 88px,40px) + env(safe-area-inset-bottom));bottom:var(--floor);--size:clamp(96px,54vh - 64px - var(--floor),146px);width:var(--size);height:var(--size);box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
+ stick.style.cssText='position:absolute;left:max(clamp(16px,7%,66px),env(safe-area-inset-left));--floor:calc(clamp(12px,25vh - 88px,40px) + env(safe-area-inset-bottom));bottom:var(--floor);--size:clamp(96px,54vh - 64px - var(--floor),146px);width:calc(1.25 * var(--size));height:calc(1.25 * var(--size));box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
  const dot=document.createElement('div');
- dot.style.cssText='width:42px;height:42px;border-radius:50%;position:absolute;left:50%;top:50%;margin:-22px;box-sizing:content-box;background:#fffc;border:1px solid white;box-shadow:0 3px 9px #09264544';
- // The hint lives inside the joystick and shares its forward gesture.
- const sprint=document.createElement('button');
- sprint.type='button';sprint.dataset.bwSprint='';sprint.textContent='Hold to auto sprint';
- sprint.style.cssText='position:absolute;left:12%;top:7%;width:76%;height:29%;min-width:0;min-height:0;margin:0;padding:0;box-sizing:border-box;border:0;box-shadow:none;background:transparent;appearance:none;-webkit-appearance:none;color:white;text-shadow:0 1px 2px #071629,0 0 4px #071629;text-align:center;white-space:nowrap;font:600 clamp(9px,calc(var(--size)*.081),11px)/1.12 Arial,sans-serif;letter-spacing:0;pointer-events:auto;touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent';
+ dot.style.cssText='display:grid;place-items:center;width:55px;height:55px;border-radius:50%;position:absolute;left:50%;top:50%;margin:-27.5px;box-sizing:border-box;background:#fffc;border:1px solid white;box-shadow:0 3px 9px #09264544';
+ // This is a passive tip. Only contacts inside the circle can take over movement.
+ const sprint=document.createElement('span');
+ sprint.dataset.bwSprint='';sprint.textContent='Hold to auto sprint';sprint.hidden=true;
  stick.dataset.bwStick='idle';
- dot.innerHTML='<svg aria-hidden="true" width="26" height="26" style="margin:8px;display:none" viewBox="0 0 24 24" fill="none" stroke="#083c49" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg>';
+ dot.innerHTML='<svg aria-hidden="true" width="26" height="26" style="display:none" viewBox="0 0 24 24" fill="none" stroke="#083c49" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg>';
  stick.append(dot,sprint);root.append(stick);
  let pinch=null,water=false,down=false,up=false,diveTap=false,missionRide=false;
  // Only real input starts a hold. Check the clock on release as well as
@@ -52,6 +76,12 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  const padRun=sprintLatch();
  // The host exposes its API as a global lexical const in the classic script.
  const visit=()=>typeof BWK==='undefined'?window.BWK?.api:BWK?.api;
+ const sprintKey='bw.autoSprint690.'+(visit()?.me?.()??'guest');
+ let sprintUses=0;
+ function readSprintUses(){
+  try{sprintUses=Math.max(sprintUses,Math.min(2,parseInt(localStorage.getItem(sprintKey),10)||0))}catch{}
+ }
+ readSprintUses();
  function canAutoPad(){
   if(root.dataset.shore173||water||boostMode||paused||document.hidden||thumb||window.hall516?.fighting)return false;
   if(document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]'))return false;
@@ -59,11 +89,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   return (!world?.surf?.wet||world?.surf?.sea?.wading)&&!world?.town?.entering
  }
  function indicate(){
-  const mode=autoRun?'auto':thumb&&dy<-.85&&!sprint.hidden?'running':'idle';
+  const mode=autoRun?'auto':thumb&&dy<-.85&&!water&&!boostMode?'running':'idle';
+  if((mode!=='running'||holdStart===null)&&!sprint.hidden)sprint.hidden=true;
   if(mode===stick.dataset.bwStick)return;
   stick.dataset.bwStick=mode;
-  sprint.textContent=autoRun?'Tap to stop':'Hold to auto sprint';
-  sprint.style.opacity=mode==='running'?'0':'1';
   if(autoRun)dot.style.transform='';
   dot.firstChild.style.display=mode!=='idle'?'block':'none';
   dot.style.backgroundColor=mode!=='idle'?'#9bf8df':'#fffc'
@@ -80,10 +109,22 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   else holdStart=null
  }
  function checkHold(){
-  if(root.dataset.shore173)return;
-  if(holdStart===null||performance.now()-holdStart<holdMs)return;
-  holdStart=null;
-  if(!paused&&!document.hidden&&!water&&!boostMode&&!crouch){autoRun=true;indicate()}
+  if(holdStart===null||root.dataset.shore173)return;
+  if(paused||document.hidden||water||boostMode||crouch||racing)return disarm();
+  const elapsed=performance.now()-holdStart;
+  if(elapsed<holdMs){
+   if(thumb&&elapsed>2000&&sprintUses<2&&sprint.hidden){
+    readSprintUses();
+    if(sprintUses<2)sprint.hidden=false
+   }
+   return
+  }
+  if(thumb&&sprintUses<2){
+   readSprintUses();
+   sprintUses=Math.min(2,sprintUses+1);
+   try{localStorage.setItem(sprintKey,String(sprintUses))}catch{}
+  }
+  holdStart=null;autoRun=true;indicate()
  }
  function endMove(e){
   if(e.pointerId!==thumb?.id)return;
@@ -134,7 +175,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  const ladderIcon='M5 2v20M19 2v20M5 5h14M5 10h14M5 15h14M5 20h14';
  function swim(wet,boostLabel='',mounted=false,climb=false,climbing=false){
   if(ledge!==climb||ascending!==climbing){
-   ledge=climb;ascending=climbing;show();
+   ledge=climb;ascending=climbing;button.toggleAttribute('data-context690',!!climb&&!climbing);show();
    const wide=climb&&!touch;
    caption.style.whiteSpace=wide?'nowrap':climb?'normal':'';
    caption.style.maxWidth=climb&&!wide?'58px':'';
@@ -155,16 +196,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const riding=(mounted||!!boostLabel)&&!wet;
   if(missionRide!==(riding&&!boostLabel)){missionRide=riding&&!boostLabel;show()}
   if(riding!==boostMode){
-   boostMode=riding;boostTap=false;
+   boostMode=riding;boostTap=false;disarm();
    icon.setAttribute('d',riding?'M5 5l7 7-7 7M13 5l7 7-7 7':climb&&climb!=='jump'&&climb!=='rail'?ladderIcon:jumpIcon);
   }
-  if(water!==wet||sprint.hidden!==(wet||riding)){
-   sprint.hidden=wet||riding;
-   if(sprint.hidden&&thumb?.button)cancelRun();
-   else disarm()
-  }
-  if(water!==wet)root.toggleAttribute('data-swimming16',wet);
-  water=wet;dive.style.display=wet&&!paused?'flex':'none';
+  if(water!==wet){water=wet;root.toggleAttribute('data-swimming16',wet);disarm()}
+  dive.style.display=wet&&!paused?'flex':'none';
   if(!wet){down=up=diveTap=false}
   const pad=BWPad.current(),label=wet?'Rise':boostLabel||'Jump';
   const jumpHint=touch&&!boostMode?BWPad.hint('jump','Space',pad):'';
@@ -363,12 +399,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if(paused)return; // During a flight only the two-finger branch above is live.
   if(thumb?.id===e.pointerId){
    const x=e.clientX-thumb.x,y=e.clientY-thumb.y;
-   const above=!sprint.hidden&&(thumb.button
-    ?y<=-thumb.radius*.26&&Math.abs(x)<=thumb.radius*.79
-    :y<=-thumb.radius*.48&&Math.abs(x)<=thumb.radius*.34);
+   // Clamp the radius, never the angle. Forward sprint is a hold,
+   // not a rectangular snap zone that steals diagonal input.
    const n=Math.max(thumb.travel,Math.hypot(x,y));
-   dx=above?0:x/n;dy=above?-1:y/n;
-   if(dy<-.85&&!sprint.hidden){crouch=false;trackHold()}
+   dx=x/n;dy=y/n;
+   if(dy<-.85&&!water&&!boostMode){crouch=false;trackHold()}
    else disarm();
    dot.style.transform=autoRun?'':'translate('+dx*thumb.travel+'px,'+dy*thumb.travel+'px)';
    indicate()
@@ -389,18 +424,14 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    rx+=(e.clientX-drag.x)*f;ry+=(e.clientY-drag.y)*f;drag.x=e.clientX;drag.y=e.clientY;
   }
  }
- function beginMove(e,pos,button){
+ function beginMove(e,pos){
   // A tap to stop must never start a new sprint from the same contact.
   if(autoRun){cancelRun();return}
   holdStart=null;
-  const radius=Math.min(pos.width,pos.height)/2;
-  thumb={id:e.pointerId,x:pos.left+pos.width/2,y:pos.top+pos.height/2,radius,travel:radius-22,button};
+  const travel=Math.max(1,(Math.min(pos.width,pos.height)-dot.getBoundingClientRect().width)/2);
+  thumb={id:e.pointerId,x:pos.left+pos.width/2,y:pos.top+pos.height/2,travel};
   e.currentTarget.setPointerCapture(e.pointerId);shift(e)
  }
- on(sprint,'pointerdown',e=>{
-  if(paused||thumb||e.button!==0||sprint.hidden)return;
-  e.preventDefault();beginMove(e,stick.getBoundingClientRect(),true)
- });
  on(canvas,'pointerdown',e=>{
   if((paused&&(!followZoom()||e.pointerType!=='touch'))||e.button!==0||onAtv&&e.pointerType==='mouse'&&atvMouse(e.button))return;
   const t=e.pointerType!=='mouse';
@@ -413,17 +444,15 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   // Pick the role once, by the initial contact point. A view swipe
   // through the stick (including its bounding-box corners) stays a swipe.
   const stickHit=t&&pos.width>0&&radius<=Math.min(pos.width,pos.height)/2;
-  if(stickHit&&!thumb)return beginMove(e,pos,false);
+  if(stickHit&&!thumb)return beginMove(e,pos);
   if(!drag)drag=m;
   else if(e.pointerType==='touch'&&drag.touch&&!pinch){
    pinch=m;pinch.length=span(drag,m)
   }else return;
   canvas.setPointerCapture(e.pointerId);shift(e)
  });
- on(sprint,'pointermove',shift);
  on(canvas,'pointermove',shift);
  for(const k of ['lostpointercapture','pointerup','pointercancel']){
-  on(sprint,k,endMove);
   on(canvas,k,e=>{
   const right=e.pointerId===drag?.id;
   endMove(e);

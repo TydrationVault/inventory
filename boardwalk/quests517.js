@@ -838,7 +838,7 @@ export function quests517(kit,first){
   drawPanel();
   if(panel){panel.body.scrollTop=top;[...panel.body.querySelectorAll('button')].find(b=>b.textContent===lit)?.focus({preventScroll:true})}
  }
- const voices=harborSpeech({S,A,folk,known,sorted,current,hint,lockLine,signal:ac.signal,T});
+ const voices=harborSpeech({S,known,sorted,current,hint,lockLine,signal:ac.signal});
  function hello(p,here){
   const line=voices.choose(p.id);
   const n=box('q517-hello',face(p.id),box('q517-words',el('b','',nameOf(p.id)),el('small','',p.role||folk[p.id].role),here||!p.unlocked?el('p','q517-line3','“'+line+'”'):text(folk[p.id].learn)));
@@ -903,7 +903,6 @@ export function quests517(kit,first){
   return {...n,step:q?.state==='active'?current(q):null,first}
  }
  function direct18(n){
-  hideTalk18(null);
   if(n.q&&['active','ready'].includes(n.q.state))follow(n.q);
   fold(false);
   if(n.key)track(n.key);
@@ -1246,7 +1245,6 @@ export function quests517(kit,first){
   paint26();
   drill();
   const busyNow=!st||!loose()||!!A.flag('fishing')||!!S.request||!!S.petGuide||!!town.entering;
-  voices.tick(busyNow);
   const explore=!tracked()&&!opening()&&list(st?.done).includes('juniper-01')&&!kit.errand?.()?.on;
   const inactive=busyNow||explore||root.classList.contains('vl-on');
   const hide=inactive||!!S.navOff||!!town.tourGuide;
@@ -1568,8 +1566,6 @@ export function quests517(kit,first){
    else if(e.r==='miss'||e.r==='dodge'||e.way)happened('practice_hit','move','dodge')
   }
  }
- const prompts={world:{key:''},hall:{key:''}};
- const coachPrompt18=on=>hideTalk18(on?{person:'rook',label:'Talk to Coach Rook'}:null,prompts.hall);
  function indoor24(scene){
   if(S.navOff)return null;
   const q=tracked()||opening(),s=q?.state==='active'?current(q):null;
@@ -1620,28 +1616,9 @@ export function quests517(kit,first){
   }
   return null
  }
- window.quests517={round26,quick26,indoor24,coachPrompt18,howto,emote:k=>wire({t:'act',k}),fought,hall,talk,book,windows:windowsOpen};
+ window.quests517={round26,quick26,indoor24,greet:voices.speak,howto,emote:k=>wire({t:'act',k}),fought,hall,talk,book,windows:windowsOpen};
  take(first);started=true;last=Date.now();
- function hideTalk18(action,latch=prompts.world){
-  const title=action?.label||'';
-  if(!/^Talk to /i.test(title)){latch.key='';return false}
-  const id=action.person||({surfer:'kai',mack:'mack'})[action.id]||ORDER.find(k=>title.slice(8)===nameOf(k));
-  if(!id||!folk[id])return false;
-  const q=tracked(),s=q?.state==='active'?current(q):null;
-  // The hand-in, trainer or shop action can itself be the objective.
-  const shop=s?.ways?.some(w=>w.event==='open'&&/shop|trainer|gear/.test(w.match?.window));
-  if(S.surf?.active||idle(s)&&s.npc===id||q?.person===id&&
-     (q.state==='ready'||shop||['talk','fighter_owned','dog_lesson','kit_taken','drink'].includes(s?.event))){
-   latch.key='';return false
-  }
-  if(s&&(q.person===id||['emote','open','worn','picked_up'].includes(s.event)))return true;
-  // Someone with a reward or a new story keeps the button. A phone has no other way.
-  if(ofPerson(id).some(x=>x.state==='ready'||!s&&x.state==='open')){latch.key='';return false}
-  const key=[id,q?.id,q?.state,s?.i].join('/');
-  if(latch.key!==key){latch.key=key;latch.shownAt=Date.now()}
-  return Date.now()-latch.shownAt>=4500
- }
- return {hud,talk,book,howto,opened,wire,setting,guide18,hideTalk18,coconut64,usePalm64,celebrate18,refresh:()=>soon(),
+ return {hud,talk,book,howto,opened,wire,setting,guide18,greet:voices.speak,coconut64,usePalm64,celebrate18,refresh:()=>soon(),
   done:()=>[...list(st?.done)],
   // A player's Sit and Biscuit's Sit cue are separate story actions.
   biscuit27(){
@@ -1715,7 +1692,10 @@ export function quests517(kit,first){
    if(k!==aim(t))return false;
    return t.state==='ready'||!!s&&!s.done
   },
-  used(k){if(k.id==='bed')happened('open','window','petbed')},
+  used(k){
+   if(k.id==='bed')happened('open','window','petbed');
+   if(k.person)voices.speak(k.person)
+  },
   closed(){
    // Friends, trades and messages arrive on their own channels.
    const want=waitingKinds();if(['friend','friend_asked','trade_done','message_sent','sand_vote','sand_entry','vault_opened','worn'].some(k=>want.has(k))&&Date.now()-last>4000)soon(600)

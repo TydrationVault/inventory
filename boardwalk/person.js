@@ -488,13 +488,13 @@ export async function person(avatar,signal,visitor=false){
   if(!on&&cloth)cloth(null)
  }
  const anchor={mantle10:true,slot:'back',e:{bone:'Spine2'}};
- // Front sockets use the same Spine2 seat and garment samples as the
- // fitted webbing. Keep them separate from the existing rear keychain.
+ // Lower strap sockets share the webbing’s Spine2 seat. Face the clips
+ // outwards, clear of the shirt and the pack’s rear keychain.
  let carrier42,sockets42;
  function strap42(side){
   if(!carrier42){
-   const fallback=cfg.frontClips42?null:shoulderRig42(cfg);
-   const points=cfg.frontClips42||fallback?.clips;
+   const fallback=cfg.lowerClips42?null:shoulderRig42(cfg);
+   const points=cfg.lowerClips42||fallback?.clips;
    if(!points?.Left||!points?.Right)return null;
    carrier42=new T.Group();carrier42.name='Backpack straps';carrier42.matrixAutoUpdate=false;
    group.add(carrier42);
@@ -502,7 +502,8 @@ export async function person(avatar,signal,visitor=false){
    sockets42={};
    for(const key of ['Left','Right']){
     const socket=new T.Group();
-    socket.name=key+' front strap';socket.position.fromArray(points[key]);socket.position.z+=.008;
+    socket.name=key+' lower strap';socket.position.fromArray(points[key]);
+    socket.rotation.y=(key==='Left'?1:-1)*Math.PI*.60;
     carrier42.add(socket);sockets42[key]=socket
    }
   }

@@ -25,8 +25,6 @@ const css=`
 #bw .hb18-finish .q517-chip{font-size:16px;color:#ffdf92;line-height:1.28;padding:6px 10px}
 #bw .hb18-next .q517-story,#bw .hb18-finish .q517-yay{animation:hb18-rise .26s ease-out}
 @keyframes hb18-rise{from{transform:translateY(8px);opacity:.2}}
-#bw .hb18-speech{position:absolute;left:0;top:0;z-index:5;width:min(270px,74vw);font:800 clamp(15px,2vw,19px)/1.25 Inter,system-ui,sans-serif;color:#fffaf0;text-align:center;pointer-events:none;text-shadow:-1px -1px 1px #00162e,1px -1px 1px #00162e,-1px 1px 1px #00162e,1px 1px 1px #00162e,0 2px 4px #001329;overflow-wrap:anywhere;will-change:transform}
-#bw .hb18-speech[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#bw .hb18-next .q517-story,#bw .hb18-finish .q517-yay{animation:none}}
 `;
 const welcome={
@@ -51,11 +49,9 @@ const banter={
  rook:['Keep those feet moving!','Remember to dodge!'],
  rosie:['I’m finding paw prints everywhere!','Did somebody say walk?']
 };
-export function harborSpeech({S,A,folk,known,sorted,current,hint,lockLine,signal,T}){
+export function harborSpeech({S,known,sorted,current,hint,lockLine,signal}){
  const style=document.createElement('style');style.textContent=css;document.head.append(style);
- const root=S.v.el,town=S.town,word=document.createElement('span');
- word.className='hb18-speech';word.hidden=true;word.setAttribute('role','status');root.append(word);
- const last=new Map(),probe=new T.Vector3();
+ const last=new Map();
  const context=id=>{
   const p=known(id),q=sorted(id)[0],s=q?.state==='active'?current(q):null;
   return {p,q,s,key:[id,p.unlocked,q?.id,q?.state,s?.i].join('/')}
@@ -79,47 +75,18 @@ export function harborSpeech({S,A,folk,known,sorted,current,hint,lockLine,signal
   else lines=q?.state==='open'?[...banter[id],'Up for another story?']:banter[id];
   const i=((last.get(key)??-1)+1)%lines.length;last.set(key,i);return lines[i]
  }
- let near='',check=0,expires=0,frame=0,projected=null,view=null,inside=false;
- function hush(){
-  cancelAnimationFrame(frame);frame=0;word.hidden=true;
+ // Speak only on an actual world interaction. Rendering the Harbor Book,
+ // refreshing quest state and walking past a counter must stay silent.
+ function speak(id){
+  if(!Object.hasOwn(welcome,id))return;
+  const valid=()=>{
+   const p=known(id);
+   return !signal.aborted&&(Number(p.done)||0)<(Number(p.total)||15)
+  };
+  if(valid())S.town.env517?.audio?.questGreeting?.(id,sorted(id)[0]?.state,valid,()=>{
+   if(id==='pip')S.town.pipSpeaking=true
+  })
  }
- function project(){
-  const now=performance.now(),cam=view;
-  if(!projected||!cam||inside!==!!window.hall516?.inside||expires<=now||signal.aborted||S.panel||document.hidden){hush();return}
-  const [x,y,z]=projected;
-  probe.set(x,y+.56,z).project(cam);
-  // Draw only over the person on screen. The compass owns the upper strip.
-  const w=root.clientWidth,h=root.clientHeight,top=(1-probe.y)*.5*h;
-  word.hidden=probe.z>1||probe.z< -1||Math.abs(probe.x)>1||top>h||top<95;
-  if(!word.hidden){
-   const dx=Math.min(w*.37,135)+3,left=Math.min(w-dx,Math.max(dx,w*(1+probe.x)*.5));
-   word.style.transform='translate3d('+Math.round(left)+'px,'+Math.round(top)+'px,0) translate(-50%,-100%)';
-   word.style.opacity=Math.min(1,(expires-now)/500)
-  }
-  frame=requestAnimationFrame(project)
- }
- function tick(blocked){
-  const now=performance.now();
-  if(S.surf?.active||blocked||town.room||S.panel||document.hidden){if(frame)hush();return}
-  if(now<check)return;check=now+220;
-  const env=town.env517,m=env?.m;
-  const inHall=!!window.hall516?.inside,coach=inHall&&window.hall516.coach18?.();
-  let id='',dist=5.4;
-  if(inHall){
-   if(coach){id='rook';dist=0}
-  }else if(env?.cam?.isCamera&&m)for(const k in folk){
-   if(k==='rook')continue;
-   const xy=town.points[folk[k].key];if(!xy)continue;
-   const d=Math.hypot(xy[0]-m.x,xy[1]-m.z);
-   if(d<dist){dist=d;id=k}
-  }
-  if(!id){near='';if(frame)hush();return}
-  const ctx=context(id);
-  if(ctx.key===near||dist>4.6)return;
-  hush();near=ctx.key;inside=inHall;view=coach?.camera||env.cam;projected=coach?.position||folk[id].mark;
-  const line=choose(id,ctx);
-  word.textContent=line;expires=now+4650;project();if(!word.hidden)env?.audio?.chatter?.(id)
- }
- signal.addEventListener('abort',()=>{hush();style.remove();word.remove()},{once:true});
- return {choose,tick}
+ signal.addEventListener('abort',()=>style.remove(),{once:true});
+ return {choose,speak}
 }

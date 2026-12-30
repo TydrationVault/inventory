@@ -50,7 +50,19 @@ export function soundscape(signal,settings,ctx,places=null){
   const r=await fetch(new URL(key+'.mp3'+(key==='fetch-m22'?'?v=6.8.32':''),import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','angler-hello','trainer','kai-hello','pip','bob516','fish-cast5166','fish-hook5166','fish-crank5166','fish-land5166','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i),voiceBank])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ // Greetings share the existing effects mixer. Keep the original recordings
+ // and load the extra dialogue bank only on first use.
+ const hosts={kai:['kai-hello',1],mack:['mack515-0',2.19,.99],pip:['pip',1.3],marlow:['angler-hello',1.12]};
+ const hostReady=new Map();
+ function warmHost(key){
+  if(!hostReady.has(key))hostReady.set(key,load(key).catch(e=>{
+   hostReady.delete(key);
+   if(!dead&&!signal.aborted)console.warn('Boardwalk voice unavailable',key,e.message)
+  }));
+  return hostReady.get(key)
+ }
+ for(const [key] of Object.values(hosts))warmHost(key);
+ for(const name of ['surf','wood','sand','trainer','bob516','fish-cast5166','fish-hook5166','fish-crank5166','fish-land5166','jet516','atv516','prize516',...Array.from({length:4},(_,i)=>'mack515-'+(i+1)),voiceBank])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  // One short clip for the whole visit. If the first receipt beats
  // decoding, let that receipt ring only while it is still on screen.
  const bark24=load('happy-dog24').catch(()=>{});
@@ -122,13 +134,15 @@ export function soundscape(signal,settings,ctx,places=null){
  let wave=0;
  const playlist=sunline26(ac,music,signal);
  const playing=new Set();
- function play(key,bus,offset,len,fadeIn,fadeOut,rate=1,volume=1){
+ let speaker=null;
+ function play(key,bus,offset,len,fadeIn,fadeOut,rate=1,volume=1,who=null){
   const src=ac.createBufferSource(),now=ac.currentTime+.015,g=gain(bus,0);
   src.buffer=clips[key];src.playbackRate.value=rate;src.connect(g);
   const end=now+len/rate;
   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(volume,now+fadeIn);
   g.gain.setValueAtTime(volume,end-fadeOut);g.gain.linearRampToValueAtTime(0,end);
-  playing.add(src);src.onended=()=>{playing.delete(src);src.disconnect();g.disconnect()};src.start(now,offset,len);return end
+  if(who)speaker={who,src,g};
+  playing.add(src);src.onended=()=>{if(speaker?.src===src)speaker=null;playing.delete(src);src.disconnect();g.disconnect()};src.start(now,offset,len);return end
  }
 
  // Share each theme across the counter, its menu and the activity.
@@ -159,7 +173,7 @@ export function soundscape(signal,settings,ctx,places=null){
      ac.state!=='running'||Math.max(voiceFree,voiceEnd,visitorEnd)>ac.currentTime||focusKey)return false;
   const len=clips[key].duration;
   voiceFree=ac.currentTime+len+.24;
-  play(key,feet,0,len,.008,.04,1,volume);return true
+  play(key,feet,0,len,.008,.04,1,volume,key);return true
  }
  function vicinity(x,z,outside,trainer){
   let next=null,best=Infinity;
@@ -748,6 +762,7 @@ export function soundscape(signal,settings,ctx,places=null){
  // near the boundary and reopening its menu should not repeat the line.
  let welcomed=false,nextHello=-1;
  function greet(p,shop){
+  if(window.quests517?.greet)return;
   const dx=shop.x-p.x,dz=shop.z+.45-p.z,dist=Math.hypot(dx,dz);
   if(dist>3.65){welcomed=false;return}
   if(welcomed||dead||dx<0||dx>1.23||Math.abs(dz)>.81||dist>1.33)return;
@@ -759,6 +774,32 @@ export function soundscape(signal,settings,ctx,places=null){
   nextHello=ac.currentTime+11;
   // These two greetings peak at -0.5 / 0 dBFS before gain. Leave space for the waves and steps.
   sayOnce('angler-hello',1.12)
+ }
+ // Three 2.8-second slots per speaker: offer, progress, hand-in.
+ const bankPeople=['dot','rosie','juniper','rook','coco'];
+ let greetingSeq=0;
+ function questGreeting(id,state,valid,started){
+  const allowed=()=>!dead&&!signal.aborted&&valid()&&!settings.muted&&settings.effects>0&&settings.master>0&&!document.hidden&&arenaMode!=='fight';
+  if(!allowed())return;
+  const bank=bankPeople.indexOf(id),phase=state==='ready'?2:state==='active'?1:0;
+  const [key,volume,cut]=bank<0?hosts[id]:['quest-voices690',1.25,2.8];
+  const seq=++greetingSeq,at=performance.now();
+  const ready=ac.state==='running'?null:ac.resume().catch(()=>{});
+  Promise.all([ready,warmHost(key)]).then(()=>{
+   const clip=clips[key];
+   if(seq!==greetingSeq||!clip||!allowed()||ac.state!=='running'||performance.now()-at>3000)return;
+   // No duplicate on repeated input or if a scripted beach mission is speaking.
+   if(speaker?.who===id||speaker?.who===key&&bank<0||id==='mack'&&speaker?.who.startsWith('mack515-'))return;
+   if(speaker){
+    const {src,g}=speaker;
+    g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.004);
+    src.stop(ac.currentTime+.015)
+   }
+   hushVisitors(true);
+   const offset=bank<0?0:(bank*3+phase)*2.8;
+   voiceFree=play(key,feet,offset,cut??clip.duration,.007,.032,1,volume,id)+.12;
+   started?.()
+  })
  }
  function trainer(){return sayOnce('trainer',1.1)}
  function pip(){return sayOnce('pip',1.3)}
@@ -872,11 +913,11 @@ export function soundscape(signal,settings,ctx,places=null){
   if(!cue)return;
   const bus=hostTone;
   if(bus!==feet&&bus!==visitors)bus.gain.value=cue.warmth;
-  const end=play(voiceBank,bus,cue.offset,cue.length,.015,.036,cue.rate,volume);
+  const end=play(voiceBank,bus,cue.offset,cue.length,.015,.036,cue.rate,volume,voiceBank);
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {thanks26,preparePraise22,tidal,cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {questGreeting,thanks26,preparePraise22,tidal,cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

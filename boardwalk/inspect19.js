@@ -280,7 +280,7 @@ export function inspect19(stage,kit,p,o,getGear){
  function reset(tryOn=false){
   spin=['back','keychain'].includes(p.slot)&&tryOn?Math.PI-.33:p.slot==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.slot==='harness'?-.43:-.8:p.slot==='neck'?.09:.32;zoom=(!tryOn&&p.slot==='neck')?.78:1;
   tilt=p.slot==='charm'?.055:tryOn?.09:p.slot==='harness'?.24:p.shop==='paws'||['shoes','hat'].includes(p.slot)?.39:.09;
-  if(tryOn&&strapItem){spin=p.trail37==='treat'?.26:-.26;tilt=.03}
+  if(tryOn&&strapItem){spin=p.trail37==='treat'?2.35:-2.35;tilt=.03}
   if(!tryOn)[spin,tilt]=angle35(p);
   draw()
  }
@@ -340,7 +340,7 @@ export function inspect19(stage,kit,p,o,getGear){
     const gear=getGear();
     bags42(model,strapItem?[row,...gear]:gear);
     model.update(.02,0,0);
-    const h=Math.max(model.height,model.clearance||0);bounds=strapItem?[h*.715,h*.35,h*.4]:row.slot==='keychain'?[h*.66,h*.52,h*.39]:[h*.5,h,h*.52]
+    const h=Math.max(model.height,model.clearance||0);bounds=strapItem?[model.height*.60,model.height*.35,model.height*.4]:row.slot==='keychain'?[h*.66,h*.52,h*.39]:[h*.5,h,h*.52]
    }else if(tryOn){
     const dog=o.town?.dogs?.try19?.(row);if(!dog)throw Error('Bring your dog to preview this item');
     release=()=>dog.dispose();await dog.ready;if(dead||own!==version)return release();

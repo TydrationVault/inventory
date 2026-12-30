@@ -160,14 +160,14 @@ export function neighborhood(env){
   if(atGuide45(m.x,m.z)&&Math.abs(m.y-promenadeY)<.8)return station('welcome','Talk to Isla');
   const friend517=town.people517?.near();if(friend517)return friend517;
   const amenity=town.amenities?.near();if(amenity)return amenity;
-  if(m.z>13.46&&m.z<16.7&&Math.abs(m.x-22)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
+  if(m.z>13.46&&m.z<16.7&&Math.abs(m.x-22)<3.64&&m.y<1.5)return station('tiki','Talk to Coco · Tiki Bar',{person:'coco'});
   if(m.z< -23&&Math.abs(m.x+43)<4.1)return station('arena','Enter The Arena');
   if(atSchool(m))return station('rentals','Surf School',{counter:'surfSchool'});
   if(atCounter(m))return station('rentals','ATV Rentals',{counter:'atvShop'});
   if(m.x> -46.92&&m.x< -44.6&&Math.abs(m.z-59.4)<1.36&&m.y>.6)return station('rentals','Marina',{counter:'marina'});
   if(atRentalDesk(m))return station('rentals','Beach Rentals',{counter:'rentals'});
-  if(supplyArc.near(m,supplyArc.reach,2.93))return station('market','Pier Supply');
-  if(!town.offPets&&petArc.near(m,2.16,2.93))return station('trainer',town.people517?'Pet Trainer · Rosie':'Pet Trainer');
+  if(supplyArc.near(m,supplyArc.reach,2.93))return station('market','Talk to Pip · Pier Supply',{person:'pip'});
+  if(!town.offPets&&petArc.near(m,2.16,2.93))return station('trainer','Talk to Rosie · Pet Trainer',{person:'rosie'});
   if(m.z< -22.55&&!town.offHomes){
    for(let i=1;i<4;i++)if(Math.abs(m.x-sx[i])<4.6||Math.abs(m.x-sx[i]-signOffsets[i])<1.7)return station('house',i===1?'Starter Home':i===2?'Cottage':'Beach House',{key:keys[i]})
   }
@@ -214,8 +214,8 @@ export function neighborhood(env){
   }
   const approach=!room&&!b&&supplyArc.near(m,supplyArc.reach,3.55);
   const greeting=approach&&supplyArc.near(m,1.04,1.42);
-  let spoke=false;
-  if(greeting&&!hello){
+  let spoke=!!town.pipSpeaking;town.pipSpeaking=false;
+  if(greeting&&!hello&&!town.people517){
    if(t<nextHello)hello=true;
    else if(env.audio?.pip?.()){nextHello=t+28;hello=true;spoke=true}
   }

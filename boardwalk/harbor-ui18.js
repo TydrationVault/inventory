@@ -94,6 +94,12 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  add('map','Map',openMap)
  add('bag','Backpack',()=>click('.bb-launch'))
  add('dogs','Animal',()=>s.paw.click())
+ // The menu keeps its public roster. Only mount this shortcut while the
+ // verified owner and the active visit are the same account.
+ const ownerHere=()=>!!canManage?.()&&s.v.id===A.me()&&!signal.aborted
+ const roster=add('players','Players',()=>{if(ownerHere())actions.players()},'Players',secondary)
+ const online=el('b','')
+ roster.classList.add('online20');roster.setAttribute('aria-haspopup','dialog');roster.append(online)
  add('arena','Arena activities',()=>hall()?.hallMenu(),'Arena')
  add('book','Quests',book,'Quests',secondary)
  add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'),'Emotes',secondary)
@@ -259,7 +265,16 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   const busy=!!find('.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan,#hall516 .hcard:not([hidden])')
   const hidestatus39=!!(!free||busy||riding)
   if(status.hidden!==hidestatus39)status.hidden=hidestatus39
-  const allowed=!!canManage?.()
+  const allowed=ownerHere()
+  if(allowed){
+   if(roster.parentNode!==quick)quick.append(roster)
+   const count=String(v.lobby?.length||v.people.size+1)
+   if(online.textContent!==count){
+    set(online,count)
+    roster.title='Players · '+count+' online'
+    roster.setAttribute('aria-label',roster.title)
+   }
+  }else if(roster.parentNode===quick)roster.remove()
   if(admin.hidden===allowed)admin.hidden=!allowed
   const hideshell39=!!(!inGame&&(!free||busy||(!arena&&!chatting&&!!find('.bw-top')?.hidden)))
   if(shell.hidden!==hideshell39)shell.hidden=hideshell39
