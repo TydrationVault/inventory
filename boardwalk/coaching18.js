@@ -7,7 +7,7 @@ const windows={
  bag:['bag'],chat:['chat'],inbox:['chat',/^Inbox/i],controls:['controls'],map:['map'],book:['book'],howto:['book',/^How to Play/i],
  players:['players'],myvault:['bag',/^My Vault/i],cooler:['bag',/^Fish$/i],voice:['settings',/^Sound/i],wallet:['activities',/^Boardwalk wallet/i],
  collar:['dogs',/name & collar|collar|customize/i],dogs:['dogs',/adopt|meet the dogs/i],
- guests:['home',/guests/i],wardrobe:['home',/wardrobe/i],shelves:['home',/^Shelves/i],displays:['home',/^Displays/i],petbed:['home',/pet bed|dog bed/i],
+ guests:['home',/guests/i],wardrobe:['home',/wardrobe|my character/i],shelves:['home',/^Shelves/i],displays:['home',/^Displays/i],petbed:['home',/pet bed|dog bed/i],
  gear:['station',/^Gear$/i],fishguide:['station',/^Guide$/i],fishgoals:['station',/^Quests$/i],
  exchange:['activities',/exchange|boardwalk wallet/i],prizes:['station',/^shop|prizes/i],pipshop:['station',/^shop|pier supply/i],odds:['station',/odds|chances/i],
  fighters:['station',/^fighters/i],standings:['station',/standings|leaderboard/i],rentals:['station',/rentals/i],sand:['station',/sand|build/i]
@@ -126,7 +126,7 @@ export function coach(root,s){
    if(event==='fight_done')return match(({ai:/fight ai/i,pvp:/1v1/i,lesson:/first lesson/i})[m.mode]||pattern)||match(pattern)
    if(m.window==='collar')return match(pattern)||match(/my dog/i)
    if(m.window==='inbox')return find('#privateChat5162',overlay)
-   if(m.window==='myvault')return find('.bb-premium',overlay)||match(pattern)
+   if(m.window==='myvault')return find('.vault31',overlay)||find('.bb-premium',overlay)||match(pattern)
    if(pattern)return match(pattern)
    return
   }

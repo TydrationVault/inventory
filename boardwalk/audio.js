@@ -804,14 +804,14 @@ export function soundscape(signal,settings,ctx,places=null){
   if(!clips[key]&&!voiceLoads.has(key))voiceLoads.set(key,load(key).catch(()=>{}).finally(()=>voiceLoads.delete(key)))
  }
  function preparePraise22(body){
-  if(!dead&&!signal.aborted)warmPet22(body==='female'?'fetch-f22':petBank22(body))
+  if(!dead&&!signal.aborted)warmPet22(body==='female'?'fetch-f22':'fetch-m22')
  }
  function command153(cmd,body){
-  const praise=cmd==='fetch22',single=praise&&body==='female';
+  const praise=cmd==='fetch22',single=praise;
   const slot=single?0:['sit','paw','spin','lie','come','good'].indexOf(praise?'good':cmd);
   const ok=()=>!dead&&!signal.aborted&&settings.effects>0&&settings.master>0&&!settings.muted&&!document.hidden;
   if(slot<0||!ok()||ac.currentTime<voiceEnd)return;
-  const key=single?'fetch-f22':petBank22(body),seq=++voiceSeq,at=performance.now();
+  const key=single?body==='female'?'fetch-f22':'fetch-m22':petBank22(body),seq=++voiceSeq,at=performance.now();
   resume();
   warmPet22(key);
   Promise.resolve(voiceLoads.get(key)).then(()=>{

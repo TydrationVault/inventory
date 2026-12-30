@@ -394,3 +394,17 @@ html body #bw.tidy18 .bw-settings .bw-scroll > .bw6-tip[data-key^="settings"] {
   transform: none;
   pointer-events: auto;
 }
+
+/* 6.8.31: every control keeps its own place */
+.bw6-slot31{display:grid;gap:6px;align-content:start;min-width:0}
+.bw6-toast.bw6-toast{top:calc(72px + env(safe-area-inset-top))}
+.tr6812 .daily31{margin:-4px 0 10px;color:#ffe59f;font-weight:700}
+@media(max-width:640px){
+ .bw6-toast{width:calc(100vw - 132px);padding:10px 12px;font-size:14px}
+ #bw #hall516 .hOrbit{right:calc(var(--pad,8px) + 58px)}
+}
+@media(min-width:700px) and (min-height:620px){#bw.tidy18 .bw-left .bws-chat.bws-chat.bws-chat:not([hidden]){max-height:calc(100dvh - 452px)}}
+@media(max-width:360px) and (max-height:620px){#bw.tidy18 .bw-left .bws-chat.bws-chat.bws-chat:not([hidden]){max-height:max(58px,min(calc(100dvh - 332px),calc(var(--bws-height,100dvh) - var(--top18) - 72px)))}}
+:has(>.bw6-slot31){align-items:start}
+@media(min-width:641px){.bw6-toast.bw6-toast{top:calc(92px + env(safe-area-inset-top))}}
+@media(max-width:340px){.tr6812 .go{bottom:35%}}

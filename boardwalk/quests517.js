@@ -1354,7 +1354,7 @@ export function quests517(kit,first){
   return hit
  }
  // What the player has open right now, by the names the stories use.
- const TITLES={'Map · Choose a stop':'map','Boardwalk Guide':'guide','Players':'players','Boardwalk wallet':'wallet','Activities':'howto','How to play':'howto','Pier Supply':'pipshop','Prize Shop':'prizes','Shore Street':'homes','Wardrobe':'wardrobe','Room style':'roomstyle','Home shelves':'shelves','Beach Rentals':'rentals','Food bowls':'dogfood','Dog treats':'treats','Adopt a dog':'dogs','Pet preview':'dogs','My Vault':'myvault','Displays':'displays','Private inbox':'inbox','Sand sculptures':'sand','Guests & privacy':'guests','Ticket exchange':'exchange','My bag':'bag','Name & collar':'collar'};
+ const TITLES={'Map · Choose a stop':'map','Boardwalk Guide':'guide','Players':'players','Boardwalk wallet':'wallet','Activities':'howto','How to play':'howto','Pier Supply':'pipshop','Prize Shop':'prizes','Shore Street':'homes','Wardrobe':'wardrobe','My Character':'wardrobe','Room style':'roomstyle','Home shelves':'shelves','Beach Rentals':'rentals','Food bowls':'dogfood','Dog treats':'treats','Adopt a dog':'dogs','Pet preview':'dogs','My Vault':'myvault','Displays':'displays','Private inbox':'inbox','Sand sculptures':'sand','Guests & privacy':'guests','Ticket exchange':'exchange','My bag':'bag','Name & collar':'collar'};
  const TACKLE={Quests:'fishgoals',Guide:'fishguide',Gear:'gear',Sell:'sell'},SET=['voice','','','controls'];
  function windowsOpen(){
   const out=[],w=S.v.win;
@@ -1475,7 +1475,7 @@ export function quests517(kit,first){
   retarget23();
   if(has('visit'))visits23(steps,p,inHall);
   if(!inHall){
-   const wet=!!sea?.wet&&pose==='swim';
+   const wet=!!sea?.wet&&pose==='swim'&&!p.h29;
    if(p.jump!==trail.jump){if(trail.jump!=null)trail.jumped=now;trail.jump=p.jump}
    if(!wet&&p.y>.8)trail.high=now;
    if(wet&&!trail.wet&&(now-(trail.jumped||-1e9)<2400||now-(trail.high||-1e9)<1800))happened('jump_in');
@@ -1487,7 +1487,7 @@ export function quests517(kit,first){
    }
    if(Number.isFinite(trail.x)&&!wet){
     const d=Math.hypot(p.x-trail.x,p.z-trail.z);
-    if(has('ran')&&p.moving&&pose==='idle'&&d<9)trail.ran=(trail.ran||0)+d
+    if(has('ran')&&p.moving&&pose==='idle'&&!p.h29&&d<9)trail.ran=(trail.ran||0)+d
    }
    trail.x=p.x;trail.z=p.z;
    for(const l of steps)if(l.kind==='ran'){

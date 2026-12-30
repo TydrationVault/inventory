@@ -2,6 +2,7 @@ import {bindHead24} from './nameplates24.js';
 import {rideDog22,remoteDog22,peerTarget22} from './pet-follow22.js';
 import {target22,guide22} from './fetch-flight22.js';
 import {throw19,chase19,tug20,pull20} from './retrieve19.js';
+import {sandRise} from './coast-tide.js';
 import {spaShot19} from './dog-spa19.js';
 import {dogKit17,soloToy20} from './dog-kit17.js';
 import {aboveStreet21} from './street-surf21.js';
@@ -550,6 +551,9 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   for(const [id,p] of pets){
    const self=id===me,actor=self?player:others.get(id),bike=town.petBike22?.(id);
    const o=bike||(self?m:actor?.position),g=p.g,q=g.position;
+   // The dunes are drawn above the flat walking plane. Lift only the
+   // visible dog. Paths and packets keep the walking height.
+   if(p.sand831){q.y-=p.sand831;p.sand831=0}
    const stow=self?event22||(!bike&&!!(town.surf?.wet&&!town.surf?.sea?.lower||town.surf?.sea?.climbing)):
     !bike&&p.stowed22;
    if(p.bowl)p.bowl.visible=false;
@@ -745,12 +749,18 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     if(!self)p.tug20.pull=Math.sin(6.5*t);
     gaze=(.25-.19*p.tug20.pull)*p.tug20.bite
    }
+   if(!bike&&!deck&&!sleeping&&!p.release&&(!town.room||outside)){
+    const f=floor(q.x,q.z,q.y);
+    if(f?.[1]==='sand'&&Math.abs(q.y-f[0])<.05){
+     p.sand831=Math.max(0,sandRise(q.x,q.z)-.0078-f[0]);q.y+=p.sand831
+    }
+   }
    p.rig.update(dt,animation,pace,age,gaze);
    p.kit.tick(t,dt,handler,animation,self,!bike&&!deck&&!sleeping&&!town.room?.preview&&!town.entering&&!town.petLesson&&
     !sharing153&&!command&&!p.boarded&&!busyHands20(handler)&&(!self||!town.surf?.patrol?.riding));
    if(self&&t-last>=(p.fetch17?.151:.172)&&!town.room?.preview&&(!p.rest?.onBed||sleeping)&&(!bike||!prior||t-last>=3)){
     const turns=p.tug20?.bite?8:pose==='paw'?10:pose==='spin'?12:pose==='lie'&&!sleeping?14:0;
-    const l=town.local(q),d=[l.x,l.y,l.z,yaw(g.rotation.y)+turns*tau,gait].map(x=>Math.round(x*100)/100);
+    const l=town.local(q),d=[l.x,l.y-(p.sand831||0),l.z,yaw(g.rotation.y)+turns*tau,gait].map(x=>Math.round(x*100)/100);
     const wire=turns===8?'wag':pose==='paw'||pose==='lie'?'sit':pose==='spin'?'wag':pose;
     const point=p.fetch17&&p.kit.toy?.visible?town.local(p.kit.toy.position):null;
     const ball=point?[point.x,point.y,point.z].map(v=>Math.round(v*100)/100):null;

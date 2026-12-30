@@ -1,3 +1,4 @@
+import {onSea} from './seas.js';
 import {sovereign29} from './sovereign29.js';
 import {whatsNew20} from './whats-new20.js';
 import {shops17} from './shops17.js';
@@ -378,6 +379,16 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  function settleBoard30(){
   // Use the same lower passage for standing up as for getting off
   // a rental. The upper deck can occupy this exact x/z as well.
+  if(board.under&&!board.wet&&!surf.sea.passage(m.x,m.z)){
+   // Beside the side stairs the lower passage has no standing room.
+   // Step off at the nearest clear spot instead.
+   let best=null,near=1.3;
+   for(let a=0;a<16;a++)for(let r=.1;r<1.25;r+=.1){
+    const x=m.x+r*Math.sin(a*Math.PI/8),z=m.z+r*Math.cos(a*Math.PI/8);
+    if(r<near&&surf.sea.passage(x,z)){best=[x,z];near=r}
+   }
+   if(best)[m.x,m.z]=best
+  }
   if(board.wet||board.under)surf.sea.dismount(board.wet)
  }
  function toggleSovereign(force=false){
@@ -1901,6 +1912,14 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    vaultCheer654:tier=>ambient?.vaultCheer654?.(player.pivot.position,tier,prefs),
    wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
    correctHome:at=>!!room&&!room.preview&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&relocate(town.world({x:at.x,y:at.y,z:at.z,yaw:at.r})),
+   // A network correction moves the board. It does not take it away, and
+   // it works above water, where there is no ground to stand on.
+   correctBoard31:at=>{
+    const swim=!board.active&&surf?.sea?.wet&&!surf.sea.lower&&!surf.sea.climbing&&!surf.patrol.riding&&onSea(at.x,at.z);
+    if(dead||room||!board.active&&!swim||![at.x,at.z].every(Number.isFinite)||Math.hypot(at.x-m.x,at.z-m.z)>40)return false;
+    m.x=at.x;m.z=at.z;if(!swim&&Number.isFinite(at.y)&&Math.abs(at.y-m.y)<8)m.y=at.y;
+    player.position.y=m.y;player.lastX=m.x;player.lastZ=m.z;delay=0;return true
+   },
    relocate:at=>!room&&relocate(at)}
  }catch(e){destroy();throw e}
 }

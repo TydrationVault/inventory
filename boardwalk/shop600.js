@@ -253,7 +253,9 @@
       const b=card(gridEl,name,owned?"Owned":h.price==null?"Unavailable":h.price?num(h.price)+" tickets":"Free",action,text,pets?"boardwalk/dog-"+({german_shepherd:"shepherd",golden_retriever:"golden",french_bulldog:"frenchie"}[key]||key)+".webp":null);
       if(!pets)b.append(node("span",owned?"Visit →":"Tour or unlock →"));
       if(!owned&&pct){
-       const row=node("div",null,"bw6-deficit");row.append(node("b",num(pct)+" tickets to go"),button("Buy missing tickets",()=>{target=pct;go("Tickets")}),button("Keep earning",()=>{host.close();state()?.earn()}));gridEl.append(row)
+       const row=node("div",null,"bw6-deficit");row.append(node("b",num(pct)+" tickets to go"),button("Buy missing tickets",()=>{target=pct;go("Tickets")}),button("Keep earning",()=>{host.close();state()?.earn()}));
+       // Keep the missing tickets with the home or dog they belong to.
+       const slot=node("div",null,"bw6-slot31");gridEl.append(slot);slot.append(b,row)
       }
      }
     }

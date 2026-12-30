@@ -210,6 +210,25 @@ function suspension(s,q,f,u,w,travel,h){
  if(s.deep)s.y=0
 }
 
+// A few corners have a floor but no room for a bike. If a rider holds the
+// throttle there without moving, return along the last clear positions.
+function freeWedge31(s,q,x,z,throttle,h){
+ const trail=q.trail31??=[],last=trail.at(-1);
+ if(q.air){q.wedge31=0;return}
+ if(Math.hypot(s.x-x,s.z-z)>h*.06){
+  q.wedge31=0;
+  if((!last||Math.hypot(s.x-last[0],s.z-last[1])>=.6)&&footprint(s.x,s.z,s.y,false)){
+   trail.push([s.x,s.z,s.y]);if(trail.length>8)trail.shift()
+  }
+  return
+ }
+ if(Math.abs(throttle)<.2||footprint(s.x,s.z,s.y,false)){q.wedge31=0;return}
+ q.wedge31=(q.wedge31||0)+h;
+ if(q.wedge31<.8||!last)return;
+ trail.pop();q.wedge31=0;s.speed=0;q.vy=0;q.rail=q.hop=false;
+ [s.x,s.z,s.y]=last
+}
+
 // In-game physics runs on whole 120 Hz ticks. The renderer, IK, camera
 // and pet followers share one interpolated sample. Neither a slow frame
 // nor a 144/240 Hz display changes the size of a tyre/contact sweep.
@@ -309,6 +328,7 @@ export function moveCycle682(s,dt,steer=0,gas=0,brake=0,clock=null,ticks=0){
   s.crank=((s.crank||0)+(gas>0?Math.min(9*h,Math.max(0,distance)*1.55):0))%tau;
   if(f)suspension(s,q,f,u,w,Math.abs(distance),h);
   if(s.deep){s.speed=0;break}
+  freeWedge31(s,q,x,z,throttle,h);
   s.lean=damping(s.lean||0,s.steer*fraction*.34,h,8.5)
  }
  return s

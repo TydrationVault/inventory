@@ -143,7 +143,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
  const nextStop=flags=>stops.find(([key,id])=>!flags[key]&&open(id)&&
   (id!=='vaultlive'||flags.prize||open('wheel516')));
  const stops=[
-  ["prize","wheel516","Spin the Ticket Wheel","Select Ticket Wheel, then Spin for free to win tickets and your first vault."],
+  ["prize","wheel516","Spin the Ticket Wheel","Tap Spin for free at the Ticket Wheel to win tickets and your first vault."],
   ["vault","vaultlive","Open your free vault","Choose Normal Item, then Open saved. Watch your first prize appear."],
   ["item","itemwheel517","Spin the Prize Wheel","Win a wearable. Choose Wear to try it on."]
  ];
