@@ -180,7 +180,8 @@ export function addSolid517(box){
   }
  }
  cameraBoxes.push(box);if(box[0]<bermEdge)westCamera22.push(box);added517.push(box);
- return ()=>{for(const list of [...spots,cameraBoxes,westCamera22,added517]){const i=list.indexOf(box);if(i>=0)list.splice(i,1)}}
+ cameraCells23.clear();
+ return ()=>{cameraCells23.clear();for(const list of [...spots,cameraBoxes,westCamera22,added517]){const i=list.indexOf(box);if(i>=0)list.splice(i,1)}}
 }
 function intersects(x,z,box,r){
  const dx=Math.max(box[0]-x,0,x-box[1]),dz=Math.max(box[2]-z,0,z-box[3]);
@@ -336,6 +337,21 @@ for(const {z,half,from,to,risers:n} of stairPairs)for(const s of [-1,1])for(let 
 // A western chase ray cannot hit any of the hundreds of downtown
 // colliders. Keep registration/removal in sync with addSolid517.
 const westCamera22=cameraBoxes.filter(box=>box[0]<bermEdge);
+// A normal camera spring spans at most 10 m. Pre-filter the candidate
+// boxes for a whole 8 m cell, then keep the exact slab test below. Long
+// spectator / aim rays still consider every box, including live additions.
+const cameraCells23=new Map();
+function cameraCandidates23(x0,x1,z0,z1){
+ if(x1<bermEdge)return westCamera22;
+ if(x1-x0>10||z1-z0>10||x0< -260||x1>210||z0< -100||z1>500)return cameraBoxes;
+ const i=Math.floor(x0/8),j=Math.floor(z0/8),key=i+128*j;
+ let list=cameraCells23.get(key);
+ if(!list){
+  list=cameraBoxes.filter(b=>b[0]<=8*i+18&&b[1]>=8*i&&b[2]<=8*j+18&&b[3]>=8*j);
+  cameraCells23.set(key,list)
+ }
+ return list
+}
 export const quadRamps=ramps518;
 // Gradually lower a high chase camera before the viewing ray meets
 // the illuminated lintel. Preserve horizontal orbit and the user's pitch.
@@ -389,7 +405,7 @@ export function fraction(a,b,pad=.13,under=false){
    }
   }
  }
- for(const box of x1<bermEdge?westCamera22:cameraBoxes){
+ for(const box of cameraCandidates23(x0,x1,z0,z1)){
   if(under&&overhead.has(box))continue;
   if(box[0]>x1||box[1]<x0||box[2]>z1||box[3]<z0)continue;
   let lo=0,hi=best;

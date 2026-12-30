@@ -305,9 +305,12 @@ function watchGraphics517(canvas,signal,fail,resume,timeout=10000){
 }
 
 import {waterSports673} from './water-sports673.js';
+// A retry during loading must relinquish the old context and callbacks first.
+const mounts23=new WeakMap();
 export async function mountWorld({container,me,openWater673=()=>null,safeWindow676=()=>null,players=[],shopRpc17=async()=>({data:[]}),settings={},onMove=()=>{},send518=()=>false,onLaserBoard=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
+ mounts23.get(container)?.();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
  let watch518,hostPaused=false,tools173,refreshQuality,applyMeter,fitting517,previewFrames,recovering517;
  function configure(patch){
@@ -447,11 +450,20 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  function destroy(){
   if(dead)return;dead=true;
-  facade516?.dispose?.();race?.dispose?.();surf?.dispose();town?.dispose();current?.dispose();tour?.cancel();cancelAnimationFrame(frame);outside?.removeEventListener('abort',destroy);
-  ac.abort();resize?.disconnect();audio?.destroy();fair?.dispose?.();dispose(scene);
-  renderer?.dispose();renderer?.forceContextLoss();root.remove();others.clear();clearWardrobe()
+  if(mounts23.get(container)===destroy)mounts23.delete(container);
+  cancelAnimationFrame(frame);frame=null;outside?.removeEventListener('abort',destroy);
+  resize?.disconnect();
+  // Never let a failed optional subsystem strand a world context on retry.
+  const release=fn=>{try{fn()}catch(e){console.warn('Boardwalk teardown',e.message)}};
+  for(const subsystem of [facade516,race,surf,town,current])release(()=>subsystem?.dispose?.());
+  release(()=>tour?.cancel());ac.abort();
+  release(()=>audio?.destroy());release(()=>fair?.dispose?.());
+  release(()=>dispose(scene));scene.clear();
+  release(()=>renderer?.dispose());release(()=>renderer?.forceContextLoss());
+  root.remove();others.clear();clearWardrobe()
  }
  function fail(e){if(dead)return;destroy();onError(e)}
+ mounts23.set(container,destroy);
  outside?.addEventListener('abort',destroy,{once:true});
  function label(){
   const tag=document.createElement('div');
@@ -858,7 +870,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(!footing(p.x,p.z,p.y)){p.x=t.x;p.z=t.z}
    if(!footing(t.x,t.z,a.deckY518)){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';return}
   }
-  a.priority=isFishing(a.kind)?0:(self?intent:t.moving)?2:1;
+  // A late visitor packet must never shove the local capsule (and its
+  // camera) away from the stairs or through a bedroom doorway. Only the
+  // visitor's interpolated visual yields. Its raw network target is intact.
+  a.priority=self&&room?.tier===3&&!room.preview?-1:isFishing(a.kind)?0:(self?intent:t.moving)?2:1;
   crowd.push(a);
   if(self){p.x=m.x;p.z=m.z}
   else{
@@ -1119,43 +1134,17 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   }
   layoutSpeech(crowd,width,height,labels)
  }
- let offset=0,resizeDisplay,shoulder=0,hallBuffer517=false;
+ let offset=0,resizeDisplay,hallBuffer517=false;
  let punchTilt=0,punchLookUntil=0,jumpFraming672=0;
  const sideView=new T.Vector3(),peerChest=new T.Vector3();
- // An avatar directly ahead can disappear behind the local rig. Ease the
- // private villa camera to one shoulder without changing input or facing.
- function frameGuests(p,s,c,distance,dt,lean){
-  if(room?.tier!==3||room.preview||lean||tour||town.entering||distance<.88){shoulder=0;return}
-  let nearest=Infinity,lateral=0,amount=0;
-  for(const a of crowd){
-   if(a===player||!a.model)continue;
-   const dx=a.position.x-p.x,dz=a.position.z-p.z,front=s*dx-c*dz,side=c*dx+s*dz;
-   if(front<.65||front>12||front>=nearest||Math.abs(side)>1.35||Math.abs(a.position.y-p.y)>1.35)continue;
-   peerChest.copy(a.position);peerChest.y+=1.17;
-   if(fraction(D,peerChest,.03)<.997)continue;
-   nearest=front;lateral=side
-  }
-  if(Number.isFinite(nearest)){
-   const width=Math.min(2.1,distance*.64,distance*cam.aspect*.88,.51+1.02*distance/nearest);
-   // Prefer the same shoulder until the sightline clears. At the handrail
-   // choose the inside if the other side or a piece of furniture blocks it.
-   const alongRail=room.overlook!=null&&p.z>room.overlook-2.8&&Math.abs(s)>.68;
-   const preferred=alongRail?-Math.sign(s):Math.abs(shoulder)>.12?Math.sign(shoulder):Math.abs(lateral)>.08?Math.sign(lateral):s>0?-1:1;
-   const value=dir=>{
-    const shift=dir*width;
-    sideView.copy(cam.position);sideView.x+=c*shift;sideView.z+=s*shift;
-    const f=Math.min(fraction(cam.position,sideView),fraction(D,sideView),fraction(peerChest,sideView,.04));
-    return f>.999?shift:0
-   };
-   amount=(value(preferred)||value(-preferred))*clamp((1.35-Math.abs(lateral))/.7,0,1)
-  }
-  shoulder=approach(shoulder,amount,1-Math.exp(-dt*8));
-  if(Math.abs(shoulder)<.003){shoulder=0;return}
-  sideView.copy(cam.position);sideView.x+=c*shoulder;sideView.z+=s*shoulder;
-  if(fraction(D,sideView)<.999||fraction(cam.position,sideView)<.999){shoulder=0;return}
-  cam.position.copy(sideView);
-  const center=shoulder*(Number.isFinite(nearest)?.5*nearest/(nearest+distance):.24);
-  D.x+=c*center;D.z+=s*center
+ // The Beach House camera follows this client's rendered controller only.
+ // Dampen the target before tracing the boom so a shortened boom still
+ // obeys walls and ceilings. Never interpolate across an entry or warp.
+ const houseFocus23=new T.Vector3();
+ function easeHouseFocus23(dt){
+  if(!boom||town.entering||houseFocus23.distanceToSquared(D)>.81)houseFocus23.copy(D);
+  else houseFocus23.lerp(D,1-Math.exp(-dt*27));
+  D.copy(houseFocus23)
  }
  // Let requestAnimationFrame schedule paints. Carry the fractional
  // refresh interval forward so e.g. 90Hz does not round down to 45.
@@ -1164,14 +1153,18 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  let latestPickup12=0,velocityZoom12=0,eye518=0;
  const view651={until:0,orbit:0};
  const rest651={elapsed:0,manual:false};
+ function schedule23(){
+  if(frame==null&&!dead&&!signal.aborted)frame=requestAnimationFrame(tick)
+ }
  function tick(now){
-  if(dead)return;
+  frame=null;
+  if(dead||signal.aborted)return;
   // Allow high-refresh phones to draw every active course frame. The
   // fixed-step runner still advances at 120 Hz on slower displays.
-  const paintInterval=tidal?.running()?1000/120:mobility682?.cycling22()?Math.min(worldInterval,1000/120):worldInterval;
-  if(now+.35<nextPaint){frame=requestAnimationFrame(tick);return}
+  const paintInterval=tidal?.running()||mobility682?.cycling22()?Math.min(worldInterval,1000/120):worldInterval;
+  if(now+.35<nextPaint)return schedule23();
   nextPaint=(now-nextPaint>paintInterval?now:nextPaint)+paintInterval;
-  if(recovering517?.()){prev=now;frame=requestAnimationFrame(tick);return}
+  if(recovering517?.()){prev=now;return schedule23()}
   try{
    const sceneDelta=prev?Math.max(0,(now-prev)/1000):0,dt=Math.min(sceneDelta,.09);prev=now;time+=dt;
    if(fitting517&&hallBuffer517!==!!window.hall516?.inside)resizeDisplay();
@@ -1376,6 +1369,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    jumpFraming672=approach(jumpFraming672,Math.min(.72,player.air.lift*.42),1-Math.exp(-dt*12));
    D.y+=surf.sea.wading?1.1:surf.sea.depth>.3?.16:surf.voyage.riding?2.1:surf.patrol.riding?(aboard ? .85+.21*surf.patrol.state.stance : 1.32):surf.wet?.68:1.23-jumpFraming672-.34*player.low;
    if(player.tide14?.active&&!surf.patrol.riding&&!surf.voyage.riding)D.y=player.tide14.eye;
+   if(room?.tier===3&&!room.preview)easeHouseFocus23(dt);
    if(!radius)radius=baseRadius();
    // Preserve explicit pinch zoom, add camera distance while accelerating.
    const extra12=surf.patrol.riding?clamp(drive/13,0,1):0;
@@ -1478,7 +1472,6 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     cam.position.lerp(B.set(p.x,p.y+1.64,p.z),lift);
     D.copy(cam.position).add(B.set(s*Math.cos(pitch),-Math.sin(pitch),-c*Math.cos(pitch)))
    }
-   frameGuests(p,s,c,distance,dt,lean);
    // Give bystanders looking into the lift a clear sightline past their
    // own shoulders. The saved camera and input angles remain untouched.
    if(launch674?.opening&&outerPier674&&lookUp&&!watching&&!current&&!tour&&!job&&distance>1&&pitch>-.18){
@@ -1599,7 +1592,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    tidal?.restore();mobility682?.restore();launch674?.restore();water673?.restore();
    if(restore517){restore517();restore517=null}
    if(prefs.showFps)countFrame(now);
-   frame=requestAnimationFrame(tick)
+   schedule23()
   }catch(e){fail(e)}
  }
  try{
@@ -1617,8 +1610,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   else canvas.addEventListener('webglcontextlost',()=>fail(Error('Graphics context lost. Please retry.')),{signal});
   const size=resizeDisplay=(restored=false)=>{
    const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
-   // Match the display up to native 4K on desktop. Keep a smaller backing
-   // buffer on phones and let Light mode explicitly trade detail for speed.
+   // Native resolution through 1440p and bounded supersampling on high-DPI
+   // screens. One MSAA scene pass, no full-screen postprocessing chain.
    mobileDisplay=mobile();
    cam.far=tools173?.range(sightRange(mobileDisplay))??sightRange(mobileDisplay);
    const compact=mobileDisplay||w<760;
@@ -1626,8 +1619,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    // including while the phone keyboard changes the visual viewport.
    hallBuffer517=!!window.hall516?.inside;
    const duel=hallBuffer517&&!!fitting517;
-   const budget=duel?850000:prefs.light?1100000:compact?2350000:8294400;
-   const dpr=Math.min(pixelRatio(),prefs.light?1.15:duel?1.5:2,
+   const budget=duel?850000:prefs.light?1100000:compact?2350000:5184000;
+   const dpr=Math.min(pixelRatio(),prefs.light?1.15:compact?1.5:1.35,
      Math.sqrt(budget/(w*h)),renderer.capabilities.maxTextureSize/Math.max(w,h));
    const ratio=prefs.light?dpr:Math.min(dpr,Math.max(.7,dpr*adaptive));
    if(restored===true||width!==w||height!==h||renderer.getPixelRatio()!==ratio)

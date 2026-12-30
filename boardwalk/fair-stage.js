@@ -333,6 +333,7 @@ export function makeStage(court,id,idle=false){
    const mark=new T.Group();mark.position.set(p.x,.005,p.z);mark.rotation.x=-pi/2;return mark
   }))
  }
+ let goldBottle;
  const bottles=new T.Group();scene.add(bottles);
  if(rings){
   const poses=[],centers=[];
@@ -341,7 +342,8 @@ export function makeStage(court,id,idle=false){
    if(i||j){const pose=new T.Group();pose.position.set(.54*i,0,.55*j);poses.push(pose)}
   }
   repeat(bottles,bottle(false,idle),poses);
-  bottles.add(bottle(true,idle),labels(centers,.108,.19,.104,true));
+  goldBottle=bottle(true,idle);
+  bottles.add(goldBottle,labels(centers,.108,.19,.104,true));
   shadows(bottles,[...poses,new T.Group()],.43)
  }
  let projectile;
@@ -389,7 +391,7 @@ export function makeStage(court,id,idle=false){
   for(const item of garbage)item.dispose();
   court.dispose()
  }
- return {V,sync,ballShadow,bottles,screen,atZ,atY,ball,projectile,cans3d,rings3d,net,destroy}
+ return {V,sync,ballShadow,bottles,goldSpent(used){goldBottle?.material.color.setHex(used?0x525e73:0xffffff)},screen,atZ,atY,ball,projectile,cans3d,rings3d,net,destroy}
 }
 
 // One draw call for hundreds of warm lamps. Billboards keep the halo soft

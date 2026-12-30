@@ -1,8 +1,6 @@
 import {packedBounds,protectMove} from './site-plan.js';
-import {pierPlan} from './layout.js?v=0728212e06';
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Keep the original IDs through the boat and pavement extraction passes.
-import {lift517} from './land.js?v=2612271115';
 
 
 export function upgradeCoast(p,color,norm,idx){
@@ -38,10 +36,6 @@ export function upgradeCoast(p,color,norm,idx){
  raise(166317,172243,1.2,2.94,.8);
  // Extend the real beach plane to the wash line.
  for(let i=11894;i<11996;i++)if(p[3*i+2]===34)p[3*i+2]=60.1;
- // Keep the two viewing points on the flat section, between the lamps.
- move(262668,264151,pierPlan.stem-3.63,23);
- move(264151,265634,3.63-pierPlan.stem,13);
- for(let i=262668;i<265634;i++)p[3*i+1]+=i<264151?lift517(p[3*i+2]):-2;
  // The coastal kit builds the replacement tower on its braced stilts.
  move(312725,314089,19,21);
  // Move floor, ramp, roof, shell, stock and stools as one unit.
@@ -66,9 +60,9 @@ export function upgradeCoast(p,color,norm,idx){
   if(a>=172243&&a<185681)continue; // Retired scoop, visitor bays and octagonal café.
   if(a>=305754&&a<311033)continue; // Replaced beach bar.
   if(a>=295868&&a<305754)continue; // Retired tower and west lounger groups.
-  // Omit the two low steps at the viewers. Their eyepieces are at
-  // standing height and the middle of the promenade stays clear.
-  if(a>=263969&&a<264151||a>=265452&&a<265634)continue;
+  // Both pier scopes and their steps were baked at the old deck height.
+  // The live viewer batch now owns all nine telescope placements.
+  if(a>=262668&&a<265634)continue;
   if(a>=15272&&a<15350||a>=15584&&a<15662||a>=15818&&a<15896)continue;
   if(a>=257182&&a<257208)continue; // remaining ticket-booth foot in front of the arch
   if(a>=11980&&a<=135455&&Math.max(p[a*3+2],p[b*3+2],p[c*3+2])< -25.1 && Math.max(p[a*3+1],p[b*3+1],p[c*3+1])>.034)continue;

@@ -219,6 +219,13 @@ export function coastalKit(scene,signal){
     instance(group,name+' • boards and detailing',shape,trim,boxes,true)
    }
    for(const [key,{geo:shape,items}] of copies)instance(group,key,shape,atlas.material,items);
+   // Deck, rail and foliage geometry is already instanced per cell.
+   // Static children need no local transform rebuild on each paint.
+   if(/^(Promenade • |Pier • (sand crossing|games and fishing|compass landing)|.* • G40)/.test(name)){
+    for(const child of group.children)if(child.name!=='Cobalt viewers'){
+     child.updateMatrix();child.matrixAutoUpdate=false
+    }
+   }
    scene[Symbol.for('boardwalk.placement')]?.install(group);
    scene.add(group);return group
   }
@@ -230,8 +237,12 @@ export function coastalKit(scene,signal){
   return {box,tube,torus,ball,sign,finish,repeat,caster:on=>{casts=on},
    tri:(a,b,c,m)=>panel(a,b,c,null,m),quad:panel}
  }
+ const previous=new T.Vector3(Infinity,0,0);
+ let previousLight,previousShadow;
  function tick(cam,night,lightMode,shadowPass){
   trim.emissiveIntensity=atlas.printed.emissiveIntensity=atlas.material.emissiveIntensity=.19+1.32*night;
+  if(previousLight===lightMode&&previousShadow===shadowPass&&previous.distanceToSquared(cam)<.25)return;
+  previous.copy(cam);previousLight=lightMode;previousShadow=shadowPass;
   for(const {geo,center,radius,major,full} of batches){
    const far=!shadowPass&&center.distanceToSquared(cam)>(radius+(lightMode?16:28))**2;
    geo.setDrawRange(0,far?major:full)
@@ -241,7 +252,10 @@ export function coastalKit(scene,signal){
   for(const obj of instances){obj.dispose();obj.geometry.dispose()}
   trim.dispose();
   for(const {geo} of batches)geo.dispose();
-  atlas.dispose()
+  batches.length=instances.length=0;finishes.clear();
+  // Secondary wheel, house and vehicle kits borrow the world's atlas.
+  // Disposing one of those kits must not invalidate the other batches.
+  if(scene.isScene&&scene[Symbol.for('boardwalk.shoreKit')]?.signal===signal)atlas.dispose()
  },{once:true});
  return {build,Standard:MeshStandardMaterial,tick,signal}
 }

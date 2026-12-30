@@ -4,6 +4,7 @@ const css=`
 #bw [data-feature] .new19,#bw .s17 .new19{display:inline-flex;align-items:center;justify-content:center;background:#ffda59;color:#112344;box-shadow:0 0 9px #ffc149bd;border:1px solid #fff4aa;border-radius:20px;padding:3px 6px;font:950 10px/1 system-ui;white-space:nowrap;pointer-events:none}
 #bw [data-feature] .new19{position:absolute;bottom:91%;left:50%;transform:translate(-50%,4px);z-index:4;animation:light19 1.65s ease-in-out infinite}
 #bw .news19{padding:7px 10px;background:#133956;border-radius:13px;border:1px solid #4e858c;display:flex;align-items:center;gap:12px;margin:5px 0}
+#bw .fresh23{outline:2px solid #ffdb73!important;outline-offset:-2px;box-shadow:inset 0 0 16px #ffc44b30,0 0 9px #e3bd5126;scroll-margin-block:12px}
 #bw .news19 strong{display:block;font:bold 14px/1.25 system-ui}
 #bw .news19 small{color:#8ef1d6}
 #bw .receipt19{position:fixed;inset:0;box-sizing:border-box;max-height:92dvh;max-width:95vw;margin:auto;width:540px;padding:0;background:#072942;color:white;overflow:hidden;border:1px solid #89dce2;border-radius:26px;box-shadow:0 18px 84px #02102288;font:600 14px/1.35 system-ui}
@@ -41,13 +42,15 @@ const css=`
 @keyframes light19{50%{box-shadow:0 0 16px 3px #ffc149be;background:#fff3a3}}
 @media(max-width:540px){#bw .gift19{width:calc(50% - 6px)}#bw .recBody19{gap:10px}#bw .recActions19 button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#bw [data-feature] .new19{animation:none}#bw .blast19 i{animation:none;top:var(--top);transform:rotate(35deg)}}`;
+const streamers23=[];
 function shower(node,n){
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)n=22;
- const wave=el('div','blast19');wave.setAttribute('aria-hidden','true');
+ const wave=streamers23.pop()||el('div','blast19');wave.setAttribute('aria-hidden','true');
  for(let i=0;i<n;i++){
-  const bit=el('i','');bit.style.cssText='left:'+Math.random()*100+'%;--shift:'+(Math.random()-.5)*240+'px;--top:'+Math.random()*99+'%;--delay:'+(Math.random()*1.85-.48)+'s;--time:'+(1.6+Math.random()*2.1)+'s;background:'+['#ffd960','#7efae1','#ff7379','#f3fbff','#f688f8'][i%5];wave.append(bit)
+  const bit=wave.children[i]||el('i','');bit.hidden=false;bit.style.cssText='left:'+Math.random()*100+'%;--shift:'+(Math.random()-.5)*240+'px;--top:'+Math.random()*99+'%;--delay:'+(Math.random()*1.85-.48)+'s;--time:'+(1.6+Math.random()*2.1)+'s;background:'+['#ffd960','#7efae1','#ff7379','#f3fbff','#f688f8'][i%5];if(!bit.parentNode)wave.append(bit)
  }
- node.append(wave);setTimeout(()=>wave.remove(),5100)
+ for(let i=n;i<wave.childElementCount;i++)wave.children[i].hidden=true;
+ node.append(wave);setTimeout(()=>{wave.remove();if(streamers23.length<2)streamers23.push(wave)},5100)
 }
 // A purchase can be a service or a consumable as well as a wearable.
 function pictogram(row,host){
@@ -218,11 +221,13 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   observer?.disconnect();observer=io;
   for(const r of pending){
    if(r.vault)continue;
-   const item=el('div','news19'),img=el('div','picture19'),text=el('div','');
+   const item=el('div','news19 fresh23'),img=el('div','picture19'),text=el('div','');
    item.dataset.ref=r.ref;text.append(el('strong','',r.name),el('small','',r.detail||'Purchased'));pictogram(r,img);
    item.append(img,text);box.append(item);io.observe(item)
   }
-  node.prepend(box)
+  node.prepend(box);
+  const first=box.querySelector('.news19');
+  if(first){first.tabIndex=-1;first.setAttribute('aria-label','New purchase · '+first.innerText)}
  }
  function seenVault(kind){
   if(signal.aborted||!kind)return;
@@ -230,7 +235,22 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   pending=pending.filter(r=>r.vault!==kind);
   if(before!==pending.length){save();paint()}
  }
- const api={record,bag,paint,seenVault,newCount,resume,update:rows=>{street=rows;paint()}};
+ // Resolve from this account's live unread state, independent of badge DOM timing.
+ function inspect(id){
+  const shop=id==='edit6'?'city':id==='dogs'?'paws':null;
+  if(shop&&newCount(shop)&&globalThis.bwStreet17){view(shop);return true}
+  if(id==='bag'&&pending.length&&globalThis.BWBag){
+   const vault=pending[0].vault;
+   globalThis.BWBag.open({tab:vault?'Vaults':'All',vaultKind:vault,fresh:pending.map(r=>({...r}))});
+   return true
+  }
+  return false
+ }
+ function viewed(refs){
+  if(signal.aborted||!refs.length)return;
+  pending=pending.filter(r=>!refs.includes(r.ref));save();paint()
+ }
+ const api={record,bag,paint,seenVault,newCount,resume,inspect,viewed,update:rows=>{street=rows;paint()}};
  globalThis.bwReceipts19=api;
  signal.addEventListener('abort',()=>{active?.();observer?.disconnect();style.remove();fast?.remove();queue=[];if(globalThis.bwReceipts19===api)delete globalThis.bwReceipts19},{once:true});
  return api

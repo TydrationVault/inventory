@@ -147,8 +147,9 @@ export function coconutClimb({scene,player,m,signal,audio,valid,settled,paused})
    reach(side+'UpLeg',side+'Leg',side+'Foot',[g*.145,ankle,.249-.1*release],[g*.81,.15,1]);
    direct(side+'Foot',side+'ToeBase',[-g*.24,-.36,.89]);
    if(g<0&&axe.visible){
+    const tilt=impact?axe.rotation.x:.02-.89*wind;
     arm(side,[-.327-.08*wind+.03*impact,1.38+.391*wind+.149*impact,.104-.27*wind+.065*impact],
-      [.07,-.06,1],1.66,[0,1,0])
+      [.07,-.06,1],1.66,[0,cos(tilt),sin(tilt)])
    }else{
     // The opposite hand advances as each knee rises. Leave a small arc
     // clear of the bark on recovery, then close the fingers around it.

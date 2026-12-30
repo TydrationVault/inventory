@@ -169,10 +169,10 @@ function souvenir(root,key){
     for(let i=0;i<10;i++)b.tri(edge(i,.05),edge(i+1,.05),[0,.37,s*.111],i%2?white:gold)
    }
   }
- }else if(/^(?:basketball|beach ball|baseball|tennis ball|football|soccer ball|bouncy ball|golden egg|glowing dinosaur egg|disco ball|crystal ball|black pearl|full moon|the sun|ringed planet|planet tydra|the black hole)$/.test(key)){
+ }else if(/^(?:basketball|beach ball|baseball|tennis ball|football|soccer ball|bouncy ball|golden egg|glowing dinosaur egg|disco ball|crystal ball|full moon|the sun|ringed planet|planet tydra|the black hole)$/.test(key)){
   const egg=key.endsWith('egg'),planet=key.includes('planet')||key==='the black hole',foot=key==='football';
   const r=planet?.234:foot?.25:.335;
-  const color=({'basketball':0xf47923,'tennis ball':0xd3ed48,'football':0xb86a35,'bouncy ball':coral,'black pearl':navy,
+  const color=({'basketball':0xf47923,'tennis ball':0xd3ed48,'football':0xb86a35,'bouncy ball':coral,
    'disco ball':steel,'ringed planet':0xd98652,'planet tydra':blue,'the black hole':0x100d23,'the sun':gold,'golden egg':gold,
    'crystal ball':0x8edafa,'glowing dinosaur egg':aqua})[key]||white;
   const pt=(i,j,u=1)=>{
@@ -204,10 +204,53 @@ function souvenir(root,key){
  b.mesh(root).name=key;return ()=>{}
 }
 
+// A polished Tahitian pearl. Analytic strips and softbox reflections keep
+// the same luster in the case and the Vault inspector without a cube pass.
+// Layer thickness is anchored to the bead as it turns, the sheen to the eye.
+function blackPearl23(root){
+ const material=new T.ShaderMaterial({
+  vertexShader:`
+   varying vec3 localN,eye,surface;
+   void main(){
+    vec4 p=modelViewMatrix*vec4(position,1.);
+    localN=normal;surface=normalMatrix*normal;eye=-p.xyz;
+    gl_Position=projectionMatrix*p;
+   }`,
+  fragmentShader:`
+   varying vec3 localN,eye,surface;
+   void main(){
+    vec3 n=normalize(surface),v=normalize(eye),p=normalize(localN);
+    float facing=clamp(dot(n,v),0.,1.);
+    float edge=1.-facing;
+    vec3 r=reflect(-v,n);
+    float shell=sin(p.x*4.6+p.z*2.+sin(p.y*4.))+sin(p.y*9.-p.z*3.3+.7*sin(p.x*11.));
+    vec3 nacre=.5+.5*cos(vec3(2.8,0.,-1.4)+edge*7.6+shell*.52+n.y*1.85);
+    vec3 color=vec3(.003,.005,.012)+vec3(.013,.022,.023)*nacre*(.22+edge);
+    // Diffuse glow under the lacquer, sharp key and soft side reflection.
+    vec3 light=normalize(vec3(-.56,.69,.47));
+    float key=max(0.,dot(r,light));
+    color+=(.078+.043*nacre)*vec3(.8,.87,1.)*pow(key,3.8);
+    color+=vec3(.89,.92,1.)*(.46*pow(key,36.)+1.31*pow(key,154.));
+    vec3 fill=normalize(vec3(.93,.35,-.46));
+    vec3 delta=(r-fill)*vec3(1.,.38,1.);
+    color+=vec3(.49,.76,1.)*.35*exp(-29.*dot(delta,delta));
+    color+=vec3(.95,.55,.3)*.062*pow(max(0.,dot(r,normalize(vec3(-.22,-.86,-.5)))),9.);
+    color+=vec3(.25,.64,.68)*.055*pow(max(0.,-r.y),5.);
+    color+=(vec3(.064,.096,.13)+nacre*.103)*pow(edge,3.4);
+    gl_FragColor=vec4(color,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`
+ });
+ const pearl=new T.Mesh(new T.SphereGeometry(.335,80,48),material);
+ pearl.name='Black Pearl';pearl.position.y=.382;root.add(pearl);
+ return ()=>{}
+}
 export function miniature(root,title){
  const special=decor515(root,title);
  if(special)return special;
  const key=String(title||'').toLowerCase().replace(/[-_]/g,' ');
+ if(key.trim()==='black pearl')return blackPearl23(root);
  const sea=marine(root,key)||mythic(root,key);if(sea)return sea;
  if(/^(jumbo jet|private jet|seaplane|space shuttle)$/.test(key))return aircraft(root,key);
  if(/^(sailboat|speedboat|luxury yacht|diamond mega yacht|cruise ship|pirate ship|ghost ship|golden galleon|ferry boat)$/.test(key))return vessel(root,key);

@@ -3,19 +3,30 @@ import {seatPoseAt} from './seat-layout.js';
 // The ordinary Interact button, keyboard binding, controller, pause system
 // and navigation panel own these prompts. No extra HUD buttons or currencies.
 import * as T from './three.js?v=18a1fb25';
-import {benchAt,nextAmenity} from './amenity-layout.js';
+import {benchAt,nextAmenity,scopes23} from './amenity-layout.js';
 import {sampleModel} from './coast-amenities.js';
 import {coastalKit} from './coast-kit.js';
 import {avatarFinish} from './coast-atlas.js';
 
 export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor=()=>null}){
  let sample=null,wrapper=false,scoop=null;
+ const site=new T.Vector3();
+ function activeScope(q){
+  const mesh=scene.userData.scopes23;
+  if(signal.aborted||!mesh?.visible||!mesh.material.visible||!mesh.geometry.drawRange.count)return false;
+  const index=scopes23.indexOf(q);
+  if(index<0||index>=mesh.count)return false;
+  for(let node=mesh;node!==scene;node=node.parent)if(!node?.visible)return false;
+  mesh.updateWorldMatrix(true,false);
+  site.fromArray(mesh.instanceMatrix.array,index*16+12).applyMatrix4(mesh.matrixWorld);
+  return Math.abs(site.x-q.x)<.01&&Math.abs(site.z-q.z)<.01&&Math.abs(site.y-q.y)<.01
+ }
  const lens=telescope({root,cam,player,input,signal,
-  available:q=>ready()&&!player.kind&&nextAmenity(m)===q});
+  available:q=>ready()&&!player.kind&&nextAmenity(m)===q&&activeScope(q)});
  function near(){
-  if(!ready())return;
+  if(signal.aborted||!ready())return;
   const q=indoor()?indoor().deck20?.seatAt(m):nextAmenity(m);
-  if(!q)return;
+  if(!q||q.kind==='scope'&&!activeScope(q))return;
   const label=lens.active?'Exit telescope':q.kind==='bench'&&player.kind==='sit'?'Stand up':
    q.kind==='bin'&&wrapper?'Toss wrapper':q.label;
   return {town:true,id:'amenity',label,name:label,fixture:q}
@@ -32,7 +43,7 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
   const mat=avatarFinish().material.clone();mat.userData.coastShared=true;
   const food=new T.Mesh(b.finish(),mat);
   food.name='Tide & Sundae';food.visible=false;food.receiveShadow=true;scene.add(food);
-  sample={food,t:0};wrapper=true
+  sample={food,t:0,radius:flavor==='popcorn'?.075:.039};wrapper=true
  }
  function use(k,{show,btn,text,close,track,say,send,buyCone}){
   if(lens.active){lens.leave();return}
@@ -105,16 +116,17 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
   if(!ready()||a.kind||a.air.flying||m.crouching||data.missionPose||sample.t>=4.4){
    clearSnack();return
   }
+  const bite=u=>Math.min(1,Math.max(0,(sample.t-u)*4));
+  sample.food.scale.setScalar((1-.22*bite(1.02)-.30*bite(3.09))*Math.min(1,sample.t*5,(4.4-sample.t)*4));
+  data.snack23=Math.max(.011,sample.radius*sample.food.scale.x);
   data.tasting=sample.t
  }
  function hold(){
   if(!sample)return;
-  const {t,food}=sample,model=player.model;
+  const {food}=sample,model=player.model;
   food.visible=!!(model?.group?.userData.tasting&&player.pivot.visible);
   if(food.visible){
    model.grip(food.position);food.rotation.y=player.pivot.rotation.y;
-   const bite=u=>Math.min(1,Math.max(0,(t-u)*4));
-   food.scale.setScalar((1-.22*bite(1.02)-.30*bite(3.09))*Math.min(1,t*5,(4.4-t)*4))
   }
  }
  signal.addEventListener('abort',clearSnack,{once:true});

@@ -85,7 +85,7 @@ const tau=Math.PI*2;
 const onCar20=a=>!!(a?.car21?.carrier||a?.car21?.onTop||a?.car21?.exiting);
 function busyHands20(a){
  const pose=a?.model?.group?.userData;
- return a?.kind||a?.ride518||a?.touring||onCar20(a)||a?.air?.flying||pose?.detector22||pose?.scan173||pose?.cycle682||pose?.tidalDoll||pose?.rushPose6816||pose?.sail25||pose?.cup149||pose?.missionPose
+ return a?.kind||a?.ride518||a?.touring||onCar20(a)||a?.air?.flying||pose?.detector22||pose?.scan173||pose?.cycle682||pose?.tidalDoll||pose?.rushPose6816||pose?.sail25||pose?.tasting||pose?.cup149||pose?.missionPose
 }
 export function companions({scene,audio,signal,me,m,others,valid,surface,street,player,cam},town){
  const dryPassage=(x,z)=>town.surf?.sea?.passage(x,z)?[0,'sand']:street.valid(x,z)?.[1]==='sand'?[0,'sand']:null;

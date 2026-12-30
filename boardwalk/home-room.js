@@ -1350,7 +1350,19 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    }
    at(1.204,0,2.391,pi/2,()=>credenza('8','9','6'));
    at(10.677,0,2.446,-pi/2,()=>{frame('7',-.827,2.107,0,1.058,1.335,true);frame('11',.827,2.107,0,1.058,1.335)});
-   frame('5',2.437,1.736,-1.847,1.527,1.025,true);
+   // Free the corner left of the gallery door for the bedroom statue.
+   // Keep its old artwork selectable on the adjacent open wall by the bureau.
+   at(10.677,0,-.86,-pi/2,()=>frame('5',0,1.94,0,1.527,1.025,true));
+   at(2.464,0,-1.824,0,()=>{
+    box(0,1.578,0,2.065,3.11,.074,wood);
+    box(0,1.58,.04,1.886,2.969,.035,ink);
+    for(const side of [-1,1]){
+     box(side*.873,1.55,.063,.015,2.812,.012,brass);
+     box(0,1.55+side*1.411,.063,1.762,.016,.012,brass)
+    }
+    box(0,3.114,.162,2.137,.102,.474,oak);
+    box(0,3.054,.203,1.782,.035,.134,gilt)
+   });
    frame('17',-1.394,1.741,-1.847,1.022,1.165,true);frame('19',.218,1.741,-1.847,.914,1.164);
    // Continue the illuminated gem gallery around the corner. The trophy
    // cases share the turned plinth, miniature mount and gooseneck lamp.
@@ -1525,7 +1537,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   // The primary hero faces the lounge, clear of the sliding patio doors.
   displayStand(9.735,0,4.193,-2.063,1.15,true);
   displayStand(-6.98,up,4.18,pi-.68);
-  displayStand(7.563,up,-.316,-.54)
+  displayStand(2.464,up,-.765,.47,1,true)
  }
  const armor=armors[0],setArmor=armor?((hero,bedrooms={})=>Promise.all(
   statues.map((statue,i)=>statue.set(i===0?hero:bedrooms?.[i]||null))

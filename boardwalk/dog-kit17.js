@@ -1,3 +1,4 @@
+import {ball23} from './grip23.js';
 import {harborLead22} from './harbor-lead22.js';
 import {fly22} from './fetch-flight22.js';
 import {diamond20} from './pendant20.js';
@@ -25,13 +26,13 @@ function toyShape(scene,{color,sku}){
   b.tube(-.058,0,0,.058,0,0,.029,.029,0xbd6230,8);
   for(const s of [-1,1])for(const t of [-1,1])sphere(g,0xffbf63,.062*s,.022*t,0,.028)
  }else if(sku==='tennis'){
-  sphere(g,color,0,0,0,.043);
+  sphere(g,color,0,0,0,ball23);
   for(const sign of [-1,1]){
    const point=i=>{
-    const a=tau*i/32,y=.021+.011*Math.sin(2*a),r=Math.sqrt(.043**2-y*y);
+    const a=tau*i/32,y=.016+.008*Math.sin(2*a),r=Math.sqrt(ball23**2-y*y);
     return [r*Math.sin(a),y*sign,r*Math.cos(a)]
    };
-   for(let i=0;i<32;i++)b.tube(...point(i),...point(i+1),.0021,.0021,0xfff6db,5)
+   for(let i=0;i<32;i++)b.tube(...point(i),...point(i+1),.00145,.00145,0xfff6db,5)
   }
  }else if(sku==='rope'){
   // Keep both knots and the tassels full size while paying out the braid.
@@ -257,6 +258,7 @@ export function dogKit17(scene,p,id){
     goal.y+=small?.025:.045;goal.sub(hand);
     const span=Math.max(.05,goal.length()),blend=fingers.bite;
     axis.lerp(goal.multiplyScalar(1/span),blend).normalize();
+    // Slide the end knot into the cupped hand as the dog takes hold.
     const length=.22+(span-.22)*blend;
     toy.length20(length);toy.position.addScaledVector(axis,length*.5*blend)
    }

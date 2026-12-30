@@ -1,3 +1,4 @@
+import {sockets23,rodAngle23} from './grip23.js';
 import {stroke65} from './waves518.js';
 import {performMission,clearMission,foldPatch25} from './mission-poses.js';
 import {flightSeconds} from './visitor-launch667.js';
@@ -28,39 +29,17 @@ export function actions(v,r,group){
   if(name!==kind&&!(angler.has(kind)&&angler.has(name)))strength=0;
   kind=name;time=Number.isFinite(seconds)?Math.max(0,seconds):0
  }
- function palm(side){
-  const n=side+'Hand',i=r.i[n]*16;
-  const offset=side==='Right'?.024:-.024;
-  return plus(plus(pos(n),mul(sub(pos(n+'Middle4'),pos(n)),.68)),mul([W[i],W[i+1],W[i+2]],offset))
- }
+ const sockets=sockets23(v,r,group),palm=sockets.palm,toyGrip20=sockets.toy,gripAxis23=sockets.world;
  function grip(out,radius=0){
   if(radius&&shot?.id==='cans'){
-   // The pitching hand cups the ball. Its axes follow the solved wrist
-   // throughout the windup, and the ball keeps its true world radius.
-   const i=r.i.RightHand*16;
-   const width=v.K[r.i.RightHand*3];
-   const side=.045+.064*(width-1)+radius/group.scale.x;
-   // Roll off the index finger before an across-body pitch can cross it.
-   const forward=.144+.078*smooth(((shot.progress||0)-.90)/.10);
-   const point=pos('RightHand').map((x,n)=>x+W[i+n]*side-W[i+4+n]*forward+W[i+8+n]*.024);
-   return group.localToWorld(out.set(...point))
+   sockets.ball(radius,.057*smooth(((shot.progress||0)-.90)/.10))
   }
-  const p=palm('Right');
-  return group.localToWorld(out.set(...p))
- }
- // Use the solved wrist frame, not an average of the curled fingertips.
- // The grip is distal to bracelets and the long axis runs across the palm.
- function toyGrip20(out,sku,axis){
-  const i=r.i.RightHand*16;
-  const side=(sku==='tennis'?.056:sku==='rope'?.031:.038)+.046*(v.K[r.i.RightHand*3]-1);
-  const forward=sku==='tennis'?.105:.1;
-  const point=pos('RightHand').map((x,n)=>x+W[i+n]*side-W[i+4+n]*forward+W[i+8+n]*(sku==='tennis'?.02:.009));
-  group.localToWorld(out.set(...point));
-  if(axis)axis.set(W[i+8],W[i+9],W[i+10]).transformDirection(group.matrixWorld);
+  sockets.world('Right',out);
   return out
  }
  function apply(dt,moving,low=0,surfStage='',surfTime=0,speed=0){
   v.fingers.fill(0);
+  sockets.reset(surfStage,shot,kind);
   group.userData.showCup149=false;
   const cup=(group.userData.cup149||group.userData.tasting)&&(!surfStage||surfStage==='idle')&&!low&&!kind;
   const mounted515=['atv','ski','rescue','surfboard','kayak'].includes(surfStage);
@@ -72,7 +51,7 @@ export function actions(v,r,group){
   const tide=group.userData.tide14;
   const nudge25=group.userData.recoil669||group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
   const mount=group.userData.mount673;
-  const surfing=group.userData.lead22||group.userData.fetch17||group.userData.rushPose6816||mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const surfing=group.userData.cycle682||group.userData.lead22||group.userData.fetch17||group.userData.rushPose6816||mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -198,21 +177,28 @@ export function actions(v,r,group){
     const fore=unit(sub(pos(n),pos(s+'ForeArm')));
     hand=plus(mul(fore,.78),mul(unit(hand),.22))
    }
-   direct(n,n+'Middle4',hand);
-   // Keep the thumb up on a closed hand and the palm outward in a wave.
-   if(thumbAxis||job||group.userData.scan173||cup||kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
-    const i=r.i[n]*16,axis=unit(sub(pos(n+'Middle4'),pos(n)));
-    const thumb=[W[i+8],W[i+9],W[i+10]];
-    const target=thumbAxis||(kind==='wave'?X:Y);
-    const a=cross(axis,thumb),b=cross(axis,target);
-    const angle=Math.atan2(dot(axis,cross(a,b)),dot(a,b));
-    rot(n,axis,angle)
+   const oriented=thumbAxis||job||group.userData.scan173||cup||kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap';
+   if(oriented&&curl>.73){
+    // Constrain the actual wrist frame, not the diagonal middle-knuckle
+    // bone. First align the shaft and then rotate the palm around it.
+    const i=r.i[n]*16,axis=unit(thumbAxis||Y);
+    const from=[W[i+8],W[i+9],W[i+10]],crossed=cross(from,axis),sine=norm(crossed);
+    if(sine>.00001)rot(n,mul(crossed,1/sine),Math.atan2(sine,dot(from,axis)));
+    else if(dot(from,axis)<0)rot(n,[W[i],W[i+1],W[i+2]],Math.PI);
+    const forward=[-W[i+4],-W[i+5],-W[i+6]];
+    const c=dot(axis,cross(forward,hand)),d=dot(forward,hand);
+    if(Math.abs(c)+Math.abs(d)>.00001)rot(n,axis,Math.atan2(c,d))
+   }else{
+    direct(n,n+'Middle4',hand);
+    if(oriented){
+     const i=r.i[n]*16,axis=unit(sub(pos(n+'Middle4'),pos(n)));
+     const thumb=[W[i+8],W[i+9],W[i+10]];
+     const target=thumbAxis||(kind==='wave'?X:Y);
+     const a=cross(axis,thumb),b=cross(axis,target);
+     rot(n,axis,Math.atan2(dot(axis,cross(a,b)),dot(a,b)))
+    }
    }
-   if(curl){
-    v.fingers[g===-1?0:1]=Math.min(1,curl*.57)*k;
-    const i=r.i[n]*16;
-    if(kind!=='point')rot(n+'Middle4',unit([W[i+8],W[i+9],W[i+10]]),-g*curl*.79)
-   }
+   if(curl)v.fingers[g===-1?0:1]=Math.min(1,curl*.57)*k;
   }
   function body(lean,yaw,tilt,nod=0){
    rot('Spine',X,lean);rot('Spine1',Y,yaw);rot('Spine2',Z,tilt);
@@ -248,7 +234,7 @@ export function actions(v,r,group){
   if(lead&&!group.userData.cycle682&&!group.userData.scan173&&!group.userData.fetch17?.praise22&&!group.userData.fetch17?.bite){
    // Keep the handle below the palm, with a little elbow give as it tightens.
    const strain=lead.strain;k=1;
-   arm("Left",[.342+.046*strain,1.012+.033*strain,.22-.09*strain+.015*sin(lead.phase)],[.23,-.41,1],1.41,Y);
+   arm("Left",[.342+.046*strain,1.012+.033*strain,.22-.09*strain+.015*sin(lead.phase)],[.01,-.18,1],1.41,[-1,0,0]);
    if(!group.userData.fetch17)return
   }
   if(group.userData.fetch17){
@@ -277,7 +263,7 @@ export function actions(v,r,group){
     const hold=[-.30-.034*down,1.06-lift+.132*down,.286-.071*down];
     const grasp=[jaw[0]-.026,jaw[1]-.008,jaw[2]-.102];
     const lerp=(a,b,u)=>plus(a,mul(sub(b,a),u));
-    arm('Right',lerp(hold,grasp,take),[.067,-.03,1],(group.userData.fetch17.sku==='tennis'?.82:1.09)*(1-take*(1-smooth((age-.85)/.23))*.86),Y);
+    arm('Right',lerp(hold,grasp,take),[.067,-.03,1],1.22*(1-take*(1-smooth((age-.85)/.23))*.86),Y);
     const fore=pos('LeftHand');
     const stroke=[brow[0]+.044*cos(12*age),brow[1]+.027+.009*sin(16*age),brow[2]-.118+.054*sin(10*age)];
     if(down>.001){
@@ -292,7 +278,7 @@ export function actions(v,r,group){
     arm("Left",[.31,1.04+.08*pull,.21],[0,-.35,1],.64,Y)
    }
    arm("Right",[-.30+.15*bite,1.06+.53*lift-(.135+.08*pull)*bite,.286+.30*reaching-.29*lift+(.17+.095*pull)*bite],
-    [0,.34*lift-.43*bite,1],sku==='tennis'?.82:1.09,Y);return
+    [0,.34*lift-.43*bite,1],1.22,Y);return
   }
   if(group.userData.cycle682){
    // Work entirely in chassis space. The avatar pivot and frame use the same
@@ -304,7 +290,9 @@ export function actions(v,r,group){
    const fit=smooth((1.036-(v.cfg?.h||1))/.27);
    const local=(x,y,z)=>[(x-group.position.x)/scale.x,(y-group.position.y)/scale.y,(z-group.position.z)/scale.z];
    const rear=cycle.passenger===true;
-   const offset=sub(rear?local(0,.87+.106*scale.y,-.645):local(0,.827+.106*scale.y,-.153+.057*fit),pos('Hips'));
+   // Slide slightly forward on the saddle to keep a short rider's
+   // outside hand on the grip through the full steering range.
+   const offset=sub(rear?local(0,.87+.106*scale.y,-.645):local(0,.827+.106*scale.y,-.153+(.057+.103*Math.abs(steer))*fit),pos('Hips'));
    for(let j=0;j<v.body.n;j++){
     W[16*j+12]+=offset[0];W[16*j+13]+=offset[1];W[16*j+14]+=offset[2]
    }
@@ -318,14 +306,14 @@ export function actions(v,r,group){
      reach(side+'UpLeg',side+'Leg',foot,ankle,[g*.276,-.06,1]);
      direct(foot,side+'ToeBase',[g*.078,-.46,.889]);
      const grip=local(g*.231,1.016,-.67);
-     const hand=unit([g*.078,-1,.15]),thumb=[0,0,1];
+     const hand=unit([g*.078,-1,.15]),thumb=Z;
      const wrist=sub(grip,mul(hand,.09/scale.y));
      arm(side,wrist,hand,1.47,thumb);
      arm(side,plus(wrist,sub(grip,palm(side))),hand,1.47,thumb)
     }
     return
    }
-   body(.37+.34*fit+.09*Math.abs(steer)+.063*Math.min(1,Math.abs(cycle.speed||0)/13.5),
+   body(.37+.34*fit+(.09+.30*fit)*Math.abs(steer)+.063*Math.min(1,Math.abs(cycle.speed||0)/13.5),
      steer*.88,-lean*.18,-.132);
    for(const [side,g] of both){
     const foot=side+'Foot';
@@ -562,8 +550,9 @@ export function actions(v,r,group){
      const ankle=driver?local(g*.16,.13,.42):local(g*.455,.400+air*.05,.17);
      reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,driver?[g*.22,.85,1]:[g*.34,.53,1]);
      direct(side+'Foot',side+'ToeBase',[g*.12,driver?-.12:-.055,1]);
-     const grip=driver?local(g*.18,.84,.40):local(g*.175,.80,.445);
-     arm(side,grip,[.08*g,-.5,.87],1.33,X)
+     const wheel=driver&&mount.wheel23!==false;
+     const grip=driver?local(g*(wheel?.189:.18),.841,wheel?.426:.43):local(g*.175,.80,.445);
+     grasp684(side,grip,[.08*g,-.35,.96],wheel?Y:[-g,0,0],1.33)
     }
    }else if(mount.launch!=null){
     const age=mount.launch,hold=smooth(mount.open/.70),fly=smooth((age-6.16)/.19);
@@ -668,7 +657,8 @@ export function actions(v,r,group){
     const goal=local(sail.hands[j]);
     const forward=push?[0,.89,.41]:[seated?.15*g:-g*.439,seated?-.18:.015,1];
     const direction=unit(forward);
-    const thumb=push?[-g,0,0]:seated?[.13*g,1,0]:[0,1,0];
+    const span=seated?sub(sail.hands[1],sail.hands[0]):null;
+    const thumb=push?[-g,0,0]:seated?[-span[1],span[0],0]:Y;
     const wrist=sub(goal,mul(direction,.092/scale.x));
     const curl=push?.18:seated?1.47:1.54-.94*smooth(Math.abs(sail.hands[j][0])/.078);
     if(grip<1){
@@ -1073,7 +1063,7 @@ export function actions(v,r,group){
      direct(ankle,side+'ToeBase',[.05*g,-.44,.88]);
      const radius=.307-.043*fit*turn;
      const grip=rear?[.314*g/scale,(.892-group.position.y)/leg,.116/group.scale.z]:[radius*g*cos(steer)/scale,((jet?.995:1.05)-group.position.y)/leg,(.522-radius*g*sin(steer))/group.scale.z];
-     const forward=unit([sin(steer),-.39,cos(steer)]),thumb=[-g*cos(steer),0,g*sin(steer)];
+     const forward=rear?[0,-1,.12]:unit([sin(steer),-.39,cos(steer)]),thumb=rear?Z:[-g*cos(steer),0,g*sin(steer)];
      const wrist=sub(grip,mul(forward,.09/scale));
      arm(side,wrist,forward,1.33,thumb);
      // Correct the hand centre for different finger and palm sizes.
@@ -1229,7 +1219,7 @@ export function actions(v,r,group){
    const snap=smooth((p-.81)/.19)*(1-recover);
    const follow=smooth(f/.34)*(1-recover);
    // A large baseball leaves room between the palm and fingertips.
-   const grip=(1-snap)*(id==='cans'?.60:1.35);
+   const grip=(1-snap)*1.35;
    const aimX=.11*aim,aimY=.075*high;
    crouch(.03+.082*draw-.028*drive,.027*drive);
    body(.048+.083*draw+(hoop?-.086:.102)*drive,
@@ -1237,13 +1227,18 @@ export function actions(v,r,group){
    if(hoop){
     const z=.318-.089*draw+.17*drive;
     const h=1.34+.14*draw+.447*drive+aimY;
-    arm('Right',[-.20-aimX,h,z],[.21,.88-.98*snap-.75*follow,.54+.4*snap],.64*grip);
-    arm('Left',[.096-aimX*.67+.12*follow,h-.042-.28*follow,z-.036],[-.54,.67,.45],.4*grip)
+    // Both palms cup the same ball until the release. Opposing thumb
+    // axes let the shooting hand follow through and the guide hand drop.
+    const toward=[0,.4+.6*snap,-.92+.93*snap];
+    arm('Right',[-.12-aimX,h,z],[0,.88-.98*snap-.75*follow,.54+.4*snap],grip,toward);
+    const guide=[.106-aimX+.12*follow,h-.28*follow,z-.02],facing=[-.24,.8,.55];
+    arm('Left',guide,facing,grip,toward);
+    if(grip>.73)arm('Left',plus(guide,mul(sub(palm('Right'),palm('Left')),1-snap)),facing,grip,toward)
    }else{
     // Underhand for rings, an overhand pitch for the can game.
     const wrist=ring?[-.307-.11*draw-aimX,1.115-.174*draw+.254*drive+aimY,.284-.444*draw+.246*drive]:
         [-.34-.095*draw-aimX*(1-draw),1.316+.235*draw+.151*drive-.254*follow+aimY,.225-.259*draw+.318*drive];
-    arm('Right',wrist,[.12,.06+(ring?.42:-.18)*snap-.55*follow,1],grip);
+    arm('Right',wrist,[.12,.06+(ring?.42:-.18)*snap-.55*follow,1],grip,ring?X:Y);
     arm('Left',[.292+.103*drive,1.05+.21*draw-.027*drive,.227+.143*draw-.29*drive],[-.55,-.64,.5],.48)
    }
    return
@@ -1257,10 +1252,13 @@ export function actions(v,r,group){
    const tug=kind==='bite'?sin(t*19)*.014:0;
    body(.066+.13*flick-.14*wind-.1*pull+.13*miss,.15-.37*wind+.09*flick,.035,.095-.17*wind-.1*pull+.23*miss);
    const y=1.225+.3*wind+.11*pull-.082*miss+tug+.005*sin(t*2.3);
-   arm('Right',[-.103-.16*wind,y,.283-.107*wind+.119*flick-.019*pull],[0,.05+.8*wind+.24*pull,1],1.54);
+   const shaft=rodAngle23(kind,t,group.userData.rodBeat23||0);
+   arm('Right',[-.103-.16*wind,y,.283-.107*wind+.119*flick-.019*pull],[.6,-.32,1],1.54,[0,sin(shaft),cos(shaft)]);
    const p=palm('Right'),m=1/group.scale.x;
-   const offset=[.12*m+.044,(-.108+.04*cos(angle))*m,(.08+.04*sin(angle))*m-.047];
-   arm('Left',plus(p,offset),[-.41,0,1],1.32);
+   const offset=[.116*m,(-.108+.04*cos(angle))*m,(.08+.04*sin(angle))*m];
+   const goal=plus(p,offset),wrist=sub(goal,[0,0,.09]);
+   arm('Left',wrist,[0,-.16,1],1.32,[-1,0,0]);
+   arm('Left',plus(wrist,sub(goal,palm('Left'))),[0,-.16,1],1.32,[-1,0,0]);
    return
   }
   switch(kind){
@@ -1317,5 +1315,5 @@ export function actions(v,r,group){
     break
   }
  }
- return {act,grip,toyGrip20,apply,hand25:(side,out,wrist=false)=>group.localToWorld(out.set(...(wrist?pos(side+'Hand'):palm(side))))}
+ return {act,grip,gripAxis23,toyGrip20,apply,hand25:(side,out,wrist=false)=>group.localToWorld(out.set(...(wrist?pos(side+'Hand'):palm(side))))}
 }

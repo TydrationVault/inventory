@@ -1,3 +1,4 @@
+import {rodAngle23} from './grip23.js';
 import {pierY} from './promenade-layout.js';
 import {floatPose} from './sea-motion.js';
 import {markerLayer,markerScale} from './guide-markers18.js';
@@ -397,16 +398,14 @@ function build(pivot){
   model.grip(grip);pivot.worldToLocal(grip);
   const cast=kind==='cast',reeling=kind==='reel',caught=kind==='catch',bite=kind==='bite',miss=kind==='miss';
   const swing=cast?ease((t-.25)/.19):0;
-  const phase=kind==='equip'?ease(t/.45):kind==='unequip'?1-ease(t/.4):1;
   // Lift a full-length rod from beside the leg. The grasp is fixed even at the endpoints.
-  const pump=Math.sin(t*10);
-  let degrees=30-88*(1-phase),bend=.09;
-  if(cast){degrees+=80*ease(t/.25)-95*swing+15*ease((t-.44)/.44);bend+=.32*Math.sin(swing*Math.PI)}
-  if(bite){degrees=30-18*ease(t/.15)+2*pump+19*beat;bend=.09+.28*ease(t/.135)+.22*beat}
-  if(reeling){degrees=12+48*ease(t/.22)+6*pump*Math.sin(Math.PI*sat(t));bend=.37+.29*Math.sin(Math.PI*sat(t))}
-  if(caught){degrees=60+15*ease(t/.17);bend=.37-.26*ease(t/.4)}
-  if(miss)degrees=12+18*ease(t/.42);
-  const angle=degrees*Math.PI/180;
+  let bend=.09;
+  if(cast)bend+=.32*Math.sin(swing*Math.PI);
+  if(bite)bend=.09+.28*ease(t/.135)+.22*beat;
+  if(reeling)bend=.37+.29*Math.sin(Math.PI*sat(t));
+  if(caught)bend=.37-.26*ease(t/.4);
+  if(model.group)model.group.userData.rodBeat23=beat;
+  const angle=rodAngle23(kind,t,beat);
   handle.position.copy(grip);handle.rotation.x=-angle;
   reel.position.copy(grip);crank.position.set(grip.x+.084,grip.y-.108,grip.z+.08);crank.rotation.x=reeling?10*t:0;
   if(trim){trim.position.copy(grip);trim.rotation.x=-angle}

@@ -266,11 +266,13 @@ function harborLights(scene,night,legacy,signal,torches){
  // Three.js RedFormat and LinearFilter (not re-exported by the thin bundle).
  const map=new T.DataTexture(grid,480,320,1028);
  map.magFilter=map.minFilter=1006;map.needsUpdate=true;
- const installed=new Set(),key=Symbol.for('boardwalk.harborLights');
+ const installed=new Map(),key=Symbol.for('boardwalk.harborLights');
  const apply=mat=>{
   if(installed.has(mat))return;
-  installed.add(mat);
-  const prior=mat.onBeforeCompile,program=mat.customProgramCacheKey();
+  // All trim in this world shares the same night map. Restore the prior
+  // shader on teardown, including when a late loader still holds a material.
+  const prior=mat.onBeforeCompile,cacheKey=mat.customProgramCacheKey,program=mat.customProgramCacheKey();
+  installed.set(mat,()=>{mat.onBeforeCompile=prior;mat.customProgramCacheKey=cacheKey;mat.needsUpdate=true});
   mat.customProgramCacheKey=()=>program+'-harbor680';
   mat.onBeforeCompile=(s,renderer)=>{
    prior.call(mat,s,renderer);
@@ -299,7 +301,11 @@ function harborLights(scene,night,legacy,signal,torches){
  // All kit batches share the same three material instances.
  scene.getObjectByName('Pier • games and fishing')?.traverse(o=>{if(o.material?.isMeshStandardMaterial)apply(o.material)});
  scene[key]=apply;
- signal.addEventListener('abort',()=>{delete scene[key];map.dispose();installed.clear()},{once:true})
+ signal.addEventListener('abort',()=>{
+  delete scene[key];
+  for(const reset of installed.values())reset();
+  installed.clear();map.dispose()
+ },{once:true})
 }
 
 export async function coast(scene,renderer,signal){
@@ -430,7 +436,7 @@ export async function coast(scene,renderer,signal){
  const neon=coastalNeon(scene,uniform,signal);
  const shore=coastalKit(scene,signal);
  buildPromenade(shore);
- buildAmenities(shore);buildRest(shore);
+ scene.userData.scopes23=buildAmenities(shore);buildRest(shore);
  scene[Symbol.for('boardwalk.shoreKit')]=shore; signal?.addEventListener('abort',()=>delete scene[Symbol.for('boardwalk.shoreKit')],{once:true});
  buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
  const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);attachLaser(scene,shore);
@@ -443,7 +449,7 @@ export async function coast(scene,renderer,signal){
  // only changes visibility. The coast owns the meshes and shared materials.
  scene.userData.dirt5182=trail;
  signal.addEventListener('abort',()=>{
-  delete scene.userData.dirt5182
+  delete scene.userData.scopes23;delete scene.userData.dirt5182
  },{once:true});
  const daylight=new T.Color(),sun=sunlight(uniform,renderer,light,fill,daylight,signal);
  const update=(_,indoor=false)=>{
@@ -746,6 +752,10 @@ export async function coast(scene,renderer,signal){
     gl_FragColor=vec4(col,1.);
    }`}));reef.add(veil);
 
+ // Keep the ocean and shore shaders continuous. Only re-evaluate grass
+ // visibility after a camera move and sample the submerged school at 60 Hz.
+ const reefOrigin=new T.Vector3(Infinity,0,0);
+ let fishFrame=-Infinity,fishUnder;
  update.depth517=(camera,t,flying=false)=>{
   showStreet(camera,renderer.shadowMap.needsUpdate);
   shore.tick(camera.position,uniform.night518.value,uniform.lightMode.value,renderer.shadowMap.needsUpdate);
@@ -761,9 +771,16 @@ export async function coast(scene,renderer,signal){
   const sub=camera.position.y<-.04&&camera.position.z>60;
   veil.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=hazeDensity(sub,camera.userData.telescope518);
 
-  veil.position.copy(camera.position);
-  for(const tile of fronds)tile.visible=tile.geometry.boundingSphere.center.distanceToSquared(camera.position)<1849;
-  swim(camera,t,sub);
+  if(sub)veil.position.copy(camera.position);
+  const moved=reefOrigin.distanceToSquared(camera.position)>.36;
+  if(moved){
+   reefOrigin.copy(camera.position);
+   for(const tile of fronds)tile.visible=tile.geometry.boundingSphere.center.distanceToSquared(reefOrigin)<1849;
+  }
+  if(moved||fishUnder!==sub||t>=fishFrame){
+   fishFrame=t+(sub?1/60:1/30)-.0001;fishUnder=sub;
+   swim(camera,t,sub)
+  }
  };
  update.setLight=on=>{
   if(on===uniform.lightMode.value)return;
@@ -911,7 +928,8 @@ function reefSchool(parent,seaLevel){
   const p=camera.position;reef.visible=p.z>38&&Math.abs(p.x)<94;
   if(!reef.visible)return;
   for(const {body,ox,oz,phase,speed,radius,depth,lean} of stock){
-   body.visible=Math.abs(p.x-ox)<34&&Math.abs(p.z-oz)<31;
+   // Coarse reject schools outside the maximum swim radius before trig.
+   body.visible=Math.abs(p.x-ox)<(under?34:25)&&Math.abs(p.z-oz)<(under?31:21);
    if(!body.visible)continue;
    const u=t*speed+phase,a=radius*Math.cos(u),b=radius*.47*Math.sin(u);
    const x=ox+a,z=oz+b,y=Math.max(-depth+.33*Math.sin(.74*t+lean),.43-shoreDepth(z));

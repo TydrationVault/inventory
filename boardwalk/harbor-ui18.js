@@ -68,7 +68,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   const b=rows[id]=el('button','shortcut63')
   b.dataset.feature=id;b.title=name;b.setAttribute('aria-label',name)
   b.append(icon(id),el('span','',label))
-  b.onclick=()=>{closeChat();expand(false);action();sync()};group.append(b);return b
+  b.onclick=()=>{closeChat();expand(false);if(!window.bwReceipts19?.inspect?.(id))action();sync()};group.append(b);return b
  }
  const hall=()=>window.hall516?.inside?window.hall516:null
  const status=el('div','crew20'),online=el('button','online20'),total=el('b',''),admin=el('button','owner20')
@@ -236,12 +236,12 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
     rows.guide.title='Tutorials '+(s.navOff?'off':'on')
    }
   }
-  const n=s.town.tourGuide?{}:s.quests?.guide18?.()||{},route=!arena&&!s.tip.hidden,active=find('.q517-hud:not([hidden])')
+  const n=s.ticketStop||s.town.tourGuide?{}:s.quests?.guide18?.()||{},route=!arena&&!s.tip.hidden,active=find('.q517-hud:not([hidden])')
   cuing.sync(n)
-  panel.hidden=(!route&&!active)||(!s.request&&s.navOff)||!free||busy||riding
-  if(s.navOff&&minimized)minimize(false)
+  panel.hidden=(!route&&!active)||(!s.request&&!s.ticketStop&&s.navOff)||!free||busy||riding
+  if((s.navOff||s.ticketStop)&&minimized)minimize(false)
   if(panel.hidden){if(!details.hidden)expand(false);return}
-  const own=!!(route&&(s.town.tourGuide||s.request||s.petGuide||inside||s.target&&n.key!==s.target&&!n.step?.ways?.some(w=>w.match?.place===s.target)))
+  const own=!!(route&&(s.ticketStop||s.town.tourGuide||s.request||s.petGuide||inside||s.target&&n.key!==s.target&&!n.step?.ways?.some(w=>w.match?.place===s.target)))
   const name=route?s.hint.textContent.replace(/\s*· Here$|\s*\d+ m$/,'').trim():''
   const next=route?s.next.textContent:'',dir=route&&s.tip.classList.contains('nav148-track')
   const dist=dir&&s.range.parentNode===s.hint&&!s.range.hidden?s.range.textContent:''

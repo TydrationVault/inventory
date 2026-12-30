@@ -1,3 +1,4 @@
+import {ball23} from './grip23.js';
 // The marker is the first impact. Use the same launch solution for drawing
 // and flight, then integrate spin, gravity, friction and ground rebounds in
 // fixed time steps. This is visual only. Rewards remain server checked.
@@ -10,7 +11,7 @@ export function arc22(from,to,duration,u,out){
  return out
 }
 export function target22(m,range,valid,sku,room){
- const radius=sku==='chew'?.053:sku==='rope'?.034:.043;
+ const radius=sku==='chew'?.053:sku==='rope'?.034:ball23;
  // Aim down the visible lane. Only redirect a blocked throw when there
  // is insufficient room to lob it ahead of the thrower.
  let chosen={x:m.x,y:m.y,z:m.z},best=-1;

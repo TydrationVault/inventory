@@ -55,11 +55,11 @@ function beachGuests(scene,signal,person,dispose,contact){
  const tick=(t,dt,cam,me,quiet)=>{
   for(const g of guests){
    g.elapsed+=dt;
-   const d=Math.hypot(g.x-cam.position.x,g.z-cam.position.z);
+   const d2=(g.x-cam.position.x)**2+(g.z-cam.position.z)**2;
+   if(d2>42*42){g.root.visible=false;continue}
    const v=g.sample.set(g.x,.81,g.z).applyMatrix4(cam.matrixWorldInverse);
-   g.root.visible=d<10||(d<42&&v.z<.8&&
-    Math.abs(v.x)<2.6-v.z/cam.projectionMatrix.elements[0]&&Math.abs(v.y)<3-v.z/cam.projectionMatrix.elements[5]);
-   if(!g.root.visible||g.elapsed<1/60-.0001)continue;
+   g.root.visible=v.z<1.8&&Math.abs(v.x)<2.6-v.z/cam.projectionMatrix.elements[0]&&Math.abs(v.y)<3-v.z/cam.projectionMatrix.elements[5];
+   if(!g.root.visible||g.elapsed<(d2>22*22&&!cam.userData.telescope518?1/20:1/60)-.0001)continue;
    g.pose.age=t+g.phase+(g.z<0?3:0);
    g.a.update(Math.min(g.elapsed,.19),0,0);g.elapsed=0
   }
@@ -148,6 +148,9 @@ export function tidelineGulls(scene,contact){
   if(near&&bird.left<1.5)bird.left+=lap;
   const left=bird.left=Math.max(0,bird.left-dt);
   const lift=bird.lift=Math.min(1,bird.lift+dt/1.07,left/1.42);
+  if((cam.position.x-x)**2+(cam.position.z-z)**2>46*46){
+   shadow.visible=g.visible=false;return
+  }
   const h=lift*(2-lift),open=Math.min(1,6*lift),fold=1-open;
   const heading=yaw-turn*tau*left/lap;
   g.position.set(x+turn*2.64*(Math.cos(yaw)-Math.cos(heading)),sand+.18+h*5.1,

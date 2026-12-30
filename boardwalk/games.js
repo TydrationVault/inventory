@@ -7,7 +7,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
 const names={rings:'Ring Toss',cans:'Can Knockdown',hoops:'Hoop Shot'};
 const tiers={rings:[1,4,8],cans:[3,6,10],hoops:[2,6,8]};
-const rules={rings:'Two misses end the run. Land all 9 for +15.',cans:'Aim low. Knock down 10 cans for three stars.',hoops:'Lead the moving basket. Each shot is worth 2.'};
+const rules={rings:'Gold scores once · Two misses end it · All 9 for +15.',cans:'Aim low. Knock down 10 cans for three stars.',hoops:'Lead the moving basket. Each shot is worth 2.'};
 const prizes={cans:'5 / 10 / 15',hoops:'7 / 15 / 22',rings:'10 / 20 / 30'};
 // The rim sweeps every 20, 17 or 14 s, depending on range. The server repeats this calculation using
 // the recorded release time, including a 180 ms wind-up and 600 ms flight.
@@ -16,7 +16,7 @@ export const hoopX=(ms,line=0)=>Math.round(570*Math.sin(ms*Math.PI/(10000-1500*l
 // Match bw_score's integer hit planes. Convert back to metres only for drawing.
 const rimX=rims.map(v=>Math.round(v*1e6));
 const canXY=stack.map(row=>row.map(v=>Math.round(v*1e6)));
-export function judge(id,n,{x,y,p,ms},standing,offset,line=0){
+export function judge(id,n,{x,y,p,ms},standing,offset,line=0,goldUsed=false){
  const a=Math.round(x*1e4)*100-Math.round(offset*1000)*1000;
  const Y=Math.round(y*1e4)*100,P=Math.round(p*1e4)-5000;
  if(id==='hoops'){
@@ -28,7 +28,8 @@ export function judge(id,n,{x,y,p,ms},standing,offset,line=0){
   const b=Y-P*(132+33*line);
   const i=clamp(Math.round(a/540000),-1,1),j=clamp(Math.round(b/550000),-1,1);
   const points=(a-540000*i)**2+(b-550000*j)**2<=106000**2?(i||j?1:3):0;
-  return {x,y:ringHeight,z:b/1e6,u:i*.54+offset,v:j*.55,points}
+  const spent=goldUsed&&points===3;
+  return {x,y:ringHeight,z:b/1e6,u:i*.54+offset,v:j*.55,points:spent?0:points,spent}
  }
  const b=Y+P*(160+40*line),fall=[];
  let up=0,hits=0;
@@ -334,7 +335,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
    }
    skill.classList.toggle('ok',!!h?.points);
    main.classList.toggle('accurate',twin&&!!h?.points);
-   const txt=twin?(h?.points?'On target! Swipe up with your right thumb.':'Aim the circle at a bottle top. Then swipe up.'):
+   const txt=h?.spent?'Gold already hit · Aim for teal':twin?(h?.points?'On target! Swipe up with your right thumb.':'Aim the circle at a bottle top. Then swipe up.'):
     h?h.points?'Release!':'Center dot':'Aim at bottles';
    if(caption.textContent!==txt)caption.textContent=txt
   }else{
@@ -439,7 +440,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  try{stage=makeStage(court,id)}catch(e){court?.dispose();host.remove();throw e}
  const {V,projectile,net,cans3d,rings3d}=stage,scoreDisplay=$('#score');
  const pos=V(),vel=V(),goal=V();
- let mouse=null,ringGoal=null;
+ let mouse=null,ringGoal=null,goldUsed=false,celebration;
+ function useGold(value){goldUsed=value;stage.goldSpent(value)}
  let offset=0,loading=true,epoch=0,dead=false,frame,prev=0,score,shots,standing,flight,ended=false,charge=null,padHeld=false,backHeld=false,padArmed=false;
  const currentMode=()=>window.BWPad?.mode()|| (matchMedia('(pointer:coarse)').matches?'touch':'keyboard');
  let pitch=0,position=0,mode=currentMode()==='keyboard'?'desktop':currentMode(),started;
@@ -590,7 +592,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(dead)return;
   resetGoal();resetHands();skill.hidden=true;landed=0;replayDeadline=0;again.textContent='Play again';roundTag.textContent='Round complete';
   const turn=++epoch;keys.clear();ended=false;projectile.visible=false;stage.ballShadow.visible=false;score=0;shots=[];flight=null;charge=null;pitch=rings?0:hoops?1.65:.66;position=0;
-  loading=true;offset=0;mouse=ringGoal=null;resetCans();for(const m of rings3d)m.visible=false;
+  loading=true;offset=0;mouse=ringGoal=null;useGold(false);resetCans();for(const m of rings3d)m.visible=false;
   if(net){net.g.position.x=0;net.pivot.scale.setScalar(1);net.pivot.rotation.set(0,0,0)}
   over.querySelector('.confetti')?.remove();over.classList.remove('intro');
   over.hidden=true;$('footer').hidden=false;tip.hidden=false;view.focus({preventScroll:true});hint('Setting up…');help();
@@ -621,12 +623,13 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(options?.restored&&Array.isArray(options.shots)){
    for(const shot of options.shots){
     if(!standing.some(Boolean))resetCans();
-    const h=judge(id,shots.length,shot,standing,offset,line);
+    const h=judge(id,shots.length,shot,standing,offset,line,goldUsed);
     shots.push({...shot});score+=h.points;
     if(cans)for(const i of h.fall){
      standing[i]=false;cans3d[i].m.visible=false;cans3d[i].shade.visible=false
     }
     if(rings&&h.points){
+     if(h.points===3)useGold(true);
      const n=rings3d.filter(m=>m.visible&&Math.hypot(m.position.x-h.u,m.position.z-h.v)<.2).length;
      const m=rings3d[landed++];m.position.set(h.u,.023+n*.049,h.v);m.visible=true
     }
@@ -637,7 +640,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
     $('#round').textContent=shots.length+' / '+shotsPerRound;$('footer').hidden=true;finish();return
    }
   }
-  const firstTip=quest?(rings?'Gold is worth 3 points. '+(missLimit===1?'One miss ends the round.':'Two misses end the round.'):hoops?'Lead the moving hoop. Release in gold.':'Aim low and release in gold.'):classic&&hoops?'Aim at the basket and release in gold.':classic&&cans?'Knock down 14 cans for three stars.':rangeTip();
+  const firstTip=quest?(rings?'Gold scores 3 once per round. '+(missLimit===1?'One miss ends the round.':'Two misses end the round.'):hoops?'Lead the moving hoop. Release in gold.':'Aim low and release in gold.'):classic&&hoops?'Aim at the basket and release in gold.':classic&&cans?'Knock down 14 cans for three stars.':rangeTip();
   hint(options?.restored?'Round restored · Throw '+(shots.length+1)+' of '+shotsPerRound:firstTip);ready();
  }
  function ready(){
@@ -657,8 +660,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   const targets=thresholds();
   function show(total,stars,confirmed=false,hitCount=landed){
    if(stars===3&&confirmed&&!light&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const shower=document.createElement('div');shower.className='confetti';shower.setAttribute('aria-hidden','true');
-    for(let i=0;i<44;i++){
+    const shower=celebration??=document.createElement('div');shower.className='confetti';shower.setAttribute('aria-hidden','true');
+    for(let i=shower.childElementCount;i<44;i++){
      const bit=document.createElement('i');
      bit.style.left=(i*37%100)+'%';bit.style.animationDelay=(i*13%21)*.023+'s';
      bit.style.setProperty('--dx',(i*69%115-57)+'px');
@@ -748,7 +751,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   return ringShot(position,pitch,p,now*.001,(mode==='touch' ? .9 : 1)*(1+.20*line))
  }
  function ringImpact(shot){
-  const h=judge(id,shots.length,shot,standing,offset,line);
+  const h=judge(id,shots.length,shot,standing,offset,line,goldUsed);
   h.wall=h.z<-.89;h.z=clamp(h.z,-.89,1.13);return h
  }
  function power(){
@@ -779,10 +782,11 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  }
  function mark(f){
   if(f.marked)return;
-  const h=f.hit;f.marked=true;if(rings&&h.points)landed++;score+=h.points;$('#score').textContent=score;tip.hidden=false;progress();
+  const h=f.hit;f.marked=true;if(rings&&h.points===3)useGold(true);if(rings&&h.points)landed++;score+=h.points;$('#score').textContent=score;tip.hidden=false;progress();
   let miss='Missed it. Try again.';
   if(rings){
-   if(!h.points&&!outOfRings())miss='First miss · Keep going! One more ends it.';
+   if(h.spent)miss='Gold already hit · Aim for a teal bottle.';
+   else if(!h.points&&!outOfRings())miss='First miss · Keep going! One more ends it.';
    else if(f.ring.glass)miss='Clipped the bottle. Aim for the neck.';
    else if(h.z>.66)miss='Short throw. Aim farther back.';
    else if(h.z<-.66)miss='Too far. Ease up on the throw.';
@@ -791,7 +795,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(hoops)miss=f.rim?'Off the rim. Try again.':h.z<-.18?'Too strong. Release earlier.':h.z>.18?'Too short. Add power.':'Wide shot. Adjust your aim.';
   if(!quest&&rings&&h.points&&!classic&&landed<6){
    const hits=6-landed,goal=Math.max(0,8-score);
-   hint((h.points===3?'Gold! +3':'Landed! +1')+' · '+hits+' more hit'+(hits===1?'':'s')+(goal>hits?' and '+goal+' points':'')+' for 3 stars',true);
+   hint((h.points===3?'Gold! +3 · Aim for teal':'Landed! +1')+' · '+hits+' more hit'+(hits===1?'':'s')+(goal>hits?' and '+goal+' points':'')+' for 3 stars',true);
    play('point');return
   }
   hint(h.points?(h.points===3&&rings?'Gold bottle! +3':hoops?'Swish! +'+h.points:cans?'Down! +'+h.points:'On the bottle! +1'):miss,h.points>0);

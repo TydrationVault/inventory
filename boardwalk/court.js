@@ -70,9 +70,8 @@ export function enterCourt(id,stand,player,cam,leave,share){
  function hand(){
   const v=player.model.grip(new T.Vector3(),id==='cans'?.1*scale:0);
   root.worldToLocal(v);
-  // Hold the outer edge of the ring and cup the basketball from below.
-  if(ring){v.z-=.159;v.y+=.007}
-  else if(hoop){v.x-=.097/scale;v.y+=.069/scale;v.z-=.066/scale}
+  // The ring socket follows the tangent at its 174 mm centreline.
+  if(ring)v.z-=.174;
   return v
  }
  function dispose(){

@@ -1,6 +1,6 @@
 // Shore Street • service windows face the pedestrian lane. The blue viewers,
 // seats and cruisers share geometry across the full length of the front.
-import {stands,arbors,seats,bins,cycles,viewers} from './amenity-layout.js';
+import {stands,arbors,seats,bins,cycles,scopes23} from './amenity-layout.js';
 import {promenadeY as y} from './promenade-layout.js';
 
 const pi=Math.PI,both=[-1,1],sin=Math.sin,cos=Math.cos;
@@ -395,7 +395,10 @@ export function buildAmenities(kit){
  for(const p of stands)kiosk(kit,p);
  for(const x of arbors)arbor(kit,x);
  const b=kit.build('Promenade • public amenities');
- for(const [name,list,build] of [['Cobalt viewers',viewers,viewer],['Ocean benches',seats,bench],['Sorting bins',bins,barrel],['Beach cruisers',cycles,cycleRack]])
-  for(const p of list)b.repeat(name,p.x,p.y,p.z,0,build);
- b.finish()
+ for(const [name,list,build] of [['Cobalt viewers',scopes23,viewer],['Ocean benches',seats,bench],['Sorting bins',bins,barrel],['Beach cruisers',cycles,cycleRack]])
+  for(const p of list)b.repeat(name,p.x,p.y,p.z,p.angle,build);
+ const group=b.finish();
+ // Instance order follows scopes23. The prompt verifies the live instance
+ // transform instead of trusting a global coordinate after leaving a world.
+ return group.getObjectByName('Cobalt viewers')
 }

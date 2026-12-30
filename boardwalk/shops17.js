@@ -234,7 +234,7 @@ export function shops17(o){
  const rowKey=i=>i.sku+':'+i.color;
  function inventory(shop='city'){
   const node=make('div',null,'s17'),list=make('div',null,'items17'),status=make('p');list.dataset.padScroll='';status.role='status';
-  let observer,interval,flush,marks=[],checking=false;
+  let observer,interval,flush,marks=[],checking=false,seek=true;
   function sendRead(){
    clearTimeout(flush);
    if(!marks.length)return;
@@ -298,8 +298,18 @@ export function shops17(o){
       card.querySelector('small').after(bar);timers.push([row.until,b,bar])
      }
      list.append(card);
-     if(row.unread){card.querySelector('b').append(make('span','NEW','new19'));observer.observe(card)}
+     if(row.unread){card.classList.add('fresh23');card.querySelector('b').append(make('span','NEW','new19'));observer.observe(card)}
     }
+   }
+   if(seek&&ordered[0]?.unread){
+    const first=Array.from(list.querySelectorAll('.fresh23')).find(n=>n.dataset.item===rowKey(ordered[0]));
+    if(first)requestAnimationFrame(()=>{
+     if(!seek||open!==w||!list.contains(first))return;
+     seek=false;first.scrollIntoView({block:'center',inline:'nearest'});
+     const target=first.querySelector('button')||first;
+     if(target===first)target.tabIndex=-1;
+     target.focus({preventScroll:true})
+    })
    }
    if(timers.length){
     const tick=()=>{for(const [until,b,bar] of timers){

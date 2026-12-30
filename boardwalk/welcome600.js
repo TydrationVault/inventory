@@ -61,7 +61,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
  }
  function clearDialogs(){for(const d of active)d.close()}
  function inventory(){window.bwVaultInventory144?.({})}
- const {shop,resume}=window.makeShop6({visit,api,sb,hub,node,button,dialog,toast,account,track,inventory,sync});
+ const {shop,resume,ticketHelp}=window.makeShop6({visit,api,sb,hub,node,button,dialog,toast,account,track,inventory,sync});
  function formError(error){return typeof error?.message==="string"&&error.message.length<180?error.message:"Couldn’t finish that request. Try again."}
  function account(mode="auto",after){
   if(busy)return;
@@ -333,5 +333,5 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   if(!query.has("join")&&!query.has("signin6"))return;
   if(query.has("signin6")&&(!me()||guest.isGuest()))account("login");else await join()
  }
- window.BW6={account,shop,avatar,boot,join,track,input:(...a)=>tour?.input(...a),saved:()=>tour?.saved(),changed:()=>tour?.changed(),intro:()=>tour?.flags,inventory};
+ window.BW6={account,shop,ticketHelp,avatar,boot,join,track,input:(...a)=>tour?.input(...a),saved:()=>tour?.saved(),changed:()=>tour?.changed(),intro:()=>tour?.flags,inventory};
 };

@@ -46,7 +46,7 @@ async function display(where,mode,options={}){
    for(const t of [1,2]){
     const price=t===1?2500:5000,owned=tier>=t;
     const el=card(wrap,'finder'+t,kitName(t)+(owned?'  ✓':''),t===1?'Sweep either beach for coins, keys and rings. Listen for faster pulses.':'Upgrade for more range and a second tone over deep finds, including gold chains and diamond rings. Still finds shallow targets.');
-    if(!owned)act(el,(tier<t-1?'Scout required · ':t===1?'Buy · ':'Upgrade · ')+fmt(price)+' tickets',()=>trade('buy',{tier:t,price}),tier<t-1||h.tickets<price,true);
+    if(!owned)act(el,(tier<t-1?'Scout required · ':t===1?'Buy · ':'Upgrade · ')+fmt(price)+' tickets',()=>h.tickets<price?window.BW6.ticketHelp(price-h.tickets):trade('buy',{tier:t,price}),tier<t-1,h.tickets>=price);
     else if(tier===t&&options.openGear){
      const view=node('button','View in Backpack → Gear','t2-btn gold');
      view.type='button';view.onclick=()=>options.openGear('finder'+t);el.append(view)

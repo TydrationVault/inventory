@@ -208,9 +208,9 @@
      lead("Take your pick","Win tickets at games and wheels, or buy a pack. All prices in USD.");
      const g=grid();
      for(const [n,c,name,badge] of packs){
-      if(n===1000&&available===false)continue;
+      if(n===1000&&available!==true)continue;
       const b=card(g,num(n)+" tickets",name+" · "+usd(c),()=>checkout("tickets",n,true),badge);
-      if(n===1000&&available===null)b.disabled=true
+      if(n===1000)b.classList.add("welcome23")
      }
      if(target)out.append(node("p","You need "+num(target)+" more tickets. Custom orders round up to the next 10, minimum 1,000."));
      custom("tickets",Math.max(1000,Math.ceil(target/10)*10))
@@ -253,7 +253,7 @@
     }
    }
    async function refresh(){
-    const [h,w]=await Promise.allSettled([sb.rpc("home_state"),window.BWGuest.isGuest()?Promise.resolve({data:true}):sb.rpc("shop_starter600")]);
+    const [h,w]=await Promise.allSettled([sb.rpc("home_state"),window.BWGuest.isGuest()?Promise.resolve({data:false}):sb.rpc("shop_starter600")]);
     if(!host.open||uid!==api.me()||visitAtOpen!==visit())return;
     home=h.value?.data?.ok?h.value.data:null;available=w.value?.data===true;
     strip.textContent=home?num(home.tickets)+" tickets":"Balance unavailable";failed=!home;
@@ -261,6 +261,83 @@
    }
    host.redraw=refresh;paint();refresh()
   }
-  return {shop,resume}
+  let help23;
+  function ticketHelp(shortfall=0){
+   const v=visit(),uid=api.me();
+   if(!v?.inside||!uid||order||help23?.open)return;
+   const panel=help23=dialog("Don't have enough tickets? Go here...",()=>{if(help23===panel)help23=null});
+   panel.classList.add("short23");
+   const live=()=>panel.open&&v===visit()&&uid===api.me()&&!v.ac?.signal.aborted;
+   const short=Number.isSafeInteger(shortfall)&&shortfall>0?shortfall:0;
+   const hint=node("p","Checking nearby activities…"),place=node("strong"),distance=node("small");
+   hint.setAttribute("role","status");
+   const route=button("",()=>choose(place.dataset.key),"route23");
+   route.hidden=true;route.dataset.primary654="";
+   const arrow=node("span","➤","pointer23"),where=node("span");
+   arrow.setAttribute("aria-hidden","true");where.append(place,distance);route.append(arrow,where);
+   const pack=node("div",null,"pack23");
+   pack.append(node("span","Welcome Pack"),node("b","1,000 Tickets"),node("strong","$0.99"),node("small","Once per account"));
+   pack.hidden=true;
+   const store=button("Open Ticket Shop",()=>{
+    if(!live()||globalThis.BWActivities?.deny("shop",toast))return;
+    panel.close();shop("Tickets","paid",short)
+   },"bw6-gold");
+   const back=button("Back",()=>panel.close(),"bw6-link");
+   if(short)panel.body.append(node("strong",num(short)+" more tickets needed","gap23"));
+   panel.body.append(hint,route,pack,store,back);
+   const open=k=>globalThis.BWActivities?.open(k)!==false;
+   store.hidden=!open("shop");
+   const names={rings:"Ring Toss",cans:"Can Knockdown",hoops:"Hoop Shot",laser:"Laser Challenger",wheel516:"Ticket Wheel"};
+   function locate(options){
+    const town=v.world?.town||api.flag("town514");
+    const p=v.world?.snapshot?.();
+    let best;
+    for(const k of options){
+     if(!Object.hasOwn(names,k)||!open(k))continue;
+     const at=town?.points?.[k],d=town?.route?.(k);
+     const meters=d?.meters??(at&&p?Math.hypot(at[0]-p.x,at[1]-p.z):Infinity);
+     if(Number.isFinite(meters)&&(!best||meters<best.meters))best={key:k,meters,angle:d?.angle}
+    }
+    return best
+   }
+   function choose(key){
+    if(!live()||!key)return;
+    if(!open(key))return check();
+    current?.close();panel.close();
+    v.win?.close();
+    state()?.ticketRoute?.(key);
+    toast("Follow the arrow to "+names[key])
+   }
+   async function check(){
+    if(!live())return;
+    route.hidden=pack.hidden=true;hint.textContent="Checking nearby activities…";
+    try{
+     const {data,error}=await sb.rpc("bw_ticket_options23");
+     if(!live())return;
+     if(error||!Array.isArray(data?.available))throw Error();
+     store.hidden=data.shop!==true||!open("shop");
+     pack.hidden=store.hidden||data.welcome!==true||window.BWGuest?.isGuest?.();
+     const best=locate(data.available);
+     if(!best){
+      hint.textContent="No free ticket games are available right now. Check back soon or open Quests for more ways to earn.";
+      return
+     }
+     const {key,meters,angle}=best;
+     hint.textContent="Earn tickets for free nearby";
+     place.textContent=names[key];place.dataset.key=key;
+     distance.textContent=Math.round(meters)+" m · Show the way";
+     arrow.style.transform="rotate("+((angle||0)-Math.PI/2)+"rad)";
+     route.hidden=false;
+     if(window.BWPad?.mode()==="pad"&&panel.contains(document.activeElement))route.focus({preventScroll:true})
+    }catch{
+     if(live()){
+      hint.textContent="Couldn’t check which games are open.";
+      const retry=button("Check again",()=>{retry.remove();check()});hint.after(retry)
+     }
+    }
+   }
+   check()
+  }
+  return {shop,resume,ticketHelp}
  }
 })();

@@ -37,7 +37,9 @@ export function support(distance){
  return .023
 }
 export function ringContact(h,stacked,offset,rests=[]){
- const r=Math.hypot(h.x-h.u,h.z-h.v),caught=r<=.106000000001;
+ const r=Math.hypot(h.x-h.u,h.z-h.v),caught=!h.spent&&r<=.106000000001;
+ // Bounce a ring off the closed center even on a perfectly centered shot.
+ if(h.spent)return {x:h.x,y:.684,z:h.z,vx:1.05,vy:1.25,vz:.98,caught,offset,bed:.023,rests,u:h.u,v:h.v,seconds:0,rest:false,glass:true,wood:false};
  const near=!caught&&r<.242;
  const bed=.023+stacked*.049;
  const pulse=near?1.08:0;
@@ -69,12 +71,12 @@ export function dropRing(q,dt,cue){
    if(q.z>1.14){q.z=1.14;q.vz=-Math.abs(q.vz)*.4}
    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
     const dx=q.x-i*.54-q.offset,dz=q.z-j*.55,r=Math.hypot(dx,dz),s=support(r);
-    if(s>floor){floor=s;nx=dx/r;nz=dz/r}
+    if(s>floor){floor=s;nx=r?dx/r:1;nz=r?dz/r:0}
    }
    for(const ring of q.rests){
     const dx=q.x-ring.x,dz=q.z-ring.z,r=Math.hypot(dx,dz);
     if(r<.394&&floor<ring.y+.049){
-     plastic=true;floor=ring.y+.049;nx=dx/r;nz=dz/r
+     plastic=true;floor=ring.y+.049;nx=r?dx/r:1;nz=r?dz/r:0
     }
    }
    if(floor>q.y&&floor>.023){

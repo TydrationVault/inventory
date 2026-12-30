@@ -1,3 +1,4 @@
+import {fingers23} from './grip23.js';
 import {coastProfile,coastOutfit,castOutfit,groundContact} from './coast-avatars.js';
 import {mastery} from './mastery.js?v=c4d75a3f08';
 import {sprintStride671} from './visitor-launch667.js';
@@ -227,13 +228,7 @@ vec3 move516(vec3 p) {
    }
  }
 
- void curl(inout vec3 point,inout vec3 normal0,float pivot,float radians0){
-   float c=cos(radians0),s=sin(radians0);
-   mat2 bend=mat2(c,s,-s,c);
-   vec2 origin=vec2(.30*sign(point.x),pivot);
-   point.xy=origin+bend*(point.xy-origin);
-   normal0.xy=bend*normal0.xy;
- }
+ ${fingers23}
  #endif
  #ifdef FLEX
  attribute vec4 ids,weights;
@@ -289,20 +284,9 @@ vec3 move516(vec3 p) {
  float signHand=sign(position.x);
  float grip=signHand<0.?fingers.x:fingers.y;
  if(grasp.x>.5){
-  float f=grasp.w,len=grasp.z;
   if(freeHand67.x>0.&&grip<=.001){
    relax67(local,n,signHand);
-  }else if(grasp.x<4.5){
-   float press=grip*(1.-(grasp.x<1.5&&signHand<0.?fingers.z:0.));
-   float bend=-signHand*press;
-   if(f>.75)curl(local,n,grasp.y-len*.75,.76*bend);
-   if(f>.5)curl(local,n,grasp.y-len*.5,1.18*bend);
-   if(f>.22)curl(local,n,grasp.y-len*.22,.96*bend);
-  }else{
-   local.x-=signHand*.022*grip*f;
-   local.z-=.045*grip*f*f;
-   if(signHand<0.)local.zy+=vec2(.036,.031)*f*fingers.w;
-  }
+  }else if(grip>.001)wrap23(local,n,signHand,grip);
  }
  #endif
  posed=(m*vec4(local,1.)).xyz;
@@ -409,6 +393,8 @@ export async function person(avatar,signal,visitor=false){
   }
   if(slot==='body'){
    mat.uniforms.fingers={value:v.fingers};
+   mat.uniforms.contacts23={value:v.contacts23=new Float32Array(8)};
+   mat.uniforms.girth23={value:v.girth23=new Float32Array(2)};
    mat.uniforms.freeHand67={value:v.freeHand67=new Float32Array(2)};
   }
   const mesh=new T.Mesh(g,mat); mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;
@@ -625,7 +611,7 @@ export async function person(avatar,signal,visitor=false){
  // shoe profiles and fitted body are shared; all animation state is private.
  function dayRig(){
   const actor={...v};
-  for(const key of ['W','K','KB','T','R','S','m','fingers'])actor[key]=v[key].slice();
+  for(const key of ['W','K','KB','T','R','S','m','fingers','contacts23','girth23'])actor[key]=v[key].slice();
   const root=new T.Group();root.scale.copy(group.scale);root.position.copy(group.position);
   const poses=actions(actor,r,root),request={role:'day',motion:null,age:0};
   root.userData.beachPose=request;
@@ -657,5 +643,5 @@ export async function person(avatar,signal,visitor=false){
   return {pieces,scale,floorY,sample,palm,crown:out=>crown671(actor.W,r,out),skin:cfg.skin,hair:cfg.c.hairColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255),
    bones:x=>joints(actor,x.A),rigid:x=>seat(actor,x)}
  }
- return {group,dayRig,crown:out=>group.localToWorld(crown671(v.W,r,out)),voice153:["male","female"].includes(avatar?.voice22)?avatar.voice22:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,toyGrip20:gestures.toyGrip20,hand25:gestures.hand25,surf};
+ return {group,dayRig,crown:out=>group.localToWorld(crown671(v.W,r,out)),voice153:["male","female"].includes(avatar?.voice22)?avatar.voice22:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,toyGrip20:gestures.toyGrip20,hand25:gestures.hand25,gripAxis23:gestures.gripAxis23,surf};
 }

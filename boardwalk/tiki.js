@@ -29,6 +29,9 @@ function flower(b,x,y,z,size){
 }
 function cup(b,key,x=0,y=0,z=0,s=1){
  const [a,c,d]=colors[key];
+ // The counter uses full-size display cups. Handheld drinks are 9 cm
+ // across at the palm, including cups replicated to other players.
+ if(!x&&!y&&!z&&s===1)s=.56;
  const tube=(u,v,r,R,t)=>b.tube(x,y+u*s,z,x,y+v*s,z,r*s,R*s,t,12);
  tube(-.136,-.121,.071,.069,white);
  tube(-.122,.041,.066,.092,a);

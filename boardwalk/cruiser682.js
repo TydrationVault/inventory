@@ -164,7 +164,7 @@ export function poseBoat682(a,b,i){
  if(a.spot)a.spot.visible=false;
  if(!a.model?.group)return;
  const model=a.model,data=model.group.userData,old=data.mount673;
- data.mount673={tubeDrive:true,bank:i===0?(b.steer||0)*.083:0};
+ data.mount673={tubeDrive:true,wheel23:i===0,bank:i===0?(b.steer||0)*.083:0};
  try{
   model.surf?.('idle',0);model.update(0,0,0);
  }finally{

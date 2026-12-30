@@ -15,10 +15,12 @@ export function harborLead22(scene,pet,color){
    shape.tube(r*Math.cos(a),cy+h*Math.sin(a),0,r*Math.cos(b),cy+h*Math.sin(b),0,w,w,tint,8)
   }
  };
- ring(grip,.054,.067,-.067,.009,color);
- grip.tube(-.042,0,0,.042,0,0,.016,.016,0x20364c,12);
- for(const side of [-1,1])grip.tube(.034*side,0,0,.043*side,0,0,.0164,.0164,brass,12);
- grip.tube(0,-.147,0,0,-.117,0,.011,.013,brass,10);
+ // Brass ferrules and the stitched strap sit outside the palm edges.
+ const pt=i=>[.071*Math.cos(i*Math.PI/22),-.146*Math.sin(i*Math.PI/22),0];
+ for(let i=0;i<22;i++)grip.tube(...pt(i),...pt(i+1),.008,.008,color,10);
+ grip.tube(-.068,0,0,.068,0,0,.016,.016,0x20364c,16);
+ for(const side of [-1,1])grip.tube(.058*side,0,0,.072*side,0,0,.0164,.0164,brass,16);
+ grip.tube(0,-.16,0,0,-.134,0,.011,.013,brass,10);
  ring(bolt,.019,.024,.012,.0048,brass);
  bolt.tube(0,.026,0,0,.062,0,.012,.009,brass,10);
  grip.mesh(loop);bolt.mesh(snap);
@@ -33,6 +35,7 @@ export function harborLead22(scene,pet,color){
  const V=()=>new T.Vector3(),points=Array.from({length:count+1},V),previous=points.map(V);
  const n=V(),b=V(),a=V(),offset=V(),start=V(),end=V(),vel=V();
  const C=Array.from({length:sides},(_,i)=>Math.cos(i*2*Math.PI/sides)),S=C.map((_,i)=>Math.sin(i*2*Math.PI/sides));
+ const frame=loop.matrix.clone();
  const handPose={strain:0,phase:0};
  let actorData=null;
  function hide(){
@@ -59,16 +62,21 @@ export function harborLead22(scene,pet,color){
  function update(model,dt){
   if(!model?.hand25){hide();return}
   if(actorData!==model.group.userData){hide();actorData=model.group.userData}
-  model.hand25('Left',loop.position);
+  if(model.gripAxis23)model.gripAxis23('Left',loop.position,a);
+  else model.hand25('Left',loop.position);
   pet.rig.nape22(snap.position);
   const gap=loop.position.distanceTo(snap.position);
   // Reel in automatically after a long Stay, teleport or missed update.
   if(gap>3||!Number.isFinite(gap)){hide();return}
   actorData.lead22=handPose;
   handPose.strain=Math.min(1,Math.max(0,(gap-1.25)*2));handPose.phase+=dt*8;
-  model.group.getWorldQuaternion(loop.quaternion);
-  loop.rotateX(.12);loop.rotateZ(.12*handPose.strain);
-  start.set(0,-.146,0).applyQuaternion(loop.quaternion).add(loop.position);
+  if(model.gripAxis23){
+   // The grip rotates with the knuckle line, the hanging loop with gravity.
+   b.crossVectors(a,up);if(b.lengthSq()<1e-7)b.set(0,0,1);
+   b.normalize();n.crossVectors(b,a);
+   loop.quaternion.setFromRotationMatrix(frame.makeBasis(a,n,b))
+  }else model.group.getWorldQuaternion(loop.quaternion);
+  start.set(0,-.158,0).applyQuaternion(loop.quaternion).add(loop.position);
   end.copy(snap.position);end.y+=.05;
   if(!root.visible||start.distanceTo(points[0])>.66||end.distanceTo(points[count])>.66){
    for(let i=0;i<=count;i++)previous[i].copy(points[i].lerpVectors(start,end,i/count));

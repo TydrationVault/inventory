@@ -239,6 +239,9 @@ function createAtlas(){
   return uv
  }
  return {material,printed,tiles,sign,dispose(){
+  // The main material and sign shader retain the old renderer’s uniforms.
+  // Do not return them to a fresh world, even on the same browser tab.
+  if(shared?.material===material)shared=undefined;
   type?.dispose();printed.dispose();packed.dispose();emissiveMap.dispose();map.dispose();material.dispose()
  }}
 }

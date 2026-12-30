@@ -52,13 +52,13 @@ function saddle(b,boat){
 function handgrip(b){
  b.tube(.082,-.052,0,.224,0,0,.02,.019,steel);
  b.tube(.193,0,0,.238,0,0,.042,.042,iron);
- b.tube(.228,0,0,.389,0,0,.036,.035,grip,10);
+ b.tube(.228,0,0,.389,0,0,.021,.021,grip,10);
  for(let j=0;j<7;j++){
   const x=.241+j*.021;
-  b.tube(x,0,0,x+.006,0,0,.038,.038,tread,7)
+  b.tube(x,0,0,x+.006,0,0,.022,.022,tread,9)
  }
- b.tube(.387,0,0,.398,0,0,.036,.031,bronze);
- b.tube(.228,0,0,.235,0,0,.045,.044,grip);
+ b.tube(.387,0,0,.398,0,0,.023,.021,bronze);
+ b.tube(.228,0,0,.235,0,0,.029,.029,grip);
  b.tube(.198,.007,0,.219,.036,0,.012,.014,lens,6)
 }
 function steering(kit,boat){
@@ -71,8 +71,8 @@ function steering(kit,boat){
  b.tube(0,.014,-.075,0,.018,-.082,.036,.035,'glass:#6fe4e4',10);
  for(const s of sides){
   b.repeat('Ribbed handgrips',0,0,0,s<0?pi:0,handgrip);
-  b.tube(.212*s,-.011,.015,.244*s,-.018,.06,.011,.009,chrome,6);
-  b.tube(.244*s,-.018,.06,.359*s,-.019,.047,.009,.007,chrome,6);
+  b.tube(.212*s,-.011,.015,.244*s,-.018,.075,.011,.009,chrome,6);
+  b.tube(.244*s,-.018,.075,.359*s,-.019,.069,.009,.007,chrome,6);
   b.tube(.183*s,-.029,0,.038*s,-.139,.025,.007,.006,grip,5)
  }
  return b.finish()

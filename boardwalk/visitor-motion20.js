@@ -7,7 +7,7 @@ import {stepTrail671} from './visitor-trail671.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const fan=[0,.25,-.25,.55,-.55,.92,-.92,1.29,-1.29,1.64,-1.64];
-const neighbors=[];
+const neighbors=[],slots23=[];
 function clear(x,z){
  for(const a of neighbors){
   if((x-a.x)**2+(z-a.z)**2<a.gap*a.gap)return false
@@ -19,7 +19,10 @@ function collect(g,p,others,locals){
  const add=(q,s,vx=0,vz=0)=>{
   if(!q||Math.abs(q.y-p.y)>1.15)return;
   const x=q.x-p.x,z=q.z-p.z;
-  if(x*x+z*z<9)neighbors.push({x,z,gap:.35*(s+g.s),vx,vz})
+  if(x*x+z*z<9){
+   const slot=slots23[neighbors.length]??={};
+   slot.x=x;slot.z=z;slot.gap=.35*(s+g.s);slot.vx=vx;slot.vz=vz;neighbors.push(slot)
+  }
  };
  for(const a of others)if(a!==g&&a.placed)add(a.root.position,a.s,a.vx,a.vz);
  for(const q of locals)add(q,1.18)
