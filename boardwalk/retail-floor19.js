@@ -1,3 +1,4 @@
+import {diamond20} from './pendant20.js';
 import * as T from './three.js?v=18a1fb25';
 import {products,mirrors} from './store-layout6817.js';
 import {displayCity19,folded19} from './retail-fashion19.js';
@@ -183,6 +184,11 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   f.scale.setScalar(scale);scene.add(f);models.push(f);return f
  };
  const pet=(p,x,y,z,yaw=0,scale=1,tint=p.color)=>{
+  if(p.sku==='charm'){
+   const f=diamond20(tint);f.userData.display19='paws';
+   f.position.set(X+x,y+.217*scale,z);f.scale.setScalar(.193*scale);
+   f.rotation.set(.08,-PI/2+.09,0);scene.add(f);models.push(f);return
+  }
   const frames=kit.build(p.name,0,0,0,true);petDisplay(frames,{...p,color:tint},0,0);
   const g=frames.finish();g.translate(0,-1.185,0);
   const f=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
@@ -360,6 +366,13 @@ function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models}){
   if(k!=='bed'){
    const y=k==='designer'?1.023:.933;
    ball(x,y,z,.214,.239,.246,'fabric:#382741',18);
+   if(k==='charm'){
+    for(const [x0,h,v,scale] of [[x-.242,1.144,0,1.16],[x,1.966,-.301,.794],[x,1.966,.301,.794]]){
+     const top=h+.201*scale;
+     tube(x0+.089,h<1.5?.79:1.576,z+v,x0+.089,top,z+v,.009,.009,gold,8);
+     tube(x0+.089,top,z+v,x0-.021,top,z+v,.009,.009,gold,8)
+    }
+   }
    pet(p,x-(k==='charm'?.242:0),1.144,z,0,1.16);
    for(const v of [-1,1])pet(p,x,1.966,z+v*.301,0,.794,colors[3+j+v])
   }else{
@@ -492,7 +505,7 @@ export function batchMerch19(scene,models){
  const chunks=new Map(),loose=[];
  for(const f of models){
   const [x,z]=[f.position.x,f.position.z];
-  if(f.material?.transparent){loose.push(f);continue}
+  if(f.material?.transparent||f.userData.clock20){loose.push(f);continue}
   const key=(x< -22.5?'paws':'city')+' / '+Math.round((x+22.5)/3.3)+' / '+(z< -36.17?'back':'front');
   let bin=chunks.get(key);
   if(!bin){bin={parts:[],count:0,faces:0};chunks.set(key,bin)}

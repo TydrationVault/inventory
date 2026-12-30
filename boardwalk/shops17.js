@@ -114,45 +114,85 @@ export function shops17(o){
  const feedback=receipts19({...o,equip,colorName,view:shop=>{if(shop==='bag'){globalThis.BWBag?.view19?.();return}inventory(shop)},renderCards:pics=>cards19(kit,pics)});
  const memory='bw.shop19.pending.'+meId+'.';
  const saveOrder=(shop,id)=>{try{if(id)localStorage.setItem(memory+shop,id);else localStorage.removeItem(memory+shop)}catch{}};
- function success(shop,id,items,total){
+ // The payment and the receipt have separate lifetimes. Never resubmit a cart
+ // to restore a celebration. Only the authenticated server can return a sale.
+ const shown=new Set(),acknowledging=new Set();
+ let spaPending=null,refreshBrowser=null,nextInbox=0,checking=false;
+ async function presented(id){
+  if(signal.aborted||acknowledging.has(id))return;
+  acknowledging.add(id);
+  try{
+   const {error}=await rpc('bw_presented20',{p_request:id});
+   if(error)throw error;
+   if(!signal.aborted)shown.delete(id)
+  }catch{
+   if(!signal.aborted)setTimeout(()=>{if(!signal.aborted)nextInbox=0},8000)
+  }finally{acknowledging.delete(id)}
+ }
+ const delivered=new Set();
+ function success(shop,id,items,total,replay=false){
+  if(signal.aborted||delivered.has(id))return;
   const paid=items.map(i=>({...i}));
-  carts[shop]=[];delete tokens[shop];invalid(meId);pending.add(meId);
-  if(open?.el?.isConnected)open.close();
-  const spa=paid.find(x=>x.slot==='groom');
-  feedback.record({shop,id,total,rows:paid,after:inspect=>{
+  const current=tokens[shop]===id;
+  if(current){
+   carts[shop]=[];delete tokens[shop];
+   try{if(open?.el?.isConnected)open.close()}catch{}
+  }
+  const spa=!replay&&paid.find(x=>x.slot==='groom');
+  delivered.add(id);
+  feedback.record({shop,id,total,rows:paid,presented:()=>{shown.add(id);presented(id)},after:inspect=>{
    if(!spa||signal.aborted)return;
-   if(inspect&&open?.el?.isConnected){
-    // Wait for the gear browser to close before showing the spa camera.
-    spaPending=spa
-   }else o.town?.dogs?.groom19?.(spa)
+   if(inspect&&open?.el?.isConnected)spaPending=spa;
+   else o.town?.dogs?.groom19?.(spa)
   }});
-  saveOrder(shop,null);
+  try{if(localStorage.getItem(memory+shop)===id)saveOrder(shop,null)}catch{}
+  invalid(meId);pending.add(meId);
   load([meId]).then(()=>{if(!signal.aborted&&pending.has(meId))refresh=0});
  }
- let spaPending=null,refreshBrowser=null;
+ function restore(r){
+  if(signal.aborted||!r?.ok||!r.id||!Object.hasOwn(stores,r.shop)||!r.cart?.length||!Number.isInteger(r.paid)||r.paid<=0)return false;
+  const {id,shop}=r;
+  if(delivered.has(id)){
+   if(shown.has(id))presented(id);
+   return true
+  }
+  const paid=r.cart.map(i=>({...entry[i.sku],color:i.color}));
+  if(paid.some(i=>i.shop!==shop||!/^#[a-f0-9]{6}$/i.test(i.color)))return false;
+  // Use the historical paid total even if a catalog price has changed.
+  if(orders[shop]?.id===id)orders[shop].done(r);
+  else success(shop,id,paid,r.paid,tokens[shop]!==id);
+  return true
+ }
  async function recover(shop,id){
   if(!id||signal.aborted)return false;
   try{
    const {data:r}=await rpc('bw_shop19_status',{p_request:id});
-   if(signal.aborted||!r?.ok||r.shop!==shop||r.id!==id||!Array.isArray(r.cart))return false;
-   const paid=r.cart.map(i=>({...entry[i.sku],color:i.color}));
-   if(!paid.length||paid.some(i=>i.shop!==shop)||paid.reduce((s,i)=>s+i.price,0)!==r.paid)return false;
-   if(orders[shop]?.id===id)orders[shop].done(r);
-   else if(!orders[shop]&&(!tokens[shop]||tokens[shop]===id))success(shop,id,paid,r.paid);
-   return true
+   return r?.shop===shop&&r.id===id&&restore(r)
   }catch{return false}
  }
- for(const shop of ['city','paws'])try{
-  const id=localStorage.getItem(memory+shop);
-  if(id)setTimeout(()=>{if(!signal.aborted)recover(shop,id)},1800)
- }catch{}
+ async function reconcile(){
+  if(checking||signal.aborted)return;
+  checking=true;nextInbox=Infinity;feedback.resume();
+  try{
+   const {data:receipts,error}=await rpc('bw_receipts20',{});
+   if(signal.aborted)return;
+   if(error||!Array.isArray(receipts))throw Error('No receipt list');
+   if(!ready()||document.hidden){nextInbox=clock+1;return}
+   for(const r of receipts)restore(r);
+   if(receipts.length>=16)nextInbox=clock+10
+  }catch{nextInbox=clock+45}
+  finally{checking=false}
+ }
+ const recheck=()=>{nextInbox=0};
+ window.addEventListener('online',recheck,{signal});
+ window.addEventListener('pageshow',recheck,{signal});
  const expired=row=>row.until&&row.until<=Date.now();
  const rows=id=>(data.get(id)||empty).filter(r=>!expired(r));
  const gear=id=>data.get(id)?.filter(r=>r.worn&&!expired(r))||empty;
  function apply(id,list){
   const before=JSON.stringify(gear(id).filter(r=>r.shop==='city'));
   const next=list.filter(v=>v.uid===id&&Object.hasOwn(entry,v.sku)&&/^#[a-f0-9]{6}$/.test(v.color)).map(v=>({...entry[v.sku],...v}));
-  data.set(id,next);if(id===meId)feedback.update(next);
+  data.set(id,next);o.town?.dogs?.gear20?.(id);if(id===meId)feedback.update(next);
   if(before!==JSON.stringify(gear(id).filter(r=>r.shop==='city'))){
    const actor=id===meId?player:others.get(id);
    if(actor)attach(actor,{}).catch(()=>{})
@@ -244,7 +284,7 @@ export function shops17(o){
        if(open===w){
         const offset=list.scrollTop;sendRead();paint();list.scrollTop=offset;
         list.querySelector('[data-item="'+rowKey(row)+'"] button')?.focus({preventScroll:true});
-        status.textContent=row.name+(row.worn?' removed':toy?' in hand · Throw with the on-screen button':' equipped')
+        status.textContent=row.name+(row.worn?' removed':toy?(row.sku==='rope'?' in hand · Choose Tug-of-War or Throw toy':' in hand · Click or choose Throw toy'):' equipped')
        }
       }catch(e){status.textContent=e.message}finally{b.disabled=false;checking=false}
      },row.worn?'active':'');
@@ -311,7 +351,7 @@ export function shops17(o){
   const line=make('div',items.length+' in cart · '+money(items.reduce((a,b)=>a+b.price,0)),'cartNote19');
   line.append(button('Cart',()=>cart(shop)));
   const actions=make('div',null,'add19');actions.append(button('Close',()=>previous?cart(shop):w.close()),buy);
-  const hint=make('p',(desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
+  const hint=make('p',(p.sku==='rope'?'Equip in hand for Tug-of-War or Fetch.':desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
   node.append(strip(make('h3',p.name),make('b',money(p.price),'price')),stage,choice,hint,info,line,actions);
   const w=sheet(shop,stores[shop].name,node,()=>model?.end());if(!w)return;
   model=inspect19(stage,kit,p,o,()=>gear(meId));
@@ -339,16 +379,17 @@ export function shops17(o){
    const id=tokens[shop]??=crypto.randomUUID();
    const done=(msg)=>{
     if(orders[shop]?.id!==id)return;
-    clearTimeout(orders[shop].deadline);delete orders[shop];
+    clearTimeout(orders[shop].check);clearTimeout(orders[shop].deadline);delete orders[shop];
     if(msg.ok){
      success(shop,id,items,total)
     }else{
+     if(!msg.message||/confirm payment/i.test(msg.message))setTimeout(()=>{if(!signal.aborted)recover(shop,id)},1200);
      const text=msg.message||'Check your gear before retrying this cart.';
      if(open===w){status.textContent=text;pay.disabled=false;list.querySelectorAll('button').forEach(b=>b.disabled=false)}else notice(text)
     }
    };
    saveOrder(shop,id);
-   orders[shop]={id,done,deadline:setTimeout(async()=>{
+   orders[shop]={id,done,check:setTimeout(()=>recover(shop,id),2300),deadline:setTimeout(async()=>{
     if(!await Promise.race([recover(shop,id),new Promise(r=>setTimeout(()=>r(false),5000))]))done({})
    },15000)};
    status.textContent='Checking out…';pay.disabled=true;
@@ -418,7 +459,10 @@ export function shops17(o){
  canvas.addEventListener('pointerup',click,{signal});
  function receive(msg){
   if(msg.op==='look'&&others.has(msg.id)){invalid(msg.id);pending.add(msg.id)}
-  if(msg.op==='result')for(const order of Object.values(orders))if(msg.id===order.id)order.done(msg)
+  if(msg.op==='result'){
+   for(const order of Object.values(orders))if(msg.id===order.id)return order.done(msg);
+   if(msg.ok&&!delivered.has(msg.id))recheck()
+  }
  }
  const crew=[];
  for(const [key,shop] of Object.entries(stores)){
@@ -443,6 +487,7 @@ export function shops17(o){
   }
   doors(dt);
   clock+=dt;
+  if(clock>=nextInbox&&!checking&&!document.hidden&&ready())reconcile();
   if(clock>=refresh){
    if(data.get(meId)?.some(r=>r.unread&&expired(r))){feedback.update(rows(meId));for(const r of data.get(meId))if(expired(r))r.unread=false}
    const ids=[meId,...others.keys()];
@@ -456,8 +501,8 @@ export function shops17(o){
   const label=p?[key,p.desk?'Checkout':p.mirror?'Fitting room':'View Item',p.desk?carts[p.shop].length+' in cart':''].filter(Boolean).join(' • '):'';
   if(label!==lastHint){hint.hidden=!label;hint.textContent=label;lastHint=label}
  }
- const api={feedback,open:inventory,gear,owns:sku=>rows(meId).some(i=>i.sku===sku),ask,receive,tick};
+ const api={feedback,open:inventory,recheck,gear,owns:sku=>rows(meId).some(i=>i.sku===sku),ask,receive,tick};
  globalThis.bwStreet17=api;
- signal.addEventListener('abort',()=>{if(globalThis.bwStreet17===api)delete globalThis.bwStreet17;css.remove();hint.remove();for(const o of Object.values(orders))clearTimeout(o.deadline)},{once:true});
+ signal.addEventListener('abort',()=>{if(globalThis.bwStreet17===api)delete globalThis.bwStreet17;css.remove();hint.remove();for(const o of Object.values(orders)){clearTimeout(o.check);clearTimeout(o.deadline)}},{once:true});
  return api
 }

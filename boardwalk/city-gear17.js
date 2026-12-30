@@ -106,6 +106,26 @@ function loom(){
    if(last)join(last,row);last=row
   }
  }
+ function web(frames,base,dye,edge,metal,slide){
+  // Carry a rounded, flat section around the entire loop. Orient the
+  // edging, binding and slide along the webbing at each bend.
+  function tape(profile,start,end,distance=0,finish=null){
+   let prev;
+   for(let i=start;i<=end;i++){
+    const {p,t,across,out,width}=frames[i];
+    const next=profile.map(([x,z,c])=>{
+     const a=p.clone().addScaledVector(across,x*width).addScaledVector(out,z);
+     if(distance)a.addScaledVector(t,i===start?-distance:distance);
+     return vertex([a.x,a.y,a.z],finish??(i>=slide+1?base:c))
+    });
+    if(prev)join(prev,next);prev=next
+   }
+  }
+  tape([[-.93,-.004,base],[-1,0,base],[-.94,.004,base],[-.79,.005,base],[-.73,.0055,edge],[-.68,.0056,dye],
+    [0,.0065,dye],[.68,.0056,dye],[.73,.0055,edge],[.79,.005,base],[.94,.004,base],[1,0,base],[.93,-.004,base]],0,frames.length-1);
+  for(const k of [slide,slide+2])tape([[-1.12,-.004],[-1.17,.006],[-1.11,.0105],[1.11,.0105],[1.17,.006],[1.12,-.004]],k,k+1,.0005,metal);
+  for(const s of [-1,1])tape([[s*.94,0],[s*.94,.009],[s*1.17,.009],[s*1.17,0]],slide,slide+3,0,metal)
+ }
  function gem(x,y,z,w,h,c){
   const pts=[[0,-1,0],[1,0,0],[0,1,0],[-1,0,0],[0,0,.62]];
   const sides=pts.map(([a,b,d],i)=>vertex([x+w*a,y+h*b,z+w*d],i===4?0xffffff:c));
@@ -151,7 +171,7 @@ function loom(){
    pos[i]=x;pos[i+1]=y;pos[i+2]=z
   }
  }
- return {bands,orb,cushion,cord,gem,show,piece,mark:()=>pos.length,shape}
+ return {bands,orb,cushion,cord,gem,show,piece,web,mark:()=>pos.length,shape}
 }
 function pack(b,sku,dye,fit){
  const small=sku==='mini',surf=sku==='surfpack',school=sku==='school';
@@ -167,15 +187,38 @@ function pack(b,sku,dye,fit){
  const arc=(x,Y,Z,w,h)=>Array.from({length:15},(_,i)=>[x-w*cos(i*PI/14),Y+h*sin(i*PI/14),Z]);
  const a=dye.main;
  if(fit)for(const s of [-1,1]){
-  const path=[[s*.08,y+h*.36,z],[s*.088,.074,-depth],[s*.093,.118,-.082],[s*.096,.132,-.032],[s*.097,.132,.018]];
-  for(const u of [.12,.095,.06,.024,-.02,-.074,-.105]){
-   const X=.097+(.12-u)*.208;
-   path.push([s*X,u,fit.front(X,u,.102)+.015])
+  // Trace each garment instead of using a minimum chest depth. Follow the
+  // rolling shoulder seam into a padded yoke and taper under the arm.
+  const F=fit.front,R=fit.rear;
+  const level=(x,u)=>max(F(x,u,0),F(x-.016,u,0),F(x+.012,u,0));
+  const front=(x,u)=>max(.030,level(x,u))+.010;
+  let crest=.08;
+  for(let v=.085;v<=.157;v+=.005)if(F(.118,v,0)>.022&&R(.118,v,0)>.022)crest=v;
+  const peak=crest+.003;
+  const path=[[.081,y+h*.36,z],[.09,.054,-depth-.006],
+    [.112,.088,-max(.064,R(.113,.088,0))-.009],
+    [.12,peak-.011,-.053],[.12,peak,-.024],[.118,peak+.001,.003],[.115,peak-.004,.026]];
+  for(let u=peak-.015;u>-.109;u-=.012){
+   const X=.115-.012*sin(PI*min(1,(peak-u)/.215))+.009*max(0,-u)/.11;
+   path.push([X,u,front(X,u)])
   }
-  path.push([s*.17,-.148,.099],[s*.186,-.183,.049],[s*.192,-.212,-.017],[s*.183,-.227,-.09],[s*w*.41,y-h*.35,z]);
-  cord(path,.021,trim,10,.008);
-  cord(path.map(([x,y,z])=>[x-.002*s,y+.003,z+.006]),.015,school?dye.light:a,8,.005);
-  cushion(s*.144,-.099,fit.front(.144,-.105,.102)+.023,.048,.024,.01,rim);
+  const rib=F(.093,-.14,.061),outer=min(.184,max(.159,.086+rib));
+  path.push([.124,-.112,front(.124,-.112)],[.139,-.133,max(.048,F(.134,-.133,.046))+.01],
+    [outer-.016,-.15,max(.045,.61*rib)],[outer-.004,-.168,.032],[outer,-.18,.007],[outer-.002,-.193,-.027],
+    [outer-.011,-.211,-.062],[outer-.029,-.226,-.085],[w*.39,y-h*.37,z+.02]);
+  const smooth=pts=>pts.map((p,i)=>!i||i===pts.length-1?p:p.map((v,k)=>v*.5+.25*(pts[i-1][k]+pts[i+1][k])));
+  const shape=smooth(smooth(path)),path3=shape.map(([x,Y,Z])=>new T.Vector3(s*x,Y,Z));
+  const frames=path3.map((p,i)=>{
+   const t=path3[min(path3.length-1,i+1)].clone().sub(path3[max(0,i-1)]).normalize();
+   const onSide=max(0,min(1,(-p.y-.086)/.087));
+   const across=new T.Vector3(s*(1-onSide),onSide,0);
+   across.addScaledVector(t,-t.dot(across)).normalize();
+   const out=new T.Vector3().crossVectors(t,across).multiplyScalar(s);
+   const width=(small?.017:.021)*(1-.38*onSide);
+   return {p,t,across,out,width}
+  });
+  const ends=frames.findIndex(({p})=>p.y<-.072&&p.z>0);
+  b.web(frames,trim,a,dye.light,rim,ends);
  }
  if(!fit)for(const s of [-1,1]){
   const route=[[.22,.405,.18],[.226,.36,.51],[.248,.254,.78],[.29,.13,.94],[.334,-.132,1],[.39,-.278,.84],[.41,-.355,.36]]

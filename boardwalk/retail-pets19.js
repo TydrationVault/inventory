@@ -85,13 +85,6 @@ export function petDisplay(b,p,x,z){
   box(x,1.216,z+.174,.081,.109,.084,gold);
   rod(0,1.23,.174,0,.947,.212,.025,.028,c);
   torus(x,.908,z+.218,.047,.012,gold,0,1.57)
- }else if(k==='charm'){
-  const gem='glow:'+p.color;
-  torus(x,1.428,z,.078,.016,gold,0,1.57);
-  rod(0,1.239,0,0,1.337,0,.182,.122,gem,8);
-  rod(0,1.211,0,0,1.242,0,.177,.19,gold,8);
-  rod(0,.957,0,0,1.21,0,0,.177,c,8);
-  for(const s of [-1,1])rod(.179*s,1.218,0,0,.958,0,.009,.004,gold)
  }else if(k==='harness'){
   // Broad Y yoke and sternum buckle connect both padded neon tapes.
   const neon='glow:'+p.color;

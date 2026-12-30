@@ -79,7 +79,22 @@ export function soundscape(signal,settings,ctx,places=null){
    play('unlock',feet,0,clips.unlock.duration,.002,.035,1,1.1)
   }
   if(clips.unlock&&ac.state==='running')sound();
-  else unlockReady.then(sound)
+  else {
+   // Loading can finish before iOS has resumed the context. If the clip
+   // takes too long, use the existing synthesized reward cue exactly once.
+   let fired=false;
+   const tryCue=()=>{
+    if(fired||!enabled()||!valid()||ac.state!=='running')return;
+    fired=true;ac.removeEventListener('statechange',tryCue);sound()
+   };
+   Promise.race([unlockReady,new Promise(r=>setTimeout(r,280))]).then(()=>{
+    if(ac.state!=='running'){
+     ac.addEventListener('statechange',tryCue,{signal});
+     setTimeout(()=>ac.removeEventListener('statechange',tryCue),4500)
+    }
+    tryCue()
+   })
+  }
  }
  const last={wood:-1,sand:-1};
  let wave=0,song=0,bag=[],recent=-1;

@@ -37,9 +37,50 @@ function geometry(a){
  for(const [name,data,n] of a)g.setAttribute(name,new T.BufferAttribute(data,n));
  return g
 }
+// Each authored claw is capped by a tiny quad, with four tapered sides.
+// Gather only those 10 triangles per nail, welding duplicate UV seam
+// indices by their identical bind coordinates. A foot-wide tint mask
+// would bleed onto fur wherever the claw shares its root with a toe.
+function clawFaces(A){
+ const points=A.pos,idx=A.idx,keys=new Set();
+ const at=i=>points[3*i]+'|'+points[3*i+1]+'|'+points[3*i+2];
+ for(let j=0;j+5<idx.length;j+=3){
+  if(idx[j]!==idx[j+3]||idx[j+2]!==idx[j+4])continue;
+  const a=idx[j]*3,b=idx[j+1]*3,c=idx[j+2]*3,d=idx[j+5]*3;
+  const tiny=(x,y,z)=>max(x,y,z)<.012&&min(x,y,z)>.001&&max(x,y,z)-min(x,y,z)<.0033;
+  if(!tiny(points[a+1],points[b+1],points[c+1])||!tiny(points[a+1],points[c+1],points[d+1]))continue;
+  const span=(i,k)=>max(points[a+i],points[k+i],points[c+i])-min(points[a+i],points[k+i],points[c+i]);
+  if(max(span(0,b),span(0,d))>=.0033||max(span(2,b),span(2,d))>=.0014)continue;
+  for(const k of [j,j+1,j+2,j+5])keys.add(at(idx[k]))
+ }
+ const caps=new Set(),tri=[];
+ for(let j=0;j<points.length/3;j++)if(points[j*3+1]<.012&&keys.has(at(j)))caps.add(j);
+ for(let j=0;j<idx.length;j+=3)if(caps.has(idx[j])||caps.has(idx[j+1])||caps.has(idx[j+2]))tri.push(idx[j],idx[j+1],idx[j+2]);
+ // Fail closed on unfamiliar topology. Never paint neighboring triangles.
+ return keys.size===64&&tri.length===480?tri:[]
+}
+function nailFinish(mesh,indices){
+ if(!indices.length)return;
+ const g=new T.BufferGeometry();
+ for(const [key,value] of Object.entries(mesh.geometry.attributes))g.setAttribute(key,value);
+ g.setIndex(indices);
+ const {rig,bones}=mesh.material.uniforms;
+ const mat=new T.ShaderMaterial({uniforms:{...(rig?{rig}:{bones}),dye:{value:new T.Color()}},
+  side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+  vertexShader:mesh.material.vertexShader,fragmentShader:`
+  varying vec3 N;uniform vec3 dye;
+  void main(){
+   vec3 n=normalize(mat3(viewMatrix)*N);
+   float shine=pow(max(dot(n,normalize(vec3(-.34,.5,.82))),0.),17.)+.52*pow(max(dot(n,normalize(vec3(.26,.88,.40))),0.),27.);
+   float rim=pow(1.-abs(n.z),3.);
+   gl_FragColor=vec4(dye*(.83+.24*n.y)+vec3(.95,.98,1.)*(.84*shine+.25*rim),1.);
+  }`});
+ const finish=new T.Mesh(g,mat);finish.frustumCulled=false;finish.visible=false;
+ finish.name='Glossy claws';finish.renderOrder=2;mesh.add(finish);mesh.userData.claws=finish
+}
 function sculpt(){
  // Variable cross sections for bent, tapered limbs, ears, tail and muzzle.
- const pos=[],cols=[],part=[],tri=[],nodes=[];
+ const pos=[],cols=[],part=[],tri=[],nodes=[],claws=[];
  function bone(parent,x,y,z){
   const b=segment(parent,x,y,z);b.idx=nodes.length;nodes.push(b);return b
  }
@@ -84,6 +125,7 @@ function sculpt(){
      gl_Position=projectionMatrix*modelViewMatrix*m*vec4(position,1.);
     }`,fragmentShader:lit});
   const mesh=new T.Mesh(g,mat);mesh.frustumCulled=false;
+  nailFinish(mesh,claws);
   return {mesh,bake(){
    for(const o of nodes){
     if(!o.parent)o.updateMatrixWorld(true);
@@ -91,13 +133,18 @@ function sculpt(){
    }
   }}
  }
- return {loft,oval,bone,make}
+ function nail(paw,x,z){
+  const first=tri.length;
+  loft(paw,'z',[[z,.006,.006,x,.018],[z+.009,.004,.0045,x,.016],[z+.016,.001,.001,x,.011]],0x443832,7);
+  claws.push(...tri.slice(first))
+ }
+ return {loft,oval,bone,make,nail}
 }
 function pup(id){
  const [size,leg,width,headSize,coat,bib,dark,pink]=BREEDS[id];
  const earsUp=id==='shepherd'||id==='frenchie',shep=id==='shepherd',french=id==='frenchie',
   rott=id==='rottweiler',gold=id==='golden',tux=shep||rott||french;
- const {loft,oval,bone,make}=sculpt();
+ const {loft,oval,bone,make,nail}=sculpt();
  const torso=bone(),neck=bone(),head=bone(),jaw=bone(head,0,-.04,.08),eyes=bone(head,0,.028,.139);
  const nose=0x191822,mouth=0x351e25,fur=tux?dark:coat,chin=rott?bib:shep?0x674231:bib;
  // Distinct saddle, chest and shoulder markings.
@@ -176,6 +223,7 @@ function pup(id){
   oval(paw,0,.043,.02,.05,.043,.065,ankleCol,8,4);
   for(const toe of [-1,0,1])oval(paw,.026*toe,.023,.061-.009*Math.abs(toe),.023,.023,.036,
     (gold||shep||french)?bib:ankleCol,6,4);
+  for(const toe of [-1,0,1])nail(paw,toe*.026,.091-.009*Math.abs(toe));
  }
  const tail=[],length=french?.117:rott?.37:gold?.57:.532,unit=length/5;
  for(let i=0;i<5;i++){
@@ -294,6 +342,7 @@ function fittedCollar(A,mesh){
   }
  }
  // The keeper, buckle and rivets sit toward the nape, visible from behind.
+ let tagStart,clasp;
  function hardware(i,front){
   const {at}=frame(i,front),anchor=rings[0][i];
   function box(x,y,z,w,h,d,style=2){
@@ -315,6 +364,7 @@ function fittedCollar(A,mesh){
    // The rivet starts in the bottom seam. A brass jump ring connects
    // it to a solid pendant with a raised enamel paw.
    box(0,.002,.004,.005,.006,.006);
+   tagStart=faces.length;clasp=at(0,.001,.006).multiplyScalar(1e5).toArray();
    for(let j=0;j<=14;j++)for(let k=0;k<6;k++){
     const a=j*TAU/14,b=k*TAU/6,r=.0055+.00125*cos(b);
     const ix=vertex(at(.00125*sin(b),-.0038+r*cos(a),.007+r*sin(a)),anchor,0,2);
@@ -343,7 +393,8 @@ function fittedCollar(A,mesh){
    disc(.019,0,.004,.0022,2)
   }
  }
- hardware(0,true);hardware(Math.round(count*.58),false);
+ // Keep the stock ring and ID coin last. An equipped pendant replaces both.
+ hardware(Math.round(count*.58),false);hardware(0,true);
  const g=geometry([['position',new Float32Array(pos),3],['uv',new Float32Array(uv),2],
    ['ids',new Uint8Array(ids),4],['weights',new Float32Array(wts),4]]);
  g.setIndex(faces);g.computeVertexNormals();
@@ -369,7 +420,7 @@ function fittedCollar(A,mesh){
     }`
  });
  const belt=new T.Mesh(g,mat);belt.name='Fitted leather collar';belt.frustumCulled=false;
- mesh.add(belt);return belt
+ belt.userData.tagStart=tagStart;belt.userData.clasp=clasp;mesh.add(belt);return belt
 }
 
 // Separate collar band and brass ID tag are toggled when equipped.
@@ -388,13 +439,15 @@ function makeTag(){
  const coin=new T.Mesh(new T.SphereGeometry(.014,12,7),new T.MeshLambertMaterial({color:0xffcb53}));
  coin.position.set(0,-.016,.147);coin.scale.z=.27;
  tag.add(band,coin);tag.visible=false;
- let fitted;
+ let fitted,custom=false;
  function attach(belt){
   if(!belt)return;
   fitted=belt;band.visible=coin.visible=false;fitted.visible=tag.visible;
+  fitted.geometry.setDrawRange(0,custom?fitted.userData.tagStart:Infinity);
   fitted.material.uniforms.dye.value.copy(band.material.color).convertLinearToSRGB()
  }
- function collar(name,c){
+ function collar(name,c,charm=false){
+  custom=!!charm;if(!fitted)coin.visible=!custom;
   tag.visible=!!c;tag.userData.name=String(name||'').slice(0,32);
   if(tag.visible)band.material.color.set((typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))||Number.isInteger(c)?c:'#188bb5');
   if(fitted)attach(fitted);
@@ -437,7 +490,7 @@ export function petArt(breed,opts={}){
    if(dead||opts.signal?.aborted){release(exported.mesh);return false}
    release(active.mesh);active=exported;attach(active.belt);pivot.add(active.mesh);update(0,action);return true;
  }).catch(e=>{if(!dead)console.warn('Using built-in dog.',e.message);return false}):Promise.resolve(false);
- return {group,height,collar,update,dispose,ready,rig,tag,size,breed:id,get skin(){return active.mesh},get belt(){return active.belt},clasp(out){return active.anchor?.(out,0)},
+ return {group,height,collar,update,dispose,ready,rig,tag,size,breed:id,get skin(){return active.mesh},get belt(){return active.belt},clasp(out,rivet){return active.anchor?.(out,0,rivet)},
   muzzle(out){active.muzzle(out);return pivot.localToWorld(out)},
   pad(out){
   // Keep the training hand under the live paw, including collar/breed scale.
@@ -517,37 +570,26 @@ async function loadPacked(id,height){
  const g=geometry([['position',A.pos,3],['normal',A.nrm,3],['uv',A.uv,2],['ids',A.jidx,4],['weights',A.wts,4]]);
  g.setIndex(new T.BufferAttribute(A.idx,1));
  g.setAttribute('spill',new T.BufferAttribute(new Float32Array(A.pos.length/3),1));
- // Tint the ends of the existing toes. Per-breed bind-space masks deform
- // with the feet, including compact breeds whose rear joints differ.
- const toe=new Float32Array(A.pos.length/3),ends=[-Infinity,-Infinity],unit=top-bottom;
- for(let j=0;j<toe.length;j++){
-  const y=(A.pos[3*j+1]-bottom)/unit,z=A.pos[3*j+2],leg=z>0?1:0;
-  if(y<.048)ends[leg]=max(ends[leg],z)
- }
- for(let j=0;j<toe.length;j++){
-  const y=(A.pos[3*j+1]-bottom)/unit,z=A.pos[3*j+2],leg=z>0?1:0;
-  if(y<.06)toe[j]=max(0,min(1,(.034-(ends[leg]-z)/unit)*60,(.046-y)*80))
- }
- g.setAttribute('pedicure',new T.BufferAttribute(toe,1));
  const tex=new T.Texture(A.img);tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
  const bones=new Float32Array(12*J);
- const material=new T.ShaderMaterial({uniforms:{shine19:{value:0},glow19:{value:new T.Color(0)},polish19:{value:new Float32Array(4)},map:{value:tex},bones:{value:bones}},
+ const material=new T.ShaderMaterial({uniforms:{shine19:{value:0},glow19:{value:new T.Color(0)},map:{value:tex},bones:{value:bones}},
   vertexShader:`
-   uniform vec4 bones[${J*3}]; attribute float spill;varying float nearLed;attribute float pedicure;varying float claw;attribute vec4 ids,weights; varying vec3 N; varying vec2 tex;
+   uniform vec4 bones[${J*3}]; attribute float spill;varying float nearLed;attribute vec4 ids,weights; varying vec3 N; varying vec2 tex;
    mat4 skin(float id){
     int i=int(id)*3;
     return transpose(mat4(bones[i],bones[i+1],bones[i+2],vec4(0.,0.,0.,1.)));
    }
    void main(){
     mat4 m=skin(ids.x)*weights.x+skin(ids.y)*weights.y+skin(ids.z)*weights.z+skin(ids.w)*weights.w;
-    claw=pedicure;nearLed=spill; N=mat3(modelMatrix*m)*normal;
+    nearLed=spill; N=mat3(modelMatrix*m)*normal;
     tex=uv;
     gl_Position=projectionMatrix*modelViewMatrix*m*vec4(position,1.);
    }`,
-  fragmentShader:lit.replace('varying vec3 pigment;', 'uniform sampler2D map; varying vec2 tex;varying float claw;uniform vec4 polish19;')
-    .replace('pigment*k','mix(texture2D(map,tex).rgb,polish19.rgb,polish19.a*smoothstep(.1,.68,claw))*k')
+  fragmentShader:lit.replace('varying vec3 pigment;', 'uniform sampler2D map; varying vec2 tex;')
+    .replace('pigment*k','texture2D(map,tex).rgb*k')
  });
  const mesh=new T.Mesh(g,material);mesh.scale.setScalar(scale);mesh.frustumCulled=false;
+ nailFinish(mesh,A.clawFaces??=clawFaces(A));
  const belt=A.band?fittedCollar(A,mesh):null;
  const W=new Float32Array(A.n*16),local=new Float32Array(16),skin=new Float32Array(16);
  const base=[A.T,A.R,A.S],pose=base.map(v=>v.slice()),target=base.map(v=>v.slice());
@@ -653,13 +695,14 @@ async function loadPacked(id,height){
   const axis=k=>(bones[k]*x+bones[k+1]*y+bones[k+2]*z+bones[k+3])*scale;
   return out.set(axis(j),axis(j+4)+mesh.position.y,axis(j+8))
  }
- function anchor(out,slot){
+ function anchor(out,slot,rivet){
   const b=A.band?.[0]?.[slot];
   if(!b)return;
+  const origin=rivet?belt.userData.clasp:b;
   out.set(0,0,0);
   for(let j=0;j<4;j++){
    const at=b[3+j]*12,w=b[7+j]/255*scale/size;
-   const axis=k=>((bones[k]*b[0]+bones[k+1]*b[1]+bones[k+2]*b[2])*.00001+bones[k+3])*w;
+   const axis=k=>((bones[k]*origin[0]+bones[k+1]*origin[1]+bones[k+2]*origin[2])*.00001+bones[k+3])*w;
    out.x+=axis(at);out.y+=axis(at+4);out.z+=axis(at+8)
   }
   out.y+=mesh.position.y/size;

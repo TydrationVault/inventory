@@ -323,6 +323,11 @@ export function neighborhood(env){
    if(!onPeer&&town.sip150())return
   }
   if(stationHit)town.onTap?.(stationHit)
+  else if(e.pointerType==='mouse'&&e.button===0){
+   // Resolve world interactions first. A pointer drag only rotates the camera.
+   if([...env.others.values()].some(p=>p.pivot?.visible&&hit(p.pivot.position,50,.98)))return;
+   queueMicrotask(()=>{if(!signal.aborted)town.throw17?.()})
+  }
  },{signal,capture:true});
  function dispose(){
   skipEntry();stopped=true;room?.dispose();pip.dispose();bar.dispose();block.dispose();coach.dispose();dogs.dispose()

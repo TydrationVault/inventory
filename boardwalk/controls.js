@@ -30,7 +30,7 @@ export function sprintLatch(){
  }
  return {update,reset,get active(){return active}}
 }
-export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved=()=>false,followZoom=()=>false){
+export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved=()=>false,followZoom=()=>false,tug20=()=>false){
  let paused=false,blurred=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),atvKeys=new Set(),atvButtons=new Set(),stick=document.createElement('div');
  let onAtv=false,noBoost=false,atvRevision=atvBindingsVersion();
@@ -218,6 +218,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if(e.button!==2||onAtv&&atvMouse(e.button)||paused||blurred||document.hidden)return;
   e.preventDefault();
   if(freeLook){releaseLook();return}
+  if(tug20())return;
   endLook();freeLook=true;previousCursor=canvas.style.cursor;canvas.style.cursor='none';root.append(hint);
   try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{}
  });

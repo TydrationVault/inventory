@@ -6,7 +6,7 @@ export const products=[
  ['bath','Sea foam bath',1500,'groom','#72dcfc'],['trim','Summer fur trim',3000,'groom','#ffa468'],
  ['nails','Paw polish',2200,'groom','#f085cd'],['sparkle','Show dog sparkle',5000,'groom','#ffe578'],
  ['designer','Monogram collar',8000,'collar','#c66d39'],['harness','Glow harness',13500,'harness','#57fbfb'],
- ['charm','Diamond charm',21000,'charm','#fcbd36'],['bed','Velvet pet bed',17500,'bed','#bd607c'],
+ ['charm','Diamond charm',20000,'charm','#fcbd36'],['bed','Velvet pet bed',17500,'bed','#bd607c'],
  ['tee','Coast tee',500,'top','#28aeab'],['tank','Ribbed tank',750,'top','#ff9278'],
  ['shorts','Board shorts',1550,'bottom','#0b7be7'],['flips','Flip-flops',850,'shoes','#fda518'],
  ['shades','Tinted shades',1150,'glasses','#e93d7b'],['cap','City cap',1750,'hat','#216d99'],

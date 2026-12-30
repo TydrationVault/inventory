@@ -133,6 +133,7 @@ export function storesArt(o){
   const near=Math.hypot(m.x+22.5,m.z+36.5)<33;
   for(const fig of models){
    const owner=fig.userData.display19;
+   if(near&&fig.userData.clock20)fig.userData.clock20.value+=dt;
    fig.visible=near&&(!inside||!owner||owner===active)
   }
  }

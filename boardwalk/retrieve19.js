@@ -81,8 +81,43 @@ export function throw19(p,player,m,t,valid,room){
    else{q.set(m.x,m.y,m.z);path=[landing]}
   }
  }
- return {start:t,from:player.model.grip(q.clone()),target:q.clone().set(x,y+.075,z),
+ return {start:t,from:player.model.toyGrip20?.(q.clone(),p.kit?.gear?.toy?.sku)||player.model.grip(q.clone()),target:q.clone().set(x,y+(p.kit?.gear?.toy?.sku==='rope'?.034:.043),z),
   landing,path,room,owner:{x:m.x,y:m.y,z:m.z},r:Math.atan2(x-q.x,z-q.z),next:t+.45}
+}
+// Plan once, using the same ground and collision checks as fetch. Walk
+// around the owner's feet before turning to latch onto the second knot.
+export function tug20(p,m,valid,room){
+ const q=p.g.position,owner={x:m.x,y:m.y,z:m.z,yaw:m.yaw};
+ const around=(x,z,y)=>Math.hypot(x-m.x,z-m.z)<.41?null:valid(x,z,y);
+ for(const range of [p.key==='french_bulldog'?1.34:1.65,1.28]){
+  for(const delta of [.10,-.21,.38,-.58,.74,-.95,1.18]){
+   const a=m.yaw+delta,x=m.x+range*Math.sin(a),z=m.z-range*Math.cos(a);
+   const y=valid(x,z,m.y)?.[0],point={x,y,z};
+   if(y==null||Math.abs(y-m.y)>.19||!line(m,point,valid))continue;
+   const path=(hypot(q,m)>.44&&route(q,point,around))||route(q,point,valid);
+   if(path)return {owner,point,path,room,bite:0,pull:0,age:0}
+  }
+ }
+}
+export function pull20(p,dt,valid){
+ const s=p.tug20,q=p.g.position;
+ const goal=s.path[0],stop={r:p.g.rotation.y,speed:0};
+ if(goal){
+  const d=hypot(q,goal),step=Math.min(d,dt*3.35),r=Math.atan2(goal.x-q.x,goal.z-q.z);
+  const x=q.x+step*Math.sin(r),z=q.z+step*Math.cos(r),y=valid(x,z,q.y)?.[0];
+  if(y==null||Math.abs(y-q.y)>.235){p.tug20=null;return stop}
+  q.set(x,y,z);if(d<=step+.001)s.path.shift();
+  return {r,speed:step/Math.max(.001,dt)}
+ }
+ // Give the dog a beat to turn. The tether itself follows both skeletons.
+ s.age+=dt;
+ s.bite=Math.min(1,Math.max(0,(s.age-.15)/.25));
+ const a=s.age*6.5;
+ s.pull=.79*Math.sin(a)+.21*Math.sin(a*2.31);
+ const r=Math.atan2(s.owner.x-q.x,s.owner.z-q.z);
+ const shift=s.bite*.07*s.pull,x=s.point.x-shift*Math.sin(r),z=s.point.z-shift*Math.cos(r);
+ const y=valid(x,z,q.y)?.[0];if(y!=null&&Math.abs(y-q.y)<.1)q.set(x,y,z);
+ return {r:r+.114*Math.sin(a*1.4)*s.bite,speed:0}
 }
 export function chase19(p,m,t,dt,valid){
  const f=p.fetch17,q=p.g.position,age=t-f.start;

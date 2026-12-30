@@ -1,3 +1,4 @@
+import {whatsNew20} from './whats-new20.js';
 import {shops17} from './shops17.js';
 import {tidalRush} from './tidal-runtime.js';
 import {buildSky683} from './sky683.js';
@@ -633,7 +634,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
- let streetShop17,tidal,nudge25,water673,launch674,mobility682,sky683;
+ let newBadges20,streetShop17,tidal,nudge25,water673,launch674,mobility682,sky683;
  // Send only the activity category. A shooter never receives the player's
  // dialog, inventory, score or quest progress. Local protection takes effect
  // synchronously, even when a burst and opening a dialog cross in flight.
@@ -1554,6 +1555,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(sky683&&!sky683(cam,width,height,!room&&!current&&!tour&&!paused&&!arcade&&!watching&&!job&&!tools173.flying&&!window.hall516?.inside,!!launch674?.active()))sky683=null;
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
    if(!room)launch674?.guardCrowd();
+   newBadges20?.(cam,time,!room&&!current&&!tour&&!arcade&&!window.hall516?.inside,tidal?.busy());
    audio.listenerView674?.(cam);
    if(!arcade){previewFrames.flush();vaultStation.frame();nudge25?.draw(cam);beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
    tidal?.restore();mobility682?.restore();launch674?.restore();water673?.restore();
@@ -1601,7 +1603,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   window.addEventListener('resize',size,{signal});
   applyMeter();
   refreshQuality=()=>{if(!dead){size();water?.setLight(prefs.light)}};
-  input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>nudge25?.holds(button),()=>!paused&&water673?.parasailing());audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
+  input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>nudge25?.holds(button)||
+    button===(window.BWPad?.button("zoomout")??7)&&!!(town?.dogs?.canToss()||town?.dogs?.throwing||town?.dogs?.tugging),
+    ()=>!paused&&water673?.parasailing(),()=>town?.tug20?.());audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
   wheel516=mountWheel516(scene,{signal});
@@ -1692,6 +1696,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   mobility682=quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812));
   tidal=tidalRush({...sports674,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   streetShop17=shops17({...sports674,town,attach,canvas,cam,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
+  newBadges20=whatsNew20(scene,signal);
   sky683=buildSky683(root,signal,scene);
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena});

@@ -1,6 +1,6 @@
-import {throw19,chase19} from './retrieve19.js';
+import {throw19,chase19,tug20,pull20} from './retrieve19.js';
 import {spaShot19} from './dog-spa19.js';
-import {dogKit17} from './dog-kit17.js';
+import {dogKit17,soloToy20} from './dog-kit17.js';
 import {aboveStreet21} from './street-surf21.js';
 import {trainer149 as petArc} from './layout.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
@@ -78,17 +78,37 @@ function feedingBowl(scene){
 const unit=n=>Math.min(1,Math.max(0,n)),ease=n=>unit(n)**2*(3-2*unit(n));
 const yaw=r=>Math.atan2(Math.sin(r),Math.cos(r));
 const tau=Math.PI*2;
+// car21 is a persistent local traffic service, even on foot. Peers do
+// not have this service. Only a real contact, ride or exit occupies the hand.
+const onCar20=a=>!!(a?.car21?.carrier||a?.car21?.onTop||a?.car21?.exiting);
+function busyHands20(a){
+ const pose=a?.model?.group?.userData;
+ return a?.kind||a?.ride518||a?.touring||onCar20(a)||a?.air?.flying||pose?.cycle682||pose?.rushPose6816||pose?.sail25||pose?.cup149||pose?.missionPose
+}
 export function companions({scene,audio,signal,me,m,others,valid,surface,street,player,cam},town){
  const dryPassage=(x,z)=>town.surf?.sea?.passage(x,z)?[0,'sand']:street.valid(x,z)?.[1]==='sand'?[0,'sand']:null;
- const pets=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ const solo=new Map(),pets=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  let last=-1,prior='',until=0,cmd='',seconds=0,anchor;
  function remove(id){const p=pets.get(id);if(p){if(visit24?.p===p)visit24=null;if(p.heart){p.heart.removeFromParent();p.heart.material.dispose()}p.spa19?.dispose();p.kit.dispose();p.rig.dispose();if(p.bowl)dispose(p.bowl);pets.delete(id)}}
+ let gearPoll=-1;
+ function gear20(id){pets.get(id)?.kit.invalidate();gearPoll=-1}
+ function clearSolo(id){solo.get(id)?.dispose();solo.delete(id)}
+ function syncSolo(id){
+  if(pets.has(id))return;
+  const item=window.bwStreet17?.gear?.(id)?.find(g=>g.slot==='toy'),old=solo.get(id);
+  if(old?.sku===item?.sku&&old?.color===item?.color)return;
+  clearSolo(id);
+  if(item)solo.set(id,soloToy20(scene,item))
+ }
  function set(id,d){
   id=String(id);
   if(!Object.hasOwn(breeds,d?.k)){remove(id);return}
   let p=pets.get(id);
   if(!p||p.key!==d.k||p.id!==d.id){
-   remove(id);if(pets.size>=10)return;
+   remove(id);
+   // Reserve one dog slot for the owner, even if peer snapshots arrive first.
+   if(id!==me&&pets.size>=(pets.has(me)?10:9))return;
+   clearSolo(id);
    const rig=petArt(breeds[d.k],{signal});
    scene.add(rig.group);rig.group.visible=false;
    pets.set(id,p={rig,key:d.k,id:d.id,g:rig.group,trail:[]});p.kit=dogKit17(scene,p,id);
@@ -111,8 +131,10 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   if(sleeping&&pets.get(me)?.rest&&String(id)<me)action('');
   // The room protocol accepts Sit, Wag and Eat. Whole turns preserve
   // direction for older viewers. New clients recognize the variants.
+  p.tug20=null;
   if(d[4]===0&&!sleeping){
    const turns=Math.round((d[3]-yaw(d[3]))/tau);
+   if(turns===8&&a==='wag'){p.tug20={bite:1,pull:0};a=null}
    if(turns>=9&&turns<=11&&a==='sit')a='paw';
    if(turns>=11&&turns<=13&&a==='wag')a='spin';
    if(turns>=13&&turns<=15&&a==='sit')a='lie'
@@ -130,7 +152,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    if(p.rest.onBed)p.g.visible=false;
    p.rest=null;p.trail.length=0
   }
-  if(p){p.cueAt=seconds;p.fetch17=p.stay17=null}
+  if(p){p.cueAt=seconds;p.fetch17=p.stay17=p.tug20=null}
   cmd=a;until=seconds+duration;anchor={...m};prior=''
  }
  // A destination can be close in plan view but behind the staircase
@@ -151,8 +173,20 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  function canToss(){
   const p=pets.get(me);
   return !!(p?.kit.toy&&p.g.visible&&!town.room?.preview&&!p.boarded&&!p.fetch17&&!p.spa19&&!p.rest&&!p.bedded&&
-   !town.offPets&&!town.petLesson&&!town.surf?.patrol?.riding&&!town.entering&&!player.car21&&!player.air?.flying&&
+   !town.offPets&&!town.petLesson&&!town.surf?.patrol?.riding&&!town.entering&&!busyHands20(player)&&!p.tug20&&
    player.model?.grip)
+ }
+ function cancelTug(){
+  const p=pets.get(me);if(!p?.tug20)return false;
+  p.tug20=null;prior='';return true
+ }
+ function canTug(){return canToss()&&pets.get(me).kit.gear.toy?.sku==='rope'}
+ function tug(){
+  if(cancelTug())return true;
+  if(!canTug())return false;
+  const p=pets.get(me),ground=town.surf?.sea?.lower?dryPassage:valid;
+  const plan=tug20(p,m,ground,town.room);if(!plan)return false;
+  action('');p.kerb=null;p.tug20=plan;return true
  }
  function toss(){
   if(!canToss())return false;
@@ -453,11 +487,21 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  }
  function tick(t,dt){
   seconds=t;
+  if(t>=gearPoll){
+   gearPoll=t+.25;syncSolo(me);
+   for(const id of others.keys())syncSolo(id)
+  }
+  for(const [id,toy] of solo){
+   const actor=id===me?player:others.get(id);
+   if(!actor||pets.has(id)){clearSolo(id);continue}
+   const busy=busyHands20(actor)||actor.atSea19||id===me&&(town.surf?.wet||town.surf?.patrol?.riding);
+   toy.show(!busy&&town.present(id)&&actor.pivot?.visible!==false&&!town.offPets&&!town.room?.preview&&!town.entering?actor:null)
+  }
   for(const [id,p] of pets){
    const self=id===me,o=self?m:others.get(id)?.position,g=p.g,q=g.position;
    if(p.biscuit)p.biscuit.visible=false;
    if(p.bowl)p.bowl.visible=false;
-   if(p.spa19&&(town.room||town.entering||town.offPets||!o||player.car21||!town.present(id)||dist(o,p.spa19.at)>.50||
+   if(p.spa19&&(town.room||town.entering||town.offPets||!o||onCar20(player)||!town.present(id)||dist(o,p.spa19.at)>.50||
     Math.abs(o.x+27.6)>5.3||o.z> -27.9||o.z< -45))p.spa19.dispose();
    if(p.spa19){
     p.spa19.tick(t);
@@ -503,6 +547,9 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    const deck=self&&!town.room&&player.car21?.dog;
    if(self){
     if(p.stay17&&(deck||town.room||dist(o,p.stay17)>9))p.stay17=null;
+    const tug=p.tug20;
+    if(tug&&(deck||tug.room!==town.room||town.entering||town.offPets||town.petLesson||busyHands20(player)||
+       m.moving||dist(tug.owner,o)>.035||Math.abs(tug.owner.y-o.y)>.08||Math.abs(yaw(tug.owner.yaw-m.yaw))>.55))cancelTug();
     const f=p.fetch17;
     if(f&&(deck||f.room!==town.room||town.entering||town.offPets||t-f.start>24||dist(o,q)>14))p.fetch17=null
    }
@@ -521,6 +568,8 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     q.y=b.y+(deck.y-b.y)*u+4*u*(1-u)*1.22;
     g.visible=true;r=deck.r;
     if(deck.exit&&deck.y<.001)p.kerb={...o}
+   }else if(self&&p.tug20){
+    ({speed,r}=pull20(p,dt,footing))
    }else if(self&&p.fetch17){
     const step=chase19(p,o,t,dt,footing);
     speed=step.speed;r=step.r;
@@ -604,14 +653,17 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    const waiting=dining&&age<1.25||pose==='spin'&&age<.32;
    heart24(p,t);
    const animation=gaitName||(sharing153?'eat':!pose&&t-p.love<1.55?'happy':waiting?'idle':pose==='wag'?'happy':pose||'idle');
+   if(p.tug20?.bite){
+    if(!self)p.tug20.pull=Math.sin(6.5*t);
+    gaze=(.25-.19*p.tug20.pull)*p.tug20.bite
+   }
    p.rig.update(dt,animation,speed,age,gaze);
    p.kit.tick(t,dt,handler,animation,self,!deck&&!sleeping&&!town.room?.preview&&!town.entering&&!town.petLesson&&
-    !sharing153&&!command&&!p.boarded&&!handler?.ride518&&!handler?.touring&&!handler?.car21&&!town.surf?.patrol?.riding&&
-    !handler?.model?.group?.userData.rushPose6816&&!handler?.model?.group?.userData.sail25);
+    !sharing153&&!command&&!p.boarded&&!busyHands20(handler)&&(!self||!town.surf?.patrol?.riding));
    if(self&&t-last>=.21&&!town.room?.preview&&(!p.rest?.onBed||sleeping)){
-    const turns=pose==='paw'?10:pose==='spin'?12:pose==='lie'&&!sleeping?14:0;
+    const turns=p.tug20?.bite?8:pose==='paw'?10:pose==='spin'?12:pose==='lie'&&!sleeping?14:0;
     const l=town.local(q),d=[l.x,l.y,l.z,yaw(g.rotation.y)+turns*tau,gait].map(x=>Math.round(x*100)/100);
-    const wire=pose==='paw'||pose==='lie'?'sit':pose==='spin'?'wag':pose;
+    const wire=turns===8?'wag':pose==='paw'||pose==='lie'?'sit':pose==='spin'?'wag':pose;
     const ball=p.fetch17&&p.kit.toy?.visible?p.kit.toy.position.toArray().map(v=>Math.round(v*100)/100):null;
     const msg=d.join('/')+pose+(ball?.join('/')||'');
     if((msg!==prior||sleeping&&t-last>4)&&town.sendPet?.(d,sleeping?'sit':wire||null,ball)){last=t;prior=msg}
@@ -628,6 +680,6 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {try19,groom19,spaView19,toss,canToss,stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.spa19?.dispose();p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
- dispose(){for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}
+ return {gear20,try19,groom19,spaView19,toss,canToss,tug,canTug,cancelTug,get tugging(){return !!pets.get(me)?.tug20},get throwing(){return !!pets.get(me)?.fetch17},stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.spa19?.dispose();p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
+ dispose(){for(const id of solo.keys())clearSolo(id);for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}
 }

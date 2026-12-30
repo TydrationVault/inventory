@@ -1,3 +1,4 @@
+import {diamond20} from './pendant20.js';
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {displayCity19,petDisplay} from './store-art17.js';
@@ -96,6 +97,7 @@ function studio(){
  return {canvas,set,draw,end(){renderer.dispose();renderer.forceContextLoss()}}
 }
 function product(kit,p){
+ if(p.sku==='charm')return diamond20(p.color);
  if(p.shop==='city')return displayCity19(p.sku,p.color);
  const b=kit.build('Pet display',0,0,0,true);petDisplay(b,p,0,0);
  return new T.Mesh(b.finish(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
@@ -112,7 +114,7 @@ export function cards19(kit,pics){
   let obj;
   try{
    renderer??=studio();obj=product(kit,r);renderer.set(obj);
-   renderer.draw(304,276,r.sku==='harness'?-.43:r.shop==='paws'?-.75:.35,1.04,r.sku==='harness'?.24:r.shop==='paws'||['hat','shoes'].includes(r.slot)?.43:.11);
+   renderer.draw(304,276,r.sku==='charm'?-.21:r.sku==='harness'?-.43:r.shop==='paws'?-.75:.35,1.04,r.sku==='charm'?.06:r.sku==='harness'?.24:r.shop==='paws'||['hat','shoes'].includes(r.slot)?.43:.11);
    const image=make('canvas','');image.width=304;image.height=276;image.getContext('2d').drawImage(renderer.canvas,0,0);
    image.setAttribute('aria-label',colorName(r.color)+' '+r.name);
    box.replaceChildren(image)
@@ -138,8 +140,8 @@ export function inspect19(stage,kit,p,o,getGear){
   renderer.draw(Math.round(stage.clientWidth*dpr),Math.round(stage.clientHeight*dpr),spin,zoom,tilt)
  }
  function reset(tryOn=false){
-  spin=p.slot==='back'&&tryOn?Math.PI-.33:p.shop==='paws'?tryOn?-1.03:p.sku==='harness'?-.43:-.8:.32;zoom=1;
-  tilt=tryOn?.09:p.sku==='harness'?.24:p.shop==='paws'||['shoes','hat'].includes(p.slot)?.39:.09;
+  spin=p.slot==='back'&&tryOn?Math.PI-.33:p.sku==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.sku==='harness'?-.43:-.8:.32;zoom=1;
+  tilt=p.sku==='charm'?.055:tryOn?.09:p.sku==='harness'?.24:p.shop==='paws'||['shoes','hat'].includes(p.slot)?.39:.09;
   draw()
  }
  canvas.onpointerdown=e=>{
@@ -167,6 +169,7 @@ export function inspect19(stage,kit,p,o,getGear){
   let dirty=false;
   if(Math.abs(x)>.16){spin+=x*dt*3.6;dirty=true}
   if(Math.abs(y)>.18){zoom=clamp(zoom*Math.exp(-dt*y*2),.64,3.3);dirty=true}
+  if(actor?.gem&&now-actor.last>45){actor.gem.value=now*.001;actor.last=now;dirty=true}
   if(actor?.pet&&now-actor.last>41){actor.pet.update(Math.min(.09,(now-actor.last)/1000));actor.last=now;dirty=true}
   stamp=now;if(dirty)draw()
  }
@@ -194,7 +197,7 @@ export function inspect19(stage,kit,p,o,getGear){
     release=()=>dog.dispose();await dog.ready;if(dead||own!==version)return release();
     dog.update(.03);group=dog.group;preview={pet:dog,last:performance.now()};
     bounds=[dog.height*.51,dog.height*1.2,dog.height*1.84]
-   }else{group=product(kit,row);release=()=>dispose(group)}
+   }else{group=product(kit,row);if(group.userData.clock20)preview={gem:group.userData.clock20,last:0};release=()=>dispose(group)}
    if(dead||own!==version)return release();
    renderer.set(group,bounds);clean?.();clean=release;actor=preview;label.hidden=true;
    if(buffer!==tryOn){buffer=tryOn;reset(tryOn)}

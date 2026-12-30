@@ -7,8 +7,13 @@ const css=`
 #bw .news19 strong{display:block;font:bold 14px/1.25 system-ui}
 #bw .news19 small{color:#8ef1d6}
 #bw .receipt19{position:fixed;inset:0;box-sizing:border-box;max-height:92dvh;max-width:95vw;margin:auto;width:540px;padding:0;background:#072942;color:white;overflow:hidden;border:1px solid #89dce2;border-radius:26px;box-shadow:0 18px 84px #02102288;font:600 14px/1.35 system-ui}
+#bw .receipt19[open]{display:block;z-index:2147483600;overflow:visible;pointer-events:auto}
+#bw .receipt19.rich20{border:2px solid #ffe7a2;box-shadow:0 12px 75px #00101ef2,0 0 38px #ffca5440}
+#bw .rich20 .gift19{background:radial-gradient(ellipse at 50% 35%,#377690,#112948 78%);border-color:#eac477c2}
+#bw .rich20 .gift19 b{font-size:17px;color:#ffe4a5}
+#bw .receipt19 .blast19{position:fixed}
 #bw .receipt19::backdrop{background:#021324aa;backdrop-filter:blur(5px)}
-#bw .recBody19{display:flex;flex-direction:column;max-height:91dvh;padding:clamp(13px,3vh,26px);box-sizing:border-box;gap:14px;text-align:center;background:radial-gradient(ellipse at 50% -22%,#338d9f,#10385a 45%,#081d34 82%)}
+#bw .recBody19{border-radius:inherit;overflow:hidden;display:flex;flex-direction:column;max-height:91dvh;padding:clamp(13px,3vh,26px);box-sizing:border-box;gap:14px;text-align:center;background:radial-gradient(ellipse at 50% -22%,#338d9f,#10385a 45%,#081d34 82%)}
 #bw .recBody19>div:first-child{flex:none}
 #bw .receipt19 h2{font:950 italic clamp(22px,6.5vw,37px)/1 system-ui;letter-spacing:-.04em;margin:7px 0;text-shadow:0 3px #092948}
 #bw .recBody19 small{font:900 12px/1.25 system-ui;letter-spacing:.13em;text-transform:uppercase;color:#ffe28b}
@@ -35,12 +40,12 @@ const css=`
 @keyframes shower19{to{transform:translate(var(--shift),105vh) rotate3d(1,.5,.8,810deg)}}
 @keyframes light19{50%{box-shadow:0 0 16px 3px #ffc149be;background:#fff3a3}}
 @media(max-width:540px){#bw .gift19{width:calc(50% - 6px)}#bw .recBody19{gap:10px}#bw .recActions19 button{font-size:13px}}
-@media(prefers-reduced-motion:reduce){#bw [data-feature] .new19{animation:none}#bw .blast19{display:none}}`;
+@media(prefers-reduced-motion:reduce){#bw [data-feature] .new19{animation:none}#bw .blast19 i{animation:none;top:var(--top);transform:rotate(35deg)}}`;
 function shower(node,n){
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)n=22;
  const wave=el('div','blast19');wave.setAttribute('aria-hidden','true');
  for(let i=0;i<n;i++){
-  const bit=el('i','');bit.style.cssText='left:'+Math.random()*100+'%;--shift:'+(Math.random()-.5)*240+'px;--delay:'+Math.random()*1.35+'s;--time:'+(1.6+Math.random()*2.1)+'s;background:'+['#ffd960','#7efae1','#ff7379','#f3fbff','#f688f8'][i%5];wave.append(bit)
+  const bit=el('i','');bit.style.cssText='left:'+Math.random()*100+'%;--shift:'+(Math.random()-.5)*240+'px;--top:'+Math.random()*99+'%;--delay:'+(Math.random()*1.85-.48)+'s;--time:'+(1.6+Math.random()*2.1)+'s;background:'+['#ffd960','#7efae1','#ff7379','#f3fbff','#f688f8'][i%5];wave.append(bit)
  }
  node.append(wave);setTimeout(()=>wave.remove(),5100)
 }
@@ -92,12 +97,16 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   pictogram(r,img);a.append(el('strong','','Purchase complete!'),document.createTextNode(r.name+' · '+r.detail));
   v.append(img,a);v.role='status';host.append(v);shower(v,50);sound(()=>v.isConnected);setTimeout(()=>v.remove(),3200)
  }
+ // Keep the visual receipt independent of accessory and menu callbacks.
+ function safely(fn){try{fn()}catch(e){console.warn('Checkout presentation',e?.message)}}
  function show(receipt){
   if(signal.aborted)return;
-  if(active){queue.push(receipt);return}
+  if(active||document.hidden){queue.push(receipt);return}
   const {shop,rows,total,detail,after}=receipt;
   const dlg=el('dialog','receipt19'),body=el('div','recBody19'),top=el('div',''),tiles=el('div','gifts19'),actions=el('div','recActions19');
   const first=rows[0],streetSale=!!shop,prior=document.activeElement;
+  const rich=total>=10000||rows.length>3;
+  if(rich)dlg.classList.add('rich20');
   const heading=el('h2','','PURCHASE COMPLETE!');
   dlg.setAttribute('aria-label','Purchase complete');dlg.append(body);
   top.append(el('small','','✦  Congrats!  ✦'),heading,el('div','recDetail19',detail||rows.length+(rows.length===1?' item':' items')+'  •  '+Number(total).toLocaleString('en-US')+' tickets'));
@@ -107,7 +116,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   for(const r of rows){
    const g=el('div','gift19'),image=el('div','picture19');
    g.append(image,el('b','',r.name));tiles.append(g);
-   if(!streetSale){pictogram(r,image);continue}
+   if(!streetSale){safely(()=>pictogram(r,image));continue}
    const shade=el('span',''),dot=el('i','shade19');dot.style.backgroundColor=r.color;
    shade.append(dot,document.createTextNode(colorName(r.color)));g.append(shade);pics.push([r,image]);
    if(r.slot==='groom'){g.append(el('span','','30 min service'));continue}
@@ -120,34 +129,72 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
    });
    b.dataset.key=key(r);b.setAttribute('aria-label','Equip Now · '+r.name);
   }
+  let acknowledged=false;
+  function mark(){
+   if(acknowledged||signal.aborted||document.hidden||!dlg.open||!dlg.isConnected||!dlg.getClientRects().length)return;
+   acknowledged=true;
+   safely(()=>receipt.presented?.())
+  }
   function close(inspect=false){
    if(active!==cancel)return;
-   active=null;dlg.close?.();dlg.remove();
+   mark();active=null;dlg.close?.();dlg.remove();
    if(signal.aborted)return;
-   globalThis.BWBag?.hold19?.(false);
-   if(inspect)view(shop||'bag');
-   else if(prior?.isConnected)prior.focus({preventScroll:true});
-   after?.(inspect);if(queue.length)show(queue.shift())
+   safely(()=>globalThis.BWBag?.hold19?.(false));
+   if(inspect)safely(()=>view(shop||'bag'));
+   else if(prior?.isConnected)safely(()=>prior.focus({preventScroll:true}));
+   safely(()=>after?.(inspect));drain()
   }
   function cancel(){close()}
   const more=btn(actions,shop==='city'?'View in Wardrobe':'View in Inventory',()=>close(true),'view19');
   btn(actions,'Continue',cancel).setAttribute('aria-label','Close');
   body.append(top,tiles,status,actions);dlg.oncancel=e=>{e.preventDefault();cancel()};dlg.onkeydown=e=>e.stopPropagation();
-  active=cancel;host.append(dlg);globalThis.BWBag?.hold19?.(true);
+  active=cancel;host.append(dlg);
+  safely(()=>globalThis.BWBag?.hold19?.(true));
   try{dlg.showModal()}catch{dlg.open=true}
-  more.focus({preventScroll:true});shower(dlg,total>=10000||rows.length>3?146:78);sound(()=>dlg.isConnected);
-  if(pics.length)renderCards(pics);
+  safely(()=>more.focus({preventScroll:true}));
+  safely(()=>shower(dlg,rich?192:108));sound(()=>dlg.isConnected);
+  if(pics.length)safely(()=>renderCards(pics));
+  // A hidden tab or a navigation before the first paint is not a presentation.
+  let start;
+  function visible(t){
+   if(acknowledged||signal.aborted||!dlg.isConnected)return;
+   if(document.hidden||!dlg.getClientRects().length)start=undefined;
+   else if(t-(start??=t)>=550)mark();
+   if(!acknowledged)requestAnimationFrame(visible)
+  }
+  requestAnimationFrame(visible)
+ }
+ function drain(){
+  if(!active&&!document.hidden&&queue.length)show(queue.shift())
  }
  function record(order){
   if(signal.aborted||!order)return;
   const {id,shop,rows,quick}=order;
-  if(!rows?.length||id&&seen.includes(id))return;
-  if(id){seen.push(id);seen=seen.slice(-180)}
+  // A street receipt can be outstanding on the server even if an older
+  // client saved a local ID before rendering its dialog.
+  if(!rows?.length||!shop&&id&&seen.includes(id))return;
+  if(!shop&&id){seen.push(id);seen=seen.slice(-180)}
   if(shop){
    for(const row of rows){street=street.filter(i=>key(i)!==key(row));street.push({...row,unread:true})}
-  }else pending.unshift(...rows.map(({name,art,symbol,detail})=>({name,art,symbol,detail:detail||order.detail,ref:crypto.randomUUID()})));
-  paint();save();quick?banner(rows[0]):show(order)
+  }else {
+   const group=crypto.randomUUID();
+   pending.unshift(...rows.map(({name,art,symbol,detail})=>({name,art,symbol,detail:detail||order.detail,ref:crypto.randomUUID(),group,show20:!quick})));
+   if(!quick)order={...order,presented:()=>finishGroup(group)}
+  }
+  save();safely(paint);quick?banner(rows[0]):show(order)
  }
+ function finishGroup(group){
+  for(const row of pending)if(row.group===group)row.show20=false;
+  save()
+ }
+ const missed=[...new Set(pending.filter(r=>r.show20).map(r=>r.group))].reverse();
+ function resume(){
+  while(missed.length){
+   const group=missed.shift(),rows=pending.filter(r=>r.group===group);
+   if(rows.length)show({rows,detail:rows[0].detail||'Saved to your account',presented:()=>finishGroup(group)})
+  }
+ }
+ document.addEventListener('visibilitychange',drain,{signal});
  function bag(node){
   if(!pending.length||!node)return;
   const box=el('div','');box.style.gridColumn='1/-1';
@@ -168,7 +215,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   }
   node.prepend(box)
  }
- const api={record,bag,paint,newCount,update:rows=>{street=rows;paint()}};
+ const api={record,bag,paint,newCount,resume,update:rows=>{street=rows;paint()}};
  globalThis.bwReceipts19=api;
  signal.addEventListener('abort',()=>{active?.();observer?.disconnect();style.remove();fast?.remove();queue=[];if(globalThis.bwReceipts19===api)delete globalThis.bwReceipts19},{once:true});
  return api

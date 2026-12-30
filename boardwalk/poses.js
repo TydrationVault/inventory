@@ -48,6 +48,17 @@ export function actions(v,r,group){
   const p=palm('Right');
   return group.localToWorld(out.set(...p))
  }
+ // Use the solved wrist frame, not an average of the curled fingertips.
+ // The grip is distal to bracelets and the long axis runs across the palm.
+ function toyGrip20(out,sku,axis){
+  const i=r.i.RightHand*16;
+  const side=(sku==='tennis'?.056:sku==='rope'?.031:.038)+.046*(v.K[r.i.RightHand*3]-1);
+  const forward=sku==='tennis'?.105:.1;
+  const point=pos('RightHand').map((x,n)=>x+W[i+n]*side-W[i+4+n]*forward+W[i+8+n]*(sku==='tennis'?.02:.009));
+  group.localToWorld(out.set(...point));
+  if(axis)axis.set(W[i+8],W[i+9],W[i+10]).transformDirection(group.matrixWorld);
+  return out
+ }
  function apply(dt,moving,low=0,surfStage='',surfTime=0,speed=0){
   v.fingers.fill(0);
   group.userData.showCup149=false;
@@ -234,8 +245,14 @@ export function actions(v,r,group){
    return
   }
   if(group.userData.fetch17){
-   k=1;const {lift,reach}=group.userData.fetch17;
-   arm("Right",[-.30,1.06+.53*lift,.286+.30*reach-.29*lift],[0,.34*lift,1],.93,Y);return
+   k=1;const {lift,reach,sku,bite,pull}=group.userData.fetch17;
+   if(bite){
+    const lean=(.26+.135*pull)*bite;
+    body(lean,-.13*bite,.065*bite,.17*bite);
+    arm("Left",[.31,1.04+.08*pull,.21],[0,-.35,1],.64,Y)
+   }
+   arm("Right",[-.30+.15*bite,1.06+.53*lift-(.135+.08*pull)*bite,.286+.30*reach-.29*lift+(.17+.095*pull)*bite],
+    [0,.34*lift-.43*bite,1],sku==='tennis'?.82:1.09,Y);return
   }
   if(group.userData.cycle682){
    // Work entirely in chassis space. The avatar pivot and frame use the same
@@ -1260,5 +1277,5 @@ export function actions(v,r,group){
     break
   }
  }
- return {act,grip,apply,hand25:(side,out,wrist=false)=>group.localToWorld(out.set(...(wrist?pos(side+'Hand'):palm(side))))}
+ return {act,grip,toyGrip20,apply,hand25:(side,out,wrist=false)=>group.localToWorld(out.set(...(wrist?pos(side+'Hand'):palm(side))))}
 }

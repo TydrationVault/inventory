@@ -1,3 +1,4 @@
+import {diamond20} from './pendant20.js';
 // Shared appearance comes from the checked Street inventory. Movement
 // packets can move a toy, never decide which products another player owns.
 import {harness19,finish19} from './pet-fit19.js';
@@ -22,23 +23,33 @@ function toyShape(scene,{color,sku}){
   b.tube(-.058,0,0,.058,0,0,.029,.029,0xbd6230,8);
   for(const s of [-1,1])for(const t of [-1,1])sphere(g,0xffbf63,.062*s,.022*t,0,.028)
  }else if(sku==='tennis'){
-  sphere(g,color,0,0,0,.074);
+  sphere(g,color,0,0,0,.043);
   for(const sign of [-1,1]){
    const point=i=>{
-    const a=tau*i/32,y=.042+.018*Math.sin(2*a),r=Math.sqrt(.074**2-y*y);
+    const a=tau*i/32,y=.021+.011*Math.sin(2*a),r=Math.sqrt(.043**2-y*y);
     return [r*Math.sin(a),y*sign,r*Math.cos(a)]
    };
-   for(let i=0;i<32;i++)b.tube(...point(i),...point(i+1),.0038,.0038,0xfff6db,5)
+   for(let i=0;i<32;i++)b.tube(...point(i),...point(i+1),.0021,.0021,0xfff6db,5)
   }
  }else if(sku==='rope'){
+  // Keep both knots and the tassels full size while paying out the braid.
+  const braid=group(g,'Braid');
   for(let k=0;k<3;k++){
    const pt=i=>[-.13+i*.0065,.012*Math.sin(i*.66+k*tau/3),.012*Math.cos(i*.66+k*tau/3)];
    for(let i=0;i<40;i++)b.tube(...pt(i),...pt(i+1),.011,.011,k===1?0xfff9cf:color,5)
   }
-  for(const side of [-1,1]){
-   for(let j=0;j<3;j++)sphere(g,j===1?0xfff7ce:color,side*(.084+j*.017),0,0,.021,.036,.034);
-   for(let j=-3;j<=3;j++)b.tube(side*.126,0,0,side*.169,j*.009,.018*Math.sin(j),.006,.004,color,5)
-  }
+  b.mesh(braid);
+  const knots=[-1,1].map(side=>{
+   const knot=group(g,'Knot'),ends=batch();
+   knot.position.x=side*.11;
+   for(let j=-1;j<=1;j++)sphere(knot,j===0?0xfff7ce:color,j*.017,0,0,.021,.036,.034);
+   for(let j=-3;j<=3;j++)ends.tube(side*.016,0,0,side*.064,j*.009,.018*Math.sin(j),.006,.004,color,5);
+   ends.mesh(knot);return knot
+  });
+  g.length20=length=>{
+   braid.scale.x=length/.26;knots[0].position.x=-length*.5;knots[1].position.x=length*.5
+  };
+  return g
  }else{
   b.tube(-.103,0,0,.103,0,0,.035,.035,color,12);
   for(const side of [-1,1]){
@@ -48,17 +59,46 @@ function toyShape(scene,{color,sku}){
  }
  b.mesh(g);return g
 }
+const along=new T.Vector3(1,0,0);
+function place20(model,hand,sku,axis){
+ if(model.toyGrip20)model.toyGrip20(hand,sku,axis);
+ else{model.grip(hand);axis.set(0,1,0)}
+}
+// A dismissed dog doesn't unequip the player's checked toy. Use the same
+// grip and mesh when no dog rig is active, with no simulated pet or fetch.
+export function soloToy20(scene,item){
+ const toy=toyShape(scene,item),axis=new T.Vector3();
+ const fingers={sku:item.sku,bite:0,pull:0,reach:0,lift:0};
+ if(item.sku==='chew')toy.scale.setScalar(.78);
+ let data;
+ function hide(){
+  if(data?.fetch17===fingers)delete data.fetch17;
+  data=null;toy.visible=false
+ }
+ return {
+  sku:item.sku,color:item.color,
+  show(actor){
+   if(!actor?.model?.grip)return hide();
+   if(data!==actor.model.group.userData)hide();
+   data=actor.model.group.userData;data.fetch17=fingers;
+   place20(actor.model,toy.position,item.sku,axis);
+   toy.quaternion.setFromUnitVectors(along,axis);toy.visible=true
+  },
+  dispose(){hide();discard(toy)}
+ }
+}
 export function dogKit17(scene,p,id){
  const {rig,tag,size}=p.rig,small=size<.8;
- let skin;
- let gear={},key='',poll=-1,base,kit,neck,straps,bed,stars,nails,bubbles,toy,actorData;
- const hand=new T.Vector3(),goal=new T.Vector3(),fingers={lift:0,reach:0};
+ let skin,pendant;
+ let gear={},key='',poll=-1,base,kit,neck,straps,bed,stars,bubbles,toy,actorData;
+ const hand=new T.Vector3(),goal=new T.Vector3(),axis=new T.Vector3();
+ const fingers={lift:0,reach:0,bite:0,pull:0};
  const clear=()=>{
   if(actorData?.fetch17===fingers)delete actorData.fetch17;
   actorData=null;
   if(toy)toy.visible=false;
  };
- function hide(){clear();p.fetch17=p.ball17=p.stay17=null}
+ function hide(){clear();p.fetch17=p.ball17=p.stay17=p.tug20=null}
  function dispose(){hide();discard(kit);discard(straps);discard(toy);rig.parent.scale.x=1}
  function sync(t){
   if(t<poll&&skin===p.rig.skin)return;
@@ -68,21 +108,21 @@ export function dogKit17(scene,p,id){
   if(key===signature&&p.baseCollar===base&&skin===p.rig.skin)return;
   skin=p.rig.skin;key=signature;discard(straps);base=p.baseCollar;
   const old=gear;gear=Object.fromEntries(rows.map(g=>[g.slot,{...g}]));
-  discard(kit);kit=neck=straps=bed=stars=nails=bubbles=null;
-  p.rig.collar(p.displayName||'',gear.collar?.color||base||((gear.charm||gear.leash)?'#244460':null));
+  discard(kit);pendant=null;kit=neck=straps=bed=stars=bubbles=null;
+  p.rig.collar(p.displayName||'',gear.collar?.color||base||((gear.charm||gear.leash)?'#244460':null),gear.charm);
   const spa=gear.groom?.sku;
   skin.material.uniforms.glow19.value.set(0);
   if(p.rig.belt)p.rig.belt.material.uniforms.designer.value=+(gear.collar?.sku==='designer');
-  skin.material.uniforms.shine19.value=spa==='bath'?1:spa==='sparkle'?.85:spa?.4:0;
-  const polish=skin.material.uniforms.polish19;
-  if(polish){
-   const dye=new T.Color(gear.groom?.color||0).convertLinearToSRGB();
-   polish.value.set([dye.r,dye.g,dye.b,+(spa==='nails')])
+  skin.material.uniforms.shine19.value=spa==='bath'?1:spa==='sparkle'?.85:spa==='trim'?.4:0;
+  const finish=skin.userData.claws;
+  if(finish){
+   finish.visible=spa==='nails';finish.name=finish.visible?'Paw polish':'Glossy claws';
+   if(finish.visible)finish.material.uniforms.dye.value.set(gear.groom.color).convertLinearToSRGB()
   }
   rig.parent.scale.x=spa==='trim'?.948:1;
   if(p.preview19&&gear.treat&&p.preview19.at(-1)?.slot==='treat')gear.toy=gear.treat;
   if(old.toy?.sku!==gear.toy?.sku||old.toy?.color!==gear.toy?.color){
-   clear();discard(toy);p.fetch17=p.ball17=null;toy=gear.toy?toyShape(scene,gear.toy):null
+   clear();discard(toy);p.fetch17=p.ball17=p.tug20=null;toy=gear.toy?toyShape(scene,gear.toy):null
   }
   if(!rows.length)return;
   kit=group(rig,'Salty Paws');
@@ -92,9 +132,9 @@ export function dogKit17(scene,p,id){
     for(let i=0;i<16;i++)b.box(.15*Math.sin(tau*i/16),0,.151*Math.cos(tau*i/16),.022,.023,.022,0xffcf54)
    }
    if(gear.charm){
-    b.tube(0,-.018,.165,0,-.057,.169,.008,.008,0xffdf79);
-    b.tube(0,-.072,.16,0,-.072,.18,.045,.045,0xffca4d,10);
-    b.tube(0,-.072,.18,0,-.072,.188,.033,.031,gear.charm.color,7)
+    pendant=diamond20(gear.charm.color);
+    pendant.scale.setScalar(.037);
+    kit.add(pendant)
    }
    if(gear.leash){
     // A rolled lead clipped to a brass swivel, attached at the collar.
@@ -110,7 +150,7 @@ export function dogKit17(scene,p,id){
     for(const s of [-1,1])b.tube(0,0,.168,s*.077,0,.17,.013,.043,gear.groom.color);
     b.box(0,0,.17,.034,.036,.036,0xffe997)
    }
-   if(!p.rig.belt||gear.charm||gear.leash||spa==='trim'){
+   if(!p.rig.belt&&gear.collar?.sku==='designer'||gear.leash||spa==='trim'){
     const jewels=b.mesh(neck);
     if(p.rig.belt&&jewels)jewels.position.z=-.148
    }
@@ -131,9 +171,6 @@ export function dogKit17(scene,p,id){
   if(spa){
    if(spa==='sparkle'||spa==='bath')stars=finish19(kit,false);
    if(spa==='bath')bubbles=finish19(kit,true);
-   if(spa==='nails'){
-    nails=group(kit,'Paw polish')
-   }
   }
  }
  function tick(t,dt,actor,animation,self,canHold){
@@ -143,13 +180,18 @@ export function dogKit17(scene,p,id){
    neck.quaternion.copy(tag.quaternion);neck.scale.copy(tag.scale);
    if(!p.rig.clasp(neck.position))neck.position.copy(tag.position)
   }
+  if(pendant){
+   if(!p.rig.clasp(pendant.position,true))pendant.position.set(0,-.004,.148).applyQuaternion(neck.quaternion).add(neck.position);
+   const speed=animation==='run'?1:animation==='walk'?.52:.1;
+   pendant.rotation.set(-.225-.13*speed*Math.sin(t*10),.095*Math.cos(t*2),.17*speed*Math.sin(t*7));
+   pendant.userData.clock20.value=t
+  }
   if(bed)bed.visible=lying&&!p.bedded&&!p.rest;
   for(const part of [stars,bubbles])if(part){
    part.material.uniforms.clock.value=t;
    part.position.y=tag.position.y*.95;
    part.position.z=tag.position.z-.33
   }
-  if(nails)nails.visible=animation==='idle';
   clear();
   if(toy&&p.preview19){
    toy.visible=true;toy.scale.setScalar(small?.67:1);
@@ -157,21 +199,40 @@ export function dogKit17(scene,p,id){
    return
   }
   if(!toy||!actor?.model?.grip)return;
-  toy.scale.setScalar(small&&p.fetch17?.caught?.67:1);
+  const sku=gear.toy.sku;
+  toy.scale.setScalar((sku==='chew'?.78:1)*(small&&p.fetch17?.caught?.67:1));
+  toy.length20?.(.22);
   const f=p.fetch17,remote=!self&&p.ball17?.until>t?p.ball17:null;
   if(!canHold&&!f&&!remote)return;
   toy.visible=true;
   const age=f?t-f.start:0;
   if(!remote&&(!f||age<.50)){
    actorData=actor.model.group.userData;actorData.fetch17=fingers;
+   fingers.sku=sku;
+   fingers.bite=sku==='rope'?p.tug20?.bite||0:0;
+   fingers.pull=p.tug20?.pull||0;
    fingers.lift=f?Math.sin(Math.min(1,age/.50)*Math.PI):0;
    fingers.reach=f?Math.sin(Math.min(1,Math.max(0,(age-.12)/.36))*Math.PI):0
   }
   if(remote)toy.position.lerp(goal.fromArray(remote.point),1-Math.exp(-dt*18));
   else if(!f||age<.22){
-   toy.position.copy(actor.model.grip(hand));
-   if(f)f.from.copy(toy.position);
-   toy.rotation.set(0,actor.pivot?.rotation.y||0,.08)
+   place20(actor.model,hand,sku,axis);
+   toy.position.copy(hand);
+   if(f)f.from.copy(hand);
+   if(fingers.bite){
+    // Extend from the palm to the solved jaw rather than a fixed breed height.
+    p.rig.muzzle(goal);
+    // The fetch anchor sits in front of the nose to suit a ball. Curl the
+    // end knot back inside the mouth so the teeth touch the braid.
+    const inset=small?.048:.082;
+    goal.x-=Math.sin(p.g.rotation.y)*inset;goal.z-=Math.cos(p.g.rotation.y)*inset;
+    goal.y+=small?.025:.045;goal.sub(hand);
+    const span=Math.max(.05,goal.length()),blend=fingers.bite;
+    axis.lerp(goal.multiplyScalar(1/span),blend).normalize();
+    const length=.22+(span-.22)*blend;
+    toy.length20(length);toy.position.addScaledVector(axis,length*.5*blend)
+   }
+   toy.quaternion.setFromUnitVectors(along,axis)
   }else if(f.caught){
    p.rig.muzzle(goal);
    toy.position.lerp(goal,1-Math.exp(-dt*45));toy.rotation.copy(p.g.rotation)
