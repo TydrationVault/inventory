@@ -265,7 +265,7 @@ export function roomDetails(group,tier,pt,angle,face){
    }
   },
   gallery(){
-   add('Gallery • five illuminated plinths',0,0,0,b=>{
+   add('Gallery • illuminated plinths',0,0,0,b=>{
     for(const [y,h,r,R,m] of [
      [.01,.078,.439,.437,ink],[.088,.033,.437,.405,brass],
      [.121,.045,.405,.367,oak],[.166,.033,.366,.354,shine],

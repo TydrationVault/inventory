@@ -27,6 +27,46 @@ function sheet(parent,w,h,x,y,z,width,height){
  g.boardProportion=paper?(width/height)/(w/h):1;
  return {c,g,mesh,mat,commit(){mat.map.needsUpdate=true}}
 }
+// The world safe is opaque. Draw the corona just beyond its face, before
+// the reward card, so nearby onlookers see the same light at the same age.
+function revealLights(parent){
+ function layer(rays){
+  const c=document.createElement("canvas");c.width=c.height=384;
+  const g=c.getContext("2d");g.translate(192,192);
+  const grad=g.createRadialGradient(0,0,0,0,0,192);
+  for(const [at,a] of [[0,1],[.24,.96],[.48,rays?.70:.49],[.75,.17],[1,0]])
+   grad.addColorStop(at,"rgba(255,255,255,"+a+")");
+  g.fillStyle=grad;
+  if(rays){
+   for(let i=0;i<36;i++){
+    g.rotate(tau/36);g.beginPath();g.moveTo(0,0);
+    const r=i%3?148+27*Math.cos(i*8):192;
+    g.lineTo(r,-(i%3?3:10));g.lineTo(r*.95,5);g.closePath();g.fill()
+   }
+  }else g.fillRect(-192,-192,384,384);
+  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,blending:2,toneMapped:false});
+  const node=new T.Mesh(new T.PlaneGeometry(1,1),mat);
+  node.name=rays?"Vault • radiant burst":"Vault • reveal aura";
+  node.renderOrder=rays?2:1;node.position.set(0,.15,rays?.541:.525);
+  node.visible=false;parent.add(node);return node
+ }
+ const halo=layer(false),rays=layer(true),warm=new T.Color(0xfff8d8),white=new T.Color(0xffffff);
+ return (t,tier,still)=>{
+  const u=t-4.24;
+  halo.visible=u>0;rays.visible=u>0&&!still;
+  if(!halo.visible)return;
+  const pulse=Math.exp(-(((u-.31)/.2)**2)),rise=smooth(sat(u/.3));
+  const shimmer=still?0:.1*Math.sin(u*4);
+  halo.material.color.set(colors[tier]||colors.common).lerp(warm,.16+pulse*.74);
+  halo.scale.setScalar((4.6+shimmer+pulse*1.85)*rise);
+  halo.material.opacity=(still?.54:.72+shimmer+pulse*.26)*rise;
+  if(still)return;
+  rays.scale.setScalar((5.5+2.9*pulse)*rise);
+  rays.rotation.z=.52*rise+u*.095;
+  rays.material.color.copy(halo.material.color).lerp(white,.25);
+  rays.material.opacity=(.38+.59*pulse)*rise
+ }
+}
 function badge(g,x,y,w,h,cut,color,rim,border=5){
  g.beginPath();
  for(const [a,b] of [[0,cut],[cut,0],[w-cut,0],[w,cut],[w,h-cut],[w-cut,h],[cut,h],[0,h-cut]])g.lineTo(x+a,y+b);
@@ -207,7 +247,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   label.mesh.renderOrder=4;
   const pop=fireworks(anchor,prefs.light?100:180);
   if(personal){anchor.scale.setScalar(.606);anchor.visible=false}
-  return {anchor,model,label,card,pop}
+  return {anchor,model,label,card,pop,shine:revealLights(model.body)}
  };
  const main=slot(false);
  let own=null;
@@ -307,6 +347,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   model.retract(smooth((t-2.59)/.69));
   model.door.rotation.y=1.827*smooth((t-3.4)/.99);
   model.finish(event?.look||'normal',event?.tier,t,reducing.matches);
+  row.shine(t,event?.tier,reducing.matches);
   card.mesh.visible=u>0;
   if(u>0){
    card.mesh.scale.setScalar(.1+.9*smooth(u));

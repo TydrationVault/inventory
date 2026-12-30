@@ -10,8 +10,17 @@ export const basin20={left:-5.6,right:7.4,back:9.9,front:14.95,surface:-.21,bott
 const {left:L,right:R,back:B,front:F,surface:S}=basin20;
 const {upper:H,left:W,right:E,front:Z,end:END,edge:EDGE}=house20;
 const abovePool=(x,z)=>x>L&&x<R&&z>B&&z<F;
-const inStair=(x,z)=>x<L+1.83&&z>=11.38&&z<=13.46;
-const shallow=(x,z)=>inStair(x,z)?ease((x-L)/1.83):1;
+// The coping and the full stair flight are two-way ramps. A swimmer
+// approaching the edge from depth rises before reaching the coping.
+// Feather both sides of the stairs so lateral approaches stay continuous.
+function shallow(x,z){
+ const edge=min(x-L,R-x,z-B,F-z);
+ const stairs=1-ease((Math.abs(z-12.42)-1.04)/.63);
+ return min(ease(edge/.63),1-stairs*(1-ease((x-L)/1.83)))
+}
+// Allow no dive at wading depth. Reach zero submersion before the
+// swim-to-walk threshold, even on a diagonal crossing the steps.
+const diveLimit=(x,z)=>1.077*ease(min(x-L-.56,R-x-.2,z-B-.2,F-z-.2)/1.59);
 const jumping=(x,z)=>x>L+.41&&x<R-.41&&z>EDGE-.5;
 export function validTerrace20(p){
  if(!p||![p.x,p.y,p.z].every(Number.isFinite))return false;
@@ -240,14 +249,14 @@ export function createDeckMovement20(ox=house20.x,oy=house20.y,oz=house20.z){
   p.z=q.z+(oz+12.42-q.z)*grip;
   p.y=air.y=q.y+(oy-q.y)*rise+.177*Math.sin(Math.PI*rise);
   p.yaw=Math.PI/2;
-  if(t>=1)climb=null
+  if(t>=1){climb=null;p.y=air.y=oy}
  }
  function vertical(p,dt,axis){
   owner=p;
   if(!wet(p)||climb){sub=goal=0;return}
-  const bed=shallow(p.x-ox,p.z-oz);
-  goal=clamp(axis===-2?.92:goal-axis*dt*2.54,0,1.077*bed);
-  sub=clamp(sub+clamp(goal-sub,-dt*3.12,dt*2.75),0,1.077*bed);
+  const bed=diveLimit(p.x-ox,p.z-oz);
+  goal=clamp(axis===-2?.92:goal-axis*dt*2.54,0,bed);
+  sub=clamp(sub+clamp(goal-sub,-dt*3.12,dt*2.75),0,bed);
  }
  // A jumper can pass the outer guard only when both feet are higher
  // than the top rail. Once clear, carry through the shallow coping lip.
@@ -268,14 +277,12 @@ export function createDeckMovement20(ox=house20.x,oy=house20.y,oz=house20.z){
     if(U<L+.31||U>R-.31||V>F-.32)return;
     if(abovePool(U,V)){falling=true;carrying=false}
    }
-   const swimming=wet(p);
-   if(swimming){
-    if(z>11.65&&z<13.19&&U>R-.479)return;
-    if(V<B+.268||V>F-.268||U>R-.268||U<L+.253&&!inStair(U,V))return;
-   }
+   // Resolve the two axes independently against the actual room. The
+   // old inset bounds rejected *both* axes as soon as the feet got wet
+   // before reaching the inset, stranding the player on the pool rim.
    const floor=room.valid(ox+U,oz+V,p.y);
    if(!floor)return;
-   if(!swimming&&!air.flying&&Math.abs(floor[0]-p.y)>.27)return;
+   if(!wet(p)&&!air.flying&&Math.abs(floor[0]-p.y)>.27)return;
    p.x=ox+U;p.z=oz+V
   };
   for(let j=0;j<n;j++){
@@ -289,7 +296,8 @@ export function createDeckMovement20(ox=house20.x,oy=house20.y,oz=house20.z){
  }
  function level(p){
   if(climb)return p.y;
-  return oy+S*shallow(p.x-ox,p.z-oz)-sub
+  const x=p.x-ox,z=p.z-oz;
+  return oy+S*shallow(x,z)-min(sub,diveLimit(x,z))
  }
  return {surface,move,seatAt,wet,vertical,ascend,follow,pullUp,level,ladder,
   get climbing(){return !!climb},get progress(){return climb?.t||0},get depth(){return sub},

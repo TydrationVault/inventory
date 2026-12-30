@@ -195,6 +195,8 @@ function suspension(s,q,f,u,w,travel,h){
   s.pitch=damping(s.pitch||0,pitch,h,10);
   const p=Math.sin(s.pitch);
   if(s.y<=Math.max(road,nose+.499*p,tail-.543*p)+.005&&q.vy<=0){
+   if(!wash&&!q.rail&&!q.hop&&q.vy< -10.5&&s.speed>=10)
+    s.impact21={speed:s.speed,yaw:s.yaw};
    q.air=q.rail=q.hop=false;q.cool=.15;q.vy=0
   }
  }
@@ -209,7 +211,7 @@ function suspension(s,q,f,u,w,travel,h){
 }
 
 export function moveCycle682(s,dt,steer=0,gas=0,brake=0){
- s.bump684=0;
+ s.bump684=0;s.impact21=null;
  if(s.deep||!(dt>0))return s;
  dt=Math.min(dt,.25);steer=clamp(steer,-1,1);
  brake=clamp(Math.max(-gas,brake),0,1);gas=clamp(gas,0,1);
@@ -241,6 +243,10 @@ export function moveCycle682(s,dt,steer=0,gas=0,brake=0){
    f=Math.abs(dx)>Math.abs(dz)?alongX()||alongZ():alongZ()||alongX();
    const progress=Math.hypot(x-s.x,z-s.z)/Math.abs(d);
    if(progress<.57&&!((q.rail||q.hop)&&q.vy>0)){
+    // A blocked normal component is a crash. Scraping along a wall,
+    // slow-speed parking, intentional hops and shore losses stay distinct.
+    if(s.speed>=6.25&&!s.wet&&!q.air&&!q.impact&&!s.impact21)
+     s.impact21={speed:s.speed,yaw:s.yaw};
     s.x=x;s.z=z;
     f=deflect(s,q,d,y,h);
     if(!f)s.speed=0

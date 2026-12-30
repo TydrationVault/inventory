@@ -2292,7 +2292,7 @@ export function arenaFacade(env){
   // Practice and unverified bouts intentionally have no public fighters.
   return p.busy ? !!p.duel&&!p.duel.end&&!completed.has(p.duel.id) : !p.duel
  }
- function observe(id){
+ function observe(id,orbit){
   if(observer||!canObserve(id)||inside&&(!menu.hidden||air.flying))return false;
   if(!inside){
    try{hall=bowl();stage=spectator(hall,api,camera);
@@ -2300,7 +2300,7 @@ export function arenaFacade(env){
    }
    catch{hall?.releaseFans();free(hall?.room);hall=stage=null;return false}
   }
-  observer={id,viewId,yaw:peers.get(id).yaw,width:0};
+  observer={id,orbit,viewId,yaw:peers.get(id).yaw,width:0};
   release();boom=0;padIndex=null;return true
  }
  function stopObserving(){
@@ -2313,6 +2313,7 @@ export function arenaFacade(env){
  function follow(p,dt){
   camera.aspect=env.root.clientWidth/env.root.clientHeight||innerWidth/innerHeight;
   camera.near=.07;
+  const orbit=observer.orbit;
   if(p.busy){
    // Use the selected bout even when another match is on the main screen.
    // Hold the widest framing to avoid zooming on each individual strike.
@@ -2322,6 +2323,12 @@ export function arenaFacade(env){
    goal.set(0,deck+1.4,0);
    camera.position.set(0,6.4,12.5);
    camera.fov=cut(360/pi*Math.atan(Math.max(5.36,w.width/camera.aspect)/camera.position.distanceTo(goal)),46,131);
+   if(orbit&&!orbit.manual){orbit.yaw=0;orbit.tilt=Math.atan2(6.4-goal.y,12.5)}
+   if(orbit?.manual){
+    const distance=cut(camera.position.distanceTo(goal)*orbit.zoom,2,25);
+    direction.set(-Math.sin(orbit.yaw),Math.tan(orbit.tilt),Math.cos(orbit.yaw)).normalize();
+    camera.position.copy(goal).addScaledVector(direction,distance);camera.position.y=Math.max(camera.position.y,deck+.28)
+   }
    boom=0
   }else{
    const d=p.yaw-observer.yaw;
@@ -2330,7 +2337,9 @@ export function arenaFacade(env){
    goal.copy(models.get(observer.id)?.pivot.position||origin.set(p.x,p.y,p.z));
    goal.y+=seat?.98:1.24;
    direction.set(-Math.sin(yaw),seat?.55:.33,-Math.cos(yaw)).normalize();
-   camera.position.copy(goal).addScaledVector(direction,orbitDistance(camera.aspect<.9?5:4.1,dt));
+   if(orbit&&!orbit.manual){orbit.yaw=pi-yaw;orbit.tilt=Math.atan(seat?.55:.33)}
+   if(orbit?.manual)direction.set(-Math.sin(orbit.yaw),Math.tan(orbit.tilt),Math.cos(orbit.yaw)).normalize();
+   camera.position.copy(goal).addScaledVector(direction,orbitDistance((camera.aspect<.9?5:4.1)*(orbit?.zoom||1),dt));
    camera.fov=58
   }
   camera.lookAt(goal);camera.updateProjectionMatrix()

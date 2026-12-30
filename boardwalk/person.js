@@ -388,11 +388,13 @@ export async function person(avatar,signal,visitor=false){
   tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
   const finish=x.design516==='P059'||x.k==='premium/royal-velvet-coat'?{VELVET659:1}:{};
   if(x.city17)finish.CITY17=1;
+  if(e.vaultDye21)finish.VAULT_DYE21=1;
   const mat=coastOutfit(slot,tex,{...(slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{}),...(['top','bottom','hat','shoes'].includes(slot)?{WEAVE:1}:{}),...finish},e.twoSided?T.DoubleSide:T.FrontSide,{
     lining516:{value:new T.Vector3(...cfg.c.shirtColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255))},
     time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
     bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:LAYER[slot]||0}
   },vs,fs);
+  if(e.vaultDye21)mat.uniforms.vaultDye21={value:new T.Vector3(...e.vaultDye21)};
   if(x.city17){
    const d=x.city17;
    Object.assign(mat.uniforms,{cityColor:{value:new T.Vector3(...d.color)},cityContrast:{value:new T.Vector3(...d.trim)},cityCode:{value:new T.Vector2(d.id,d.slot)}})

@@ -634,7 +634,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
- let newBadges20,streetShop17,tidal,nudge25,water673,launch674,mobility682,sky683;
+ let newBadges20,streetShop17,tidal,nudge25,water673,launch674,mobility682,sky683,sailSky21;
  // Send only the activity category. A shooter never receives the player's
  // dialog, inventory, score or quest progress. Local protection takes effect
  // synchronously, even when a burst and opening a dialog cross in flight.
@@ -1032,8 +1032,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     if(cycle.passenger){B.x-=.64*Math.sin(cycle.yaw);B.z+=.64*Math.cos(cycle.yaw)}
    }
    const d=cam.position.distanceTo(B),publicPeer=a!==player&&!room&&!a.view;
-   const opacity=publicPeer?clamp((108-d)/18,0,1):clamp((36-d)/9,0,1);
-   const blocked=!opacity||(!a.view||room)&&fraction(cam.position,B,0)<.995;
+   const sail=a.model?.group?.userData.mount673?.side===0;
+   const opacity=sail&&(d<126||water673?.parasailing())?1:publicPeer?clamp((108-d)/18,0,1):clamp((36-d)/9,0,1);
+   const blocked=!opacity||!sail&&(!a.view||room)&&fraction(cam.position,B,0)<.995;
    B.project(cam);
    if(blocked||!a.model||B.z>1||B.z< -1||Math.abs(B.x)>1||Math.abs(B.y)>1){tag.style.display='none';continue}
    if(a!==player&&!a.view)watch518.label(a,watch518.can(a.id)&&!watch518.active);
@@ -1105,6 +1106,16 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const p=player.pivot.position;
    B.copy(p);B.y+=(player.model?.height||1.8)+.22;B.project(cam);
    player.anchor=player.pivot.visible?[width*.5*(1+B.x),height*.5*(1-B.y),0]:null
+  }
+  // A passenger can be far outside the ordinary chat radius or have
+  // no nameplate. Project the *posed* seat, never the launch location.
+  for(const a of crowd){
+   if(!a.speech||a.model?.group?.userData.mount673?.side!==0||!a.pivot.visible)continue;
+   B.copy(a.pivot.position);B.y+=(a.model.height||1.8)+.22;
+   if(!water673?.parasailing()&&cam.position.distanceTo(B)>126)continue;
+   B.project(cam);
+   if(Math.abs(B.x)>1||Math.abs(B.y)>1||Math.abs(B.z)>1){a.anchor=null;continue}
+   a.anchor=[a.anchor?.[0]??width*.5*(1+B.x),a.anchor?.[1]??height*.5*(1-B.y),0,true]
   }
   layoutSpeech(crowd,width,height,labels)
  }
@@ -1318,6 +1329,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     m.moving=moved;delay=.10;broadcast()
    }
    const p=player.pivot.position;
+   // Resolve elevated riders before taking the spectator camera target.
+   if(watch518.active&&!room&&!window.hall516?.inside){
+    water673?.place(cam,false,radius);launch674?.place(cam,false);tidal?.place(cam,dt)
+   }
    const watching=watch518.frame(dt);
    const aboard=surf.patrol.vehicle==='surfboard'&&!surf.patrol.state?.boardStep;
    water.boardView652(aboard&&!watching?p:null);
@@ -1552,10 +1567,18 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
    course?.tick(time,cam,p,!tidal?.busy()&&!town?.guideOff17&&!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
    stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying||water673?.flying()||launch674?.active());race.prepareView();const quiet=!!(tidal?.busy()||room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
-   if(sky683&&!sky683(cam,width,height,!room&&!current&&!tour&&!paused&&!arcade&&!watching&&!job&&!tools173.flying&&!window.hall516?.inside,!!launch674?.active()))sky683=null;
+   const sailing=water673?.parasailing();
+   // Chat takes input focus during a flight, but the tour keeps running.
+   const skyView=!room&&!current&&!tour&&(!paused||sailing)&&!arcade&&!watching&&!job&&!tools173.flying&&!window.hall516?.inside;
+   if(sky683&&!sky683(cam,width,height,skyView&&!sailing,!!launch674?.active()))sky683=null;
+   // Flights are independent of the introductory five-minute guide.
+   if(sailing){
+    sailSky21??=buildSky683(root,signal,scene,true);
+    sailSky21(cam,width,height,skyView,false,labels)
+   }else if(sailSky21){sailSky21.dispose();sailSky21=null}
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
    if(!room)launch674?.guardCrowd();
-   newBadges20?.(cam,time,!room&&!current&&!tour&&!arcade&&!window.hall516?.inside,tidal?.busy());
+   newBadges20?.(cam,time,!sailing&&!room&&!current&&!tour&&!arcade&&!window.hall516?.inside,tidal?.busy());
    audio.listenerView674?.(cam);
    if(!arcade){previewFrames.flush();vaultStation.frame();nudge25?.draw(cam);beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
    tidal?.restore();mobility682?.restore();launch674?.restore();water673?.restore();

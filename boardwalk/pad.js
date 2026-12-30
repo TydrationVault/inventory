@@ -195,7 +195,7 @@ function setup(){
    return true
   }
   const nodes=[...scope.querySelectorAll('button, a[href], input, textarea, select, summary, [tabindex="0"]')].filter(
-    n=>!n.matches(':disabled,[aria-disabled=true]')&&!n.closest('[inert],[hidden],[aria-hidden=true],.v9still')&&n.offsetWidth&&n.offsetHeight&&getComputedStyle(n).visibility==='visible');
+    n=>!n.matches(':disabled,[aria-disabled=true]')&&!n.closest('[inert],[hidden],[aria-hidden=true],.v9still[data-hide]')&&n.offsetWidth&&n.offsetHeight&&getComputedStyle(n).visibility==='visible');
   const close='.wv-back,.wv-x,.bw6-x,.askno,.t2-x,.mclose,.v9-close,[aria-label="Close"]';
   if(key===1){
    const back=nodes.find(n=>n.matches('.wv-back,.askno'))||nodes.find(n=>n.matches(close));

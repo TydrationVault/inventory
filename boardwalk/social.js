@@ -48,7 +48,12 @@ export function layoutSpeech(actors,w,h,labels=[]){
   const {bubble}=s;
   bubble.style.visibility='hidden';
   if(!a.anchor)continue;
-  const [x,y,d]=a.anchor;
+  const [x,y,d,flight]=a.anchor;
+  if(s.flight!==flight){
+   s.flight=flight;s.w=0;bubble.style.zIndex=flight?'5':'';
+   bubble.style.maxHeight=flight?'min(36vh,180px)':'106px';
+   bubble.style.fontSize=flight?'15px':'14px'
+  }
   if(d>=24)continue;
   if(s.w!==w){s.w=w;s.width=bubble.offsetWidth;s.height=bubble.offsetHeight}
   const l=Math.max(4,Math.min(w-s.width-4,x-s.width/2)),r=l+s.width;
@@ -58,8 +63,18 @@ export function layoutSpeech(actors,w,h,labels=[]){
    if(!hit)break;
    b=hit.t-5;t=b-s.height
   }
+  if(flight&&t<2){
+   // Keep both speakers onscreen when the flight banks near the top edge.
+   t=5;b=t+s.height;
+   for(let i=0;i<taken.length;i++){
+    const hit=taken.find(q=>l<q.r+4&&r>q.l-4&&b>q.t-4&&t<q.b+4);
+    if(!hit||hit.b+5+s.height>h)break;
+    t=hit.b+5;b=t+s.height
+   }
+  }
   if(t<2||b>h)continue;
   taken.push({l,r,t,b});
+  if(flight)labels.push({l,r,t,b})
   bubble.style.transform='translate3d('+Math.round(l)+'px,'+Math.round(t)+'px,0)';
   bubble.style.opacity=String(Math.min(1,age/120,(s.duration-age)/420,(24-d)/4));
   bubble.style.visibility='visible'

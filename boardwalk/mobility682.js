@@ -1,3 +1,4 @@
+import {cycleFall21} from './cycle-fall21.js';
 import {bikeNear682,createCycle682,installCycleStand682,moveCycle682,poseCycle682,dismount683} from './cycle682.js';
 import {berths682,cruiser682,drive682,carryHull6812,deck682,deckMove682,seat682,poseBoat682,board682,swimExit682} from './cruiser682.js';
 
@@ -49,7 +50,7 @@ export function transfer6812(a,b,r,j,now){
 }
 export function mobility682(o){
  const {scene,root,signal,openWin,meId,player,others,m,send,notice}=o;
- const rides=new Map(),art=new Map(),restoreList=[],transfers=new Map();
+ const rides=new Map(),art=new Map(),restoreList=[],transfers=new Map(),falls=new Map();
  function crossing(id,old,b,before,r,now,exit){
   const actor=id===meId?player:others.get(id);
   if(!actor)return;
@@ -72,10 +73,10 @@ export function mobility682(o){
  const own=()=>rides.get(meId),on=()=>aboard(meId),seat=()=>by(on(),meId)?.seat;
  let stopping=false,receiptUntil=0,receiptText="",rearHeading;
  const atDock=s=>s?.kind==='boat'&&Math.hypot(s.x-berths682[s.berth].x,s.z-berths682[s.berth].z)<1.8;
- const parked=(renew=false)=>!!own()&&(!renew||own().until-Date.now()<=60000)&&!on()&&!transfers.has(meId)&&o.outside();
+ const parked=(renew=false)=>!!own()&&(!renew||own().until-Date.now()<=60000)&&!on()&&!falls.has(meId)&&!transfers.has(meId)&&o.outside();
  const rearGuest=s=>s?.kind==='bike'&&s.owner===meId&&by(s,meId)?.seat===0&&s.riders.find(r=>r.seat===1);
  let sync=0,wait=0,sent=0,pending='',snap=false,prev='',lastTag='',near=null;
- const busy=()=>!!(on()||transfers.has(meId)||pending==='start'||pending==='board'||pending==='water'||pending==='park');
+ const busy=()=>!!(on()||falls.has(meId)||transfers.has(meId)||pending==='start'||pending==='board'||pending==='water'||pending==='park');
  const style=document.createElement('style'),hud=document.createElement('div');
  style.textContent=`
  #bw:has(.mob682[data-active]:not([hidden])) .bw-use{visibility:hidden}
@@ -135,7 +136,7 @@ export function mobility682(o){
   ]:[['Board for 100 tickets',()=>request('start',{kind})]])
  }
  function find(){
-  if(on()||pending||!o.outside())return null;
+  if(on()||falls.has(meId)||pending||!o.outside())return null;
   const s=own();
   if(!s&&o.ready()){
    let best=null,distance=2.8;
@@ -155,7 +156,7 @@ export function mobility682(o){
   return null
  }
  function ask(){
-  if(transfers.has(meId))return true;
+  if(falls.has(meId)||transfers.has(meId))return true;
   const k=find();
   if(!k)return false;
   if(k==='bike')return rent(k);
@@ -177,7 +178,7 @@ export function mobility682(o){
   if(p)request('swim',p);else notice('No clear water here. Try the other end of the boat.')
  }
  function command(action,expected){
-  if(transfers.has(meId))return;
+  if(falls.has(meId)||transfers.has(meId))return;
   const s=on()||own();if(action==='ask')return ask();
   // Eject without interrupting movement or a pending extension. The
   // room validates the driver and passenger and broadcasts both changes.
@@ -224,7 +225,7 @@ export function mobility682(o){
   request(action)
  }
  function primary(){
-  if(transfers.has(meId))return true;
+  if(falls.has(meId)||transfers.has(meId))return true;
   if(!on())return ask();
   const s=on();
   if(s.kind==='bike'&&s!==own()){command('end');return true}
@@ -237,6 +238,7 @@ export function mobility682(o){
  signal.addEventListener('abort',()=>{size.disconnect();shell?.style.removeProperty('--mobH682')},{once:true});
  hud.onclick=e=>{const b=e.target.closest('button');if(b)command(b.dataset.action,b.dataset.guest)};
  function panel(now){
+  if(falls.has(meId)){near=null;hud.hidden=true;lastTag='';return}
   near=find();
   const s=on()||own(),r=by(s,meId),mine=s?.owner===meId,bike=s?.kind==='bike';
   const n=s?Math.ceil((s.until-now)/1000):0,stopped=s&&Math.abs(s.speed)<.8,moored=atDock(s);
@@ -292,6 +294,13 @@ export function mobility682(o){
  }
  function receive(msg){
   const now=Date.now(),was=on(),role=seat();
+  if(msg.op==='crash21'){
+   const bike=msg.s;
+   if(bike?.kind==='bike')for(const r of bike.riders){
+    if(r.id===meId||others.has(r.id))falls.set(r.id,cycleFall21(bike,r.seat===1))
+   }
+   return
+  }
   if(msg.op==='error'){notice(msg.message);pending='';sync=now+1800}
   if(msg.op==='paid'){
    if(msg.kind==='bike'&&['start','extend'].includes(msg.action)){
@@ -308,6 +317,7 @@ export function mobility682(o){
    if(was)was.riders=was.riders.filter(r=>r.id!==meId);
    // Look back at the launch from outside its hull on splashdown.
    if(msg.wet&&was?.kind==='boat')o.land({...msg,yaw:Math.atan2(was.x-msg.x,msg.z-was.z)});
+   else if(falls.has(meId))o.land(falls.get(meId).end);
    else o.land(was?.kind==='bike'&&(pending==='park'||role===1)?dismount683(msg,role===1):msg);
    pending=''
   }
@@ -371,6 +381,13 @@ export function mobility682(o){
  function step(dt,x,z,jump,yaw){
   const now=Date.now();
   for(const [id,j] of transfers)if(now>=j.at+j.ms)transfers.delete(id);
+  for(const [id,f] of falls){
+   // Delivery of the impact, land and final empty-seat state can span
+   // more than one paint. Cancel only a fresh mount after dismounting.
+   const onBoard=aboard(id);
+   if(!onBoard)f.off=true;
+   if(!f.step(dt)||id!==meId&&!others.has(id)||f.off&&onBoard)falls.delete(id)
+  }
   if(wait&&pending&&now>=wait){pending='';sync=0}
   if(now>=sync&&o.outside())sync=now+(packet('sync')?8500:1400);
   for(const s of rides.values()){
@@ -411,6 +428,13 @@ export function mobility682(o){
     yaw+=heading(s)-was;
     s.yaw%=Math.PI*2;
     move=motion(s);
+    if(s.kind==='bike'&&s.impact21&&!move.air&&!s.wet&&!s.deep){
+     // Send the pre-deflection speed at the last safe point. The room
+     // confirms both seats together and keeps the rental parked here.
+     if(packet('move',{...move,...s.impact21})){
+      s.speed=0;request('park',{crash21:true});move=null
+     }
+    }
    }else if(r.seat===-1){
     const c=Math.cos(yaw),d=Math.sin(yaw),vx=(x*c-z*d)*2.35,vz=(x*d+z*c)*2.35;
     const {u,v}=r;deckMove682(s,r,dt,vx,vz);
@@ -442,6 +466,13 @@ export function mobility682(o){
  function pre(a){
   const s=aboard(a.id),r=by(s,a.id);
   poseCycle682(a,s?.kind==='bike'?s:null,r?.seat===1);
+  const f=falls.get(a.id),data=a.model?.group?.userData;
+  if(f&&data){
+   // Seed the solver with the actual saddle pose, including rear pegs.
+   if(f.mounted){data.cycle682=f.mounted;f.mounted=null}
+   a.model.surf?.('idle',0);data.tidalDoll=f.doll;return {walk:0}
+  }
+  if(data?.tidalDoll?.cycle21)delete data.tidalDoll;
   if(transfers.has(a.id)){a.model?.surf?.('idle',0);return {walk:0}}
   if(!r)return;
   if(s.kind==='bike')return {walk:0};
@@ -449,12 +480,18 @@ export function mobility682(o){
   return {walk:r.seat===-1?r.walk||0:0}
  }
  function pose(a){
-  const b=aboard(a.id),r=by(b,a.id),j=transfers.get(a.id);if(!r&&!j)return;
+  const b=aboard(a.id),r=by(b,a.id),j=transfers.get(a.id),f=falls.get(a.id);if(!r&&!j&&!f)return;
   // Preserve the Euler angles themselves. A quaternion round trip can leave
   // a half turn in X/Z when the next walking frame only writes yaw.
   const pos=a.position.clone(),rot=a.pivot.rotation.clone(),face=a.face,visible=a.spot.visible;
   restoreList.push(()=>{a.position.copy(pos);a.pivot.rotation.copy(rot);a.face=face;a.spot.visible=visible});
   a.spot.visible=false;
+  if(f){
+   a.position.copy(f.position);
+   a.pivot.rotation.set(0,Math.PI-f.end.yaw,0,'YXZ');
+   a.face=f.end.yaw;
+   return
+  }
   if(j)return transfer6812(a,b,r,j,Date.now());
   if(b.kind==='bike'){
    a.position.set(b.x,b.y,b.z);
@@ -465,8 +502,8 @@ export function mobility682(o){
  }
  function restore(){while(restoreList.length)restoreList.pop()()}
  function place(cam,yaw,pitch,radius){
-  const s=on(),j=transfers.get(meId);
-  if(!s&&!j){
+  const s=on(),j=transfers.get(meId),f=falls.get(meId);
+  if(!s&&!j&&!f){
    art.get(meId)?.face(cam);
    if(!o.swimming())return false;
    // Shorten the camera boom when orbiting a swimmer near either hull.
@@ -488,16 +525,16 @@ export function mobility682(o){
    end.lerp(target,1-clear);end.y+=1.6*(1-clear);
    cam.lookAt(target);cam.updateMatrixWorld();return true
   }
-  const p=player.position.clone(),bike=s?.kind==='bike',walk=seat()===-1;
+  const p=player.position.clone(),bike=f||s?.kind==='bike',walk=seat()===-1;
   const u=j?smooth6812((Date.now()-j.at)/j.ms):1;
   const chair=s&&!bike&&!walk?u:j?.seated?1-u:0;
   if(!bike&&chair){
    const hull=s||own();
    if(hull){p.x+=(hull.x-p.x)*chair;p.z+=(hull.z-p.z)*chair}
   }
-  const tandem=bike&&s.riders.length>1;
+  const tandem=bike&&s?.riders.length>1;
   if(tandem){p.x-=.32*Math.sin(s.yaw);p.z+=.32*Math.cos(s.yaw)}
-  p.y+=tandem?1.19:bike?1.08:1.05-.41*chair;
+  p.y+=f?f.aim:tandem?1.19:bike?1.08:1.05-.41*chair;
   const range=clamp((radius||4)*(tandem?1.5:bike?1.28:1.02+1.10*chair)*(cam.aspect<.88?1.22:1),2,13);
   const tilt=clamp(pitch+(walk?.15:.13),-.12,1.28),d=Math.cos(tilt)*range;
   const eye=p.clone();eye.x-=Math.sin(yaw)*d;eye.z+=Math.cos(yaw)*d;eye.y+=Math.sin(tilt)*range;
@@ -506,5 +543,5 @@ export function mobility682(o){
  }
  signal.addEventListener('abort',()=>{restore();hud.remove();style.remove()},{once:true});
  return {step,pre,pose,place,restore,busy,parked,ask,primary,command,receive,driving:()=>seat()===0,
-  riding:a=>!!aboard(a.id)||transfers.has(a.id),reset:()=>{rearHeading=null;stopping=false;transfers.clear();sync=0;pending='';prev=''},rentBoat:()=>rent('boat'),interacting:()=>!!near||busy()}
+  riding:a=>!!aboard(a.id)||falls.has(a.id)||transfers.has(a.id),reset:()=>{rearHeading=null;stopping=false;transfers.clear();falls.clear();sync=0;pending='';prev=''},rentBoat:()=>rent('boat'),interacting:()=>!!near||busy()}
 }

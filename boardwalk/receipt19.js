@@ -51,6 +51,11 @@ function shower(node,n){
 }
 // A purchase can be a service or a consumable as well as a wearable.
 function pictogram(row,host){
+ if(row.vault){
+  const pic=el("img","");pic.alt=row.name;pic.style.cssText="width:100%;height:100%;object-fit:contain";
+  pic.src="vault-opening/safe"+(row.vault.startsWith("premium")?"-premium":"")+".webp";
+  host.replaceChildren(pic);return
+ }
  const asset=k=>{try{return globalThis.BWBag?.icon19?.(k)}catch{return ''}};
  let ico=row.art&&asset(row.art);
  const pic=el('canvas','');pic.width=pic.height=176;host.replaceChildren(pic);
@@ -81,7 +86,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
  const save=()=>{try{localStorage.setItem(tag,JSON.stringify({pending,seen:seen.slice(-180)}))}catch{}};
  const newCount=shop=>street.filter(r=>r.shop===shop&&r.unread&&(!r.until||r.until>Date.now())).length;
  function paint(){
-  for(const [id,n] of [['edit6',newCount('city')],['dogs',newCount('paws')],['bag',pending.length]]){
+  for(const [id,n] of [['edit6',newCount('city')],['dogs',newCount('paws')],['bag',pending.reduce((n,r)=>n+(r.vault?Number(r.qty)||1:1),0)]]){
    const target=host.querySelector('[data-feature="'+id+'"]');if(!target)continue;
    let badge=target.querySelector('.new19');
    if(!n){badge?.remove();target.removeAttribute('aria-description');continue}
@@ -135,23 +140,26 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
    acknowledged=true;
    safely(()=>receipt.presented?.())
   }
-  function close(inspect=false){
+  function close(inspect=false,openNow=false){
    if(active!==cancel)return;
    mark();active=null;dlg.close?.();dlg.remove();
    if(signal.aborted)return;
    safely(()=>globalThis.BWBag?.hold19?.(false));
-   if(inspect)safely(()=>view(shop||'bag'));
+   if(openNow)safely(()=>globalThis.bwVaults21.open(first.vault));
+   else if(inspect&&first.vault)safely(()=>globalThis.BWBag.view19("Vaults",first.vault));
+   else if(inspect)safely(()=>view(shop||'bag'));
    else if(prior?.isConnected)safely(()=>prior.focus({preventScroll:true}));
    safely(()=>after?.(inspect));drain()
   }
   function cancel(){close()}
-  const more=btn(actions,shop==='city'?'View in Wardrobe':'View in Inventory',()=>close(true),'view19');
-  btn(actions,'Continue',cancel).setAttribute('aria-label','Close');
+  const direct=first.vault&&btn(actions,'Open Vault',()=>close(false,true),'view19');
+  const more=btn(actions,shop==='city'?'View in Wardrobe':'View in Inventory',()=>close(true),direct?'':'view19');
+  btn(actions,direct?'Save for Later':'Continue',cancel).setAttribute('aria-label','Close');
   body.append(top,tiles,status,actions);dlg.oncancel=e=>{e.preventDefault();cancel()};dlg.onkeydown=e=>e.stopPropagation();
   active=cancel;host.append(dlg);
   safely(()=>globalThis.BWBag?.hold19?.(true));
   try{dlg.showModal()}catch{dlg.open=true}
-  safely(()=>more.focus({preventScroll:true}));
+  safely(()=>(direct||more).focus({preventScroll:true}));
   safely(()=>shower(dlg,rich?192:108));sound(()=>dlg.isConnected);
   if(pics.length)safely(()=>renderCards(pics));
   // A hidden tab or a navigation before the first paint is not a presentation.
@@ -178,7 +186,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
    for(const row of rows){street=street.filter(i=>key(i)!==key(row));street.push({...row,unread:true})}
   }else {
    const group=crypto.randomUUID();
-   pending.unshift(...rows.map(({name,art,symbol,detail})=>({name,art,symbol,detail:detail||order.detail,ref:crypto.randomUUID(),group,show20:!quick})));
+   pending.unshift(...rows.map(({name,art,symbol,detail,vault,qty})=>({name,art,symbol,vault,qty,detail:detail||order.detail,ref:crypto.randomUUID(),group,show20:!quick})));
    if(!quick)order={...order,presented:()=>finishGroup(group)}
   }
   save();safely(paint);quick?banner(rows[0]):show(order)
@@ -196,7 +204,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
  }
  document.addEventListener('visibilitychange',drain,{signal});
  function bag(node){
-  if(!pending.length||!node)return;
+  if(!pending.some(r=>!r.vault)||!node)return;
   const box=el('div','');box.style.gridColumn='1/-1';
   box.append(el('b','','New purchases'));
   const io=new IntersectionObserver(changes=>{
@@ -209,13 +217,20 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   },{threshold:[.51]});
   observer?.disconnect();observer=io;
   for(const r of pending){
+   if(r.vault)continue;
    const item=el('div','news19'),img=el('div','picture19'),text=el('div','');
    item.dataset.ref=r.ref;text.append(el('strong','',r.name),el('small','',r.detail||'Purchased'));pictogram(r,img);
    item.append(img,text);box.append(item);io.observe(item)
   }
   node.prepend(box)
  }
- const api={record,bag,paint,newCount,resume,update:rows=>{street=rows;paint()}};
+ function seenVault(kind){
+  if(signal.aborted||!kind)return;
+  const before=pending.length;
+  pending=pending.filter(r=>r.vault!==kind);
+  if(before!==pending.length){save();paint()}
+ }
+ const api={record,bag,paint,seenVault,newCount,resume,update:rows=>{street=rows;paint()}};
  globalThis.bwReceipts19=api;
  signal.addEventListener('abort',()=>{active?.();observer?.disconnect();style.remove();fast?.remove();queue=[];if(globalThis.bwReceipts19===api)delete globalThis.bwReceipts19},{once:true});
  return api

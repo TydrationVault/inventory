@@ -29,6 +29,16 @@ uniform sampler2D clothPalette;
 uniform vec4 clothTile;
 uniform vec3 base, accent;
 uniform float complexion;
+#ifdef VAULT_DYE21
+ uniform vec3 vaultDye21;
+ vec3 vaultFabric21(vec3 src,vec3 ink){
+ float value=max(src.r,max(src.g,src.b));
+ float luma=dot(src,vec3(.26,.59,.15));
+ float trim=smoothstep(.54,.96,value);
+ vec3 cloth=ink*(.73+.58*luma)+vec3(.042*luma);
+ return mix(cloth,src,.72*trim);
+}
+#endif
 varying vec3 tailorRest;
 `;
 const tintCode=`
@@ -38,6 +48,9 @@ const tintCode=`
  vec4 dye=texture2D(map,coord);
  vec3 dyeTone=dye.a>.74?base:dye.a>.37?accent:vec3(1.);
  vec3 pigment=vMapUv.x>1.5?lining516*mix(vec3(1.),dye.rgb,.68):dye.rgb*dyeTone;
+ #ifdef VAULT_DYE21
+   if(vMapUv.x<=1.5)pigment=vaultFabric21(pigment,vaultDye21);
+ #endif
  // A second mapping stays in bind space. Flattened swatch UVs are still
  // used for logos and dye, but the fabric runs across the whole garment.
  #ifdef CITY17

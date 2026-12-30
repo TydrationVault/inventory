@@ -58,7 +58,17 @@ function enamel(tint,path){
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
  return new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,depthTest:false,toneMapped:false,fog:false})
 }
-export function buildSky683(root,signal,scene){
+import {vaultCenter} from './layout.js';
+import {tikiSpot} from './hub-layout.js';
+import {lightStation,sloops} from './ocean-layout.js';
+const airPlaces=places.concat([
+ ['Lighthouse',lightStation.x,15.2,lightStation.z,'#ce4b38','M9 8h6l2 12H7ZM7 8h10l-5-6ZM4 11H2m20 0h-2M9 14h6M4 21h16'],
+ ...sloops.map(([name,x,z])=>[name,x,14,z,'#02628a','M11 3V14H4L11 3Zm4 4 5 7h-5zM3 17h18l-4 4H7Z']),
+ ['Tydal Rush',98.03,6.52,30.2,'#1355ac','M5 21V4h14v11l-7-2-7 1M5 7h4v4h4V7h4V4M5 18q2-2 5 0t5 0 5 0'],
+ ['The Vault',vaultCenter.x,7,vaultCenter.z,'#905026','M4 4h16v16H4ZM8 12a4 4 0 1 1 8 0 4 4 0 1 1-8 0M12 8v8M8 12h8'],
+ ['Tiki Bar',tikiSpot.x,5,tikiSpot.z,'#a33b67','M3 6h18l-9 9ZM12 15v6M7 21h10M11 9h6M13 11l4-9h4']
+]);
+export function buildSky683(root,signal,scene,sailing=false){
  const geo=coinGeometry(),beacons=new T.Group(),still=matchMedia('(prefers-reduced-motion:reduce)');
  beacons.name='Coastal wayfinding';beacons.renderOrder=800;scene.add(beacons);
  const layer=document.createElement('div');
@@ -72,7 +82,12 @@ export function buildSky683(root,signal,scene){
  .sky683 .beacon683 em:after{content:"";position:absolute;left:-5.5px;bottom:-6px;border:7px solid transparent;border-top:9px solid #ffdf78;filter:drop-shadow(0 1px 1px #53360c)}
  @media(max-width:650px),(max-height:535px){.sky683 .beacon683 span{font-size:14px;line-height:18px;padding:3px 9px}}
  </style>`;
- const markers=places.map(([name,x,y,z,tint,path],n)=>{
+ if(sailing){
+  layer.classList.add('fly21');
+  layer.querySelector('style').textContent+='.sky683.fly21 .beacon683 span{font-size:12px;line-height:15px;padding:2px 6px;border-width:1px}.sky683.fly21 .beacon683 em{transform-origin:top center;width:2px}.sky683.fly21 small{position:absolute;bottom:calc(149px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#041b33dd;border-radius:24px;padding:6px 12px;color:#ffdf87;font:700 13px system-ui}'
+ }
+ const bearing=document.createElement('small');bearing.hidden=true;if(sailing)layer.append(bearing);
+ const markers=(sailing?airPlaces:places).map(([name,x,y,z,tint,path],n)=>{
   const tag=document.createElement('div');tag.hidden=true;tag.className='beacon683';
   tag.innerHTML='<span>'+name+'</span><em></em>';layer.append(tag);
   const coin=new T.Mesh(geo,enamel(tint,path));coin.visible=false;coin.name=name;coin.renderOrder=801;
@@ -106,15 +121,15 @@ export function buildSky683(root,signal,scene){
   return false
  }
  let start;
- return (cam,w,h,show,gliding=false)=>{
+ const draw=(cam,w,h,show,gliding=false,labels=[])=>{
   const now=Date.now();
   if(start===undefined){if(!show)return true;start=now}
-  const fade=(now-start-300000)/3000;
+  const fade=sailing?0:(now-start-300000)/3000;
   if(fade>=1){dispose();return false}
   beacons.visible=show;if(layer.hidden===show)layer.hidden=!show;
   if(!show)return true;
   if(fade>0)layer.style.opacity=1-fade*fade*(3-2*fade);
-  const small=w<=650||h<=535,diameter=small?46:60,label=small?28:33,head=diameter+label+2;
+  const small=w<=650||h<=535,diameter=sailing?(small?25:34):small?46:60,label=sailing?21:small?28:33,head=diameter+label+2;
   const alpha=fade<=0?1:1-fade*fade*(3-2*fade);
   if(layout){
    const nav=(tile?.isConnected?tile:hud.querySelector('.quick63 button'))?.getBoundingClientRect();
@@ -134,7 +149,10 @@ export function buildSky683(root,signal,scene){
   used.length=0;
   // Block just the projected ink while reading the welcome board. Draw
   // nearby destination pins again as soon as they clear its silhouette.
-  if(Math.hypot(cam.position.x-welcome.x,cam.position.z-welcome.z)<18){
+  if(sailing){
+   for(const {l,r,t,b} of labels)used.push({px:(l+r)/2,safe:(r-l)/2,py:t,tip:b});
+   used.push({px:w*.5,safe:Math.min(w*.105,h*.12),py:h*.38,tip:h*.62})
+  }else if(Math.hypot(cam.position.x-welcome.x,cam.position.z-welcome.z)<18){
    let left=w,right=0,up=h,down=0;
    for(let j=0;j<4;j++){
     p.set(welcome.x+(j&1?.5:-.5)*welcomeWidth,promenadeY+welcomeRise+1.414+(j&2?.56:-.56),welcome.z).project(cam);
@@ -146,7 +164,7 @@ export function buildSky683(root,signal,scene){
   }
   // Each icon is tethered to the *projected roof*, not the projection
   // of a point high in the air. Pitch and camera roll otherwise introduce
-  // substantial parallax. Never move a pin sideways or pin it to a HUD edge.
+  // substantial parallax. Only the compact flight labels can fan out.
 
   for(let i=0;i<markers.length;i++){
    const mark=markers[i];
@@ -158,8 +176,10 @@ export function buildSky683(root,signal,scene){
    while(j&&markers[j-1].rank>mark.rank){markers[j]=markers[j-1];j--}
    markers[j]=mark
   }
+  let shown=0;
   for(const mark of markers){
-   const {tag,stem,half,sx:px,tip,depth}=mark;
+   const {tag,stem,half,tip,depth}=mark;
+   let px=mark.sx;
    const safe=half;
    const ceiling=Math.max(gliding?Math.min(100,h*.16):8,track&&Math.abs(px-w/2)<track+safe?top:8);
    // Never draw a line through the pilot or their wing. Keep destinations
@@ -167,9 +187,33 @@ export function buildSky683(root,signal,scene){
    const inFront=gliding&&tip>h*.31&&Math.abs(px-w*.5)<Math.min(w*.49,h*.32)+safe;
    // A short pointer sits just above the feature. Never strand a
    // badge against the skyline when the target is below the player.
-   const py=tip-head-(small?14:18);
+   let py=tip-head-(small?14:18);
    let visible=false;
-   if(!inFront&&depth>=-1&&depth<1&&px-safe>=edge&&px+safe<=w-edge&&tip<=h*.69&&py>=ceiling&&!occluded(cam.position,mark)){
+   if(sailing){
+    // Compact, depth-independent pins. Keep the tether on the actual
+    // roof even if crowded labels must fan out to either side.
+    visible=depth>=-1&&depth<1&&px>=0&&px<w&&tip>=0&&tip<h;
+    if(visible){
+     shown++;
+     const minX=safe+5,maxX=w-minX,step=2*safe+7;
+     let best=Infinity;
+     const floor=Math.min(h-head-6,Math.max(6,tip-head-12));
+     for(let i=0;i<7;i++){
+      const x=Math.max(minX,Math.min(maxX,mark.sx+(i%2?-1:1)*Math.ceil(i*.5)*step));
+      const minY=track&&Math.abs(x-w/2)<track+safe?Math.min(top,h*.22):6;
+      for(let j=0;j<7;j++){
+       const y=Math.max(minY,floor-j*(head+7));
+       let cost=(mark.sx-x)**2+(floor-y)**2;
+       if(cost>=best)break;
+       for(const q of used)if(Math.abs(x-q.px)<safe+q.safe+4&&y+head>q.py-4&&y<q.tip+4)cost+=2e6;
+       if(cost<best){best=cost;px=x;py=y}
+       if(y===minY)break
+      }
+     }
+     stem.hidden=tip<=py+head+5;
+     stem.style.transform='rotate('+Math.atan2(px-mark.sx,tip-py-head)+'rad)'
+    }
+   }else if(!inFront&&depth>=-1&&depth<1&&px-safe>=edge&&px+safe<=w-edge&&tip<=h*.69&&py>=ceiling&&!occluded(cam.position,mark)){
     visible=true;
     for(const q of used){
      // Never stack two pointers in the same column. The closest to
@@ -190,11 +234,22 @@ export function buildSky683(root,signal,scene){
    coin.rotateY(.48*Math.sin(phase));coin.rotateX(.13*Math.cos(phase*.75));
    coin.material.opacity=alpha;
    if(px!==mark.px||py!==mark.py){mark.px=px;mark.py=py;tag.style.transform='translate3d('+px+'px,'+(py+diameter+2)+'px,0)'}
-   const len=tip-py-head;
+   const len=sailing?Math.max(0,Math.hypot(px-mark.sx,tip-py-head)-5):tip-py-head;
    if(len!==mark.len){stem.style.height=len+'px';mark.len=len}
    mark.safe=safe;
-   used.push(mark)
+   used.push(sailing?{px,safe,py,tip:py+head}:mark)
+  }
+  if(sailing){
+   bearing.hidden=shown!==0;
+   if(!shown){
+    p.set(0,3,pierGate.z).applyMatrix4(cam.matrixWorldInverse);
+    const direction=p.z>0?'↶':Math.abs(p.x)<-p.z*.3?p.y<0?'↓':'↑':p.x<0?'←':'→';
+    const text=direction+'  The Pier · '+Math.round(p.length())+' m';
+    if(bearing.textContent!==text)bearing.textContent=text
+   }
   }
   return true
- }
+ };
+ draw.dispose=dispose;
+ return draw
 }

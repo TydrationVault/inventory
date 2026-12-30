@@ -999,6 +999,9 @@ function style516(v,av){
   }
   if(!x)continue;
   x.design516=d.id;
+  // Dyes belong to the equipped design, never the slot or a shared GLB.
+  const dye=d.premium&&av.vaultDyes21?.[d.id];
+  if(typeof dye==='string'&&/^#[a-f0-9]{6}$/i.test(dye))x.e={...x.e,vaultDye21:hex(dye)};
   if(d.newDesign){
    const mesh=x.A;
    let cache=socketCache516;

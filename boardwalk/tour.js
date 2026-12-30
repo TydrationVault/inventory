@@ -116,7 +116,7 @@ export const tourStops=[
   'Step inside Salty Paws for pet care and toys or City N Surf for clothing and backpacks. Choose a color, add items to your cart and pay at the back counter.',
   shot(-22.5,3.37,-28.5,0,14.2,.82,20.46)),
  stop('villa','Shore Street · Level 3','Visit the Beach House',
-  'Tour three bedrooms, 40 displays and the pool terrace. Take the stairs to the gallery and ocean balcony. Once you own it, open Guests & privacy to invite friends over.',
+  'Tour two bedrooms, 43 displays and the pool terrace. Take the stairs to the gallery and ocean balcony. Once you own it, open Guests & privacy to invite friends over.',
   shot(0,6.6,-30,0,24,1.4,11.5)),
  stop('cottage','Shore Street · Level 2','Set up a boombox',
   'Walk through two bedrooms, 15 displays and the balcony. Buy a boombox from Pip. In your own home, choose Home, choose Home shelves and place it. Paste a YouTube link you have permission to play.',
