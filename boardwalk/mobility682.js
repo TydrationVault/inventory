@@ -70,7 +70,10 @@ export function mobility682(o){
  const boats=()=>berths682.map((p,i)=>[...rides.values()].find(s=>s.berth===i)||{...p,berth:i,speed:0,steer:0});
  const aboard=id=>{for(const s of rides.values())if(by(s,id))return s};
  const own=()=>rides.get(meId),on=()=>aboard(meId),seat=()=>by(on(),meId)?.seat;
- let stopping=false,receiptUntil=0,receiptText="";
+ let stopping=false,receiptUntil=0,receiptText="",rearHeading;
+ const atDock=s=>s?.kind==='boat'&&Math.hypot(s.x-berths682[s.berth].x,s.z-berths682[s.berth].z)<1.8;
+ const parked=(renew=false)=>!!own()&&(!renew||own().until-Date.now()<=60000)&&!on()&&!transfers.has(meId)&&o.outside();
+ const rearGuest=s=>s?.kind==='bike'&&s.owner===meId&&by(s,meId)?.seat===0&&s.riders.find(r=>r.seat===1);
  let sync=0,wait=0,sent=0,pending='',snap=false,prev='',lastTag='',near=null;
  const busy=()=>!!(on()||transfers.has(meId)||pending==='start'||pending==='board'||pending==='water'||pending==='park');
  const style=document.createElement('style'),hud=document.createElement('div');
@@ -123,12 +126,12 @@ export function mobility682(o){
   const bike=kind==='bike',fee=bike?25:100;
   return choose(bike?'E-Bike Rentals':'Marina cruiser',[
     fee+' tickets · 5 minutes',
-    bike?'Park and remount for free. Choose two seats to let one nearby player hop on for free while you’re stopped. Deep water ends the ride and costs the driver 10 extra tickets. You need 35 to start. Any unpaid penalty is collected at your next e-bike or boat rental.':
+    bike?'Ride the boardwalk or the dirt ATV track. Stop to pick up one free passenger, or ride solo. Park and remount for free. Deep water ends the ride and costs the driver 10 extra tickets. You need 35 to start. Any unpaid penalty is collected at your next e-bike or boat rental.':
     'Take the helm and bring up to three passengers for free. Stop to walk around, swim or pick up friends. Everyone returns to the marina when the rental ends.',
     'Extend for '+fee+' tickets per 5 minutes. You decide each time.'
   ],bike?[
-   ['Ride solo · 25 tickets',()=>request('start',{kind})],
-   ['Two seats · 25 tickets',()=>request('start',{kind,duo:true})]
+   ['Two seats · 25 tickets',()=>request('start',{kind,duo:true})],
+   ['Ride solo · 25 tickets',()=>request('start',{kind,duo:false})]
   ]:[['Board for 100 tickets',()=>request('start',{kind})]])
  }
  function find(){
@@ -173,10 +176,19 @@ export function mobility682(o){
   const p=swimExit682(s,r.u??(r.seat%2?.8:-.8),r.v??(r.seat>=2?-1.92:0),boats());
   if(p)request('swim',p);else notice('No clear water here. Try the other end of the boat.')
  }
- function command(action){
+ function command(action,expected){
   if(transfers.has(meId))return;
   const s=on()||own();if(action==='ask')return ask();
+  // Eject without interrupting movement or a pending extension. The
+  // room validates the driver and passenger and broadcasts both changes.
+  if(action==='kick'||action==='aux'&&rearGuest(s)){
+   const guest=rearGuest(s);
+   if(!guest||expected&&guest.id!==expected)return false;
+   if(!packet('kick',{guest:guest.id}))notice('Reconnect to the Boardwalk to continue.');
+   return true
+  }
   if(!s||pending||stopping)return;
+  if(action==='dock'&&(s.kind!=='boat'||!on()||Math.abs(s.speed)>.8||!atDock(s)))return;
   if(action==='deck'&&s.kind==='boat'&&seat()===0&&(Math.abs(s.speed)>.8||s.lift>.01)){
    // Keep integrating through touchdown before unlocking the deck.
    stopping=true;return
@@ -186,7 +198,6 @@ export function mobility682(o){
    return
   }
   if(s.kind==='bike'&&action==='aux'&&on()&&s.until>Date.now()){
-   if(s.riders.length>1)return notice('Your passenger is riding with you.');
    return request('seatMode',{duo:!s.duo})
   }
   if(s.kind==='bike'&&action==='end'&&on()&&s.until>Date.now()){
@@ -199,11 +210,12 @@ export function mobility682(o){
   }
   if(action==='end'&&s!==own())return Math.abs(s.speed)<.8?swim():notice('Wait for the boat to stop.');
   if(action==='extend'&&(s!==own()||s.until-Date.now()>60000))return;
+  if(action==='swim'&&s.kind==='bike')return;
   if(action==='swim')return on()&&Math.abs(s.speed)<.8?swim():notice('Stop the boat first.');
   if(action==='aux'){
    if(s.kind!=='boat'||!on())return;
    if(s===own()&&seat()===0&&s.riders.some(q=>q.seat===-1))return request('seatCrew');
-   return hud.querySelector('[data-action="dock"]')?.click()
+   return
   }
   if(action==='sit')return request('sit',{seat:s.owner===meId?0:spare(s)[0]});
   if(action==='extend'&&globalThis.BWActivities?.deny(s.kind,notice))return;
@@ -223,25 +235,29 @@ export function mobility682(o){
  const shell=root.closest('#bw');
  const size=new ResizeObserver(()=>shell?.style.setProperty('--mobH682',(hud.offsetHeight+6)+'px'));size.observe(hud);
  signal.addEventListener('abort',()=>{size.disconnect();shell?.style.removeProperty('--mobH682')},{once:true});
- hud.onclick=e=>{const b=e.target.closest('button');if(b)command(b.dataset.action)};
+ hud.onclick=e=>{const b=e.target.closest('button');if(b)command(b.dataset.action,b.dataset.guest)};
  function panel(now){
   near=find();
   const s=on()||own(),r=by(s,meId),mine=s?.owner===meId,bike=s?.kind==='bike';
-  const n=s?Math.ceil((s.until-now)/1000):0,stopped=s&&Math.abs(s.speed)<.8,moored=s&&!bike&&Math.hypot(s.x-berths682[s.berth].x,s.z-berths682[s.berth].z)<1.8;
+  const n=s?Math.ceil((s.until-now)/1000):0,stopped=s&&Math.abs(s.speed)<.8,moored=atDock(s);
   const walking=s?.riders.some(q=>q.seat===-1);
   const parked=bike&&!r;
   const distance=parked?Math.round(Math.hypot(m.x-s.x,m.z-s.z)):0;
   const receipt=mine&&bike&&now<receiptUntil;
-  const tag=[stopping,transfers.has(meId),receipt,s?.owner,r?.seat,near?.owner||near?.kind||!!near,s?.duo,s?.riders.length,r?.leaving,n,stopped,moored,pending,walking,o.outside(),o.pad(),distance].join('/');
+  const pad=globalThis.BWPad,controller=pad?.mode()==='pad',guest=rearGuest(s);
+  const tag=[controller&&(near||s)?pad.current()?.id:'',pad?.mode?.(),pad?.revision,guest?.id,stopping,transfers.has(meId),receipt,s?.owner,r?.seat,near?.owner||near?.kind||!!near,s?.duo,s?.riders.length,r?.leaving,n,stopped,moored,pending,walking,o.outside(),controller,distance].join('/');
   if(tag===lastTag)return;lastTag=tag;
   hud.toggleAttribute('data-active',!!(near||r||pending));hud.hidden=!(near||s||pending)||!o.outside();hud.className='mob682';hud.replaceChildren();
   if(hud.hidden)return;
   const label=(text,el='span')=>{const b=document.createElement(el);b.textContent=text;hud.append(b);return b};
-  const button=(op,text,cl='')=>{const b=label(text,'button');b.dataset.action=op;b.className=cl};
+  const button=(op,text,cl='')=>{const b=label(text,'button');b.dataset.action=op;b.className=cl;return b};
+  const touch=pad?.mode?.()==='touch'||!pad&&matchMedia('(pointer:coarse)').matches;
+  const hint=(i,k='')=>controller?pad.prompt(pad.forDefault(i))+' · ':!touch&&k?k+' · ':'';
+  const key=hint(2,'E');
+  const kick=()=>{button('kick',hint(13,'K')+'Kick Off Bike','end').dataset.guest=guest.id};
   if(stopping){label('Slowing to walk the deck…');return}
   if(transfers.has(meId)){label(!r||r.seat<0?'Stepping off…':'Boarding…');return}
-  if(pending){label(pending==='water'?'Bike lost · 10 ticket penalty':'One moment…');return}
-  const key=o.pad()?(window.BWPad?.prompt?.(window.BWPad?.button?.('interact')??2)||'X')+' · ':matchMedia('(pointer:coarse)').matches?'':'E · ';
+  if(pending){if(guest&&pending==='extend')kick();label(pending==='water'?'Bike lost · 10 ticket penalty':'One moment…');return}
   if(!s&&near){hud.classList.add('prompt');button('ask',key+(near==='bike'?'Rent e-bike · 25 tickets':near.kind==='bike'?'Hop on e-bike · Free':'Board as passenger'),'go');return}
   if(!s)return;
   if(receipt){const paid=label(receiptText,'small');paid.className='charge684';paid.setAttribute('role','status')}
@@ -251,24 +267,25 @@ export function mobility682(o){
   if(n>0&&r&&!bike){
    if(r.seat===-1)button('sit',key+(mine?'Take helm':'Sit down'),'go');
    else if(mine||stopped&&by(s,s.owner)?.seat!==0)button('deck',key+(stopped?'Walk deck':'Stop & walk'),'go');
-   if(stopped)button('swim',o.pad()?'A · Jump in':'Jump in');
-   if(mine&&r.seat===0&&walking)button('seatCrew','Seat passengers');
-   if(moored&&stopped)button('dock','Step ashore');
+   if(stopped)button('swim',hint(0)+'Jump in');
+   if(mine&&r.seat===0&&walking)button('seatCrew',hint(13)+'Seat passengers');
+   if(moored&&stopped)button('dock',hint(12)+'Step ashore');
   }
   if(bike&&r&&!mine){
    if(r.leaving)label('Hopping off on landing');
    else button('end',key+'Hop off','end')
   }
-  if(bike&&mine&&r&&s.riders.length===1&&n>0){
-   button('aux',(o.pad()?'↓ · ':'')+(s.duo?'Close seat':'Open seat'),s.duo?'':'go')
+  if(guest)kick();
+  else if(bike&&mine&&r&&s.riders.length===1&&n>0){
+   button('aux',hint(13)+(s.duo?'Close seat':'Open seat'),s.duo?'':'go')
   }
-  if(mine&&n<=60)button('extend','+5 min · '+(bike?25:100)+' tickets',bike?'go renew684':'go');
-  if(mine)button('end',bike?(!parked&&n>0?key+'Park bike':'Return bike'):o.pad()?'B · Return boat':'Return boat','end');
+  if(mine&&n<=60)button('extend',hint(3)+'+5 min · '+(bike?25:100)+' tickets',bike?'go renew684':'go');
+  if(mine)button('end',bike?(!parked&&n>0?key+'Park bike':hint(1)+'Return bike'):hint(1)+'Return boat','end');
   if(n<=0)label(mine?'Extend to keep riding.':'Waiting for the driver to renew.','small');
   else if(r?.seat===0&&walking)label('Waiting for passengers to sit down','small');
   else if(!r&&!near)label(parked?'Parked · '+distance+' m':'Swim to the boat to reboard · '+Math.round(Math.hypot(m.x-s.x,m.z-s.z))+' m','small');
-  else if(bike&&mine&&r&&s.duo&&s.riders.length===1)label(stopped?'Passenger seat open · A friend can hop on nearby':'Stop for a passenger','small');
-  else if(r?.seat===0&&n>286)label(o.pad()?'RT accelerate · LT brake · Left stick steer':matchMedia('(pointer:coarse)').matches?'Use the joystick to drive':'W accelerate · S brake / reverse · A D steer','small')
+  else if(bike&&mine&&r&&s.duo&&s.riders.length===1&&stopped)label('Passenger seat open · A friend can hop on nearby','small');
+  else if(r?.seat===0&&n>286)label(controller?pad.prompt(pad.forDefault(7))+' accelerate · '+pad.prompt(pad.forDefault(6))+' brake · Left stick steer':touch?'Use the joystick to drive':'W accelerate · S brake / reverse · A D steer','small')
  }
  function remove(id){
   rides.delete(id);art.get(id)?.dispose();art.delete(id);lastTag=''
@@ -286,6 +303,7 @@ export function mobility682(o){
   }
   if(msg.op==='remove'){if(own()?.owner===msg.owner){pending='';receiptUntil=0}remove(msg.owner)}
   if(msg.op==='land'){
+   if(msg.kicked)notice('The driver dropped you off and closed the rear seat.');
    if(was?.kind==='boat')crossing(meId,was,null,by(was,meId),null,now,msg);
    if(was)was.riders=was.riders.filter(r=>r.id!==meId);
    // Look back at the launch from outside its hull on splashdown.
@@ -333,6 +351,7 @@ export function mobility682(o){
     }
     if(a?.seat===-1&&r?.seat===-1)Object.assign(r,a)
    }
+   if(rearGuest(b)&&!rearGuest(s)&&!s.duo&&r?.seat===0)notice('Passenger dropped off. Rear seat closed.');
    rides.set(s.owner,s);
    if(pending==='park'&&s.owner===meId&&!r||pending==='hopOff'&&r?.leaving||pending==='seatMode'&&s.owner===meId)pending='';
    if(r&&pending!=='extend'&&pending!=='end'&&pending!=='water'&&(!a||r.seat!==a.seat))pending=''
@@ -345,7 +364,7 @@ export function mobility682(o){
    player.speed=0;player.lastX=m.x;player.lastZ=m.z
   }
   if(!!was!==!!on()||role!==seat()){
-   snap=!!on()&&seat()!==-1;sent=0;prev='';o.transition()
+   rearHeading=null;snap=!!on()&&seat()!==-1;sent=0;prev='';o.transition()
   }
   panel(now)
  }
@@ -377,6 +396,11 @@ export function mobility682(o){
     yaw=crossingNow.yaw+angle6812(crossingNow.yaw,heading(s))*smooth6812((now-crossingNow.at)/crossingNow.ms)
    }else{yaw=heading(s);snap=false}
   }
+  // Follow steering while preserving the rear rider's camera orbit.
+  if(s?.kind==='bike'&&r?.seat===1){
+   if(rearHeading!=null)yaw+=angle6812(rearHeading,s.yaw);
+   rearHeading=s.yaw
+  }else rearHeading=null;
   if(r&&now<s.until&&!pending&&!crossingNow&&o.outside()){
    let move;
    if(r.seat===0&&!s.riders.some(q=>q.seat<0)){
@@ -481,6 +505,6 @@ export function mobility682(o){
   cam.position.copy(eye);cam.lookAt(p);cam.updateMatrixWorld();return true
  }
  signal.addEventListener('abort',()=>{restore();hud.remove();style.remove()},{once:true});
- return {step,pre,pose,place,restore,busy,ask,primary,command,receive,driving:()=>seat()===0,
-  riding:a=>!!aboard(a.id)||transfers.has(a.id),reset:()=>{stopping=false;transfers.clear();sync=0;pending='';prev=''},rentBoat:()=>rent('boat'),interacting:()=>!!near||busy()}
+ return {step,pre,pose,place,restore,busy,parked,ask,primary,command,receive,driving:()=>seat()===0,
+  riding:a=>!!aboard(a.id)||transfers.has(a.id),reset:()=>{rearHeading=null;stopping=false;transfers.clear();sync=0;pending='';prev=''},rentBoat:()=>rent('boat'),interacting:()=>!!near||busy()}
 }

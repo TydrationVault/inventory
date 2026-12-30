@@ -1723,7 +1723,7 @@ export function arenaFacade(env){
  const node=(parent,tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;parent?.append(e);return e};
  const btn=(p,t,f,cls)=>{const b=node(p,'button',cls,t);b.type='button';b.onclick=async()=>{if(b.disabled)return;try{b.disabled=true;await f()}catch(e){hint(e.message||'Please try again')}finally{b.disabled=false}};return b};
  const blocked=()=>!!document.querySelector('#bw.choosing18,#bw .bws-chat:not([hidden]),#bw .bw-pan');
- const mounted=()=>blocked()||doc.classList.contains('ashop516')||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open,.t2-sheet[aria-modal=true]');
+ const mounted=()=>document.querySelector('.bw-pad-keys,.bw6-dialog[open],#wvDialog516[open]')||blocked()||doc.classList.contains('ashop516')||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open,.t2-sheet[aria-modal=true]');
  function release(){
   queued=false;auto.reset();walk=[0,0];keys.clear();endLook();stick=pinch=null;fingers.clear();turn=look=0;
   if(joy)joy.style.transform=''
@@ -2186,29 +2186,34 @@ export function arenaFacade(env){
   const hit=i=>!changed&&lastButtons[i]&&!was[i];
   if(changed)auto.reset();
   const menuKey=BWPad.button('menu');
-  if(hit(9)||hit(menuKey)&&(menu.hidden||![0,1,12,13,14,15].includes(menuKey))){
+  const direction=!menu.hidden&&BWPad.direction(pad,'hall');
+  if(menu.hidden?hit(menuKey):hit(9)){
    if(menu.hidden){
     hallMenu();
     const first=menu.querySelector('button:not(header button)');first?.focus({preventScroll:true})
    }else hide()
   }
-  else if(hit(BWPad.button('back')))menu.hidden?leave():hide();
+  else if(hit(menu.hidden?BWPad.button('back'):1))menu.hidden?leave():hide();
   else if(!menu.hidden&&hit(0)){
    const focused=document.activeElement;
-   if(menu.contains(focused)&&focused.matches('button')&&!focused.disabled)focused.click()
+   if(menu.contains(focused)&&!focused.disabled){
+    if(focused.matches('input')&&typeof BWK!=='undefined')BWK.api.typeWithPad(focused);
+    else if(focused.matches('select')){focused.selectedIndex=(focused.selectedIndex+1)%focused.length;focused.dispatchEvent(new Event('change',{bubbles:true}))}
+    else if(focused.matches('button'))focused.click()
+   }
   }
-  else if(hit(BWPad.button('interact'))){
+  else if(menu.hidden&&hit(BWPad.button('interact'))){
    const el=document.activeElement;
    if(((menu.hidden?layer:menu).contains(el)||el?.closest('#req9'))&&el.matches('button')&&el.offsetWidth)el.click();
    else if(menu.hidden&&!window.sipFromArena657?.())near()()
-  }else if(hit(BWPad.button('jump')))requestJump();
+  }else if(menu.hidden&&hit(BWPad.button('jump')))requestJump();
   else if(menu.hidden&&!mounted()&&window.quests517?.quick26?.(hit))return [0,0];
   else if(window.quests517&&menu.hidden&&!mounted()&&hit(BWPad.button('emote')))emotes517();
-  else if([12,13,14,15].some(hit)){
-   const btns=[...document.querySelectorAll('#req9 button'),...(menu.hidden?layer:menu).querySelectorAll('button,select')].filter(x=>x.offsetWidth&&!x.disabled);
-   const idx=btns.indexOf(document.activeElement),dir=hit(12)||hit(14)?-1:1;
-   if(document.activeElement?.tagName==='SELECT'&&(hit(14)||hit(15))){
-    const s=document.activeElement;s.selectedIndex=(s.selectedIndex+s.length+dir)%s.length;s.onchange?.()
+  else if(direction||[12,13,14,15].some(hit)){
+   const btns=[...document.querySelectorAll('#req9 button'),...(menu.hidden?layer:menu).querySelectorAll('button,select,input')].filter(x=>x.offsetWidth&&!x.disabled);
+   const idx=btns.indexOf(document.activeElement),dir=hit(12)||hit(14)||direction==='left'||direction==='up'?-1:1;
+   if(document.activeElement?.tagName==='SELECT'&&(hit(14)||hit(15)||direction==='left'||direction==='right')){
+    const s=document.activeElement;s.selectedIndex=(s.selectedIndex+s.length+dir)%s.length;s.dispatchEvent(new Event('change',{bubbles:true}))
    }else btns[(idx<0?0:idx+dir+btns.length)%btns.length]?.focus()
   }
   if(!inside||!menu.hidden||mounted()){auto.reset();return [0,0]}

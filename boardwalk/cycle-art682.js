@@ -97,7 +97,19 @@ function chassis(){
   sweep([-.116,.853,z],[.116,.853,z],[[0,0],[.06,.01,seat],[.36,.023,0x945443],
    [.64,.023,0x945443],[.94,.01,0x945443],[1,0,seat]],10,1.27)
  }
+ // Padded passenger backrest with a sun-coloured welt. Keep the stays
+ // behind the hips and inside the grips. No additional mesh or draw call.
+ const rearLeft=[-.166,1.048,-.89],rearRight=[.166,1.048,-.89];
+ sweep(rearLeft,rearRight,[[0,0],[.025,.035,navy],[.065,.05,navy],
+  [.085,.052,sun],[.13,.054,seat],[.87,.054,seat],[.915,.052,sun],
+  [.935,.05,navy],[.975,.035,navy],[1,0,navy]],16,1.75);
+ sweep([-.119,1.046,-.936],[.119,1.046,-.936],
+  [[0,0],[.05,.011,navy],[.1,.014,flax],[.9,.014,red],[.95,.011,flax],[1,0,navy]],10,1.23);
  for(const d of sides){
+  const brace=[d*.116,1.043,-.894];
+  rod([d*.079,.748,-.831],brace,.016,blue);
+  rod([d*.231,1.016,-.79],brace,.014,brake);
+  rod([d*.108,.958,-.876],brace,.018,sun);
   const rear=[d*.073,.342,-.543],stay=[d*.035,.64,-.125];
   rod(rear,stay,.018,blue);rod(rear,[d*.064,.345,.018],.023,blue);
   const rack=[d*.079,.748,-.831],nose=[d*.079,.748,-.348];

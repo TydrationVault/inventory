@@ -332,7 +332,7 @@ const html=`<style>${styles}</style>
  <div id="tips">
   <p><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 31H37" stroke="#ff3854" stroke-width="5" stroke-linecap="round"/><path d="M7 26Q22-5 37 26M29 23L37 26 39 18" fill="none" stroke="#fed272" stroke-width="3" stroke-linecap="round"/></svg><span><b>Jump</b> over the low red bars.</span></p>
   <p><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 9H37" stroke="#ff3854" stroke-width="5" stroke-linecap="round"/><path d="M22 16V33m-8-8 8 8 8-8" fill="none" stroke="#77f7cc" stroke-width="3" stroke-linecap="round"/></svg><span><b>Crouch</b> under high beams. Hold to stay low.</span></p>
-  <p><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 8v28M35 8v28" stroke="#ff3854" stroke-width="5" stroke-linecap="round"/><path d="M22 9v26m-5-7 5 7 5-7" fill="none" stroke="#77f7cc" stroke-width="3" stroke-linecap="round"/></svg><span><b>Move around the deck</b> with WASD, the left stick, or the touch joystick.</span></p>
+  <p><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 8v28M35 8v28" stroke="#ff3854" stroke-width="5" stroke-linecap="round"/><path d="M22 9v26m-5-7 5 7 5-7" fill="none" stroke="#77f7cc" stroke-width="3" stroke-linecap="round"/></svg><span><b>Move around the deck</b> to avoid the vertical beams.</span></p>
  </div>
  <p id="result" role="status" hidden></p>
  <p id="note" role="status">Each wave gets faster. Earn 3 tickets per wave and 5 extra every 5 waves. One hit ends your run.</p>
@@ -525,19 +525,27 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
   const deadzone=clamp(Number.isFinite(setting('deadzone'))?setting('deadzone'):16,0,40)/100;
   const [x,y]=radial(g.axes?.[0]||0,g.axes?.[1]||0,deadzone);
   const horizontal=Math.abs(x)>=Math.abs(y);
-  const j=bindings.pressed?.('jump',g)??button(0),b=bindings.pressed?.('back',g)??button(1);
+  const menu=mode==='intro'||mode==='over';
+  const j=bindings.pressed?.('jump',g)??button(0),b=menu?button(1):bindings.pressed?.('back',g)??button(1);
   const c=bindings.pressed?.('crouch',g)||!state.free&&(!j&&button(13)||!horizontal&&y>0);
   const d=!j&&button(14)?-1:!j&&button(15)?1:horizontal?Math.sign(x):0;
   padX=button(14)?-1:button(15)?1:x;
   padZ=button(12)?-1:button(13)?1:y;
   const [u,v]=radial(g.axes?.[2]||0,g.axes?.[3]||0,deadzone);
   const zoom=Number(!!bindings.pressed?.('zoomin',g))-Number(!!bindings.pressed?.('zoomout',g));
-  if(u||v||zoom)aimView(-u*dt*1.85*sensitivity('stick'),v*dt*1.36*sensitivity('stick'),zoom*dt*.78);
-  const a=['intro','over'].includes(mode)?button(0):j;
-  const records=!!bindings.pressed?.('bag',g);
+  if(board.hidden&&(u||v||zoom))aimView(-u*dt*1.85*sensitivity('stick'),v*dt*1.36*sensitivity('stick'),zoom*dt*.78);
+  const a=menu?button(0):j,records=button(3),reset=menu?button(2):bindings.pressed('interact',g);
   if(pad&&g.index===pad.id){
-   if(b&&!pad.b){if(board.hidden)leave();else hideBoard();return}
-   if(records&&!pad.records&&!rank.hidden){if(board.hidden)showBoard();else hideBoard()}
+   if(!board.hidden){
+    const close=b&&!pad.b||records&&!pad.records||a&&!pad.a;
+    pad={id:g.index,d,a,b,c,records,reset,play:false};
+    if(close)hideBoard();
+    else board.scrollTop+=dt*440*(v||y||Number(button(13))-Number(button(12)));
+    return
+   }
+   if(b&&!pad.b){leave();return}
+   if(records&&!pad.records&&!rank.hidden){pad.records=true;showBoard();return}
+   if(reset&&!pad.reset){endLook();court.view?.(0,0,0,true)}
    if(!a)release('padJ');
    if(!c)release('padC');
    const playReady=mode==='play'&&!pad.play;
@@ -554,13 +562,16 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
   }else if(pad){
    release('padC');release('padJ');release('padLR')
   }
-  pad={id:g.index,d,a,b,c,records,play:mode==='play'}
+  pad={id:g.index,d,a,b,c,records,reset,play:mode==='play'}
  }
  function labels(){
   const input=window.BWPad,g=input?.active?.();
+  put($('#boardClose'),g?'Close · '+input.prompt(1,g):'Close');
+  put(rank,g?'🏆 '+input.prompt(3,g):'🏆');
+  put($('#exit'),g?'Leave · '+input.prompt(1,g):'Leave');
   const labels=g?['Stick ←','Stick →',input.prompt('crouch',g),input.prompt('jump',g)]:['A','D',state.free?'C':'C / S','Space'];
   ['L','R','C','J'].forEach((k,i)=>put(controls[k].querySelector('small'),labels[i]));
-  put(lookHint,g?'Right stick to look · '+input.prompt('zoomin',g)+' / '+input.prompt('zoomout',g)+' to zoom':
+  put(lookHint,g?'Right stick to look · '+input.prompt('zoomin',g)+' / '+input.prompt('zoomout',g)+' zoom · '+input.prompt('interact',g)+' reset · '+input.prompt('back',g)+' exit':
    input?.mode?.()==='touch'?'Drag the play area to look':(state.free?'WASD to move · ':'')+'Drag to look · Scroll to zoom')
  }
  listen(window,'bwinputchange',labels);labels();

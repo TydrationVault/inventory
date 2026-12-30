@@ -162,7 +162,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   const seen=k=>read(prefs(k))==="1";
   const mark=k=>{remember(prefs(k));removeTip()};
   const dismiss=k=>[["Got it",()=>mark(k)]];
-  const touch=()=>window.BWPad?.mode()==="touch"||matchMedia("(pointer:coarse)").matches;
+  const touch=()=>window.BWPad?.mode()==="touch"||window.BWPad?.mode()!=="pad"&&matchMedia("(pointer:coarse)").matches;
   const isPad=()=>window.BWPad?.mode()==="pad";
   const root=v.el;
   let pointers;
@@ -272,6 +272,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
     return say(id,title,prefix+info)
    }
    if(!kaiStarted&&!open('stories')){pointers?.show('instruction',null);removeTip();return}
+   if(!seen("controller")&&!f.kai&&isPad())mark("controller");
    if(!seen("controller")&&!f.kai)return say("controller","Controller support","Playing on PC? You can plug in and play with a controller anytime!",[["Find Kai",()=>{mark("controller");t.changed()}],["Dismiss",()=>mark("controller")]]);
    if(!f.kai){
     const mobile=touch()&&!isPad();
@@ -287,7 +288,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    }
    if(f.mack&&!seen("avatar")){
     t.point("instruction",'[data-feature="edit6"]',"open-avatar");
-    return say("avatarfalse","Make your look your own","Choose Avatar on the right. Pick a style and save it.")
+    return say("avatarfalse","Make your look your own",isPad()?"Open "+window.BWPad.prompt("menu")+" → Quick → Wardrobe. Pick a style and save it.":"Choose Avatar on the right. Pick a style and save it.")
    }
    pointers?.show("instruction",null);
    if(!open('shop')){removeTip();return}

@@ -235,6 +235,9 @@ export function support(x,z,feet=0){
 // emerge on the counter side rather than inside the rail behind the stall.
 export function recoverShore150(p){
  if(!p||!Number.isFinite(p.x+p.z))return p;
+ // At the overhead track's lip a height-free walk probe would look
+ // below the bridge and move a dismounted rider off the deck.
+ if(p.x<bermEdge&&p.y>=2.72&&onTrack62(p.x,p.z)&&valid(p.x,p.z,p.y))return p;
  if(valid(p.x,p.z)||railSupport(p.x,p.z,p.y)&&valid(p.x,p.z,p.y))return p;
  // A saved position on the old 16 m apron may now lie beyond the
  // waterline, further than the general search radius. Keep its bearing

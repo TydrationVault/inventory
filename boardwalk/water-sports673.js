@@ -668,7 +668,7 @@ export function waterSports673(opts){
    if(!s.side)ambientAfter=roomTime518()+8
   }
   const pad=BWPad.current(),gp=BWPad.mode()==='pad',touch=BWPad.mode()==='touch'||!gp&&matchMedia('(pointer:coarse)').matches;
-  const pressed=!!pad?.buttons?.[7]?.pressed,padJump=!!pad&&BWPad.pressed('jump',pad),back=!!pad&&BWPad.pressed('back',pad);
+  const pressed=!!pad&&BWPad.pressed('zoomout',pad),padJump=!!pad&&BWPad.pressed('jump',pad),back=!!pad&&BWPad.pressed('back',pad);
   mount=near();open.hidden=!mount;
   if(mount){
    const s=states[mount],ui=(s?s.id===meId?'Resume':'In use':'10 tickets')+'|'+(gp?BWPad.prompt('interact'):touch?'':'E');
@@ -702,7 +702,7 @@ export function waterSports673(opts){
    const s=states[local],left=Math.ceil((s.until-now)/1000),time=Math.floor(left/60)+':'+('0'+left%60).slice(-2);
    const onTrip=isTour(local),onTube=local===3,phase=onTube?tubing?.phase:flight?.phase;
    const wait=onTube?Math.ceil(jumpDelay(s,now)*10):0,returning=onTube&&ageOf(s,now)>127;
-   const ui=[time,gp,touch,onTrip?0:Math.round(s.target.range),s.left,now<fireAt,now<hitUntil,phase,wait,returning,!!s.guest].join('|');
+   const ui=[time,gp&&pad?.id,BWPad.revision,gp,touch,onTrip?0:Math.round(s.target.range),s.left,now<fireAt,now<hitUntil,phase,wait,returning,!!s.guest].join('|');
    if(ui!==prevUI){
     prevUI=ui;get('time').textContent=time;
     const backKey=gp?BWPad.prompt('back'):touch?'':'Esc';
@@ -710,11 +710,11 @@ export function waterSports673(opts){
     leave.textContent=(onTrip?(s.guest?'Leave':'End')+(onTube?' ride':' tour'):'Exit')+(backKey?' · '+backKey:'');
     steering.hidden=!onTrip||!touch;
     hint.hidden=onTrip&&left<(onTube?131:141);
-    hint.textContent=!onTrip?(gp?'Right stick to aim · RT / R2 to fire':touch?'Drag to aim · Tap Fire':'Mouse or WASD to aim · Click or Space to fire'):
-     !local?(gp?'Left stick to steer · Triggers to zoom':touch?'Hold arrows to steer · Pinch to zoom':'A / D to steer · Scroll to zoom'):
+    hint.textContent=!onTrip?(gp?'Right stick to aim · '+BWPad.prompt('zoomout',pad)+' to fire':touch?'Drag to aim · Tap Fire':'Mouse or WASD to aim · Click or Space to fire'):
+     !local?(gp?'Left stick to steer · '+BWPad.prompt('zoomin',pad)+' / '+BWPad.prompt('zoomout',pad)+' zoom':touch?'Hold arrows to steer · Pinch to zoom':'A / D to steer · Scroll to zoom'):
      gp?'Left stick to steer · Right stick to look around':touch?'Hold arrows to steer · Drag to look around':'A / D to steer · Mouse to look around';
     if(!onTrip){
-     trigger.textContent=s.left===0?'Empty':now<fireAt?'Refilling':'Fire';
+     trigger.textContent=s.left===0?'Empty':now<fireAt?'Refilling':'Fire'+(gp?' · '+BWPad.prompt('zoomout',pad):'');
      trigger.disabled=s.left===0||now<fireAt;
      detail.querySelector('span').textContent=Math.round(s.target.range)+' m · '+s.left+' / 6';
      detail.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('empty',i>=s.left));

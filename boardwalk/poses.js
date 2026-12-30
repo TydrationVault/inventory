@@ -61,7 +61,7 @@ export function actions(v,r,group){
   const tide=group.userData.tide14;
   const nudge25=group.userData.recoil669||group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
   const mount=group.userData.mount673;
-  const surfing=mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const surfing=group.userData.rushPose6816||mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -206,6 +206,32 @@ export function actions(v,r,group){
   function body(lean,yaw,tilt,nod=0){
    rot('Spine',X,lean);rot('Spine1',Y,yaw);rot('Spine2',Z,tilt);
    rot('Neck',X,nod-lean*.55);rot('Neck',Y,-yaw*.55)
+  }
+  const rush=group.userData.rushPose6816;
+  if(rush){
+   k=rush.mix;
+   if(rush.win){
+    const lift=rush.lift;
+    body(-.112,.152,.045*lift,-.05);
+    arm('Right',[-.34-.13*lift,1.16+.665*lift,.386-.14*lift],[.35,.13,.86],1.54,Y);
+    arm('Left',[.224,1.001,.131],[-.2,-1,-.08],.44);
+    for(const [s,g] of both){
+     reach(s+'UpLeg',s+'Leg',s+'Foot',[g*.204,.094,.065*g],[g*.23,0,1]);
+     direct(s+'Foot',s+'ToeBase',[g*.2,-.3,.95])
+    }
+   }else{
+    const phase=rush.step,inc=.31577;
+    body(.16,.048*Math.sin(phase*Math.PI),.043*Math.cos(phase*Math.PI),-.3);
+    for(const [s,g] of both){
+     // Alternate planted hands and feet, keeping the bearing foot on its rung.
+     const stride=(phase+(g<0?1:0))%2,plant=stride<1?1-stride:stride-1;
+     const bow=Math.sin(plant*Math.PI);
+     arm(s,[g*.299,1.34+inc*plant,.349-.112*bow],[0,.25,1],1.21,Y);
+     reach(s+'UpLeg',s+'Leg',s+'Foot',[g*.151,.093+inc*(1-plant),.237-.143*bow],[g*.31,.1,1]);
+     direct(s+'Foot',s+'ToeBase',[0,-.31,1])
+    }
+   }
+   return
   }
   if(group.userData.cycle682){
    // Work entirely in chassis space. The avatar pivot and frame use the same

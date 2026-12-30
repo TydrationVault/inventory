@@ -26,6 +26,8 @@ export function watchPlayers({root,cam,others,signal,owner,authorize,publicActor
   if(ringside){ringside=false;arena.stopObserving()}
   if(!signal.aborted){freeze(false);if(message)notice(message)}
  }
+ const stopHint=()=>{stop.textContent='Stop watching'+(window.BWPad?.active()?' · '+window.BWPad.prompt(1):'')};
+ window.addEventListener('bwinputchange',stopHint,{signal});stopHint();
  stop.onclick=()=>end();
  signal.addEventListener('abort',()=>end(),{once:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)end()},{signal});

@@ -170,6 +170,9 @@ export function buildBeach(scene,uniform,signal){
    '#include <begin_vertex>\nbeachSite=position;');
   s.fragmentShader='varying vec3 beachSite; uniform float beachNight,beachTime;\n'+swash+coastGLSL676+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
+   // The pool has a true tiled floor below sea level. Preserve the dry ladder approach.
+   if(beachSite.x>98.2 && beachSite.x<177.8 && beachSite.z>4.2 && beachSite.z<55.8 &&
+      (beachSite.x>103.055 || abs(beachSite.z-30.2)>1.89))discard;
    float coast14=beachSite.z-60.09-coast676(beachSite.x);
    float drift14=.53*sin(beachSite.x*.39+beachSite.z*.66)+.47*sin(beachSite.z*.83-beachSite.x*.28);
    float foothills676=smoothstep(165.,221.,abs(beachSite.x))*smoothstep(.46,2.5,beachSite.y);
@@ -200,7 +203,7 @@ export function buildBeach(scene,uniform,signal){
     #endif
    `)
  };
- material.customProgramCacheKey=()=>'shore-sand-676';
+ material.customProgramCacheKey=()=>'shore-sand-6816';
  const sand=new T.Mesh(geometry(),material);
  sand.name='Warm beach and tide wash';sand.receiveShadow=true;sand.castShadow=false;
  scene.add(sand);

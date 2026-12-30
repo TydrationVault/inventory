@@ -1,3 +1,4 @@
+import {records,awardView,ceremony} from './tidal-show6816.js';
 import * as T from './three.js?v=18a1fb25';
 import {tidalArt} from './tidal-art.js';
 import {courseYaw,stepRunner,createRunner,STAGES,WATER,HZ,FEES,REWARDS,LIMITS,GATE,START} from './tidal-sim.js';
@@ -55,6 +56,35 @@ function panel(root,signal){
  .tr6812 .row button{padding:10px 11px;font-size:13px}}
  @media(max-width:359px){.tr6812 section{padding:13px 8px}.tr6812 .columns,.tr6812 .tier{padding-inline:6px}.tr6812 .tier{font-size:11px}.tr6812 .row button{font-size:12px}}
  `;
+ style.textContent+=`
+ .tr6812 .key:empty{display:none}
+ .tr6812 .row .times{background:#123d5f;color:#9df3ff}
+ .tr6812 button[data-hint]:before{content:attr(data-hint);margin-right:.4em;font-weight:800}
+ .tr6812 button[data-hint=""]:before{display:none}
+ .tr6812 .ranks16{min-height:80px;padding-block:8px;display:grid;gap:5px;line-height:2;font-variant-numeric:tabular-nums}
+ .tr6812 .ranks16>div{display:grid;grid-template-columns:36px 1fr auto;text-align:left;background:#2a537762;border-radius:8px;padding:5px 12px}
+ .tr6812 .ranks16 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tr6812 .ranks16 span:last-child,.tr6812 .ranks16>div:first-child{color:#ffe39d}
+ .tr6812 .mode16{display:flex;align-items:center;justify-content:space-between;font-size:18px;color:#95eeff}
+ .tr6812 .mode16 button{min-width:48px;font-size:22px;padding:0}
+ .tr6812:has(.champ16){z-index:121}
+ .tr6812 .champ16{position:absolute;inset:0;background:linear-gradient(#00163ed9,transparent 33%,transparent 61%,#031831d9);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 3svh) 10px calc(env(safe-area-inset-bottom) + 3svh);pointer-events:auto}
+ .tr6812 .score16{filter:drop-shadow(0 3px 8px #0614389c)}
+ .tr6812 .score16 small{letter-spacing:.2em;color:#b8fbff}
+ .tr6812 .score16 h2{font-size:clamp(28px,min(10vw,6.5svh),68px);text-shadow:0 .06em #1450a5;margin:3px 0;color:white}
+ .tr6812 .score16 strong{display:block;line-height:1;font:italic 1000 clamp(40px,min(15vw,10svh),102px)/1 system-ui;color:#ffdf68;text-shadow:0 .05em #904319,0 4px 14px #031839;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+ .tr6812 .won16{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#062043ed;border:1px solid #8cdfff91;box-shadow:0 8px 34px #081d4b66;border-radius:21px;padding:11px 15px;max-width:98%;box-sizing:border-box}
+ .tr6812 .won16 strong{color:#ffdd84;font-size:21px;padding:0 12px}
+ .tr6812 .prizes16>div{display:flex;align-items:center;justify-content:center;gap:12px}
+ .tr6812 .prizes16 figure{display:flex;align-items:center;gap:4px;margin:0;font-size:12px}
+ .tr6812 .prizes16 img{width:clamp(46px,9svh,87px);height:auto;aspect-ratio:1;filter:drop-shadow(0 0 10px #289fff88)}
+ .tr6812 .won16 button:focus{outline:3px solid #95f4ff;outline-offset:2px}
+ .tr6812 .won16 button.hot{flex:auto}
+ .tr6812 .won16 b{letter-spacing:.09em}
+ .tr6812 .ride{top:12%}
+ @media(max-width:740px){.tr6812 .won16{gap:6px;width:min(96%,414px);padding:9px}.tr6812 .won16 button{padding:8px 10px;font-size:13px}.tr6812 .prizes16{width:100%}.tr6812 .row{gap:5px;flex-wrap:wrap}.tr6812 .row button{font-size:12px;padding-inline:7px}.tr6812 .row button.hot{flex:1 1 128px}.tr6812 .row .times{order:3;flex-basis:100%}}
+ @media(max-height:600px){.tr6812 .won16{padding:6px 9px}.tr6812 .prizes16 img{width:40px}}
+ `;
  el.className='tr6812';el.hidden=true;root.append(style,el);
  signal.addEventListener('abort',()=>{el.remove();style.remove()},{once:true});
  return el
@@ -86,15 +116,50 @@ export function tidalRush(o){
  let state='',r,id='',tier=0,seed=0,tick=0,start=0,limit=0,batch=[],pressed=false;
  let heading=0,face=0,height=0,expire=0,near=false,lastWarm=0,airAge=0,fallAge=0;
  let lastArt=-Infinity,ascent=0,climb=0,fallCarry=0;
+ const board=records(scene,signal),ladder={mix:0,step:0};
+ let show=null,rankTier=0,hints='',toCloset=false,veil=null;
+ signal.addEventListener('abort',()=>{show?.dispose();veil?.remove()},{once:true});
+ function bindings(){
+  const pad=globalThis.BWPad,active=pad?.active?.();
+  const key=pad?.hint?.('interact','E',active)??'E';
+  const ok=active?pad.prompt(0,active):'',cancel=active?pad.prompt(1,active):'';
+  const quit=pad?.hint?.('back','Q',active)??'Q',jump=active?pad.hint('jump','Space',active):'';
+  const stamp=key+'/'+ok+'/'+cancel+'/'+quit+'/'+jump;
+  if(hints===stamp)return;
+  hints=stamp;
+  const target=el.querySelector('.key');
+  if(target)target.textContent=key;
+  const move=el.querySelector('.jump16');if(move)move.textContent=jump?' · '+jump+' Jump':'';
+  for(const b of el.querySelectorAll('button[data-do]')){
+   const k=b.dataset.do;
+   if(k==='ask'||/^[0-3]$/.test(k))continue;
+   b.dataset.hint=k==='quit'?quit:k==='close'?(state==='won'&&!el.querySelector('[data-do=closet]')?ok:cancel):k==='times'||k==='prev'||k==='next'?(active?k==='prev'?'◀':'▶':''):ok
+  }
+ }
+ function endScene(closet){
+  if(state!=='won')return;
+  toCloset=closet;state='fade';expire=performance.now()+470;
+  veil=document.createElement('div');veil.style.cssText='position:absolute;inset:0;z-index:200;background:#031936;pointer-events:auto';
+  root.append(veil);veil.animate?.([{opacity:0},{opacity:1}],{duration:455,fill:'forwards'})
+ }
+ function times(){
+  set('ranks','<section role="dialog" aria-label="All-time fastest times"><b>TYDAL RUSH · ALL TIME</b><h2>Fastest Times</h2><div class="mode16"><button aria-label="Previous difficulty" data-do="prev">‹</button>'+modes[rankTier]+'<button aria-label="Next difficulty" data-do="next">›</button></div><div class="ranks16" aria-live="polite"></div><button data-do="close">Back</button></section>',true);
+  board.fill(el,rankTier);
+  board.load()?.then(()=>{if(state==='ranks')board.fill(el,rankTier)})
+ }
+ const lastRaceLens=new T.Group();
  const steps={...GATE},origin={...GATE};
  const busy=()=>!!state;
  const valid=()=>Math.abs(m.x-GATE.x)<3.18&&Math.abs(m.z-GATE.z)<1.61&&Math.abs(m.y)<.52&&ready();
  function set(s,html='',dialog=false){
   state=s;delete el.dataset.frame;el.className='tr6812'+(dialog?' dialog':'');el.innerHTML=html;el.hidden=!html;
-  if(dialog||s==='submerged'){if(document.pointerLockElement)document.exitPointerLock?.()}
+  hints='';if(html)bindings();
+  if(dialog||s==='submerged'||s==='won'){if(document.pointerLockElement)document.exitPointerLock?.()}
  }
  function clear(){
   sound.run(false);marker.visible=false;delete player.model?.group?.userData.tidalDoll;
+  show?.dispose();show=null;veil?.remove();veil=null;
+  delete player.model?.group?.userData.rushPose6816;
   r=null;id='';near=false;expire=0;pressed=false;batch=[];
   set('');lock(false)
  }
@@ -111,7 +176,7 @@ export function tidalRush(o){
    '<div class="columns"><span>Difficulty</span><span>Entry Fee</span><span>Timer</span><span>Winnings</span></div>'+
    modes.map((mode,i)=>'<button class="tier '+(tier===i?'picked':'')+'" aria-pressed="'+(tier===i)+'" data-do="'+i+'"><span>'+mode+'</span><span>'+FEES[i]+' tickets</span><em>'+clock(LIMITS[i])+'</em><span>'+(i===3?'Crown &amp; Cape':REWARDS[i]+' tickets')+'</span></button>').join('')+
    '<p class="reward"><strong>Extreme exclusive</strong> · Blue and red Tidal Sovereign Crown &amp; Cape</p>'+
-   '<div class="row"><button data-do="close">Back</button><button class="hot" data-do="buy">Enter for '+FEES[tier]+' tickets</button></div></section>',true)
+   '<div class="row"><button data-do="close">Back</button><button class="times" data-do="times">Fastest Times</button><button class="hot" data-do="buy">Enter for '+FEES[tier]+' tickets</button></div></section>',true)
  }
  function ask(){
   if(busy()||!valid())return false;
@@ -120,6 +185,12 @@ export function tidalRush(o){
  }
  function action(k){
   if(k==='ask')return ask();
+  if(state==='ranks'){
+   if(k==='close')return choose();
+   rankTier=(rankTier+(k==='prev'?3:1))%4;return times()
+  }
+  if(state==='won')return endScene(k==='closet'&&!!el.querySelector('[data-do=closet]'));
+  if(state==='select'&&k==='times'){rankTier=tier;return times()}
   if(state==='select'){
    if(k==='close')return clear();
    if(/^[0-3]$/.test(k)){tier=+k;return choose()}
@@ -128,25 +199,38 @@ export function tidalRush(o){
     id=crypto.randomUUID();
     expire=performance.now()+16500;
     set('pending','<section><b>TYDAL RUSH</b><p>Checking your entry…</p></section>',true);
-    if(!send({t:'tidal6812',op:'start',id,tier,course:6814,fee:FEES[tier]}))back('Reconnect before entering TYDAL RUSH.')
+    if(!send({t:'tidal6812',op:'start',id,tier,course:6816,fee:FEES[tier]}))back('Reconnect before entering TYDAL RUSH.')
    }
   }else if(state==='run'&&k==='quit'){
    send({t:'tidal6812',op:'quit',id});back('Run ended. A new '+modes[tier]+' entry costs '+FEES[tier]+' tickets.')
-  }else if(state==='submerged'&&k==='respawn'||state==='won'&&k==='close')back()
+  }else if(state==='submerged'&&k==='respawn')back()
  }
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.preventDefault();e.stopPropagation();action(b.dataset.do)}},{signal});
  function nav(code){
+  if(state==='ranks'){
+   if(code==='up'||code==='down'){
+    el.querySelector('section')?.scrollBy({top:code==='up'?-128:128,behavior:'smooth'});return
+   }
+   return action(code==='go'||code==='exit'?'close':code==='left'?'prev':'next')
+  }
+  if(state==='select'&&(code==='left'||code==='right'))return action('times');
+  if(state==='won'){
+   const prize=el.querySelector('[data-do=closet]'),close=el.querySelector('[data-do=close]');
+   if(code==='exit')return action('close');
+   if(code==='go')return action(prize&&document.activeElement!==close?'closet':'close');
+   return (prize&&document.activeElement!==close?close:prize||close).focus()
+  }
   if(state==='select'){
    if(code==='up'||code==='down'){tier=(tier+(code==='up'?3:1))%4;choose()}
    if(code==='go')action('buy');
    if(code==='exit')action('close')
   }else if(state==='submerged'&&code==='go')action('respawn');
-  else if(state==='won')action('close');
+  
   else if(state==='run'&&code==='exit')action('quit')
  }
  window.addEventListener('keydown',e=>{
   if(!state||e.repeat||state==='run'&&e.code!=='KeyQ')return;
-  const key=({ArrowUp:'up',ArrowDown:'down',Enter:'go',KeyR:'go',KeyQ:'exit'})[e.code];
+  const key=({ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'go',KeyR:'go',KeyQ:'exit'})[e.code];
   if(!key||state==='run'&&key!=='exit'||e.code==='KeyR'&&state!=='submerged')return;
   if(e.target.closest?.('input,textarea,[contenteditable=true]'))return;
   if(e.code==='Enter'&&e.target.closest?.('.tr6812 button'))return;
@@ -175,14 +259,15 @@ export function tidalRush(o){
    tick=0;batch=[];expire=0;airAge=0;fallCarry=0;
    heading=face=Math.PI/2;climb=0;
    Object.assign(origin,{x:m.x,y:m.y,z:m.z});Object.assign(steps,origin);
-   set('stairs','<aside class="ride"><div><small>'+modes[tier]+'</small>Up to the start</div><strong>'+clock(limit)+'</strong></aside>');
+   set('ladder','<aside class="ride"><div><small>'+modes[tier]+'</small>Climbing to the start</div><strong>'+clock(limit)+'</strong></aside>');
    return
   }
   if(op==='win'&&state==='check'){
-   sound.event('finish');expire=performance.now()+8000;
-   set('won','<section><b>'+modes[tier]+' &nbsp; / &nbsp; '+(tick/HZ).toFixed(2)+' seconds</b><h2>Course clear!</h2><p>'+
-    (msg.regalia?'Tidal Sovereign Crown &amp; Cape unlocked. Find both in your bag.':'You earned '+msg.reward+' tickets.')+
-    '</p><button class="hot" data-do="close">Return to the gate</button></section>',true)
+   const now=performance.now();
+   sound.event('finish');expire=now+(msg.regalia?14500:9500);
+   show=ceremony(scene,player,now);board.load(true);
+   set('won',awardView(tier,tick,msg.reward,!!msg.regalia));
+   if(globalThis.BWPad?.active?.())el.querySelector('button')?.focus()
   }
  }
  function draw(){
@@ -233,25 +318,27 @@ export function tidalRush(o){
     sound.run(false);set('fall')
    }else if(r.wet)lost();
    else if(r.finished){
-    sound.run(false);expire=now+15500;
+    r.vx=r.vy=r.vz=0;r.grounded=true;
+    sound.run(false);lock(true);expire=now+15500;
     set('check','<aside>Confirming finish…</aside>')
    }
   }
   if(state==='run')draw()
  }
  function enterSteps(now){
-  // The camera follows the walk through the opening and turns down
-  // lane one before the clock starts. No simulated pads are credited.
   const u=clamp(1-(start-now)/ascent,0,1);
-  climb=smooth(u);
-  steps.x=origin.x+(START.x-origin.x)*climb;
-  const grade=clamp((steps.x-102)/6,0,1);
-  steps.y=GATE.y+(START.y-GATE.y)*grade;
-  steps.z=origin.z+(START.z-origin.z)*smooth(clamp(climb*3,0,1));
+  const segment=(a,b)=>clamp((u-a)/(b-a),0,1);
+  const approach=smooth(segment(0,.14)),lift=segment(.14,.76),exit=smooth(segment(.745,.835)),jog=smooth(segment(.81,1));
+  climb=u;
+  steps.x=origin.x+(102.425-origin.x)*approach+.96*exit+(START.x-103.385)*jog;
+  steps.y=GATE.y+(START.y-GATE.y)*lift+.09*Math.sin(exit*Math.PI);
+  steps.z=origin.z+(START.z-origin.z)*approach;
+  ladder.mix=smooth(segment(.09,.155))*(1-smooth(segment(.745,.815)));
+  ladder.step=30*lift;
   height=steps.y;
-  heading=face=Math.PI*.5*(1-smooth(clamp((u-.68)/.32,0,1)));
+  heading=face=Math.PI*.5*(1-smooth(segment(.825,1)));
   if(now<start)return;
-  set('run','<aside><div><small></small><span></span></div><strong></strong><button data-do="quit">Quit</button></aside>');
+  set('run','<aside><div><small></small><span></span></div><strong></strong><em class="jump16"></em><button data-do="quit">Quit</button></aside>');
   sound.run(true);lock(false);draw()
  }
  function fallStep(dt,now){
@@ -262,11 +349,11 @@ export function tidalRush(o){
    if(r.y<=WATER)lost()
   }else if(state==='sink'||state==='submerged'){
    fallAge+=dt;
-   r.vy+=(-r.vy*7+(WATER-1.22-r.y)*15)*dt;
+   r.vy+=(-r.vy*7+(WATER-2.65-r.y)*15)*dt;
    r.y+=r.vy*dt;r.x=clamp(r.x+r.vx*dt,99.1,176.9);r.z=clamp(r.z+r.vz*dt,5.1,54.9);
    r.vx*=Math.exp(-4*dt);r.vz*=Math.exp(-4*dt);
   }
-  if(state==='sink'&&r.y<WATER-1.04){
+  if(state==='sink'&&r.y<WATER-2.02){
    expire=now+3000;
    set('submerged','<section class="lost"><b>Out of the running</b><p>Back to the gate in <strong>3</strong> seconds</p><button class="hot" data-do="respawn">Respawn</button></section>')
   }
@@ -274,23 +361,38 @@ export function tidalRush(o){
  function update(dt,x,z,jump){
   const now=performance.now(),t=(Number.isFinite(window.bwClock518)?window.bwClock518+now:Date.now())/1000;
   const dist=Math.hypot(m.x-GATE.x,m.z-GATE.z);
+  if(dist<37&&!r)board.load();
+  if(!el.hidden&&state!=='fade')bindings();
+  if(show){
+   show.tick(now);face+=angle(-Math.PI/2,face)*(1-Math.exp(-dt*6))
+  }
   if(dist<20&&now>=lastWarm){sound.warm();lastWarm=now+20000}
   if(!state){
    const on=valid();
-   if(on!==near){near=on;set('',near?'<button class="go" data-do="ask"><span class="key">E</span> Enter Tydal Rush</button>':'')}
+   if(on!==near){near=on;set('',near?'<button class="go" data-do="ask"><span class="key"></span> Enter Tydal Rush</button>':'')}
   }else if(expire&&now>=expire){
-   back(['won','submerged'].includes(state)?'':'Could not confirm the run. Check your ticket balance.')
-  }else if(state==='stairs'){
+   if(state==='won')endScene(false);
+   else if(state==='fade'){
+    const curtain=veil;veil=null;
+    back();
+    const fade=curtain.animate?.([{opacity:1},{opacity:0}],{duration:480,fill:'forwards'});
+    if(fade)fade.onfinish=()=>curtain.remove();else curtain.remove();
+    if(toCloset)globalThis.bwRushCloset6816?.()
+   }else back(state==='submerged'?'':'Could not confirm the run. Check your ticket balance.')
+  }else if(state==='ladder'){
    enterSteps(now);
    if(state==='run')run(now,x,z,jump)
   }else if(state==='run')run(now,x,z,jump);
   else if(state==='fall'||state==='sink'||state==='submerged'){
    fallCarry+=Math.min(.10,dt);
    while(fallCarry>=dtStep){fallStep(dtStep,now);fallCarry-=dtStep}
-   if(state==='submerged')el.querySelector('strong').textContent=Math.ceil((expire-now)/1000)
+   if(state==='submerged')el.querySelector('strong').textContent=clamp(Math.ceil((expire-now)/1000),1,3)
   }
   marker.visible=state==='run';
-  if(marker.visible)marker.position.set(r.target.x,r.target.y+.067,r.target.z);
+  if(marker.visible){
+   marker.position.set(r.target.x,r.target.y+.067,r.target.z);
+   marker.rotation.set(-Math.atan(r.target.sz||0),0,Math.atan((r.target.sx||0)/Math.hypot(1,r.target.sz||0)),'YXZ')
+  }
   // A spectator only observes the shared wall clock. Remote packets
   // carry poses, never a tier or a multiplier for this client's meshes.
   const watching=remote.size>0;
@@ -298,9 +400,9 @@ export function tidalRush(o){
   const interval=active||watching?0:dist<50?1000/15:1000/4;
   if(active||dist<185||watching){
    if(now-lastArt+.1>=interval){
-    const phase=!r?t:state==='stairs'?seed/HZ+(now-start)/1000:
+    const phase=!r?t:state==='ladder'?seed/HZ+(now-start)/1000:
      (seed+(state==='run'?tick:(now-start)*HZ/1000)*r.rate)/HZ;
-    art.tick(phase,t);lastArt=now
+    art.tick(phase,t,r?.rate??1);lastArt=now
    }
   }
   splashes.tick(dt);sound.frame(r);
@@ -317,8 +419,14 @@ export function tidalRush(o){
    if(j?.doll)a.model.group.userData.tidalDoll=j.doll;
    else delete a.model.group.userData.tidalDoll
   }
+  if(local&&a.model?.group){
+   const data=a.model.group.userData;
+   if(state==='ladder'&&ladder.mix)data.rushPose6816=ladder;
+   else if(show)data.rushPose6816=show.pose;
+   else delete data.rushPose6816
+  }
   if(!j)return;
-  if(local&&state==='stairs')return {walk:Math.min(5,climb*48,(1-climb)*48),air:{flying:false,v:0,age:0,lift:0,land:0}};
+  if(local&&state==='ladder')return {walk:Math.min(5,climb*48,(1-climb)*48)*(1-ladder.mix),air:{flying:false,v:0,age:0,lift:0,land:0}};
   const air=local?!j.grounded:j.goal.air;
   const vy=local?j.vy:(j.goal.vy||0);
   const age=local?airAge:Math.max(0,(performance.now()-j.takeoff)/1000)||0;
@@ -337,18 +445,20 @@ export function tidalRush(o){
  function place(cam,dt){
   for(const [who,a] of remote)move(others.get(who),a,a.yaw);
   if(!r)return false;
-  const climbing=state==='stairs',body=climbing?steps:r;
+  const climbing=state==='ladder',body=climbing?steps:r;
   move(player,body,face);
+  if(show){show.draw(cam,r,performance.now(),lastRaceLens);return true}
   const s=Math.sin(heading),c=Math.cos(heading);
   const lost=r.hit||r.wet,drag=r.wet?.66:1;
   height+=(body.y-height)*(1-Math.exp(-dt*(lost?9:5.4)));
   const back=(cam.aspect<.85?6.95:5.45)*drag;
-  const onStairs=climbing?1-smooth(clamp((climb-.65)/.34,0,1)):0;
+  const onLadder=climbing?1-smooth(clamp((climb-.77)/.22,0,1)):0;
   // Keep the lens below the marquee until it clears the back edge,
   // then ease out to race distance as we turn on the top landing.
-  const offset=back+(3.23-back)*onStairs;
-  cam.position.set(body.x-s*offset,height+(lost?3.5:3.8)-onStairs*1.02,body.z+c*offset);
-  cam.lookAt(body.x+s*1.33,height+.52+onStairs*.93,body.z-c*1.33);cam.updateMatrixWorld();
+  const offset=back+(3.23-back)*onLadder;
+  cam.position.set(body.x-s*offset,height+(lost?3.5:3.8)-onLadder*1.02,body.z+c*offset);
+  cam.lookAt(body.x+s*1.33,height+.52+onLadder*.93,body.z-c*1.33);cam.updateMatrixWorld();
+  lastRaceLens.position.copy(cam.position);lastRaceLens.quaternion.copy(cam.quaternion);
   return true
  }
  function restore(){

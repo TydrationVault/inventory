@@ -325,11 +325,12 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   if(!g||document.hidden){held=null;return}
   const keys=g.buttons.map(b=>b?.pressed),press=k=>keys[k]&&held&&!held[k];
   if(!held){held=keys;if(padMode&&root.activeElement?.matches('button'))root.activeElement.classList.add('pad');return}
+  const stick=window.BWPad.direction(g,'sandContest');
   if(press(1))back();
   else if(press(0)){if(root.activeElement)root.activeElement.click();else focus(1,true)}
   else if(press(4)||press(5))browse(press(4)?-1:1);
-  else if(press(12)||press(14))focus(-1,true);
-  else if(press(13)||press(15))focus(1,true);
+  else if(press(12)||press(14)||stick==='up'||stick==='left')focus(-1,true);
+  else if(press(13)||press(15)||stick==='down'||stick==='right')focus(1,true);
   if(dead||editing)return;
   if(page>=2)el(page===3?'rows':'rules').scrollTop+=Math.abs(g.axes[3])>.2?g.axes[3]*9:0;
   else if(!loading&&Math.abs(g.axes[2])>.2)view?.turn(g.axes[2]*.05);

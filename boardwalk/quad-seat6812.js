@@ -102,7 +102,8 @@ export function quadSeats6812(o,base){
    const name=actor(s?s.owner:near)?.username||'ATV';
    const seconds=s?Math.ceil((s.until-now)/1000):0;
    const clock=seconds>0?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'Overtime';
-   const label=(o.pad()?'':'E · ')+(s?'Hop off · '+name+' · '+clock:'Ride with '+name+' · Free');
+   const key=globalThis.BWPad?.hint('interact','E')??'E';
+   const label=(key?key+' · ':'')+(s?'Hop off · '+name+' · '+clock:'Ride with '+name+' · Free');
    if(prompt.textContent!==label)prompt.textContent=label
   }
   return base.step(dt,x,z,jump,yaw)

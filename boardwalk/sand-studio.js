@@ -664,8 +664,16 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   if(!e.deltaMode&&Math.abs(wheelTravel)<36)return;
   wheelTravel=0;rotatePiece(delta<0?-1:1)
  },{passive:false,signal:ac.signal});
- $('#rotate').title='Rotate piece • Wheel or Q / E';
- $('#move').title='Edit piece • M';$('#delete').title='Remove piece • Delete';
+ function toolHints(){
+  const label=(action,key)=>padMode?padName(bound(action)):coarse?'':key;
+  const suffix=text=>text?' • '+text:'';
+  $('#rotate').title='Rotate piece'+suffix(padMode?[label('turnleft'),label('turnright')].join(' / '):coarse?'':'Wheel or Q / E');
+  $('#move').title='Edit piece'+suffix(label('edit','M'));
+  $('#delete').title='Remove piece'+suffix(label('erase','Delete'));
+  canvas.setAttribute('aria-label',padMode?'Aim with the left stick. '+padName(0)+' to place. D-pad for tools.':
+    coarse?'Tap the sand to place.':'Aim with the arrows. Rotate with the wheel or Q and E. Place with Space.')
+ }
+ toolHints();
  click('move',()=>{edit=!edit;sel=-1;cursor=padMode;focus(null);sync(false);tip()});
  click('place',()=>{if(edit){$('#move').click();return}add(keyX,keyZ);focus(null)});
  click('try',practiceStep);click('skip',endLesson);click('help',()=>startLesson(true));
@@ -801,7 +809,7 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
  on(window,'bwinputchange',()=>{
   if(killed)return;
   coarse=window.BWPad?.mode()==='touch';
-  padMode=window.BWPad?.mode()==='pad';
+  padMode=window.BWPad?.mode()==='pad';toolHints();
   if(padMode){cursor=true;pointerAt();if(padFocus)focus(padFocus)}
   else padFocus?.classList.remove('pad');
   tip()

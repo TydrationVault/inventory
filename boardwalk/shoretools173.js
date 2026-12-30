@@ -184,7 +184,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  const sand=treasureSand;
  const ok=(flying=!!flight)=>!signal.aborted&&!document.hidden&&available(flying);
  const touch=matchMedia('(pointer: coarse)');
- const flyHelp=()=>touch.matches?'Drag to look · Pinch to zoom · Hold Up or Down':'Fly · WASD · Space / C · Shift boost · Scroll zoom · Enter to spawn';
+ const flyHelp=()=>BWPad.active()?'Fly · '+BWPad.prompt('jump')+' / '+BWPad.prompt('crouch')+' height · '+BWPad.prompt('jog')+' boost · '+BWPad.prompt('zoomin')+' / '+BWPad.prompt('zoomout')+' zoom':touch.matches?'Drag to look · Pinch to zoom · Hold Up or Down':'Fly · WASD · Space / C · Shift boost · Scroll zoom · Enter to spawn';
  // Touch flight gets sustained vertical input instead of single-frame jumps.
  const lift=node('div','','flyLift6815');
  let finger=null,vertical=0;
@@ -205,6 +205,15 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   clearTimeout(pending?.timeout);pending=null;spawn.disabled=false;
   if(message)status.textContent=message
  }
+ function toolKeys(){
+  if(!flight&&!hunt)return;
+  const tag=name=>BWPad.active()?' · '+BWPad.prompt(name):'';
+  spawn.textContent='Spawn Avatar Here'+tag('interact');
+  stop.textContent=(hunt?'Stow':'Return')+tag('back');
+  dig.textContent='Dig'+tag('jump');
+  if(flight&&!pending)status.textContent=flyHelp()
+ }
+ window.addEventListener('bwinputchange',toolKeys,{signal});
  function request14(){
   if(!flight||pending||!ok())return;
   const target=flyGround(flight.at,player.model?.clearance||2.1);
@@ -233,7 +242,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   if(message)report(message)
  }
  function show(mode){
-  input.resetRide();root.dataset.shore173=mode;hud.hidden=false;spawn.hidden=mode!=='flight';dig.hidden=mode!=='hunt';dig.disabled=true;stop.textContent=mode==='hunt'?'Stow':'Return';
+  input.resetRide();root.dataset.shore173=mode;hud.hidden=false;spawn.hidden=mode!=='flight';dig.hidden=mode!=='hunt';dig.disabled=true;stop.textContent=mode==='hunt'?'Stow':'Return';toolKeys();
  }
  async function fly(){
   if(flight){end();return}
@@ -353,8 +362,8 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  function start(h){
   if(globalThis.BWActivities?.deny('detect',report))return;
   end();if(!ok()||m.y>.25||!sand(m.x,m.z)||!sweepSite687(m.x,m.z))return report('Stand on dry beach sand, then choose your detector in Backpack → Gear.');
-  show('hunt');status.textContent='Starting sweep…';
-  hunt={tier:h.tier,u:0,v:1,toU:0,toV:1,tone:0,next:0,msg:0,seq:++seq};sample('begin')
+  status.textContent='Starting sweep…';
+  hunt={tier:h.tier,u:0,v:1,toU:0,toV:1,tone:0,next:0,msg:0,seq:++seq};show('hunt');sample('begin')
  }
  function step(dt,x,z,dx,dy,jog,jump){
   if(!flight&&!hunt)return;
@@ -378,7 +387,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   if(!g.busy&&now>=g.nextScan)sample('scan');
   if(now>=g.next){audio.ping173?.(g.tier,g.tone,g.deep);g.next=now+[1140,820,572,375,220,128][g.tone]}
   dig.disabled=!g.ready;
-  if(now>g.msg){const message=g.ready?(matchMedia('(pointer:fine)').matches?'Locked · Space to dig':'Signal locked'):g.tone===5?(g.cooldown?'Hold · '+g.cooldown+'s':'Hold steady'):g.tone?(g.deep?'Deep ':'')+'Signal '+'▰'.repeat(g.tone)+'▱'.repeat(5-g.tone):'Sweep slowly';
+  if(now>g.msg){const message=g.ready?(BWPad.active()?'Locked · '+BWPad.prompt('jump')+' to dig':matchMedia('(pointer:fine)').matches?'Locked · Space to dig':'Signal locked'):g.tone===5?(g.cooldown?'Hold · '+g.cooldown+'s':'Hold steady'):g.tone?(g.deep?'Deep ':'')+'Signal '+'▰'.repeat(g.tone)+'▱'.repeat(5-g.tone):'Sweep slowly';
    if(status.textContent!==message)status.textContent=message
   }
  }
@@ -406,7 +415,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   for(const [id,s] of peers)if(s.until<performance.now())peers.delete(id)
  }
  signal.addEventListener('abort',()=>{end();hud.remove();for(const r of rigs.values())r.dispose();rigs.clear();peers.clear()},{once:true});
- return {start,fly,end,ack14,display,step,camera,pose,visual,resetVisual,receive,
+ return {start,fly,end,spawnPad:request14,ack14,display,step,camera,pose,visual,resetVisual,receive,
   get looking(){return looking||!!input.freeLook},get flying(){return !!flight},get scanning(){return !!hunt},
   get packet(){return hunt?.session?{tier:hunt.tier,u:hunt.u,v:hunt.v}:null},
   range(far){if(!flight)return far;flight.far=far;return Math.max(1300,far)},

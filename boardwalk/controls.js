@@ -170,9 +170,9 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const jumpHint=touch&&!boostMode?BWPad.hint('jump','Space',pad):'';
   const key=climb&&BWPad.hint('jump','Space',pad);
   const action=climb==='rail'?'Jump to Rail':climb==='jump'?'Jump to Dock':climb==='dock'?'Climb Dock':'Climb Ladder';
-  const jumpText=climb?(touch?action:'Press '+(key&&key!=='Space'?key:'E / Space')+' to '+action):label+(jumpHint?' · '+jumpHint:'');
+  const jumpText=climb?(touch&&BWPad.mode()!=='pad'?action:'Press '+(key&&key!=='Space'?key:'E / Space')+' to '+action):label+(jumpHint?' · '+jumpHint:'');
   if(caption.textContent!==jumpText){caption.textContent=jumpText;button.setAttribute('aria-label',jumpText)}
-  const bind=wet&&BWPad.hint('crouch','C',pad),txt=!touch?'Press '+(bind||'C')+' to Dive':bind?'Dive · '+bind:'↓ Dive';
+  const bind=wet&&BWPad.hint('crouch','C',pad),txt=!touch&&BWPad.mode()!=='touch'?'Press '+(bind||'C')+' to Dive':bind?'Dive · '+bind:'↓ Dive';
   if(wet&&dive.textContent!==txt)dive.textContent=txt;
   const tap=diveTap;diveTap=false;
   return !wet||paused?0:jumpID!==null||pressed.has('Space')||BWPad.pressed('jump',pad)?1:down||pressed.has('KeyC')||BWPad.pressed('crouch',pad)?-1:tap?-2:0
@@ -453,7 +453,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if(pad){
    const live=name=>{
     const button=BWPad.button(name);
-    return !(atv&&atvPad(button)||ski&&(button===6||button===7))&&!punchReserved(button)&&BWPad.pressed(name,pad)
+    return !(atv&&atvPad(button)||ski&&(name==='zoomin'||name==='zoomout'))&&!punchReserved(button)&&BWPad.pressed(name,pad)
    };
    const b=!atv&&live('menu'),south=live('jump'),j=live('jog'),low=live('crouch');
    const closer=live('zoomin'),farther=live('zoomout');
@@ -502,7 +502,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
      if(!weightAxis&&!thumb)weightAxis=-radial(0,a[1],d)[1];
      const steer=Math.max(0,Math.abs(a[0]||0)-d)/Math.max(.12,.72-d);
      if(!thumb&&!mx)mx=Math.sign(a[0]||0)*Math.min(1,steer*(1.35-.35*Math.min(1,steer)));
-     if(!thumb&&!my)my=buttonValue(pad.buttons?.[6])||-buttonValue(pad.buttons?.[7]);
+     if(!thumb&&!my)my=buttonValue(pad.buttons?.[BWPad.button('zoomin')])||-buttonValue(pad.buttons?.[BWPad.button('zoomout')]);
      padCarve=!thumb&&!!(mx||my);
     }else{mx+=j;my+=k}
    }

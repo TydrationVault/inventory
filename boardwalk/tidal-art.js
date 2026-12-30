@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
-import {WATER,PADS,STAGES,FINISH_TILE,SWEEPS,PUNCHES,SWINGS,SWING_LENGTH,padPose,punchZ,sweepAngle,swingAngle} from './tidal-sim.js';
+import {WATER,PADS,STAGES,FINISH_TILE,SWEEPS,PUNCHES,SWINGS,SWING_LENGTH,padPose,punchZ,sweepAngle,swingAngle,ripEdge,gust} from './tidal-sim.js';
 const {sin,cos,PI,hypot}=Math,half=PI/2;
 const red=0xf41636,berry=0x9a0f38,blue=0x165bf0,deep=0x163591,ink=0x082342,teal=0x12cbe1,
  white=0xfafff6,gold=0xffbe19,silver=0x9ab9cf,steel=0x45617f,lime=0xa6f728;
@@ -251,7 +251,7 @@ export function tidalArt(scene,signal){
   'outgoingLight+=vec3(.092)*pow(max(dot(normal,normalize(vec3(.15,.91,.51))),0.),28.);\n#include <opaque_fragment>')
  };
  const tx=new T.Group(),mix=tx.matrix.clone(),Y=new T.Vector3(0,1,0),dir=new T.Vector3();
- let rig=null;
+ let rig=null,activeRate=1;
  function animate(fn){
   const obj=new T.Group();
   updates.push(t=>{fn(obj,t);obj.updateMatrix()});rig=obj
@@ -274,6 +274,7 @@ export function tidalArt(scene,signal){
   tx.quaternion.setFromUnitVectors(Y,dir.normalize());add('can',c)
  }
  function post(x,z,h,y=.12,d=.45){
+  if(y<.2)can(x,(y-3.5)/2,z,d,y+3.5,steel);
   can(x,(y+h)/2,z,d,h-y,silver);
   can(x,y+.25,z,d*2,.52,ink);can(x,y+.49,z,d*2.13,.13,gold);
   can(x,h-.16,z,d*1.51,.38,ink);can(x,h-.28,z,d*1.54,.093,teal)
@@ -288,21 +289,21 @@ export function tidalArt(scene,signal){
  // Split the tile bed and wall at the entrance so the walk remains dry,
  // including on low camera angles below the transparent water surface.
  const banks=[[4,gateZ-1.89],[gateZ+1.89,56]];
- box(140.53,.042,30,74.94,.102,52,0x007299);
- for(const [a,b] of banks)box(100.53,.042,(a+b)/2,5.06,.102,b-a,0x007299);
+ box(140.53,-3.508,30,74.94,.102,52,0x007299);
+ for(const [a,b] of banks)box(100.53,-3.508,(a+b)/2,5.06,.102,b-a,0x007299);
  for(let j=0;j<=40;j++){
   const x=98+2*j;
-  if(x>103)box(x,.1,30,.056,.025,51.67,0x069abc);
-  else for(const [a,b] of banks)box(x,.1,(a+b)/2,.056,.025,b-a,0x069abc)
+  if(x>103)box(x,-3.45,30,.056,.025,51.67,0x069abc);
+  else for(const [a,b] of banks)box(x,-3.45,(a+b)/2,.056,.025,b-a,0x069abc)
  }
  for(let j=0;j<=26;j++){
   const z=4+2*j,l=Math.abs(z-gateZ)<1.89?103.08:98.17;
-  box((l+177.83)/2,.1,z,177.83-l,.025,.056,0x069abc)
+  box((l+177.83)/2,-3.45,z,177.83-l,.025,.056,0x069abc)
  }
  function wallStrip(a,b,k,along){
   const length=b-a,n=Math.round(length/2),pitch=length/n;
   const blockAt=(at,y,w,h,d,color)=>along?box(at,y,k,w,h,d,color):box(k,y,at,d,h,w,color);
-  for(const [y,h,c,d] of [[.62,1.36,deep,.38],[.26,.28,ink,.415],[.94,.09,teal,.417],[1.29,.17,white,.42],[1.52,.32,blue,.5]])
+  for(const [y,h,c,d] of [[-1.125,4.85,deep,.38],[.26,.28,ink,.415],[.94,.09,teal,.417],[1.29,.17,white,.42],[1.52,.32,blue,.5]])
    blockAt((a+b)/2,y,length,h,d,c);
   for(let i=0;i<n;i++){
    blockAt(a+pitch*(i+.5),1.51,pitch-.065,.361,.534,i%2?white:along?red:blue);
@@ -321,26 +322,35 @@ export function tidalArt(scene,signal){
   }
   tube(99.2,2.62,z,177.24,2.62,z,.087,ink)
  }
- // The shared beach deck extends through the gate to the first riser.
- const start=PADS[0],rise=start.y-.027,steps=36,run=6;
- const slope=Math.atan2(rise,run);
+ // Ladder rails pass through the top deck for a continuous handhold.
+ const landingY=PADS[0].y,ladderX=102.8;
  for(const s of [-1,1]){
-  const z=gateZ+s*1.8;
-  box(100.56,.745,z+s*.14,5.13,1.57,.246,ink);
+  const z=gateZ+s*1.8,u=gateZ+s*.428;
+  box(100.56,-1,z+s*.14,5.13,5.08,.246,ink);
   box(100.56,1.56,z+s*.14,5.13,.215,.29,blue);
   led(100.56,1.485,z-s*.012,5.13,.056,.022,0x62e6ff);
-  const joint=gateZ+s*1.765;
-  box(105,4.54,joint,Math.hypot(run,rise)+.32,.266,.271,deep,0,0,slope);
-  for(let j=0;j<=6;j++)can(102+j,.556+j*rise/6,joint,.103,1.25,steel);
-  for(const v of [.5,1.08])tube(102,v,joint,108,v+rise,joint,v>.8?.138:.065,v>.8?red:silver)
+  can(ladderX,(landingY+1)/2,u,.115,landingY+1,s<0?blue:red);
+  for(let i=0;i<=9;i++){
+   can(ladderX,i+.27,u,.118,.154,white);
+   tube(ladderX,i+.3,u,103.09,i+.3,u,.075,steel)
+  }
+  tube(ladderX,landingY+1,u,103.95,landingY+1,z,.103,red);
+  tube(103.95,landingY+1,z,107.78,landingY+1,z,.103,red);
+  for(let j=0;j<=3;j++)can(103.95+j*1.27,landingY+.45,z,.088,1.1,silver);
+  post(106.92,z,landingY-.32);
+  led(105.5,landingY-.087,z,4.97,.066,.064,teal);
+  can(98.13,2.61,38.95+s*2.6,.17,3.22,steel)
  }
- box(103.055,.71,gateZ,.23,1.55,3.72,deep);
- for(let j=0;j<steps;j++){
-  const y=.027+(j+1)*rise/steps,x=102+(j+.5)*run/steps;
-  box(x,y-rise/steps*.5,gateZ,run/steps+.002,rise/steps+.01,3.56,j%2?blue:deep);
-  box(x,y-.013,gateZ,run/steps+.041,.04,3.56,white);
-  for(const s of [-1,1])led(x-.084,y-.116,gateZ+s*1.324,.021,.06,.52,j%3?0x68cdff:0xff385f)
+ box(103.055,-1,gateZ,.23,5.1,3.8,deep);
+ box(103.12,(landingY+1.5)/2,gateZ,.205,landingY-1.5,1.23,ink);
+ box(105.5,landingY-.205,gateZ,5,.41,3.59,deep);
+ box(105.5,landingY-.037,gateZ,5,.074,3.43,steel);
+ for(let i=1;i<=30;i++){
+  const y=.027+(landingY-.027)*i/30;
+  tube(ladderX,y,gateZ-.417,ladderX,y,gateZ+.417,.077,silver);
+  tube(ladderX,y,gateZ-.267,ladderX,y,gateZ+.267,.087,i%5?white:gold)
  }
+ for(let j=0;j<3;j++)chevron(104.4+j,landingY+.012,gateZ,Math.PI/2);
  // A chamfered marquee with inset illuminated rails and flared winglets.
  // Its approach-facing graphic shares the one-sided stage sign atlas.
  for(const s of [-1,1]){
@@ -424,9 +434,9 @@ export function tidalArt(scene,signal){
   }else if(kind==='spring'){
    post(X,Z,Y0-.54);
    box(X+.486,Y0-1.27,Z,1.763,.227,1.982,deep);
-   for(const s of [-1,1])can(X+.91,Y0-.831,Z+s*.708,.23,.91,steel)
+   for(const s of [-1,1])can(X+.91,Y0-.817,Z+s*.708,.23,1.03,steel)
   }else if(kind==='piston'){
-   post(X,Z,Y0-1.12,.06,.596)
+   post(X,Z,Y0-1.46,.06,.596)
   }else{
    post(X,Z,Y0-.44,.09,kind==='sweep'?.91:.644);
    if(kind==='hub'||kind==='finish'||kind==='sweep')for(const s of [-1,1]){
@@ -437,10 +447,11 @@ export function tidalArt(scene,signal){
   const cache={};
   if(kind!=='hub'&&kind!=='finish'&&kind!=='beam'&&kind!=='wall'&&kind!=='sweep'){
    animate((o,t)=>{
-    const k=padPose(p,t,cache);
+    const k=padPose(p,t,cache,activeRate);
+    if(kind==='piston')o.scale.set(k.radius*2/w,1,k.radius*2/w);
     o.position.set(k.x,k.y,k.z);
     if(kind==='roller'){o.position.y-=d/2;o.rotation.set(k.rot,0,0)}
-    else o.rotation.set(-Math.atan(k.sz),rotor?k.rot:0,Math.atan(k.sx),'YXZ')
+    else o.rotation.set(-Math.atan(k.sz),rotor?k.rot:0,Math.atan(k.sx/hypot(1,k.sz)),'YXZ')
    })
   }
   const x=rig?0:X,y=rig?0:Y0,z=rig?0:Z;
@@ -459,13 +470,14 @@ export function tidalArt(scene,signal){
     for(const s of [-1,1])chevron(x+s*.324*sin(yaw),y+.05,z+s*.324*cos(yaw),yaw,1.42)
    }
   }else if(kind==='piston'){
-   can(0,-1.11,0,.376,1.9,white);
+   can(0,-1.45,0,.376,2.41,white);
    can(0,-.395,0,w*.812,.32,ink);can(0,-.26,0,w,.31,red);
    can(0,-.148,0,w+.022,.065,white);can(0,-.057,0,w*.928,.11,blue);
    can(0,0,0,w*.74,.022,teal);
    chevron(0,.031,0,0,1.05,white)
   }else if(kind==='ball'){
    // Four sprung vinyl spheres with welded equator seams and valve caps.
+   can(0,-4.075,0,.45,1.9,white);
    can(0,-3.62,0,1.54,.647,red);can(0,-3.39,0,1.672,.155,berry);
    ball(0,-w/2,0,w,red);can(0,-w/2,0,w+.015,.052,0xcf1b34);
    can(0,-.035,0,.82,.088,0xfa3541);
@@ -518,10 +530,56 @@ export function tidalArt(scene,signal){
     for(let j=-1;j<=1;j++)chevron(.623*j,.026,0,-half,.888,kind==='spring'?ink:white);
     for(const s of [-1,1])box(0,-.041,s*(d/2-.125),w,.158,.15,white);
     if(kind==='shuttle')can(0,-.73,0,.73,.74,steel);
-    else for(const s of [-1,1])for(let j=0;j<5;j++)can(.822,-.59-j*.134,s*.708,.31,.079,gold)
+    else for(const s of [-1,1])for(let j=0;j<6;j++)can(.822,-.59-j*.135,s*.708,.31,.079,gold)
    }
   }
-  rig=null
+  rig=null;
+  if(kind==='turn'){
+   // Alternating padded rams. The tip and collider share ripEdge. The
+   // inset arrows on the face point to the free side, even mid-stroke.
+   const s=p.clear;
+   post(X,Z-s*3.42,Y0+1.13,.08,.372);
+   can(X,Y0+1.12,Z-s*3.38,.62,1.31,deep,0,half);
+   can(X,Y0+1.12,Z-s*2.82,.664,.12,teal,0,half);
+   animate((o,t)=>o.position.set(X,Y0+1.12,ripEdge(p,t,activeRate)));
+   can(0,0,-s*3.31,.354,2.19,silver,0,half);
+   box(0,0,-s*1.47,.54,2,2.94,red);
+   box(0,0,-s*2.8,.562,2.036,.26,berry);
+   box(0,0,-s*.184,.566,2.03,.181,white);
+   for(const b of [-1,1]){
+    box(0,b*.89,-s*1.48,.551,.119,2.405,berry);
+    for(const z of [.78,1.56,2.34])
+     led(-.274,b*.293,-s*z,.036,.767,.185,white,0,-b*s*.7)
+   }
+   rig=null
+  }else if(sliding){
+   // Two opposed banks of ducted fans. Bright streamers grow with
+   // the impulse and make the point of the wind change legible.
+   for(const s of [-1,1]){
+    const x=X-s*(w*.5+.885),y=Y0+.66+s*.51,z=Z-s*d*.25;
+    post(x,z,y-.38,.08,.255);
+    can(x,y,z,1.574,.828,blue,0,0,half);
+    can(x+s*.375,y,z,1.662,.204,white,0,0,half);
+    can(x+s*.484,y,z,1.436,.035,ink,0,0,half);
+    can(x+s*.557,y,z,.378,.206,gold,0,0,half);
+    animate((o,t)=>{
+     o.position.set(x+s*.523,y,z);
+     o.rotation.x=s*t*8.71
+    });
+    for(let i=0;i<3;i++)box(0,0,0,.05,1.29,.151,teal,0,i*PI/3);
+    rig=null;
+    animate((o,t)=>{
+     const wind=gust(p,z,t);
+     o.position.set(x+s*.665,y,z);
+     o.scale.x=.05+(.26+.82*(Math.abs(wind)-.64)/.36)*activeRate
+    });
+    for(let i=-1;i<=1;i++){
+     led(s*.42,i*.263,i*.18,.71,.042,.05,white);
+     led(s*.99,i*.263,i*.18,.237,.042,.05,teal)
+    }
+    rig=null
+   }
+  }
  }
  for(const h of SWEEPS){
   animate((o,t)=>{o.position.set(h.x,h.y,h.z);o.rotation.y=sweepAngle(h,t)});
@@ -588,7 +646,8 @@ export function tidalArt(scene,signal){
  }
  batches.clear();
  let initialized=false;
- function tick(seconds,realTime=seconds){
+ function tick(seconds,realTime=seconds,rate=1){
+  activeRate=rate;
   water(realTime);
   for(const step of updates)step(seconds);
   for(const {mesh,batch} of moving){

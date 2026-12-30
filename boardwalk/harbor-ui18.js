@@ -125,6 +125,10 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   for(const [id,tile] of Object.entries(rows)){
    const badge=tile.querySelector('kbd');if(!badge)continue;
    const key=pad?(padBindings[id]?map.prompt(padBindings[id],pad):''):mode==='touch'?'':bindLabels.get(id);
+   if(bindLabels.has(id)){
+    const title=tile.getAttribute('aria-label')+(key?' ('+key+')':'');
+    if(tile.title!==title)tile.title=title
+   }
    badge.hidden=!key;
    if(key)set(badge,key.replace('D-pad ','D-'));
   }
