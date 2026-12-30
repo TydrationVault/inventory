@@ -1041,7 +1041,6 @@ function style516(v,av){
    x.fx516=d.premium?(d.num>=121?3:d.num>=73?2:1):d.num>=147?1.2:.65;
    x.code516=d.num+(d.premium?0:150);
    x.e={...x.e,fx516:x.fx516};
-   if(d.id==='P059')x.fx516=x.e.fx516=0;
   }
  }
 }

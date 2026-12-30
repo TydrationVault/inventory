@@ -1,3 +1,4 @@
+import {signTexture,printLayer} from './sign-resolution.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 // All dimensions in metres. Both buildings are static. Mack, the mission
 // marker and his rotating nameplate still come from patrol515.
@@ -423,8 +424,8 @@ function towBoard688(label,cool){
   g.strokeStyle=hue;g.lineWidth=w;g.strokeText(label,0,dy)
  }
  g.fillStyle='#fff8d9';g.fillText(label,0,2);
- const map=new T688.CanvasTexture(c);map.colorSpace=T688.SRGBColorSpace;map.anisotropy=4;
- return new T688.MeshBasicMaterial({map,toneMapped:false,alphaTest:.44})
+ const map=new T688.CanvasTexture(c);map.colorSpace=T688.SRGBColorSpace;signTexture(map);
+ return printLayer(new T688.MeshBasicMaterial({map,toneMapped:false,alphaTest:.44}))
 }
 function towLanes(kit){
  const el=kit.build('Pier • Tow lanes'),z=towPostZ688;

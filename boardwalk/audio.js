@@ -1,3 +1,6 @@
+import {sunline26} from './sunline26.js';
+import {waterline} from './shore-depth20.js';
+import {coastRise689} from './terrain518.js';
 import {tidalSound} from './tidal-sound.js';
 import {voiceLines64} from './conversation64.js';
 import {voiceBank,voiceDirector} from './visitor-chatter20.js';
@@ -6,16 +9,16 @@ import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
 // Base mix gain (-1.94 dB). Apply once before each user slider, including saved settings.
 const baseTrim63=.8;
-// Shore wash builds from the sand to the outer rail. Small additional lift
-// at the three booths. No discontinuity at the old z=34 cut-off.
+// Inverse-square rolloff with a soft near field along the actual sand edge.
+// Keep ambient wash on the open water, duck it under pier activities.
 export function oceanLevel(z,playing=false,x=0){
- const u=Math.max(0,Math.min(1,(z+5)/80));
- const original=.095+.475*u*u*(3-2*u)+(playing?.055:0);
- // Keep beach volume unchanged. Ease into the quieter mix by the pier arch.
- const path=Math.min((6-Math.abs(x))/2,(z+1.4)/4.4,(centerZ-z)/3);
- const deck=(radius+3-Math.hypot(x,z-centerZ))/3;
- const pier=Math.max(0,Math.min(1,Math.max(deck,path)));
- return original*(1-.75*pier*pier*(3-2*pier))
+ const d=waterline+coastRise689(x)-z;
+ const sand=.009+.586/(1+Math.pow(Math.max(0,d)/7.8,2));
+ const offshore=1-.45*Math.min(1,Math.max(0,-d/22));
+ const u=Math.max(0,Math.min(1,(6-Math.abs(x))/2,(z+1.4)/4.4,(centerZ+radius+3-z)/3));
+ const hub=Math.max(0,Math.min(1,(radius+3-Math.hypot(x,z-centerZ))/3));
+ const deck=Math.max(u,hub);
+ return sand*offshore*(1-.67*deck*deck*(3-2*deck))*(playing?.64:1)
 }
 // One soundscape per visit. An early resume from the Enter gesture is best on iOS.
 export function soundscape(signal,settings,ctx,places=null){
@@ -46,7 +49,7 @@ export function soundscape(signal,settings,ctx,places=null){
   const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip','bob516','fish-cast5166','fish-hook5166','fish-crank5166','fish-land5166','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i),voiceBank])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','angler-hello','trainer','kai-hello','pip','bob516','fish-cast5166','fish-hook5166','fish-crank5166','fish-land5166','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i),voiceBank])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  // One short clip for the whole visit. If the first receipt beats
  // decoding, let that receipt ring only while it is still on screen.
  const bark24=load('happy-dog24').catch(()=>{});
@@ -72,6 +75,18 @@ export function soundscape(signal,settings,ctx,places=null){
   gulp.then(()=>{
    if(can()&&ac.state==='running'&&clips.slurp150&&performance.now()-now<700)
     play('slurp150',feet,0,clips.slurp150.duration,.002,.025,1,1.12)
+  })
+ }
+ const fanfare=load('bravo26').catch(()=>{});
+ function thanks26(valid){
+  const enabled=()=>!dead&&!signal.aborted&&settings.effects>0&&settings.master>0&&!settings.muted&&!document.hidden&&valid();
+  if(!enabled())return;
+  resume();
+  Promise.race([fanfare,new Promise(r=>setTimeout(r,350))]).then(()=>{
+   if(!enabled())return;
+   if(!clips.bravo26||ac.state!=='running')return unlock148(valid);
+   play('bravo26',feet,0,clips.bravo26.duration,.002,.05,1,1.26);
+   if(clips.unlock)play('unlock',feet,0,clips.unlock.duration,.005,.06,1.09,.77)
   })
  }
  const unlockReady=load('unlock').catch(()=>{});
@@ -103,7 +118,8 @@ export function soundscape(signal,settings,ctx,places=null){
   }
  }
  const last={wood:-1,sand:-1};
- let wave=0,song=0,bag=[],recent=-1;
+ let wave=0;
+ const playlist=sunline26(ac,music,signal);
  const playing=new Set();
  function play(key,bus,offset,len,fadeIn,fadeOut,rate=1,volume=1){
   const src=ac.createBufferSource(),now=ac.currentTime+.015,g=gain(bus,0);
@@ -113,7 +129,7 @@ export function soundscape(signal,settings,ctx,places=null){
   g.gain.setValueAtTime(volume,end-fadeOut);g.gain.linearRampToValueAtTime(0,end);
   playing.add(src);src.onended=()=>{playing.delete(src);src.disconnect();g.disconnect()};src.start(now,offset,len);return end
  }
- const parts=[[0,28],[26,29],[53,28],[79,32]];
+
  // Share each theme across the counter, its menu and the activity.
  // The outer band fades toward the coast. Hysteresis prevents switching
  // back and forth between neighboring games as a player turns or strafes.
@@ -489,15 +505,8 @@ export function soundscape(signal,settings,ctx,places=null){
   if(clips.surf&&t>=wave){
    wave=play('surf',surf,Math.random()*3,28+Math.random()*4,2.4,2.5,.96+Math.random()*.08)-2.42;
   }
-  // Keep the coastal bed moving under a long cast so there is a
-  // phrase ready immediately on return, even after several full loops.
-  if(clips.dunes&&t>=song){
-   if(!bag.length)bag=[0,1,2,3];
-   const ok=bag.filter(i=>i!==recent),pick=ok[Math.floor(Math.random()*ok.length)];
-   bag.splice(bag.indexOf(pick),1);recent=pick;
-   const [start,len]=parts[pick];
-   song=play('dunes',music,start,len,3,3)-2.9
-  }
+  playlist.tick(!settings.muted&&settings.master>0&&settings.music>0&&!document.hidden);
+
  }
  function step(material,speed=0,landed=false){
   const k=material==='sand'?'sand':'wood';if(dead||!clips[k]||ac.state!=='running')return;
@@ -505,11 +514,11 @@ export function soundscape(signal,settings,ctx,places=null){
   const run=landed?0:Math.max(0,Math.min(1,(speed-2.65)/2.66));
   // Fades finish before the opposite foot plants at full stride.
   play(k,feet,i+(k==='wood'?.155:.258),.33-.071*run,.007,.09,.96+.085*Math.random()+.038*run,
-    baseTrim63*(material==='street'?.46:.85)*(landed?1.08:1))
+    baseTrim63*((settings.footsteps??90)/100)*(material==='street'?.46:.85)*(landed?1.08:1))
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ac.suspend().catch(()=>{});else resume()},{signal});
  function destroy(){
-  if(dead)return;cycleSound684(null);wing684(0,0);silenceMotor();dead=true;updatePunch676();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
+  if(dead)return;playlist.stop();cycleSound684(null);wing684(0,0);silenceMotor();dead=true;updatePunch676();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
   setTimeout(()=>{for(const s of playing)s.stop();master.disconnect();if(!ctx)ac.close().catch(()=>{})},90)
  }
  // Short nonmusical water and line cues on the same effects bus as footsteps.
@@ -846,7 +855,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {preparePraise22,tidal:tidalSound(ac,master,settings,signal),cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {thanks26,preparePraise22,tidal:tidalSound(ac,master,settings,signal),cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

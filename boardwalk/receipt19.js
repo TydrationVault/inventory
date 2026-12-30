@@ -1,3 +1,4 @@
+import {burst26 as shower} from './burst26.js';
 // One receipt surface for all successful purchases. Never submit an order from here.
 function el(t,c,v){const n=document.createElement(t);n.className=c;if(v!=null)n.textContent=v;return n}
 const css=`
@@ -12,7 +13,18 @@ const css=`
 #bw .receipt19.rich20{border:2px solid #ffe7a2;box-shadow:0 12px 75px #00101ef2,0 0 38px #ffca5440}
 #bw .rich20 .gift19{background:radial-gradient(ellipse at 50% 35%,#377690,#112948 78%);border-color:#eac477c2}
 #bw .rich20 .gift19 b{font-size:17px;color:#ffe4a5}
-#bw .receipt19 .blast19{position:fixed}
+#bw .recBody19,#bw .fast19>div{position:relative;z-index:1}
+#bw .receipt19.cash26{box-shadow:0 14px 80px #030a1ac9,0 0 56px #ffca5566,0 0 0 5px #fff0be29}
+#bw .receipt19.cash26::backdrop{background:radial-gradient(ellipse at center,#2a829b70,#05142dda 80%)}
+#bw .receipt19.cash26 .recBody19{background:radial-gradient(ellipse at 50% -20%,#148f98,#133e63 47%,#071932 92%)}
+#bw .receipt19.cash26 small{color:#ffdf82;letter-spacing:.19em;font-weight:900}
+#bw .cash26 .gift19{position:relative;overflow:hidden;box-shadow:inset 0 0 30px #7fffe73d}
+@media(prefers-reduced-motion:no-preference){
+ #bw .cash26 .gift19:after{content:'';position:absolute;inset:0;background:linear-gradient(112deg,transparent 33%,#fff9cb44,transparent 64%);animation:glint26 1.6s ease-out 2 both;pointer-events:none}
+ #bw .cash26 .picture19{animation:present26 .6s ease-out both}
+}
+@keyframes glint26{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+@keyframes present26{from{transform:scale(.55) rotate(-8deg)}65%{transform:scale(1.06)}}
 #bw .receipt19::backdrop{background:#021324aa;backdrop-filter:blur(5px)}
 #bw .recBody19{border-radius:inherit;overflow:hidden;display:flex;flex-direction:column;max-height:91dvh;padding:clamp(13px,3vh,26px);box-sizing:border-box;gap:14px;text-align:center;background:radial-gradient(ellipse at 50% -22%,#338d9f,#10385a 45%,#081d34 82%)}
 #bw .recBody19>div:first-child{flex:none}
@@ -33,27 +45,17 @@ const css=`
 #bw .recActions19 .view19{background:#ffcf62;border-color:#ffea9e;color:#092338}
 #bw .receipt19 button:focus-visible,#bw .receipt19 button:hover{outline:2px solid #92ffed;outline-offset:1px}
 #bw .receipt19 button:disabled{opacity:.7}
-#bw .blast19{position:absolute;pointer-events:none;inset:0;overflow:hidden;z-index:2}
-#bw .blast19 i{position:absolute;width:8px;height:14px;top:-24px;animation:shower19 var(--time) linear var(--delay) forwards}
+
+
 #bw .fast19{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:linear-gradient(110deg,#0e5c71,#0a2146);display:flex;align-items:center;gap:12px;border-radius:18px;padding:11px 18px;width:max-content;max-width:76vw;border:1px solid #73efd7;color:white;box-shadow:0 12px 42px #06162988;z-index:90;pointer-events:none;overflow:hidden}
 #bw .fast19 strong{display:block;color:#ffdb6a;text-transform:uppercase;font:bold 13px system-ui;letter-spacing:.06em}
 #bw .fast19 .picture19,#bw .news19 .picture19{flex:none;width:46px;height:46px}
-@keyframes shower19{to{transform:translate(var(--shift),105vh) rotate3d(1,.5,.8,810deg)}}
+
 @keyframes light19{50%{box-shadow:0 0 16px 3px #ffc149be;background:#fff3a3}}
 @media(max-width:540px){#bw .gift19{width:calc(50% - 6px)}#bw .recBody19{gap:10px}#bw .recActions19 button{font-size:13px}}
-@media(prefers-reduced-motion:reduce){#bw [data-feature] .new19{animation:none}#bw .blast19 i{animation:none;top:var(--top);transform:rotate(35deg)}}`;
-const streamers23=[];
-function shower(node,n){
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)n=22;
- const wave=streamers23.pop()||el('div','blast19');wave.setAttribute('aria-hidden','true');
- for(let i=0;i<n;i++){
-  const bit=wave.children[i]||el('i','');bit.hidden=false;bit.style.cssText='left:'+Math.random()*100+'%;--shift:'+(Math.random()-.5)*240+'px;--top:'+Math.random()*99+'%;--delay:'+(Math.random()*1.85-.48)+'s;--time:'+(1.6+Math.random()*2.1)+'s;background:'+['#ffd960','#7efae1','#ff7379','#f3fbff','#f688f8'][i%5];if(!bit.parentNode)wave.append(bit)
- }
- for(let i=n;i<wave.childElementCount;i++)wave.children[i].hidden=true;
- node.append(wave);setTimeout(()=>{wave.remove();if(streamers23.length<2)streamers23.push(wave)},5100)
-}
+@media(prefers-reduced-motion:reduce){#bw [data-feature] .new19{animation:none}}`;
 // A purchase can be a service or a consumable as well as a wearable.
-function pictogram(row,host){
+export function pictogram(row,host){
  if(row.vault){
   const pic=el("img","");pic.alt=row.name;pic.style.cssText="width:100%;height:100%;object-fit:contain";
   pic.src="vault-opening/safe"+(row.vault.startsWith("premium")?"-premium":"")+".webp";
@@ -103,7 +105,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
  function banner(r){
   fast?.remove();const v=fast=el('div','fast19'),img=el('div','picture19'),a=el('div','');
   pictogram(r,img);a.append(el('strong','','Purchase complete!'),document.createTextNode(r.name+' · '+r.detail));
-  v.append(img,a);v.role='status';host.append(v);shower(v,50);sound(()=>v.isConnected);setTimeout(()=>v.remove(),3200)
+  v.append(img,a);v.role='status';host.append(v);shower(v,50,'blast19');sound(()=>v.isConnected);setTimeout(()=>v.remove(),3200)
  }
  // Keep the visual receipt independent of accessory and menu callbacks.
  function safely(fn){try{fn()}catch(e){console.warn('Checkout presentation',e?.message)}}
@@ -113,11 +115,13 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   const {shop,rows,total,detail,after}=receipt;
   const dlg=el('dialog','receipt19'),body=el('div','recBody19'),top=el('div',''),tiles=el('div','gifts19'),actions=el('div','recActions19');
   const first=rows[0],streetSale=!!shop,prior=document.activeElement;
-  const rich=total>=10000||rows.length>3;
+  const cash=receipt.cash26===true;
+  if(cash)dlg.classList.add('cash26');
+  const rich=cash||total>=10000||rows.length>3;
   if(rich)dlg.classList.add('rich20');
   const heading=el('h2','','PURCHASE COMPLETE!');
   dlg.setAttribute('aria-label','Purchase complete');dlg.append(body);
-  top.append(el('small','','✦  Congrats!  ✦'),heading,el('div','recDetail19',detail||rows.length+(rows.length===1?' item':' items')+'  •  '+Number(total).toLocaleString('en-US')+' tickets'));
+  top.append(el('small','',cash?'✦  THANK YOU!  ✦':'✦  Congrats!  ✦'),heading,el('div','recDetail19',detail||rows.length+(rows.length===1?' item':' items')+'  •  '+Number(total).toLocaleString('en-US')+' tickets'));
   const btn=(target,text,go,c='')=>{const x=el('button',c,text);x.type='button';x.onclick=go;target.append(x);return x};
   const status=el('div','recDetail19');status.role='status';status.hidden=true;
   const pics=[];
@@ -163,7 +167,9 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   safely(()=>globalThis.BWBag?.hold19?.(true));
   try{dlg.showModal()}catch{dlg.open=true}
   safely(()=>(direct||more).focus({preventScroll:true}));
-  safely(()=>shower(dlg,rich?192:108));sound(()=>dlg.isConnected);
+  safely(()=>shower(dlg,cash?300:rich?192:118,'blast19'));
+  const valid=()=>dlg.isConnected&&!signal.aborted;
+  if(cash&&audio?.thanks26)safely(()=>audio.thanks26(valid));else sound(valid);
   if(pics.length)safely(()=>renderCards(pics));
   // A hidden tab or a navigation before the first paint is not a presentation.
   let start;
@@ -189,7 +195,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
    for(const row of rows){street=street.filter(i=>key(i)!==key(row));street.push({...row,unread:true})}
   }else {
    const group=crypto.randomUUID();
-   pending.unshift(...rows.map(({name,art,symbol,detail,vault,qty})=>({name,art,symbol,vault,qty,detail:detail||order.detail,ref:crypto.randomUUID(),group,show20:!quick})));
+   pending.unshift(...rows.map(({name,art,symbol,detail,vault,qty})=>({name,art,symbol,vault,qty,detail:detail||order.detail,ref:crypto.randomUUID(),group,cash26:order.cash26===true,show20:!quick})));
    if(!quick)order={...order,presented:()=>finishGroup(group)}
   }
   save();safely(paint);quick?banner(rows[0]):show(order)
@@ -202,7 +208,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
  function resume(){
   while(missed.length){
    const group=missed.shift(),rows=pending.filter(r=>r.group===group);
-   if(rows.length)show({rows,detail:rows[0].detail||'Saved to your account',presented:()=>finishGroup(group)})
+   if(rows.length)show({rows,cash26:rows[0].cash26,detail:rows[0].detail||'Saved to your account',presented:()=>finishGroup(group)})
   }
  }
  document.addEventListener('visibilitychange',drain,{signal});

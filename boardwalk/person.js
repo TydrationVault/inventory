@@ -1,3 +1,4 @@
+import {premium26,sparks26,trainNormals26} from './starlight26.js';
 import {fingers23} from './grip23.js';
 import {coastProfile,coastOutfit,castOutfit,groundContact} from './coast-avatars.js';
 import {mastery} from './mastery.js?v=c4d75a3f08';
@@ -371,6 +372,16 @@ export async function person(avatar,signal,visitor=false){
   const tex=A.img?new T.Texture(A.img):new T.DataTexture(new Uint8Array([238,238,238,255]),1,1);
   tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
   const finish=x.design516==='P059'||x.k==='premium/royal-velvet-coat'?{VELVET659:1}:{};
+  if(!visitor&&premium26(x)){
+   finish.STARS26=1;
+   if(x.design516==='P133'&&x.k.startsWith('premium/cape-of-stars')){
+    finish.STAR_CAPE26=1;
+    attribute('normal',trainNormals26(A),3)
+   }
+   else if(slot==='top')finish.STAR_COAT26=1;
+   else if(slot==='bottom')finish.STAR_LEGS26=1;
+   else if(slot==='shoes')finish.STAR_SHOE26=1;
+  }
   if(x.city17)finish.CITY17=1;
   if(e.vaultDye21)finish.VAULT_DYE21=1;
   const mat=coastOutfit(slot,tex,{...(slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{}),...(['top','bottom','hat','shoes'].includes(slot)?{WEAVE:1}:{}),...finish},e.twoSided?T.DoubleSide:T.FrontSide,{
@@ -436,6 +447,8 @@ export async function person(avatar,signal,visitor=false){
  v.deckFloor651=floorY+.105;
  let capeFlare=0,landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
  const calm516=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ const starlit26=!visitor&&pieces.some(p=>p.mesh.material.defines.STARS26);
+ if(starlit26&&!calm516)sparks26(group,pieces,v);
  let stageInput='',surfTime=0,prone=false,standing173=false,duneOffset=0;
  let seated=0,settling=false,boardStance=0;
  // The actor's pivot stays at the waterline. Roll only the rig into the
@@ -643,5 +656,5 @@ export async function person(avatar,signal,visitor=false){
   return {pieces,scale,floorY,sample,palm,crown:out=>crown671(actor.W,r,out),skin:cfg.skin,hair:cfg.c.hairColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255),
    bones:x=>joints(actor,x.A),rigid:x=>seat(actor,x)}
  }
- return {group,dayRig,crown:out=>group.localToWorld(crown671(v.W,r,out)),voice153:["male","female"].includes(avatar?.voice22)?avatar.voice22:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,toyGrip20:gestures.toyGrip20,hand25:gestures.hand25,gripAxis23:gestures.gripAxis23,surf};
+ return {group,starlit26,dayRig,crown:out=>group.localToWorld(crown671(v.W,r,out)),voice153:["male","female"].includes(avatar?.voice22)?avatar.voice22:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,toyGrip20:gestures.toyGrip20,hand25:gestures.hand25,gripAxis23:gestures.gripAxis23,surf};
 }

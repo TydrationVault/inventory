@@ -68,6 +68,12 @@
      watching.delete(id);
      if(queued?.id===id)queued=null;
      if(!result.paid){remember(uid,id,false);return}
+     watching.set(id,token);
+     for(let i=0;i<80&&!window.bwReceipts19;i++){
+      await new Promise(resolve=>setTimeout(resolve,250));
+      if(!valid())return
+     }
+     watching.delete(id);
      settled.add(id);
      if(settled.size>32)settled.delete(settled.values().next().value);
      if(order?.id===id){order.paid=true;order.host.close()}
@@ -75,11 +81,11 @@
      const vault=result.kind==="vault"?"paid":vaults.includes(result.kind)?result.kind:null;
      if(uid!==api.me()||!visit()?.inside)return;
      const label=result.kind==="tickets"?"tickets":hub.names(result.kind==="vault"?"paid":result.kind)+" Vault"+(result.qty===1?"":"s");
-     if(window.bwReceipts19)window.bwReceipts19.record({id:"shop600:"+id,detail:vault?"Saved in My Bag · Vaults":"Added to your account",rows:[{vault,qty:result.qty,
+     if(window.bwReceipts19)window.bwReceipts19.record({id:"shop600:"+id,cash26:true,detail:vault?"Saved in My Bag · Vaults":"Added to your account",rows:[{vault,qty:result.qty,
       name:num(result.qty)+" "+label,art:result.kind==="tickets"?"ticket":null,symbol:result.kind==="tickets"?"🎟️":"🔐"}]});
      else if(vault)window.bwVaults21.fallback(vault,result.qty);
      else toast("Added "+num(result.qty)+" "+label+"!",true);
-     remember(uid,id,false);
+     if(window.bwReceipts19)remember(uid,id,false);
      for(const fn of [sync,()=>window.BWBag.refresh(),()=>state()?.refresh()])Promise.resolve().then(()=>{if(uid===api.me())return fn()}).catch(()=>{});
      track("credited",result.kind,result.qty);
      if(current?.open)current.redraw?.();return

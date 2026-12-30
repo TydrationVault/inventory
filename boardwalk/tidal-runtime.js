@@ -361,7 +361,8 @@ export function tidalRush(o){
  function update(dt,x,z,jump){
   const now=performance.now(),t=(Number.isFinite(window.bwClock518)?window.bwClock518+now:Date.now())/1000;
   const dist=Math.hypot(m.x-GATE.x,m.z-GATE.z);
-  if(dist<37&&!r)board.load();
+  // Load while the player is still on the pier. The request is coalesced and cached.
+  if(dist<145&&!r)board.load();
   if(!el.hidden&&state!=='fade')bindings();
   if(show){
    show.tick(now);face+=angle(-Math.PI/2,face)*(1-Math.exp(-dt*6))

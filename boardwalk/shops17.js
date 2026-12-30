@@ -97,9 +97,44 @@ const style=`
  #bw .s17 .add19{position:sticky;bottom:-10px;background:#0d2840;padding:5px 0}
 }
 
+#bw .boutique17:has(.catalog26) .bw-card{width:min(96vw,878px);max-width:878px}
+#bw .s17.catalog26{grid-template-columns:minmax(0,1fr);gap:10px}
+#bw .catalog26 .switch26{display:grid;gap:6px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#bw .catalog26 .switch26 button{font-size:13px;padding:6px;line-height:1.15;min-height:40px}
+#bw .catalog26 .rack26{display:grid;max-height:min(56svh,570px);grid-template-columns:repeat(4,minmax(0,1fr));overflow:auto;overscroll-behavior:contain;grid-auto-rows:max-content;gap:9px;padding:5px;scroll-padding:6px;align-content:start}
+#bw .catalog26 .rack26 button{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:5px;padding:5px 5px 9px;background:linear-gradient(#214461,#102844);border-color:#42617b;transition:background .16s,border-color .16s}
+#bw .catalog26 .rack26 button:is(:hover,:focus-visible){border-color:#80f6d7;background:#18575f}
+#bw .catalog26 .rack26 button b{padding:3px 4px;line-height:1.23}
+#bw .catalog26 .rack26 small{padding:0 4px;color:#ffdb84;margin-top:auto;font-size:13px}
+#bw .catalog26 figure{background:radial-gradient(ellipse at 50% 60%,#497490,#213d61 86%);width:100%;flex:none;aspect-ratio:304/276;display:grid;place-items:center;overflow:hidden;border-radius:8px}
+#bw .catalog26 figure i{width:28px;height:28px;border-radius:50%}
+#bw .catalog26 canvas,#bw .s17 .photo26 canvas{width:100%;display:block}
+#bw .s17 .card17:has(.photo26){grid-template-columns:55px minmax(0,1fr) auto}
+#bw .s17 .photo26{aspect-ratio:304/276;background:#244764;border-radius:7px;display:grid;place-items:center}
+#bw .s17 .cartNote19 button.browse26{margin-left:0}
+#bw .s17 .cartNote19:has(.browse26){flex-wrap:wrap;justify-content:space-between}
+#bw .s17 .cartNote19:has(.browse26) button{padding:4px 7px}
+#bw .catalog26 .browseFoot26{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;color:#a5efdf;font-weight:700}
+#bw .catalog26 input{width:100%;max-width:100%;font-size:16px;background:#081d33;cursor:text}
+#bw .catalog26 input::placeholder{color:#b3d0e4}
+@media(max-width:700px){
+ #bw .catalog26 .rack26{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:49svh}
+ #bw .catalog26 .switch26{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #bw .catalog26 .switch26 button{font-size:12px;min-height:34px}
+ #bw .s17 .card17:has(.photo26){grid-template-columns:39px minmax(0,1fr) auto}
+}
+@media(max-height:590px){#bw .catalog26 .switch26{grid-template-columns:repeat(6,minmax(0,1fr))}#bw .catalog26 .rack26{max-height:46svh}#bw .catalog26 .switch26 button{min-height:30px}}
+
 `;
 const stock=[...products,...extras,...mirrors,...desks];
 const desc={leash:'Deploy the lead from Salty Paws gear to walk your dog. It reels in for Fetch and rides.',toy:'Equip in Salty Paws gear, then throw it for your dog to retrieve.',groom:'A 30-minute service for your active dog. The color applies to the grooming finish.',back:'Replaces your cape while worn. Remove the pack to restore it.',set:'A matching outfit with coordinated headwear, top, bottom and footwear.',bed:'A place for your dog to settle.',treat:'A reusable treat pouch for your dog.'};
+const sections26={
+ head:'Hats',accessory:'Neck & leis',top:'Shirts',tank:'Tank tops',outer:'Hoodies & jackets',back:'Backpacks',
+ shorts:'Shorts',pants:'Pants',skirts:'Skirts',dresses:'Dresses',shoes:'Shoes & sandals',set:'Outfit sets'
+};
+const department26=p=>p.area26||({hoodie:'outer',jacket:'outer',tank:'tank',skirt:'skirts',jeans:'pants',shorts:'shorts'}[p.sku])||
+ ({glasses:'accessory',hat:'head'}[p.slot])||p.slot;
+const designs26=Object.values(entry).filter(i=>i.shop==='city');
 function make(tag,text,cls=''){
  const el=document.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el
 }
@@ -219,10 +254,13 @@ export function shops17(o){
   const w=openWin({title,cls:'boutique17',node:body,onClose:()=>{if(open===w)open=null;close?.();if(spaPending)queueMicrotask(()=>{if(!open&&spaPending&&!signal.aborted){o.town?.dogs?.groom19?.(spaPending);spaPending=null}})}});
   open=w;return w
  }
- function rowCard(row,subtitle,b){
+ function rowCard(row,subtitle,b,pics){
   const node=make('div',null,'card17'),i=make('i'),n=make('div');
   i.style.setProperty('--dye',row.color);n.append(make('b',row.name),make('small',subtitle));
-  node.append(i,n,b);return node
+  if(pics&&row.shop==='city'){
+   const thumb=make('figure',null,'photo26');pics.push([row,thumb]);node.append(thumb)
+  }else node.append(i);
+  node.append(n,b);return node
  }
  function inside(shop){return Math.abs(m.x-stores[shop].x)<5.06&&m.z< -28.46&&m.z> -44.54&&Math.abs(m.y)<.4}
  function atDesk(shop){return inside(shop)&&Math.abs(m.x-stores[shop].x)<2.44&&m.z< -39.6&&m.z> -43.63}
@@ -255,7 +293,7 @@ export function shops17(o){
   if(inside(shop))node.append(button('View cart',()=>cart(shop)));
   function paint(){
    observer?.disconnect();clearInterval(interval);list.replaceChildren();counts();
-   const timers=[],ordered=rows(meId).filter(r=>r.shop===shop).sort((a,b)=>Number(!!b.unread)-Number(!!a.unread)||b.gained-a.gained);
+   const timers=[],pics=[],ordered=rows(meId).filter(r=>r.shop===shop).sort((a,b)=>Number(!!b.unread)-Number(!!a.unread)||b.gained-a.gained);
    observer=new IntersectionObserver(changes=>{
     if(!list.isConnected||document.hidden||open!==w||document.querySelector('dialog.receipt19[open]'))return;
     for(const c of changes)if(c.isIntersecting&&c.intersectionRatio>=.55&&list.contains(c.target)){
@@ -270,7 +308,7 @@ export function shops17(o){
    },{threshold:[.55]});
    const groups=shop==='city'?['unisex','female','male'].map(fit=>[
     {male:'Male fits',female:'Female fits',unisex:'Unisex'}[fit],
-    ordered.filter(row=>(window.bwFits22?.fit('city',row.sku)||'unisex')===fit)
+    ordered.filter(row=>(row.fit26||window.bwFits22?.fit('city',row.sku)||'unisex')===fit)
    ]):[
     ['Wearable Gear',ordered.filter(r=>!['toy','groom','bed','treat'].includes(r.slot))],
     ['Active Grooming Buffs',ordered.filter(r=>r.slot==='groom')],
@@ -293,7 +331,7 @@ export function shops17(o){
       }catch(e){status.textContent=e.message}finally{b.disabled=false;checking=false}
      },row.worn?'active':'');
      if(!treatment)b.setAttribute('aria-label',b.textContent+' '+row.name+' '+colorName(row.color));
-     const card=rowCard(row,colorName(row.color)+(treatment?' · Active':row.worn?toy?' · In hand':' · Equipped':''),b);card.dataset.item=rowKey(row);
+     const card=rowCard(row,colorName(row.color)+(treatment?' · Active':row.worn?toy?' · In hand':' · Equipped':''),b,pics);card.dataset.item=rowKey(row);
      if(treatment){
       const bar=make('progress');bar.max=1800000;bar.setAttribute('aria-label',row.name+' time remaining');
       card.querySelector('small').after(bar);timers.push([row.until,b,bar])
@@ -302,6 +340,7 @@ export function shops17(o){
      if(row.unread){card.classList.add('fresh23');card.querySelector('b').append(make('span','NEW','new19'));observer.observe(card)}
     }
    }
+   if(pics.length)cards19(kit,pics);
    if(seek&&ordered[0]?.unread){
     const first=Array.from(list.querySelectorAll('.fresh23')).find(n=>n.dataset.item===rowKey(ordered[0]));
     if(first)requestAnimationFrame(()=>{
@@ -329,12 +368,49 @@ export function shops17(o){
    load([meId]).then(()=>{if(open===w&&pending.has(meId)&&!loading.has(meId))list.textContent='Refreshing your purchases…'})
   }
  }
+ // The physical display opens its original product. Browse the complete
+ // collection from that product, a fitting room or the cashier.
+ function browseButton(p){
+  return button('Browse '+designs26.length+' styles',()=>catalog26(p?department26(p):'top'),'browse26 active')
+ }
+ function catalog26(area){
+  const node=make('div',null,'s17 catalog26'),nav=make('div',null,'switch26'),rack=make('div',null,'rack26');
+  const w=sheet('city','City N Surf',node);if(!w)return;
+  const foot=make('div',null,'browseFoot26'),count=make('span'),search=make('input');
+  foot.append(count,button('Cart ('+carts.city.length+')',()=>cart('city'),'gold'));
+  search.type='search';search.placeholder='Search all '+designs26.length+' styles';search.setAttribute('aria-label',search.placeholder);
+  rack.dataset.padScroll='';count.setAttribute('aria-live','polite');
+  node.append(nav,search,rack,foot);
+  function paint(){
+   const query=search.value.trim().toLowerCase();
+   for(const child of nav.children){
+    const active=!query&&child.dataset.area===area;
+    child.classList.toggle('active',active);child.setAttribute('aria-pressed',String(active))
+   }
+   const pics=[],items=designs26.filter(p=>query?(p.name+' '+sections26[department26(p)]).toLowerCase().includes(query):department26(p)===area);
+   rack.replaceChildren();rack.scrollTop=0;
+   for(const p of items){
+    const tile=button('',()=>item(p)),preview=make('figure');
+    const fit=p.fit26==='female'?' · Female fit':'';
+    tile.dataset.sku=p.sku;tile.append(preview,make('b',p.name),make('small',money(p.price)+fit));
+    rack.append(tile);pics.push([p,preview])
+   }
+   count.textContent=(query?'Matches':sections26[area])+' · '+items.length;
+   if(pics.length)cards19(kit,pics);
+   else rack.append(make('p','No matching styles.'))
+  }
+  for(const [key,label] of Object.entries(sections26)){
+   const tab=button(label,()=>{area=key;search.value='';paint()});
+   tab.dataset.area=key;nav.append(tab)
+  }
+  search.oninput=paint;paint()
+ }
  function fittingRoom(){
-  const node=make('div',null,'s17'),stage=make('figure',null,'turntable'),items=carts.city.filter(r=>r.price>=4000);
-  const help=make('p',items.length?'Preview the premium pieces in your cart together. The latest choice for each slot takes priority.':'See your current look here. Add a premium piece to your cart to try it on with your outfit.');
+  const node=make('div',null,'s17'),stage=make('figure',null,'turntable'),items=carts.city.slice();
+  const help=make('p',items.length?'Preview the pieces in your cart together. The latest choice for each slot takes priority.':'See your current look here. Add a piece to your cart to try it on with your outfit.');
   let model,trying=!!items.length;
   const toggle=button('My outfit',()=>{trying=!trying;render()},'active');
-  node.append(stage,help,strip(button('Close',()=>w.close()),button('Wardrobe',()=>{w.close();window.BW6?.avatar()}),...(items.length?[toggle]:[])));
+  node.append(stage,help,strip(button('Close',()=>w.close()),browseButton(),button('My Character',()=>{w.close();window.BW6?.avatar()}),...(items.length?[toggle]:[])));
   const w=sheet('city','Fitting room',node,()=>model?.end());if(!w)return;
   model=inspect19(stage,kit,{shop:'city',mirror:true},o,()=>gear(meId));
   function render(){toggle.textContent=trying?'Show saved outfit':'Try on cart';model.dye('',true,trying?items:[])}
@@ -342,7 +418,7 @@ export function shops17(o){
  }
  function item(p,previous){
   const shop=p.shop,items=carts[shop],node=make('div',null,'s17 inspect19'),info=make('p'),stage=make('figure',null,'turntable');
-  const choice=make('div',null,'choice19'),premium=p.price>=4000;
+  const choice=make('div',null,'choice19'),premium=shop==='city'||p.price>=4000;
   let model,trying=false,current=p.color;
   info.role='status';
   const buy=button(previous?'Save color':'Add to Cart',()=>{
@@ -363,10 +439,13 @@ export function shops17(o){
    w.close();notice(p.name+' added · '+items.length+' in cart · '+money(items.reduce((a,b)=>a+b.price,0))+' · Pay at the cashier')
   },'gold');
   const line=make('div',items.length+' in cart · '+money(items.reduce((a,b)=>a+b.price,0)),'cartNote19');
-  line.append(button('Cart',()=>cart(shop)));
+  if(shop==='city'){
+   line.replaceChildren(browseButton(p));
+   line.append(button('Cart ('+items.length+')',()=>cart(shop)))
+  }else line.append(button('Cart',()=>cart(shop)));
   const actions=make('div',null,'add19');actions.append(button('Close',()=>previous?cart(shop):w.close()),buy);
-  const hint=make('p',(p.sku==='rope'?'Equip in hand for Tug-of-War or Fetch.':desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
-  if(shop==='city'&&window.bwFits22)hint.prepend(window.bwFits22.label('city',p.sku)+' · ');
+  const hint=make('p',(p.area26==='dresses'?'A coordinated top and skirt worn together.':p.sku==='rope'?'Equip in hand for Tug-of-War or Fetch.':desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
+  if(shop==='city'&&window.bwFits22)hint.prepend((p.fit26==='female'?'Female fit':window.bwFits22.label('city',p.sku))+' · ');
   node.append(strip(make('h3',p.name),make('b',money(p.price),'price')),stage,choice,hint,info,line,actions);
   const w=sheet(shop,stores[shop].name,node,()=>model?.end());if(!w)return;
   model=inspect19(stage,kit,p,o,()=>gear(meId));
@@ -382,11 +461,13 @@ export function shops17(o){
   const items=carts[shop],node=make('div',null,'s17'),list=make('div',null,'items17'),status=make('p');list.dataset.padScroll='';status.role='status';
   const w=sheet(shop,stores[shop].name+' · Cart',node);if(!w)return;
   const total=items.reduce((sum,row)=>sum+row.price,0);
+  const pics=[];
   const remove=row=>{items.splice(items.indexOf(row),1);delete tokens[shop];cart(shop)};
   for(const row of items){
    const group=strip(button('Color',()=>item(row,row)),button('Remove',()=>remove(row)));
-   list.append(rowCard(row,colorName(row.color)+' · '+money(row.price),group))
+   list.append(rowCard(row,colorName(row.color)+' · '+money(row.price),group,pics))
   }
+  if(pics.length)cards19(kit,pics);
   if(!items.length)list.append(make('p','Select a display to choose your color and add an item.'));
   const pay=button('Pay '+money(total),()=>{
    if(!atDesk(shop)||orders[shop]||!items.length)return;
@@ -413,6 +494,7 @@ export function shops17(o){
   },'gold');
   pay.disabled=!items.length||!!orders[shop];
   node.append(list,status,strip(button('My gear',()=>inventory(shop)),atDesk(shop)&&items.length?pay:button('Keep shopping',()=>w.close(),'gold')));
+  if(shop==='city')node.prepend(browseButton());
   if(!atDesk(shop)&&items.length)node.prepend(make('p','Walk to the cashier at the back to pay '+money(total)+'.'))
  }
  function show(p){
@@ -533,6 +615,7 @@ export function shops17(o){
   }
  }
  const api={
+  entry26:sku=>entry[sku],
   closet24:()=>rows(meId).filter(r=>r.shop==='city'),
   paws24:()=>rows(meId).filter(r=>r.shop==='paws'),
   equip24:equip,gallery24:pics=>cards19(kit,pics),colorName24:colorName,

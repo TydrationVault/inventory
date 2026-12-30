@@ -1,3 +1,4 @@
+import {celestial26} from './starlight26.js';
 import {printCode17} from './city-gear17.js';
 // The game, guides and visitors share the 28-joint rig. Keep the authored
 // hand poses, outfit tints, sockets and premium designs in the same draw.
@@ -24,7 +25,7 @@ export const fabric18=`
    pigment+=vec3(.036,.041,.05)*max(seam,.7*edge18);
    pigment*=1.+crease*(.021+.046*waist);
 `;
-const surfaceCode=printCode17+`
+const surfaceCode=printCode17+celestial26+`
 uniform sampler2D clothPalette;
 uniform vec4 clothTile;
 uniform vec3 base, accent;
@@ -51,10 +52,21 @@ const tintCode=`
  #ifdef VAULT_DYE21
    if(vMapUv.x<=1.5)pigment=vaultFabric21(pigment,vaultDye21);
  #endif
+ #ifdef STAR_CAPE26
+   // Join the separately painted rows of the train with one gradient.
+   if(coord.y<.45){
+    float fall=1.-smoothstep(-1.08,.14,tailorRest.y);
+    #ifdef VAULT_DYE21
+     pigment=vaultDye21*(.62+.38*fall);
+    #else
+     pigment=mix(vec3(.052,.057,.209),vec3(.208,.128,.486),fall);
+    #endif
+   }
+ #endif
  // A second mapping stays in bind space. Flattened swatch UVs are still
  // used for logos and dye, but the fabric runs across the whole garment.
  #ifdef CITY17
-   pigment=cityFabric17(pigment,tailorRest);
+   if(cityCode.x<32. || dye.a>.74)pigment=cityFabric17(pigment,tailorRest);
  #endif
  vec2 weave=vec2(tailorRest.x+.67*tailorRest.z,tailorRest.y-.23*tailorRest.z);
  // Mirror tiles so derivatives and atlas mip levels stay continuous at joins.
@@ -64,6 +76,9 @@ const tintCode=`
  vec3 finish=texture2D(roughnessMap,atTile).rgb;
  #ifdef WEAVE
 ${fabric18}
+ #endif
+ #ifdef STARS26
+  float trimWeight=trim26(coord,dye.rgb,tailorRest);
  #endif
  vec3 clothTint=mix(vec3(1.),fibres,complexion>.5?.43:.54);
  #ifdef VELVET659
@@ -84,7 +99,11 @@ const edgeCode=`
  outgoingLight+=vec3(.017,.023,.031)*edge*edge*(.61+.39*max(normal.y,0.));
  #endif
  outgoingLight+=complexion*diffuseColor.rgb*vec3(.109,.052,.043)*edge;
+ #ifdef STARS26
+ outgoingLight=prestige26(outgoingLight,pigment,coord,tailorRest,normal,normalize(vViewPosition),trimWeight);
+ #else
  outgoingLight+=enamel516(vec3(0.),pigment,coord,normal)*.63;
+ #endif
  #ifdef VELVET659
   float fleece=pow(edge,1.8)*(.18+.05*brush)+.035*(1.-facing);
   outgoingLight+=fleece*vec3(.37,.096,.225)*(max(.12,pigment.r)+.35);
@@ -125,7 +144,12 @@ export function coastOutfit(slot,texture,defines,side,uniforms,pose,ornament){
   program.fragmentShader=program.fragmentShader
    .replace('void main() {',ornament+surfaceCode+'\nvoid main() {')
    .replace('#include <map_fragment>',tintCode)
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness+(finish.g-.7)*.356,.22,1.);')
+   .replace('#include <roughnessmap_fragment>',`
+    float roughnessFactor=clamp(roughness+(finish.g-.7)*.356,.22,1.);
+    #ifdef STARS26
+      roughnessFactor=mix(roughnessFactor*.84,.24,trimWeight);
+    #endif
+   `)
    // The packing is R = microrelief, G = textile roughness. Differentiate
    // the sampled height in the same coordinates used for the woven dye.
    .replace('#include <normal_fragment_maps>',`
@@ -137,7 +161,12 @@ export function coastOutfit(slot,texture,defines,side,uniforms,pose,ornament){
      normal=perturbNormalArb(-vViewPosition,normal,gradient,faceDirection);
     #endif
    `)
-   .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*(.68+.69*finish.b);')
+   .replace('#include <metalnessmap_fragment>',`
+    float metalnessFactor=metalness*(.68+.69*finish.b);
+    #ifdef STARS26
+      metalnessFactor=mix(metalnessFactor,.69,trimWeight);
+    #endif
+   `)
    .replace('#include <opaque_fragment>',edgeCode+'\n#include <opaque_fragment>');
  };
  material.customProgramCacheKey=()=>'coastal-avatar-18';

@@ -112,7 +112,7 @@ function integrateJump(air,dt,floor,ceiling){
  if(air.lift>0||dt===0||air.v>0&&floor-air.y<.09)return false;
  air.y=floor;air.v=0;air.flying=false;air.land=.055;return true
 }
-export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:80,music:15,ocean:70,effects:55,muted:false,light:false,showFps:false});
+export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:100,music:13.5,ocean:70,effects:55,footsteps:90,muted:false,light:false,showFps:false});
 const approach=(a,b,k)=>a+(b-a)*k;
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // The orbit belongs to this camera, never the networked rider or throttle.

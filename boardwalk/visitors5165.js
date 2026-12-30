@@ -33,7 +33,7 @@ const looks=[
  ['fem','#d59261','#46231b','ponytail','#b16cc1','#2d4165','tee','jeans','average',.696],
  ['masc','#935133','#251d18','short','#efca4b','#1b4474','tank','shorts','athletic'],
  ['fem','#d99b70','#41271d','ponytail','#fb7353','#132d4a','tank','shorts','athletic'],
- ['masc','#ad6144','#211919','wavy','#139491','#f1dca1','tee','shorts','average'],
+ ['masc','#ad6144','#211919','short','#139491','#f1dca1','tee','shorts','average'],
  ['fem','#784325','#251a17','bob','#a257bc','#e0f1ec','tee','shorts','athletic']
 ];
 function character(scene,signal,id,contact,share){

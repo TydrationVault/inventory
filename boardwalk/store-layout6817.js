@@ -41,7 +41,9 @@ export const products=[
  return {sku,name,price,slot,color,shop,x:stores[shop].x+dx,z,y,yaw,
   hit19:[h,slot==='set'?.5:Math.abs(dx)<2?.39:.55,slot==='set'?.5:step*.485]}
 });
-export const entry=Object.fromEntries(products.map(p=>[p.sku,p]));
+import {newCity26} from './city-stock26.js';
+// Physical display anchors remain independent of the full sale catalog.
+export const entry={...Object.fromEntries(products.map(p=>[p.sku,p])),...newCity26};
 export const desks=Object.entries(stores).map(([shop,{x}])=>({shop,x,z:-42.45,desk:true,y:1}));
 export const mirrors=[-39.25,-41.55].map(z=>({shop:'city',mirror:true,x:-21.59,y:.13,z,hit19:[2.29,.14,.96]}));
 export const extras=[];

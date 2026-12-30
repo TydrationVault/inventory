@@ -1,3 +1,5 @@
+import {raceBoard} from './rush-marquee26.js';
+import {signTexture,printLayer} from './sign-resolution.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {icon} from './catch-art.js';
@@ -9,38 +11,70 @@ export function raceTime(ticks){
  return Math.floor(c/6000)+':'+String(Math.floor(c/100)%60).padStart(2,'0')+'.'+String(c%100).padStart(2,'0')
 }
 export function records(scene,signal){
- // No per-frame texture uploads. Paint on an actual ranking change only.
- const c=document.createElement('canvas');c.width=1152;c.height=756;
- const ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
- const screen=new T.Mesh(new T.PlaneGeometry(6.74,4.424),new T.MeshBasicMaterial({map:tex}));
- screen.position.set(97.96,3.82,38.95);screen.rotation.y=-Math.PI/2;scene.add(screen);
- const back=new T.Mesh(screen.geometry,new T.MeshBasicMaterial({color:0x09254b}));
- back.rotation.y=Math.PI/2;back.position.copy(screen.position);back.position.x+=.05;scene.add(back);
+ // The ranking feed updates one mipmapped canvas only on a change.
+ const {x,y,z,w,h}=raceBoard;
+ const c=document.createElement('canvas');c.width=2048;c.height=1200;
+ const ctx=c.getContext('2d'),tex=signTexture(new T.CanvasTexture(c));tex.colorSpace=T.SRGBColorSpace;
+ const screen=new T.Mesh(new T.PlaneGeometry(w,h),printLayer(new T.MeshBasicMaterial({map:tex,toneMapped:false})));
+ screen.name='TYDAL RUSH • all-time leaders';
+ screen.position.set(x,y,z);screen.rotation.y=-Math.PI/2;scene.add(screen);
  let rows=null,next=0,busy=null,failed=false,again=false;
  function paint(){
-  ctx.fillStyle='#041326';ctx.fillRect(0,0,1152,756);
-  const edge=ctx.createLinearGradient(0,0,1152,0);edge.addColorStop(0,'#1af2ff');edge.addColorStop(.7,'#549bff');edge.addColorStop(1,'#ff2856');
-  ctx.strokeStyle=edge;ctx.lineWidth=10;ctx.strokeRect(16,16,1120,724);
-  const line=(x,y,txt,font,color,align,w=990)=>{
-   ctx.fillStyle=color;ctx.font=font+' sans-serif';ctx.textAlign=align;ctx.fillText(txt,x,y,w)
+  const g=ctx;
+  const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+  const bar=(a,b,c,d,from,to)=>{const q=g.createLinearGradient(a,b,c,d);q.addColorStop(0,from);q.addColorStop(1,to);return q};
+  const line=(label,x,y,w,size,color,align='left',style='900',font='Arial,sans-serif')=>{
+   g.fillStyle=color;g.font=style+' '+size+'px '+font;
+   g.textBaseline='middle';g.textAlign=align;g.fillText(label,x,y,w)
   };
-  line(576,85,'T Y D A L   R U S H    /    A L L   T I M E','900 34px','#8fe6ff','center');
-  line(576,186,'FASTEST TIMES','italic 1000 99px','#fff','center');
+  rect(0,0,2048,1200,'#030f23');
+  rect(0,0,2048,310,bar(0,0,0,310,'#0d3b60','#04132b'));
+  // Broadcast chevrons and warm trophy with a cool edge light.
+  const cyan='#50f8ff',pink='#ff4177',white='#faffff';
+  for(const side of [-1,1]){
+   g.save();g.translate(side<0?0:2048,0);if(side>0)g.scale(-1,1);
+   g.shadowColor=g.strokeStyle=side<0?cyan:pink;g.shadowBlur=28;
+   for(let i=0;i<(side>0?2:3);i++){
+    const x=28+i*55;g.lineWidth=22;g.globalAlpha=.27+i*.32;
+    g.beginPath();g.moveTo(x,60);g.lineTo(x+63,156);g.lineTo(x,252);g.stroke();
+   }
+   g.restore()
+  }
+  g.save();g.translate(346,151);g.shadowColor='#ffad25';g.shadowBlur=22;
+  g.strokeStyle='#ffc452';g.lineWidth=17;
+  for(const s of [-1,1]){
+   g.beginPath();g.moveTo(s*68,-60);g.lineTo(s*124,-60);
+   g.quadraticCurveTo(s*126,17,s*46,21);g.stroke();
+  }
+  rect(-12,28,24,52,'#ffc336');rect(-62,80,124,21,'#ffde70');
+  g.beginPath();g.moveTo(-88,-88);g.lineTo(88,-88);g.bezierCurveTo(73,86,-73,86,-88,-88);
+  g.fillStyle=bar(-42,0,78,22,'#fff8b1','#ff9b18');g.fill();
+  rect(-91,-98,182,14,'#fff8c8');g.restore();
+  g.shadowColor='#49d6ff';g.shadowBlur=18;
+  line('FASTEST TIMES',512,156,1014,130,white,'left','italic 900');
+  g.shadowBlur=0;
+  rect(1577,75,9,159,'#5589ad');
+  line('TYDAL RUSH',1727,109,235,44,'#7af3ff','center');
+  line('ALL TIME',1727,201,237,70,'#ffdf7e','center');
   for(const [i,label] of modes.entries()){
-   const y=224+123*i,p=rows?.find(r=>r.tier===i);
-   ctx.fillStyle=i%2?'#0c2446':'#123359';ctx.fillRect(44,y,1064,112);
-   ctx.fillStyle=colors[i];ctx.fillRect(44,y,10,112);
-   line(80,y+73,label,'900 44px',colors[i],'left');
-   line(308,y+73,p?p.name:rows?'Set the pace':failed?'Offline':'…','bold 49px','#fff','left',486);
-   line(1079,y+74,p?raceTime(p.ticks):'—','900 58px','#ffdf85','right',253)
+   const rowY=321+i*217,center=rowY+110,p=rows?.find(r=>r.tier===i),tint=colors[i];
+   rect(21,rowY,2006,204,bar(0,rowY,0,rowY+204,i%2?'#112b4a':'#173a5b','#091d39'));
+   rect(21,rowY,446,204,bar(21,0,467,0,tint+'3c',tint+'06'));
+   rect(21,rowY,19,204,tint);rect(466,rowY+31,4,140,'#3b5978');
+   rect(1474,rowY+6,553,192,'#06182f');
+   line(label,78,center,352,102,tint);
+   line(p?p.name:rows?'Set the pace':failed?'Offline':'…',525,center,899,105,white);
+   g.shadowBlur=16;g.shadowColor='#f69924bb';
+   line(p?raceTime(p.ticks):'—',1748,center,491,120,'#ffe384','center','bold','monospace');
+   g.shadowBlur=0
   }
   tex.needsUpdate=true
  }
  paint();
- signal.addEventListener('abort',()=>{scene.remove(screen,back);tex.dispose();screen.geometry.dispose();back.material.dispose();screen.material.dispose()},{once:true});
+ signal.addEventListener('abort',()=>{screen.removeFromParent();tex.dispose();screen.geometry.dispose();screen.material.dispose()},{once:true});
  function load(fresh=false){
   if(busy){if(fresh)again=true;return busy}
-  if(!globalThis.bwRushRanks6816||!fresh&&performance.now()<next)return;
+  if(signal.aborted||!globalThis.bwRushRanks6816||!fresh&&performance.now()<next)return;
   next=performance.now()+60000;
   busy=(async()=>{
    try{

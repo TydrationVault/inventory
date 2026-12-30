@@ -19,7 +19,7 @@ export function colorName(hex){
 function make(t,c,v){const a=document.createElement(t);a.className=c;if(v!=null)a.textContent=v;return a}
 function button(t,fn){const b=make('button','',t);b.type='button';b.onclick=fn;return b}
 export function palette19(node,p,initial,change){
- const prem=p.price>=4000,options=Object.keys(swatches).slice(0,12);
+ const prem=p.shop==='city'||p.price>=4000,options=Object.keys(swatches).slice(0,12);
  if(!options.includes(p.color))options[2]=p.color;
  const label=make('b','dyeName19'),chips=make('div','swatches');
  node.append(label,chips);
@@ -94,7 +94,7 @@ function studio(){
   cam.position.set(d*Math.sin(rotation)*Math.cos(tilt),cy+d*Math.sin(tilt),d*Math.cos(rotation)*Math.cos(tilt));cam.lookAt(0,cy,0);
   cam.updateProjectionMatrix();renderer.render(scene,cam)
  }
- return {canvas,set,draw,end(){renderer.dispose();renderer.forceContextLoss()}}
+ return {canvas,set,draw,end(){renderer.dispose();if(!renderer.getContext().isContextLost())renderer.forceContextLoss()}}
 }
 function product(kit,p){
  if(p.sku==='charm')return diamond20(p.color);
@@ -140,7 +140,7 @@ export function inspect19(stage,kit,p,o,getGear){
   renderer.draw(Math.round(stage.clientWidth*dpr),Math.round(stage.clientHeight*dpr),spin,zoom,tilt)
  }
  function reset(tryOn=false){
-  spin=p.slot==='back'&&tryOn?Math.PI-.33:p.sku==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.sku==='harness'?-.43:-.8:.32;zoom=1;
+  spin=p.slot==='back'&&tryOn?Math.PI-.33:p.sku==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.sku==='harness'?-.43:-.8:p.slot==='neck'?.09:.32;zoom=(!tryOn&&p.slot==='neck')?.78:1;
   tilt=p.sku==='charm'?.055:tryOn?.09:p.sku==='harness'?.24:p.shop==='paws'||['shoes','hat'].includes(p.slot)?.39:.09;
   draw()
  }

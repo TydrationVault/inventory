@@ -14,10 +14,16 @@ const bins={
  hair:[4,2,4,2],body:[0,4,4,1],top:[4,4,2,2],bottom:[6,4,2,2],
  hat:[0,5,2,2],glasses:[2,5,2,2],shoes:[4,6,2,2],back:[6,6,2,2]
 };
-const tops=['#27a89a','#f06354','#6e52ab','#ffb834','#167daa','#ff8957','#d73f70','#347aca','#93567c','#f5dfb1','#34675d'];
-const shorts=['#193955','#91394c','#22695e','#345783','#4c3968','#d2b277','#483f3c'];
+const tops=['#27a89a','#f06354','#6e52ab','#ffb834','#167daa','#ff8957','#d73f70','#347aca','#93567c','#f5dfb1','#34675d','#812d42','#f5a8cc','#284375','#82c33c','#ffead7','#25c8ea'];
+const shorts=['#193955','#91394c','#22695e','#345783','#4c3968','#d2b277','#483f3c','#5395a6','#d6ddd9','#1a2239','#874e2c','#506930','#744465'];
 function rgb(hex){return hex.slice(1).match(/../g).map(c=>parseInt(c,16)/255)}
 const shirts=tops.map(rgb),trunks=shorts.map(rgb);
+// Coprime rotations give 221 different shirt/short combinations. Unlike
+// the nine shared rigs the dye row follows the person between routes.
+const personal26=Array.from({length:221},(_,id)=>({
+ top:shirts[id*7%17],bottom:trunks[id*5%13],hat:shirts[(id*11+2)%17],
+ shoes:trunks[(id*7+5)%13],back:shirts[(id*3+1)%17]
+}));
 const complexions64=['#82513b','#edbd99','#bc8663','#f4d0b6','#754c37','#cd9879','#e3ad8b','#aa7557','#704737','#d99b74','#af7d63','#9f694d','#f7d3b9'].map(rgb);
 const hair64=['#35201c','#a05c36','#211815','#51332a','#bf8151','#29201e','#4c2922','#f0c278','#5f3e2b','#918784','#cbc1ad'].map(rgb);
 
@@ -120,7 +126,7 @@ function geometry(parts,unit,capacity){
      }
     }else{ids[i*4]=offset;weights[i*4]=255}
     dye[3*i]=pigment;dye[3*i+1]=Math.round(mesh.material.uniforms.bias.value*1e4);
-    dye[3*i+2]=x.city17?100+x.city17.slot*32+x.city17.id:x.slot==='body'?1:x.slot==='face/eyes'?2:x.slot==='face/closed'?3:x.slot==='face/skull'?4:x.slot==='hair'||x.slot==='face/facial'?5:x.slot==='face/detail'?6:woven18.has(x.slot)?7:0
+    dye[3*i+2]=x.city17?100+x.city17.slot*256+x.city17.id:x.slot==='body'?1:x.slot==='face/eyes'?2:x.slot==='face/closed'?3:x.slot==='face/skull'?4:x.slot==='hair'||x.slot==='face/facial'?5:x.slot==='face/detail'?6:woven18.has(x.slot)?7:0
    }
    indices.push(table[j])
   }
@@ -144,13 +150,13 @@ function summer(atlas,map,texture,city){
  });
  mat.name='Summer wardrobe • skin and woven cotton';
  if(city)mat.defines.CITY17=1;
- mat.customProgramCacheKey=()=> city?'visitor-rig-24-city':'visitor-rig-24';
+ mat.customProgramCacheKey=()=> city?'visitor-rig-26-city':'visitor-rig-26';
  mat.onBeforeCompile=program=>{
   Object.assign(program.uniforms,{
    dayPalette:{value:texture},visitorCloth:{value:atlas.material.map},
    visitorSkin:{value:atlas.tiles.get('skin')},visitorWeave:{value:atlas.tiles.get('fabric')}
   });
-  const vars='varying vec3 guestBase, guestAccent, guestRest;varying float guestSkin, guestKind;\n';
+  const vars='varying vec3 guestBase, guestAccent, guestRest;varying float guestSkin, guestKind, guestPrint;\n';
   program.vertexShader=vars+`
    uniform highp sampler2D dayPalette;
    attribute vec4 guestBones, guestWeight;
@@ -171,7 +177,8 @@ function summer(atlas,map,texture,city){
     rig/=max(.0001,dot(guestWeight,vec4(1.)));
     vec3 objectNormal=mat3(rig)*normal;
     vec4 tone=entry(int(guestDye.x));
-    guestBase=tone.rgb;guestAccent=entry(int(guestDye.x)+1).rgb;
+    guestBase=tone.rgb;vec4 accentDye=entry(int(guestDye.x)+1);
+    guestAccent=accentDye.rgb;guestPrint=accentDye.a;
     guestRest=position;guestKind=guestDye.z;guestSkin=float(guestKind==1.||guestKind==3.||guestKind==4.);
    `)
    .replace('#include <begin_vertex>',`
@@ -193,7 +200,7 @@ function summer(atlas,map,texture,city){
      #ifdef CITY17
      if(guestLayer>=100.){
       float code=guestLayer-100.;
-      garment=cityFabric17(garment,guestRest,vec2(mod(code,32.),floor(code/32.)),guestBase,guestAccent);
+      if(mod(code,256.)<32.||swatch.a>.74)garment=cityFabric17(garment,guestRest,vec2(mod(code,256.),floor(code/256.)),guestBase,guestAccent);
      }
      #endif
      ${fabric18.replaceAll('pigment','garment').replaceAll('tailorRest','guestRest').replaceAll('dye.r','swatch.r')}
@@ -203,6 +210,13 @@ function summer(atlas,map,texture,city){
       ?1.-smoothstep(.035,.35,length(swatch.rgb-guestAccent))
       :smoothstep(.015,.26,length(swatch.rgb));
      garment=clamp(swatch.rgb+(guestBase-guestAccent)*pigment,0.,1.);
+    }
+    // Baked Vault prints have no dye mask. Preserve the emblem and
+    // shading while recoloring their midtones just like a player dye.
+    if(guestPrint>0.5){
+     float value=max(garment.r,max(garment.g,garment.b));
+     vec3 cloth=guestBase*(.53+.73*value);
+     garment=mix(garment,cloth,.84*(1.-smoothstep(.58,.94,value)));
     }
     vec2 pattern=fract(vec2(guestRest.x+.67*guestRest.z,guestRest.y-.23*guestRest.z)*vec2(1.44,1.81)+vec2(.51,.135));
     vec4 tile=mix(visitorWeave,visitorSkin,guestSkin);
@@ -252,7 +266,7 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete,standPo
   else complete({dress,height:avatar.height,rig})
  }
  function dress(g,t,distance){
-  const slot=g.slot17,style=g.teamDye??g.id;
+  const slot=g.slot17,style=g.teamDye??g.id,colors=personal26[style%personal26.length];
   // Distance already accounts for camera magnification. Reuse the last
   // skinning palette between samples, never the position or instance slot.
   const live=g.punchReturn667||g.punchWindup||g.nudge25||g.ball||g.task||g.motion.pull||g.motion.celebrate>=0;
@@ -273,21 +287,19 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete,standPo
      for(let a=0;a<3;a++)for(let b=0;b<4;b++)data[at+4*a+b]=M[4*b+a]
     }
     const U=mesh.material.uniforms,k=start+4*pigment;
-    if(x.design516||x.pierId||x.k?.startsWith('city/')||x.city17)U.base.value.toArray(data,k);
-    else if(x.slot==='top')data.set(shirts[style%shirts.length],k);
-    else if(x.slot==='bottom')data.set(trunks[style*3%trunks.length],k);
-    else if(x.slot==='hat')data.set(shirts[(style+4)%shirts.length],k);
+    const dye=colors[x.slot];
+    if(dye)data.set(dye,k);
     else if(x.slot==='body'||x.slot==='face/skull'||x.slot==='face/eyes'||x.slot==='face/closed')
      data.set(complexions64[(g.id*7)%complexions64.length],k);
     else if(x.slot==='face/detail')U.base.value.toArray(data,k);
     else if(x.slot==='hair'||x.slot==='face/facial')data.set(hair64[(g.id*5+3)%(g.s<.87?9:hair64.length)],k);
-    else if(x.slot==='shoes')data.set(trunks[(style+3)%trunks.length],k);
     else U.base.value.toArray(data,k);
     if(x.A.open18)data.set(complexions64[(g.id*7)%complexions64.length],k+4);
     else if(x.slot==='face/skull'||x.slot==='face/eyes'||x.slot==='face/closed')data.set(rig.skin,k+4);
     else if(x.slot==='hair'||x.slot==='face/facial')data.set(rig.hair,k+4);
     else if(x.slot==='face/detail')data.set(complexions64[(g.id*7)%complexions64.length],k+4);
     else U.accent.value.toArray(data,k+4);
+    data[k+7]=+(!!dye&&!x.city17&&!!(x.design516||x.pierId));
     data[k+3]=+(blink&&distance<medium)
    }
    texture.needsUpdate=true

@@ -1,5 +1,8 @@
 // City N Surf. These are reversible visual layers over the account's saved
 // outfit. A preview, local actor and peer are dressed from the same recipe.
+import {collection26,newCity26} from './city-stock26.js';
+import {textiles26,code26} from './textiles26.js';
+import {garland26,hats26} from './surf-jewelry26.js';
 import * as T from './three.js?v=18a1fb25';
 const {sin,cos,PI,max,min,abs,pow}=Math,tau=PI*2;
 const styles={
@@ -16,7 +19,13 @@ const styles={
 // Explicit style codes keep the shader independent of catalog ordering.
 const designs={tee:1,tank:2,jacket:3,hoodie:4,shorts:5,jeans:6,skirt:7,flips:8,
  princess:17,farmer:18,beachgirl:19,hipcity:20};
-const numbers={top:1,bottom:2,shoes:3,glasses:4,hat:5};
+const numbers={top:1,bottom:2,shoes:3,glasses:4,hat:5,back:6};
+for(const p of collection26){
+ const {sku,cut,slot,design}=p;
+ styles[sku]=slot==='set'?{top:cut,bottom:[2,6,9,13].includes(design)?'longskirt':'skirt'}:
+  slot==='neck'?{neck:'none'}:slot==='hat'?{hat:['flora','visor'].includes(cut)?'none':'cap'}:{[slot]:cut};
+ designs[sku]=code26(p)
+}
 function shade(col,to,q){
  const mix=n=>Math.round(((col>>n)&255)*(1-q)+((to>>n)&255)*q);
  return mix(16)<<16|mix(8)<<8|mix(0)
@@ -25,7 +34,7 @@ const hex=c=>typeof c==='number'?c&0xffffff:/^#?[0-9a-f]{6}$/i.test(c)?parseInt(
 const css=c=>'#'+c.toString(16).padStart(6,'0'),navy=0x12273f,pearl=0xfff3d9,gold=0xffcc62;
 function palette(sku,color){
  const a=hex(color),l=shade(a,0xffffff,.59),d=shade(a,0x061628,.55),accent=((a>>16)+2*((a>>8)&255)+(a&255))>716?navy:pearl;
- const cols={main:a,top:a,bottom:a,shoes:a,hat:a,glasses:a,light:l,dark:d,contrast:accent};
+ const cols={main:a,neck:a,top:a,bottom:a,shoes:a,hat:a,glasses:a,light:l,dark:d,contrast:accent};
  if(sku==='farmer')Object.assign(cols,{shoes:0x8d4d29,hat:0xe7b468});
  if(sku==='beachgirl')Object.assign(cols,{bottom:shade(a,pearl,.64),hat:shade(a,0xffdc8d,.78)});
  if(sku==='hipcity')Object.assign(cols,{bottom:d});
@@ -569,21 +578,27 @@ export function display17(sku,color){
 export function fit17(cfg,look){
  const picked=look.cityPieces17;if(!picked)return;
  for(const [slot,{sku,dye}] of Object.entries(picked)){
-  if(slot==='back'||slot==='hat'){
-   const b=loom(),isPack=slot==='back';
-   if(isPack)pack(b,sku,dye,cfg.fit10);else millinery(b,sku,dye);
-   const item=b.piece(slot,sku,isPack?'Spine2':'Head');
-   if(!isPack){
+  const rgb=k=>[(k>>16)/255,((k>>8)&255)/255,(k&255)/255];
+  const cloth={id:designs[sku],slot:numbers[slot],color:rgb(dye.main),trim:rgb(dye.contrast)};
+  if(slot==='back'||slot==='hat'||slot==='neck'){
+   const b=loom(),p=newCity26[sku];
+   if(slot==='neck')garland26(b,p,dye,cfg.fit10);
+   else if(slot==='back')pack(b,p?.cut||sku,dye,cfg.fit10);
+   else if(p)hats26(b,p,dye,millinery);
+   else millinery(b,sku,dye);
+   const item=b.piece(slot,sku,slot==='hat'?'Head':'Spine2');
+   if(slot==='neck')item.draped10=true;
+   else if(p&&p.cut!=='flora')item.city17=cloth;
+   if(slot==='hat'){
     item.e.size=[look.face==='round'?1.04:1,1,look.body==='fem'?.985:1];
    }
    cfg.parts=cfg.parts.filter(x=>x.slot!==slot);cfg.parts.push(item)
   }else{
    const x=cfg.parts.find(x=>x.slot===slot);
    if(!x)continue;
-   const rgb=k=>[(k>>16)/255,((k>>8)&255)/255,(k&255)/255];
    x.t[0]=rgb(dye[slot]);
    if(x.e.accent!=='skin')x.t[1]=rgb(dye.contrast);
-   if(designs[sku])x.city17={id:designs[sku],slot:numbers[slot],color:rgb(dye.main),trim:rgb(dye.contrast)};
+   if(designs[sku])x.city17=cloth;
   }
  }
 }
@@ -596,8 +611,10 @@ uniform vec2 cityCode;
 uniform vec3 cityColor,cityContrast;
 float band17(float x,float w){ return 1.-smoothstep(w,w+.0018,abs(x)); }
 float tile17(vec2 p,vec2 radius){return band17(p.x,radius.x)*band17(p.y,radius.y);}
+${textiles26}
 vec3 cityFabric17(vec3 color,vec3 q){
  float id=cityCode.x,slot=cityCode.y;
+ if(id>=32.)return print26(color,q,id,slot>=5.?color:cityColor);
  float x=abs(q.x),y=q.y,front=step(.034,q.z);
  vec3 ink=cityColor,trim=cityContrast;
  vec3 gold=vec3(1.,.8,.38),light=mix(ink,vec3(1.),.59),shadow=mix(ink,vec3(.03,.09,.17),.49);
@@ -676,3 +693,60 @@ vec3 cityFabric17(vec3 color,vec3 q){
 #endif
 `;
 export {loom,millinery,palette};
+
+// Display the actual dye, print and accessory geometry on product cards,
+// receipts and the interactive turntable, without making a character rig.
+export function display26(p,color,standard){
+ const {slot,area26:area,cut,design}=p,d=palette(p.sku,color),b=loom();
+ const root=new T.Group();
+ root.name='City N Surf / '+p.name;
+ function add(model,y=0,z=0){
+  root.add(model);
+  if(slot==='neck'||cut==='flora')return;
+  model.traverse(obj=>{
+   if(!obj.isMesh)return;
+   obj.material.customProgramCacheKey=()=> 'city-swatch-26';
+   obj.material.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,{
+     printOffset:{value:new T.Vector3(0,y,z)},printDesign:{value:code26(p)},
+     printColor:{value:new T.Color(d.main).convertLinearToSRGB()}
+    });
+    shader.vertexShader='varying vec3 lay26; uniform vec3 printOffset;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\nlay26=position+printOffset;');
+    shader.fragmentShader='varying vec3 lay26; uniform float printDesign; uniform vec3 printColor;\n'+textiles26+
+     shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 dye26=sRGBTransferOETF(vec4(diffuseColor.rgb,1.)).rgb;
+      vec3 pattern26=print26(dye26,lay26,printDesign,printDesign>=144.&&printDesign<176.?dye26:printColor);
+      diffuseColor.rgb=sRGBTransferEOTF(vec4(pattern26,1.)).rgb;`)
+   }
+  })
+ }
+ if(slot==='hat'||slot==='neck'||slot==='back'){
+  if(slot==='hat')hats26(b,p,d,millinery);
+  else if(slot==='neck')garland26(b,p,d);
+  else pack(b,p.cut,d);
+  add(b.show(),0,slot==='back'?.183:0)
+ }else if(slot==='shoes'){
+  add(standard(cut==='sandals'?'flips':cut==='slides'?'slides':'sneakers',color,p))
+ }else if(slot==='bottom'){
+  const key=area==='shorts'?'shorts':area==='skirts'?'skirt':'jeans';
+  const lower=standard(key,color,p);
+  if(cut==='longskirt')lower.scale.y=1.86;
+  if(cut==='miniskirt')lower.scale.y=.77;
+  if(cut==='bball')lower.scale.y=1.21;
+  add(lower,key==='shorts'?.652:key==='skirt'?.581:.17)
+ }else{
+  const outer=area==='outer'||cut==='sweater';
+  const shirt=standard(outer?cut==='hoodie'?'hoodie':'jacket':cut==='tank'?'tank':'tee',color,p);
+  if(cut==='croptop')shirt.scale.y=.603;
+  add(shirt,.862);
+  if(slot==='set'){
+   const skirt=standard('skirt',color,p);
+   skirt.scale.set(1.09,[2,6,9,13].includes(design)?1.93:1.25,1.16);
+   skirt.position.y=.097-.421*skirt.scale.y;
+   add(skirt,.58)
+  }
+ }
+ return root
+}

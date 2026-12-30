@@ -9,14 +9,14 @@ const footwear=[
 ];
 const looks=[
  [{bottom:'Taffy Cutoffs',glasses:'Lemonade Shades'},'beachgirl','mini'],
- [{top:'Quarter Drop Hoodie',back:'Day Trip Sack'},'cap'],
- [{top:'Palm Royale Resort Shirt'},'shorts','straw'],
- [{bottom:'Sunset Swim Trunks'},'tank','shades'],
- [{hat:'Lotus Bucket Hat'},'tee','school'],
+ [{top:'Quarter Drop Hoodie',back:'Day Trip Sack'},'hatkeno'],
+ [{top:'Palm Royale Resort Shirt'},'shorts','hatsol'],
+ [{bottom:'Sunset Swim Trunks'},'tankdawn','shades'],
+ [{hat:'Lotus Bucket Hat'},'tee','packflora'],
  [{bottom:'Riptide Board Shorts'},'hoodie'],
  [{top:'Beachcomber Tank',back:'Manta Messenger Bag'},'shades'],
  [{hat:'Pier Porter Cap'},'jacket'],
- [{top:'Moon Jelly Hoodie'},'surfpack']
+ [{top:'Moon Jelly Hoodie'},'packaqua']
 ];
 const townDays=Math.floor(roomTime518()/86400);
 function deal(seed,n){
@@ -31,8 +31,16 @@ function deal(seed,n){
 const shoes=deal(townDays,9),swatches=deal(townDays+7,9);
 // Shuffle coordinated outfits without replacement, keeping cuts on
 // compatible body templates, even for a family entering together.
+// Flats and their reward are fitted to the female rig. Swap, don't
+// discard them, so all nine shoe designs remain represented every day.
+const women=[0,3,4,6,8],men=[1,2,5,7];
+const flats=shoes.indexOf(5);
+if(men.includes(flats)){
+ const to=women[swatches[flats]%women.length];
+ [shoes[to],shoes[flats]]=[shoes[flats],shoes[to]]
+}
 const lineup=Array(9);
-for(const group of [[0,3,4,6,8],[1,2,5,7]]){
+for(const group of [women,men]){
  const sequence=deal(townDays+group.length,group.length);
  group.forEach((n,i)=>{lineup[n]=looks[group[sequence[i]]]})
 }
@@ -43,12 +51,13 @@ const packs=[
  [{top:'Cherry Bomb Varsity',shoes:'Kickflip Slip-Ons'},'shades']
 ];
 export function styleVisitor(base,id,role='walk'){
- const index=id%9;
+ const slots=base.body==='fem'?women:base.body==='masc'?men:null;
+ const index=slots&&!slots.includes(id%9)?slots[id%slots.length]:id%9;
  // Riders travel in closed shoes. Surfers have light layers, no packs.
  const water=role==='surf',atv=role==='atv',arena=role==='arena';
  const [gear,...skus]=water?packs[id%2]:atv?packs[2+id%2]:lineup[index];
  const wear={...gear},shade=n=>colors[swatches[(index+n)%9]];
- const city17=skus.filter(k=>!arena||!['school','mini','surfpack'].includes(k))
+ const city17=skus.filter(k=>!arena||(!k.startsWith('pack')&&!['school','mini','surfpack'].includes(k)))
   .map((sku,i)=>({sku,color:shade(i*2)}));
  if(arena)delete wear.back;
  let shoesKey=water?'sandals':atv?'skate':'sneakers';

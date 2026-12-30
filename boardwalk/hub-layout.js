@@ -1,3 +1,4 @@
+import {raceBoard} from './rush-marquee26.js';
 import {courtStraights,courtBends,courtMask,courtWalk,courtLights} from './court-walk6810.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {schoolSpot,schoolDeck,schoolSolids,schoolRoof,instructor} from './school-layout.js';
@@ -85,6 +86,12 @@ export const hubBoxes=[...shoreSolid],hubRoofs=[];
 // Course entry hands control to its own pool and platform simulation.
 // Leave the entrance unobstructed as far as the foot of the stairs.
 hubBoxes.push([98,178,4,28.4,0,3.5],[98,178,32,56,0,3.5],[102,178,28.4,32,0,3.5]);
+// Keep the chase camera in front of the raised display. Only the
+// overhead cabinet extends beyond the existing course collision.
+{
+ const {x,y,z,w,h}=raceBoard;
+ hubRoofs.push([x-.19,x+.84,z-w*.5-.39,z+w*.5+.39,y-h*.5-.3,y+h*.5+.3])
+}
 // Clear the full width of stairs, T junctions and shop approaches.
 const palmBeds687=dunePalms.map(([x,z])=>[x-.7,x+.7,z-.7,z+.21]);
 // One torch per interval, alternating edges to open up the views.

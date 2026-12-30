@@ -1,4 +1,4 @@
-import {signCanvas,signTexture} from './sign-resolution.js';
+import {signCanvas,signTexture,lightThroughHaze} from './sign-resolution.js';
 import {bezel,letter} from './label-art.js';
 // A single surface atlas shared by all five assets. Standard's height,
 // roughness and metalness samplers read R, G and B respectively, so those
@@ -185,7 +185,7 @@ function createAtlas(){
     shader.fragmentShader='uniform sampler2D engraving;\n'+shader.fragmentShader
      .replace('#include <map_fragment>',`
       #include <map_fragment>
-      float glyph=0.;
+      float glyph=0.;vec3 inkTint=vec3(0.);
       if(vMapUv.y<.5){
        // Bound the footprint to this sign's cell even at a grazing
        // angle. Fetch the uniform ink tint from its own printed centre.
@@ -195,16 +195,21 @@ function createAtlas(){
        vec2 gradU=clamp(dFdx(stamp),-limit,limit);
        vec2 gradV=clamp(dFdy(stamp),-limit,limit);
        vec2 margin=.5-abs(fract(cell)-.5);
-       glyph=textureGrad(engraving,stamp,gradU,gradV).r*smoothstep(0.,.048,min(margin.x,margin.y));
+       float ink=textureGrad(engraving,stamp,gradU*.78,gradV*.78).r;
+       glyph=smoothstep(.025,.84,ink)*smoothstep(0.,.048,min(margin.x,margin.y));
        vec2 tintUV=(floor(cell)+.5)/vec2(4.,10.);
-       vec3 inkTint=textureLod(emissiveMap,vec2(tintUV.x,(1.-tintUV.y)*.5),0.).rgb;
+       inkTint=textureLod(emissiveMap,vec2(tintUV.x,(1.-tintUV.y)*.5),0.).rgb;
        diffuseColor.rgb=mix(diffuseColor.rgb,inkTint,glyph);
       }`)
      .replace('#include <emissivemap_fragment>',`
       #include <emissivemap_fragment>
-      if(vMapUv.y<.5)totalEmissiveRadiance*=glyph*.7;`)
+      if(vMapUv.y<.5){
+       float farInk=smoothstep(10.,56.,1./gl_FragCoord.w);
+       totalEmissiveRadiance=glyph*(totalEmissiveRadiance*.91+inkTint*(.18+.55*farInk));
+      }`);
+    lightThroughHaze(shader,'vMapUv.y<.5')
    };
-   printed.customProgramCacheKey=()=>'coastal-engraving-2'
+   printed.customProgramCacheKey=()=>'coastal-engraving-3'
   }
   const i=signs.size,col=i%columns,row=Math.floor(i/columns);
   if(row>=rows)throw Error('Lettering atlas capacity');
@@ -227,7 +232,10 @@ function createAtlas(){
   // only alpha, using separate foreground and background pigments.
   const canvas=signCanvas(W,H),ctx=canvas.getContext('2d');
   ctx.font='900 189px "Trebuchet MS", sans-serif';
-  letter(ctx,text,W/2,H/2,W-221,142,'white');
+  // A condensed face for longer names preserves cap height from the path.
+  const sx=Math.max(.69,Math.min(1,(W-214)/ctx.measureText(text).width));
+  ctx.save();ctx.translate(W/2,H/2);ctx.scale(sx,1);
+  letter(ctx,text,0,0,(W-214)/sx,151,'white');ctx.restore();
   const bytes=ctx.getImageData(0,0,width,height).data;
   for(let j=0;j<height;j++){
    let at=((row*height+j)*columns+col)*width;

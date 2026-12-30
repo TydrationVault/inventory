@@ -1,9 +1,11 @@
 // Soft goods for rails, folded tables, the shoe wall and inspection viewer.
 // All parts stay in the display's single indexed mesh, using the same dye
 // and cut library as wardrobe attachments and the four full looks.
-import {loom,millinery,palette,display17} from './city-gear17.js';
+import {newCity26} from './city-stock26.js';
+import {loom,millinery,palette,display17,display26} from './city-gear17.js';
 const {sin,cos,PI,abs}=Math,cream=0xfff1d5,brass=0xeeb95e,ink=0x182136;
-export function displayCity19(sku,color){
+export function displayCity19(sku,color,variant){
+ if(Object.hasOwn(newCity26,sku))return display26(newCity26[sku],color,displayCity19);
  const b=loom(),c=palette(sku,color),{bands,cushion,cord,orb}=b;
  const jacket=sku==='jacket',hood=sku==='hoodie',tee=sku==='tee',tank=sku==='tank';
  if(tee||tank||jacket||hood){
@@ -44,7 +46,9 @@ export function displayCity19(sku,color){
    }
    cushion(0,.156,.069,.308,.127,.046,c.main);
    for(const s of [-1,1])cord([[s*.148,.137,.088],[s*.091,.223,.09]],.006,c.light)
-  }else{
+  }else if(variant?.cut==='polo'){
+   for(const s of [-1,1])cord([[s*.091,.641,.026],[s*.125,.576,.067],[s*.061,.55,.097],[s*.008,.604,.067]],.018,c.light);
+  }else if(!variant){
    orb(0,.376,.094,.063,.06,.004,cream);
    for(let j=0;j<3;j++)cord(Array.from({length:13},(_,i)=>[(i-6)*.011,.328+j*.014+.009*sin(i*.51+j*.2),.101]),.005,j===2?c.dark:c.main)
   }
@@ -78,6 +82,8 @@ export function displayCity19(sku,color){
  }else if(['sneakers','slides','flips'].includes(sku)){
   for(const s of [-1,1]){
    const at=s*.083;
+   if(variant?.cut==='hightops')bands([[.079,.062,.074,at,-.063],[.15,.058,.062,at,-.063],[.16,.058,.062,at,-.063],[.16,.045,.047,at,-.063],[.11,.043,.045,at,-.063]],j=>j>2?c.dark:c.main,22,.71);
+   if(variant?.cut==='platform')cushion(at,-.012,0,.134,.05,.296,c.dark,.61,28);
    const sneaker=sku==='sneakers';
    cushion(at,.017,0,.132,.034,.292,sneaker?cream:c.dark,.63,26);
    if(sneaker){

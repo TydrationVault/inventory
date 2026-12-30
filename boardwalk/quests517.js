@@ -1519,7 +1519,7 @@ export function quests517(kit,first){
   if(m.t==='act'&&m.k){happened('emote','key',m.k,null,Math.floor(performance.now()/1500));if(m.k==='sit')happened('sit')}
   if(m.t==='say')happened('said_hello')
  }
- const sets={master:'sound',music:'sound',ocean:'sound',effects:'sound',muted:'sound',mouse:'camera',touch:'camera',stick:'camera',invertY:'camera',deadzone:'camera',light:'display',showFps:'display'};
+ const sets={master:'sound',music:'sound',ocean:'sound',effects:'sound',footsteps:'sound',muted:'sound',mouse:'camera',touch:'camera',stick:'camera',invertY:'camera',deadzone:'camera',light:'display',showFps:'display'};
  let setBefore={...S.v.set};
  function setting(next){
   for(const k in sets)if(next?.[k]!==setBefore[k])happened('setting','key',sets[k]);

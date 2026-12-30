@@ -1,3 +1,5 @@
+import {raceFrame} from './rush-marquee26.js';
+import {signTexture,printLayer} from './sign-resolution.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {WATER,PADS,STAGES,FINISH_TILE,SWEEPS,PUNCHES,SWINGS,SWING_LENGTH,padPose,punchZ,sweepAngle,swingAngle,ripEdge,gust} from './tidal-sim.js';
@@ -174,8 +176,8 @@ function scoreboard(root){
  g.fillText('F I N I S H',512,956,938);
  const last=PADS.at(-1);
  panel(last.x+last.w/2-.43,last.y+2.91,last.z,-half,4.18,.85,0,876,1024,148);
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
- const mesh=new T.Mesh(makeGeometry(v,ix,uv),new T.MeshBasicMaterial({map,alphaTest:.36}));
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;signTexture(map);
+ const mesh=new T.Mesh(makeGeometry(v,ix,uv),printLayer(new T.MeshBasicMaterial({map,alphaTest:.36,toneMapped:false})));
  mesh.name='TYDAL RUSH • broadcast graphics';root.add(mesh);
  return panels
 }
@@ -339,8 +341,8 @@ export function tidalArt(scene,signal){
   for(let j=0;j<=3;j++)can(103.95+j*1.27,landingY+.45,z,.088,1.1,silver);
   post(106.92,z,landingY-.32);
   led(105.5,landingY-.087,z,4.97,.066,.064,teal);
-  can(98.13,2.61,38.95+s*2.6,.17,3.22,steel)
  }
+ raceFrame({box,led,tube});
  box(103.055,-1,gateZ,.23,5.1,3.8,deep);
  box(103.12,(landingY+1.5)/2,gateZ,.205,landingY-1.5,1.23,ink);
  box(105.5,landingY-.205,gateZ,5,.41,3.59,deep);

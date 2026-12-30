@@ -46,7 +46,7 @@ export function exchangeVisitors(walkers){
   for(let i=0;i<walkers.length;i++){
    const other=walkers[cursor++%walkers.length];
    if(!other.route||other.route.circuit||!backstage(other))continue;
-   for(const prop of ['id','s','style','slot17']){
+   for(const prop of ['id','s','style','slot17','appearance671']){
     const value=g[prop];g[prop]=other[prop];other[prop]=value
    }
    g.frame17=other.frame17=-1;

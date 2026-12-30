@@ -1,4 +1,6 @@
+import {signTexture,printLayer} from './sign-resolution.js';
 import * as T from './three.js?v=18a1fb25';
+import {showroom26,displayLight26} from './showroom26.js';
 import {stores} from './store-layout6817.js';
 import {displayCity19} from './retail-fashion19.js';
 import {petDisplay} from './retail-pets19.js';
@@ -41,8 +43,8 @@ function marquee(scene,signal,x,paw){
  a.restore();
  a.fillStyle='#fff';a.font=paw?'1000 159px sans-serif':'italic 1000 155px sans-serif';a.textAlign='center';a.textBaseline='middle';a.shadowBlur=20;
  for(let i=0;i<2;i++)a.fillText(paw?'SALTY PAWS':'CITY N SURF',901,166,1092);
- const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
- const sign=new T.Mesh(new T.PlaneGeometry(9.38,1.95),new T.MeshBasicMaterial({map:tex}));
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;signTexture(tex);
+ const sign=new T.Mesh(new T.PlaneGeometry(9.38,1.95),printLayer(new T.MeshBasicMaterial({map:tex,toneMapped:false})));
  sign.position.set(x,5.24,-28.127);scene.add(sign);
  signal.addEventListener('abort',()=>{sign.removeFromParent();sign.geometry.dispose();tex.dispose();sign.material.dispose()},{once:true})
 }
@@ -54,10 +56,11 @@ export function storesArt(o){
   const paw=id==='paws',theme=paw?mint:'paint:#ee7252',trim=paw?'paint:#104554':ink,light=paw?'glow:#66ffde':'glow:#ff9866';
   const b=kit.build(name,X,0,0),{box,ball,tube}=b;
   const {sign,finish}=lettering19(scene,signal,X,paw);
-  for(let j=0;j<32;j++){
+  if(!paw)showroom26({scene,signal,X,b});
+  else for(let j=0;j<32;j++){
    box(0,-.046,-28.75-j*.5,10.19,.118,.496,'cedar'+(j%3)+':'+(paw?'#edd8ae':'#cd9462'))
   }
-  box(0,2.48,-44.47,10.18,5,.17,trim);box(0,4.94,-36.51,10.16,.28,16,linen);
+  box(0,2.48,-44.47,10.18,5,.17,trim);box(0,4.94,-36.51,10.16,.28,16,paw?linen:'paint:#e2eef4');
   box(0,5.21,-28.51,10.15,2.13,.659,trim);
   box(0,6.36,-28.535,10.2,.184,.871,gold);
   box(0,6.56,-28.6,10.16,.218,.69,trim);
@@ -67,7 +70,7 @@ export function storesArt(o){
   box(0,3.686,-28.06,10.17,.089,1.036,theme);
   for(let j=0;j<25;j++)box(-4.79+j*.4,3.62,-27.74,.365,.106,.35,j%2?theme:linen);
   for(const s of [-1,1]){
-   box(5.049*s,2.47,-36.5,.097,4.94,16,paw?linen:'paint:#37556b');
+   box(5.049*s,2.47,-36.5,.097,4.94,16,paw?linen:'paint:#a3bfcb');
    box(s*4.88,1.8,-28.533,.391,3.6,.398,trim);
    box(s*3.22,.187,-28.533,3.27,.37,.288,oak);
    box(s*3.22,.412,-28.533,3.29,.081,.321,theme);
@@ -80,6 +83,7 @@ export function storesArt(o){
    for(const t of [-1,1])b.tube(-s*1.301,.968,t*.096,-s*1.301,1.535,t*.096,.027,.027,gold);
    const pivot=b.finish();glaze(pivot,-s*.74,1.73,0,1.452,3.36);
    doors.push({pivot,s,X,dir:-1,angle:0});
+   if(!paw)continue;
    for(const j of [1.99,4.1]){
     box(s*j,4.675,-36.52,.124,.073,14.72,light);
     box(s*j,4.749,-36.52,.246,.082,14.85,ink)
@@ -91,20 +95,21 @@ export function storesArt(o){
     ball(s*2.7,3.94,z,.157,.085,.157,'glow:#fff1b4')
    }
   }
-  box(0,.023,-30.26,2.82,.021,1.31,trim);
-  for(const s of [-1,1])box(s*1.26,.041,-30.26,.046,.018,1.23,light);
+  if(paw)box(0,.023,-30.26,2.82,.021,1.31,trim);
+  if(paw)for(const s of [-1,1])box(s*1.26,.041,-30.26,.046,.018,1.23,light);
   // Cash desk, pin terminal, service bell and full-width feature wall.
-  box(0,.497,-42.45,3.82,.972,1.03,trim);box(0,1.01,-42.45,3.92,.105,1.115,oak);
-  for(let j=0;j<24;j++)box(-1.807+j*.157,.485,-41.91,.108,.834,.053,oak);
+  box(0,.497,-42.45,3.82,.972,1.03,trim);box(0,1.01,-42.45,3.92,.105,1.115,paw?oak:'stone:#fffafb');
+  for(let j=0;j<24;j++)box(-1.807+j*.157,.485,-41.91,.108,.834,.053,paw?oak:'paint:#3f586b');
   box(0,.638,-41.836,2.26,.498,.078,trim);
   sign('CHECKOUT',0,.641,-41.791,2.12,.456,'#122638','#fff6cf');
-  box(0,3.09,-44.136,5.9,1.3,.064,ink);sign(name.toUpperCase(),0,3.09,-44.098,5.84,1.23,'#10283f',paw?'#85f7db':'#ffca8b');
+  box(0,3.09,-44.136,5.9,1.3,.064,ink);sign(name.toUpperCase(),0,3.09,paw?-44.098:-44.068,5.84,1.23,'#10283f',paw?'#85f7db':'#f1ffff');
   box(-.96,1.232,-42.46,.15,.39,.15,ink);box(-.96,1.5,-42.45,.819,.49,.082,ink,-.15);
   box(-.96,1.5,-42.394,.739,.399,.027,light,-.15);
   ball(1.5,1.145,-42.235,.133,.112,.133,gold);
   retail19({b,scene,signal,X,id,paw,sign,models,kit});
   finish();
-  b.finish();marquee(scene,signal,X,paw)
+  const shell=b.finish();if(!paw)displayLight26(shell,signal);
+  marquee(scene,signal,X,paw)
  }
  signal.addEventListener('abort',()=>{
   pane.dispose();glass.dispose();

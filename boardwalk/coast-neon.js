@@ -43,7 +43,9 @@ function glowInk(uniform){
      hue=mode>2.5?mix(rose,aqua,pulse):mix(rose,gold,pulse);
     }
     vec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.);
-    float fade=1.-smoothstep(54.,82.,-mv.z);
+    // Keep the arch, arena and wheel marquees lit across the boardwalk.
+    // A swimmer looking up keeps the original short range.
+    float fade=1.-smoothstep(54.,cameraPosition.y<0.?82.:155.,-mv.z);
     radiance=hue*(night*strength*fade);
     gl_Position=projectionMatrix*mv;
    }`,
