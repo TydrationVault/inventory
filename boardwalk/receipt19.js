@@ -154,12 +154,16 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
    safely(()=>globalThis.BWBag?.hold19?.(false));
    if(openNow)safely(()=>globalThis.bwVaults21.open(first.vault));
    else if(inspect&&first.vault)safely(()=>globalThis.BWBag.view19("Vaults",first.vault));
+   else if(inspect&&board)safely(()=>globalThis.BWBag.view19('All',null,
+    [...pending.filter(r=>r.art===first.art),...pending.filter(r=>r.art!==first.art)].map(r=>({...r}))));
    else if(inspect)safely(()=>view(shop||'bag'));
    else if(prior?.isConnected)safely(()=>prior.focus({preventScroll:true}));
    safely(()=>after?.(inspect));drain()
   }
   function cancel(){close()}
-  const direct=first.vault&&btn(actions,'Open Vault',()=>close(false,true),'view19');
+  const board=first.art==='tydal-sovereign';
+  const direct=board?btn(actions,'Ride now',()=>{close();globalThis.BWBag?.ride29?.()},'view19'):
+   first.vault&&btn(actions,'Open Vault',()=>close(false,true),'view19');
   const more=btn(actions,shop==='city'?'View in Wardrobe':'View in Inventory',()=>close(true),direct?'':'view19');
   btn(actions,direct?'Save for Later':'Continue',cancel).setAttribute('aria-label','Close');
   body.append(top,tiles,status,actions);dlg.oncancel=e=>{e.preventDefault();cancel()};dlg.onkeydown=e=>e.stopPropagation();

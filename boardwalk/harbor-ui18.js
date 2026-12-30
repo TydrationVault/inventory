@@ -122,9 +122,15 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  const refreshKeys=()=>{
   const map=window.BWPad,mode=map?.mode()||'keyboard',pad=mode==='pad'?map.current():null;
   root.dataset.hudInput=mode;
+  const owner=s.v.world?.sovereignOwned?.();
+  const q=owner?'J':'Q';
+  if(rows.book&&bindLabels.get('book')!==q){
+   bindings.delete('Key'+bindLabels.get('book'));bindLabels.set('book',q);
+   bindings.set('Key'+q,rows.book);rows.book.setAttribute('aria-keyshortcuts',q)
+  }
   for(const [id,tile] of Object.entries(rows)){
    const badge=tile.querySelector('kbd');if(!badge)continue;
-   const key=pad?(padBindings[id]?map.prompt(padBindings[id],pad):''):mode==='touch'?'':bindLabels.get(id);
+   const key=pad&&owner&&id==='bag'?'':pad?(padBindings[id]?map.prompt(padBindings[id],pad):''):mode==='touch'?'':bindLabels.get(id);
    if(bindLabels.has(id)){
     const title=tile.getAttribute('aria-label')+(key?' ('+key+')':'');
     if(tile.title!==title)tile.title=title

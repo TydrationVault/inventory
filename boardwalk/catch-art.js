@@ -220,6 +220,19 @@ draw['cans-skill-cape']=()=>cloak152('#b92536','#ffbf42',[[96,83],[76,119],[116,
 draw['rings-skill-cape']=()=>cloak152('#ab2281','#ff92db',path('M88 66H104V86L111 96V137H81V96L88 86Z','#11c6b8',pearl,3)+stripe('M72 85C31 95 65 108 114 94Q155 80 119 80M70 109C29 123 72 130 124 119Q154 112 125 106',gold,7,1));
 const tidalMark6812=()=>path('M56 82L79 98L96 68L113 98L136 82L125 114H67Z','#ff2149',pearl,4)+
  path('M96 88L103 100L96 112L89 100Z','#125ced','#9dffff',2)+stripe('M58 126Q69 117 81 126T105 126T132 126','#b5ffff',5,1);
+// Continuous neon rail, split tail and suspended plasma cell.
+draw['tydal-sovereign']=()=>'<defs>'+grad('shell','#127499','#0d2e59','#050c29')+
+ '<linearGradient id="rim"><stop stop-color="#20edff"/><stop offset=".46" stop-color="#8cfff7"/><stop offset=".79" stop-color="#ffe77e"/><stop offset="1" stop-color="#ffac30"/></linearGradient>'+
+ '<radialGradient id="flux"><stop stop-color="white"/><stop offset=".35" stop-color="#6ffbff"/><stop offset=".58" stop-color="#01deff"/><stop offset="1" stop-color="#2852ac" stop-opacity="0"/></radialGradient></defs>'+
+ '<g transform="rotate(-22 96 96)">'+dot(95,128,32,'url(#flux)')+dot(95,128,11,pearl)+
+ stripe('M77 124Q95 149 113 124','#70f9ff',3,1)+stripe('M9 128H54M3 137H28M12 144H38','#31efff',3)+
+ path('M12 78L78 68Q151 61 182 79L168 100Q157 118 92 117L14 109L30 95Z',ink,'url(#rim)',6)+
+ path('M11 74L94 63Q151 58 183 78Q159 108 93 106L21 99L36 89Z','url(#shell)','url(#rim)',4)+
+ stripe('M37 79L99 71Q145 66 166 78L126 91','#4beeff',3,1)+
+ stripe('M43 95L95 98L130 96','#d6ffff',2,1)+
+ path('M51 80L74 77L82 90L57 91ZM114 74L132 73L142 82L121 88Z','#07192b','#7297b5',2)+
+ glimmer(99,84,15,gold)+glimmer(99,84,8)+glimmer(43,125,8)+'</g>'+
+ glimmer(62,48,9)+glimmer(148,38,13,gold)+glimmer(166,113,7,'#43faff');
 draw['tidal-cape']=()=>cloak152('#125cef','#ff2247',tidalMark6812());
 draw['tidal-crown']=()=>fxDefs('#1bdfff','#1455e8','#100b63')+
  path('M21 48L54 76L65 36L96 75L127 36L138 76L171 48L151 141H41Z',shade,ink,7)+
