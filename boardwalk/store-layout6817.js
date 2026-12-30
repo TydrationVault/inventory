@@ -1,3 +1,4 @@
+import {pawsStock33} from './paws-stock33.js';
 // Doors face +Z. All inventory, billing and display locations derive from this table.
 export const stores={paws:{name:'Salty Paws',x:-27.6},city:{name:'City N Surf',x:-17.4}};
 export const products=[
@@ -43,7 +44,7 @@ export const products=[
 });
 import {newCity26} from './city-stock26.js';
 // Physical display anchors remain independent of the full sale catalog.
-export const entry={...Object.fromEntries(products.map(p=>[p.sku,p])),...newCity26};
+export const entry={...Object.fromEntries(products.map(p=>[p.sku,p])),...newCity26,...Object.fromEntries(pawsStock33.map(p=>[p.sku,p]))};
 export const desks=Object.entries(stores).map(([shop,{x}])=>({shop,x,z:-42.45,desk:true,y:1}));
 export const mirrors=[-39.25,-41.55].map(z=>({shop:'city',mirror:true,x:-21.59,y:.13,z,hit19:[2.29,.14,.96]}));
 export const extras=[];

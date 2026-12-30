@@ -2,7 +2,7 @@
 // outfit. A preview, local actor and peer are dressed from the same recipe.
 import {collection26,newCity26} from './city-stock26.js';
 import {textiles26,code26} from './textiles26.js';
-import {garland26,hats26} from './surf-jewelry26.js';
+import {garland26,hats26,flower} from './surf-jewelry26.js';
 import * as T from './three.js?v=18a1fb25';
 const {sin,cos,PI,max,min,abs,pow}=Math,tau=PI*2;
 const styles={
@@ -195,6 +195,11 @@ function pack(b,sku,dye,fit){
  const {cushion,cord,orb,gem,bands}=b;
  const arc=(x,Y,Z,w,h)=>Array.from({length:15},(_,i)=>[x-w*cos(i*PI/14),Y+h*sin(i*PI/14),Z]);
  const a=dye.main;
+ // The soft straps follow the chest. Compensate the rigid bag separately
+ // for nonuniform bone scale so the buckles and zipper keep their shape.
+ const sx=fit?.width33||1,sz=fit?.depth33||1;
+ const bagScale=min(1.1,max(.9,Math.sqrt(sx*sz)));
+ const ratioX=bagScale/sx,ratioZ=bagScale/sz;
  if(fit)for(const s of [-1,1]){
   // Trace each garment instead of using a minimum chest depth. Follow the
   // rolling shoulder seam into a padded yoke and taper under the arm.
@@ -204,17 +209,17 @@ function pack(b,sku,dye,fit){
   let crest=.08;
   for(let v=.085;v<=.157;v+=.005)if(F(.118,v,0)>.022&&R(.118,v,0)>.022)crest=v;
   const peak=crest+.003;
-  const path=[[.081,y+h*.36,z],[.09,.054,-depth-.006],
+  const path=[[.081*ratioX,y+h*.36*bagScale,z],[.09,.054,-depth-.006],
     [.112,.088,-max(.064,R(.113,.088,0))-.009],
     [.12,peak-.011,-.053],[.12,peak,-.024],[.118,peak+.001,.003],[.115,peak-.004,.026]];
   for(let u=peak-.015;u>-.109;u-=.012){
    const X=.115-.012*sin(PI*min(1,(peak-u)/.215))+.009*max(0,-u)/.11;
    path.push([X,u,front(X,u)])
   }
-  const rib=F(.093,-.14,.061),outer=min(.184,max(.159,.086+rib));
+  const rib=F(.093,-.14,.061),outer=min(.183,max(.161,.096+.71*rib));
   path.push([.124,-.112,front(.124,-.112)],[.139,-.133,max(.048,F(.134,-.133,.046))+.01],
     [outer-.016,-.15,max(.045,.61*rib)],[outer-.004,-.168,.032],[outer,-.18,.007],[outer-.002,-.193,-.027],
-    [outer-.011,-.211,-.062],[outer-.029,-.226,-.085],[w*.39,y-h*.37,z+.02]);
+    [outer-.011,-.211,-.062],[outer-.029,-.226,-.085],[w*.39*ratioX,y-h*.37*bagScale,z+.02]);
   const smooth=pts=>pts.map((p,i)=>!i||i===pts.length-1?p:p.map((v,k)=>v*.5+.25*(pts[i-1][k]+pts[i+1][k])));
   const shape=smooth(smooth(path)),path3=shape.map(([x,Y,Z])=>new T.Vector3(s*x,Y,Z));
   const frames=path3.map((p,i)=>{
@@ -237,6 +242,7 @@ function pack(b,sku,dye,fit){
   cushion(s*w*.334,y-h*.132,z-d*1.36,.042,.031,.017,rim);
   cushion(s*w*.334,y-h*.132,z-d*1.36-.007,.031,.018,.008,trim)
  }
+ const shellStart=b.mark();
  cord(arc(0,y+h*.45,z-f*d*.23,w*.18,h*.16),.012,trim);
  if(surf){
   bands([[y-h/2,0,0,0,z],[y-h/2,w*.455,d*.46,0,z],[y-h*.38,w*.5,d*.5,0,z],[y+h*.27,w*.49,d*.5,0,z],[y+h*.42,w*.437,d*.19,0,z],[y+h*.47,0,0,0,z]],a,24,.78);
@@ -318,6 +324,10 @@ function pack(b,sku,dye,fit){
    for(let j=0;j<3;j++)cord([[-.056+j*.03,y+.039,face+f*.007],[-.025+j*.03,y+.099,face+f*.007]],.009,j===0?dye.light:pearl);
   }
  }
+ if(fit){
+  const mount=z+d*.5;
+  b.shape(shellStart,(X,Y,Z)=>[X*ratioX,y+(Y-y)*bagScale,mount+(Z-mount)*ratioZ])
+ }
 }
 function millinery(b,sku,dye,dy=0){
  const {bands,orb,cushion,cord,gem}=b,c=dye.hat;
@@ -332,11 +342,20 @@ function millinery(b,sku,dye,dy=0){
    gem(x,y+k*.39,z+.003,.014,k*.34,c);
    orb(x,y+k,z,.008,.008,.008,pearl,9,5)
   }
+  if(sku==='princess'){
+   gem(0,dy+.208,.13,.021,.032,gold);
+   gem(0,dy+.208,.139,.017,.027,0x69effb);
+   for(const s of [-1,1])for(let i=0;i<3;i++)orb(s*(.026+.01*i),dy+.189-.004*i,.121-.005*i,.006,.006,.006,pearl,8,4)
+  }
  }else if(sku==='cap'||sku==='hipcity'){
   bands([[.153,.099,.119],[.179,.101,.118],[.22,.085,.099],[.244,.062,.078],[.254,.039,.061],[.261,0,0]].map(([y,w,d])=>[dy+y,w,d,0,-.007]),c,24);
   bands([[dy+.151,.086,.064,0,.102],[dy+.159,.092,.069,0,.103],[dy+.16,0,0,0,.103]],dye.dark);
   orb(0,dy+.261,-.007,.011,.006,.011,dye.contrast);
-  for(const s of [-1,1])cord([[-.02,dy+.173+s*.004,.114],[.002,dy+.202+s*.004,.103],[.02,dy+.173+s*.004,.114]],.003,dye.contrast);
+  if(sku==='hipcity'){
+   // The complete Metro look has its own gold monogram and laurels.
+   cord([[-.024,dy+.176,.114],[-.019,dy+.208,.107],[0,dy+.184,.117],[.019,dy+.208,.107],[.024,dy+.176,.114]],.004,gold,8);
+   for(const s of [-1,1])for(let i=0;i<3;i++)cord([[s*.033,dy+.173+i*.009,.112-i*.003],[s*.048,dy+.179+i*.009,.105-i*.003]],.003,dye.contrast)
+  }else for(const s of [-1,1])cord([[-.02,dy+.173+s*.004,.114],[.002,dy+.202+s*.004,.103],[.02,dy+.173+s*.004,.114]],.003,dye.contrast);
  }else{
   if(sku==='farmer'){
    const rings=[[.157,.095,.11],[.147,.174,.178],[.152,.185,.184],[.16,.185,.184],[.166,.157,.17],
@@ -345,9 +364,11 @@ function millinery(b,sku,dye,dy=0){
     [x,y+(j>=1&&j<=4?.066*pow(abs(sin(a)),5)-.01*cos(a):j>=6?.009*cos(2*a):0),z]);
    for(let j=0;j<3;j++)cord(circle(.172+j*.008,.108-.001*j,.124-.001*j,-.007),.005,j===1?0xa65b33:0x5e341d,7);
    gem(0,dy+.18,.118,.021,.017,gold);
+   gem(0,dy+.18,.125,.013,.011,dye.main);
+   for(const s of [-1,1])for(let i=0;i<3;i++)orb(s*(.032+.014*i),dy+.18,.115-.006*i,.005,.005,.005,gold,7,4);
    return
   }
-  const brim=sku==='beachgirl'?.238:.211;
+  const brim=sku==='beachgirl'||sku==='sun'?.238:.211;
   bands([[.161,.104,.118],[.16,brim,brim*.941],[.17,brim,brim*.941],[.172,.106,.119],[.223,.092,.106],[.249,.071,.088],[.257,.044,.061],[.259,0,0]].map(([y,w,d])=>[dy+y,w,d,0,-.008]),
     j=>j===2?shade(c,pearl,.37):c,36,1,([x,y,z],a,j)=>[x,y+(j===1||j===2?.012*sin(a*3)+.009*cos(2*a):0),z]);
   for(const k of [.76,.864,.957])cord(Array.from({length:49},(_,j)=>{
@@ -355,7 +376,11 @@ function millinery(b,sku,dye,dy=0){
    return [k*brim*sin(a),dy+.172+(.012*sin(a*3)+.009*cos(2*a))*(k-.47)*1.91,k*brim*.941*cos(a)-.008]
   }),.0024,shade(c,dye.dark,.27),5);
   for(let j=0;j<3;j++)cord(circle(.174+j*.008,.108-.003*j,.119-.003*j,-.007),.005,j===1?dye.main:dye.dark,6);
-  cord(circle(.219,.095,.109,-.007),.002,shade(c,pearl,.41),5)
+  cord(circle(.219,.095,.109,-.007),.002,shade(c,pearl,.41),5);
+  if(sku==='beachgirl'){
+   flower(b,[.079,dy+.212,.074],.72,.039,dye.main);
+   flower(b,[.044,dy+.193,.109],.45,.023,pearl,5,.52)
+  }
  }
 }
 // Mannequins are immutable, single-draw objects. Their proportions follow
@@ -514,6 +539,14 @@ export function display17(sku,color){
  }
  if(hood)orb(0,1.391,-.093,.159,.127,.078,c.main);
  if(jacket){
+  if(sku==='hipcity'){
+   const rear=[[.094,1.178,-.099],[.094,1.206,-.096],[.094,1.268,-.101],[.094,1.351,-.11],[0,1.228,-.125]];
+   for(const s of [-1,1]){
+    const path=rear.map(([x,y,z])=>[s*x,y,z]);
+    cord(path,.013,pearl,8);
+    cord(path.map(([x,y,z])=>[x,y,z-.011]),.004,gold,6)
+   }
+  }
   bands([[.988,.052,.013,0,.135],[1.14,.054,.014,0,.114],[1.302,.053,.014,0,.124],[1.368,.055,.015,0,.129],[1.394,.056,.014,0,.126],[1.451,.062,.013,0,.106],[1.467,.063,.013,0,.092]],c.contrast,18,.51);
   for(const s of [-1,1]){
    cord([[s*.089,1.032,.121],[s*.142,1.134,.07]],.008,c.contrast);
@@ -575,22 +608,64 @@ export function display17(sku,color){
  }
  const root=b.show();root.name='City N Surf · '+sku;return root
 }
+// Skull and styled hair are already authored in Head-local coordinates.
+// Measure just the hatband, excluding loose locks, ponytails and ears.
+// Head scale, height and animation still come from the live socket.
+const headBands33=new WeakMap();
+function headBand33(parts){
+ let width=.081,rear=.101,front=.092;
+ for(const {slot,A} of parts){
+  if(slot!=='face/skull'&&slot!=='hair')continue;
+  let span=headBands33.get(A);
+  if(!span){
+   const v=A.pos;
+   let x=0,back=0,z=0;
+   for(let i=0;i<v.length;i+=3){
+    if(v[i+1]<.149||v[i+1]>.184||v[i+2]<-.145)continue;
+    if(abs(v[i+2])<.061)x=max(x,abs(v[i]));
+    if(abs(v[i])<.067){back=max(back,-v[i+2]);z=max(z,v[i+2])}
+   }
+   span=[x,back,z];headBands33.set(A,span)
+  }
+  width=max(width,span[0]);rear=max(rear,span[1]);front=max(front,span[2])
+ }
+ const clamp=n=>max(.91,min(1.13,n));
+ return {size:[clamp((width+.011)/.101),1,clamp((rear+front+.026)/.24)],
+  pos:[0,0,max(-.012,min(.007,(front-rear)*.5+.007))]}
+}
+
+// Attachments sit on Spine2. Near the bottom of a harness or a long
+// pendant, the garment instead blends toward Spine1. Follow that profile
+// in socket coordinates rather than warping the underlying garment cache.
+function accessoryFit33(cfg,withPack){
+ const base=cfg.fit10;
+ if(!base)return;
+ const axis=(key,i)=>cfg.b[key][i]*cfg.sex[key][i];
+ const width33=axis('Spine2',0),depth33=axis('Spine2',1);
+ const wx=axis('Spine1',0)/width33-1,wz=axis('Spine1',1)/depth33-1;
+ const sample=fn=>(x,y,floor)=>{
+  const blend=min(1,max(0,-y/.144));
+  return max(floor,fn(x/(1+blend*wx),y,0)*(1+blend*wz))
+ };
+ return {width33,depth33,withPack,front:sample(base.front),rear:sample(base.rear)}
+}
 export function fit17(cfg,look){
  const picked=look.cityPieces17;if(!picked)return;
+ const fit=picked.neck||picked.back?accessoryFit33(cfg,!!picked.back):null;
  for(const [slot,{sku,dye}] of Object.entries(picked)){
   const rgb=k=>[(k>>16)/255,((k>>8)&255)/255,(k&255)/255];
   const cloth={id:designs[sku],slot:numbers[slot],color:rgb(dye.main),trim:rgb(dye.contrast)};
   if(slot==='back'||slot==='hat'||slot==='neck'){
    const b=loom(),p=newCity26[sku];
-   if(slot==='neck')garland26(b,p,dye,cfg.fit10);
-   else if(slot==='back')pack(b,p?.cut||sku,dye,cfg.fit10);
+   if(slot==='neck')garland26(b,p,dye,fit);
+   else if(slot==='back')pack(b,p?.cut||sku,dye,fit);
    else if(p)hats26(b,p,dye,millinery);
    else millinery(b,sku,dye);
    const item=b.piece(slot,sku,slot==='hat'?'Head':'Spine2');
    if(slot==='neck')item.draped10=true;
    else if(p&&p.cut!=='flora')item.city17=cloth;
    if(slot==='hat'){
-    item.e.size=[look.face==='round'?1.04:1,1,look.body==='fem'?.985:1];
+    Object.assign(item.e,headBand33(cfg.parts));
    }
    cfg.parts=cfg.parts.filter(x=>x.slot!==slot);cfg.parts.push(item)
   }else{
@@ -631,6 +706,18 @@ vec3 cityFabric17(vec3 color,vec3 q){
      color=mix(color,gold,front*band17(length(q.xy-vec2(.016,1.034+float(i)*.085)),.0055));
     }
    }
+   if(id==20.){
+    // Satin M and gold laurels on the back of the Metro varsity.
+    vec2 h=vec2(x,y-1.275);
+    float rear=step(q.z,-.045);
+    float arch=h.y+.047-1.35*h.x;
+    float patchM=max(band17(h.x-.094,.014)*band17(h.y,.096),band17(arch,.021)*step(h.x,.098));
+    float seal=band17(length(h)-.147,.006);
+    color=mix(color,gold,rear*seal);
+    color=mix(color,trim,rear*patchM);
+    color=mix(color,gold,rear*band17(arch,.004)*step(h.x,.098));
+    color=mix(color,gold,max(band17(y-1.015,.004),band17(y-1.033,.004))*smoothstep(.213,.253,x));
+   }
    // Skyline and sun over a longboard, with two parallel wake lines.
    color=mix(color,light,m*band17(length(p),.049));
    vec2 t=p+vec2(0.,.017);
@@ -649,6 +736,10 @@ vec3 cityFabric17(vec3 color,vec3 q){
    color=mix(color,light,front*band17(x+.68*abs(y-1.32),.021));
    color=mix(color,trim,front*band17(length(vec2(fract(18.*x)-.5,17.*(v-.013))),.105));
    color=mix(color,gold,band17(y-1.013,.017));
+   float gem=x+.6*abs(y-1.32);
+   color=mix(color,gold,front*band17(gem-.023,.003));
+   color=mix(color,vec3(.36,.89,.99),front*band17(gem,.017));
+   color=mix(color,gold,front*band17(abs(v-.013)-.019,.0015));
   }else if(id==18.){
    // The bib, pockets, shoulder straps and rivets share skin weights
    // with the torso so there is no second shirt bending against them.
@@ -665,6 +756,10 @@ vec3 cityFabric17(vec3 color,vec3 q){
   }else if(id==19.){
    float v=y+.014*sin(q.x*44.);
    color=mix(color,trim,max(band17(v-1.237,.007),band17(v-1.258,.004)));
+   vec2 flower=vec2(x-.112,y-1.31);
+   float radius=.023+.007*cos(6.*atan(flower.y,flower.x+.00001));
+   color=mix(color,trim,front*edge26(length(flower)-radius,.002));
+   color=mix(color,gold,front*band17(length(flower),.009));
   }
  }else if(slot==2.){
   if(id==17.||id==7.){
@@ -675,6 +770,10 @@ vec3 cityFabric17(vec3 color,vec3 q){
     float scallop=y-.399-.059*cos(8.*a);
     color=mix(color,gold,band17(scallop,.004));
     color=mix(color,trim,band17(scallop+.021,.003));
+    float flute=abs(sin(6.*a));
+    color=mix(color,light,.84*band17(flute,.057)*step(.435,y));
+    color=mix(color,gold,band17(length(vec2(flute*.046,y-.435)),.009));
+    color=mix(color,trim,band17(y-.283,.003));
    }
   }else if(id==5.||id==19.){
    color=mix(color,trim,max(band17(y-.692,.014),band17(y-.728,.005)));
@@ -685,6 +784,12 @@ vec3 cityFabric17(vec3 color,vec3 q){
    color*=.964+.042*sin(659.*y+283.*x);
    color=mix(color,light,.43*band17(y-.167,.021));
   }
+ }else if(slot==3.&&id==17.){
+  // Gilt rim and crystal inset of each pointed shoe.
+  color=mix(color,gold,band17(y-.028,.004));
+  float inset=abs(x-.123)+.86*abs(y-.067);
+  color=mix(color,gold,step(.125,q.z)*band17(inset,.02));
+  color=mix(color,vec3(.43,.91,1.),step(.125,q.z)*band17(inset,.012));
  }else if(slot==3.&&id==20.){
   color=mix(color,trim,step(y,.036));
  }
@@ -706,6 +811,7 @@ export function display26(p,color,standard){
   model.traverse(obj=>{
    if(!obj.isMesh)return;
    obj.material.customProgramCacheKey=()=> 'city-swatch-26';
+   obj.userData.swatch33={y,z,design:code26(p),rgb:new T.Color(d.main).convertLinearToSRGB()};
    obj.material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{
      printOffset:{value:new T.Vector3(0,y,z)},printDesign:{value:code26(p)},
@@ -737,7 +843,7 @@ export function display26(p,color,standard){
   if(cut==='bball')lower.scale.y=1.21;
   add(lower,key==='shorts'?.652:key==='skirt'?.581:.17)
  }else{
-  const outer=area==='outer'||cut==='sweater';
+  const outer=area==='outer'||cut==='sweater'||cut==='flannel';
   const shirt=standard(outer?cut==='hoodie'?'hoodie':'jacket':cut==='tank'?'tank':'tee',color,p);
   if(cut==='croptop')shirt.scale.y=.603;
   add(shirt,.862);

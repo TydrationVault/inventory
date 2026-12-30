@@ -3,7 +3,7 @@
 const swatches=['f65e64','12878a','fa8d44','3058ad','171d33','f8cb53','ad80ec','da4289','318567','27bdea','b28768','f8e6cd','953b35','353766','476886'];
 const stock={
  head:['hat','hat',[
- ['lido','Lido hibiscus cap','cap',1900],['keno','Reef bucket','bucket',2300],['pico','Laguna trucker','cap',1950],
+ ['lido','Lido hibiscus cap','cap',1900],['keno','Reef bucket','bucket',2300],['pico','Laguna trucker','trucker',1950],
  ['tiki','Current snapback','flat',2200],['champ','Pit lane visor','visor',1800],['sol','Sunburst wide brim','sun',3100],
  ['flora','Orchid beach crown','flora',3800,'female'],['rave','Neon wave visor','visor',2150],['keys','Tropic fedora','fedora',2750],
  ['frost','Ice pop beanie','beanie',2200],['west','Dune ranch hat','western',2900],['pearl','Pearl ribbon boater','boater',3100],
@@ -84,4 +84,78 @@ export const collection26=Object.entries(stock).flatMap(([area26,[prefix,slot,ro
  shop:'city',sku:prefix+id,name,price,slot,area26,cut,design:index+1,color:'#'+swatches[index],
  fit26:fit26||(['dresses','skirts'].includes(area26)?'female':'unisex')
 })));
+
+// Section names are independent of the legacy wardrobe slots. A shirt stays
+// in the same slot after a shop refresh, including on older saved avatars.
+const legacy33={
+ tee:'tee',tank:'tank',shorts:'shorts',jacket:'outer',hoodie:'sweat',
+ jeans:'pants',skirt:'skirts',shades:'accessory',cap:'head',tiara:'head',straw:'head'
+};
+export function cityDepartment33(p){
+ if(p.slot==='set'&&!p.area26)return 'featured';
+ if(p.department33)return p.department33;
+ if(p.area26==='top'){
+  if(p.cut==='sweater')return 'long';
+  return p.cut==='polo'||p.cut==='blouse'?'dressshirt':'tee';
+ }
+ if(p.area26==='outer'&&(['sweater','hoodie'].includes(p.cut)||p.sku==='coatlime'))return 'sweat';
+ return p.area26||legacy33[p.sku]||p.slot;
+}
+
+// No separate item IDs or prices for mannequin components. Each outfit
+// uses a unique design code on every part, including its headwear.
+export const featuredSets33={
+ princess:{fit26:'female',pieces:['Tide jewel crown','Pearl blouse','Gilded ballroom skirt','Crystal heels']},
+ farmer:{fit26:'male',pieces:['Rancher hat','Ranch tee','Indigo overalls','Leather work boots']},
+ beachgirl:{fit26:'female',pieces:['Plumeria sun hat','Sunset crop top','Siren shorts','Resort sandals']},
+ hipcity:{fit26:'male',pieces:['Metro cap','Hype varsity jacket','Metro track pants','High-top trainers']}
+};
+
+function addLine33(department33,area26,prefix,base,rows){
+ rows.forEach(([suffix,name,price,cut=base,fit26='unisex',swatch],i)=>{
+  collection26.push({
+   shop:'city',sku:prefix+suffix,name,price,slot:area26==='head'?'hat':'top',
+   area26,department33,cut,fit26,design:i+1,color:'#'+(swatch||swatches[i])
+  })
+ })
+}
+addLine33('head','head','hat','dad',[
+ ['point','Break Point dad hat',1450],['pine','Pineapple trucker',2250,'trucker'],
+ ['frontier','Frontier cowboy hat',4150,'western'],['denim','Washed denim dad hat',1850],
+ ['mesa','Midnight cowboy hat',4950,'western'],['rescue','Rescue trucker',2350,'trucker']
+]);
+addLine33('tee','top','club','tee',[
+ ['sands','Hot Sands tee',1200],['reef','Reef riders tee',1800],['desert','Desert surf V-neck',1600,'vneck'],
+ ['tide','Tide team jersey',2250,'jersey'],['night','After Dark skate tee',1900],['gold','Golden break tee',1700],
+ ['dusk','Dusk cropped tee',1600,'croptop','female'],['jelly','Jellyfish jersey',1950,'jersey'],
+ ['trail','Trailhead V-neck',1550,'vneck'],['jet','Jet stream tee',1850],
+ ['chill','Sandy trail tee',1650],['shell','Moon shell tee',1400]
+]);
+addLine33('long','top','sleeve','sweater',[
+ ['guard','Lifeguard long sleeve',2200],['turtle','Reef break swim shirt',2400],['drift','Driftwood thermal',2100],
+ ['dive','Deep sea rash guard',2950],['moon','Moon tide long sleeve',2200],['glide','Glide UV shirt',2650],
+ ['sail','Sail loft jersey',2300],['berry','Berry ripple swim shirt',2400],['pine','Evergreen trail tee',1900],
+ ['wake','Wake team rash guard',2900],['clay','Terra hiking thermal',2150],['cream','Biscuit rugby shirt',2500],
+ ['port','Portside henley',2250],['storm','Storm surf thermal',2700],['county','County long sleeve',2000]
+]);
+addLine33('dressshirt','top','tailor','flannel',[
+ ['guava','Guava Oxford shirt',2850],['reef','Reef linen shirt',3350],['club','Cabana pinstripe shirt',3150],
+ ['navy','Skipper dress shirt',3500],['gala','After hours tux shirt',5200],['citron','Citrus gingham shirt',3200],
+ ['lilac','Lilac silk shirt',4400],['punch','Punch party shirt',2950],['grove','Grove plaid flannel',3700],
+ ['ocean','Sea breeze Oxford',3150],['lodge','Dockside check shirt',3350],['pearl','Pearl linen shirt',3600],
+ ['wine','Mulled wine dress shirt',3900],['dinner','Marina dinner shirt',5400],['steel','Steel tattersall shirt',3100]
+]);
+addLine33('sweat','outer','fleece','sweater',[
+ ['cove','Cove lifeguard sweatshirt',3350],['ocean','Ocean club pullover',3800],['camp','Campfire fleece',3500],
+ ['league','League hoodie',4400,'hoodie'],['city','City lights sweatshirt',3850],['sunny','Sunside crewneck',3100],
+ ['mist','Morning mist hoodie',4200,'hoodie'],['palm','Palm candy pullover',3750],['moss','Moss trail sweatshirt',3750],
+ ['draft','Ocean draft hoodie',4600,'hoodie'],['coffee','Cafe knit sweater',3900],['yacht','Yacht club crewneck',4150],
+ ['ridge','Ridge zip hoodie',4400,'zipup'],['lunar','Eclipse sweatshirt',3950],['dock','Dockside crewneck',3200]
+]);
+addLine33('outer','outer','shell','jacket',[
+ ['rescue','Rip tide patrol jacket',5200,'zipup'],['college','Surf college varsity',5800],
+ ['gold','Gold coast puffer',6350,'puffer'],['denim','Vintage club denim',5450,'denim'],
+ ['pit','Midnight moto jacket',7200,'leather'],['shore','Beach patrol shell',4700,'zipup'],
+ ['haze','Haze resort blazer',6300,'suit'],['race','Sunset racer jacket',6500]
+]);
 export const newCity26=Object.fromEntries(collection26.map(p=>[p.sku,p]));

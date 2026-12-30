@@ -10,6 +10,8 @@ export function displayCity19(sku,color,variant){
  const jacket=sku==='jacket',hood=sku==='hoodie',tee=sku==='tee',tank=sku==='tank';
  if(tee||tank||jacket||hood){
   const long=jacket||hood,hems=long?.02:.068;
+  const dress=variant?.cut==='flannel',crew=variant?.cut==='sweater';
+  const varsity=jacket&&(!variant||variant.cut==='jacket');
   const upper=tank?.59:.64,depth=tank?.065:.085;
   const rows=[[hems,.237,.061],[hems+.011,.238,.064],[hems+.028,.236,.061],[hems+.042,.228,.061],
    [.162,.228,.071],[.186,.218,.064],[.217,.22,.069],[.29,.21,.072],[.40,.228,.084],[.465,.222,.089],
@@ -27,16 +29,61 @@ export function displayCity19(sku,color,variant){
      [.28,.058,.075,.304*s],[.30,.067,.068,.303*s]]:[]),
     [.376,.071,.067,.297*s],[.385,.071,.068,.296*s],[.405,.069,.067,.288*s],
     [.47,.071,.075,.266*s],[.557,.069,.074,.231*s],[.589,.058,.062,.204*s],[.615,.047,.044,.171*s],[.624,0,0,.164*s]],
-    j=>j==1?c.dark:jacket?cream:c.main,18,.83)
+    j=>j===1?c.dark:varsity?cream:c.main,18,.83)
   }
-  if(jacket){
+  if(dress){
+   // Raised placket, folded points, cuff buttons and a five-sided pocket.
+   const front=y=>.062+.031*sin(3.64*y);
+   const seam=Array.from({length:19},(_,i)=>[0,.03+.032*i,front(.03+.032*i)]);
+   cord(seam,.012,c.main,8,.004);
+   for(let i=0;i<6;i++){
+    const y=.1645+.071*i;
+    orb(0,y,front(y)+.013,.007,.007,.004,cream,10,5)
+   }
+   for(const s of [-1,1]){
+    bands([[.545,.006,.005,.067*s,.087],[.59,.051,.008,.067*s,.083],[.632,.034,.008,.072*s,.049],
+      [.652,.018,.008,.07*s,.027]],c.light,12,.61);
+    cord([[s*.116,.591,.093],[s*.067,.545,.095],[s*.014,.59,.094]],.0024,c.dark,5);
+    orb(.326*s,.066,.062,.007,.007,.004,cream,8,4)
+   }
+   cord([[.064,.467,.097],[.143,.467,.095],[.14,.408,.096],[.104,.383,.099],[.064,.408,.099],[.064,.467,.097]],.003,c.dark,6);
+   orb(.105,.456,.097,.007,.007,.005,cream,8,4)
+  }else if(crew){
+   // Turned ribbed knit binding on the crew neck and cuffs.
+   for(let i=0;i<3;i++){
+    const h=.625+.005*i;
+    bands([[h,.12-.007*i,.063],[h+.004,.116-.007*i,.063]],i===1?c.light:c.dark,28,.9);
+    for(const s of [-1,1])bands([[.056+i*.012,.045,.047,.32*s,.016],[.059+i*.012,.045,.047,.32*s,.016]],c.dark,18)
+   }
+  }else if(jacket&&variant?.cut==='puffer'){
+   // Rounded quilt baffles with a recessed seam between each section.
+   for(let i=0;i<5;i++){
+    const y=.054+i*.09,w=i<2?.228:.224;
+    bands([[y,w,.083],[y+.015,w+.012,.097],[y+.045,w+.019,.117],[y+.075,w+.012,.098],[y+.09,w,.083]],
+      j=>j===4?c.dark:c.main,30,.74)
+   }
+   cord([[0,.035,.09],[0,.193,.117],[0,.447,.119],[0,.63,.067]],.009,c.dark);
+   cushion(0,.52,.107,.019,.044,.017,brass);
+  }else if(jacket&&variant?.cut==='suit'){
+   for(const s of [-1,1]){
+    bands([[.312,.004,.004,.012*s,.093],[.512,.047,.007,.086*s,.094],[.56,.021,.008,.088*s,.092],
+     [.573,.042,.007,.093*s,.08],[.643,.02,.006,.079*s,.052]],c.light,12,.52);
+    cushion(.135*s,.217,.078,.112,.036,.009,c.light)
+   }
+   for(let i=0;i<3;i++)orb(0,.177+i*.066,.089,.008,.008,.004,brass,8,4);
+  }else if(jacket){
    cord([[0,.03,.063],[0,.18,.075],[0,.445,.094],[0,.582,.069],[0,.639,.059]],.013,c.dark);
    for(let i=1;i<=6;i++)orb(0,.012+i*.092,.083+.02*sin(.43*i),.011,.011,.009,brass,8,5);
    for(const s of [-1,1]){
     cord([[s*.191,.237,.069],[s*.08,.142,.079]],.011,cream);
     cord([[s*.113,.642,.02],[s*.119,.559,.078],[s*.055,.596,.083],[s*.113,.642,.02]],.015,c.light)
    }
-   cord([[.079,.49,.099],[.127,.49,.093],[.129,.467,.097],[.085,.455,.102],[.085,.421,.097],[.14,.433,.093]],.009,cream)
+   if(varsity)cord([[.079,.49,.099],[.127,.49,.093],[.129,.467,.097],[.085,.455,.102],[.085,.421,.097],[.14,.433,.093]],.009,cream);
+   else for(const s of [-1,1]){
+    cushion(.111*s,.448,.091,.105,.096,.009,c.main);
+    cushion(.111*s,.49,.099,.108,.031,.009,c.light);
+    orb(.111*s,.483,.104,.007,.007,.005,brass,8,4)
+   }
   }else if(hood){
    orb(0,.599,-.054,.166,.142,.086,c.main,22,10);
    cord([[.139,.563,.045],[.123,.664,.02],[.1,.71,.011],[.063,.734,.004],[0,.739,.002],[-.064,.734,.003],[-.109,.705,.015],[-.139,.563,.046]],.016,c.light);
@@ -62,6 +109,11 @@ export function displayCity19(sku,color,variant){
    if(sku==='jeans')rows.push(at(.194,.094,.055,.144),at(.31,.09,.06,.128),at(.34,.1,.063,.123),at(.37,.099,.067,.121),at(.391,.094,.059,.119));
    rows.push(at(rise-.218,.111,.065,.114),at(rise-.16,.116,.069,.108),at(rise-.055,.111,.066,.104));
    bands(rows,j=>j===1?c.light:c.main,24,.74,([x,y,z],a)=>[x,y,z+.008*sin(a*5+y*3)]);
+   if(variant?.cut==='cargo'){
+    cushion(.173*s,.446,.064,.107,.166,.041,c.main);
+    cushion(.173*s,.505,.087,.111,.048,.012,c.dark);
+    for(const t of [-1,1])orb(.173*s+.028*t,.499,.094,.006,.006,.002,brass,8,5)
+   }
    cord(rows.map(([y,r,d,x])=>[x+s*r,y,.013]),.003,cream);
    cord([[s*.117,rise-.054,.075],[s*.158,rise-.109,.071],[s*.193,rise-.116,.049]],.004,c.light)
   }
@@ -81,7 +133,32 @@ export function displayCity19(sku,color,variant){
   cushion(0,.04,.038,.036,.009,.011,c.main)
  }else if(['sneakers','slides','flips'].includes(sku)){
   for(const s of [-1,1]){
-   const at=s*.083;
+   const at=s*.083,cut=variant?.cut;
+   if(['loafers','heels','flats','clogs'].includes(cut)){
+    const heel=cut==='heels',mule=cut==='clogs',dress=cut==='loafers';
+    // A narrow heel or low rubber sole under an open instep and toe box.
+    if(heel){
+     bands([[0,.016,.018,at,-.109],[.008,.017,.02,at,-.109],[.06,.026,.034,at,-.10],[.074,.058,.046,at,-.091]],j=>j===1?ink:c.main,14);
+     cushion(at,.01,.084,.124,.017,.12,c.dark,.63,26)
+    }else cushion(at,.012,0,.128,.024,.286,mule?c.light:c.dark,.63,26);
+    const lift=z=>heel?Math.min(.052,Math.max(0,.019-z)*.49):0;
+    bands([[.015,.062,.141,at],[.033,.065,.139,at],[.049,.064,.132,at],
+     [.066,.062,.119,at,-.01],[.072,.053,.095,at,-.029],[.067,.042,.079,at,-.041],
+     [.031,.042,.081,at,-.042],[.029,0,0,at,-.042]],j=>j>=6?c.dark:c.main,30,.68,
+     ([x,y,z],a,j)=>[x,y+lift(z)+(j>=3&&j<=5&&dress?.022*Math.max(0,Math.cos(a)):0),z]);
+    if(dress){
+     cushion(at,.087,.055,.112,.013,.032,c.dark);
+     cushion(at,.096,.055,.044,.008,.02,brass)
+    }else if(mule){
+     orb(at,.05,.065,.062,.046,.07,c.main);
+     for(let j=-2;j<=2;j++)for(let k=0;k<2;k++)
+      orb(at+j*.02,.0965-.0031*j*j-.006*k,.067+.029*k,.005,.003,.006,c.dark,6,4)
+    }else{
+     for(const side of [-1,1])orb(at+side*.016,.069,.068,.019,.011,.012,c.light);
+     b.gem(at,.074,.079,.012,.014,brass)
+    }
+    continue
+   }
    if(variant?.cut==='hightops')bands([[.079,.062,.074,at,-.063],[.15,.058,.062,at,-.063],[.16,.058,.062,at,-.063],[.16,.045,.047,at,-.063],[.11,.043,.045,at,-.063]],j=>j>2?c.dark:c.main,22,.71);
    if(variant?.cut==='platform')cushion(at,-.012,0,.134,.05,.296,c.dark,.61,28);
    const sneaker=sku==='sneakers';

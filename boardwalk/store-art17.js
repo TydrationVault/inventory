@@ -52,7 +52,8 @@ export function storesArt(o){
  const {scene,signal,others,m,cam}=o,kit=scene[Symbol.for('boardwalk.shoreKit')],doors=[],models=[];
  const rooms=[],roomById={},portal=new T.Vector3();
  const glass=new T.MeshBasicMaterial({color:0x8adff9,transparent:true,opacity:.112,depthWrite:false,side:T.DoubleSide}),pane=new T.PlaneGeometry(1,1);
- const glaze=(parent,x,y,z,w,h)=>{const v=new T.Mesh(pane,glass);v.position.set(x,y,z);v.scale.set(w,h,1);parent.add(v)};
+ const panes=[];
+ const glaze=(parent,x,y,z,w,h)=>{const v=new T.Mesh(pane,glass);v.position.set(x,y,z);v.scale.set(w,h,1);parent.add(v);panes.push(v)};
  for(const [id,{x:X,name}] of Object.entries(stores)){
   const paw=id==='paws',theme=paw?mint:'paint:#ee7252',trim=paw?'paint:#104554':ink,light=paw?'glow:#66ffde':'glow:#ff9866';
   const b=kit.build(name,X,0,0),{box,ball,tube}=b;
@@ -60,10 +61,7 @@ export function storesArt(o){
   // Keep the frontage, walls, floor and door pivots in their original
   // batches. Only the fixtures behind the glass follow room visibility.
   const fittings=kit.build(name+' • interior',X,0,0);
-  if(!paw)showroom26({scene,signal,X,b:fittings});
-  else for(let j=0;j<32;j++){
-   box(0,-.046,-28.75-j*.5,10.19,.118,.496,'cedar'+(j%3)+':'+(paw?'#edd8ae':'#cd9462'))
-  }
+  showroom26({scene,signal,X,b:fittings,paw});
   box(0,2.48,-44.47,10.18,5,.17,trim);box(0,4.94,-36.51,10.16,.28,16,paw?linen:'paint:#e2eef4');
   box(0,5.21,-28.51,10.15,2.13,.659,trim);
   box(0,6.36,-28.535,10.2,.184,.871,gold);
@@ -87,17 +85,7 @@ export function storesArt(o){
    for(const t of [-1,1])b.tube(-s*1.301,.968,t*.096,-s*1.301,1.535,t*.096,.027,.027,gold);
    const pivot=b.finish();glaze(pivot,-s*.74,1.73,0,1.452,3.36);
    doors.push({pivot,s,X,dir:-1,angle:0});
-   if(!paw)continue;
-   for(const j of [1.99,4.1]){
-    box(s*j,4.675,-36.52,.124,.073,14.72,light);
-    box(s*j,4.749,-36.52,.246,.082,14.85,ink)
-   }
-   for(let i=0;i<6;i++){
-    const z=-30-i*2.48;
-    fittings.tube(s*2.7,4.04,z,s*2.7,4.8,z,.017,.017,gold);
-    fittings.tube(s*2.7,3.94,z,s*2.7,4.23,z,.243,.112,trim);
-    fittings.ball(s*2.7,3.94,z,.157,.085,.157,'glow:#fff1b4')
-   }
+
   }
   if(paw)box(0,.023,-30.26,2.82,.021,1.31,trim);
   if(paw)for(const s of [-1,1])box(s*1.26,.041,-30.26,.046,.018,1.23,light);
@@ -112,15 +100,19 @@ export function storesArt(o){
   ball(1.5,1.145,-42.235,.133,.112,.133,gold);
   retail19({b:fittings,scene,signal,X,id,paw,sign,models,kit});
   const fixtures=fittings.finish(),labels=finish();
-  if(!paw)displayLight26(fixtures,signal);
+  displayLight26(fixtures,signal,paw);
   rooms.push(roomById[id]={X,fixtures,labels,items:[],visible:true});
-  const shell=b.finish();if(!paw)displayLight26(shell,signal);
+  const shell=b.finish();displayLight26(shell,signal,paw);
   marquee(scene,signal,X,paw)
  }
  signal.addEventListener('abort',()=>{
+  for(const v of panes)v.removeFromParent();
   pane.dispose();glass.dispose();
   const freed=new Set();
-  for(const f of models)f.traverse(v=>{for(const res of [v.geometry,v.material])if(res&&!freed.has(res)){freed.add(res);res.dispose?.()}})
+  for(const f of models){
+   f.removeFromParent();
+   f.traverse(v=>{for(const res of [v.geometry,v.material])if(res&&!freed.has(res)){freed.add(res);res.dispose?.()}})
+  }
  },{once:true});
  batchMerch19(scene,models);
  const reflect=fitRooms19(o);

@@ -1,3 +1,5 @@
+import {model33} from './paws-design33.js';
+import {toyKind33,style33} from './paws-stock33.js';
 const {sin,cos,PI}=Math,ink='metal:#14293d',gold='metal:#e0ad56',silver='metal:#b9c9cd',linen='paint:#fff4db';
 const pigment=s=>'paint:'+s;
 const hoop=(b,x,y,z,w,d,r,c)=>{for(let j=0;j<18;j++){
@@ -7,23 +9,36 @@ const hoop=(b,x,y,z,w,d,r,c)=>{for(let j=0;j<18;j++){
 // The object origins stay level with the shared .91 m plinth in previews.
 // Pegboard, grooming and basket displays use these same sculpted objects.
 export function petDisplay(b,p,x,z){
- const c=pigment(p.color),k=p.sku,side=x<0?1:-1;
+ const c=pigment(p.color),v=style33(p),side=x<0?1:-1;
+ if(['apparel','bowl'].includes(p.slot)||p.slot==='charm'&&v)return model33(b,p,{x,y:p.slot==='charm'?1.455:.91,z,scale:p.slot==='charm'?.248:p.slot==='bowl'?1.29:1,display:true});
+ const k=p.slot==='toy'?toyKind33(p.sku):p.slot==='groom'?p.sku:
+   ['collar','designer'].includes(p.sku)?p.sku:p.slot;
  const {tube,ball,torus,box}=b;
  const rod=(u,y,v,U,Y,V,r,t,m,n=12)=>tube(x+u,y,z+v,x+U,Y,z+V,r,t,m,n);
  const bulb=(u,y,v,w,h,d,m,n=12)=>ball(x+u,y,z+v,w,h,d,m,n);
- if(k==='tennis'){
+ if(k==='charm'){
+  torus(x,1.454,z,.062,.017,gold,0,1.57);
+  rod(0,1.371,0,0,1.257,0,.133,.221,c,8);
+  rod(0,1.257,0,0,.987,0,.221,.002,c,8)
+ }else if(k==='tennis'){
   bulb(0,1.185,0,.242,.242,.242,c,24);
   const seam=a=>{
-   const wave=sin(2*a)*.78;
+   const wave=v===3?.48:sin((v===2?5:2)*a)*.78;
    return [.242*sin(wave),1.185+.242*cos(wave)*sin(a),.242*cos(wave)*cos(a)]
   };
-  for(let i=0;i<48;i++)rod(...seam(PI*i/24),...seam(PI*(i+1)/24),.008,.008,linen,6)
+  for(let i=0;i<48;i++)rod(...seam(PI*i/24),...seam(PI*(i+1)/24),.008+v*.002,.008+v*.002,linen,6);
+  if(v===3)for(let i=0;i<5;i++){
+   const a=2*PI*i/5;
+   const path=n=>[.243*sin(n*PI/18),1.185+.243*cos(n*PI/18)*sin(a),.243*cos(n*PI/18)*cos(a)];
+   for(let j=-9;j<9;j++)rod(...path(j),...path(j+1),.016,.016,i%2?gold:linen,7)
+  }
  }else if(k==='chew'){
   rod(0,1.18,-.33,0,1.18,.33,.092,.092,c);
   for(const s of [-1,1])for(const v of [-1,1])bulb(0,1.18+.083*s,v*.295,.108,.117,.133,c);
-  for(const v of [-1,1])rod(0,1.18,v*.135,0,1.18,v*.171,.094,.095,linen)
+  for(const v of [-1,1])rod(0,1.18,v*.135,0,1.18,v*.171,.094,.095,linen);
+  if(v)for(const s of [-1,1])rod(0,1.18,s*.08,0,1.18,s*.118,.094,.095,v===5?'paint:#e34c48':gold)
  }else if(k==='rope'){
-  for(const [j,col] of [c,linen,'rope:#293e68'].entries()){
+  for(const [j,col] of [c,linen,v===7?'rope:#5c2236':'rope:#293e68'].entries()){
    const strand=a=>[.039*sin(a*30+j*2.094),1.18+.04*cos(a*30+j*2.094),a];
    for(let i=-11;i<11;i++)rod(...strand(i*.024),...strand((i+1)*.024),.036,.036,col,6);
    for(const v of [-1,1]){
@@ -31,6 +46,17 @@ export function petDisplay(b,p,x,z){
     rod(0,1.18,v*.29,0,1.18+.06*(j-1),v*.425,.028,.042,col,7)
    }
   }
+ }else if(k==='treat'&&v!==0&&v!==2){
+  const w=v===1?.191:.247;
+  box(x,1.159,z,.158,.42,w*2,c);
+  for(const j of [-1,1]){
+   box(x,1.166,z+w*j,.15,.411,.014,ink);
+   for(let k=-1;k<2;k++)box(x,1.368+.015*k,z,.175,.007,w*2+.021,linen)
+  }
+  box(x,1.342,z,.176,.021,w*2,ink);box(x,.964,z,.173,.042,w*2,ink);
+  if(v===1)torus(x,1.278,z+w,.091,.021,gold,0,1.57);
+  bulb(side*.083,1.139,0,.018,.057,.068,linen);
+  for(let j=-1;j<=1;j++)bulb(side*.083,1.225-.013*Math.abs(j),.054*j,.021,.031,.02,linen)
  }else if(k==='treat'){
   for(const [y,Y,w,W,col] of [[.91,.955,.135,.17,ink],[.955,1.23,.17,.169,c],[1.23,1.29,.172,.17,ink],[1.29,1.335,.17,.133,c],[1.335,1.35,.134,.132,gold]])
    rod(0,y,0,0,Y,0,w,W,col,18);
@@ -39,13 +65,49 @@ export function petDisplay(b,p,x,z){
   bulb(side*.172,1.13,0,.031,.071,.083,linen);
   for(let j=-1;j<2;j++)bulb(side*.177,1.211,j*.052,.017,.028,.023,linen);
   for(let j=0;j<6;j++)bulb(.064*sin(j*2.44),1.34+.036*sin(j),.071*cos(j*2.44),.037,.049,.034,'paint:#bc7744')
+ }else if(k==='bed'&&(v===2||v===3)){
+  const cover='fabric:'+p.color;
+  box(x,1.008,z,.741,.152,.94,cover);
+  for(const s of [-1,1]){
+   rod(s*.341,1.034,-.458,s*.341,1.034,.458,.082,.082,cover,16);
+   rod(-.341,1.034,s*.458,.341,1.034,s*.458,.084,.084,cover,16);
+   if(v===3)rod(-.341,1.164,s*.458,.341,1.164,s*.458,.095,.095,'fabric:#fcf5d7',18)
+  }
+  for(let i=-1;i<2;i++)for(let j=-2;j<=2;j++){
+   bulb(i*.188,1.082,j*.16,.148,.065,.125,v===3?cover:'fabric:#ffedcc',12);
+   bulb(i*.188,1.145,j*.16,.021,.008,.021,v===2?cover:linen,8)
+  }
  }else if(k==='bed'){
   const velvet='fabric:'+p.color;
   bulb(0,1.04,0,.414,.128,.548,velvet,22);
-  bulb(0,1.126,0,.339,.088,.447,'fabric:#fff2d9',22);
-  for(let j=0;j<22;j++){const t=j*PI/11;bulb(.31*cos(t),1.172,.435*sin(t),.123,.131,.132,velvet,10)}
-  hoop(b,x,1.27,z,.354,.493,.012,gold);
+  bulb(0,1.126,0,.339,.088,.447,v===5?'fabric:#b2cfff':'fabric:#fff2d9',22);
+  for(let j=0;j<22;j++){const t=j*PI/11;bulb(.31*cos(t),1.172+(v===4?.073*cos(10*t):0),.435*sin(t),.123,.131,.132,velvet,10)}
+  hoop(b,x,1.27,z,.354,.493,.012,v===5?'glow:#9ee5ff':gold);
   for(let u=-1;u<=1;u++)for(let w=-1;w<=1;w++)bulb(.131*u,1.205-(u*u+w*w)*.009,.164*w,.017,.009,.017,velvet,7)
+ }else if(k==='softbrush'||k==='shorecomb'){
+  const brush=k==='softbrush';
+  rod(0,1.205,0,0,1.489,0,.053,.029,c);
+  rod(0,1.31,0,0,1.34,0,.051,.049,gold);
+  torus(x,1.518,z,.039,.011,gold,0,1.57);
+  if(brush){
+   bulb(0,1.118,0,.067,.182,.131,c,18);
+   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if((i*i+j*j)<12)
+    rod(-.033,1.118+i*.043,j*.031,-.122,1.118+i*.043,j*.031,.012,.007,linen,7)
+  }else{
+   box(x,1.203,z,.07,.098,.408,c);
+   for(let i=-8;i<=8;i++)rod(0,1.17,i*.023,0,.959,i*.023,.01,.006,silver,8)
+  }
+ }else if(k==='breezemist'||k==='glowmist'){
+  rod(0,.918,0,0,.95,0,.158,.188,gold,20);
+  rod(0,.95,0,0,1.217,0,.188,.157,c,20);
+  rod(0,1.217,0,0,1.315,0,.157,.079,c,20);
+  rod(0,1.315,0,0,1.363,0,.082,.082,gold);
+  rod(0,1.363,0,0,1.421,0,.053,.053,ink);
+  rod(0,1.421,0,0,1.421,.186,.046,.031,gold);
+  for(const s of [-1,1]){
+   rod(.171*s,1.088,0,.187*s,1.088,0,.084,.084,linen,14);
+   bulb(.192*s,1.088,0,.018,.055,.055,c)
+  }
  }else if(k==='bath'){
   rod(0,.952,0,0,1.29,0,.203,.22,c);
   rod(0,1.29,0,0,1.36,0,.22,.088,linen);
@@ -80,14 +142,14 @@ export function petDisplay(b,p,x,z){
   for(const i of [-1,0,1]){
    const s=1+.115*i;
    const curve=t=>[.01*i,1.21+.248*s*cos(t),.174*s*sin(t)];
-   for(let j=0;j<20;j++)rod(...curve(j*PI/10),...curve((j+1)*PI/10),.022,.019,i===1?ink:c,6)
+   for(let j=0;j<20;j++)rod(...curve(j*PI/10),...curve((j+1)*PI/10),.022,.019,i===1?ink:v&&j%4===0?(v===5?'glow:#9be8ff':v===4?gold:linen):c,6)
   }
   box(x,1.216,z+.174,.081,.109,.084,gold);
   rod(0,1.23,.174,0,.947,.212,.025,.028,c);
   torus(x,.908,z+.218,.047,.012,gold,0,1.57)
  }else if(k==='harness'){
   // Broad Y yoke and sternum buckle connect both padded neon tapes.
-  const neon='glow:'+p.color;
+  const neon=!v||v===5?'glow:'+p.color:v===3?gold:linen;
   for(const u of [-1,1]){
    torus(x+u*.162,1.19,z,.217,.049,ink,0,1.57);
    torus(x+u*.162,1.19,z,.249,.018,neon,0,1.57);
@@ -98,7 +160,10 @@ export function petDisplay(b,p,x,z){
   box(x,1.425,z,.352,.032,.066,neon);
   box(x,1.124,z+.224,.196,.14,.073,ink);
   box(x,1.124,z+.261,.119,.101,.027,neon);
-  torus(x,1.46,z,.06,.014,gold)
+  torus(x,1.46,z,.06,.014,gold);
+  if(v)for(const j of [-1,1])for(let k=1;k<=v+1;k++){
+   const a=2*PI*k/(v+2);bulb(j*.208,1.19+.217*cos(a),.217*sin(a),.017,.021,.021,v%2?gold:linen,8)
+  }
  }else{
   const fancy=k==='designer';
   for(let i=0;i<36;i++){
@@ -107,6 +172,14 @@ export function petDisplay(b,p,x,z){
    b.quad(at(i+1,1.12,.268),at(i+1,1.236,.268),at(i,1.236,.268),at(i,1.12,.268),ink)
   }
   for(const h of [1.12,1.236])torus(x,h,z,.273,.009,fancy?gold:linen,PI/2,0,0,26);
+  if(v===1||v===5)torus(x,1.178,z,.273,.014,v===5?'glow:#cef5ff':linen,PI/2,0,0,36);
+  if(v===2||v===3||v===4)for(let i=0;i<24;i++){
+   const mark=(j,y)=>[.279*cos(j*PI/12),y,.279*sin(j*PI/12)];
+   const tilt=v===3?.27:v===4?.5:0;
+   for(const s of [-1,1])if(v!==2||s===(i%2?1:-1))
+    rod(...mark(i,1.178),...mark(i+tilt*(v===4?s:1),1.178+.046*s),v===2?.032:.011,v===2?.032:.011,linen,6)
+  }
+  if(v===6)for(let i=0;i<20;i++)bulb(.275*sin(i*PI/10),1.18,.275*cos(i*PI/10),.024,.024,.024,linen,10);
   if(fancy)for(let i=0;i<16;i++)bulb(.275*sin(i*PI/8),1.183,.275*cos(i*PI/8),.025,.025,.025,gold,8);
   torus(x+side*.278,1.09,z,.041,.009,gold,0,1.57);
   bulb(.287*side,1,0,.024,.078,.081,gold);bulb(.305*side,1,0,.018,.054,.054,c)

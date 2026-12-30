@@ -550,7 +550,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   rec.bubble=wear.bubble;rec.striped=wear.rodskin==='Striped Rod';
   nameplate(rec);paintSpeech(rec);
   const city17=streetShop17?.gear(rec.id).filter(item=>item.shop==='city').map(({sku,color})=>({sku,color}))||[];
-  const modelWear={...wear};rec.pack17=city17.some(i=>['school','mini','surfpack','leather'].includes(i.sku));
+  const modelWear={...wear};rec.pack17=city17.some(i=>streetShop17.entry26(i.sku)?.slot==='back');
   if(rec.pack17)delete modelWear.back;
   rec.model?.setMastery?.(rec.pack17?null:cloth152(wear.back));
   if(cloth152(modelWear.back))delete modelWear.back;

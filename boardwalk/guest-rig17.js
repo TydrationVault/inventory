@@ -126,7 +126,8 @@ function geometry(parts,unit,capacity){
      }
     }else{ids[i*4]=offset;weights[i*4]=255}
     dye[3*i]=pigment;dye[3*i+1]=Math.round(mesh.material.uniforms.bias.value*1e4);
-    dye[3*i+2]=x.city17?100+x.city17.slot*256+x.city17.id:x.slot==='body'?1:x.slot==='face/eyes'?2:x.slot==='face/closed'?3:x.slot==='face/skull'?4:x.slot==='hair'||x.slot==='face/facial'?5:x.slot==='face/detail'?6:woven18.has(x.slot)?7:0
+    // The print ID occupies nine bits. Tailored collections include prints above 255.
+    dye[3*i+2]=x.city17?100+x.city17.slot*512+x.city17.id:x.slot==='body'?1:x.slot==='face/eyes'?2:x.slot==='face/closed'?3:x.slot==='face/skull'?4:x.slot==='hair'||x.slot==='face/facial'?5:x.slot==='face/detail'?6:woven18.has(x.slot)?7:0
    }
    indices.push(table[j])
   }
@@ -200,7 +201,7 @@ function summer(atlas,map,texture,city){
      #ifdef CITY17
      if(guestLayer>=100.){
       float code=guestLayer-100.;
-      if(mod(code,256.)<32.||swatch.a>.74)garment=cityFabric17(garment,guestRest,vec2(mod(code,256.),floor(code/256.)),guestBase,guestAccent);
+      if(mod(code,512.)<32.||swatch.a>.74)garment=cityFabric17(garment,guestRest,vec2(mod(code,512.),floor(code/512.)),guestBase,guestAccent);
      }
      #endif
      ${fabric18.replaceAll('pigment','garment').replaceAll('tailorRest','guestRest').replaceAll('dye.r','swatch.r')}

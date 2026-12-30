@@ -1,6 +1,7 @@
 // Follow the breed's animated surface. The two planes cut the ribcage
 // and the diagonal shoulder line, never the back legs. Cache the bind
 // geometry once per breed, not per animal or per frame.
+import {style33} from './paws-stock33.js';
 import * as T from './three.js?v=18a1fb25';
 const v=(...a)=>new T.Vector3(...a),tau=Math.PI*2;
 const cache=new Map();
@@ -9,7 +10,8 @@ const cuts={ // spine height, front girth, shoulder
  rottweiler:[.439,.044,.233],frenchie:[.213,.012,.119]
 };
 function pattern(id,source){
- const [cy,rear,front]=source?cuts[id]:[0,.045,.233],unit=id==='frenchie'&&source?.58:1;
+ const packed=!!source.material.uniforms.bones;
+ const [cy,rear,front]=packed?cuts[id]:[0,.045,.233],unit=id==='frenchie'&&packed?.58:1;
  const pos=[],uv=[],idx=[],weights=[],joints=[];
  const fit=[];
  if(source){
@@ -17,6 +19,7 @@ function pattern(id,source){
   const points=Array.from({length:a.position.count},(_,i)=>v().fromBufferAttribute(a.position,i));
   for(let k=0;k<index.count;k+=3){
    const ids=[index.getX(k),index.getX(k+1),index.getX(k+2)],p=ids.map(i=>points[i]);
+   if(!packed&&a.part.getX(ids[0])!==0)continue;
    if(p.every(q=>q.z<rear-.09*unit||q.y<cy-.23*unit))continue;
    const ab=p[1].clone().sub(p[0]),ac=p[2].clone().sub(p[0]);
    fit.push({o:p[0],ab,ac,n:v().crossVectors(ab,ac),ids})
@@ -38,13 +41,14 @@ function pattern(id,source){
    nearest=d;face=f;bary=[1-b-c,b,c]
   }
   const total=new Map();
-  if(face){
+  if(face&&packed){
    const attrs=source.geometry.attributes;
    for(let i=0;i<3;i++)for(let j=0;j<4;j++){
     const k=4*face.ids[i]+j,b=attrs.ids.array[k];
     total.set(b,(total.get(b)||0)+bary[i]*attrs.weights.array[k])
    }
-  }else{
+  }else if(face)total.set(0,1);
+  else{
    const w=.127+.027*Math.min(1,Math.max(0,z/.16)),h=.15+.037*Math.min(1,Math.max(0,z/.16));
    nearest=unit/Math.hypot(ray.x/w,ray.y/h);total.set(4,1)
   }
@@ -69,10 +73,10 @@ function pattern(id,source){
  }
  return {pos,uv,idx,weights,joints}
 }
-export function harness19(mesh,id,tint){
+export function harness19(mesh,id,tint,style=0){
  const packed=!!mesh.material.uniforms.bones;
  const key=(packed?'skin/':'local/')+id;
- if(!cache.has(key))cache.set(key,pattern(id,packed?mesh:null));
+ if(!cache.has(key))cache.set(key,pattern(id,mesh));
  const {pos,uv,idx,joints,weights}=cache.get(key),g=new T.BufferGeometry();
  for(const [name,data,size] of [['position',pos,3],['uv',uv,2],['ids',joints,4],['weights',weights,4]])g.setAttribute(name,new T.BufferAttribute(Float32Array.from(data),size));
  g.setIndex(idx);g.computeVertexNormals();
@@ -81,19 +85,29 @@ export function harness19(mesh,id,tint){
  const dye=new T.Color(tint).convertLinearToSRGB(),peak=Math.max(.01,dye.r,dye.g,dye.b);
  const neon=dye.clone().multiplyScalar(1/peak);
  if(peak<.08)neon.copy(dye).multiplyScalar(5).addScalar(.12);
- const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{bones:bone,rig:bone,dye:{value:dye},neon:{value:neon}},vertexShader,
-  fragmentShader:`varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform vec3 neon;
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{style:{value:style},bones:bone,rig:bone,dye:{value:dye},neon:{value:neon}},vertexShader,
+  fragmentShader:`varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform vec3 neon;uniform float style;
   void main(){
-   float x=abs(tex.x), y=fract(tex.y), fold=cos(3.14*x*.5);
+   float x=abs(tex.x), y=fract(tex.y), fold=max(0.,cos(3.14*x*.5));
    float stitches=step(.49,fract(y*(tex.y<1.?95.:25.)))*(1.-smoothstep(.035,.075,abs(x-.79)));
    float buckle=tex.y<1.?0.:1.-smoothstep(.075,.08,abs(y-.31));
    vec3 web=dye*(.79+.18*fold+.047*sin(210.*x+sin(87.*y)))+.32*stitches;
    vec3 light=neon*(.82+.15*fold)+.15*pow(fold,16.);
    vec3 stripe=mix(web,light,1.-smoothstep(.28,.4,x))+.12*neon*pow(fold,1.6);
+   if(style>0.){
+    float u=tex.x,v=y*(tex.y<1.?36.:9.);
+    float accent=style==1.?step(.44,x)*step(x,.68):
+     style==2.?mod(floor(v*2.)+step(0.,u),2.):
+     style==3.?step(.55,fract(v+u*.45)):
+     style==4.?step(.86,abs(sin(v*4.+u*4.)*sin(v*4.-u*4.))):
+     step(abs(.64*fract(v)-.32)+x*.46,.28);
+    stripe=mix(style==5.?stripe:web,vec3(1.,.95,.78),accent*.78);
+   }
    vec3 brass=mix(vec3(.22,.15,.1),vec3(1.,.81,.36),.43+.48*fold);
    gl_FragColor=vec4(mix(stripe,brass,buckle),1.);
   }`});
- const band=new T.Mesh(g,mat);band.frustumCulled=false;band.name='Glow harness';mesh.add(band);
+ const band=new T.Mesh(g,mat);band.frustumCulled=false;band.name=style===0||style===5?'Glow harness':'Fitted harness';mesh.add(band);
+ if(style>0&&style!==5)return band;
  // Bake a soft light footprint into bind space at the first fitting.
  // The existing coat shader carries it through every animation without
  // a separate transparent shell, light or render pass.
@@ -159,4 +173,94 @@ export function finish19(parent,foam,color){
     }
    }`});
  const o=new T.Mesh(g,mat);o.frustumCulled=false;o.name=foam?'Bath bubbles':'Fresh coat';o.renderOrder=5;parent.add(o);return o
+}
+
+// Cut a made-to-measure jacket from the actual bind mesh. Keep UVs in
+// bind space and reuse the dog's bone palette so a seam follows the same
+// weighted skin through sit, sprint, shake and lie animations. Copy only
+// the patch's vertices so changing outfits can't dispose the dog's VBOs.
+const jacketCuts=new WeakMap();
+function jacketPattern(g,packed,cy,unit){
+ const {index,attributes:a}=g,points=a.position,faces=[],refs=[],ids=new Map();
+ const add=i=>{
+  if(!ids.has(i)){ids.set(i,refs.length);refs.push(i)}
+  faces.push(ids.get(i))
+ };
+ for(let t=0;t<index.count;t+=3){
+  const i=index.getX(t),j=index.getX(t+1),k=index.getX(t+2);
+  if(!packed&&a.part.getX(i)!==0)continue;
+  if([i,j,k].every(n=>points.getY(n)<cy-.16*unit)||
+     [i,j,k].every(n=>points.getZ(n)>.22*unit)||
+     [i,j,k].every(n=>points.getZ(n)<-.29*unit))continue;
+  add(i);add(j);add(k)
+ }
+ const attrs=(packed?['position','normal','ids','weights']:['position','normal','part']).map(name=>{
+  const {array,itemSize:n}=a[name],out=new array.constructor(n*refs.length);
+  for(let i=0;i<refs.length;i++)for(let j=0;j<n;j++)out[i*n+j]=array[refs[i]*n+j];
+  return [name,out,n]
+ });
+ return {attrs,faces}
+}
+export function apparel33(mesh,id,item){
+ const {bones,rig}=mesh.material.uniforms,source=mesh.geometry;
+ const unit=bones&&id==='frenchie'?.58:1,cy=bones?cuts[id][0]:0;
+ const key=source.attributes.position.array;
+ if(!jacketCuts.has(key))jacketCuts.set(key,jacketPattern(source,!!bones,cy,unit));
+ const {attrs,faces}=jacketCuts.get(key),g=new T.BufferGeometry();
+ for(const [name,data,size] of attrs)g.setAttribute(name,new T.BufferAttribute(data,size));
+ g.setIndex(faces);
+ // Depth bias is below the webbing. Exact coincident bind positions avoid
+ // opening seams at mirrored UV islands and hard fur normals.
+ const vertexShader='varying vec3 cut33;\n'+mesh.material.vertexShader.replace('void main(){','void main(){cut33=position;');
+ const mat=new T.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+  uniforms:{...(bones?{bones}:{rig}),unit:{value:unit},cy:{value:cy},style:{value:style33(item)},dye:{value:new T.Color(item.color).convertLinearToSRGB()}},
+  vertexShader,fragmentShader:`
+  varying vec3 cut33,N;uniform float cy,unit,style;uniform vec3 dye;
+  void main(){
+   vec3 p=(cut33-vec3(0.,cy,0.))/unit;
+   float x=.132*atan(p.x,p.y),w=abs(x),z=p.z;
+   float hem=min(min(z+.225-.101*smoothstep(.07,.26,w),.155-.072*smoothstep(.045,.25,w)-z),.244-w);
+   if(hem<0.)discard;
+   vec3 n=normalize(N),white=vec3(1.,.95,.84),gold=vec3(1.,.78,.32);
+   vec3 fabric=dye*(.96+.034*cos(795.*x)*cos(540.*z));
+   float stripe=abs(fract(z*11.5)-.5);
+   vec2 q=fract(vec2(x*10.+floor(z*10.)*.5,z*10.))-.5;
+   float a=atan(q.y,q.x),r=length(q);
+   if(style==1.){
+    fabric*=.94+.06*cos(z*88.);
+    if(abs(z+.057)<.023||abs(z-.077)<.015)fabric=white;
+    if(w<.009)fabric=vec3(.13,.19,.24);
+   }else if(style==2.){
+    if(r<.215+.111*cos(5.*a))fabric=white;
+    if(r<.074)fabric=gold;
+   }else if(style==3.){
+    if(stripe<.13||stripe>.45)fabric=white;
+   }else if(style==4.){
+    if(w<.007)fabric*=.63;
+    if(length(vec2(x,mod(z+.01,.063)-.0315))<.006)fabric=gold;
+    if(abs(z+.117)<.011)fabric=white;
+   }else if(style==5.){
+    if(abs(w-.145+.041*cos(12.*z))<.006)fabric=white;
+    if(w<.022)fabric*=.62;
+   }else if(style==6.){
+    float braid=abs(fract(x*22.+.17*sin(z*136.))-.5);
+    fabric*=1.+.19*cos(braid*14.);
+    if(braid<.057)fabric=mix(fabric,white,.36);
+   }else if(style==7.){
+    float sun=length(vec2(w-.148,z+.042));
+    if(sun<.059&&mod(z+.042,.011)>.002)fabric=gold;
+    if(abs(z+.125+.009*sin(81.*x))<.006)fabric=white;
+   }else if(style==8.){
+    if(r<.18+.115*cos(5.*a))fabric=gold;
+    if(length(q-.32)<.035)fabric=white;
+   }
+   if(hem<.011)fabric=style==8.?gold:white;
+   if(abs(hem-.015)<.0014&&fract(87.*(x+z))<.58)fabric=white;
+   float light=.81+.24*dot(n,normalize(vec3(-.6,.91,.66)))+.09*n.y;
+   float sheen=(style==4.?.27:.07)*pow(max(0.,dot(n,normalize(vec3(-.34,.73,.41)))),14.);
+   gl_FragColor=vec4(fabric*light+sheen,1.);
+  }`});
+ const garment=new T.Mesh(g,mat);
+ garment.name='Salty Paws • fitted apparel';garment.frustumCulled=false;
+ mesh.add(garment);return garment
 }

@@ -308,7 +308,7 @@ function pup(id){
   }
   draw.bake()
  }
- return {mesh:draw.mesh,height,update,forehead(out){return head.localToWorld(out.set(0,.134,.085)).multiplyScalar(size)},muzzle(out){return head.localToWorld(out.set(0,-.075,muzzle+.04)).multiplyScalar(size)}}
+ return {mesh:draw.mesh,height,update,forehead(out){return head.localToWorld(out.set(0,.134,.085)).multiplyScalar(size)},muzzle(out,bite){return head.localToWorld(out.set(0,bite?-.065:-.075,muzzle+(bite?.01:.04))).multiplyScalar(size)}}
 }
 
 // Two skin-weighted contact loops, traced on the breed's actual neck during
@@ -400,10 +400,10 @@ function fittedCollar(A,mesh){
    ['ids',new Uint8Array(ids),4],['weights',new Float32Array(wts),4]]);
  g.setIndex(faces);g.computeVertexNormals();
  const mat=new T.ShaderMaterial({
-  side:T.DoubleSide,uniforms:{designer:{value:0},bones:mesh.material.uniforms.bones,dye:{value:new T.Color()}},
+  side:T.DoubleSide,uniforms:{pattern33:{value:0},designer:{value:0},bones:mesh.material.uniforms.bones,dye:{value:new T.Color()}},
   vertexShader:mesh.material.vertexShader,
   fragmentShader:`
-    varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform float designer;
+    varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform float designer,pattern33;
     void main(){
       vec3 n=normalize(N);
       vec3 light=normalize(vec3(-.47,.81,.69));
@@ -416,6 +416,16 @@ function fittedCollar(A,mesh){
       vec3 brass=vec3(.99,.74,.34)+.56*pow(max(0.,dot(n,light)),12.);
       float monogram=1.-smoothstep(.15,.195,abs(fract(tex.x*22.)-.5)+.47*abs(tex.y-.5));
       leather=mix(leather,brass,designer*monogram);
+      if(pattern33>0.&&edge>.21){
+       float u=tex.x*24.,w=(tex.y-.5)*2.;
+       float motif=pattern33==1.?step(abs(w),.19):
+        pattern33==2.?mod(floor(2.*u)+step(0.,w),2.):
+        pattern33==3.?step(.58,fract(u-abs(w)*.5)):
+        pattern33==4.?step(.68,fract(1.5*u+w*.65)):
+        pattern33==5.?step(abs(w),.38):
+        1.-smoothstep(.27,.32,length(vec2(fract(u)-.5,w)));
+       leather=mix(leather,pattern33==5.?vec3(1.22):vec3(1.,.93,.76),motif*.93);
+      }
       vec3 shade=tex.y>2.5?vec3(.19,.14,.088):tex.y>1.5?brass:leather;
       gl_FragColor=vec4(shade*lit,1.);
     }`
@@ -492,7 +502,11 @@ export function petArt(breed,opts={}){
    release(active.mesh);active=exported;attach(active.belt);pivot.add(active.mesh);update(0,action);return true;
  }).catch(e=>{if(!dead)console.warn('Using built-in dog.',e.message);return false}):Promise.resolve(false);
  return {group,height,collar,update,dispose,ready,rig,tag,size,breed:id,get skin(){return active.mesh},get belt(){return active.belt},clasp(out,rivet){return active.anchor?.(out,0,rivet)},
-  muzzle(out){active.muzzle(out);return pivot.localToWorld(out)},
+  muzzle(out,bite=false){active.muzzle(out,bite);return pivot.localToWorld(out)},
+  leadClip33(out){
+   if(!active.anchor?.(out,active.side33))out.set(-.144,0,0).applyQuaternion(tag.quaternion).add(tag.position);
+   return out
+  },
   forehead(out){active.forehead(out);return pivot.localToWorld(out)},
   nape22(out){
    // The leash swivels at the dorsal edge opposite the pendant.
@@ -706,7 +720,24 @@ async function loadPacked(id,height){
  // so a crouch, run or head turn never leaves it hanging from the collar.
  let tip=-1;
  for(let j=0;j<A.pos.length/3;j++)if(A.jidx[j*4]===head+1&&(tip<0||A.pos[3*j+2]>A.pos[3*tip+2]))tip=j;
- function muzzle(out){
+ function muzzle(out,bite=false){
+  if(bite&&tip>=0){
+   // Fit a toy against the actual animated lower lip. The old fetch
+   // guide is ahead of the muzzle, useful for aiming but too far to bite.
+   const x=0,y=A.pos[3*tip+1],z=A.pos[3*tip+2];
+   out.set(0,0,0);
+   for(let n=0;n<4;n++){
+    const i=tip*4+n,j=A.jidx[i]*12,w=A.wts[i]*scale;
+    if(!w)continue;
+    const at=k=>(bones[k]*x+bones[k+1]*y+bones[k+2]*z+bones[k+3])*w;
+    out.x+=at(j);out.y+=at(j+4);out.z+=at(j+8)
+   }
+   const k=head*12,dy=.023*size,dz=.012*size;
+   out.x+=bones[k+1]*dy+bones[k+2]*dz;
+   out.y+=bones[k+5]*dy+bones[k+6]*dz+mesh.position.y;
+   out.z+=bones[k+9]*dy+bones[k+10]*dz;
+   return out
+  }
   const j=12*head,x=0,y=A.pos[3*tip+1]||height*.55/scale,z=(A.pos[3*tip+2]||.45)+(A.small?.034:.049);
   const axis=k=>(bones[k]*x+bones[k+1]*y+bones[k+2]*z+bones[k+3])*scale;
   return out.set(axis(j),axis(j+4)+mesh.position.y,axis(j+8))
@@ -737,7 +768,8 @@ async function loadPacked(id,height){
   const axis=k=>(bones[k+1]*y+bones[k+2]*z+bones[k+3])*scale;
   return out.set(axis(j),axis(j+4)+mesh.position.y,axis(j+8))
  }
- return {mesh,belt,update,muzzle,forehead,back:(A.band?.[0]?.length||0)>>1,anchor,pad(out){
+ const side33=A.band?.[0]?.reduce((best,p,i,list)=>p[0]<list[best][0]?i:best,0);
+ return {mesh,belt,update,muzzle,forehead,side33,back:(A.band?.[0]?.length||0)>>1,anchor,pad(out){
   if(frontLeg<0||frontLeg+4>=J)return null;
   const a=(frontLeg+3)*16+12,b=a+16;
   return mesh.localToWorld(out.set(mix(W[a],W[b],.48),mix(W[a+1],W[b+1],.48),mix(W[a+2],W[b+2],.48)))

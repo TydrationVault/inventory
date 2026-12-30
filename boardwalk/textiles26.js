@@ -1,7 +1,9 @@
 // Printed cloth has its own bind-space coordinates. Merch, fitting room,
 // peer rigs and crowds call this same function, with no texture streaming.
 const groups=['top','tank','outer','shorts','pants','skirts','dresses','head','back','shoes'];
-export const code26=p=>32+groups.indexOf(p.area26)*16+p.design;
+// Additional ranges keep all previous shader IDs stable in peer/crowd buffers.
+const series33={long:10,dressshirt:11,sweat:12,tee:13,outer:14};
+export const code26=p=>32+(series33[p.department33]??groups.indexOf(p.area26))*16+p.design;
 export const textiles26=`
 float edge26(float dist,float w){
  return 1.-smoothstep(-w,w,dist);
@@ -97,7 +99,85 @@ vec3 print26(vec3 color,vec3 q,float id,vec3 ink){
  vec3 result=mix(fabric,paint,clamp(m,0.,1.)*.96);
  result=mix(result,spot,clamp(o,0.,1.));
  result=mix(result,fabric,smoothstep(.12,.2,aa)*.76);
- if(top||dress){
+ if(line==11.){
+  // Shirting: yarn-dyed stripe, gingham, satin jacquard, or linen slub.
+  // Use unposed coordinates. Folded collars have the same repeat as the placket.
+  float period=art==6.?.048:art==9.?.073:art==11.?.092:art==15.?.048:.031;
+  vec2 stripe=abs(fract(vec2(q.x+q.z*.21,y)/period+.5)-.5);
+  float f=clamp(aa*.164/period,.02,.38);
+  float sx=edge26(stripe.x-.22,f),sy=edge26(stripe.y-.22,f);
+  vec3 cloth=mix(ink,color,.27);
+  if(art==6.||art==9.||art==11.){
+   cloth=mix(cloth,art==6.?foam:shadow,.43*(sx+sy));
+   cloth=mix(cloth,trim,.56*edge26(min(stripe.x,stripe.y)-.022,f));
+  }else if(art==3.||art==4.||art==10.||art==15.){
+   float axis=art==15.?min(stripe.x,stripe.y):stripe.x;
+   cloth=mix(cloth,trim,.61*edge26(axis-(art==10.?.14:.044),f));
+   if(art==4.)cloth=mix(cloth,foam,.46*edge26(abs(axis-.20)-.029,f));
+  }else if(art==7.||art==8.||art==14.){
+   cloth=mix(cloth,result,art==8.?.82:.21);
+  }else if(art==5.){
+   // Narrow pleats flank the formal bib, with a contrasting bow.
+   float bib=step(.052,z)*edge26(x-.091,.002)*step(1.167,y);
+   cloth=mix(cloth,mix(foam,trim,.5+.42*sin(402.*x)),.72*bib);
+   cloth=mix(cloth,shadow,bib*edge26(max(x-.057,abs(y-1.427)-.012-.27*x),.002));
+  }else if(art==13.){
+   float dots=length(fract(vec2(q.x*.88,y)*29.)-.5);
+   cloth=mix(cloth,trim,.77*edge26(dots-.093,f));
+  }else if(art==1.){
+   float weave=sin(352.*y)*cos(296.*q.x);
+   cloth*=1.+.14*weave*(1.-smoothstep(.018,.059,aa));
+   cloth=mix(cloth,shadow,.54*edge26(length(vec2(q.x-.095,y-1.29))-.016,.002)*step(.06,z));
+  }else{
+   float grain=art==2.?382.:259.;
+   cloth*=1.+.067*sin(grain*y+1.4*sin(65.*q.x))*(1.-smoothstep(.018,.059,aa));
+   if(art==12.)cloth=mix(cloth,foam,.52*edge26(abs(y-1.349)-.025,.002));
+  }
+  float front=step(.04,z)*step(y,1.46);
+  float facing=max(front*edge26(x-.012,.002),step(.211,x)*edge26(y-1.045,.002));
+  cloth=mix(cloth,art==5.||art==14.?shadow:mix(fabric,trim,.14),facing);
+  cloth=mix(cloth,shadow,.63*front*edge26(abs(x-.012)-.001,.001));
+  result=mix(cloth,trim,front*edge26(length(vec2(q.x,mod(y-.991,.071)-.0355))-.005,.0016));
+ }else if(line>=10.){
+  // Surf, fleece, tees and shells. Each line gets its own panel layout:
+  // raglan sleeves, inset yoke, large screened chest art or contrast piping.
+  float arm=smoothstep(.169,.217,x);
+  float chest=step(.045,abs(z))*(1.-arm);
+  float route=y+.024*sin(17.*q.x+.74*art)-1.24;
+  float finish=edge26(abs(route)-.009,.002);
+  float border=edge26(abs(route+.023)-.003,.002);
+  float size=clamp((aa-.06)*5.,0.,1.);
+  float badge=edge26(length(vec2(q.x-.078,y-1.326))-.041,.002)*chest;
+  vec3 base=mix(color,ink,.72);
+  if(line==10.){
+   float panel=edge26(.164+.19*(y-1.36)-x,.002);
+   result=mix(base,result,.88*panel);
+   result=mix(result,trim,.97*max(finish,border));
+   result=mix(result,gold,badge);
+  }else if(line==12.){
+   float yoke=edge26(1.31+.013*cos(q.x*19.)-y,.002);
+   float cuffs=edge26(y-1.047,.003);
+   result=mix(base,result,.98*yoke);
+   result=mix(result,shadow,cuffs*.51);
+   result=mix(result,trim,edge26(abs(y-1.031)-.006,.002));
+   result=mix(result,trim,.85*edge26(abs(y-1.31-.013*cos(q.x*19.))-.003,.002));
+  }else if(line==13.){
+   vec2 emblem=vec2(q.x,y-1.273);
+   float frame=length(emblem)-.132;
+   if(mod(art,3.)==1.)frame=max(abs(emblem.x)-.142,abs(emblem.y)-.115);
+   if(mod(art,3.)==2.)frame=abs(emblem.x)*.87+abs(emblem.y)-.138;
+   result=mix(base,result,chest*edge26(frame,.003));
+   result=mix(result,trim,chest*edge26(abs(frame)-.003,.002));
+   result=mix(result,trim,arm*edge26(abs(y-1.286)-.005,.002));
+  }else{
+   float vent=abs(x-.158+.168*(y-1.24));
+   result=mix(result,shadow,.72*arm);
+   result=mix(result,trim,edge26(vent-.005,.002));
+   result=mix(result,shadow,edge26(x-.016,.002)*step(.04,z));
+   result=mix(result,gold,edge26(x-.003,.002)*step(.04,z));
+  }
+  result=mix(result,base,size*.38);
+ }else if(top||dress){
   // Frame the print with a sewn binding or a full placket.
   if(line==0.&&(art==1.||art==2.||art==7.||art==9.||art==15.)||line==2.){
    float seam=step(.04,z)*step(y,1.462);

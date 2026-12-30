@@ -1,0 +1,141 @@
+import {entry,stores} from './store-layout6817.js';
+import {aisles33} from './aisles33.js';
+import {cityDepartment33,featuredSets33} from './city-stock26.js';
+import {pawsDepartment33} from './paws-stock33.js';
+import {cards19} from './inspect19.js';
+
+const department=p=>p.shop==='city'?cityDepartment33(p):pawsDepartment33(p);
+const stock=Object.values(entry);
+const fit=p=>p.fit26||featuredSets33[p.sku]?.fit26||globalThis.bwFits22?.fit('city',p.sku)||'unisex';
+const icons={
+ featured:'M12 2l3 6.5 7 .9-5 5 1.2 7-6.2-3.5-6.2 3.5 1.2-7-5-5 7-.9z',
+ head:'M5 14V9a7 6 0 0114 0v5M5 14c-7 3-3 6 7 6s14-3 7-6H5z',
+ accessory:'M3 4c1 8 4 12 9 12s8-4 9-12M12 16l3 3-3 3-3-3z',
+ back:'M9 5V2h6v3M5 21V10a7 6 0 0114 0v11zM8 20v-6h8v6M10 9h4',
+ shorts:'M5 5h14l2 14h-7l-2-6-2 6H3zM6 8h12',
+ pants:'M6 3h12l1 18h-5l-2-13-2 13H5zM6 6h12',
+ shoes:'M3 8l4 2 4-3 4 5 5 1c2 0 2 6 0 6H3zM3 16h18M10 11l3-2',
+ dresses:'M8 2l4 4 4-4 2 4-3 4 5 10H4l5-10-3-4zM9 10h6',
+ skirts:'M7 4h10l4 16H3zM6 8h12M10 10L9 20M14 10l1 10',
+ shirt:'M8 4a4 4 0 008 0l6 3-2 5-3-1v10H7V11l-3 1-2-5z',
+ toys:'M3 12a9 9 0 1018 0 9 9 0 10-18 0M6 6q9 6 0 12M18 6q-9 6 0 12',
+ groom:'M12 2l2 8 7 2-7 2-2 8-2-8-7-2 7-2zM19 2v4M17 4h4',
+ beds:'M3 16v-6a3 3 0 016 0v3h6v-3a3 3 0 016 0v6q0 3-3 3H6q-3 0-3-3z',
+ bowls:'M3 10h18c0 11-18 11-18 0zM7 7h10',
+ paw:'M12 10c-3 0-8 6-6 9s4 0 6 0 5 3 6 0-3-9-6-9zM4 7a1.6 2 0 100 4 1.6 2 0 100-4M20 7a1.6 2 0 100 4 1.6 2 0 100-4M9 3a1.5 2 0 100 4 1.5 2 0 100-4M15 3a1.5 2 0 100 4 1.5 2 0 100-4'
+};
+function icon(name,city){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ path.setAttribute('d',icons[name]||icons[city?'shirt':'paw']);svg.append(path);return svg
+}
+export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,owned,money},state){
+ const city=shop==='city',goods=stock.filter(p=>p.shop===shop);
+ const names=new Map(aisles33.filter(p=>p.shop===shop).map(p=>[p.department,p.name]));
+ const node=make('div',null,'s17 catalog33 '+shop),rail=make('nav'),main=make('div',null,'main33'),bar=make('div',null,'filters33');
+ const title=make('div',null,'heading33'),rack=make('div',null,'rack33'),head=make('h3'),number=make('span'),search=make('input'),foot=make('div',null,'foot33');
+ const w=sheet(shop,stores[shop].name,node);if(!w)return;
+ node.append(rail,main,foot);main.append(bar,title,rack);title.append(head,number);
+ const route=state.department||names.keys().next().value;
+ let active=route,limit=state.limit||24;
+ rail.setAttribute('aria-label','Departments');rack.dataset.padScroll='';number.role='status';
+ const select=(label,options,initial,cb)=>{
+  const el=make('select');el.setAttribute('aria-label',label);
+  for(const [v,n] of options)el.add(new Option(n,v));
+  el.value=initial;el.onchange=cb;return el
+ };
+ function reset(){limit=24;paint()}
+ function go(k){active=k;search.value='';picker.value=k;reset()}
+ const picker=select('Department',names,active,()=>go(picker.value));
+ picker.className='picker33';
+ const filter=select('Fit',[['all','All fits'],['male','Men'],['female','Women']],state.filter||'all',reset);
+ const sort=select('Sort by',[['default','Default'],['low','Price ↑'],['high','Price ↓'],['name','A – Z']],state.sort||'default',reset);
+ search.type='search';search.placeholder='Search all '+goods.length+' styles';search.value=state.query||'';search.setAttribute('aria-label',search.placeholder);search.oninput=reset;
+ bar.append(picker,search,...(city?[filter]:[]),sort);
+ for(const [k,label] of names){
+  const b=button(label,()=>go(k));b.dataset.section=k;b.prepend(icon(k,city));
+  b.append(make('small',goods.filter(p=>department(p)===k).length));rail.append(b)
+ }
+ const bill=items.reduce((s,p)=>s+p.price,0);
+ foot.append(make('span',state.notice||(city?'Choose a style to try it on.':'Choose a style to preview it on your dog.')),button('Cart ('+items.length+')'+(bill?' · '+money(bill):''),()=>cart(shop),'gold'));
+ function paint(restore=false){
+  const q=search.value.trim().toLowerCase(),match=p=>!city||filter.value==='all'||fit(p)==='unisex'||fit(p)===filter.value;
+  const results=goods.filter(p=>match(p)&&(q?[p.name,names.get(department(p)),...(featuredSets33[p.sku]?.pieces||[])].join(' ').toLowerCase().includes(q):department(p)===active));
+  const sorters={low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,name:(a,b)=>a.name.localeCompare(b.name)};
+  if(sorters[sort.value])results.sort(sorters[sort.value]);
+  else if(state.sku&&!q)results.sort((a,b)=>Number(b.sku===state.sku)-Number(a.sku===state.sku));
+  head.textContent=q?'Search results':names.get(active);
+  number.textContent=results.length+(results.length===1?' style':' styles');
+  for(const b of rail.children)b.setAttribute('aria-pressed',String(!q&&b.dataset.section===active));
+  rack.replaceChildren();
+  const pics=[];
+  for(const p of results.slice(0,limit)){
+   const figure=make('figure'),tile=button('',()=>{
+    const prior={shop,department:active,query:search.value,filter:filter.value,sort:sort.value,limit,scroll:rack.scrollTop,selected:p.sku,sku:state.sku};
+    inspect(p,prior)
+   });
+   tile.dataset.sku=p.sku;
+   const badge=items.some(v=>v.sku===p.sku)?'In cart':owned(p.sku)?'Owned':featuredSets33[p.sku]?'4-piece set':'';
+   tile.append(figure,make('b',p.name),make('small',money(p.price)));
+   if(badge)tile.append(make('span',badge));
+   if(p.sku===(restore&&state.selected||results[0].sku))tile.dataset.primary654='';
+   rack.append(tile);pics.push([p,figure])
+  }
+  if(results.length>limit)rack.append(button('Show more',()=>{const y=rack.scrollTop;limit+=24;paint();rack.scrollTop=y},'more33'));
+  if(!results.length)rack.append(button('No matches · Clear filters',()=>{filter.value='all';go(active)},'more33'));
+  rack.scrollTop=restore?state.scroll||0:0;
+  cards19(kit,pics)
+ }
+ paint(true);
+ const current=[...rail.children].find(b=>b.dataset.section===active);
+ if(current)rail.scrollTop=Math.max(0,current.offsetTop-rail.offsetTop-rail.clientHeight/2)
+}
+
+export const catalogStyles33=`
+#bw .boutique17:has(.catalog33) .bw-card{width:min(96vw,1000px);max-width:1000px;background:linear-gradient(135deg,#103959,#0a1b34 65%);overflow:hidden}
+#bw .boutique17:has(.catalog33) .bw-scroll{padding:0}
+#bw .boutique17 .catalog33{--mint:#94f4e0;--tint:#174f5f;--studio:#387088;grid-template-columns:190px minmax(0,1fr);gap:0}
+#bw .catalog33.paws{--mint:#ffd2a3;--tint:#71443f;--studio:#69536a}
+#bw .catalog33 nav{display:flex;flex-direction:column;background:#03132754;overflow:auto;gap:2px;padding:8px;border-right:1px solid #ffffff1c}
+#bw .catalog33 nav,#bw .catalog33 .main33{box-sizing:border-box;height:min(65svh,662px);min-height:0}
+#bw .catalog33 nav button{display:flex;align-items:center;gap:8px;font-size:13px;text-align:left;min-height:39px;flex:none;background:transparent;border:1px solid transparent;color:#d0e5f4}
+#bw .catalog33 nav button[aria-pressed=true]{background:var(--tint);color:var(--mint);border-color:var(--mint)}
+#bw .catalog33 nav button small{margin-left:auto;opacity:.76}
+#bw .catalog33 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#bw .catalog33 .main33{display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:14px 14px 0;gap:10px}
+#bw .catalog33 .filters33{display:flex;gap:7px}
+#bw .catalog33 .picker33{display:none}
+#bw .catalog33 input,#bw .catalog33 select{width:100%;min-width:0;padding:7px 10px;background:#081c31;font-size:14px;border:1px solid #436582;color:#f5faff;min-height:39px;border-radius:10px}
+#bw .catalog33 input{cursor:text;font-size:16px;font-weight:500}
+#bw .catalog33 input::placeholder{color:#aec6d8}
+#bw .catalog33 select{font-weight:700;cursor:pointer;width:auto;flex-shrink:0;min-width:105px;padding-right:22px}
+#bw .catalog33 .heading33,#bw .catalog33 .foot33{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#bw .catalog33 .heading33 span{color:var(--mint);font-weight:700}
+#bw .catalog33 .foot33{grid-column:1/-1;padding:10px 15px;background:#07172aab;border-top:1px solid #ffffff26}
+#bw .catalog33 .foot33 button{padding-inline:22px;flex-shrink:0}
+#bw .catalog33 .rack33{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;padding:3px 4px 12px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#417591 transparent}
+#bw .catalog33 .rack33 button{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:6px;background:linear-gradient(#1a3b55,#122c45);border-color:#355677;border-radius:14px;padding:5px 5px 10px}
+#bw .catalog33 .rack33 button:is(:hover,:focus-visible){border-color:var(--mint);background:var(--tint)}
+#bw .catalog33 figure{flex:none;display:grid;place-items:center;aspect-ratio:304/276;width:100%;background:radial-gradient(ellipse at 50% 57%,var(--studio),#192f49 93%);border-radius:10px;overflow:hidden}
+#bw .catalog33 canvas{width:100%;display:block}
+#bw .catalog33 figure i{width:24px;height:24px;border-radius:50%}
+#bw .catalog33 .rack33 button b,#bw .catalog33 .rack33 button small{margin:0 4px;line-height:1.27}
+#bw .catalog33 .rack33 button small{margin-top:auto;color:#ffda83;font-size:13px}
+#bw .catalog33 .rack33 button span{position:absolute;top:9px;left:9px;color:var(--mint);font-size:11px;background:#071c31f7;border-radius:6px;padding:3px 6px}
+#bw .catalog33 .rack33 .more33{grid-column:1/-1;align-items:center;justify-content:center}
+@media(max-width:896px){#bw .catalog33 .rack33{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:710px){
+ #bw .boutique17 .catalog33{display:block}
+ #bw .catalog33 nav{display:none}
+ #bw .catalog33 .main33{padding:9px 8px 0;height:min(67svh,640px);gap:7px}
+ #bw .catalog33 .picker33{display:block;color:var(--mint);flex:1}
+ #bw .catalog33 .filters33{flex-wrap:wrap}
+ #bw .catalog33 input{order:-1}
+ #bw .catalog33 h3{font-size:18px}
+ #bw .catalog33 select{padding:5px;min-width:88px;min-height:38px;font-size:13px}
+ #bw .catalog33 .rack33{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #bw .catalog33 .foot33{font-size:11px;padding:8px}
+ #bw .catalog33 .foot33 button{font-size:12px;padding-inline:10px}
+ #bw .catalog33 .rack33 button{font-size:13px}
+}
+`;

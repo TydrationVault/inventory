@@ -1903,12 +1903,15 @@ const tailoring7=(()=>{
   g.putImageData(im,0,0);
   return fabric={img,mask:maskOf({img})}
  }
- const dress=piece=>{
+ const dress=(piece,city)=>{
   const A=piece.A,kind=piece.k.split('/')[1]?.replace(/-(fem|masc)$/,'');
   if(!A?.skin||!kind)return;
   const shirt=piece.slot==='top',pants=piece.slot==='bottom';
   if(!shirt&&!pants)return;
-  const top=shirt&&/^(denim|jacket|suit|leather|blouse|tank|tee|polo|jersey|hoodie|zipup|sweater|vneck)$/.test(kind);
+  // Only the shop's tailored button-down uses the new placket. The
+  // original flannel keeps its own artwork and sleeve cache.
+  const buttonDown=city&&kind==='flannel';
+  const top=shirt&&(buttonDown||/^(denim|jacket|suit|leather|blouse|tank|tee|polo|jersey|hoodie|zipup|sweater|vneck)$/.test(kind));
   const legs=pants&&/^(shorts|bball|jeans|chinos|skinny|baggy|joggers|sweats|track|leggings)$/.test(kind);
   const print=piece.design516!=null||piece.pierId!=null;
   const waistOnly=pants&&/^(miniskirt|longskirt|skirt|cargo|camo|plaid|ripped)$/.test(kind);
@@ -1988,7 +1991,7 @@ const tailoring7=(()=>{
    },true)
   }
   if(top){
-   const blouse=kind==='blouse',tank=kind==='tank',short=/^(tee|jersey|polo|vneck)$/.test(kind),polo=kind==='polo',suit=kind==='suit',denim=kind==='denim';
+   const blouse=kind==='blouse',tank=kind==='tank',short=/^(tee|jersey|polo|vneck)$/.test(kind),polo=kind==='polo'||buttonDown,suit=kind==='suit',denim=kind==='denim';
    const jacket=kind==='jacket',hood=/hoodie|zipup/.test(kind),knit=hood||kind==='sweater';
    const outer=suit||jacket||denim||kind==='leather',tail=suit?22:0;
    const extra=hood?7:knit?4:denim?3:jacket?5:blouse?2:0;
@@ -2265,9 +2268,21 @@ const tailoring7=(()=>{
     for(const side of [-1,1])patch(surface,side,[[1474,46,62,4],[1464,41,57,6],[1455,36,53,6],[1451,35,51,6],[1447,33,49,6],[1442,31,47,6],[1438,29,45,5],[1419,22,38,4],[1380,0,18,4],[1364,0,2,3]],4,.98,1)
    }else if(polo||kind==='tee'){
     if(polo){
-     for(const s of [-1,1])patch(surface,s,[[1472,29,73,8],[1459,33,90,11],[1446,40,106,11],[1396,70,77,8]],7,.88);
-     patch(surface,1,[[1440,-10,10,3],[1415,-10,10,5],[1376,-10,10,5],[1350,-10,10,4]],3,.8);
-     for(const y of [1419,1391,1362])stud(surface,0,y,4,6,1)
+     const fold=[[1472,29,73,8],[1459,33,90,11],[1446,40,106,11],[1396,70,77,8]];
+     for(const side of [-1,1]){
+      patch(surface,side,fold,7,.88);
+      if(buttonDown)patch(surface,side,fold.map(([y,a,b,z])=>[y,a,a+3,z+1.8]),3,.96,1)
+     }
+     if(buttonDown){
+      const placket=[1450,1432,1410,1387,1362,1344,1324,1304,1284,1261,1236,1216,1184,1150,1121,1097,1071,1046,1026,1012,998,979,970];
+      patch(surface,1,placket.map(y=>[y,-12,12,4.1]),6,(_,u)=>.97-.18*abs(2*u-1)**8);
+      for(let j=0;j<6;j++)stud(surface,0,1026.5+j*71,5.5,5.9,1);
+      patch(surface,1,[[1337,58,133,4],[1334,58,133,6],[1327,58,133,5],[1316,58,133,4],[1296,58,133,4],[1273,58,133,4],[1255,60,132,4],[1237,93,99,3]],8,(j,t)=>.97-.13*abs(2*t-1)**6);
+      stud(surface,95,1326,4.5,7,1)
+     }else{
+      patch(surface,1,[[1440,-10,10,3],[1415,-10,10,5],[1376,-10,10,5],[1350,-10,10,4]],3,.8);
+      for(const y of [1419,1391,1362])stud(surface,0,y,4,6,1)
+     }
     }else patch(surface,1,[[1321,61,129,3,.95,-3],[1316,61,129,5,.78,-3],[1313,61,129,4,.96,-3],[1253,62,128,4,.98,-3],[1232,93,100,2,.83,-2]],9,(j,u)=>.984-.13*abs(2*u-1)**8)
    }
   }else{
@@ -2401,7 +2416,7 @@ const tailoring7=(()=>{
       style516(v,av);
       v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
-      fitMidriff(v,B);anatomy5165.fit(v.cfg);for(const item of v.cfg.parts){tailoring7(item);refitShoe18(item);if(item.A?.open18)item.e.twoSided=true}outfitSurface10(v);portrait5165(v);if(Array.isArray(av?.city17)&&av.city17.length)fit17(v.cfg,av);
+      fitMidriff(v,B);anatomy5165.fit(v.cfg);for(const item of v.cfg.parts){tailoring7(item,av?.cityPieces17?.[item.slot]);refitShoe18(item);if(item.A?.open18)item.e.twoSided=true}outfitSurface10(v);portrait5165(v);if(Array.isArray(av?.city17)&&av.city17.length)fit17(v.cfg,av);
       v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }

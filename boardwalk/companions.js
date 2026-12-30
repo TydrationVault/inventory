@@ -1,3 +1,5 @@
+import {model33} from './paws-design33.js';
+import {toyKind33} from './paws-stock33.js';
 import {bindHead24} from './nameplates24.js';
 import {rideDog22,remoteDog22,peerTarget22} from './pet-follow22.js';
 import {target22,guide22} from './fetch-flight22.js';
@@ -64,14 +66,17 @@ export function lesson({scene,m,signal,audio,refresh}){
 
 // World-space rendering, per-place metre coordinates on the wire. Appearance
 // comes only from a checked account record, never from movement packets.
-function feedingBowl(scene){
+function feedingBowl(scene,item){
  const bowl=new T.Group(),food=new T.Group(),rim=batch(),bites=batch();
  scene.add(bowl);bowl.add(food);bowl.visible=false;bowl.name='Pet dinner';
+ if(item)model33(rim,item);
+ else{
  rim.tube(0,0,0,0,.036,0,.20,.20,0x113b51,24);
  rim.tube(0,.031,0,0,.139,0,.199,.163,0x26b9ad,24);
  rim.tube(0,.108,0,0,.130,0,.175,.171,0xffc647,24);
  rim.tube(0,.135,0,0,.148,0,.17,.17,0xfff3c8,24);
  rim.tube(0,.148,0,0,.149,0,.148,.148,0x254a58,24);
+ }
  rim.mesh(bowl);
  for(let i=0;i<29;i++){
   const t=i*2.399963,r=.124*Math.sqrt(i/29),h=.067-.056*r/.124;
@@ -193,7 +198,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   const p=pets.get(me);if(!p?.tug20)return false;
   p.tug20=null;prior='';return true
  }
- function canTug(){return canToss()&&pets.get(me).kit.gear.toy?.sku==='rope'}
+ function canTug(){return canToss()&&toyKind33(pets.get(me).kit.gear.toy?.sku)==='rope'}
  function tug(){
   if(cancelTug())return true;
   if(!canTug())return false;
@@ -209,16 +214,16 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  }
  function beginAim22(){
   if(!canToss()||aiming22)return false;
-  const p=pets.get(me),sku=p.kit.gear.toy.sku;
+  const p=pets.get(me),original=p.kit.gear.toy.sku,sku=toyKind33(original);
   if(sku!=='tennis'&&sku!=='chew')return false;
-  aiming22={guide:guide22(scene),sku,room:town.room,started:seconds};
+  aiming22={guide:guide22(scene),sku,original,room:town.room,started:seconds};
   updateAim22();
   return true
  }
  function updateAim22(){
   const a=aiming22;
   if(!a)return;
-  if(!canToss()||pets.get(me).kit.gear.toy.sku!==a.sku||a.room!==town.room){cancelAim22();return}
+  if(!canToss()||pets.get(me).kit.gear.toy.sku!==a.original||a.room!==town.room){cancelAim22();return}
   // Charge with hold duration and fine-tune distance by looking up/down.
   // Replan only when the target actually moves.
   const u=ease((seconds-a.started)/1.18);
@@ -258,7 +263,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  }
  function groom19(item){
   const p=pets.get(me);
-  if(!p||!['bath','trim','sparkle','nails'].includes(item?.sku)||town.offPets||town.room||town.entering||
+  if(!p||!['bath','trim','sparkle','nails','softbrush','shorecomb','breezemist','glowmist'].includes(item?.sku)||town.offPets||town.room||town.entering||
     Math.abs(m.x+27.6)>5.3||m.z> -27.9||m.z< -45)return false;
   action('');p.spa19?.dispose();p.kit.invalidate();
   p.spa19=spaShot19(scene,p,item,seconds);p.spa19.at={x:m.x,z:m.z};return true
@@ -378,7 +383,11 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  }
  const hand=new T.Vector3();
  function meal(p,o,model,t){
-  if(!p.bowl)Object.assign(p,feedingBowl(scene));
+  const dish=p.kit.gear.bowl,key=dish?dish.sku+dish.color:'';
+  if(!p.bowl||p.dish33!==key){
+   if(p.bowl)dispose(p.bowl);
+   Object.assign(p,feedingBowl(scene,dish));p.dish33=key
+  }
   const {bowl,food,g}=p,q=g.position,age=t-p.cueAt;
   bowl.visible=g.visible&&age<4.4&&age>=0;
   if(!bowl.visible)return;
@@ -494,10 +503,13 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     town.present(actorId)&&inReach153(p,actor.position,3.35)?{id:actorId,actor,from:new T.Vector3()}:null;
   p.snackTime=seconds;affection24(id,p.id,p.feeder25?.id,true);
   if(!p.feeder25)return true;
+  const biscuit=p.kit.gear.treat?.color||0xf6ae50;
+  if(p.biscuit&&p.biscuit33!==biscuit){dispose(p.biscuit);p.biscuit=null}
   if(!p.biscuit){
+   p.biscuit33=biscuit;
    const bone=new T.Group(),b=batch();
    bone.name='Dog biscuit';bone.visible=false;
-   b.box(0,0,0,.23,.085,.07,p.kit.gear.treat?.color||0xf6ae50);
+   b.box(0,0,0,.23,.085,.07,biscuit);
    for(const side of [-1,1])for(const end of [-1,1])
     b.tube(side*.12,end*.045,-.04,side*.12,end*.045,.04,.055,.055,0xffbe59,10);
    for(const x of [-.055,0,.055])b.box(x,0,.038,.018,.018,.012,0x98501d);

@@ -1,14 +1,16 @@
+import {model33} from './paws-design33.js';
+import {style33,toyKind33} from './paws-stock33.js';
 import {ball23} from './grip23.js';
 import {harborLead22} from './harbor-lead22.js';
 import {fly22} from './fetch-flight22.js';
 import {diamond20} from './pendant20.js';
 // Shared appearance comes from the checked Street inventory. Movement
 // packets can move a toy, never decide which products another player owns.
-import {harness19,finish19} from './pet-fit19.js';
+import {harness19,finish19,apparel33} from './pet-fit19.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
 const tau=Math.PI*2;
-const slots=new Set(['toy','collar','harness','bed','charm','groom','treat','leash']);
+const slots=new Set(['toy','collar','harness','bed','charm','groom','treat','leash','bowl','apparel']);
 function group(parent,name){
  const g=new T.Group();parent.add(g);g.name=name;return g
 }
@@ -20,26 +22,27 @@ function discard(g){
  if(!g)return;
  g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});g.removeFromParent()
 }
-function toyShape(scene,{color,sku}){
+function toyShape(scene,item){
+ const {color}=item,sku=item.slot==='treat'?'treat':toyKind33(item.sku),v=style33(item);
  const g=group(scene,sku),b=batch();
  if(sku==='treat'){
-  b.tube(-.058,0,0,.058,0,0,.029,.029,0xbd6230,8);
+  b.tube(-.058,0,0,.058,0,0,.029,.029,v?color:0xbd6230,8);
   for(const s of [-1,1])for(const t of [-1,1])sphere(g,0xffbf63,.062*s,.022*t,0,.028)
  }else if(sku==='tennis'){
   sphere(g,color,0,0,0,ball23);
   for(const sign of [-1,1]){
    const point=i=>{
-    const a=tau*i/32,y=.016+.008*Math.sin(2*a),r=Math.sqrt(ball23**2-y*y);
+    const a=tau*i/32,y=.016+(v===3?0:.008*Math.sin((v===2?5:2)*a)),r=Math.sqrt(ball23**2-y*y);
     return [r*Math.sin(a),y*sign,r*Math.cos(a)]
    };
-   for(let i=0;i<32;i++)b.tube(...point(i),...point(i+1),.00145,.00145,0xfff6db,5)
+   for(let i=0;i<32;i++)b.tube(...point(i),...point(i+1),.00145+v*.00045,.00145+v*.00045,v===1&&sign===1?0xffcc56:0xfff6db,5)
   }
  }else if(sku==='rope'){
   // Keep both knots and the tassels full size while paying out the braid.
   const braid=group(g,'Braid');
   for(let k=0;k<3;k++){
    const pt=i=>[-.13+i*.0065,.012*Math.sin(i*.66+k*tau/3),.012*Math.cos(i*.66+k*tau/3)];
-   for(let i=0;i<40;i++)b.tube(...pt(i),...pt(i+1),.011,.011,k===1?0xfff9cf:color,5)
+   for(let i=0;i<40;i++)b.tube(...pt(i),...pt(i+1),.011,.011,k===1?0xfff9cf:k===2&&v?v===7?0x5c2236:0x293e68:color,5)
   }
   b.mesh(braid);
   const knots=[-1,1].map(side=>{
@@ -57,7 +60,8 @@ function toyShape(scene,{color,sku}){
   b.tube(-.103,0,0,.103,0,0,.035,.035,color,12);
   for(const side of [-1,1]){
    for(const end of [-1,1])sphere(g,color,side*.092,.029*end,0,.046,.043,.040);
-   b.tube(side*.04,0,0,side*.055,0,0,.038,.038,0xfff3ce,14)
+   b.tube(side*.04,0,0,side*.055,0,0,.038,.038,0xfff3ce,14);
+   if(v)b.tube(side*.022,0,0,side*.032,0,0,.037,.037,v===5?0xe34c48:0xffce5a,14)
   }
  }
  b.mesh(g);return g
@@ -71,8 +75,8 @@ function place20(model,hand,sku,axis){
 // grip and mesh when no dog rig is active, with no simulated pet or fetch.
 export function soloToy20(scene,item){
  const toy=toyShape(scene,item),axis=new T.Vector3();
- const fingers={sku:item.sku,bite:0,pull:0,reach:0,lift:0};
- if(item.sku==='chew')toy.scale.setScalar(.78);
+ const fingers={sku:toyKind33(item.sku),bite:0,pull:0,reach:0,lift:0};
+ if(fingers.sku==='chew')toy.scale.setScalar(.78);
  let data;
  function hide(){
   if(data?.fetch17===fingers)delete data.fetch17;
@@ -84,7 +88,7 @@ export function soloToy20(scene,item){
    if(!actor?.model?.grip||actor.model.group?.userData?.detector22)return hide();
    if(data!==actor.model.group.userData)hide();
    data=actor.model.group.userData;data.fetch17=fingers;
-   place20(actor.model,toy.position,item.sku,axis);
+   place20(actor.model,toy.position,fingers.sku,axis);
    toy.quaternion.setFromUnitVectors(along,axis);toy.visible=true
   },
   dispose(){hide();discard(toy)}
@@ -92,8 +96,8 @@ export function soloToy20(scene,item){
 }
 export function dogKit17(scene,p,id){
  const {rig,tag,size}=p.rig,small=size<.8;
- let skin,pendant,lead;
- let gear={},key='',poll=-1,base,kit,neck,straps,bed,stars,bubbles,toy,actorData;
+ let skin,pendant,lead,coil;
+ let gear={},key='',poll=-1,base,kit,neck,straps,clothes,bed,stars,bubbles,toy,actorData;
  const hand=new T.Vector3(),goal=new T.Vector3(),axis=new T.Vector3(),turn22=p.g.quaternion.clone();
  const fingers={lift:0,reach:0,bite:0,pull:0};
  const clear=()=>{
@@ -101,25 +105,29 @@ export function dogKit17(scene,p,id){
   actorData=null;
   if(toy)toy.visible=false;
  };
- function hide(){lead?.hide();clear();p.praise22=null;p.fetch17=p.ball17=p.stay17=p.tug20=null}
- function dispose(){hide();lead?.dispose();discard(kit);discard(straps);discard(toy);rig.parent.scale.x=1}
+ function hide(){lead?.hide();clear();rig.parent.position.y=0;p.praise22=null;p.fetch17=p.ball17=p.stay17=p.tug20=null}
+ function dispose(){hide();lead?.dispose();discard(kit);discard(straps);discard(clothes);discard(toy);rig.parent.scale.x=1}
  function sync(t){
   if(t<poll&&skin===p.rig.skin)return;
   poll=t+.23;
   const rows=(p.preview19||window.bwStreet17?.gear(id)||[]).filter(g=>slots.has(g.slot)&&(!g.until||Number(g.until)>Date.now()));
   const signature=rows.map(g=>g.sku+g.color).join('/');
   if(key===signature&&p.baseCollar===base&&skin===p.rig.skin)return;
-  skin=p.rig.skin;key=signature;discard(straps);base=p.baseCollar;
+  skin=p.rig.skin;key=signature;discard(straps);discard(clothes);base=p.baseCollar;
   const old=gear;gear=Object.fromEntries(rows.map(g=>[g.slot,{...g}]));
-  discard(kit);pendant=null;kit=neck=straps=bed=stars=bubbles=null;
+  discard(kit);pendant=coil=null;kit=neck=straps=clothes=bed=stars=bubbles=null;
   p.rig.collar(p.displayName||'',gear.collar?.color||base||((gear.charm||gear.leash)?'#244460':null),gear.charm);
   const spa=gear.groom?.sku;
   skin.material.uniforms.glow19.value.set(0);
-  if(p.rig.belt)p.rig.belt.material.uniforms.designer.value=+(gear.collar?.sku==='designer');
+  if(p.rig.belt){
+   const uniforms=p.rig.belt.material.uniforms;
+   uniforms.designer.value=+(gear.collar?.sku==='designer');
+   uniforms.pattern33.value=style33(gear.collar)
+  }
   // Color the coat and effects together for previews, local and remote dogs.
   // A trim is a grooming service. It must never add neckwear.
   skin.material.uniforms.gloss24.value.set(gear.groom?.color||'#ffffff').convertLinearToSRGB();
-  skin.material.uniforms.shine19.value=spa==='bath'?1:spa==='sparkle'?.85:spa==='trim'?.4:0;
+  skin.material.uniforms.shine19.value=({bath:1,sparkle:.85,trim:.4,softbrush:.42,shorecomb:.68,breezemist:.55,glowmist:1})[spa]||0;
   const finish=skin.userData.claws;
   if(finish){
    finish.visible=spa==='nails';finish.name=finish.visible?'Paw polish':'Glossy claws';
@@ -130,8 +138,8 @@ export function dogKit17(scene,p,id){
   if(old.toy?.sku!==gear.toy?.sku||old.toy?.color!==gear.toy?.color){
    clear();discard(toy);p.fetch17=p.ball17=p.tug20=null;toy=gear.toy?toyShape(scene,gear.toy):null
   }
-  if(old.leash?.color!==gear.leash?.color){
-   lead?.dispose();lead=gear.leash&&!p.preview19?harborLead22(scene,p,gear.leash.color):null
+  if(old.leash?.sku!==gear.leash?.sku||old.leash?.color!==gear.leash?.color){
+   lead?.dispose();lead=gear.leash&&!p.preview19?harborLead22(scene,p,gear.leash.color,style33(gear.leash)):null
   }
   if(!rows.length)return;
   kit=group(rig,'Salty Paws');
@@ -141,41 +149,71 @@ export function dogKit17(scene,p,id){
     for(let i=0;i<16;i++)b.box(.15*Math.sin(tau*i/16),0,.151*Math.cos(tau*i/16),.022,.023,.022,0xffcf54)
    }
    if(gear.charm){
-    pendant=diamond20(gear.charm.color);
+    if(style33(gear.charm)){
+     const jewel=batch();model33(jewel,gear.charm);pendant=jewel.mesh(kit)
+    }else pendant=diamond20(gear.charm.color);
     pendant.scale.setScalar(.037);
     kit.add(pendant)
    }
-   if(gear.leash&&p.preview19){
-    // A rolled lead clipped to a brass swivel, attached at the collar.
-    b.tube(-.004,0,.158,-.138,-.013,.097,.011,.011,0xffce6b);b.tube(-.138,-.013,.097,-.17,-.029,.044,.011,.011,0xffce6b);
+   if(!p.rig.belt&&gear.collar?.sku==='designer')b.mesh(neck);
+   if(gear.leash&&p.preview19?.at(-1)?.slot==='leash'){
+    // Clip the display coil onto the breed-specific outside seam.
+    const reel=batch(),style=style33(gear.leash);
+    reel.tube(0,0,0,-.06,-.009,0,.009,.01,0xffce6b);
     for(let j=0;j<3;j++)for(let i=0;i<24;i++){
-     const pt=a=>[-.168-j*.013,-.095+.065*Math.cos(a),.023+.048*Math.sin(a)];
-     b.tube(...pt(i*tau/24),...pt((i+1)*tau/24),.008,.008,gear.leash.color,6)
+     const pt=a=>[-.043-j*.013,-.087+.065*Math.cos(a),.048*Math.sin(a)];
+     const trim=style===4?0xffc5a3:style===5?0x9be8ff:0xffefc8;
+     reel.tube(...pt(i*tau/24),...pt((i+1)*tau/24),.008,.008,style&&i%5===0?trim:gear.leash.color,6)
     }
-    b.box(-.18,-.034,.023,.052,.018,.027,0x392a22);
-    b.box(-.18,-.034,.023,.054,.012,.031,0xefbd68)
-   }
-   if(!p.rig.belt&&gear.collar?.sku==='designer'||gear.leash&&p.preview19){
-    const jewels=b.mesh(neck);
-    if(p.rig.belt&&jewels)jewels.position.z=-.148
+    reel.box(-.056,-.017,0,.052,.022,.027,0x392a22);
+    reel.box(-.056,-.017,0,.054,.014,.031,0xefbd68);
+    coil=reel.mesh(kit)
    }
   }
-  if(gear.harness)straps=harness19(skin,p.rig.breed,gear.harness.color);
+  if(gear.apparel)clothes=apparel33(skin,p.rig.breed,gear.apparel);
+  if(gear.harness)straps=harness19(skin,p.rig.breed,gear.harness.color,style33(gear.harness));
+  if(p.preview19?.at(-1)?.slot==='bowl'){
+   const b=batch();model33(b,gear.bowl,{x:-.16,z:small?.65:.77});
+   b.mesh(kit).name='Dinner bowl'
+  }
   if(gear.bed){
    bed=group(kit,'Travel bed');
-   sphere(bed,gear.bed.color,0,.027,0,.51,.070,.78);
-   sphere(bed,0xffedd4,0,.042,0,.452,.055,.704);
+   const design=style33(gear.bed),color=gear.bed.color,cream=0xffedd4;
+   const accent=design===3?0xe64242:design===5?0x9ee5ff:0xffd785;
+   if(small)bed.scale.set(1.16,1,1.12);
    const b=batch();
-   for(let i=0;i<38;i++){
-    const a=i*tau/38,u=(i+1)*tau/38;
-    for(const [size,y,r,tint] of [[1,.081,.075,gear.bed.color],[1,.15,.006,0xffd785]])
-     b.tube(.456*Math.cos(a)*size,y,.724*Math.sin(a),.456*Math.cos(u)*size,y,.724*Math.sin(u),r,r,tint,10)
+   if(design===2||design===3){
+    b.box(0,.042,0,.91,.079,1.40,color);
+    for(const side of [-1,1]){
+     b.tube(side*.455,.063,-.705,side*.455,.063,.705,.063,.063,color,18);
+     b.tube(-.455,.063,side*.7,.455,.063,side*.7,.063,.063,color,18);
+     for(const end of [-1,1])sphere(bed,color,side*.455,.063,end*.703,.063);
+     if(design===3){
+      b.tube(side*.455,.138,-.65,side*.455,.138,.65,.076,.076,cream,18);
+      for(const end of [-1,1])sphere(bed,cream,side*.455,.138,end*.65,.076)
+     }
+    }
+    for(let x=-1;x<=1;x++)for(let z=-2;z<=2;z++){
+     sphere(bed,design===2?cream:color,x*.241,.073,z*.25,.201,.035,.197);
+     b.tube(x*.241,.099,z*.25,x*.241,.112,z*.25,.016,.016,design===2?color:cream,10)
+    }
+   }else{
+    sphere(bed,color,0,.029,0,.51,.049,.78);
+    sphere(bed,design===5?0xb2cfff:cream,0,.055,0,.451,.046,.701);
+    for(let i=0;i<40;i++){
+     const a=i*tau/40,u=(i+1)*tau/40;
+     if(design===4&&i%2===0)sphere(bed,color,.456*Math.cos(a),.103,.724*Math.sin(a),.088,.09,.127);
+     for(const [y,r,tint] of [[.081,.075,color],[.15,.006,accent]])
+      b.tube(.456*Math.cos(a),y,.724*Math.sin(a),.456*Math.cos(u),y,.724*Math.sin(u),r,r,tint,10)
+    }
+    if(design===5)for(let x=-1;x<=1;x++)for(let z=-2;z<=2;z++)
+     sphere(bed,color,x*.18,.103-.004*x*x-.003*z*z,z*.19,.022,.005,.022)
    }
    b.mesh(bed)
   }
   if(spa){
-   if(spa==='sparkle'||spa==='bath')stars=finish19(kit,false,gear.groom.color);
-   if(spa==='bath')bubbles=finish19(kit,true,gear.groom.color);
+   if(['sparkle','bath','glowmist'].includes(spa))stars=finish19(kit,false,gear.groom.color);
+   if(spa==='bath'||spa==='breezemist')bubbles=finish19(kit,true,gear.groom.color);
   }
  }
  function tick(t,dt,actor,animation,self,canHold){
@@ -185,13 +223,18 @@ export function dogKit17(scene,p,id){
    neck.quaternion.copy(tag.quaternion);neck.scale.copy(tag.scale);
    if(!p.rig.clasp(neck.position))neck.position.copy(tag.position)
   }
+  if(coil)p.rig.leadClip33(coil.position);
   if(pendant){
    if(!p.rig.clasp(pendant.position,true))pendant.position.set(0,-.004,.148).applyQuaternion(neck.quaternion).add(neck.position);
    const speed=animation==='run'?1:animation==='walk'?.52:.1;
    pendant.rotation.set(-.225-.13*speed*Math.sin(t*10),.095*Math.cos(t*2),.17*speed*Math.sin(t*7));
-   pendant.userData.clock20.value=t
+   if(pendant.userData.clock20)pendant.userData.clock20.value=t
   }
-  if(bed)bed.visible=lying&&!p.bedded&&!p.rest;
+  // Let the whole rig (including the collar, not just the body) settle
+  // on the cushion. Keep the bed's base and the network root on the floor.
+  const onBed=bed&&lying&&!p.bedded&&!p.rest;
+  rig.parent.position.y=onBed?.097*size:0;
+  if(bed){bed.visible=!!onBed;bed.position.y=onBed?-.097:0}
   if(lead){
    const ready=canHold&&!p.fetch17&&!p.tug20&&!p.stay17&&!p.rest&&!p.bedded&&!p.spa19&&
     !(p.ball17?.until>t)&&!(p.praise22&&t-p.praise22.t<.75);
@@ -206,11 +249,11 @@ export function dogKit17(scene,p,id){
   clear();
   if(toy&&p.preview19){
    toy.visible=true;toy.scale.setScalar(small?.67:1);
-   toy.position.copy(scene.worldToLocal(p.rig.muzzle(goal)));
+   toy.position.copy(scene.worldToLocal(p.rig.muzzle(goal,true)));
    return
   }
   if(!toy||!actor?.model?.grip||actor.model.group?.userData?.detector22)return;
-  const sku=gear.toy.sku;
+  const sku=toyKind33(gear.toy.sku);
   toy.scale.setScalar((sku==='chew'?.78:1)*(small&&p.fetch17?.caught?.67:1));
   toy.length20?.(.22);
   const f=p.fetch17,remote=!self&&p.ball17?.until>t?p.ball17:null;
@@ -224,7 +267,7 @@ export function dogKit17(scene,p,id){
    // socket positions move with the dog's breed, breathing and sit.
    actorData=actor.model.group.userData;actorData.fetch17=fingers;
    const local=point=>actor.model.group.worldToLocal(point).toArray();
-   p.rig.muzzle(goal);
+   p.rig.muzzle(goal,true);
    fingers.praise22={age:praise,jaw:local(goal.clone()),brow:local(p.rig.forehead(axis))};
    fingers.sku=sku;
    const u=Math.max(0,Math.min(1,(praise-.91)/.16)),blend=u*u*(3-2*u);
@@ -263,8 +306,8 @@ export function dogKit17(scene,p,id){
    }
    toy.quaternion.setFromUnitVectors(along,axis)
   }else if(f.caught){
-   p.rig.muzzle(goal);
-   toy.position.lerp(goal,1-Math.exp(-dt*45));toy.rotation.copy(p.g.rotation)
+   p.rig.muzzle(goal,true);
+   toy.position.copy(goal);toy.rotation.copy(p.g.rotation)
   }else{
    fly22(f,age,toy)
   }

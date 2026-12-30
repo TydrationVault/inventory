@@ -4,7 +4,7 @@ import * as T from './three.js?v=18a1fb25';
 // the snap hook to the animating dorsal collar seam. The intervening links
 // are free to sag and swing but cannot pull the player through a collider.
 const count=14,sides=7,up=new T.Vector3(0,1,0);
-export function harborLead22(scene,pet,color){
+export function harborLead22(scene,pet,color,style=0){
  const root=new T.Group(),loop=new T.Group(),snap=new T.Group();
  root.name='Harbor leash • deployed';root.visible=false;root.add(loop,snap);scene.add(root);
  const rope=new T.MeshLambertMaterial({color});
@@ -31,6 +31,15 @@ export function harborLead22(scene,pet,color){
  const attr=()=>new T.BufferAttribute(new Float32Array((count+1)*sides*3),3);
  const pos=attr(),normal=attr();
  geo.setAttribute('position',pos);geo.setAttribute('normal',normal);geo.setIndex(faces);
+ if(style){
+  const trim=attr(),dye=new T.Color(color),accent=new T.Color([0,0xffefc8,0x20344e,0xd2e57d,0xffc5a3,0x9be8ff][style]);
+  for(let i=0;i<=count;i++)for(let j=0;j<sides;j++){
+   const edge=style===1?i%4===0:style===2?(i+j)%4===0:style===3?i%3===0&&j<4:style===4?j%3===0:j===1||j===4;
+   (edge?accent:dye).toArray(trim.array,(i*sides+j)*3)
+  }
+  geo.setAttribute('color',trim);rope.color.set(0xffffff);rope.vertexColors=true;
+  if(style===5)rope.emissive.copy(dye).multiplyScalar(.55)
+ }
  const line=new T.Mesh(geo,rope);root.add(line);line.frustumCulled=false;
  const V=()=>new T.Vector3(),points=Array.from({length:count+1},V),previous=points.map(V);
  const n=V(),b=V(),a=V(),offset=V(),start=V(),end=V(),vel=V();

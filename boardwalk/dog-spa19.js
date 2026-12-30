@@ -43,7 +43,12 @@ export function spaShot19(scene,p,item,t){
  }else if(item.sku==='nails'){
   shape.tube(0,0,0,0,.13,0,.008,.012,item.color);
   shape.tube(0,.052,0,0,.13,0,.023,.022,0xffc253,12)
- }else if(item.sku==='sparkle'){
+ }else if(item.sku==='softbrush'||item.sku==='shorecomb'){
+  const brush=item.sku==='softbrush';
+  shape.tube(0,0,0,.155,.075,0,.025,.019,item.color);
+  shape.box(0,0,0,brush?.092:.026,.034,.16,item.color);
+  for(let i=-5;i<=5;i++)shape.box(0,-.033,i*.014,brush?.087:.012,.05,.006,brush?0xf4d8a3:0xb2dce5)
+ }else if(['sparkle','breezemist','glowmist'].includes(item.sku)){
   shape.tube(.10,.025,0,0,-.03,0,.042,.031,item.color,16);
   shape.tube(.12,.017,0,.12,-.11,0,.022,.021,0x145979)
  }else{

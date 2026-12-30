@@ -1,3 +1,4 @@
+import {toyKind33} from './paws-stock33.js';
 import {target22,bounce22} from './fetch-flight22.js';
 // Short local paths on the same walking surfaces used by the dog. First
 // try a direct path, then A* only for obstructed legs of a retrieval.
@@ -57,7 +58,7 @@ function route(a,b,valid){
  }
 }
 export function throw19(p,player,m,t,valid,room,aim){
- const q=p.g.position,sku=p.kit?.gear?.toy?.sku||'tennis';
+ const q=p.g.position,sku=toyKind33(p.kit?.gear?.toy?.sku)||'tennis';
  const f=aim||target22(m,5.4,valid,sku,room);
  const from=player.model.toyGrip20?.(q.clone(),sku)||player.model.grip(q.clone());
  Object.assign(f,{start:t,from,release:aim?0:.16,room});

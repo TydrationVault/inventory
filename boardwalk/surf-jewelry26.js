@@ -11,7 +11,7 @@ function petal(b,p,n,t,r,angle,color,slim=false){
   return [x,y,z].map((c,k)=>c+r*(v*side[k]+u*up[k]+bend*n[k]))
  })
 }
-function flower(b,p,a,r,c,count=5,offset=0){
+export function flower(b,p,a,r,c,count=5,offset=0){
  const n=[sin(a),0,cos(a)],t=[cos(a),0,-sin(a)];
  for(let i=0;i<count;i++)petal(b,p,n,t,r,tau*i/count+offset,c);
  const core=p.map((v,k)=>v+n[k]*.14*r);
@@ -22,11 +22,21 @@ export function garland26(b,style,dye,fit){
  const flowers=['petal','double','leaf'].includes(cut),seed=design;
  const count=flowers?(cut==='double'?26:22):32;
  const drop=cut==='shell'?.139:flowers?.203:.244;
+ const sx=fit?.width33||1,sz=fit?.depth33||1;
+ // Keep flowers, beads and pendants round on narrow and broad bodies.
+ // The string is allowed to flex, each individual ornament is rigid.
+ function ornament(start,anchor){
+  if(!fit)return;
+  const [x,y,z]=anchor;
+  const scale=max(.82,min(1.12,Math.sqrt(sx*sz)));
+  b.shape(start,(X,Y,Z)=>[x+(X-x)*scale/sx,y+(Y-y)*scale,z+(Z-z)*scale/sz])
+ }
  const path=(offset,a)=>{
   const front=cos(a),x=(.12+.025*offset)*sin(a),u=max(front,0);
   const y=.118-.027*offset-.042*(front+1)*.5-(drop-.042)*u*u;
   const d=fit?(front>0?fit.front(x,y,.079):fit.rear(x,y,.068)):front>0?.117:.093;
-  const z=(front>0?1:-1)*min((d+(flowers?.022:.012))*(1+offset*.09),abs(front)*.308);
+  const shoulder=fit?.withPack&&abs(x)>.08?.013:0;
+  const z=(front>0?1:-1)*min((d+((flowers?.022:.012)+shoulder)/sz)*(1+offset*.09),abs(front)*.308);
   return [x,y,z]
  };
  for(let j=0;j<(cut==='double'?2:1);j++){
@@ -34,6 +44,7 @@ export function garland26(b,style,dye,fit){
   b.cord(loop,flowers?.006:.0035,flowers?leaf:cut==='nut'?dark:butter,6);
   for(let i=0;i<count;i++){
    const a=tau*(i+(j?.48:0))/count,p=path(j,a);
+   const start=b.mark();
    if(flowers){
     const normal=[sin(a),0,cos(a)],t=[cos(a),0,-sin(a)];
     const radius=cut==='double'?.021:cut==='leaf'?.025:.029;
@@ -48,10 +59,14 @@ export function garland26(b,style,dye,fit){
     const bead=cut==='nut'?.012:cut==='shell'?.011:cut==='moon'?.009:.005;
     b.orb(...p,bead,bead*(cut==='shell'?1.4:1),bead,(seed===14?i%4:i%3)?main:cut==='moon'?cream:butter,8,4)
    }
+   ornament(start,p)
   }
  }
- const [x,y,z]=path(0,0),h=y-.046;
+ const [x,y,link]=path(0,0),h=y-.046;
+ const z=fit?max(link,...[h+.024,h,h-.031,h-.058].map(v=>fit.front(.025,v,.075)+.014/sz)):link;
  if(['surf','star','moon','fin'].includes(cut)){
+  if(z-link>.005)b.cord([[0,y,link],[0,y-.009,z]],.004,butter,6);
+  const start=b.mark();
   b.orb(0,y-.009,z,.01,.015,.01,butter,8,5);
   if(cut==='surf'){
    b.orb(x,h-.012,z,.021,.056,.008,main,16,10);
@@ -69,15 +84,67 @@ export function garland26(b,style,dye,fit){
    b.cord([[-.042,h+.019,z],[0,h,z],[.042,h+.019,z]],.007,cream,8);
    b.gem(0,h,z+.002,.029,.037,main)
   }
+  ornament(start,[x,y,z])
  }
 }
 export function hats26(b,p,dye,original){
  const {cut,design}=p,{main,dark,light,contrast}=dye;
  const {bands,orb,cord}=b;
  const loop=(y,w,d)=>Array.from({length:37},(_,i)=>[w*sin(tau*i/36),y,d*cos(tau*i/36)-.006]);
- if(cut==='western')return original(b,'farmer',dye);
+ if(cut==='western'){
+  // Upturned brim with a stitched welt and a pinched, creased crown.
+  const w=design===3?.216:.196;
+  const rows=[[.153,.097,.116],[.15,w-.01,.191],[.154,w,.198],[.161,w,.198],
+   [.165,w-.009,.191],[.167,.108,.123],[.183,.108,.121],[.229,.102,.114],
+   [.259,.098,.106],[.281,.09,.097],[.284,.082,.094],[.256,.056,.076],[.252,0,0]];
+  bands(rows.map(([y,x,z])=>[y,x,z,0,-.006]),j=>j===2||j===3?dark:j>10?dark:main,48,1,([x,y,z],a,j)=>{
+   const brim=j>0&&j<5;
+   const curl=brim?.072*abs(sin(a))**4-.019*cos(a):j>7?-.014*cos(a*2):0;
+   const crease=j>6?.18*max(0,sin(a*3-PI/2))*max(0,cos(a)):0;
+   return [x*(1-crease),y+curl,z]
+  });
+  bands([[.165,.109,.124,0,-.006],[.169,.11,.125,0,-.006],[.19,.11,.124,0,-.006],[.194,.108,.121,0,-.006]],
+    j=>j===2?dark:butter,36);
+  for(let i=-3;i<=3;i++){
+   const a=.39*i;
+   b.gem(.111*sin(a),.18,.126*cos(a)-.006,i===0?.018:.006,i===0?.014:.006,i===0?main:butter)
+  }
+  return
+ }
+ if(cut==='trucker'||cut==='dad'){
+  const high=cut==='trucker',crown=high?.282:.257,patch=high?contrast:dark;
+  const rows=[[.15,.099,.119],[.158,.103,.122],[.178,.105,.124],
+   [high?.231:.206,high?.104:.097,high?.122:.114],
+   [high?.263:.232,high?.094:.081,high?.112:.094],
+   [crown-.006,high?.071:.047,high?.083:.056],[crown,0,0]];
+  bands(rows.map(([y,w,d])=>[y,w,d,0,-.006]),(j,i)=>j===1?dark:high&&cos(tau*i/36)<.45?dark:main,36);
+  for(let i=0;i<6;i++){
+   const a=(i+.5)*tau/6;
+   const seam=rows.map(([y,w,d])=>[(w+.001)*sin(a),y,(d+.001)*cos(a)-.006]);
+   cord(seam,.0017,high?light:dark,5);
+   orb(...seam[4],.004,.003,.004,contrast,7,4)
+  }
+  // Double stitch around a curved bill. Brim follows brow line.
+  const curve=x=>(high?.009:.024)*(x/.094)**2;
+  bands([[.148,.091,.068,0,.111],[.153,.096,.072,0,.112],[.159,.094,.071,0,.112],[.159,0,0,0,.112]],
+   j=>j===1?dark:main,32,.8,([x,y,z])=>[x,y-curve(x),z]);
+  for(let j=0;j<2;j++)cord(Array.from({length:25},(_,i)=>{
+   const a=PI*(i/24-.5),x=(.088-.005*j)*sin(a);
+   return [x,.16-curve(x),.112+(.066-.005*j)*cos(a)]
+  }),.00115,j?light:dark,5);
+  orb(0,crown,-.006,.011,.006,.011,main);
+  const front=high?.12:.114,y=high?.211:.194;
+  if(high){
+   b.cushion(0,y,front,.095,.049,.007,patch);
+   b.cushion(0,y,front+.004,.086,.041,.005,main);
+   // Stitched sun setting into a wave.
+   orb(-.011,y+.004,front+.008,.014,.013,.003,butter,12,6)
+  }
+  for(let j=0;j<2;j++)cord(Array.from({length:17},(_,i)=>[(i-8)*.004,y-.011+.008*j+.005*sin(i*.51),front+(high?.012:.003)]),.0026,contrast,5);
+  return
+ }
  if(cut==='cap')original(b,'cap',dye);
- if(cut==='sun')original(b,'beachgirl',dye);
+ if(cut==='sun')original(b,'sun',dye);
  if(cut==='flora'){
   cord(loop(.185,.108,.127),.009,leaf);
   for(let i=0;i<14;i++){

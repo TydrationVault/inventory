@@ -19,7 +19,7 @@ export function colorName(hex){
 function make(t,c,v){const a=document.createElement(t);a.className=c;if(v!=null)a.textContent=v;return a}
 function button(t,fn){const b=make('button','',t);b.type='button';b.onclick=fn;return b}
 export function palette19(node,p,initial,change){
- const prem=p.shop==='city'||p.price>=4000,options=Object.keys(swatches).slice(0,12);
+ const options=Object.keys(swatches).slice(0,12);
  if(!options.includes(p.color))options[2]=p.color;
  const label=make('b','dyeName19'),chips=make('div','swatches');
  node.append(label,chips);
@@ -29,7 +29,7 @@ export function palette19(node,p,initial,change){
   if(!manual)[h,s,v]=hsv(col);
   value=col;label.textContent=colorName(col);label.style.setProperty('--selected',col);
   for(const b of chips.children)b.setAttribute('aria-pressed',String(b.dataset.hex===col));
-  if(prem){
+  {
    spot.style.left=50+48*s*Math.cos(h*Math.PI/180)+'%';spot.style.top=50+48*s*Math.sin(h*Math.PI/180)+'%';
    wheel.style.setProperty('--shade',1-v);spot.style.background=col;
    channels.forEach((n,i)=>{const x=parseInt(col.slice(1+i*2,3+i*2),16);n.value=x;n.nextSibling.value=x})
@@ -39,7 +39,7 @@ export function palette19(node,p,initial,change){
  for(const col of options){
   const b=button('',()=>update(col));b.style.background=col;b.dataset.hex=col;b.title=colorName(col);b.setAttribute('aria-label',b.title);chips.append(b)
  }
- if(prem){
+ {
   const controls=make('div','hsv19'),right=make('div','rgb19');
   wheel.append(spot);wheel.role='img';wheel.setAttribute('aria-label','Color wheel. Use the red, green and blue sliders for precise color.');
   const pick=e=>{
@@ -102,22 +102,38 @@ function product(kit,p){
  const b=kit.build('Pet display',0,0,0,true);petDisplay(b,p,0,0);
  return new T.Mesh(b.finish(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
 }
+// Cache only flattened, non-personal product images. Never retain a
+// player model, context or offscreen 3D scene between store visits.
+const images33=new Map();
 export function cards19(kit,pics){
+ const copy=(source,box,r)=>{
+  const image=make('canvas','');image.width=304;image.height=276;
+  image.getContext('2d').drawImage(source,0,0);
+  image.setAttribute('aria-label',colorName(r.color)+' '+r.name);
+  box.replaceChildren(image);
+  return image
+ };
  let renderer;
  for(const [row,host] of pics){
   const dot=make('i','dyeFallback19');dot.style.background=row.color;host.append(dot)
  }
  function next(){
-  const pair=pics.shift();
+  let pair;
+  while((pair=pics.shift())){
+   const [r,box]=pair,src=images33.get(r.sku+r.color);
+   if(!box.isConnected)continue;
+   if(!src)break;
+   copy(src,box,r)
+  }
   if(!pair||!pair[1].isConnected){renderer?.end();return}
   const [r,box]=pair;
   let obj;
   try{
    renderer??=studio();obj=product(kit,r);renderer.set(obj);
-   renderer.draw(304,276,r.sku==='charm'?-.21:r.sku==='harness'?-.43:r.shop==='paws'?-.75:.35,1.04,r.sku==='charm'?.06:r.sku==='harness'?.24:r.shop==='paws'||['hat','shoes'].includes(r.slot)?.43:.11);
-   const image=make('canvas','');image.width=304;image.height=276;image.getContext('2d').drawImage(renderer.canvas,0,0);
-   image.setAttribute('aria-label',colorName(r.color)+' '+r.name);
-   box.replaceChildren(image)
+   renderer.draw(304,276,r.slot==='charm'?-.21:r.slot==='harness'?-.43:r.shop==='paws'?-.75:.35,1.04,r.slot==='charm'?.06:r.slot==='harness'?.24:r.shop==='paws'||['hat','shoes'].includes(r.slot)?.43:.11);
+   const image=copy(renderer.canvas,box,r);
+   images33.set(r.sku+r.color,image);
+   if(images33.size>48)images33.delete(images33.keys().next().value)
   }catch(e){console.warn('Display image',r.sku,e.message)}
   finally{if(obj)dispose(obj)}
   if(pics.length)requestAnimationFrame(next);else renderer?.end()
@@ -140,8 +156,8 @@ export function inspect19(stage,kit,p,o,getGear){
   renderer.draw(Math.round(stage.clientWidth*dpr),Math.round(stage.clientHeight*dpr),spin,zoom,tilt)
  }
  function reset(tryOn=false){
-  spin=p.slot==='back'&&tryOn?Math.PI-.33:p.sku==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.sku==='harness'?-.43:-.8:p.slot==='neck'?.09:.32;zoom=(!tryOn&&p.slot==='neck')?.78:1;
-  tilt=p.sku==='charm'?.055:tryOn?.09:p.sku==='harness'?.24:p.shop==='paws'||['shoes','hat'].includes(p.slot)?.39:.09;
+  spin=p.slot==='back'&&tryOn?Math.PI-.33:p.slot==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.slot==='harness'?-.43:-.8:p.slot==='neck'?.09:.32;zoom=(!tryOn&&p.slot==='neck')?.78:1;
+  tilt=p.slot==='charm'?.055:tryOn?.09:p.slot==='harness'?.24:p.shop==='paws'||['shoes','hat'].includes(p.slot)?.39:.09;
   draw()
  }
  canvas.onpointerdown=e=>{
