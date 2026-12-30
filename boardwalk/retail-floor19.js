@@ -2,7 +2,8 @@ import {swap34,hasModel34,dropModel34} from './models34.js';
 import {shelf34,finish34,tier34,surfaceKind34} from './pbr34.js';
 import {kinds34} from './weave34.js';
 import {aisles33} from './aisles33.js';
-import {collection26,cityDepartment33} from './city-stock26.js';
+import {stock36,section36} from './tide36.js';
+import {cityDepartment33} from './city-stock26.js';
 import {pawsStock33,pawsDepartment33} from './paws-stock33.js';
 import {textiles26} from './textiles26.js';
 import {diamond20} from './pendant20.js';
@@ -233,10 +234,10 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
  if(paw){
   petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,shelf,place});return
  }
- const size=Object.values(entry).filter(p=>p.shop==='city').length;
+ const size=stock36.length;
  box(0,2.037,-44.12,4.263,.438,.058,trim);
  sign(size+' STYLES   •   CUSTOM COLORS',0,2.04,-44.084,4.22,.421,'#13283e','#8bffff');
- // Keep the four original mannequins in their plinths with individual
+ // The two full outfits have dedicated display plinths and individual
  // nameplates. The suspended header is clear of the walkable centre lane.
  for(const s of [-1,1])tube(1.68*s,3.38,-34.63,1.68*s,4.79,-34.63,.018,.018,gold);
  box(0,3.162,-34.63,3.97,.713,.101,trim);
@@ -251,27 +252,29 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
    for(const [h,H,r,col] of [[.039,.098,.598,ink],[.098,.124,.586,lamp],[.125,.188,.563,'paint:#ccdae3'],[.189,.211,.549,iron]])
     tube(dx,h,z,dx,H,z,r,r,col,32);
    torus(dx,.212,z,.517,.009,light,PI/2,0,0,32);
-   figure(p,dx,p.y,z,p.yaw,1);
+   const look=figure(p,dx,p.y,z,p.yaw,1);
+   place(look,dx,p.y,z,1.36,2.17,1.07);
+   const glow=p.bundle36==='eva'?'glow:#ffdb98':'glow:#72edff';
+   torus(dx,.215,z,.57,.014,glow,PI/2,0,0,48);
+   for(const side of [-1,1])tube(dx+side*.51,.2,z-.34,dx+side*.51,2.21,z-.34,.013,.013,glow,8);
    for(const t of [-1,1])tube(dx+t*.473,.099,z+.366,dx+t*.473,.348,z+.623,.012,.011,gold,7);
    box(dx,.283,z+.616,1.214,.249,.071,ink);
-   sign(p.name,dx,.285,z+.655,1.204,.233,'#10273b','#feffff');
+   sign(p.bundle36==='eva'?'EVA  •  16,000':'GALAXY  •  17,500',dx,.285,z+.655,1.204,.233,'#10273b','#feffff');
   }
  }
  const shelves={
-  head:['knitport','knitlight','hatfrontier','hatpine','knitdune','hatpoint'],
-  accessory:['lensflare','lensslate','leioahu','tiara'],
-  shoes:['shoebloom','shoearco','shoecoast','shoegreen','shoeskate','shoeglow'],
-  back:['bagestuary','bagdrift','bagreef','bagnight']
+  head:['sagecap','spraymesh','strayhat','watchknit'],
+  glasses:['lookingglass','amberway','pilotblue','surfshield'],
+  shoes:['dunesandal','tideslip','jetshoe','weavesole'],
+  bags:['riptidepack','terrasling','turtletag','shakatag','seafoamroll','canyonday']
  };
- const samples={tee:'shorebreak',tank:'tankaloha',long:'shoreneon',dressshirt:'shoreplaid',outer:'shellcollege',sweat:'shorecord',wetsuit:'wetreef',
-  shorts:'shortlava',pants:'pantwave',skirts:'skirtpeony',dresses:'dresspalm'};
- const dyes={tank:'#bc7149',outer:'#354967',skirts:'#cfa560'};
  for(const q of aisles33){
   if(q.shop!=='city'||q.department==='featured')continue;
   const {department:key,z,yaw}=q,s=Math.sign(q.x-X),w=q.hit19[2]*2;
-  const range=collection26.filter(p=>cityDepartment33(p)===key);
-  cabinet(b,s,z,w-.024,true);banner(s,z,q.name.toUpperCase(),w-.174);
-  tag(s,z,(range.length+list.filter(p=>cityDepartment33(p)===key).length)+' STYLES',w*.68,2.755,4.286);
+  const range=stock36.filter(p=>cityDepartment33(p)===key),sect=section36[key];
+  cabinet(b,s,z,w-.024,true);banner(s,z,sect.banner,w-.174);
+  const label=sect.group==='Accessories'?'GEAR':sect.group==='Men’s'?'MEN':'WOMEN';
+  tag(s,z,label+'  /  '+range.length,w*.81,2.755,4.286);
   if(shelves[key]){
    const ids=shelves[key],rows=ids.length/2;
    for(let i=0;i<rows;i++){
@@ -279,20 +282,16 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
     shelf(s,y,z,w-.154);
     for(let j=0;j<2;j++){
      const p=entry[ids[i*2+j]],u=z+(j-.5)*.654;
-     const f=figure(p,0,0,0,yaw+(j-.5)*.49,1);
-     place(f,s*4.223,y+.008,u,.713,1.96/rows-.128,.587);
-     if(p.slot==='neck'){
-      tube(4.22,y,u,4.22,y+.035,u,.177,.172,gold,16);
-      ball(4.235,y+.294,u,.096,.305,.128,trim,14);
-      tube(4.237,y+.235,u,4.237,y+.63,u,.127,.061,trim,14)
-     }
+     const f=figure(p,0,0,0,yaw+(j-.5)*.43,1);
+     const charm=p.slot==='keychain';
+     place(f,s*4.223,y+.008,u,.713,charm?.39:1.96/rows-.128,.587);
+     if(charm)tube(4.32*s,y,u,4.32*s,y+.4,u,.01,.01,gold,8)
     }
    }
    continue
   }
-  // A pair of brass hangers on each return, with coordinated folded stock.
-  const p=entry[samples[key]],secondary=key==='dressshirt'?entry.shorealoha:range.find(i=>i.sku!==p.sku);
-  const bottoms=['pants','shorts','skirts'].includes(key);
+  const [p,secondary]=range;
+  const bottoms=key==='mpants'||key==='mshorts'||key==='wbottoms';
   tube(4.765*s,2.317,z,3.886*s,2.317,z,.023,.023,gold,8);
   for(const [x,sku] of [[4.565*s,secondary],[4.122*s,p]]){
    torus(x,2.317,z,.046,.008,gold,0,PI/2);
@@ -300,12 +299,11 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
    for(const a of [-1,1])tube(x,2.225,z,x,2.092,z+a*.27,.019,.019,oak,8);
    tube(x,2.094,z-.264,x,2.094,z+.264,.018,.018,walnut,7);
    if(bottoms)for(const v of [-1,1])box(x,2.064,z+v*.164,.048,.114,.042,gold);
-   const tone=sku===p?dyes[key]||p.color:sku.color;
-   place(figure(sku,0,0,0,yaw,1,tone),x,bottoms?2.074:2.149,z,.389,key==='wetsuit'?1.54:1.221,w-.217,true)
+   place(figure(sku,0,0,0,yaw,1),x,bottoms?2.074:2.149,z,.389,sku.slot==='set'?1.54:1.221,w-.217,true)
   }
   shelf(s,.413,z,w-.15);
-  for(let i=0;i<(key==='wetsuit'?1:4);i++){
-   const f=folded19([dyes[key]||p.color,secondary.color,range[3].color,range[4%range.length].color][i],bottoms,i);
+  for(let i=0;i<(p.slot==='set'?1:4);i++){
+   const f=folded19(range[i+2].color,bottoms,i);
    f.position.set(X+4.266*s,.459+.088*i,z);f.rotation.y=yaw+.053*sin(i*3.8+z);
    scene.add(f);models.push(f)
   }
@@ -608,6 +606,7 @@ export function batchMerch19(scene,models,signal){
  for(const f of models){
   const [x,z]=[f.position.x,f.position.z];
   const sku=f.userData.stock34;
+  if(sku?.bundle36&&!hasModel34(sku)){loose.push(f);continue}
   if(sku&&hasModel34(sku)){
    // Leave an individual cage only for an override. Static procedural
    // merchandise below still draws as one batch per visible wall section.

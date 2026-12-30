@@ -1,5 +1,6 @@
 // City N Surf. These are reversible visual layers over the account's saved
 // outfit. A preview, local actor and peer are dressed from the same recipe.
+import {dress36,display36} from './cosmic36.js';
 import {entry} from './store-layout6817.js';
 import {collection26,newCity26} from './city-stock26.js';
 import {textiles26,code26} from './textiles26.js';
@@ -23,7 +24,8 @@ const designs={tee:1,tank:2,jacket:3,hoodie:4,shorts:5,jeans:6,skirt:7,flips:8,
 const numbers={top:1,bottom:2,shoes:3,glasses:4,hat:5,back:6};
 for(const p of collection26){
  const {sku,cut,slot,design}=p;
- styles[sku]=p.area26==='wetsuit'?{top:'sweater',bottom:'leggings'}:slot==='set'?{top:cut,bottom:[2,6,9,13].includes(design)?'longskirt':'skirt'}:
+ styles[sku]=p.bundle36?(p.bundle36==='eva'?{top:'puffer',bottom:'track',hat:'bucket',shoes:'boots'}:{top:'sweater',bottom:'baggy',hat:'bucket',shoes:'sneakers'}):
+  p.cloth36?p.parts36:p.area26==='wetsuit'?{top:'sweater',bottom:'leggings'}:slot==='set'?{top:cut,bottom:[2,6,9,13].includes(design)?'longskirt':'skirt'}:
   slot==='neck'?{neck:'none'}:slot==='hat'?{hat:['flora','visor'].includes(cut)?'none':'cap'}:{[slot]:cut};
  designs[sku]=code26(p)
 }
@@ -33,9 +35,10 @@ function shade(col,to,q){
 }
 const hex=c=>typeof c==='number'?c&0xffffff:/^#?[0-9a-f]{6}$/i.test(c)?parseInt(c.replace('#',''),16):0x1da0c0;
 const css=c=>'#'+(c&0xffffff).toString(16).padStart(6,'0'),navy=0x212273f,pearl=0x2fff3d9,gold=0x1ffcc62;
+import {hat36,eyewear36,slingStrap36,hook36,tag36,shoes36,fitShoes36} from './gear-coast36.js';
 import {baggage35,packSize35,capKnit35,shades35} from './outfitter35.js';
 function palette(sku,color){
- const a=hex(color),l=shade(a,0xffffff,.59),d=shade(a,0x061628,.55),stock=hex(entry[sku]?.color),accent=sku==='shorecord'?0x2f5f5f3:((stock>>16)+2*((stock>>8)&255)+(stock&255))>716?navy:pearl;
+ const a=hex(color),l=shade(a,0xffffff,.59),d=shade(a,0x061628,.55),stock=hex(entry[sku]?.color),accent=entry[sku]?.trim36?(hex(entry[sku].trim36)|0x2000000):sku==='shorecord'?0x2f5f5f3:((stock>>16)+2*((stock>>8)&255)+(stock&255))>716?navy:pearl;
  const cols={main:a,neck:a,top:a,bottom:a,shoes:a,hat:a,glasses:a,light:l,dark:d,contrast:accent};
  if(sku==='farmer')Object.assign(cols,{shoes:0x8d4d29,hat:0xe7b468});
  if(sku==='beachgirl')Object.assign(cols,{bottom:shade(a,pearl,.64),hat:shade(a,0xffdc8d,.78)});
@@ -53,13 +56,14 @@ export function plan17(avatar){
    if(avatar.reveal18&&(slot==='hat'||slot==='glasses'))continue;
    delete look.wear[slot];
    pieces[slot]={sku,cut,dye};
-   if(slot==='back')continue;
+   if(slot==='back'||slot==='keychain')continue;
    look[slot]=cut;
    if(slot==='hat')delete look.wear.head;
    if(slot==='top')look.shirtColor=css(dye.contrast);
    look[slot==='shoes'?'shoeColor':slot+'Color']=css(dye[slot]);
   }
  }
+ if(!pieces.back)delete pieces.keychain;
  return look
 }
 // A single indexed mesh per static display or attachment. The same patterns
@@ -209,7 +213,7 @@ function loom(){
  }
  return {role,ribbon,bands,orb,cushion,cord,gem,show,piece,web,mark:()=>pos.length,shape}
 }
-function pack(b,sku,dye,fit,style){
+function pack(b,sku,dye,fit,style,link){
  const small=sku==='mini',surf=sku==='surfpack',school=sku==='school';
  const leather=sku==='leather',rim=leather||small?gold:pearl,trim=leather?0x533830:dye.dark;
  const [w,h,d]=style?.custom35?packSize35(sku):[small?.219:surf?.283:.327,small?.261:surf?.424:.372,small?.102:surf?.147:.143];
@@ -227,7 +231,9 @@ function pack(b,sku,dye,fit,style){
  const sx=fit?.width33||1,sz=fit?.depth33||1;
  const bagScale=min(1.1,max(.9,Math.sqrt(sx*sz)));
  const ratioX=bagScale/sx,ratioZ=bagScale/sz;
- if(fit)for(const s of [-1,1]){
+ const sling=style?.accessory36&&sku==='sling';
+ if(sling)slingStrap36(b,fit,dye,{y,z,w,h,d,depth});
+ if(!sling&&fit)for(const s of [-1,1]){
   // Trace each garment instead of using a minimum chest depth. Follow the
   // rolling shoulder seam into a padded yoke and taper under the arm.
   const F=fit.front,R=fit.rear;
@@ -261,7 +267,7 @@ function pack(b,sku,dye,fit,style){
   const ends=frames.findIndex(({p})=>p.y<-.072&&p.z>0);
   b.web(frames,trim,a,dye.light,rim,ends);
  }
- if(!fit)for(const s of [-1,1]){
+ if(!sling&&!fit)for(const s of [-1,1]){
   const route=[[.22,.405,.18],[.226,.36,.51],[.248,.254,.78],[.29,.13,.94],[.334,-.132,1],[.39,-.278,.84],[.41,-.355,.36]]
    .map(([u,v,r])=>[s*w*u,y+h*v,z-r*d*1.36]);
   cord(route,.016,trim,8,.006);
@@ -359,10 +365,20 @@ function pack(b,sku,dye,fit,style){
   }
  }
  }
- if(fit){
-  const mount=z+d*.5;
-  b.shape(shellStart,(X,Y,Z)=>[X*ratioX,y+(Y-y)*bagScale,mount+(Z-mount)*ratioZ])
+ const mount=z+d*.5;
+ const adjust=(X,Y,Z)=>[X*ratioX,y+(Y-y)*bagScale,mount+(Z-mount)*ratioZ];
+ if(style?.accessory36||link){
+  const socket=hook36(b,style,{w,h,d,y,z,f});
+  if(link){
+   const c=loom();
+   tag36(c,entry[link.sku],link.dye,socket);
+   c.shape(0,adjust);
+   const charm=c.piece('keychain',link.sku,'Spine2');
+   charm.item34={...entry[link.sku],part34:'keychain',color:css(link.dye.main)};
+   link.put(charm)
+  }
  }
+ if(fit)b.shape(shellStart,adjust);
 }
 function millinery(b,sku,dye,dy=0){
  const {bands,orb,cushion,cord,gem}=b,c=dye.hat;
@@ -712,7 +728,7 @@ function cap34(sku,p,dye){
  if(A)caps34.delete(key);
  else{
   const b=loom();
-  if(p?.custom35)capKnit35(b,p,dye);else if(p)hats26(b,p,dye,millinery);else millinery(b,sku,dye);
+  if(p?.accessory36)hat36(b,p,dye,millinery);else if(p?.custom35)capKnit35(b,p,dye);else if(p)hats26(b,p,dye,millinery);else millinery(b,sku,dye);
   A=b.piece('hat',sku,'Head').A;
   if(caps34.size>=18)caps34.delete(caps34.keys().next().value)
  }
@@ -724,17 +740,21 @@ export function fit17(cfg,look){
  const fit=picked.neck||picked.back?accessoryFit33(cfg,!!picked.back):null;
  for(const [slot,{sku,dye,cut}] of Object.entries(picked)){
   const item34={...entry[sku],part34:slot,cut:entry[sku].cut||cut,color:css(dye.main)};
-  const rgb=k=>[(k>>16)/255,((k>>8)&255)/255,(k&255)/255];
+  if(slot==='keychain')continue; // Inserted by the fitted pack, independent of equipment order.
+  if(item34.bundle36){if(slot==='top')dress36(cfg,item34,look);continue}
+  const rgb=k=>[((k>>16)&255)/255,((k>>8)&255)/255,(k&255)/255];
   const cloth={id:designs[sku],slot:numbers[slot],color:rgb(dye.main),trim:rgb(dye.contrast)};
   if(slot==='back'||slot==='hat'||slot==='neck'||slot==='glasses'&&entry[sku].custom35){
    const p=newCity26[sku];
    let item;
    if(slot==='hat')item=cap34(sku,p,dye);
-   else if(slot==='glasses'){const b=loom();shades35(b,p,dye);item=b.piece(slot,sku,'Head')}
+   else if(slot==='glasses'){const b=loom();(p.accessory36?eyewear36:shades35)(b,p,dye);item=b.piece(slot,sku,'Head')}
    else{
     const b=loom();
     if(slot==='neck')garland26(b,p,dye,fit);
-    else pack(b,p?.cut||sku,dye,fit,p);
+    else pack(b,p?.cut||sku,dye,fit,p,picked.keychain&&{
+     ...picked.keychain,put(charm){cfg.parts=cfg.parts.filter(x=>x.slot!=='keychain');cfg.parts.push(charm)}
+    });
     item=b.piece(slot,sku,'Spine2')
    }
    item.item34=item34;
@@ -749,8 +769,9 @@ export function fit17(cfg,look){
    if(!x)continue;
    x.item34=item34;
    x.t[0]=rgb(dye[slot]);
-   if(x.e.accent!=='skin')x.t[1]=rgb(dye.contrast);
-   if(designs[sku])x.city17=cloth;
+   if(entry[sku].cloth36||x.e.accent!=='skin')x.t[1]=rgb(dye.contrast);
+   if(slot==='shoes'&&item34.accessory36)fitShoes36(loom,x,item34,cfg.skin);
+   else if(designs[sku])x.city17=cloth;
   }
  }
 }
@@ -879,6 +900,7 @@ export {loom,millinery,palette};
 // Display the actual dye, print and accessory geometry on product cards,
 // receipts and the interactive turntable, without making a character rig.
 export function display26(p,color,standard){
+ if(p.bundle36)return display36(p,color);
  const {slot,area26:area,cut,design}=p,d=palette(p.sku,color),b=loom();
  const root=new T.Group();
  root.name='City N Surf / '+p.name;
@@ -905,6 +927,14 @@ export function display26(p,color,standard){
    }
   })
  }
+ if(p.accessory36&&slot!=='back'){
+  if(slot==='hat')hat36(b,p,d,millinery);
+  else if(slot==='glasses')eyewear36(b,p,d);
+  else if(slot==='shoes')shoes36(b,p,d);
+  else if(slot==='keychain')tag36(b,p,d);
+  add(b.show());return root
+ }
+ if(p.cloth36){add(standard('range36',color,p));return root}
  if(area==='wetsuit'){add(standard('wetsuit35',color,p));return root}
  if(slot==='hat'||slot==='neck'||slot==='back'||slot==='glasses'&&p.custom35){
   if(slot==='glasses')shades35(b,p,d);

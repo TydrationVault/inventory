@@ -1970,6 +1970,42 @@ function wristSeat659(v,x,i,hand,out){
   out[12+q]=.76*W[a+q]+.24*W[b+q]+center+Z[q]*(v.cfg.c.body==='fem'?.00225:.003)+X[q]*dx
  }
 }
+  // Keep the original body beneath shorter tops and leg openings. Retain
+  // a narrow overlap so an animated hem never opens onto a missing panel.
+  const bodyBands36 = new WeakMap();
+  function beachFit36(v,B){
+   const rows=v.cfg.parts,waist=rows.find(x=>x.slot==='top')?.A?.exposeWaist36,hip=rows.find(x=>x.slot==='bottom')?.A?.exposeLeg36;
+   if(!B.area||(!waist&&!hip))return;
+   let cuts=bodyBands36.get(B);
+   if(!cuts)bodyBands36.set(B,cuts=new Map());
+   const code=(waist||0)+'/'+(hip||0);
+   if(!cuts.has(code)){
+    const area=B.area.map((part,j)=>{
+     if(part!=='torso'&&part!=='hips')return part;
+     const i=3*j,H=k=>B.pos[3*B.idx[i+k]+1],lo=Math.min(H(0),H(1),H(2)),high=Math.max(H(0),H(1),H(2));
+     if(waist&&lo<waist&&high>1.002)return 'midriff';
+     if(hip&&part==='hips'&&lo<hip)return 'legs';
+     return part
+    });
+    const pos=B.pos.slice();
+    // Close-fitting swim hems need a little negative ease underneath the
+    // cuff, while exposed skin keeps the same silhouette and normals.
+    for(let j=0;j<pos.length;j+=3){
+     const h=pos[j+1],x=pos[j],soft=t=>Math.min(1,Math.max(0,t));
+     if(waist&&h>=.968&&h<1.43&&Math.abs(x)<.175){
+      const t=soft((1.112-h)/.069);
+      pos[j]*=1-.048*t;pos[j+2]*=1-.14*t;
+     }
+     if(hip&&h>.64&&h<1&&Math.abs(x)<.202){
+      const t=soft((h-.64)/.13);
+      pos[j]=(1-.095*t)*x+.095*t*Math.sign(x)*.093;
+      pos[j+2]*=1-.169*t
+     }
+    }
+    cuts.set(code,{...B,pos,nrm:anatomy5165.normals(pos,B.idx),area,map:null,g:null})
+   }
+   v.body=cuts.get(code);
+  }
   async function dress(v, av, pri, signal) {
     av=plan17(av);
     await list(signal); signal?.throwIfAborted(); const my = v.run = (v.run || 0) + 1, p = plan(av); if (v.pic) BELOW.forEach(k => delete p.parts[k]); for(const [slot,k] of Object.entries(p.parts))if(/^(?:face\/|hair$|facial$)/.test(slot)&&!k.startsWith("premium/"))delete p.parts[slot];
@@ -1994,7 +2030,7 @@ function wristSeat659(v,x,i,hand,out){
       style516(v,av);
       v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
-      fitMidriff(v,B);anatomy5165.fit(v.cfg);for(const item of v.cfg.parts){tailoring7(item,av?.cityPieces17?.[item.slot]);refitShoe18(item);if(item.A?.open18)item.e.twoSided=true}outfitSurface10(v);portrait5165(v);if(Array.isArray(av?.city17)&&av.city17.length)fit17(v.cfg,av);
+      fitMidriff(v,B);anatomy5165.fit(v.cfg);for(const item of v.cfg.parts){tailoring7(item,av?.cityPieces17?.[item.slot]);refitShoe18(item);if(item.A?.open18)item.e.twoSided=true}beachFit36(v,v.body);outfitSurface10(v);portrait5165(v);if(Array.isArray(av?.city17)&&av.city17.length)fit17(v.cfg,av);
       v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }

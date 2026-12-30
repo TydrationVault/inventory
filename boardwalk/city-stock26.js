@@ -104,12 +104,8 @@ export function cityDepartment33(p){
 
 // No separate item IDs or prices for mannequin components. Each outfit
 // uses a unique design code on every part, including its headwear.
-export const featuredSets33={
- princess:{fit26:'female',pieces:['Tide jewel crown','Pearl blouse','Gilded ballroom skirt','Crystal heels']},
- farmer:{fit26:'male',pieces:['Rancher hat','Ranch tee','Indigo overalls','Leather work boots']},
- beachgirl:{fit26:'female',pieces:['Plumeria sun hat','Sunset crop top','Siren shorts','Resort sandals']},
- hipcity:{fit26:'male',pieces:['Metro cap','Hype varsity jacket','Metro track pants','High-top trainers']}
-};
+import {stock36,bundles36} from './tide36.js';
+export const featuredSets33=Object.fromEntries(bundles36.map(p=>[p.sku,p]));
 
 function addLine33(department33,area26,prefix,base,rows){
  rows.forEach(([suffix,name,price,cut=base,fit26='unisex',swatch],i)=>{
@@ -160,4 +156,7 @@ addLine33('outer','outer','shell','jacket',[
 ]);
 import {spring35} from './stock35.js';
 spring35(collection26);
+// Retain old garment recipes solely for the wardrobe, saved purchases and peers.
+for(const row of collection26)row.retired36=true;
+collection26.push(...stock36);
 export const newCity26=Object.fromEntries(collection26.map(p=>[p.sku,p]));

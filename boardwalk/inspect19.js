@@ -194,7 +194,7 @@ export function inspect19(stage,kit,p,o,getGear){
   renderer.draw(Math.round(stage.clientWidth*dpr),Math.round(stage.clientHeight*dpr),spin,zoom,tilt)
  }
  function reset(tryOn=false){
-  spin=p.slot==='back'&&tryOn?Math.PI-.33:p.slot==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.slot==='harness'?-.43:-.8:p.slot==='neck'?.09:.32;zoom=(!tryOn&&p.slot==='neck')?.78:1;
+  spin=['back','keychain'].includes(p.slot)&&tryOn?Math.PI-.33:p.slot==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.slot==='harness'?-.43:-.8:p.slot==='neck'?.09:.32;zoom=(!tryOn&&p.slot==='neck')?.78:1;
   tilt=p.slot==='charm'?.055:tryOn?.09:p.slot==='harness'?.24:p.shop==='paws'||['shoes','hat'].includes(p.slot)?.39:.09;
   if(!tryOn)[spin,tilt]=angle35(p);
   draw()
@@ -241,13 +241,17 @@ export function inspect19(stage,kit,p,o,getGear){
     for(const x of extra){
      for(let j=worn.length-1;j>=0;j--){
       const s=worn[j].slot,body=['top','bottom','hat','shoes'];
-      if(s===x.slot||s==='set'&&body.includes(x.slot)||x.slot==='set'&&body.includes(s))worn.splice(j,1)
+      if((x.sku==='spacewalk'&&['back','keychain','glasses','neck'].includes(s))||
+        (worn[j].sku==='spacewalk'&&['back','keychain','glasses','neck'].includes(x.slot))||
+        s===x.slot||s==='set'&&body.includes(x.slot)||x.slot==='set'&&body.includes(s))worn.splice(j,1)
      }
      worn.push(x)
     }
+    if(worn.some(i=>i.slot==='keychain')&&!worn.some(i=>i.slot==='back')&&!worn.some(i=>i.sku==='spacewalk'))
+     worn.push({shop:'city',sku:'riptidepack',color:'#476f67',slot:'back'});
     const avatar={...o.player.avatar,wear:{...o.player.wear},city17:worn};
     const model=await person(avatar,ac.signal);group=model.group;release=()=>dispose(group);model.update(.02,0,0);
-    const h=Math.max(model.height,model.clearance||0);bounds=[h*.5,h,h*.52]
+    const h=Math.max(model.height,model.clearance||0);bounds=row.slot==='keychain'?[h*.66,h*.52,h*.39]:[h*.5,h,h*.52]
    }else if(tryOn){
     const dog=o.town?.dogs?.try19?.(row);if(!dog)throw Error('Bring your dog to preview this item');
     release=()=>dog.dispose();await dog.ready;if(dead||own!==version)return release();

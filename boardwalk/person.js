@@ -480,7 +480,7 @@ export async function person(avatar,signal,visitor=false){
  const capeTilt=group.matrix.clone();
  // The Mastery Cape is a separate procedural mesh. Toggle it on this
  // rig immediately, even if the rest of a new outfit is still loading.
- const packed17=cfg.parts.some(x=>x.slot==='back'&&x.k.startsWith('city/'));
+ const packed17=avatar?.city17?.some(p=>p.sku==='spacewalk')||cfg.parts.some(x=>x.slot==='back'&&x.k.startsWith('city/'));
  let cloth=null,wearingMastery=!packed17&&['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Tidal Sovereign Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
  function setMastery(on){
   wearingMastery=packed17?false:on===true?"Mastery Cape":on;
@@ -639,7 +639,7 @@ export async function person(avatar,signal,visitor=false){
     U.glow516.value.set([x.fx516||0,t,calm516?0:weight*.62+turn516*.41,calm516?0:Math.max(landed516,aloft516,turn516,weight*.4)])
    }
    // The dive kit replaces conflicting accessories for this pose only.
-   if(group.userData.diveKit&&((x.slot==='back'&&!/cape/i.test(x.k))||x.slot==='hat'||x.slot==='hair'||x.slot==='glasses')){
+   if(group.userData.diveKit&&(x.slot==='keychain'||(x.slot==='back'&&!/cape/i.test(x.k))||x.slot==='hat'||x.slot==='hair'||x.slot==='glasses')){
     mesh.visible=false;continue
    }
    mesh.visible=x.slot==='face/closed' ?shut:x.slot==='face/eyes'?!shut:true;
@@ -679,7 +679,7 @@ export async function person(avatar,signal,visitor=false){
  // shoe profiles and fitted body are shared; all animation state is private.
  function dayRig(){
   const actor={...v};
-  for(const key of ['W','K','KB','T','R','S','m','fingers','contacts23','girth23'])actor[key]=v[key].slice();
+  for(const key of ['W','K','KB','T','R','S','m','fingers','contacts23','girth23'])actor[key]=v[key]?.slice();
   const root=new T.Group();root.scale.copy(group.scale);root.position.copy(group.position);
   const poses=actions(actor,r,root),request={role:'day',motion:null,age:0};
   root.userData.beachPose=request;

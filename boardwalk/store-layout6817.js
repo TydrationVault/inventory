@@ -2,7 +2,7 @@ import {configure34} from './model-config34.js';
 import {pawsStock33} from './paws-stock33.js';
 // Doors face +Z. All inventory, billing and display locations derive from this table.
 export const stores={paws:{name:'Salty Paws',x:-27.6},city:{name:'City N Surf',x:-17.4}};
-export const products=[
+const anchors=[
  ['tennis','Tennis ball',250,'toy','#b2e635'],['chew','Fetch bone',620,'toy','#ff854e'],
  ['treat','Training treat pouch',400,'treat','#f2b242'],['collar','Coastal collar',1450,'collar','#14c6c8'],
  ['bath','Sea foam bath',1500,'groom','#72dcfc'],['trim','Summer fur trim',3000,'groom','#ffa468'],
@@ -44,8 +44,13 @@ export const products=[
   hit19:[h,slot==='set'?.5:Math.abs(dx)<2?.39:.55,slot==='set'?.5:step*.485]}
 });
 import {newCity26} from './city-stock26.js';
+import {bundles36} from './tide36.js';
+for(const row of anchors)if(row.shop==='city')row.retired36=true;
+export const products=[...anchors.filter(p=>p.shop==='paws'),...bundles36.map((p,i)=>Object.assign(p,{
+ x:stores.city.x+(i?1.38:-1.38),z:-34.78,y:.211,yaw:i?-.29:.29,hit19:[2.19,.581,.653]
+}))];
 // Physical display anchors remain independent of the full sale catalog.
-export const entry=configure34({...Object.fromEntries(products.map(p=>[p.sku,p])),...newCity26,...Object.fromEntries(pawsStock33.map(p=>[p.sku,p]))});
+export const entry=configure34({...Object.fromEntries(anchors.map(p=>[p.sku,p])),...newCity26,...Object.fromEntries(pawsStock33.map(p=>[p.sku,p]))});
 export const desks=Object.entries(stores).map(([shop,{x}])=>({shop,x,z:-42.45,desk:true,y:1}));
 export const mirrors=[-39.25,-41.55].map(z=>({shop:'city',mirror:true,x:-21.59,y:.13,z,hit19:[2.29,.14,.96]}));
 export const extras=[];

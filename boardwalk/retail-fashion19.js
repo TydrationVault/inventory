@@ -8,7 +8,7 @@ import {loom,millinery,palette,display17,display26} from './city-gear17.js';
 const {sin,cos,PI,abs}=Math,cream=0x2fff1d5,brass=0x1eeb95e,ink=0x2182136;
 export function displayCity19(sku,color,variant){
  if(Object.hasOwn(newCity26,sku))return display26(newCity26[sku],color,displayCity19);
- if(['tee','tank','jacket','hoodie','wetsuit35'].includes(sku))return rail35(sku,color,variant);
+ if(['tee','tank','jacket','hoodie','wetsuit35','range36'].includes(sku))return rail35(sku,color,variant);
  const b=loom(),c=palette(variant?.sku||sku,color),{bands,cushion,cord,orb}=b;
  const hardware=(variant?.price??(sku==='tee'||sku==='tank'||sku==='shorts'?0:3900))<3000?0x1d8e5f0:variant?.design%2?0x1e5a68d:brass;
  if(['jeans','shorts','skirt'].includes(sku)){
@@ -131,7 +131,7 @@ export function folded19(color,pants,index){
 // Use the very same cut, seams and folded cuffs as the fitted garment.
 // Preserve the bind-space print origin used by the rail batching shader.
 function rail35(sku,color,item){
- const root=new T.Group(),wet=sku==='wetsuit35',d=palette(item?.sku||sku,color);
+ const root=new T.Group(),wet=sku==='wetsuit35'||sku==='range36',d=palette(item?.sku||sku,color);
  const main=new T.Color(d.main),gold=new T.Color(0xf1bf82),silver=new T.Color(0xbec9cd);
  const lining=new T.Color(d.contrast&0xffffff);
  function layer(slot,kind){
@@ -151,8 +151,8 @@ function rail35(sku,color,item){
   g.setAttribute('color',new T.BufferAttribute(rgb,3));
   root.add(new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})))
  }
- layer('top',item?.cut||sku);
- if(wet)layer('bottom','leggings');
+ if(item?.cloth36)for(const [slot,kind] of Object.entries(item.parts36))layer(slot,kind);
+ else{layer('top',item?.cut||sku);if(wet)layer('bottom','leggings')}
  root.name='City N Surf / '+(item?.sku||sku);
  return root
 }

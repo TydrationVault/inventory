@@ -36,19 +36,26 @@ export const tailoring7=(()=>{
   if(!shirt&&!pants)return;
   // Key the construction separately from dye. Original flannel keeps its artwork.
   const item=city&&cityEntry34[city.sku],sku=item?.sku;
-  const wet=item?.area26==='wetsuit',cord=sku==='shorecord',loose=sku==='shorebreak';
-  const plaid=sku==='shoreplaid',camp=['shorealoha','surfaloha','surfpalm','surforchid','surffern'].includes(sku);
+  const shape=item?.shape36, fresh=!!item?.cloth36;
+  const bikini=shape==='bikini',swim=bikini||shape==='onepiece',frock=shape==='maxi'||shape==='tiered'||shape==='cover';
+  const mini=shape==='tiered',jumper=shape==='romper',softTop=frock||jumper;
+  const shortTop=shape==='croplaid'||shape==='utility'||shape==='boxy';
+  const wet=item?.area26==='wetsuit'||shape==='rash',cord=sku==='shorecord';
+  const loose=sku==='shorebreak'||shape==='boxy'||shape==='wash';
+  const quarter=shape==='quarter',vest=shape==='vest',sherpa=shape==='sherpa';
+  const plaid=sku==='shoreplaid'||shape==='plaid'||shape==='croplaid',camp=shape==='camp'||shape==='breeze'||jumper||['shorealoha','surfaloha','surfpalm','surforchid','surffern'].includes(sku);
   const crop=kind==='croptop'&&!!item,buttonDown=city&&(kind==='flannel'||camp);
   const tier=city?tier34(item):0;
-  const key=[city?tier+1:0,piece.slot,kind,wet,cord,loose,plaid,camp,crop].join('/');
+  const key=[city?tier+1:0,piece.slot,kind,wet,cord,loose,plaid,camp,crop,shape].join('/');
   if(!tiers.has(key))tiers.set(key,new WeakMap());
   const cache=tiers.get(key);
   const metal=tier?2:3;
   const top=shirt&&(crop||buttonDown||/^(puffer|denim|jacket|suit|leather|blouse|tank|tee|polo|jersey|hoodie|zipup|sweater|vneck)$/.test(kind));
+  const skirt=pants&&frock;
   const legs=pants&&/^(shorts|bball|jeans|chinos|skinny|baggy|joggers|sweats|track|leggings)$/.test(kind);
   const print=piece.design516!=null||piece.pierId!=null;
   const waistOnly=pants&&/^(miniskirt|longskirt|skirt|cargo|camo|plaid|ripped)$/.test(kind);
-  if(!top&&!legs&&!waistOnly||print||!piece.k.startsWith(piece.slot+'/')){
+  if(!top&&!legs&&!skirt&&!waistOnly||print||!piece.k.startsWith(piece.slot+'/')){
    if(shirt)anatomy5165.sleeves(piece);
    return
   }
@@ -58,7 +65,7 @@ export const tailoring7=(()=>{
   if(min(pel,spine,rib,chest)<0)return;
   const fem=piece.k.endsWith('-fem');
   const p=[],idx=[],uv=[],ids=[],wts=[],roles=[],bodySkin=y=>y<1087?[pel,spine,soft((y-1000)/88)]:y<1210?[spine,rib,soft((y-1087)/123)]:[rib,chest,soft((y-1210)/135)];
-  if(waistOnly){
+  if(waistOnly&&!skirt){
    // Shape the waistband of the original patterned skirts and cargo
    // trousers to the same pelvis/spine weights as the hem of the top.
    const pos=A.pos.slice(),jidx=A.jidx.slice(),weights=A.wts.slice();
@@ -124,11 +131,30 @@ export const tailoring7=(()=>{
     return fn(x+cos(a)*r*w,y+sin(a)*r*w,z+h,c*(1-.26*max(0,-sin(a))),material)
    },true)
   }
-  if(top){
+  if(top&&bikini){
+   // A full-coverage bandeau with a doubled elastane underband and
+   // shoulder straps sweeping from the front binding around the arm.
+   const straps=[[1346,86,113],[1363,88,111],[1389,93,102],[1418,97,91],[1445,101,79],[1460,104,66],[1470,106,51],[1477,108,33],[1481,110,11],[1479,110,-10],[1475,109,-32],[1468,107,-54],[1454,103,-71],[1421,100,-90],[1390,97,-99],[1360,95,-110],[1330,91,-115],[1300,88,-111]];
+   for(const sign of [-1,1]){
+    grid(straps.length,10,sign,(j,i)=>{
+     const [y,x,z]=straps[j],a=i*TAU/10,dy=straps[Math.min(j+1,straps.length-1)][0]-straps[Math.max(j-1,0)][0],dz=straps[Math.min(j+1,straps.length-1)][2]-straps[Math.max(j-1,0)][2];
+     const s=sin(a),t=cos(a),slope=Math.atan2(-dz,dy);
+     return vertex(sign*(x+12*t),y+5*s*sin(slope),z+5*s*cos(slope)-5*t,bodySkin(y),.85+.09*s)
+    },true)
+   }
+   const shells=[[1354,165,114,.69],[1357,171,121,.91],[1359,178,128,.98],[1354,180,130,.85],[1349,180,132,.94],[1335,181,132,.98],[1312,178,129,.97],[1288,176,125,.99],[1262,173,122,.97],[1242,172,120,.90],[1231,170,118,.76],[1228,172,120,.98],[1210,171,120,.97],[1209,168,117,.68],[1216,150,98,.43]];
+   grid(shells.length,56,1,(j,i)=>{
+    const [y,w,d,c]=shells[j],t=TAU*i/56,u=sin(t),front=max(0,cos(t)),edge=soft((y-1260)/96);
+    const y0=y+edge*(22*gauss(abs(u)-.5,.25)*front-37*(1-front));
+    const z=cos(t)*d+front*(fem?21:8)*gauss(abs(u)-.44,.322)*gauss(y-1325,64);
+    return vertex(u*w,y0,z,bodySkin(y0),c)
+   },true)
+  }else if(top){
    const blouse=kind==='blouse',tank=kind==='tank',short=crop||/^(tee|jersey|polo|vneck)$/.test(kind),polo=kind==='polo'||buttonDown,suit=kind==='suit',denim=kind==='denim';
-   const puffer=kind==='puffer',jacket=kind==='jacket'||puffer,hood=/hoodie|zipup/.test(kind),knit=hood||kind==='sweater';
-   const outer=suit||jacket||denim||kind==='leather',tail=suit?22:0;
-   const extra=puffer?13:wet?-3:loose?13:hood?7:knit?4:denim?3:jacket?5:blouse?2:0;
+   const puffer=kind==='puffer'||vest,jacket=kind==='jacket'||puffer,hood=shape==='canvas'||shape!=='cardi'&&/hoodie|zipup/.test(kind),knit=hood||kind==='sweater';
+   const warm=shape==='big'||shape==='baja'||shape==='chunky'||sherpa||quarter;
+   const outer=suit||jacket||denim||kind==='leather',tail=suit?22:sherpa?44:0;
+   const extra=swim?1:warm?10:plaid&&fresh?5:shape==='breeze'?4:puffer?13:wet?-3:loose?13:hood?7:knit?4:denim?3:jacket?5:blouse?2:0;
    // y, half-width, front depth, rear depth. Taper sleeves into the
    // shoulder, narrow at the rib cage and let the hem clear the hips.
    const rows=[
@@ -152,20 +178,20 @@ export const tailoring7=(()=>{
     const collar=soft((1489-y)/47);
     const drop=(1-collar)*(kind==='vneck'?49*front:27*front-5*back);
     const x=s*(wx+extra*collar+(fem?-3:0)*upper-(tank?14*soft((y-1255)/144):0));
-    const tension=wet?soft((1087-y)/110):0;
+    const tension=wet||swim?soft((1087-y)/110):0;
     const belt=soft((1115-y)/135);
     const crease=(2.1*sin(y*.103+3*s-2.8*z)+1.3*cos(y*.14+4*s))*gauss(y-1064,64)*(.46+.54*u);
     const fall=(1.7*cos(t*13+.003*y)+.91*sin(t*16+y*.019))*gauss(y-1205,191);
     const tucks=2.85*sin(25*u+1.3+s*2)*gauss(y-1320,86)*edge;
     // Oblique tension folds radiate from the axilla. A narrow, raised
     // twin-needle seam follows the outer rib line down into the hem.
-    const fold=crease+fall+tucks+(puffer?6*cos(y*.089):0)
+    const fold=crease+fall+tucks+(puffer?7*cos(y*.084):0)
       +1.91*gauss(y-1226-121*u,46)*sin(.147*y-19*u)*gauss(u-.72,.19)
       +1.4*gauss(abs(z)-.13,.069)*gauss(y-1161,160);
     const head=gauss(y-1458,57)*front;
     const depth=z*((z>0?f:b)+extra*collar-tension*7+fold*(wet?.21:1)+4.1*edge)+(fem?24:5.5)*bust;
     const underarm=tank?gauss(u-.78,.19)*(11*gauss(y-1289,44)-13*gauss(y-1454,42)):gauss(u-.866,.11)*(17*gauss(y-1289,27)-16*gauss(y-1454,31));
-    const cut=tank?soft((y-1300)/188)*(8+51*front+6*u-7*gauss(y-1466,26)):blouse?43*front*front*soft((y-1260)/229):0;
+    const cut=tank?soft((y-1300)/188)*(8+(vest?0:swim?92:51)*front+6*u-7*gauss(y-1466,26)):blouse?43*front*front*soft((y-1260)/229):0;
     const opening=plaid||camp?22:cord?36:wet?10:item?11:0;
     const yf=y-cut-drop-opening*(1-collar)*front+underarm+gauss(y-1000,105)*(-tail-7.4*front-6*back+2.4*sin(t*3+.3))+(1-collar)*2.5*u;
     const occlusion=.966-.195*head-.096*gauss(y-1292,77)*u**8-.045*belt+.009*fold;
@@ -237,6 +263,14 @@ export const tailoring7=(()=>{
     },true);
     patch(rear,-1,[[1490,-6,6,4],[1465,-6,6,5],[1415,-6,6,5],[1350,-6,6,4],[1280,-6,6,4],[1220,-6,6,4],[1165,-6,6,3]],5,(_,t)=>.41+.47*abs(2*t-1),1);
     patch(rear,-1,[[1473,-7,7,9],[1460,-7,7,10],[1441,-5,5,13]],4,.94,metal)
+   }
+   if(quarter||shape==='cardi'){
+    // Turned stand collar. The front opens onto a gusset at the zipper.
+    const collar=[[1462,78,77],[1486,81,85],[1506,83,82],[1516,81,80],[1520,82,81],[1518,73,73],[1504,58,58]];
+    grid(collar.length,N-1,1,(j,i)=>{
+     const [y,w,h]=collar[j],a=.098+i*(TAU-.196)/(N-2);
+     return vertex(w*sin(a),y-21*max(0,cos(a))**3,h*cos(a)-3,bodySkin(y),j===3?.66:.95,quarter&&j>=4?1:0)
+    })
    }
    if(outer||polo){
     // Folded stand collar joins the lapels above the neckline.
@@ -337,6 +371,16 @@ export const tailoring7=(()=>{
    }
    // Retain individual metal teeth in the same indexed garment. All
    // rows, loops and insignia interpolate the underlying panel weights.
+   if(quarter){
+    const band=Array.from({length:20},(_,i)=>[1464-i*9,-13,13,5]);
+    patch(surface,1,band,7,(j,u)=>.9-.24*abs(2*u-1),1);
+    for(let i=0;i<28;i++){
+     const x=1.34*(i%2?1:-1),y=1457-i*6;
+     patch(surface,1,[[y+2,x-4,x+4,9],[y-2,x-4,x+4,9]],2,.8,metal)
+    }
+    patch(surface,1,[[1428,-8,8,13],[1414,-7,7,15],[1398,-5,5,17]],5,.89,metal);
+    patch(surface,1,[[1414,-5,5,20],[1386,-5,5,22]],4,.9,1)
+   }
    if(kind==='zipup'||jacket||kind==='leather'){
     const tracks=kind==='zipup'?[0]:[-1,1];
     for(const side of tracks){
@@ -361,7 +405,7 @@ export const tailoring7=(()=>{
    }
    // Independent, dye-responsive light piping. Sweep the same rest-space
    // panel as the garment so the emitter follows every shoulder motion.
-   if(tier===2&&(wet||sku==='shoreneon'||sku==='shoresurge')){
+   if(tier===2&&(wet||fresh||sku==='shoreneon'||sku==='shoresurge')){
     for(const side of [-1,1]){
      for(const back of [false,true]){
       const anchor=back?rear:surface,dir=back?-side:side;
@@ -420,6 +464,10 @@ export const tailoring7=(()=>{
       const turn=j===Y.length-1;
       return surface(side*(f+dx),y-(turn?1.1:1.6),turn?-.8:z,c*(turn?.64:1))
      });
+     if(sherpa){
+      const shape=[[1492,47,82,7],[1477,44,111,10],[1452,53,132,15],[1422,61,134,15],[1387,56,118,16],[1337,49,94,15],[1280,41,68,13],[1258,40,44,8]];
+      patch(surface,side,shape,12,(j,u)=>.91+.075*cos(j*3+u*18),4)
+     }
      if(denim||suit||kind==='leather'){
       const lapel=suit?
        [[1468,53,85,7],[1458,51,105,11],[1430,58,122,12],[1427,58,98,10],[1417,60,133,12],[1377,58,119,12],[1320,51,98,12],[1240,39,69,12],[1168,23,37,9],[1149,20,22,8]]:
@@ -515,14 +563,41 @@ export const tailoring7=(()=>{
       patch(surface,1,[[1440,-10,10,3],[1415,-10,10,5],[1376,-10,10,5],[1350,-10,10,4]],3,.8);
       for(const y of [1419,1391,1362])stud(surface,0,y,4,6,metal)
      }
-    }else if(!loose)patch(surface,1,[[1321,61,129,3,.95,-3],[1316,61,129,5,.78,-3],[1313,61,129,4,.96,-3],[1253,62,128,4,.98,-3],[1232,93,100,2,.83,-2]],9,(j,u)=>.984-.13*abs(2*u-1)**8)
+    }else if(!loose&&(!fresh||shape==='pocket'))patch(surface,1,[[1321,61,129,3,.95,-3],[1316,61,129,5,.78,-3],[1313,61,129,4,.96,-3],[1253,62,128,4,.98,-3],[1232,93,100,2,.83,-2]],9,(j,u)=>.984-.13*abs(2*u-1)**8)
    }
+  }else if(skirt){
+   // Gathered band, skirt gores and turned hems share the real wearer
+   // rig. The runtime's SKIRT pass follows the front leg through strides.
+   const hem=shape==='maxi'?209:mini?679:552;
+   const rows=[[1064,171,120,.7],[1056,173,121,.94],[1038,177,126,.88],[1033,179,128,.71],
+    [1028,181,130,.98],[1004,184,133,.87],[956,192,137,.95],[919,198,141,.93],[887,201,142,.91]];
+   const length=887-hem,tiers=mini?3:shape==='maxi'?4:2;
+   for(let i=0;i<tiers;i++){
+    const n=mini?4:8;
+    for(let j=1;j<=n;j++){
+     const t=(i+j/n)/tiers,fullness=mini?27:shape==='maxi'?61:22;
+     rows.push([887-length*t,201+fullness*t,142+(fullness-10)*t,.97])
+    }
+    const [y,w,d]=rows.at(-1);
+    const r=mini?8:2;
+    rows.push([y-2,w+r,d+r,.84],[y-5,w+r+2,d+r+2,.96],[y-7,w+r,d+r,.76],[y-6,w-2,d-2,.64])
+   }
+   rows.push([hem-5,197,128,.58]);
+   const n=60;
+   grid(rows.length,n,1,(j,i)=>{
+    const [y,w,d,c]=rows[j],t=i*TAU/n;
+    const loose=soft((1030-y)/220),f=loose*(sin(t*13+y*.0009)*5+3*cos(7*t+y*.004));
+    const m=(j===rows.length-4&&tier===2)?5:0;
+    return vertex((w+f)*sin(t),y+loose*(4*sin(t*5)+f*.47),(d+f)*cos(t)-1,bodySkin(y),c+.009*f,m)
+   },true)
   }else{
    // Split the pelvis into a pair of trouser panels at the saddle. Both
    // panels share the centreline, then skin independently down either leg.
    const shorts=kind==='shorts'||kind==='bball',sport=kind==='bball';
    const jersey=/^(joggers|track|sweats)$/.test(kind),tight=kind==='skinny'||kind==='leggings',wide=kind==='baggy';
-   const plus=wet?-10:wide?11:tight?-7:sport?8:kind==='sweats'?6:0;
+   const beach=shape==='board'||shape==='scallop',work=shape==='knee';
+   const high=shape==='cutoffs'||shape==='linen'||jumper;
+   const plus=swim?0:wet?-10:wide?11:tight?-7:sport?8:kind==='sweats'?6:0;
    // height, leg centre, half-width, depth, forward shift, contact shade.
    const upper=[
     [1042,84,79,104,0],[1025,86,84,108,0],[1004,89,87,111,0],[984,91,90,115,0],
@@ -545,6 +620,18 @@ export const tailoring7=(()=>{
     [159,118,58,63,-1,.87],[155,118,57,62,-1,.94],[152,118,53,58,-1,.57],[157,118,42,46,-1,.52]
    ];
    const rows=upper.concat(shorts?turn:long);
+   if(swim||high||shape==='scallop'){
+    // Move leg openings and change the overlap of the inseam panels.
+    const h=swim?136:high?105:45;
+    for(const row of rows){
+     const t=soft((944-row[0])/270);
+     row[0]+=t*h;row[1]-=t*5;row[2]+=t*3;row[3]+=t*8
+    }
+   }
+   if(high||swim)for(const row of rows)row[0]+=soft((955-row[0])/-87)*(swim?8:44);
+   if(shape==='wide')for(const row of rows){
+    const a=soft((795-row[0])/540);row[2]+=a*20;row[3]+=a*16
+   }
    for(const side of [-1,1]){
     const prefix=side>0?'Left':'Right',hip=joint(prefix+'UpLeg'),knee=joint(prefix+'Leg');
     const skin=(x,y)=>y>994?bodySkin(y):y>660?[pel,hip,soft((978-y)/165)*soft(x/69+soft((839-y)/32))]:[hip,knee,soft((638-y)/172)];
@@ -553,7 +640,7 @@ export const tailoring7=(()=>{
      const thigh=soft((862-y)/127)*soft((y-555)/125);
      const cx=x0-3.3*thigh,cz=z0+8*thigh;
      const a=PI*(i/16-.5),t=PI*sat((i-6)/20),s=sin(a),z=cos(a);
-     const transition=soft((906-y)/129),add=plus*soft((965-y)/175)-(jersey?11:0)*soft((198-y)/21);
+     const transition=soft((906-y)/(swim?55:high?105:129)),add=plus*soft((965-y)/175)-(jersey?11:0)*soft((198-y)/21);
      const taper=soft((640-y)/240)*soft((y-140)/88);
      const knee=gauss(y-542,55);
      const w=rx+add-3.8*taper-3.1*knee,h=rz+add+2*thigh-3*taper-2.1*knee;
@@ -567,7 +654,8 @@ export const tailoring7=(()=>{
      const welts=2.1*gauss(abs(z)-.19,.072)*soft((922-y)/64);
      const plies=(crease+press+bend+gather+welts+3*lap)*(tight?.52:1);
      const X=blend((cx+w)*sin(t),cx+(w+plies*.39)*s,transition);
-     const Y=y-(wet?41*soft((242-y)/74):0)-72*rise*inner*inner*(3-2*inner)+transition*(3.6*s-2*z)+bend*1.4;
+     const scallop=shape==='scallop'?32*soft((760-y)/55)*soft((s-.08)/.88):swim?87*soft((882-y)/95)*soft((s+1)/1.93):0;
+     const Y=y+scallop-(wet?41*soft((242-y)/74):0)-72*rise*inner*inner*(3-2*inner)+transition*(3.6*s-2*z)+bend*1.4;
      const Z=cz+blend(h*cos(t)*(1-inner),z*(h+plies),transition)-seat*5;
      const light=q*(.974-(wet?.02:.3)*gauss(y-965,26)-.127*inner-.074*soft(-s)-.11*gauss(y-868,71)*inner+plies*.012);
      return {x:X,y:Y,z:Z,c:light}
@@ -577,7 +665,8 @@ export const tailoring7=(()=>{
      const row=rows[r],ring=Array.from({length:32},(_,i)=>{
       const {x,y,z,c}=panel(row,i);
       const strip=kind==='track'&&(i===15||i===17)||sport&&y<623&&y>598;
-      return vertex(side*x,y,z,skin(x,y),c*(i===16?.89:1),strip?1:0)
+      const tape=beach&&(i===16||i===17||r===22||r===23)||swim&&(r===0||r===21);
+      return vertex(side*x,y,z,skin(x,y),c*(i===16?.89:1),tape||strip?tier===2?5:1:0)
      });
      if(last){
       if(row[0]>=906)bridge(last.slice(6,27),ring.slice(6,27),side,false);
@@ -602,7 +691,12 @@ export const tailoring7=(()=>{
      const z=blend(at(j-1),at(j),sat((rows[j-1][0]-y)/max(.1,rows[j-1][0]-rows[j][0])));
      return vertex(x,y,z+d*(back?-1:1),skin(ax,y),q,m)
     };
-    if(!wet&&!jersey&&!sport){
+    if(work){
+     const yokes=[[790,57,145,3],[783,55,149,6],[736,56,150,6],[708,56,151,6],[656,62,151,6],[624,66,151,6],[576,68,149,6],[532,69,150,6],[481,73,149,6],[434,76,146,6],[413,85,140,6],[407,90,136,3]];
+     patch(follow,side,yokes,16,(j,t)=>.94-.15*abs(2*t-1)**12-.095*(j===1||j===10));
+     for(const x of [65,139])stud(follow,side*x,771,4,8,metal)
+    }
+    if(!wet&&!swim&&!beach&&!jersey&&!sport){
      // Twin lockstitch and turned belt loops at the slant pocket.
      for(const d of [0,5])grid(16,3,side,(r,k)=>{
       const t=r/15,x=side*(95+68*t+d+1.3*k);
@@ -630,8 +724,23 @@ export const tailoring7=(()=>{
 
   }
   if(!p.length)return;
-  if(crop)for(let k=1;k<p.length;k+=3)if(p[k]<1.23)p[k]=1.23-(1.23-p[k])*.35;
-  const pos=new Float32Array(p),mesh={...A,...palette(),pos,dye34:new Uint8Array(roles),nrm:anatomy5165.normals(pos,idx),idx:new Uint16Array(idx),uv:new Float32Array(uv),jidx:new Uint8Array(ids),wts:new Float32Array(wts),map:null,area:null,g:null,motion516:null};
+  if(crop||shirt&&(shortTop||softTop)){
+   const end=bikini?1.234:softTop?1.019:shape==='boxy'?1.057:shortTop?1.106:1.135;
+   const anchor=bikini?1.308:1.23;
+   for(let k=1;k<p.length;k+=3){
+    const y=p[k];if(y>=anchor)continue;
+    // Move only the torso. Sleeves, cuffs and hands keep their length.
+    if(shortTop&&abs(p[k-1])>.211)continue;
+    const Y=anchor-(anchor-y)*(anchor-end)/(anchor-.96);
+    p[k]=Y;
+    const waist=soft((anchor-y)/(anchor-.96));
+    p[k-1]*=1-waist*(bikini?.078:softTop?.067:.03);
+    p[k+1]*=1-waist*(bikini?.091:softTop?.06:.038);
+    const [a,b,t]=bodySkin(Y*1000),id=4*(k-1)/3;
+    ids[id]=a;ids[id+1]=b;wts[id]=1-t;wts[id+1]=t;wts[id+2]=0
+   }
+  }
+  const pos=new Float32Array(p),mesh={...A,...palette(),pos,dye34:new Uint8Array(roles),nrm:anatomy5165.normals(pos,idx),idx:new Uint16Array(idx),uv:new Float32Array(uv),jidx:new Uint8Array(ids),wts:new Float32Array(wts),map:null,area:null,g:null,motion516:null,exposeWaist36:shirt&&(shortTop||bikini)?bikini?1.49:shape==="boxy"?1.082:1.153:0,exposeLeg36:pants?(swim?.922:jumper||shape==='cutoffs'||shape==='linen'?.806:shape==='scallop'?.765:0):0};
   cache.set(A,mesh);piece.A=mesh
  };
  return dress

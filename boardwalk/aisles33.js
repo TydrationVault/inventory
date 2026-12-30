@@ -10,14 +10,12 @@ function wall(shop,dx,front,sections){
  }
 }
 
-wall('city',-4.333,-29.68,[
- ['tee','T-Shirts',1.157],['tank','Tanks',1.157],['long','Long Sleeves',1.157],
- ['dressshirt','Dress Shirts',1.157],['sweat','Sweatshirts',1.157],['outer','Jackets',1.157],['wetsuit','Wetsuits',1.157]
-]);
-wall('city',4.333,-29.68,[
- ['head','Hats',1.55],['accessory','Accessories',1.55],['shoes','Footwear',1.55],['back','Backpacks',1.55],
- ['shorts','Shorts',1.55],['pants','Pants',1.55],['skirts','Skirts',1.55],['dresses','Dresses',1.55]
-]);
+import {sections36} from './tide36.js';
+// All 16 browsing zones use the same bounds in the fixture and proximity code.
+// The shorter west return ends above the changing rooms.
+const wall36=(group,width)=>group.map(r=>[r.key,r.title,width]);
+wall('city',-4.333,-29.68,[...wall36(sections36.slice(0,6),1.10),...wall36(sections36.slice(12,13),1.50)]);
+wall('city',4.333,-29.68,[...wall36(sections36.slice(6,12),1.29),...wall36(sections36.slice(13),1.55)]);
 for(const p of products)if(p.shop==='city'&&p.slot==='set'){
  aisles33.push({...p,department:'featured',name:'Featured Sets',y:.09,hit19:[2.19,.581,.653]})
 }

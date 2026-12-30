@@ -1,3 +1,4 @@
+import {stellar36,pressure36,fabric36} from './cosmic-light36.js';
 // Render hooks shared by the fitting studio, streamed models and the live rig.
 // There is no second render loop. Animation reads the visible object's draw clock.
 import * as T from './three.js?v=18a1fb25';
@@ -124,17 +125,19 @@ export function finish34(material,item={},role='fabric',mesh){
  if(!material.userData.role34||!material.roughnessMap||material.roughnessMap===s.roughnessMap)material.roughness=s.roughness;
  if(!material.userData.role34||!material.metalnessMap)material.metalness=s.metalness;
  const key=material.customProgramCacheKey(),base=material.onBeforeCompile;
+ const mode36=luxury&&role==='fabric'?item.bundle36:null;
  const cut35=!!mesh?.geometry?.userData.pawShop35;
- material.customProgramCacheKey=()=>key+'/34/'+[+coast,+tagged,+metal,+rig,+luxury,+cut35].join('');
+ material.customProgramCacheKey=()=>key+'/34/'+[+coast,+tagged,+metal,+rig,+luxury,+cut35,mode36||'-'].join('');
  material.onBeforeCompile=function(shader,r){
   base.call(this,shader,r);
   const u=shader.uniforms;
+  fabric36(u,mode36==='cosmic');
   u.tier34={value:t};u.now34=clock34;
   const varying='varying vec3 rest34;varying float mask34;\n'+(cut35?'varying vec2 pattern35;\n':'');
   let attr=tagged&&!shader.vertexShader.includes('attribute float dye34;')?'attribute float dye34;\n':'';
   const set=(cut35?'pattern35=uv*12.;':'')+'rest34=position;mask34='+(tagged?'dye34':metal?'1.':'0.')+';';
   shader.vertexShader=varying+attr+shader.vertexShader.replace('#include <project_vertex>',set+'\n#include <project_vertex>');
-  let frag=varying+'uniform float tier34;\n'+specular+(luxury?radiance:'')+shader.fragmentShader;
+  let frag=varying+'uniform float tier34;\n'+specular+(luxury?radiance:'')+(mode36==='eva'?pressure36:mode36==='cosmic'?stellar36:'')+shader.fragmentShader;
   // Worn items already read the material's packed channels in coastOutfit.
   // Strap UVs follow arc length so threads keep a constant spacing on bends.
   if(!coast){
@@ -170,13 +173,15 @@ export function finish34(material,item={},role='fabric',mesh){
    outgoingLight=mirror35(outgoingLight,normal,eye34,mask34);
    ${luxury?`
     float side34=1.-min(1.,abs(dot(normal,eye34)));
+    ${mode36?`outgoingLight=space36(outgoingLight,diffuseColor.rgb,rest34,mask34,side34${mode36==='eva'?',eye34,normal':''});`:`
     float pipe34=0.;
     outgoingLight=shimmer34(outgoingLight,rest34,side34,pipe34,metal34,fabric34);
     outgoingLight=trim35(outgoingLight,diffuseColor.rgb,rest34,mask34);
+    `}
    `:''}
    #include <opaque_fragment>`)
  };
- if(luxury){track(material);if(role==='fabric')sparks34(mesh,item)}
+ if(luxury){track(material);if(role==='fabric'&&mode36!=='eva')sparks34(mesh,item)}
  material.needsUpdate=true;
  return material
 }

@@ -3,7 +3,7 @@
 const groups=['top','tank','outer','shorts','pants','skirts','dresses','head','back','shoes'];
 // Additional ranges keep all previous shader IDs stable in peer/crowd buffers.
 const series33={long:10,dressshirt:11,sweat:12,tee:13,outer:14};
-export const code26=p=>32+(p.area26==='shore'?15:p.area26==='wetsuit'?16:series33[p.department33]??groups.indexOf(p.area26))*16+p.design;
+export const code26=p=>p.print36||32+(p.area26==='shore'?15:p.area26==='wetsuit'?16:series33[p.department33]??groups.indexOf(p.area26))*16+p.design;
 export const textiles26=`
 float edge26(float dist,float w){
  return 1.-smoothstep(-w,w,dist);
@@ -194,7 +194,190 @@ vec3 surf35(vec3 color,vec3 q,float line,float art,vec3 ink){
  }
  return mix(dyed,contrast,badge);
 }
+// Artwork stays on the sewn panels in rest space. The yoke, bodice and
+// skirt sample a continuous repeat even when they are separate meshes.
+float plumes36(vec2 p,float aa){
+ vec2 tip=vec2(.013,.055);
+ vec2 q=p-tip;
+ float fade=1.-smoothstep(.0,.021,q.y);
+ float stem=stroke35(q.x-.89*q.y*q.y,.0035-.01*q.y,aa)*stroke35(q.y+.069,.069,aa);
+ float leaves=0.;
+ for(int i=0;i<7;i++){
+  float t=float(i)*.832-.97;
+  vec2 d=mat2(cos(t),-sin(t),sin(t),cos(t))*q;
+  float arc=d.y+7.8*d.x*d.x;
+  float u=d.x/(.070+.020*abs(cos(t)));
+  float fringe=.0019*sin(480.*(d.x+.7*arc));
+  leaves=max(leaves,stroke35(arc,.001+max(0.,.011*sin(u*3.14)+fringe),aa)*stroke35(u-.5,.5,aa*7.));
+ }
+ return max(stem*fade,leaves);
+}
+vec3 screen36(vec3 base,vec3 contrast,vec2 p,float art,float aa){
+ float a=mod(art,3.);
+ float d=length(p);
+ float ring=stroke35(d-.102,.0016,aa);
+ float sunset=1.-smoothstep(.074-aa,.074+aa,length(p-vec2(0.,.008)));
+ float ocean=stroke35(p.y+.031-.009*cos(42.*p.x+.3),.017,aa)*stroke35(p.x,.082,aa);
+ float light=stroke35(p.y-.011-.005*sin(58.*p.x),.002,aa);
+ float lines=stroke35(abs(fract(48.*p.y)-.5),.20,aa*48.);
+ vec3 coral=vec3(.934,.471,.309),gold=vec3(.993,.781,.408),surf=vec3(.21,.553,.615);
+ vec3 ink=mix(coral,gold,smoothstep(.0,.076,p.y));
+ float hue=mod(art,4.);
+ if(a==1.){
+  vec2 lip=(p-vec2(.007,-.013))*.45;
+  float wave=swell35(lip,aa*.44);
+  base=mix(base,ink,sunset*smoothstep(-.003,.003,p.y)*.89);
+  base=mix(base,contrast,.96*wave);
+  base=mix(base,surf,.92*ocean*(1.-wave));
+  return mix(base,contrast,ring*.83);
+ }
+ if(a==2.){
+  float marks=stroke35(abs(fract(atan(p.y,p.x+.00001)*3.82)-.5),.038,aa*4.)*stroke35(d-.093,.010,aa);
+  base=mix(base,ink,sunset*step(0.,p.y+.014));
+  base=mix(base,contrast,max(marks*smoothstep(.007,.022,p.y),light*stroke35(p.x,.090,aa)));
+  return mix(base,mix(surf,contrast,.29),ocean*(.31+.65*lines));
+ }
+ float leaf=plumes36(p,aa);
+ base=mix(base,hue>=2.?ink:surf,sunset*(.35+.4*lines));
+ return mix(base,contrast,max(leaf,ring*.78));
+}
+vec3 tide36(vec3 color,vec3 q,float row,float art,vec3 dye){
+ float x=abs(q.x),y=q.y,z=q.z;
+ float aa=clamp(length(fwidth(q))*.46,.0004,.027);
+ float detail=1.-smoothstep(.002,.008,aa);
+ float light=step(.63,dot(dye,vec3(.29,.59,.12)));
+ vec3 cream=vec3(.953,.92,.835),coal=vec3(.092,.127,.171);
+ vec3 contrast=mix(cream,coal,light);
+ vec3 base=mix(color,dye,.19);
+ float fore=smoothstep(.015,.045,z);
+ float arm=smoothstep(.173,.218,x);
+ float badge=fore*swell35(q.xy-vec2(.095,1.318),aa);
+ float v=mod(art-1.,3.),u=mod(art-1.,4.);
+ float grain=cos((q.x*.83+y*.43+q.z*.23)*932.)*detail;
+ vec2 uv=vec2(q.x,y);
+ if(row==0.){
+  float band=stroke35(y-.72,.0055,aa);
+  if(v==1.)return mix(base,contrast,band*.45);
+  if(v==2.&&art<15.)return base*(1.+.033*grain);
+  if(art==4.||art==10.){
+   float h=y+.12*q.x;
+   base=mix(base,contrast,.88*stroke35(h-.802,.014,aa));
+   base=mix(base,vec3(.814,.418,.238),.93*stroke35(h-.770,.011,aa));
+  }
+  if(art==7.)base=grove35(base,uv,aa,7.);
+  if(art==13.||art==1.)base*=.64+.44*smoothstep(.676,.958,y);
+  return mix(base,contrast,fore*swell35(q.xy-vec2(.094,.743),aa));
+ }
+ if(row==1.||row==6.){
+  bool woman=row==6.;
+  if(woman&&u==0.)return plaid35(base,uv,.104+.003*art,aa);
+  if(woman&&u==2.&&art<15.)return base*(1.-.16*detail*stroke35(abs(fract(94.*q.x)-.5),.098,aa*94.));
+  if(woman&&u==3.){
+   if(art==4.||art==12.)return grove35(base,uv,aa,art==4.?3.:7.);
+   return mix(base,contrast,.31*stroke35(abs(fract(41.*q.x)-.5),.09,aa*41.));
+  }
+  float sun=woman?art==10.?2.:art==6.?3.:1.:art==9.?3.:art==5.||art==13.?2.:1.;
+  bool graphic=woman||u==0.||art==15.||art==11.;
+  if(graphic){
+   vec2 p=vec2(q.x,y-(woman?1.281:1.267));
+   if(art==11.||art==15.)p*=1.29;
+   float placement=(art==14.||art==11.?1.-fore:fore)*stroke35(x,.128,aa);
+   return mix(base,screen36(base,contrast,p,sun+3.*art,aa),placement*.93);
+  }
+  if(art==14.||art==8.)base=mix(base,contrast,.62*stroke35(y-1.284,.021,aa));
+  float wash=.5+.5*cos(y*21.+.81*cos(q.x*22.));
+  return mix(mix(base,cream,.046*wash),contrast,(art==7.||art==12.?0.:.76)*badge);
+ }
+ if(row==2.){
+  if(v==0.){
+   float pocket=stroke35(x-.095,.038,aa)*stroke35(y-1.284,.036,aa)*fore;
+   vec2 bias=mat2(.707,-.707,.707,.707)*uv;
+   vec3 plaid=plaid35(base,uv,.116+.003*art,aa);
+   return mix(plaid,plaid35(base,bias,.112,aa),.93*pocket);
+  }
+  if(v==1.){
+   if(art==8.||art==14.){
+    float stripe=stroke35(abs(fract(q.x*23.+.5)-.5),.095,aa*23.);
+    return mix(base,contrast,.44*stripe);
+   }
+   return grove35(base,uv,aa,art==2.?3.:art==5.?7.:11.);
+  }
+  return base*(.974-.112*cos(q.x*684.)*detail);
+ }
+ if(row==3.||row==7.){
+  bool man=row==3.;
+  if(man&&v==1.){
+   vec3 yoke=mix(base,contrast,.19);
+   return mix(base,yoke,smoothstep(1.284,1.292,y)*.77)*(1.+grain*.062);
+  }
+  if(man&&v==2.&&art<15.){
+   float bar=abs(fract((y+art*.009)*7.5)-.5);
+   base=mix(base,contrast,.5*stroke35(bar-.15,.047,aa*7.5));
+   base=mix(base,coal,.5*stroke35(bar-.28,.072,aa*7.5));
+   return mix(base,cream,.7*stroke35(bar-.398,.027,aa*7.5))*(1.+grain*.05);
+  }
+  if(!man&&u==0.){
+   vec3 ombre=mix(base,cream,smoothstep(.977,1.486,y)*.86);
+   return ombre*(.976-.043*detail*cos(q.x*609.));
+  }
+  if(!man&&u<3.){
+   float wale=cos(q.x*(u==1.?486.:327.));
+   return base*(1.-detail*(.08+.066*wale+.044*wale*wale));
+  }
+  if(art==7.||art==8.||art==13.)return mix(base,screen36(base,contrast,q.xy-vec2(0.,1.273),art,aa),fore*stroke35(x,.123,aa));
+  return mix(base,contrast,.82*badge);
+ }
+ if(row==4.||row==10.){
+  bool man=row==4.;
+  bool quilt=man?u==1.:v==0.;
+  if(man&&u==3.)return plaid35(base,uv,.189,aa);
+  if(quilt){
+   float seam=stroke35(sin(.5*(y*84.+3.14159)),.098,aa*42.);
+   return base*(1.-.25*seam);
+  }
+  if(man&&u==2.){
+   float bend=y-1.29-.139*x;
+   vec3 top=mix(base,coal,.64);
+   base=mix(base,top,smoothstep(-.006,.006,bend));
+   base=mix(base,contrast,stroke35(bend,.007,aa)*.8);
+   return mix(base,contrast,badge);
+  }
+  float yoke=smoothstep(1.355,1.362,y-.117*x);
+  return mix(base,contrast,.077*yoke+.39*badge);
+ }
+ if(row==5.||row==9.){
+  if(row==9.&&u==0.){
+   float fade=smoothstep(.747,.811,y)*(1.-smoothstep(.861,.955,y));
+   return mix(base,cream,.127*fade)*(1.+.041*grain);
+  }
+  if(row==5.&&v==0.&&art<15.){
+   float knee=stroke35(y-.59,.185,aa)*stroke35(x-.106,.041,aa)*fore;
+   return mix(base,coal,.177*knee);
+  }
+  float stripe=stroke35(x-.174,.0032,aa);
+  return mix(base,contrast,(art==15.?.63:.075)*stripe);
+ }
+ if(row==8.){
+  if(v==0.||art==14.||art==15.)return grove35(base,uv,aa,art==4.?7.:art==10.?3.:art);
+  if(v==1.)return mix(base,contrast,.26*stroke35(y-.706,.007,aa));
+  return base*(1.+grain*.041);
+ }
+ // Solid swim separates, piped one-pieces and a lined crocheted layer.
+ if(u==0.)return base;
+ if(u==1.){
+  float side=.112+.016*cos((y-.89)*14.);
+  base=mix(base,coal,smoothstep(side-.008,side+.008,x)*.52);
+  return mix(base,contrast,.85*stroke35(x-side,.005,aa));
+ }
+ if(u==2.)return surf35(color,q,16.,mod(art,4.)+1.,dye);
+ vec2 weave=vec2(q.x+y*.66,q.x-y*.66);
+ vec2 cord=abs(fract(weave/.028)-.5);
+ float opening=1.-stroke35(min(cord.x,cord.y),.076,aa/.028);
+ float hem=stroke35(y-.584,.024,aa);
+ return mix(base,mix(base,coal,.65),opening*(1.-hem)*.83);
+}
 vec3 print26(vec3 color,vec3 q,float id,vec3 ink){
+ if(id>=320.&&id<512.)return tide36(color,q,floor((id-320.)/16.),mod(id,16.),ink);
  float line=floor((id-32.)/16.),art=mod(id,16.);
  if(line<3.||line>=10.)return surf35(color,q,line,art,ink);
  bool hat=line==7.,bag=line==8.,shoe=line==9.,shorts=line==3.;
