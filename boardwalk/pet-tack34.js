@@ -50,6 +50,13 @@ function hardware(tier,style){
   }
   block(-.005,0,.006,.01,.005,.004,1);
   for(let j=0;j<3;j++)block(.008+j*.003,0,.007,.0014,.012,.002,1)
+ }else if(style==='slider'){
+  for(const offset of [-.011,0,.011])block(offset,0,.003,.004,.039,.006,0);
+  for(const side of [-1,1])block(0,side*.018,.003,.025,.004,.006,0)
+ }else if(style==='pull'){
+  block(0,0,.004,.019,.023,.007,1);
+  block(.004,-.013,.009,.011,.026,.004,0);
+  block(.004,-.026,.009,.012,.004,.004,1)
  }else if(style==='ring'){
   const loop=[V(-.016,0,.005),V(.016,0,.005)];
   for(let i=0;i<=16;i++){
@@ -109,9 +116,10 @@ export function tack34(target,skin,item,mounts){
   'uniform mat4 rig['+rig.value.length/16+'];varying vec3 N;void main(){mat4 m=rig[0];N=mat3(modelMatrix*m)*normal;gl_Position=projectionMatrix*modelViewMatrix*m*vec4(position,1.);}':
   'varying vec3 N;void main(){N=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
  const shader=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{
-  ...(bones?{bones}:rig?{rig}:{}),chrome:{value:new T.Color(tier===0?0xcad4e7:item.sku==='pearlcollar'||item.sku==='racestrap'?0xffb49a:0xffcb65).convertLinearToSRGB()},clock34,lux:{value:tier===2?1:0}},
+  ...(bones?{bones}:rig?{rig}:{}),chrome:{value:new T.Color(item.sku==='pearlcollar'||item.sku==='racestrap'?0xffb49a:item.sku==='designer'?0xffce83:0xd9e2e7).convertLinearToSRGB()},
+  clipTint:{value:item.slot==='collar'&&target.material?target.material.uniforms.dye.value:new T.Color(.14,.17,.196)},clock34,lux:{value:tier===2?1:0}},
   vertexShader:'attribute float alloy34; varying float metal34;\n'+v.replace('void main(){','void main(){metal34=alloy34;'),
-  fragmentShader:`varying vec3 N;varying float metal34;uniform vec3 chrome;uniform float clock34,lux;
+  fragmentShader:`varying vec3 N;varying float metal34;uniform vec3 chrome,clipTint;uniform float clock34,lux;
    void main(){
     vec3 n=normalize(mat3(viewMatrix)*N);if(n.z<0.)n=-n;
     vec3 r=reflect(vec3(0.,0.,-1.),n);
@@ -119,7 +127,7 @@ export function tack34(target,skin,item,mounts){
     float glint=pow(max(0.,dot(n,normalize(vec3(-.32,.45,1.)))),34.);
     float fresnel=pow(1.-n.z,4.);
     vec3 polished=chrome*env+.84*glint+.25*fresnel+.15*lux*vec3(.32,.73,1.)*(1.+sin(clock34*2.6+5.*n.y));
-    vec3 acetal=vec3(.11,.135,.17)*(.8+.28*n.y)+.18*glint+.14*fresnel;
+    vec3 acetal=clipTint*(.7+.22*n.y)+.16*glint+.14*fresnel;
     gl_FragColor=vec4(mix(acetal,polished,metal34),1.);
    }`});
  const clip=new T.Mesh(g,shader);clip.name='Side release buckle & D-ring';clip.frustumCulled=false;

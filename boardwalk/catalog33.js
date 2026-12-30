@@ -63,7 +63,13 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
   const results=goods.filter(p=>match(p)&&(q?[p.name,names.get(department(p)),...(featuredSets33[p.sku]?.pieces||[])].join(' ').toLowerCase().includes(q):department(p)===active));
   const sorters={low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,name:(a,b)=>a.name.localeCompare(b.name)};
   if(sorters[sort.value])results.sort(sorters[sort.value]);
-  else if(state.sku&&!q)results.sort((a,b)=>Number(b.sku===state.sku)-Number(a.sku===state.sku));
+  else {
+   const order=p=>state.sku===p.sku&&!q?-1:p.rail35??({
+    tidetrek:0,harness:1,glacierstrap:2,trailvest:3,solarstrap:4,collar:0,pulseband:1,auroraband:2,designer:3,
+    pierjacket:0,arcticjacket:1,trailjacket:2,polarjacket:3,sleeveglide:2,sleevecream:3,sleevemoon:4
+   }[p.sku]??100);
+   results.sort((a,b)=>order(a)-order(b))
+  }
   head.textContent=q?'Search results':names.get(active);
   number.textContent=results.length+(results.length===1?' style':' styles');
   for(const b of rail.children)b.setAttribute('aria-pressed',String(!q&&b.dataset.section===active));
@@ -78,6 +84,10 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
    const badge=items.some(v=>v.sku===p.sku)?'In cart':owned(p.sku)?'Owned':featuredSets33[p.sku]?'4-piece set':'';
    tile.append(figure,make('b',p.name),make('small',money(p.price)));
    if(badge)tile.append(make('span',badge));
+   if(p.price>=8000){
+    const led=make('em','✦ Animated','live35');tile.append(led);
+    tile.style.setProperty('--spark35',p.color)
+   }
    if(p.sku===(restore&&state.selected||results[0].sku))tile.dataset.primary654='';
    rack.append(tile);pics.push([p,figure])
   }
@@ -118,9 +128,12 @@ export const catalogStyles33=`
 #bw .catalog33 .rack33 button:is(:hover,:focus-visible){border-color:var(--mint);background:var(--tint)}
 #bw .catalog33 figure{flex:none;display:grid;place-items:center;aspect-ratio:304/276;width:100%;background:radial-gradient(ellipse at 50% 57%,var(--studio),#192f49 93%);border-radius:10px;overflow:hidden}
 #bw .catalog33 canvas{width:100%;display:block}
+#bw .catalog33 .live35{position:absolute;right:8px;top:9px;background:#091d32ed;font-weight:750;line-height:1.3;font-style:normal;font-size:10px;letter-spacing:.015em;color:#d2fcff;padding:4px 7px;border-radius:10px;border:1px solid var(--spark35);pointer-events:none}
 #bw .catalog33 figure i{width:24px;height:24px;border-radius:50%}
 #bw .catalog33 .rack33 button b,#bw .catalog33 .rack33 button small{margin:0 4px;line-height:1.27}
 #bw .catalog33 .rack33 button small{margin-top:auto;color:#ffda83;font-size:13px}
+#bw .catalog33 .rack33 button span + .live35{right:7px;font-size:9px;padding:3px 4px}
+@media(max-width:390px){#bw .catalog33 .rack33 button span + .live35{top:auto;bottom:8px;right:7px;font-size:0}#bw .catalog33 .rack33 button span + .live35::after{content:'✦';font-size:11px}}
 #bw .catalog33 .rack33 button span{position:absolute;top:9px;left:9px;color:var(--mint);font-size:11px;background:#071c31f7;border-radius:6px;padding:3px 6px}
 #bw .catalog33 .rack33 .more33{grid-column:1/-1;align-items:center;justify-content:center}
 @media(max-width:896px){#bw .catalog33 .rack33{grid-template-columns:repeat(3,minmax(0,1fr))}}

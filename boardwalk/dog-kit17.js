@@ -1,7 +1,7 @@
 import {finish34,sparks34} from './pbr34.js';
 import {swap34,dropModel34} from './models34.js';
 import {model33} from './paws-design33.js';
-import {style33,toyKind33} from './paws-stock33.js';
+import {style33,toyKind33,jacket35} from './paws-stock33.js';
 import {ball23} from './grip23.js';
 import {harborLead22} from './harbor-lead22.js';
 import {fly22} from './fetch-flight22.js';
@@ -133,12 +133,12 @@ export function dogKit17(scene,p,id){
   if(t<poll&&skin===p.rig.skin)return;
   poll=t+.23;
   const rows=(p.preview19||window.bwStreet17?.gear(id)||[]).filter(g=>slots.has(g.slot)&&(!g.until||Number(g.until)>Date.now()));
-  const signature=rows.map(g=>g.sku+g.color).join('/');
+  const signature=rows.map(g=>g.sku+g.color).join('/')+(p.preview19?'preview':'');
   if(key===signature&&p.baseCollar===base&&skin===p.rig.skin)return;
   skin=p.rig.skin;key=signature;discard(straps);discard(clothes);base=p.baseCollar;
   const old=gear;gear=Object.fromEntries(rows.map(g=>[g.slot,{...g}]));
   discard(kit);pendant=coil=null;kit=neck=straps=clothes=bed=stars=bubbles=null;
-  p.rig.collar(p.displayName||'',gear.collar?.color||base||((gear.charm||gear.leash)?'#244460':null),gear.charm);
+  p.rig.collar(p.displayName||'',gear.collar?.color||base||((gear.charm||gear.leash&&!(gear.harness||jacket35(gear.apparel)))?'#244460':null),gear.charm);
   p.rig.fitCollar34(gear.collar);
   const spa=gear.groom?.sku;
   skin.material.uniforms.glow19.value.set(0);
@@ -167,11 +167,8 @@ export function dogKit17(scene,p,id){
   p.dRing34=null;
   if(!rows.length)return;
   kit=group(rig,'Salty Paws');
-  if((gear.collar?.sku==='designer'&&!p.rig.belt)||gear.charm||gear.leash){
-   neck=group(kit,'Neck jewellery');const b=batch();
-   if(gear.collar?.sku==='designer'&&!p.rig.belt){
-    for(let i=0;i<16;i++)b.box(.15*Math.sin(tau*i/16),0,.151*Math.cos(tau*i/16),.022,.023,.022,0xffcf54)
-   }
+  if(gear.charm||gear.leash){
+   neck=group(kit,'Neck jewellery');
    if(gear.charm){
     if(style33(gear.charm)){
      const jewel=batch();model33(jewel,gear.charm);pendant=jewel.mesh(kit)
@@ -179,7 +176,6 @@ export function dogKit17(scene,p,id){
     pendant.scale.setScalar(.037);
     kit.add(pendant);dress34(pendant,gear.charm)
    }
-   if(!p.rig.belt&&gear.collar?.sku==='designer')b.mesh(neck);
    if(gear.leash&&p.preview19?.at(-1)?.slot==='leash'){
     // Clip the display coil onto the breed-specific outside seam.
     const reel=batch(),style=style33(gear.leash);
@@ -194,15 +190,20 @@ export function dogKit17(scene,p,id){
     coil=dress34(reel.mesh(kit),gear.leash)
    }
   }
-  if(gear.apparel){
+  // A jacket contains an integral harness. Keep the owner's separate
+  // harness equipped but covered until the jacket is removed. A shopper
+  // inspecting a harness can still see it on their own dog.
+  const showHarness=p.preview19?.at(-1)?.slot==='harness';
+  const jacket=jacket35(gear.apparel);
+  if(gear.apparel&&!(jacket&&showHarness)){
    clothes=apparel33(skin,p.rig.breed,gear.apparel);
    swap34(clothes,gear.apparel)
   }
-  if(gear.harness){
+  if(gear.harness&&(!jacket||showHarness)){
    straps=harness19(skin,p.rig.breed,gear.harness.color,style33(gear.harness),gear.harness);
    swap34(straps,gear.harness)
   }
-  p.dRing34=straps?.userData.eye34;
+  p.dRing34=clothes?.userData.eye34||straps?.userData.eye34;
   if(p.preview19?.at(-1)?.slot==='bowl'){
    const b=batch();model33(b,gear.bowl,{x:-.16,z:small?.65:.77});
    dress34(b.mesh(kit),gear.bowl).name='Dinner bowl'

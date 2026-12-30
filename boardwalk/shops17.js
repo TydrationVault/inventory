@@ -399,7 +399,7 @@ export function shops17(o){
   if(!previous)line.append(button('Cart ('+items.length+')',()=>cart(shop)));
   const actions=make('div',null,'add19');actions.append(button('Close',()=>w.close()),buy);
   const offer=featuredSets33[p.sku];
-  const hint=make('p',(offer?'Sold as one set · '+offer.pieces.join(' + ')+'.':p.area26==='dresses'?'A coordinated top and skirt worn together.':(p.kind33||p.sku)==='rope'?'Equip in hand for Tug-of-War or Fetch.':desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
+  const hint=make('p',(offer?'Sold as one set · '+offer.pieces.join(' + ')+'.':p.area26==='wetsuit'?'Full-body surf suit · uses the outfit slot in Sets & Wetsuits.':p.slot==='apparel'&&[1,4,9,10,11,12].includes(p.style33)?'Built-in leash ring. Wear this jacket over your harness. Remove it to use the harness again.':p.area26==='dresses'?'A coordinated top and skirt worn together.':(p.kind33||p.sku)==='rope'?'Equip in hand for Tug-of-War or Fetch.':desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
   if(shop==='city'&&window.bwFits22)hint.prepend((p.fit26==='female'?'Female fit':window.bwFits22.label('city',p.sku))+' · ');
   node.append(strip(make('h3',p.name),make('b',money(p.price),'price')),stage,choice,hint,info,line,actions);
   const w=sheet(shop,stores[shop].name,node,()=>model?.end());if(!w)return;

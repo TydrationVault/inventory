@@ -1,135 +1,214 @@
 import {tack34} from './pet-tack34.js';
-import {skinFinish34,tier34} from './pbr34.js';
-// Follow the breed's animated surface. The two planes cut the ribcage
-// and the diagonal shoulder line, never the back legs. Cache the bind
-// geometry once per breed, not per animal or per frame.
-import {style33} from './paws-stock33.js';
+import {skinFinish34,tier34,surfaces34,clock34} from './pbr34.js';
+import {style33,jacket35} from './paws-stock33.js';
 import * as T from './three.js?v=18a1fb25';
 const v=(...a)=>new T.Vector3(...a),tau=Math.PI*2;
 const cache=new Map();
-const cuts={ // spine height, front girth, shoulder
- shepherd:[.437,.041,.222],golden:[.399,.046,.22],labrador:[.414,.042,.209],
- rottweiler:[.439,.044,.233],frenchie:[.213,.012,.119]
+// Profile stations. The first coordinate is the chest axis, followed by
+// the rise, run and pitch of the collar line on each breed's bind mesh.
+const cuts={
+ shepherd:[.437,.112,.315,.75],golden:[.399,.133,.301,.993],labrador:[.414,.129,.288,.99],
+ rottweiler:[.439,.155,.3,.996],frenchie:[.213,.126,.262,.866]
 };
-function pattern(id,source){
+const {PI,cos,sin,abs}=Math;
+function pattern(id,source,jacket){
  const packed=!!source.material.uniforms.bones;
- const [cy,rear,front]=packed?cuts[id]:[0,.045,.233],unit=id==='frenchie'&&packed?.58:1;
- const pos=[],uv=[],idx=[],weights=[],joints=[];
+ const [cy,rise,run,pitch]=packed?cuts[id]:[0,.06,.33,.8],unit=id==='frenchie'&&packed?.58:1;
+ const pos=[],uv=[],idx=[],weights=[],joints=[],layers=[];
  const fit=[];
- if(source){
-  const {index,attributes:a}=source.geometry;
-  const points=Array.from({length:a.position.count},(_,i)=>v().fromBufferAttribute(a.position,i));
-  for(let k=0;k<index.count;k+=3){
-   const ids=[index.getX(k),index.getX(k+1),index.getX(k+2)],p=ids.map(i=>points[i]);
-   if(!packed&&a.part.getX(ids[0])!==0)continue;
-   if(p.every(q=>q.z<rear-.09*unit||q.y<cy-.23*unit))continue;
-   const ab=p[1].clone().sub(p[0]),ac=p[2].clone().sub(p[0]);
-   fit.push({o:p[0],ab,ac,n:v().crossVectors(ab,ac),ids})
-  }
+ const {index,attributes:a}=source.geometry;
+ const points=Array.from({length:a.position.count},(_,i)=>v().fromBufferAttribute(a.position,i));
+ for(let k=0;k<index.count;k+=3){
+  const ids=[index.getX(k),index.getX(k+1),index.getX(k+2)],p=ids.map(i=>points[i]);
+  if(!packed&&a.part.getX(ids[0])!==0)continue;
+  if(p.every(q=>q.z<(jacket?-.29:-.012)*unit)||p.every(q=>q.y<cy-.196*unit))continue;
+  const ab=p[1].clone().sub(p[0]),ac=p[2].clone().sub(p[0]);
+  fit.push({o:p[0],ab,ac,n:v().crossVectors(ab,ac),ids})
  }
- const cross=v(),tmp=v();
- // Find first exit point from the inside of the chest, and interpolate
- // the three vertices' influence weights exactly at that contact.
- function trace(z,a,slope){
-  const origin=v(0,cy,z),ray=v(Math.cos(a),Math.sin(a)*Math.cos(slope),-Math.sin(a)*Math.sin(slope));
+ // Probe a curved spine instead of stretching circular cross sections
+ // over a bent neck. Cross sections rotate toward the dog's head.
+ // Rays for adjacent cuts lie in near-identical planes. Cull triangles
+ // once per 1% section, conservatively widening by twice the maximum
+ // angular and axial drift. The actual intersection stays exact.
+ const tmp=v(),cross=v(),sections=new Map();
+ function section(t,origin,slope){
+  const key=Math.round(t*100);
+  if(!sections.has(key)){
+   const axis=v(0,sin(slope),cos(slope)),d=origin.dot(axis);
+   sections.set(key,fit.filter(F=>{
+    const a=F.o.dot(axis)-d,b=a+F.ab.dot(axis),c=a+F.ac.dot(axis);
+    return Math.min(a,b,c)<.018&&Math.max(a,b,c)>-.018
+   }))
+  }
+  return sections.get(key)
+ }
+ function trace(t,angle){
+  const f=Math.max(0,t),slope=f*pitch;
+  const z=.04+(run-.04)*(1.2*t-.2*f*f);
+  const origin=v(0,cy+unit*rise*f*f,z*unit),ray=v(sin(angle),cos(angle)*cos(slope),-cos(angle)*sin(slope));
   let nearest=Infinity,face,bary;
-  for(const f of fit){
-   const det=ray.dot(f.n);if(Math.abs(det)<1e-10)continue;
-   tmp.subVectors(f.o,origin);const d=tmp.dot(f.n)/det;
+  for(const F of section(t,origin,slope)){
+   const det=ray.dot(F.n);if(abs(det)<1e-10)continue;
+   tmp.subVectors(F.o,origin);const d=tmp.dot(F.n)/det;
    if(d<=0||d>=nearest)continue;
    cross.crossVectors(tmp,ray);
-   const b=cross.dot(f.ac)/det,c=-cross.dot(f.ab)/det;
+   const b=cross.dot(F.ac)/det,c=-cross.dot(F.ab)/det;
    if(b<-.00001||c<-.00001||b+c>1.00001)continue;
-   nearest=d;face=f;bary=[1-b-c,b,c]
+   nearest=d;face=F;bary=[1-b-c,b,c]
   }
   const total=new Map();
   if(face&&packed){
-   const attrs=source.geometry.attributes;
    for(let i=0;i<3;i++)for(let j=0;j<4;j++){
-    const k=4*face.ids[i]+j,b=attrs.ids.array[k];
-    total.set(b,(total.get(b)||0)+bary[i]*attrs.weights.array[k])
+    const k=4*face.ids[i]+j,b=a.ids.array[k];
+    total.set(b,(total.get(b)||0)+bary[i]*a.weights.array[k])
    }
   }else if(face)total.set(0,1);
   else{
-   const w=.127+.027*Math.min(1,Math.max(0,z/.16)),h=.15+.037*Math.min(1,Math.max(0,z/.16));
-   nearest=unit/Math.hypot(ray.x/w,ray.y/h);total.set(4,1)
+   nearest=unit*.141;total.set(packed?4:0,1)
+  }
+  if(!packed){
+   // The local rig animates its throat and legs independently of bone
+   // zero. Allow for its wider neck base where the padded yoke crosses.
+   const neck=Math.max(0,Math.min(1,(t-.49)*4.));
+   nearest=Math.max(nearest,neck*(.162+.011*Math.cos(angle)));
   }
   const pairs=[...total].sort((a,b)=>b[1]-a[1]).slice(0,4);
   const sum=pairs.reduce((n,p)=>n+p[1],0);
   return {p:origin.addScaledVector(ray,nearest),ray,ids:Array.from({length:4},(_,i)=>pairs[i]?.[0]||0),wts:Array.from({length:4},(_,i)=>(pairs[i]?.[1]||0)/sum)}
  }
- function tape(count,along,width,key){
-  const strip=[[-1,.002],[-1,.007],[-.89,.01],[0,.012],[.89,.01],[1,.007],[1,.002]];
-  for(let i=0;i<=count;i++)for(const [j,[offset,lift]] of strip.entries()){
-   const {p,ray,ids,wts}=along(i/count,width*offset*unit);
-   const k=pos.length/3;
+ // One indexed draw holds the lining, pads, straps, welts and spine zip.
+ // UVs stay in bind space, so the stitching follows the webbing.
+ function cut(kind,steps,across,route,depth,roll){
+  for(let i=0;i<=steps;i++)for(let j=0;j<=across+2;j++){
+   const h=i/steps,x=Math.max(-1,Math.min(1,2*(j-1)/across-1));
+   const [t,a]=route(h,x),{p,ray,ids,wts}=trace(t,a),k=pos.length/3;
+   const side=j===0||j===across+2;
+   const lift=depth+(side?-roll:.0012*(1-x*x));
    pos.push(...p.addScaledVector(ray,lift*unit).toArray());
-   weights.push(...wts);joints.push(...ids);uv.push(offset,key+i/count*.88);
-   if(i&&j)idx.push(k-8,k-7,k,k-8,k,k-1)
+   weights.push(...wts);joints.push(...ids);uv.push(x,h);layers.push(kind,side?0:1);
+   if(i&&j)idx.push(k-across-4,k-across-3,k,k-across-4,k,k-1)
   }
  }
- for(const [z,slope] of [[rear,.065],[front,.61]])tape(56,(t,x)=>trace(z+x,t*tau,slope),.018,0);
- for(const a of [.21,Math.PI-.21,Math.PI/2]){
-  const rise=a===Math.PI/2;
-  tape(28,(t,x)=>trace(rear+(front-rear)*t,a+x/(unit*.147)+(rise?0:.12*Math.sin(t*Math.PI)*(a<1?1:-1)),.065+.545*t),rise?.025:.014,1)
- }
  const mounts=[];
- for(const [angle,z,slope,type] of [[Math.PI*.5,rear,.065,'ring'],[Math.PI-.24,rear,.065,'buckle'],[.24,rear,.065,'buckle'],[Math.PI-.265,front,.61,'badge']]){
-  const bind=trace(z,angle,slope),axis=v(0,Math.sin(slope),Math.cos(slope));
-  const out=bind.ray,across=axis.clone().cross(out).normalize();
-  const at=(x,y,h)=>bind.p.clone().addScaledVector(out,(.011+h)*unit)
-    .addScaledVector(across,x*unit).addScaledVector(axis,y*unit);
+ function hardware(type,t,a,angle,lift,size=1){
+  const bind=trace(t,a),up=bind.ray;
+  const axis=trace(t+.012,a).p.sub(trace(t-.012,a).p).normalize();
+  const around=v().crossVectors(up,axis).normalize();
+  axis.crossVectors(around,up).normalize();
+  const X=around.clone().multiplyScalar(cos(angle)).addScaledVector(axis,sin(angle));
+  const Y=around.clone().multiplyScalar(-sin(angle)).addScaledVector(axis,cos(angle));
+  const at=(x,y,h)=>bind.p.clone().addScaledVector(up,(lift+h*size)*unit)
+   .addScaledVector(X,x*size*unit).addScaledVector(Y,y*size*unit);
   mounts.push({type,bind,at})
  }
- return {pos,uv,idx,weights,joints,mounts}
+ if(jacket){
+  // Scalloped rear, narrow behind the armpit, then flare ahead of each
+  // foreleg. Bridge the legs on the sternum with a separate padded bib.
+  const route=(h,x)=>{
+   const start=(-.294+.105*x*x)/(1.2*(run-.04));
+   const t=start+(.891-start)*h;
+   const opening=packed?Math.exp(-(((t-.4)/.225)**2)):1.31*Math.exp(-(((t-.535)/.31)**2));
+   return [t,x*(2.45-.94*opening+.48*Math.tanh(3.4*t)-(packed?0:.42*Math.exp(-(((t+.5)/.31)**2))))]
+  };
+  cut(3,40,34,route,.0085,.006);
+  cut(4,12,42,(u,x)=>[.771+.157*u+.013*cos(PI*x),x*PI],.012,.008);
+  cut(5,32,4,(u,x)=>[(-.281/(1.2*(run-.04)))*(1-u)+.922*u,x*.057],.016,.006);
+  hardware('pull',.69,.08,0,.017,.8);
+  for(const s of [-1,1]){
+   cut(6,20,4,(u,x)=>[.006+.62*u+x*.037,u*1.595*s],.014,.004);
+   hardware('slider',.396,1.01*s,.67*s,.016,.89)
+  }
+ }else{
+  // Hourglass shoulder pad and two wide chest straps. No horizontal
+  // crossbar through the leg windows.
+  cut(1,24,10,(u,x)=>[-.155+.961*u+.04*x*x*(1-2*u),x*(.65-.29*sin(PI*u))],.012,.008);
+  cut(2,60,6,(u,x)=>[(packed?.705:.784)+x*.058+.036*cos(tau*u),tau*u],.009,.005);
+  for(const s of [-1,1])hardware('slider',packed?.717:.795,1.27*s,0,.011,1);
+  hardware('badge',.346,0,0,.014,1);
+ }
+ // Ventral plate narrows between front legs, then flares across breast.
+ cut(jacket?3:1,28,12,(u,x)=>{
+  const t=(jacket?-.23:-.097)+(jacket?1.06:.834)*u;
+  const width=.194+.67*Math.min(1,((t-.337)/.325)**2);
+  return [t,PI+x*width]
+ },jacket?.010:.013,.006);
+ const height=jacket?.019:.013;
+ cut(jacket?6:2,64,6,(u,x)=>[x*(jacket?.044:.059)+.018*cos(tau*u),tau*u],height,.004);
+ for(const s of [-1,1]){
+  hardware('buckle',0,1.28*s,0,height+.001,jacket?.91:1.06);
+  if(!jacket)hardware('slider',-.011,2.08*s,0,height+.001,1.12)
+ }
+ hardware('ring',.018,0,0,height+.001,1);
+ return {pos,uv,idx,weights,joints,mounts,layers}
 }
-export function harness19(mesh,id,tint,style=0,item={}){
+function tech35(mesh,id,item,jacket){
  const packed=!!mesh.material.uniforms.bones;
- const key=(packed?'skin/':'local/')+id;
- if(!cache.has(key))cache.set(key,pattern(id,mesh));
- const cut=cache.get(key),{pos,uv,idx,joints,weights}=cut;
- // Geometry is immutable across outfits. Each animal retains its own
- // animation palette, material, dye, hardware and leash anchors.
+ const key=(packed?'skin/':'local/')+id+(jacket?'/coat':'/harness');
+ if(!cache.has(key))cache.set(key,pattern(id,mesh,jacket));
+ const cut=cache.get(key),{pos,uv,idx,joints,weights,layers}=cut;
  if(!cut.geometry){
   const g=cut.geometry=new T.BufferGeometry();
-  for(const [name,data,size] of [['position',pos,3],['uv',uv,2],['ids',joints,4],['weights',weights,4]])g.setAttribute(name,new T.BufferAttribute(Float32Array.from(data),size));
+  for(const [name,data,size] of [['position',pos,3],['uv',uv,2],['ids',joints,4],['weights',weights,4],['layer35',layers,2]])g.setAttribute(name,new T.BufferAttribute(Float32Array.from(data),size));
   g.setIndex(idx);g.computeVertexNormals();g.userData.shared34=true
  }
- const g=cut.geometry;
+ const g=cut.geometry,style=style33(item),lux=tier34(item)===2;
  const bone=mesh.material.uniforms.bones||mesh.material.uniforms.rig;
- const vertexShader=packed?mesh.material.vertexShader:('uniform mat4 rig['+bone.value.length/16+'];varying vec3 N;varying vec2 tex;void main(){tex=uv;N=normal;gl_Position=projectionMatrix*modelViewMatrix*rig[0]*vec4(position,1.);}');
- const dye=new T.Color(tint).convertLinearToSRGB(),peak=Math.max(.01,dye.r,dye.g,dye.b);
- const neon=dye.clone().multiplyScalar(1/peak);
- if(peak<.08)neon.copy(dye).multiplyScalar(5).addScalar(.12);
- const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{style:{value:style},...(packed?{bones:bone}:{rig:bone}),dye:{value:dye},neon:{value:neon}},vertexShader,
-  fragmentShader:`varying vec3 N;varying vec2 tex;uniform vec3 dye;uniform vec3 neon;uniform float style;
+ const vertex=packed?mesh.material.vertexShader:('uniform mat4 rig['+bone.value.length/16+'];varying vec3 N;varying vec2 tex;void main(){tex=uv;N=mat3(modelMatrix*rig[0])*normal;gl_Position=projectionMatrix*modelViewMatrix*rig[0]*vec4(position,1.);}');
+ const vertexShader='attribute vec2 layer35;varying vec2 piece;\n'+vertex.replace('void main(){','void main(){piece=layer35;');
+ const dye=new T.Color(item.color).convertLinearToSRGB();
+ const neon=dye.clone().multiplyScalar(1/Math.max(.02,dye.r,dye.g,dye.b));
+ const cloth=surfaces34(jacket?'neoprene':'webbing');
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{style:{value:style},lux:{value:+lux},now:clock34,
+   weave:{value:cloth.map},height35:{value:cloth.bumpMap},...(packed?{bones:bone}:{rig:bone}),dye:{value:dye},neon:{value:neon}},vertexShader,
+  fragmentShader:`
+  varying vec3 N;varying vec2 tex,piece;uniform vec3 dye,neon;uniform float now,lux,style;
+  uniform sampler2D weave,height35;
   void main(){
-   float x=abs(tex.x), y=fract(tex.y), fold=max(0.,cos(3.14*x*.5));
-   float stitches=step(.49,fract(y*(tex.y<1.?95.:25.)))*(1.-smoothstep(.035,.075,abs(x-.79)));
-   float cord=1.-smoothstep(.027,.069,abs(x-.88));
-   vec3 web=dye*(.79+.18*fold+.047*sin(210.*x+sin(87.*y)))+.32*stitches;
-   vec3 light=neon*(.82+.15*fold)+.15*pow(fold,16.);
-   vec3 stripe=mix(web,light,1.-smoothstep(.28,.4,x))+.12*neon*pow(fold,1.6);
-   if(style>0.){
-    float u=tex.x,v=y*(tex.y<1.?36.:9.);
-    float accent=style==1.?step(.44,x)*step(x,.68):
-     style==2.?mod(floor(v*2.)+step(0.,u),2.):
-     style==3.?step(.55,fract(v+u*.45)):
-     style==4.?step(.86,abs(sin(v*4.+u*4.)*sin(v*4.-u*4.))):
-     step(abs(.64*fract(v)-.32)+x*.46,.28);
-    stripe=mix(style==5.?stripe:web,vec3(1.,.95,.78),accent*.78);
+   float k=piece.x,x=abs(tex.x),y=tex.y;
+   bool plate=k<1.5,shell=k>2.5&&k<4.5,zip=k>4.5&&k<5.5,strap=k>5.5;
+   vec2 tile=vec2(tex.x*(shell?4.:plate?1.74:.34),y*(shell?7.:plate?2.92:9.4));
+   vec3 grain=texture2D(weave,tile).rgb;
+   vec2 relief=texture2D(height35,tile).rg;
+   vec3 n=normalize(N+vec3(dFdx(relief.x),dFdy(relief.x),.00001)*.27);
+   float lighting=.76+.31*abs(dot(n,normalize(vec3(-.35,.91,.71))))+.05*n.y;
+   float shine=pow(abs(dot(normalize(mat3(viewMatrix)*n),normalize(vec3(-.23,.49,.7)))),16.)*(.9-.8*relief.y);
+   float h=abs(2.*y-1.),border=1.-x;
+   if(shell||plate)border=min(border,(1.-h)*(shell?1.:1.5));
+   if(k>3.5&&k<4.5)border=(1.-h)*.135;
+   float w=shell?.021:plate?.084:.13;
+   float rim=1.-smoothstep(w*.62,w,border);
+   float stitches=(1.-smoothstep(w*.14,w*.39,abs(border-w*1.35)))*step(.44,fract((x>h?y:tex.x)*(shell?74.:plate?32.:84.)));
+   vec3 graphite=vec3(.09,.114,.14);
+   vec3 tone=strap?graphite:mix(dye,dye*.65,1.-piece.y);
+   if(plate)tone=mix(dye,vec3(.91),.1);
+   if(shell){
+    float b=y*9.+tex.x*tex.x*.47;
+    if(k<3.5)tone*=.913+.087*cos(6.283*b);
+    if(style==1.&&k<3.5)tone=mix(tone,vec3(.93,.92,.83),step(abs(y-.422),.027));
+    if(style==4.&&k<3.5)tone=mix(tone,vec3(.88,.91,.86),step(abs(border-.094),.009));
+    if(style==10.&&k<3.5)tone*=.9+.1*smoothstep(.03,.08,abs(sin(b*3.14+tex.x*13.)*sin(b*3.14-tex.x*13.)));
+   }else if(plate&&style==4.){
+    tone*=.89+.11*smoothstep(.04,.18,abs(sin(y*29.+tex.x*8.)*sin(y*29.-tex.x*8.)));
+   }else if(k>1.5&&k<2.5&&style==2.)tone*=.95+.05*step(.45,x);
+   tone=mix(tone,strap?graphite*.67:dye*.39,rim);
+   tone+=stitches*.16;
+   if(zip)tone=mix(graphite,vec3(.52,.57,.62),step(x,.48)*step(.36,fract(y*95.+step(0.,tex.x)*.5)));
+   vec3 out35=tone*lighting*(.55+.59*grain)+shine*.38;
+   if(lux>.5&&!strap&&!zip){
+    float phase=y*6.283*(plate?3.:shell?4.:9.)-now*(style==8.?5.5:3.2);
+    float beam=.43+.57*pow(.5+.5*cos(phase-x*(style==5.?9.:2.)),4.);
+    vec3 color=neon;
+    if(style==5.||style==12.)color=mix(neon,neon.gbr,.5+.46*sin(phase*.23+now*1.28));
+    float line=1.-smoothstep(.0,w*.6,abs(border-w));
+    if(k<2.5)line=max(line,(1.-smoothstep(.05,.146,abs(tex.x-.31*sin(phase))))*step(0.,5.5-style));
+    out35+=color*(beam*(.26*exp(-border*4.)+line*1.72)+.14*line);
    }
-   vec3 brass=mix(vec3(.22,.15,.1),vec3(1.,.81,.36),.43+.48*fold);
-   vec3 n=normalize(N);
-   float lit=.80+.21*dot(n,normalize(vec3(-.42,.91,.51)))+.08*n.y;
-   float braid=1.-smoothstep(.012,.053,abs(tex.x-.58-.061*sin(155.*y)));
-   if(style==3.||style==5.)stripe=mix(stripe,brass,braid);
-   gl_FragColor=vec4(mix(stripe,style==5.?light*1.23:vec3(.93,.88,.75),cord*.76)*lit,1.);
+   gl_FragColor=vec4(out35,1.);
   }`});
- const band=new T.Mesh(g,mat);band.frustumCulled=false;band.name=style===0||style===5?'Glow harness':'Fitted harness';mesh.add(band);
- skinFinish34(mat,item,band,style===4?'quilt':style===3?'rope':tier34(item)===1?'leather':'webbing','vec2(tex.x,tex.y*9.)','N');
- tack34(band,mesh,item,cache.get(key).mounts.filter(m=>m.type!=='badge'||tier34(item)));
- if(style>0&&style!==5)return band;
+ const band=new T.Mesh(g,mat);band.frustumCulled=false;band.name=jacket?'Salty Paws • fitted apparel':lux?'Glow harness':'Fitted harness';
+ if(lux)mat.onBeforeRender=()=>{clock34.value=(performance.now()%6283185.307)/1000};
+ mesh.add(band);tack34(band,mesh,item,cut.mounts);
+ if(!lux)return band;
  // Bake a soft light footprint into bind space at the first fitting.
  // The existing coat shader carries it through every animation without
  // a separate transparent shell, light or render pass.
@@ -141,7 +220,7 @@ export function harness19(mesh,id,tint,style=0,item={}){
    const x=fur.position.getX(i),y=fur.position.getY(i),z=fur.position.getZ(i);
    if(z<-.04||z>.44||packed&&y<(id==='frenchie'?.10:.20))continue;
    let d=r*r;
-   for(let n=9;n<pos.length;n+=21){
+   for(let n=3;n<pos.length;n+=24){
     const s=(x-pos[n])**2+(y-pos[n+1])**2+(z-pos[n+2])**2;
     if(s<d)d=s
    }
@@ -150,8 +229,11 @@ export function harness19(mesh,id,tint,style=0,item={}){
   patternData.light=light
  }
  fur.spill.array.set(patternData.light);fur.spill.needsUpdate=true;
- mesh.material.uniforms.glow19.value.copy(neon).multiplyScalar(.49);
+ mesh.material.uniforms.glow19.value.copy(neon).multiplyScalar(.29);
  return band
+}
+export function harness19(mesh,id,tint,style=0,item={}){
+ return tech35(mesh,id,{...item,style33:style,color:tint},false)
 }
 // Camera-facing soft particles. A single draw per animal, no texture
 // loads. Soap film uses a thin iridescent rim and two curved highlights.
@@ -224,6 +306,7 @@ function jacketPattern(g,packed,cy,unit){
  return {attrs,faces}
 }
 export function apparel33(mesh,id,item){
+ if(jacket35(item))return tech35(mesh,id,item,true);
  const {bones,rig}=mesh.material.uniforms,source=mesh.geometry;
  const unit=bones&&id==='frenchie'?.58:1,cy=bones?cuts[id][0]:0;
  const key=source.attributes.position.array;

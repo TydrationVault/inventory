@@ -1,6 +1,7 @@
 import {tier34} from './pbr34.js';
 import {model33} from './paws-design33.js';
-import {toyKind33,style33} from './paws-stock33.js';
+import {pawShop35} from './paw-shop35.js';
+import {toyKind33,style33,jacket35} from './paws-stock33.js';
 const {sin,cos,PI}=Math,ink='metal:#14293d',gold='metal:#e0ad56',silver='metal:#b9c9cd',linen='paint:#fff4db';
 const pigment=s=>'paint:'+s;
 const hoop=(b,x,y,z,w,d,r,c)=>{for(let j=0;j<18;j++){
@@ -10,10 +11,11 @@ const hoop=(b,x,y,z,w,d,r,c)=>{for(let j=0;j<18;j++){
 // The object origins stay level with the shared .91 m plinth in previews.
 // Pegboard, grooming and basket displays use these same sculpted objects.
 export function petDisplay(b,p,x,z){
+ if(p.slot==='harness'||p.slot==='collar'||jacket35(p))return pawShop35(b,p,x,z);
  const c=pigment(p.color),v=style33(p),side=x<0?1:-1;
  if(['apparel','bowl'].includes(p.slot)||p.slot==='charm'&&v)return model33(b,p,{x,y:p.slot==='charm'?1.455:.91,z,scale:p.slot==='charm'?.248:p.slot==='bowl'?1.29:1,display:true});
  const k=p.slot==='toy'?toyKind33(p.sku):p.slot==='groom'?p.sku:
-   ['collar','designer'].includes(p.sku)?p.sku:p.slot;
+   p.slot;
  const {tube,ball,torus,box}=b;
  const rod=(u,y,v,U,Y,V,r,t,m,n=12)=>tube(x+u,y,z+v,x+U,Y,z+V,r,t,m,n);
  const bulb=(u,y,v,w,h,d,m,n=12)=>ball(x+u,y,z+v,w,h,d,m,n);
@@ -29,12 +31,6 @@ export function petDisplay(b,p,x,z){
   }
   block(0,0,.043,.024,.017,.045,hardware);
   for(let i=0;i<3;i++)block(.018*side,0,-.013+.012*i,.008,.041,.005,hardware)
- };
- const dRing=(u,y,w,r)=>{
-  const pt=t=>[u,y+r*.33+r*sin(PI*t),w+r*cos(PI*t)];
-  for(let j=0;j<12;j++)rod(...pt(j/12),...pt((j+1)/12),.011,.011,hardware,7);
-  rod(...pt(0),...pt(1),.011,.011,hardware,8);
-  box(x+u,y+.009,z+w,.032,.044,.049,ink)
  };
  if(k==='charm'){
   torus(x,1.454,z,.062,.017,gold,0,1.57);
@@ -181,67 +177,5 @@ export function petDisplay(b,p,x,z){
   rod(0,1.061,.207,0,1.002,.218,.023,.023,hardware);
   torus(x,.968,z+.218,.041,.009,hardware,0,1.57);
   rod(0,1.026,.22,0,.987,.264,.006,.008,ink)
- }else if(k==='harness'){
-  const neon=level===2?'glow:'+p.color:v===3?gold:linen;
-  // Two tapered, hollow tapes with dimensional edge binding and
-  // diagonal shoulder connections. No solid disks across the leg holes.
-  for(const u of [-1,1]){
-   const at=(j,d,r=0)=>{
-    const a=j*PI/16;
-    return [x+u*(.16+d+.037*sin(a)),1.2+(.216+r)*cos(a),z+(.189+r)*sin(a)]
-   };
-   for(let j=0;j<32;j++){
-    for(const r of [0,.026])b.quad(at(j,-.041,r),at(j,.041,r),at(j+1,.041,r),at(j+1,-.041,r),r?c:ink);
-    for(const f of [-1,1]){
-     b.quad(at(j,f*.041,0),at(j+1,f*.041,0),at(j+1,f*.041,.026),at(j,f*.041,.026),ink);
-     b.tube(...at(j,f*.03,.026),...at(j+1,f*.03,.026),.005,.005,neon,5)
-    }
-    if(v===2&&j%2===0)b.tube(...at(j,-.023,.027),...at(j+.67,.023,.027),.006,.006,linen,5)
-   }
-   for(const f of [-1,1]){
-    rod(u*.17,1.378,.117*f,0,1.165,.213*f,.041,.038,c,10);
-    rod(u*.17,1.39,.149*f,0,1.17,.247*f,.009,.009,neon,7)
-   }
-  }
-  box(x,1.42,z,.376,.041,.094,ink);
-  box(x,1.44,z,.363,.016,.063,c);
-  for(const f of [-1,1]){
-   box(x,1.166,z+f*.21,.186,.093,.047,ink);
-   box(x,1.166,z+f*.233,.091,.074,.022,hardware)
-  }
-  release(.224*side,1.217,-.055,1.17);
-  dRing(0,1.45,0,.055);
-  if(level)for(const t of [-1,1])rod(.233*side,1.186+t*.028,0,.25*side,1.186+t*.028,0,.009,.009,hardware)
- }else{
-  const fancy=k==='designer';
-  for(let i=0;i<36;i++){
-   const at=(n,y,r=.273)=>[x+r*cos(n*PI/18),y,z+r*sin(n*PI/18)];
-   b.quad(at(i,1.12),at(i,1.236),at(i+1,1.236),at(i+1,1.12),c);
-   b.quad(at(i+1,1.12,.268),at(i+1,1.236,.268),at(i,1.236,.268),at(i,1.12,.268),ink)
-  }
-  for(const h of [1.12,1.236])torus(x,h,z,.273,.009,fancy?gold:linen,PI/2,0,0,26);
-  if(v===1||v===5)torus(x,1.178,z,.273,.014,v===5?'glow:#cef5ff':linen,PI/2,0,0,36);
-  if(v===2||v===3||v===4)for(let i=0;i<24;i++){
-   const mark=(j,y)=>[.279*cos(j*PI/12),y,.279*sin(j*PI/12)];
-   const tilt=v===3?.27:v===4?.5:0;
-   for(const s of [-1,1])if(v!==2||s===(i%2?1:-1))
-    rod(...mark(i,1.178),...mark(i+tilt*(v===4?s:1),1.178+.046*s),v===2?.032:.011,v===2?.032:.011,linen,6)
-  }
-  if(v===6)for(let i=0;i<20;i++)bulb(.275*sin(i*PI/10),1.18,.275*cos(i*PI/10),.024,.024,.024,linen,10);
-  if(fancy)for(let i=0;i<16;i++)bulb(.275*sin(i*PI/8),1.183,.275*cos(i*PI/8),.025,.025,.025,gold,8);
-  release(side*.241,1.178,-.177,.98);
-  dRing(-side*.274,1.218,0,.052);
-  if(level)for(let i=0;i<36;i++){
-   for(const h of [1.14,1.216]){
-    const st=j=>[.277*cos(j*PI/18),h,.277*sin(j*PI/18)];
-    rod(...st(i),...st(i+.56),.0029,.0029,linen,4)
-   }
-  }
-  if(fancy)for(let i=0;i<72;i++)for(const f of [-1,1]){
-   const cord=j=>[.284*cos(j*PI/36),1.178+f*.019*sin(j*PI/3),.284*sin(j*PI/36)];
-   rod(...cord(i),...cord(i+1),.006,.006,hardware,6)
-  }
-  torus(x+side*.278,1.09,z,.041,.009,hardware,0,1.57);
-  bulb(.287*side,1,0,.024,.078,.081,hardware);bulb(.305*side,1,0,.018,.054,.054,c)
  }
 }

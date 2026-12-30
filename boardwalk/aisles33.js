@@ -11,8 +11,8 @@ function wall(shop,dx,front,sections){
 }
 
 wall('city',-4.333,-29.68,[
- ['tee','T-Shirts',1.35],['tank','Tanks',1.35],['long','Long Sleeves',1.35],
- ['dressshirt','Dress Shirts',1.35],['sweat','Sweatshirts',1.35],['outer','Jackets',1.35]
+ ['tee','T-Shirts',1.157],['tank','Tanks',1.157],['long','Long Sleeves',1.157],
+ ['dressshirt','Dress Shirts',1.157],['sweat','Sweatshirts',1.157],['outer','Jackets',1.157],['wetsuit','Wetsuits',1.157]
 ]);
 wall('city',4.333,-29.68,[
  ['head','Hats',1.55],['accessory','Accessories',1.55],['shoes','Footwear',1.55],['back','Backpacks',1.55],

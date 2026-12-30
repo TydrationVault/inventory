@@ -27,7 +27,7 @@ export function lettering19(scene,signal,X,paw){
  let count=0;
  function sign(text,x,y,z,w,h,bg,fg,angle=0){
   const n=count++,a=n%2*512,b=Math.floor(n/2)*72;
-  if(n>=42)throw Error('Retail lettering overflow');
+  if(n>=(paw?42:56))throw Error('Retail lettering overflow');
   ctx.save();ctx.translate(a,b);
   ctx.fillStyle=bg;ctx.fillRect(0,0,512,72);
   const scale=512*h/(72*w);
@@ -224,7 +224,7 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
    f.position.set(X+x,y+.217*scale,z);f.scale.setScalar(.193*scale);
    f.rotation.set(.08,-PI/2+.09,0);scene.add(f);models.push(f);return
   }
-  const frames=kit.build(p.name,0,0,0,true);petDisplay(frames,{...p,color:tint},0,0);
+  const frames=kit.build(p.name,0,0,0,true);petDisplay(frames,{...p,color:tint,wall35:true},0,0);
   const g=frames.finish();g.translate(0,-1.185,0);
   const f=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   f.userData.stock34={...p,color:tint};f.name=p.name;f.position.set(X+x,y,z);f.rotation.y=yaw;f.scale.setScalar(scale);scene.add(f);models.push(f);return f
@@ -258,14 +258,14 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   }
  }
  const shelves={
-  head:['hatpoint','hatpine','hatfrontier','hatrave','hatflora','hatkeys'],
-  accessory:['shades','leimoon','leioahu','tiara'],
+  head:['knitport','knitlight','hatfrontier','hatpine','knitdune','hatpoint'],
+  accessory:['lensflare','lensslate','leioahu','tiara'],
   shoes:['shoebloom','shoearco','shoecoast','shoegreen','shoeskate','shoeglow'],
-  back:['packaqua','packflora','packtaffy','packsolar']
+  back:['bagestuary','bagdrift','bagreef','bagnight']
  };
- const samples={tee:'clubreef',tank:'tankaloha',long:'sleeveguard',dressshirt:'tailorclub',outer:'shellcollege',sweat:'fleecepalm',
+ const samples={tee:'shorebreak',tank:'tankaloha',long:'shoreneon',dressshirt:'shoreplaid',outer:'shellcollege',sweat:'shorecord',wetsuit:'wetreef',
   shorts:'shortlava',pants:'pantwave',skirts:'skirtpeony',dresses:'dresspalm'};
- const dyes={tank:'#fa743c',long:'#285993',dressshirt:'#00aa98',sweat:'#df4789',outer:'#503bab',skirts:'#eeb82f'};
+ const dyes={tank:'#bc7149',outer:'#354967',skirts:'#cfa560'};
  for(const q of aisles33){
   if(q.shop!=='city'||q.department==='featured')continue;
   const {department:key,z,yaw}=q,s=Math.sign(q.x-X),w=q.hit19[2]*2;
@@ -291,7 +291,7 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
    continue
   }
   // A pair of brass hangers on each return, with coordinated folded stock.
-  const p=entry[samples[key]],secondary=range.find(i=>i.sku!==p.sku);
+  const p=entry[samples[key]],secondary=key==='dressshirt'?entry.shorealoha:range.find(i=>i.sku!==p.sku);
   const bottoms=['pants','shorts','skirts'].includes(key);
   tube(4.765*s,2.317,z,3.886*s,2.317,z,.023,.023,gold,8);
   for(const [x,sku] of [[4.565*s,secondary],[4.122*s,p]]){
@@ -301,11 +301,11 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
    tube(x,2.094,z-.264,x,2.094,z+.264,.018,.018,walnut,7);
    if(bottoms)for(const v of [-1,1])box(x,2.064,z+v*.164,.048,.114,.042,gold);
    const tone=sku===p?dyes[key]||p.color:sku.color;
-   place(figure(sku,0,0,0,yaw,1,tone),x,bottoms?2.074:2.149,z,.389,1.221,w-.217,true)
+   place(figure(sku,0,0,0,yaw,1,tone),x,bottoms?2.074:2.149,z,.389,key==='wetsuit'?1.54:1.221,w-.217,true)
   }
   shelf(s,.413,z,w-.15);
-  for(let i=0;i<4;i++){
-   const f=folded19([dyes[key]||p.color,secondary.color,range[3].color,range[4].color][i],bottoms,i);
+  for(let i=0;i<(key==='wetsuit'?1:4);i++){
+   const f=folded19([dyes[key]||p.color,secondary.color,range[3].color,range[4%range.length].color][i],bottoms,i);
    f.position.set(X+4.266*s,.459+.088*i,z);f.rotation.y=yaw+.053*sin(i*3.8+z);
    scene.add(f);models.push(f)
   }
@@ -373,6 +373,7 @@ function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,she
  for(const key of ['treat','bowls','apparel','beds']){
   const q=bay(key),s=Math.sign(q.x-X),w=q.hit19[2]*2;
   const items=stock(key),beds=key==='beds',coats=key==='apparel';
+  if(coats)items.unshift(...items.splice(8,4));
   if(key==='treat')items.unshift(by('treat'));
   if(beds)items.unshift(by('bed'));
   const n=coats?4:2,rows=coats||beds?2:3;
@@ -384,7 +385,7 @@ function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,she
    for(let j=0;j<n;j++){
     const u=(w-.21)/n,z=q.z+(j-(n-1)*.5)*u;
     const p=items[(i*n+j)%items.length];
-    const f=pet(p,0,0,0,s===1?0:PI,1,i*n+j>=items.length?colors[2*j+i]:p.color);
+    const f=pet(p,0,0,0,coats&&p.style33>8?-PI/2+.28:s===1?0:PI,1,i*n+j>=items.length?colors[2*j+i]:p.color);
     if(coats)place(f,4.295*s,y+.835,z,.828,.783,u-.069,true);
     else place(f,4.295*s,y+.004,z,.828,2.058/rows-.174,u-.069)
    }
@@ -416,13 +417,14 @@ function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,she
     box(cx+.043*v,.58+.192*i,p.z-.596+j*.291,.013,.036,.036,ink);
    const variants=[p,...stock(k)];
    if(k==='collar')variants.push(by('designer'));
+   if(k!=='leash')variants.sort((a,b)=>Number(!a.rail35&&(a.style33||0)>0&&a.price<8000&&a.sku!=='tidetrek')-Number(!b.rail35&&(b.style33||0)>0&&b.price<8000&&b.sku!=='tidetrek'));
    for(let i=0;i<2;i++)for(let j=-1;j<=1;j++){
     const z=p.z+j*.501,y=1.832-i*.951;
     const item=variants[(i*3+j+1+(v===1?3:0))%variants.length];
     tube(cx,y,z,cx+v*.364,y,z,.02,.019,gold,8);
     tube(cx+v*.341,y-.002,z,cx+v*.34,y+.039,z,.018,.018,gold,8);
-    const f=pet(item,0,0,0,k==='harness'?v*PI/2:0);
-    if(k==='collar')f.rotation.z=-v*PI*.418;
+    const f=pet(item,0,0,0,k==='leash'?0:v*PI/2+.27);
+    if(k==='collar')f.rotation.x=.56;
     place(f,cx+v*.265,y+.029,z,.373,.635,.432,true)
    }
    box(cx+.069*v,1.059,p.z,.044,.027,1.494,lamp);

@@ -158,4 +158,6 @@ addLine33('outer','outer','shell','jacket',[
  ['pit','Midnight moto jacket',7200,'leather'],['shore','Beach patrol shell',4700,'zipup'],
  ['haze','Haze resort blazer',6300,'suit'],['race','Sunset racer jacket',6500]
 ]);
+import {spring35} from './stock35.js';
+spring35(collection26);
 export const newCity26=Object.fromEntries(collection26.map(p=>[p.sku,p]));

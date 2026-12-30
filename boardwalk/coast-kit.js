@@ -63,7 +63,7 @@ export function coastalKit(scene,signal){
   const group=new T.Group();group.position.set(x,y,z);group.name=name;
   const roles34=[],xyz=[],norm=[],rgb=[],tex=[],indices=[],fine=[];
   const structure=[],boxes=[],copies=new Map();
-  let out=indices,casts=null,hasPrint=false;
+  let out=indices,casts=null,hasPrint=false,pawShop35=false;
   function repeat(key,u,v,w,yaw,make,scale=1){
    if(template)throw Error('Nested instance '+key);
    if(!copies.has(key)){
@@ -187,6 +187,7 @@ export function coastalKit(scene,signal){
 
   function finish(){
    const geo=new T.BufferGeometry();
+   if(pawShop35)geo.userData.pawShop35=true;
    geo.setAttribute('position',new T.BufferAttribute(new Float32Array(xyz),3));
    if(template)geo.setAttribute('dye34',new T.BufferAttribute(Uint8Array.from(roles34),1));
    geo.setAttribute('normal',new T.BufferAttribute(new Int8Array(norm),3,true));
@@ -236,7 +237,23 @@ export function coastalKit(scene,signal){
    out=casts!==false&&['shingle','wood','paint','metal'].includes(s.kind)&&len(cross(diff(b,a),diff(d||c,a)))>.27?structure:indices;
    face(a,b,c,d,s);out=indices
   }
-  return {box,tube,torus,ball,sign,finish,repeat,caster:on=>{casts=on},
+  // Accept indexed, curved surfaces from the product studio. Preserve
+  // analytic normals and per-vertex finish masks in the static batches.
+  function patch35(pos,nrm,col,faces,roles,uv){
+   if(!template)throw Error('Display geometry outside product template');
+   pawShop35=true;
+   const start=xyz.length/3;
+   for(let i=0;i<roles.length;i++){
+    for(let k=i*3;k<i*3+3;k++){
+     xyz.push(pos[k]);
+     norm.push(Math.round(127*Math.max(-1,Math.min(1,nrm[k]))));
+     rgb.push(Math.round(65535*Math.max(0,Math.min(1,col[k]))))
+    }
+    roles34.push(roles[i]);tex.push(Math.round(uv[2*i]*65535),Math.round(uv[2*i+1]*65535))
+   }
+   for(const j of faces)indices.push(start+j)
+  }
+  return {box,tube,torus,ball,sign,finish,repeat,patch35,caster:on=>{casts=on},
    tri:(a,b,c,m)=>panel(a,b,c,null,m),quad:panel}
  }
  const previous=new T.Vector3(Infinity,0,0);

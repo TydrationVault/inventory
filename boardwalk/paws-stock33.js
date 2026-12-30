@@ -7,14 +7,20 @@ const ranges={
   ['palmcollar','Palm frond collar',2900,'158567'],
   ['regattaband','Regatta rope collar',3400,'276997'],
   ['nightcollar','Moonbeam reflective collar',4900,'875bc9'],
-  ['pearlcollar','Pearl dot collar',6200,'dd84a8']
+  ['pearlcollar','Pearl dot collar',6200,'dd84a8'],
+  ['pulseband','Pulse LED collar',8400,'24dad7'],
+  ['emberband','Ember chase collar',9800,'ff5632'],
+  ['auroraband','Aurora wave collar',12800,'9c65fe']
  ],
  harness:[
   ['trailvest','Ridgeline trail harness',3850,'e86d38'],
   ['racestrap','Circuit cross harness',4900,'b53c51'],
   ['sailstrap','Mariner rope harness',6200,'346991'],
   ['tropicharness','Tropics quilt harness',7600,'189899'],
-  ['starstrap','Starbeam LED harness',11250,'9064df']
+  ['starstrap','Starbeam LED harness',11250,'9064df'],
+  ['tidetrek','Tide trek padded harness',4650,'77b8ab'],
+  ['glacierstrap','Glacier glow harness',9900,'5ecaff'],
+  ['solarstrap','Solar pulse harness',14750,'ff9151']
  ],
  leash:[
   ['boardlead','Boardwalk striped lead',1700,'fa8145'],
@@ -31,7 +37,11 @@ const ranges={
   ['divevest','Riptide rash vest',2850,'363e66'],
   ['cableknit','Cottage cable knit',2950,'ac4c53'],
   ['sunshirt','Daybreak sun shirt',1850,'f78864'],
-  ['starcape','Night sky cape',7500,'3d327f']
+  ['starcape','Night sky cape',7500,'3d327f'],
+  ['pierjacket','Breakwater dog jacket',4200,'254569'],
+  ['trailjacket','Pine trail dog jacket',5300,'647966'],
+  ['arcticjacket','Arctic glow dog jacket',8900,'48cfe4'],
+  ['polarjacket','Aurora LED dog jacket',12500,'ad6dff']
  ],
  bed:[
   ['canvasnest','Boardwalk canvas bed',4800,'129387'],
@@ -82,3 +92,5 @@ const stock=new Map(pawsStock33.map(p=>[p.sku,p]));
 export const pawsDepartment33=p=>({bed:'beds',bowl:'bowls',toy:'toys'}[p.slot]||p.slot);
 export const toyKind33=sku=>stock.get(sku)?.kind33||sku;
 export const style33=p=>p?.style33||stock.get(p?.sku)?.style33||0;
+
+export const jacket35=p=>p?.slot==='apparel'&&[1,4,9,10,11,12].includes(style33(p));

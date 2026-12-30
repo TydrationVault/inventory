@@ -69,15 +69,30 @@ const radiance=`
   float led=.59+.41*cos(phase*1.47);
   vec3 neon=mix(vec3(.052,.84,1.),vec3(1.,.68,.19),.5+.5*cos(phase*.57));
   float flash=pow(max(0.,cos(phase*2.4+edge*5.)),18.);
-  vec3 film=shift*(.034+.37*edge*edge+.112*flash);
-  return rgb+fabric*film+neon*(.47+.59*led)*(seam*fabric+.39*metal+.30*fabric*pow(edge,4.));
+  vec3 film=shift*(.011+.18*edge*edge+.069*flash);
+  return rgb+fabric*film+neon*(.32+.44*led)*(seam*fabric+.16*metal+.19*fabric*pow(edge,4.));
+ }
+ // Separate geometry on piping, collar inlays and reflective patches.
+ // The pulse travels in bind coordinates so its color follows the purchase.
+ vec3 trim35(vec3 rgb,vec3 dye,vec3 p,float mask){
+  float k=dot(p,vec3(6.1,4.3,3.3))-now34*.46;
+  float peak=pow(max(0.,cos(6.283*k)),7.);
+  vec3 color=dye/max(.09,max(max(dye.r,dye.g),dye.b));
+  color=max(color,vec3(.035,.065,.083));
+  return mix(rgb, .36*rgb+color*(.66+.36*cos(k*3.14)+.68*peak)+.25*peak,step(2.5,mask)*(1.-step(3.5,mask)));
  }
 `;
 const specular=`
+ vec3 mirror35(vec3 base,vec3 normal,vec3 eye,float mask){
+  if(mask<3.5)return base;
+  vec3 r=reflect(-eye,normal);
+  float line=smoothstep(.71,.99,cos(6.*r.y+1.42*r.x+.12));
+  return base*(.69+.54*r.y)+vec3(.055,.074,.095)*(.57+.42*r.y)+vec3(.145*line);
+ }
  vec3 reflect34(vec3 base,vec3 n,vec3 eye,float weight,float tier){
   vec3 r=reflect(-eye,n);
   float band=pow(abs(cos(r.y*4.8+r.x*.97)),12.);
-  vec3 gleam=mix(vec3(.71,.81,.87),vec3(1.,.69,.25),step(.5,tier));
+  vec3 gleam=mix(vec3(.71,.81,.87),vec3(1.,.74,.39),step(.5,tier)*smoothstep(.035,.19,base.r-base.b));
   return mix(base,base*.64+gleam*(.24+.52*band+.14*r.y)+vec3(.12*band),weight);
  }
 `;
@@ -109,23 +124,24 @@ export function finish34(material,item={},role='fabric',mesh){
  if(!material.userData.role34||!material.roughnessMap||material.roughnessMap===s.roughnessMap)material.roughness=s.roughness;
  if(!material.userData.role34||!material.metalnessMap)material.metalness=s.metalness;
  const key=material.customProgramCacheKey(),base=material.onBeforeCompile;
- material.customProgramCacheKey=()=>key+'/34/'+[+coast,+tagged,+metal,+rig,+luxury].join('');
+ const cut35=!!mesh?.geometry?.userData.pawShop35;
+ material.customProgramCacheKey=()=>key+'/34/'+[+coast,+tagged,+metal,+rig,+luxury,+cut35].join('');
  material.onBeforeCompile=function(shader,r){
   base.call(this,shader,r);
   const u=shader.uniforms;
   u.tier34={value:t};u.now34=clock34;
-  const varying='varying vec3 rest34;varying float mask34;\n';
+  const varying='varying vec3 rest34;varying float mask34;\n'+(cut35?'varying vec2 pattern35;\n':'');
   let attr=tagged&&!shader.vertexShader.includes('attribute float dye34;')?'attribute float dye34;\n':'';
-  const set='rest34=position;mask34='+(tagged?'dye34':metal?'1.':'0.')+';';
+  const set=(cut35?'pattern35=uv*12.;':'')+'rest34=position;mask34='+(tagged?'dye34':metal?'1.':'0.')+';';
   shader.vertexShader=varying+attr+shader.vertexShader.replace('#include <project_vertex>',set+'\n#include <project_vertex>');
   let frag=varying+'uniform float tier34;\n'+specular+(luxury?radiance:'')+shader.fragmentShader;
   // Worn items already read the material's packed channels in coastOutfit.
-  // Product shots and GLBs use the exact same samples in object space.
+  // Strap UVs follow arc length so threads keep a constant spacing on bends.
   if(!coast){
    u.warp34={value:s.map};u.relief34={value:s.bumpMap};
    frag='uniform sampler2D warp34,relief34;\n'+frag.replace('#include <roughnessmap_fragment>',`
     #include <roughnessmap_fragment>
-    vec2 st34=vec2(rest34.x+.67*rest34.z,rest34.y-.32*rest34.z)*vec2(3.12,3.97);
+    vec2 st34=${cut35?'pattern35':'vec2(rest34.x+.67*rest34.z,rest34.y-.32*rest34.z)*vec2(3.12,3.97)'};
     vec3 thread34=texture2D(warp34,st34).rgb;
     vec2 depth34=texture2D(relief34,st34).rg;
     diffuseColor.rgb*=mix(vec3(1.),thread34*1.12,1.-step(.5,mask34));
@@ -144,17 +160,19 @@ export function finish34(material,item={},role='fabric',mesh){
    float fabric34=(1.-step(.5,lock34))${coast?'*step(.74,dye.a)*(1.-step(1.5,vMapUv.x))':''};
    roughnessFactor=mix(roughnessFactor,tier34>.5?.24:.49,metal34);
    metalnessFactor=mix(metalnessFactor,tier34>.5?.84:.42,metal34);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.59,.22),.38*metal34*step(.5,tier34));
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.59,.22),.15*metal34*step(.5,tier34));
   `);
   // The avatar shader replaces the metalness-map include; inject at
   // the same point before normals and the physical BRDF are evaluated.
   shader.fragmentShader=frag.replace('#include <opaque_fragment>',`
    vec3 eye34=normalize(vViewPosition);
    outgoingLight=reflect34(outgoingLight,normal,eye34,metal34,tier34);
+   outgoingLight=mirror35(outgoingLight,normal,eye34,mask34);
    ${luxury?`
     float side34=1.-min(1.,abs(dot(normal,eye34)));
-    float pipe34=1.-smoothstep(.0013,.0045+fwidth(rest34.z)*.22,abs(rest34.z-.004));
+    float pipe34=0.;
     outgoingLight=shimmer34(outgoingLight,rest34,side34,pipe34,metal34,fabric34);
+    outgoingLight=trim35(outgoingLight,diffuseColor.rgb,rest34,mask34);
    `:''}
    #include <opaque_fragment>`)
  };
@@ -249,9 +267,11 @@ export function shelf34(mat){
   .replace('#include <opaque_fragment>',`
    vec3 eye34=normalize(vViewPosition);
    outgoingLight=reflect34(outgoingLight,normal,eye34,metal34,lot34.y);
+   outgoingLight=mirror35(outgoingLight,normal,eye34,lot34.z);
    if(lot34.y>1.5){
     float edge34=1.-min(1.,abs(dot(normal,eye34)));
     outgoingLight=shimmer34(outgoingLight,clothPos34,edge34,0.,metal34,fabric34);
+    outgoingLight=trim35(outgoingLight,diffuseColor.rgb,clothPos34,lot34.z);
    }
    #include <opaque_fragment>
   `)

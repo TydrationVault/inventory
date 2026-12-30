@@ -78,6 +78,20 @@ export function harborLead22(scene,pet,color,style=0,item={shop:'paws',slot:'lea
  const samples=Array.from({length:segments+1},V),swing=V(),strapAxis=V();
  const n=V(),b=V(),a=V(),offset=V(),start=V(),end=V(),vel=V();
  const C=Array.from({length:sides},(_,i)=>Math.cos(i*2*Math.PI/sides)),S=C.map((_,i)=>Math.sin(i*2*Math.PI/sides));
+ // A bone-anchored, elliptical clearance around the withers keeps slack
+ // from passing through a jacket or harness when the dog overtakes us.
+ // Scale by breed and rotate with the owner-independent dog heading.
+ const forward=V(),unit=Math.min(1,pet.rig.height);
+ function clearBack(p,limit){
+  if(pet.dRing34){
+   const x=p.x-snap.position.x,z=p.z-snap.position.z;
+   const along=x*forward.x+z*forward.z,side=x*forward.z-z*forward.x;
+   const r=(side/.216)**2+(along/(along>0?.385:.338))**2;
+   const d=r/(unit*unit);
+   if(d<1)limit=Math.max(limit,snap.position.y+.021*unit-d*(.052+.122*d)*unit)
+  }
+  p.y=Math.max(limit,p.y)
+ }
  const frame=loop.matrix.clone();
  const handPose={strain:0,phase:0};
  let actorData=null;
@@ -115,7 +129,10 @@ export function harborLead22(scene,pet,color,style=0,item={shop:'paws',slot:'lea
   if(actorData!==model.group.userData){hide();actorData=model.group.userData}
   if(model.gripAxis23)model.gripAxis23('Left',loop.position,a);
   else model.hand25('Left',loop.position);
-  if(pet.dRing34)pet.dRing34(snap.position);
+  if(pet.dRing34){
+   pet.dRing34(snap.position);
+   forward.set(0,0,1).transformDirection(pet.rig.skin.matrixWorld);
+  }
   else pet.rig.nape22(snap.position);
   const gap=loop.position.distanceTo(snap.position);
   // Reel in automatically after a long Stay, teleport or missed update.
@@ -152,8 +169,8 @@ export function harborLead22(scene,pet,color,style=0,item={shop:'paws',slot:'lea
      vel.subVectors(q,p);const d=vel.length();
      if(d<1e-6)continue;
      vel.multiplyScalar((d-len)/d*(i===0||i===count-1?1:.5));
-     if(i!==0){p.add(vel);p.y=Math.max(limit,p.y)}
-     if(i!==count-1){q.sub(vel);q.y=Math.max(limit,q.y)}
+     if(i!==0)clearBack(p.add(vel),limit);
+     if(i!==count-1)clearBack(q.sub(vel),limit);
     }
    }
   }

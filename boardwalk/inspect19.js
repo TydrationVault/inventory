@@ -115,6 +115,20 @@ function product(kit,p){
  }
  return obj
 }
+// +Z faces the camera at yaw zero. Keep both sleeve openings and the
+// underside of a harness visible, with a level horizon across each row.
+function angle35(r){
+ if(r.slot==='harness')return [.47,.25];
+ if(r.slot==='collar')return [0,.34];
+ if(r.slot==='apparel'&&[1,4,9,10,11,12].includes(r.style33))return [.43,.28];
+ if(r.slot==='charm')return [-.21,.06];
+ if(r.shop==='paws')return [-.75,.43];
+ if(r.slot==='back')return [.34,.16];
+ if(r.slot==='glasses')return [.41,.22];
+ if(r.slot==='hat')return [.32,.24];
+ if(r.slot==='shoes')return [.35,.43];
+ return [.075,.045]
+}
 const photoKey34=r=>r.sku+r.color+JSON.stringify(r.modelUrl||'');
 // Cache only flattened, non-personal product images. Never retain a
 // player model, context or offscreen 3D scene between store visits.
@@ -152,7 +166,7 @@ export function cards19(kit,pics){
    }
    if(!box.isConnected){if(pics.length)requestAnimationFrame(next);else renderer?.end();return}
    renderer??=studio();renderer.set(obj);
-   renderer.draw(304,276,r.slot==='charm'?-.21:r.slot==='harness'?-.43:r.shop==='paws'?-.75:.35,1.04,r.slot==='charm'?.06:r.slot==='harness'?.24:r.shop==='paws'||['hat','shoes'].includes(r.slot)?.43:.11);
+   const [a,t]=angle35(r);renderer.draw(304,276,a,1.07,t);
    copy(renderer.canvas,box,r);
    // Cache detached copies only. A connected canvas retains the entire
    // old menu and its event callbacks after the player leaves the shop.
@@ -182,6 +196,7 @@ export function inspect19(stage,kit,p,o,getGear){
  function reset(tryOn=false){
   spin=p.slot==='back'&&tryOn?Math.PI-.33:p.slot==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.slot==='harness'?-.43:-.8:p.slot==='neck'?.09:.32;zoom=(!tryOn&&p.slot==='neck')?.78:1;
   tilt=p.slot==='charm'?.055:tryOn?.09:p.slot==='harness'?.24:p.shop==='paws'||['shoes','hat'].includes(p.slot)?.39:.09;
+  if(!tryOn)[spin,tilt]=angle35(p);
   draw()
  }
  canvas.onpointerdown=e=>{

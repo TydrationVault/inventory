@@ -1,128 +1,17 @@
 // Soft goods for rails, folded tables, the shoe wall and inspection viewer.
 // All parts stay in the display's single indexed mesh, using the same dye
 // and cut library as wardrobe attachments and the four full looks.
+import * as T from './three.js?v=18a1fb25';
+import {catalogCut35} from './shared-tailor35.js';
 import {newCity26} from './city-stock26.js';
 import {loom,millinery,palette,display17,display26} from './city-gear17.js';
 const {sin,cos,PI,abs}=Math,cream=0x2fff1d5,brass=0x1eeb95e,ink=0x2182136;
 export function displayCity19(sku,color,variant){
  if(Object.hasOwn(newCity26,sku))return display26(newCity26[sku],color,displayCity19);
+ if(['tee','tank','jacket','hoodie','wetsuit35'].includes(sku))return rail35(sku,color,variant);
  const b=loom(),c=palette(variant?.sku||sku,color),{bands,cushion,cord,orb}=b;
  const hardware=(variant?.price??(sku==='tee'||sku==='tank'||sku==='shorts'?0:3900))<3000?0x1d8e5f0:variant?.design%2?0x1e5a68d:brass;
- const jacket=sku==='jacket',hood=sku==='hoodie',tee=sku==='tee',tank=sku==='tank';
- if(tee||tank||jacket||hood){
-  const long=jacket||hood,hems=long?.02:.068;
-  const dress=variant?.cut==='flannel',crew=variant?.cut==='sweater';
-  const varsity=jacket&&(!variant||variant.cut==='jacket');
-  const upper=tank?.59:.64,depth=tank?.065:.085;
-  const rows=[[hems,.237,.061],[hems+.011,.238,.064],[hems+.028,.236,.061],[hems+.042,.228,.061],
-   [.162,.228,.071],[.186,.218,.064],[.217,.22,.069],[.29,.21,.072],[.40,.228,.084],[.465,.222,.089],
-    [upper-.105,tank?.176:.22,depth],[upper-.043,tank?.158:.211,depth*.8],[upper-.017,tank?.136:.139,depth*.74],
-    [upper,tank?.116:.09,.058],[upper+.013,tank?.11:.086,.056],[upper+.012,tank?.101:.08,.045],[upper-.027,.078,.044]];
-  const fold=([x,y,z],a,j)=>{
-   const drape=sin(10*a+.9*y)+.38*sin(17*a+2.1*y);
-   return [x+.004*sin(a*3.5),y+.008*sin(3*a+y*6)-(tank&&j>=11?.093*abs(cos(a))**2:0),
-    z+(.014-.016*y)*drape]
-  };
-  bands(rows,i=>i===1||i>=13&&i<=14?(long?c.contrast:c.dark):i>=15?c.dark:c.main,36,.83,fold);
-  if(!tank)for(const s of [-1,1]){
-   bands([...(long?[[.041,.042,.042,.32*s,.016],[.06,.044,.045,.32*s,.016],[.085,.046,.043,.321*s,.014],
-     [.12,.057,.063,.326*s,.008],[.23,.053,.057,.316*s,.003],[.26,.059,.068,.313*s],
-     [.28,.058,.075,.304*s],[.30,.067,.068,.303*s]]:[]),
-    [.376,.071,.067,.297*s],[.385,.071,.068,.296*s],[.405,.069,.067,.288*s],
-    [.47,.071,.075,.266*s],[.557,.069,.074,.231*s],[.589,.058,.062,.204*s],[.615,.047,.044,.171*s],[.624,0,0,.164*s]],
-    j=>j===1?c.dark:varsity?cream:c.main,18,.83)
-  }
-  if(!tank){
-   // Double turned hem, front saddle seam and a raised woven flag.
-   for(const side of [-1,1]){
-    cord(Array.from({length:9},(_,i)=>[side*(.107+.0141*i),.621-.0055*i,.065+.013*sin(i*.3)]),.0016,c.dark,4);
-    cord(Array.from({length:15},(_,i)=>[side*(.237-.025*sin(PI*i/14)),hems+.015+i*(.355-hems)/14,.018]),.00185,c.dark,4);
-   }
-   if((variant?.price||0)>=3000&&!dress){
-    cushion(-.104,.433,.104,.071,.045,.005,ink);
-    cord([[-.132,.428,.11],[-.12,.439,.11],[-.108,.427,.11],[-.092,.438,.11],[-.079,.425,.11]],.0021,hardware,5);
-    orb(-.089,.443,.11,.005,.005,.003,cream,7,4)
-   }
-  }
-  if(jacket&&!dress&&!crew&&variant?.cut!=='suit'){
-   // Individual zipper teeth, slider, ring and rounded pull tab.
-   const z=y=>variant?.cut==='puffer'?.119:.091+.016*sin(y*4.3);
-   for(let i=0;i<45;i++){
-    const y=.042+.012*i;
-    cushion((i%2?1:-1)*.0048,y,z(y),.009,.005,.004,hardware,.51,6)
-   }
-   cushion(0,.585,z(.585)+.006,.024,.026,.008,hardware);
-   cord([[0,.58,z(.58)+.013],[.008,.56,z(.56)+.018],[.002,.542,z(.542)+.021],[-.01,.56,z(.56)+.018],[0,.58,z(.58)+.013]],.003,hardware)
-  }
-  if(dress){
-   // Raised placket, folded points, cuff buttons and a five-sided pocket.
-   const front=y=>.062+.031*sin(3.64*y);
-   const seam=Array.from({length:19},(_,i)=>[0,.03+.032*i,front(.03+.032*i)]);
-   cord(seam,.012,c.main,8,.004);
-   for(let i=0;i<6;i++){
-    const y=.1645+.071*i;
-    orb(0,y,front(y)+.013,.007,.007,.004,hardware,10,5)
-   }
-   for(const s of [-1,1]){
-    bands([[.545,.006,.005,.067*s,.087],[.59,.051,.008,.067*s,.083],[.632,.034,.008,.072*s,.049],
-      [.652,.018,.008,.07*s,.027]],c.light,12,.61);
-    cord([[s*.116,.591,.093],[s*.067,.545,.095],[s*.014,.59,.094]],.0024,c.dark,5);
-    orb(.326*s,.066,.062,.007,.007,.004,cream,8,4)
-   }
-   cord([[.064,.467,.097],[.143,.467,.095],[.14,.408,.096],[.104,.383,.099],[.064,.408,.099],[.064,.467,.097]],.003,c.dark,6);
-   orb(.105,.456,.097,.007,.007,.005,cream,8,4)
-  }else if(crew){
-   // Turned ribbed knit binding on the crew neck and cuffs.
-   for(let i=0;i<3;i++){
-    const h=.625+.005*i;
-    bands([[h,.12-.007*i,.063],[h+.004,.116-.007*i,.063]],i===1?c.light:c.dark,28,.9);
-    for(const s of [-1,1])bands([[.056+i*.012,.045,.047,.32*s,.016],[.059+i*.012,.045,.047,.32*s,.016]],c.dark,18)
-   }
-  }else if(jacket&&variant?.cut==='puffer'){
-   // Rounded quilt baffles with a recessed seam between each section.
-   for(let i=0;i<5;i++){
-    const y=.054+i*.09,w=i<2?.228:.224;
-    bands([[y,w,.083],[y+.015,w+.012,.097],[y+.045,w+.019,.117],[y+.075,w+.012,.098],[y+.09,w,.083]],
-      j=>j===4?c.dark:c.main,30,.74)
-   }
-   cord([[0,.035,.09],[0,.193,.117],[0,.447,.119],[0,.63,.067]],.009,c.dark);
-   cushion(0,.52,.107,.019,.044,.017,brass);
-  }else if(jacket&&variant?.cut==='suit'){
-   for(const s of [-1,1]){
-    bands([[.312,.004,.004,.012*s,.093],[.512,.047,.007,.086*s,.094],[.56,.021,.008,.088*s,.092],
-     [.573,.042,.007,.093*s,.08],[.643,.02,.006,.079*s,.052]],c.light,12,.52);
-    cushion(.135*s,.217,.078,.112,.036,.009,c.light)
-   }
-   for(let i=0;i<3;i++)orb(0,.177+i*.066,.089,.008,.008,.004,brass,8,4);
-  }else if(jacket){
-   cord([[0,.03,.063],[0,.18,.075],[0,.445,.094],[0,.582,.069],[0,.639,.059]],.013,c.dark);
-   for(let i=1;i<=6;i++)orb(0,.012+i*.092,.083+.02*sin(.43*i),.011,.011,.009,brass,8,5);
-   for(const s of [-1,1]){
-    cord([[s*.191,.237,.069],[s*.08,.142,.079]],.011,cream);
-    cord([[s*.113,.642,.02],[s*.119,.559,.078],[s*.055,.596,.083],[s*.113,.642,.02]],.015,c.light)
-   }
-   if(varsity)cord([[.079,.49,.099],[.127,.49,.093],[.129,.467,.097],[.085,.455,.102],[.085,.421,.097],[.14,.433,.093]],.009,cream);
-   else for(const s of [-1,1]){
-    cushion(.111*s,.448,.091,.105,.096,.009,c.main);
-    cushion(.111*s,.49,.099,.108,.031,.009,c.light);
-    orb(.111*s,.483,.104,.007,.007,.005,brass,8,4)
-   }
-  }else if(hood){
-   orb(0,.599,-.054,.166,.142,.086,c.main,22,10);
-   cord([[.139,.563,.045],[.123,.664,.02],[.1,.71,.011],[.063,.734,.004],[0,.739,.002],[-.064,.734,.003],[-.109,.705,.015],[-.139,.563,.046]],.016,c.light);
-   for(const s of [-1,1]){
-    cord([[s*.072,.633,.076],[s*.052,.488,.099],[s*.059,.36+s*.031,.109]],.006,cream);
-    orb(s*.059,.36+s*.031,.109,.007,.015,.007,brass)
-   }
-   cushion(0,.156,.069,.308,.127,.046,c.main);
-   for(const s of [-1,1])cord([[s*.148,.137,.088],[s*.091,.223,.09]],.006,c.light)
-  }else if(variant?.cut==='polo'){
-   for(const s of [-1,1])cord([[s*.091,.641,.026],[s*.125,.576,.067],[s*.061,.55,.097],[s*.008,.604,.067]],.018,c.light);
-  }else if(!variant){
-   orb(0,.376,.094,.063,.06,.004,cream);
-   for(let j=0;j<3;j++)cord(Array.from({length:13},(_,i)=>[(i-6)*.011,.328+j*.014+.009*sin(i*.51+j*.2),.101]),.005,j===2?c.dark:c.main)
-  }
- }else if(['jeans','shorts','skirt'].includes(sku)){
+ if(['jeans','shorts','skirt'].includes(sku)){
   const skirt=sku==='skirt',rise=sku==='jeans'?.841:skirt?.421:.36;
   if(skirt)bands([[0,.306,.119],[.017,.309,.124],[.053,.301,.121],[.212,.258,.091],[.33,.225,.068],[.39,.213,.065]],
    j=>j===1?c.light:c.main,56,.8,([x,y,z],a)=>[x*(1+.065*cos(12*a)),y+.006*sin(9*a),z+.014*cos(12*a)]);
@@ -237,4 +126,33 @@ export function folded19(color,pants,index){
  if(index===3&&!pants)cord(Array.from({length:19},(_,i)=>[.108*cos(i*PI/9),.042,-.147+.073*sin(i*PI/9)]),.016,c.dark);
  if(index===3)cushion(.226,0,.341,.073,.046,.008,cream,.54,9);
  return b.show()
+}
+
+// Use the very same cut, seams and folded cuffs as the fitted garment.
+// Preserve the bind-space print origin used by the rail batching shader.
+function rail35(sku,color,item){
+ const root=new T.Group(),wet=sku==='wetsuit35',d=palette(item?.sku||sku,color);
+ const main=new T.Color(d.main),gold=new T.Color(0xf1bf82),silver=new T.Color(0xbec9cd);
+ const lining=new T.Color(d.contrast&0xffffff);
+ function layer(slot,kind){
+  const A=catalogCut35(slot,kind,item),pos=A.pos.slice();
+  const g=new T.BufferGeometry(),rgb=new Float32Array(pos.length);
+  for(let i=0;i<A.dye34.length;i++){
+   const j=i*3,u=A.uv[i*2],lane=Math.floor(A.uv[i*2+1]*4);
+   if(!wet)pos[j+1]-=.862;
+   const c=A.dye34[i]===0||A.dye34[i]===3?main:lane===2?gold:lane===3?silver:lining;
+   const shade=(u%1)**1.75;
+   rgb[j]=c.r*shade;rgb[j+1]=c.g*shade;rgb[j+2]=c.b*shade
+  }
+  g.setIndex(new T.BufferAttribute(A.idx,1));
+  g.setAttribute('position',new T.BufferAttribute(pos,3));
+  g.setAttribute('normal',new T.BufferAttribute(A.nrm,3));
+  g.setAttribute('dye34',new T.BufferAttribute(A.dye34,1));
+  g.setAttribute('color',new T.BufferAttribute(rgb,3));
+  root.add(new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})))
+ }
+ layer('top',item?.cut||sku);
+ if(wet)layer('bottom','leggings');
+ root.name='City N Surf / '+(item?.sku||sku);
+ return root
 }
