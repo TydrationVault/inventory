@@ -1,3 +1,4 @@
+import {printCode17} from './city-gear17.js';
 // The game, guides and visitors share the 28-joint rig. Keep the authored
 // hand poses, outfit tints, sockets and premium designs in the same draw.
 import * as T from './three.js?v=18a1fb25';
@@ -48,7 +49,7 @@ export function coastProfile(body){
  profiles.set(body,result);return result;
 }
 
-const surfaceCode=`
+const surfaceCode=printCode17+`
 uniform sampler2D clothPalette;
 uniform vec4 clothTile;
 uniform vec3 base, accent;
@@ -64,6 +65,9 @@ const tintCode=`
  vec3 pigment=vMapUv.x>1.5?lining516*mix(vec3(1.),dye.rgb,.68):dye.rgb*dyeTone;
  // A second mapping stays in bind space. Flattened swatch UVs are still
  // used for logos and dye, but the fabric runs across the whole garment.
+ #ifdef CITY17
+   pigment=cityFabric17(pigment,tailorRest);
+ #endif
  vec2 weave=vec2(tailorRest.x+.67*tailorRest.z,tailorRest.y-.23*tailorRest.z);
  weave=fract(weave*vec2(1.44,1.81)+vec2(.51,.135));
  vec2 atTile=clothTile.xy+clothTile.zw*weave;
@@ -144,7 +148,7 @@ export function coastOutfit(slot,texture,defines,side,uniforms,pose,ornament){
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*(.68+.69*finish.b);')
    .replace('#include <opaque_fragment>',edgeCode+'\n#include <opaque_fragment>');
  };
- material.customProgramCacheKey=()=>'coastal-avatar-1';
+ material.customProgramCacheKey=()=>'coastal-avatar-17';
  return material;
 }
 

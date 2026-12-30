@@ -31,8 +31,8 @@ export const folk={
  coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[22,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
  mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[post689.x,6.36,post689.signZ],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
- rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x-.91,pierY+5.01,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
- rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[22,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
+ rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x-.46,2.88,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, Fetch, treats and adoption inside Salty Paws'},
+ rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[-43,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
 };
 const newcomers={
  dot:{x:dotX,z:dotZ,y:pierY,home:-PI/2,talk:1.75,beside:[prizes.x,prizes.z],label:'Dot  ·  Arcade',
@@ -143,7 +143,7 @@ function crew(env,onReady,town){
  // physical gap keeps the name clear even on a glancing approach.
  for(const [name,x,y,z,face,w,h] of [
   ['Marlow',marlowSpot.x,pierY+2.23,marlowSpot.z,-PI/2,1.24,.310],
-  ['Rosie',trainer149.x-.901,pierY+2.394,trainer149.z,trainer149.yaw,1.435,.334]
+  ['Rosie',trainer149.x-.46,2.26,trainer149.z,trainer149.yaw,1.435,.334]
  ]){
   const plate=new T.Group();plate.position.set(x,y,z);plate.rotation.y=face+PI;root.add(plate);
   plate.name=name+' • Quest sign';

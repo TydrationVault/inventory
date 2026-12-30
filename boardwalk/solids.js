@@ -1,3 +1,4 @@
+import {stores,fixtures} from './store-layout6817.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {restBases,restShades} from './coast-rest.js';
 import {amenitySolids,amenityRoofs} from './amenity-layout.js';
@@ -80,7 +81,15 @@ export default [
  ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*pierPlan.bench-.22,s*pierPlan.bench+.22,z-.83,z+.83,pierY,pierY+.95])) ,
  
  ...vaultBounds,
- [-66,66,-55,-27.42,0,14],
+ // Walk-in shops share the street floor. The glass, shared wall, shelving,
+ // counter tops and lintels block movement and camera rays at their true heights.
+ [-66,-32.7,-55,-27.42,0,14],[-12.3,66,-55,-27.42,0,14],
+ [-32.7,-12.3,-55,-44.4,0,5.8],
+ ...[-32.7,-22.5,-12.3].map(x=>[x-.10,x+.10,-44.5,-28.4,0,4.8]),
+ ...Object.values(stores).flatMap(({x})=>[
+  [x-5.1,x-1.5,-28.6,-28.4,0,4.8],[x+1.5,x+5.1,-28.6,-28.4,0,4.8]
+ ]),
+ ...fixtures.map(([l,r,t,b])=>[l,r,t,b,0,b-t<1.12?1.10:2.16]),
  // The horizontal rail is at one metre. Its end caps and uprights peak at 1.10.
  ...[-60.1,-36,-12.1,11.9,36,59.9].flatMap(x=>[
   [x-6,x+6,-17.64,-17.56,0,1,'street'],
@@ -127,6 +136,8 @@ export default [
 
 // Overhangs stop the camera and constrain jumps while leaving the floor clear.
 export const roofs=[
+ [-32.7,-12.3,-44.5,-28.5,4.8,6.08],
+ ...Object.values(stores).map(({x})=>[x-1.5,x+1.5,-28.7,-28.27,3.45,4.8]),
  ...amenityRoofs,
  // Lintel and corner knees only. Keep the space below the arch open.
  [-pierGate.span-.09,pierGate.span+.09,gz-.41,gz+.41,sill-.09,sill+2.71],

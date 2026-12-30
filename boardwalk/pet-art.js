@@ -430,7 +430,7 @@ export function petArt(breed,opts={}){
    if(dead||opts.signal?.aborted){release(exported.mesh);return false}
    release(active.mesh);active=exported;attach(active.belt);pivot.add(active.mesh);update(0,action);return true;
  }).catch(e=>{if(!dead)console.warn('Using built-in dog.',e.message);return false}):Promise.resolve(false);
- return {group,height,collar,update,dispose,ready,pad(out){
+ return {group,height,collar,update,dispose,ready,rig,tag,size,pad(out){
   // Keep the training hand under the live paw, including collar/breed scale.
   if(active.pad)return active.pad(out);
   return group.localToWorld(out.set(.092*size,.274*size,.54*size))

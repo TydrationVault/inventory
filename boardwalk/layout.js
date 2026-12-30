@@ -35,7 +35,12 @@ export const arcadePiles=[
 ];
 export const approachLamps=[11.02,19.02,27.02,37.02,43.12,48.32,62.02];
 const west=Math.PI/2,east=-west;
-export const market149=service(front,77,east),trainer149=service(trainerDeck.front,93,east);
+export const market149=service(front,77,east),trainer149={
+ ...service(-30.65,-39.9,0),
+ near(m,width,range){
+  return Math.abs(m.y)<.7&&Math.abs(m.x+30.65)<Math.min(width,1.26)&&m.z> -40.6&&m.z< -39.9+Math.min(2.45,range)
+ }
+};
 // Each station faces the catapult. Use its local frame for all approach
 // points, the raised footing, the presentation camera and the private stage.
 export const compassZ=109;
@@ -76,8 +81,7 @@ export function nearestGame(pos){
 }
 // Narrow slices keep corners of rotated booths navigable.
 export const fairSolids=[...attractions,
-  {...market149,width:3.56,depth:pierPlan.depth},
-  {...trainer149,width:5.9,depth:pierPlan.depth}
+  {...market149,width:3.56,depth:pierPlan.depth}
  ].flatMap(({id,x,z,c,s,width=4.5,depth=2.50})=>{
  const height=id===wheelStand.id||id===itemWheelStand.id?6.64:5.7;
  const out=[],n=Math.abs(s*c)<.01?1:depth>5?16:8;

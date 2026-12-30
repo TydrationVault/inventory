@@ -1,3 +1,4 @@
+import {shops17} from './shops17.js';
 import {tidalRush} from './tidal-runtime.js';
 import {buildSky683} from './sky683.js';
 import {quadSeats6812} from './quad-seat6812.js';
@@ -72,7 +73,7 @@ export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 // Anticipate the lamp and kiosks with a rounded clearance envelope.
 // The normal camera sweep still stops the lens at a real collision.
-const streetProps=boxes516.filter(street.cameraSolid).filter(([l,r,t,b,y,h])=>l<44&&r>0&&t< -1&&b> -38&&h>1.1);
+const streetProps=boxes516.filter(street.cameraSolid).filter(([l,r,t,b,y,h])=>l<44&&r> -60&&t< -1&&b> -45&&h>1.1);
 function plazaReach(a,end,length){
  let reach=length-.05;
  const dx=(end.x-a.x)/length,dy=(end.y-a.y)/length,dz=(end.z-a.z)/length;
@@ -303,7 +304,7 @@ function watchGraphics517(canvas,signal,fail,resume,timeout=10000){
 }
 
 import {waterSports673} from './water-sports673.js';
-export async function mountWorld({container,me,openWater673=()=>null,safeWindow676=()=>null,players=[],settings={},onMove=()=>{},send518=()=>false,onLaserBoard=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
+export async function mountWorld({container,me,openWater673=()=>null,safeWindow676=()=>null,players=[],shopRpc17=async()=>({data:[]}),settings={},onMove=()=>{},send518=()=>false,onLaserBoard=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
@@ -360,7 +361,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  // Signed heights identify the animation on the existing wire. Only a
  // real pickup, gate reset or dismount should snap a remote interpolator.
  const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='kayak'||pose==='rescue';
- const inMap518=p=>p.x>=(p.z>=0?-260.01:-124.01)&&p.x<=(p.z>=0?(p.z<=60.15?184.01:110.01):90.01)&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
+ const inMap518=p=>p.x>=(p.z>=0?-260.01:-124.01)&&p.x<=(p.z>=0?(p.z<=60.15?184.01:110.01):90.01)&&(p.z>=-27.35||p.x>=-32.7&&p.x<=-12.3&&p.z>=-44.5)&&p.z<=openSeaLimit+.01;
  let sentReset=0,spawning14=false,summon26;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
@@ -484,17 +485,19 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const wear=rec.wear={...(p.wear??p.avatar?.wear??rec.wear??{})};
   rec.bubble=wear.bubble;rec.striped=wear.rodskin==='Striped Rod';
   nameplate(rec);paintSpeech(rec);
-  const modelWear={...wear};
-  rec.model?.setMastery?.(cloth152(wear.back));
+  const city17=streetShop17?.gear(rec.id).filter(item=>item.shop==='city').map(({sku,color})=>({sku,color}))||[];
+  const modelWear={...wear};rec.pack17=city17.some(i=>['school','mini','surfpack','leather'].includes(i.sku));
+  if(rec.pack17)delete modelWear.back;
+  rec.model?.setMastery?.(rec.pack17?null:cloth152(wear.back));
   if(cloth152(modelWear.back))delete modelWear.back;
   for(const k of ['bubble','title','rodskin'])delete modelWear[k];
-  const avatar={...rec.avatar,wear:modelWear};
+  const avatar={...rec.avatar,wear:modelWear,city17};
   const serial=JSON.stringify(avatar);if(serial===rec.serial)return rec.load;
   rec.serial=serial;
   return rec.load=person(avatar,signal).then(obj=>{
    if(dead||rec.removed||serial!==rec.serial){dispose(obj.group);return}
    if(rec.model)dispose(rec.model.group);
-   obj.setMastery?.(cloth152(rec.wear.back));
+   obj.setMastery?.(rec.pack17?null:cloth152(rec.wear.back));
    rec.model=obj;rec.pivot.add(obj.group)
   })
  }
@@ -630,7 +633,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
- let tidal,nudge25,water673,launch674,mobility682,sky683;
+ let streetShop17,tidal,nudge25,water673,launch674,mobility682,sky683;
  // Send only the activity category. A shooter never receives the player's
  // dialog, inventory, score or quest progress. Local protection takes effect
  // synchronously, even when a burst and opening a dialog cross in flight.
@@ -643,7 +646,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    lastSafe676=safe;refreshSafe676=now+2000
   }
  }
- const self517={celebration658:()=>vaultStation?.legendaryNear?.(m),get nudge25(){return nudge25},get kind(){return player?.kind},get wet(){return !!surf?.wet},get cape(){return hasCape(player?.wear)},
+ const self517={celebration658:()=>vaultStation?.legendaryNear?.(m),get nudge25(){return nudge25},get kind(){return player?.kind},get wet(){return !!surf?.wet},get cape(){return (!player?.pack17&&hasCape(player?.wear))},
   get dog(){const g=town?.dogs?.mine;return !!g?.visible&&!!g.position&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<4},
   get busy(){return !!(room||current||tour||paused||arcade||town?.entering||window.hall516?.inside)},demo:request=>vaultStation?.demo(request)??false,rare:q=>vaultStation?.dance(q,false)??-1};
  function say(id,text){
@@ -1172,6 +1175,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }
    syncSafety676(now);water673?.update(dt);launch674?.update(dt);
    let [x,z,dx,dy,jog,jump]=input.poll(dt,mobility682?.driving()?'road682':surf.patrol.vehicle,surf.patrol.state?.boardStep);
+   streetShop17?.tick(dt);
    tidal?.update(dt,x,z,jump);
    if(tidal?.busy())x=z=dx=dy=jump=jog=drive=0;
    if(mobility682)yaw=mobility682.step(dt,x,z,jump,yaw);
@@ -1207,7 +1211,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     clamp((m.z-room.overlook+1.32)/.72,0,1)*clamp((-Math.cos(yaw)-.48)/.4,0,1):0;
    // The promenade, beach path, steps and pier form one open sightline.
    // Allow either heading, and carry a raised gaze through a sidestep.
-   const plaza516=!room&&Math.abs(m.x-22)<12&&m.z< -11;
+   const plaza516=!room&&m.x>-55&&m.x<-11&&m.z< -11;
    const centralWalk=!surf.wet&&Math.abs(m.x)<23;
    const outerPier674=centralWalk&&m.z>91;
    const lookUp=!surf.patrol.riding&&!room&&(centralWalk||plaza516||!surf.wet&&pitch<-.14);
@@ -1237,7 +1241,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    // Spend the five-foot boost over one normal jump. A low ceiling,
    // a landing, water, or a solid wall consumes any blocked distance.
    const air=player.air;
-   const ready=hasCape(player.wear)&&!paused&&!current&&!tour&&!arcade&&!town?.entering&&surf.pose==='idle';
+   const ready=(!player.pack17&&hasCape(player.wear))&&!paused&&!current&&!tour&&!arcade&&!town?.entering&&surf.pose==='idle';
    if(tookOff){
     m.jump=(m.jump+1)%10000;
     air.glide=ready
@@ -1413,7 +1417,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(Math.abs(offset)>.001){
     B.x+=c*offset;B.z+=s*offset;D.x+=c*offset;D.z+=s*offset
    }
-   if(!room&&!surf.wet)street.gateEye688(D,B,radius);
+   if(!room&&!surf.wet){street.gateEye688(D,B,radius);street.shopEye6817(D,B)}
    // The ATV overpass has a second, lower camera clearance.
    if(!room&&p.x< -64&&p.z<48&&D.y<3.32){
     const [u,v]=bridgeUV(p.x,p.z);
@@ -1685,6 +1689,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   };
   mobility682=quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812));
   tidal=tidalRush({...sports674,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
+  streetShop17=shops17({...sports674,attach,canvas,cam,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   sky683=buildSky683(root,signal,scene);
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena});
@@ -1697,7 +1702,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=support(m.x,m.z,m.y)?.[0]??m.y;
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
+   streetShop17,tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;

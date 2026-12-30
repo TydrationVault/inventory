@@ -21,7 +21,7 @@ function serviceCamera(arc){
  const [x,z]=arc.at(0,-.7);
  return shot(x,pierY+1.67,z,arc.yaw,7.62,.99,5.4)
 }
-const trainer=serviceCamera(petArc);
+const trainer=shot(petArc.x,.956,petArc.z,.24,3.42,.96,2.7);
 const angler=shot(counter.x+.28,pierY+1.14,counter.z,-pi/2,6.1,1.35,5.3);
 const stage=shot(vaultCenter.x,pierY+2.45,vaultCenter.z,vaultCenter.yaw,10.3,2.4,9.4);
 const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim at a bottle with the left stick or D-pad. Tap {A} once to toss.':touch?'Aim with your left thumb. Swipe up on the right when the dot meets a bottle top.':'Aim the swaying dot at a bottle top and release over it.'):
@@ -41,11 +41,11 @@ export const tourStops=[
   'Find Coco between the pier and Surf School. Buy a cup and press Drink within 3 minutes. Boost your speed, swimming or jump for 2 minutes.',
   shot(22,2.1,11.8,0,11.1,1.65,8.8),'From 10 tickets'),
  stop('trainer','Pet Trainer','Meet your dog',
-  'Find the trainer across from Laser Challenger. Finish the adoption lesson and preview the five breeds. Use My dogs to dismiss or retrieve your dog for free.',
+  'Find Rosie inside Salty Paws on Shore Street. Finish the adoption lesson and preview the five breeds. Use My dogs to dismiss or retrieve your dog for free.',
   trainer,'7,500 tickets'),
  stop('lessons','Pet Trainer','Teach four commands',
-  'Walk a few steps, select your dog, check its status and feed it. Learn Sit, Shake, Spin and Lie Down. Use each command three times, eight seconds apart. Return after the one-minute break.',
-  {...trainer,yaw:petArc.yaw-.25,range:7.5,rise:1.49},'280 tickets per dog'),
+  'Walk a few steps, select your dog, check its status and feed it. Learn Sit, Shake, Spin and Lie Down, then try Fetch with a toy from Salty Paws. Use each command three times, eight seconds apart. Return after the one-minute break.',
+  {...trainer,yaw:petArc.yaw+.39,range:3.86,rise:1.19},'280 tickets per dog'),
  stop('rings','Carnival · Expert','Ring Toss',
   (pad,touch)=>shotAction(pad,touch,'rings')+' Two misses end the round. Hit all nine for +15. Replay in 10 seconds.',
   kiosk('rings'),'10 / 20 / 30 tickets'),
@@ -110,14 +110,17 @@ export const tourStops=[
   'Walk up to the FREE sign. Inside, change clothes at the wardrobe, rest your dog on its bed and open My Vault to decorate. Frame an item on a wall or display it in 3D on a table.',
   shot(43,2.55,-28,0,10.8,2.1,11.2),'Free home'),
  stop('arena','Shore Street · The Arena','Take a ringside seat',
-  'Step through the doors between the Starter Home and the Beach House. Meet Coach Rook, challenge another fighter or watch from the stands.',
-  shot(22,4.1,-27.5,0,16.2,.64,14.6)),
+  'At the far left end of Shore Street, step through the doors beside Salty Paws. Meet Coach Rook, challenge another fighter or watch from the stands.',
+  shot(-43,4.1,-27.5,0,16.2,.64,14.6)),
+ stop('citySurf','Shore Street · Shops','Find a new look',
+  'Step inside Salty Paws for pet care and toys or City N Surf for clothing and backpacks. Choose a color, add items to your cart and pay at the back counter.',
+  shot(-22.5,3.37,-28.5,0,14.2,.82,20.46)),
  stop('villa','Shore Street · Level 3','Visit the Beach House',
   'Tour three bedrooms, 40 displays and the pool terrace. Take the stairs to the gallery and ocean balcony. Once you own it, open Guests & privacy to invite friends over.',
   shot(0,6.6,-30,0,24,1.4,11.5)),
  stop('cottage','Shore Street · Level 2','Set up a boombox',
   'Walk through two bedrooms, 15 displays and the balcony. Buy a boombox from Pip. In your own home, choose Home, choose Home shelves and place it. Paste a YouTube link you have permission to play.',
-  shot(-43,3.6,-28,0,13.4,2.6,13.25)),
+  shot(22,3.6,-28,0,13.4,2.6,13.25)),
  stop('play','Back at the entrance','Where to first?',
   'Turn on Tutorials for arrows, or turn it off to see a yellow check above your quest giver. Choose Map to track a stop, find rentals or replay this tour. Select the player count to see who’s here. Use Chat to invite a friend to play.',
   {...gate,range:15.2,rise:5.7})
@@ -132,7 +135,7 @@ function frame(s,camera,phase){
  // A tall phone can ask for a 16m camera boom. Keep it on the open
  // walkway, in front of the facing row of booths.
  const row=Math.abs(s.x)<=9&&s.z>=66&&s.z<98;
- const r=Math.min(s.z>=101&&s.z<=118?11.3:row?Math.abs(s.x)+4.2:s.key==='villa'?24.8:Infinity,base*(compact?1.22:1));
+ const r=Math.min(s.z>=101&&s.z<=118?11.3:row?Math.abs(s.x)+4.2:s.key==='villa'?24.8:s.key==='trainer'||s.key==='lessons'?5.2:Infinity,base*(compact?1.22:1));
  const a=s.yaw+phase*.105,h=s.rise+.14*(r-s.range);
  const pitch=Math.atan2(h,r)+(compact?.171:.125);
  return [s.x+r*Math.sin(a),s.y+h,s.z+r*Math.cos(a),a,pitch]

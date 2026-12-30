@@ -318,11 +318,11 @@ function cottage(b,sign){
  for(let i=0;i<26;i++)b.box(-6.736,4.4+i*.212,-9.385,1.396,.026,1.405,'stone:#bd805a');
  b.box(-6.736,9.683,-9.385,1.623,.267,1.671,sandstone);
  for(const s of S)b.tube(-6.736+s*.321,9.73,-9.385,-6.736+s*.321,10.246,-9.385,.218,.272,oak,8);
- garden(b,8.51,stoops[2],sign)
+ garden(b,7.79,stoops[2],sign)
 }
 function villa(b,sign){
  mansionEntry(b,stoops[3]);
- garden(b,10.54,stoops[3],sign)
+ garden(b,9.60,stoops[3],sign)
 }
 export function buildHome(kit,tier,lot,streetZ,deck,signOffset){
  const parent=lot;

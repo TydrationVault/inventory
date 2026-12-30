@@ -130,7 +130,7 @@ function fightNight(f){
 }
 
 function facade(scene){
- const f=group(scene,22,0,-27.48),{shell:b,lights:e,finish}=arenaFront(f);
+ const f=group(scene,-43,0,-27.48),{shell:b,lights:e,finish}=arenaFront(f);
  const door=slidingLeaves(f);
  f.userData.door=door;door.position(0);
  // A real opening and recessed lobby behind the leaves, rather than
@@ -2353,7 +2353,7 @@ export function arenaFacade(env){
  }
  function approach(dt){
   const p=env.m;
-  const open=!!arrival||(p.z<(opening?-21.85:-22.85)&&Math.abs(p.x-22)<(opening?4.8:4.05)&&p.z>-28.2);
+  const open=!!arrival||(p.z<(opening?-21.85:-22.85)&&Math.abs(p.x+43)<(opening?4.8:4.05)&&p.z>-28.2);
   if(open!==opening){opening=open;mechanism(open)}
   const next=cut(aperture+(open?1:-1)*dt/.575,0,1);
   if(next!==aperture)building.userData.door.position(aperture=next);
@@ -2361,9 +2361,9 @@ export function arenaFacade(env){
   const a=arrival;
   a.t=Math.min(1,a.t+dt/a.duration);
   const u=a.t*a.t*(3-2*a.t),q=player.pivot;
-  const x=a.origin.x+(22-a.origin.x)*Math.min(1,u*1.6);
+  const x=a.origin.x+(-43-a.origin.x)*Math.min(1,u*1.6);
   const z=a.origin.z+(-28.685-a.origin.z)*u;
-  q.position.set(x,a.origin.y,z);q.rotation.y=pi+Math.atan2(a.origin.x-22,Math.max(.05,a.origin.z+28.685))*(1-u);
+  q.position.set(x,a.origin.y,z);q.rotation.y=pi+Math.atan2(a.origin.x+43,Math.max(.05,a.origin.z+28.685))*(1-u);
   a.speed=a.distance*6*a.t*(1-a.t)/a.duration;
   if(a.t===1){
    q.position.copy(a.origin);q.rotation.y=a.yaw;arrival=null;
@@ -2373,9 +2373,9 @@ export function arenaFacade(env){
  function start(){
   if(observer||inside||ended||!api||arrival)return;
   // Reconnect and duel returns have no exterior walk-in.
-  if(env.m.z>=-22||Math.abs(env.m.x-22)>4.2)return enterHall();
+  if(env.m.z>=-22||Math.abs(env.m.x+43)>4.2)return enterHall();
   if(globalThis.BWActivities?.deny('arena',line=>typeof BWK!=='undefined'&&BWK.api?.say?.(line)))return;
-  const origin=player.pivot.position.clone(),distance=Math.hypot(origin.x-22,origin.z+28.685);
+  const origin=player.pivot.position.clone(),distance=Math.hypot(origin.x+43,origin.z+28.685);
   arrival={origin,distance,duration:cut(distance/5,.41,1.248),t:0,speed:0,yaw:player.pivot.rotation.y};
   holdDoor(true)
  }

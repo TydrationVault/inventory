@@ -1,3 +1,4 @@
+import {fit17,plan17} from './city-gear17.js';
 import {anatomy5165} from './anatomy5165.js?v=519c85d9ec';
 import {portrait5165} from './portrait5165.js?v=519c85d9ec';
 import {hairChoices} from './hair.js?v=18a1fb25';
@@ -2230,6 +2231,7 @@ const tailoring7=(()=>{
 })();
 
   async function dress(v, av, pri, signal) {
+    av=plan17(av);
     await list(signal); signal?.throwIfAborted(); const my = v.run = (v.run || 0) + 1, p = plan(av); if (v.pic) BELOW.forEach(k => delete p.parts[k]); for(const [slot,k] of Object.entries(p.parts))if(/^(?:face\/|hair$|facial$)/.test(slot)&&!k.startsWith("premium/"))delete p.parts[slot];
     const need = Object.entries(p.parts);
     const get = (k, x) => { signal?.throwIfAborted(); const e = LIST[k]; return file(e.file || k + ".glb", !!e.skin, pri + x, signal); };
@@ -2252,7 +2254,7 @@ const tailoring7=(()=>{
       style516(v,av);
       v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
-      fitMidriff(v,B);anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)tailoring7(item);outfitSurface10(v);portrait5165(v);
+      fitMidriff(v,B);anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)tailoring7(item);outfitSurface10(v);portrait5165(v);if(Array.isArray(av?.city17)&&av.city17.length)fit17(v.cfg,av);
       v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }

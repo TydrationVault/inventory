@@ -118,7 +118,7 @@ export function guardScene(scene,signal){
    }
    return
   }
-  const owner=name==='Rotating Fresnel lens'?'West Lighthouse':
+  const owner=/^(Salty Paws|City N Surf)/.test(name)?'Street shops • shared partition':name==='Rotating Fresnel lens'?'West Lighthouse':
    name.startsWith('Starling')?'Fishing launch · Starling':
    name.startsWith('Shelter •')?'Shelter '+x:
    name.startsWith('Promenade •')?name:name.split(' • ')[0];

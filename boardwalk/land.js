@@ -64,7 +64,8 @@ export function surface(x,z,level=0){
  // The beach continues to the west hairpin. Riders and people stepping
  // off the same bike must agree on the sand and both bridge layers.
  if(!Number.isFinite(x+z)||x>(z>=0?184:90)||x<(z>=0?-259.9:-124)||Math.abs(x)>sidewalkEdge&&z<curbZ||z>143.34)return null;
- if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
+ if(z< -27.33)return z>=-44.5&&x>=-32.7&&x<=-12.3?[0,'street']:null;
+ if(z< -26.25&&Math.abs(x+43)<8.84)return null;
  if(post689.onSteps(x,z))return [2.65*(post689.foot-z)/5.4,'wood'];
  if(x>=-54.1&&x<=-44.6&&z>=55&&z<=63)return [.86,'wood'];
  if(fishingDeck(x,z))return [pierY,"wood"];
@@ -181,6 +182,7 @@ function intersects(x,z,box,r){
 // Ground navigation and pets call valid with no height. Only a jumping
 // player or one already standing on the prop can move across a raised top.
 export function valid(x,z,feet=-Infinity,height=1.7,cycling=false){
+ if(cycling&&z< -27.33)return null;
  const surfaceHere=walkSurface(x,z,feet);
  const y0=Math.max(feet,surfaceHere?.[0]??-Infinity);
  if(railBlocks(x,z,y0))return null;
@@ -248,7 +250,7 @@ export function recoverShore150(p){
  }
  // A stale beach or pier save can now be over water. Search for dry ground
  // on the matching level, then use the existing welcome slots.
- if(p.z>=-30&&p.z<=147&&p.x>=(p.z>=0?-260:-125)&&p.x<=(p.z>=0?184:90)){
+ if(p.z>=-45&&p.z<=147&&p.x>=(p.z>=0?-260:-125)&&p.x<=(p.z>=0?184:90)){
   const up=p.z>60+coastRise689(p.x)||p.y>=1.75;
   for(let i=1;i<=42;i++)for(let j=0;j<24;j++){
    const x=p.x+i*.3*Math.cos(j*Math.PI/12),z=p.z+i*.3*Math.sin(j*Math.PI/12);
@@ -333,6 +335,17 @@ export function gateEye688(focus,eye,radius){
  const gap=Math.max(0,z-high,low-z);
  const q=Math.min(1,Math.max(0,(3.35-gap)/2.6));
  eye.y+=(sill-.68-eye.y)*q*q*(3-2*q)
+}
+// Lower the chase camera under the transom as the sight line crosses a
+// shop threshold. Release it toward ceiling height deeper in the aisle.
+export function shopEye6817(focus,eye){
+ if(focus.x<-32.8||focus.x>-12.2||focus.y>4.4||focus.z>-24.5)return;
+ const far=Math.min(focus.z,eye.z),near=Math.max(focus.z,eye.z);
+ const gap=Math.max(0,-28.5-near,far+28.5);
+ const k=clamp(1-gap/3.65,0,1);
+ const ceiling=4.44-1.38*k*k*(3-2*k);
+ const a=clamp((-24.5-focus.z)/3.65,0,1);
+ eye.y+=(Math.min(ceiling,eye.y)-eye.y)*a*a*(3-2*a)
 }
 export function fraction(a,b,pad=.13,under=false){
  const x0=Math.min(a.x,b.x)-pad,x1=Math.max(a.x,b.x)+pad;

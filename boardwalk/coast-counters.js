@@ -1,7 +1,7 @@
 import {pierY} from './promenade-layout.js';
 // The three starboard shops use the same metre origins as gameplay. Local
 // +Z is always the aisle. The outside faces of all rear walls end at -2.50.
-import {market149,trainer149} from './layout.js?v=0728212e06';
+import {market149} from './layout.js?v=0728212e06';
 import {counter} from './dock.js?v=7f56554600';
 
 const pi=Math.PI,sides=[-1,1];
@@ -399,177 +399,6 @@ function tradingPost(kit){
 }
 
 // ROSIE'S KENNEL
-function paw(b){
- b.ball(0,-.056,0,.143,.091,.034,brass,9);
- for(const s of sides){
-  b.ball(s*.064,.094,0,.047,.071,.032,brass,7);
-  b.ball(s*.167,.023,0,.042,.06,.031,brass,7)
- }
-}
-function kennelRoof(b){
- // An open, full-span boat-house truss. Only the four corner piers
- // reach the deck. 82 cm of canopy projects over the service line.
- const run=2.845,ridge=4.538,edge=3.237,angle=Math.atan((ridge-edge)/run)
- const panel=Math.hypot(run,ridge-edge),z0=-2.467,z1=.806,depth=z1-z0,mid=(z1+z0)/2
- b.caster(true)
- for(const s of sides)b.box(s*run/2,(ridge+edge)/2,mid,panel,.107,depth,'shingle:#108787',0,0,-s*angle)
- b.caster(false)
- b.box(0,ridge+.059,mid,.153,.121,depth+.044,copper)
- for(const s of sides){
-  const slope=-s*angle
-  for(let j=0;j<=6;j++){
-   const u=j*run/6,y=ridge-u*Math.tan(angle)
-   b.box(s*u,y+.061,mid,.026,.034,depth+.009,brass,0,0,slope)
-  }
-  for(const z of [-2.35,-1.75,-1.149,-.566,-.02,.539,.755]){
-   b.box(s*run/2,(ridge+edge)/2-.118,z,panel+.05,.138,.092,z===.755?sand:oak,0,0,slope)
-  }
-  for(const z of [-2.345,-.111]){
-   b.box(s*2.738,1.582,z,.193,3.164,.197,oak)
-   b.box(s*2.738,.277,z,.241,.463,.245,sea)
-   for(const y of [.099,.53,2.691,2.762,3.076])b.box(s*2.738,y,z,.247,.054,.259,brass)
-   b.box(2.438*s,2.84,z,.903,.102,.125,cedar,0,0,-s*.792)
-  }
-  b.box(s*2.741,3.071,mid,.191,.205,depth+.036,teal)
-  b.box(s*2.741,2.976,mid,.199,.046,depth+.055,brass)
-  b.box(s*2.88,3.158,mid,.076,.145,depth+.09,sand)
-  // Fan struts and a carved gable fascia leave a view across the bay.
-  for(const u of [.67,1.48,2.19]){
-   const h=4.354-.443*u
-   b.tube(s*.112,3.332,.631,s*u,h,.631,.046,.052,pine,6)
-  }
-  b.box(s*run/2,(ridge+edge)/2,.833,panel+.057,.212,.106,sand,0,0,slope)
-  b.box(s*run/2,(ridge+edge)/2,.898,panel+.09,.043,.036,copper,0,0,slope)
-  b.box(s*2.73,2.807,.179,.089,.922,.112,oak,.879)
-  b.repeat('Training yard lanterns',s*2.437,2.638,.675,0,lamp,1.343)
-  b.box(s*2.437,2.96,.697,.103,.325,.089,navy)
-  b.box(s*1.775,3.366,.756,.092,.604,.105,cedar)
- }
- b.box(0,3.217,.685,5.718,.196,.224,sea)
- b.box(0,3.368,.686,5.309,.08,.197,pine)
- for(const [r,m,z] of [[.436,brass,.846],[.396,navy,.872]])b.tube(0,3.876,z-.092,0,3.876,z,r,r,m,30)
- b.repeat('Kennel paw seals',0,3.867,.901,0,paw,1.562)
- board(b,'PET TRAINER',0,3.075,.912,4.254,.699,'#085659')
- for(const s of sides){
-  b.tube(s*.47,2.71,.864,s*.47,2.549,.864,.015,.015,brass,6)
-  b.box(s*.47,2.547,.852,.086,.087,.051,navy)
- }
-}
-function yardPanel(b){
- for(const y of [.209,.543])b.box(0,y,0,1.161,.097,.102,teal)
- for(let i=-3;i<=3;i++){
-  const x=.156*i
-  b.box(x,.391,.057,.106,.648,.058,sand)
-  b.box(x,.712,.057,.075,.075,.059,sand,0,0,pi/4)
- }
- b.box(0,.115,.085,1.128,.09,.04,sea)
-}
-function yardCone(b){
- b.box(0,.025,0,.234,.05,.234,navy)
- b.tube(0,.05,0,0,.351,0,.103,.028,tomato,10)
- b.tube(0,.184,0,0,.243,0,.074,.06,sand,10)
-}
-function kennelRack(b){
- // Peg rack with woven leads. Each one curves round a spindle and
- // finishes in a folded loop with a brass snap.
- b.box(0,2.183,-2.237,2.793,.205,.074,oak);
- const tints=['fabric:#d84141','fabric:#ffd05e','fabric:#35bfea','fabric:#ff7794'];
- for(let i=0;i<4;i++){
-  const x=-1.194+.254*i,y=2.182,h=1.342+.114*(i%3),t=tints[i];
-  b.tube(x,y,-2.227,x,y,-2.109,.031,.039,brass,7);
-  b.torus(x,y,-2.151,.067,.018,t,0,0,0,10);
-  b.box(x+.041,(y+h)/2,-2.149,.043,y-h,.036,t);
-  b.box(x-.038,.5*(y+h+.115),-2.149,.033,y-h-.115,.036,t);
-  b.torus(x-.038,h+.113,-2.15,.036,.009,brass,0,0,0,8);
-  b.box(x+.041,h,-2.153,.056,.061,.044,brass)
- }
-
- // Collar cubbies and toy shelves on the opposite side.
- for(const y of [1.097,1.517,1.941])b.box(.924,y,-2.086,.919,.065,.435,pine);
- for(const x of [.457,1.399])b.box(x,1.513,-2.113,.056,.903,.386,cedar);
- for(let j=0;j<3;j++){
-  const x=.641+j*.289;
-  for(let i=0;i<2;i++){
-   const y=1.176+i*.118;
-   b.tube(x,y,-2.029,x,y+.091,-2.029,.119,.119,tints[(i+j)%4],12);
-   b.box(x,y+.044,-1.911,.074,.06,.019,brass)
-  }
-  b.ball(x,1.681,-2.043,.124,.124,.124,tints[(j+1)%4],9);
-  b.torus(x,1.681,-2.043,.12,.011,sand,0,.433,0,12)
- }
-}
-function biscuit(b){
- b.box(0,0,0,.212,.052,.046,'paint:#ffe5aa');
- for(const x of [-.101,.101])for(const y of [-.025,.025])
-  b.ball(x,y,0,.034,.038,.024,'paint:#ffe5aa',6)
-}
-function kennel(kit){
- const b=kit.build('Pet Trainer • Rosie’s open agility pavilion',trainer149.x,pierY,trainer149.z)
- kennelRoof(b)
- // Completely open on three sides. A run of white pickets wraps the
- // perimeter, with a clear view of the play court through the front.
- for(let i=0;i<18;i++)b.box(0,.016,-2.317+i*.128,5.84,.032,.123,i%4?oak:pine)
- for(const s of sides){
-  for(const z of [-.682,-1.806])b.repeat('Agility yard • pickets',s*2.832,.038,z,s*pi/2,yardPanel)
-  b.box(s*2.788,.801,-1.212,.121,.074,2.287,pine)
- }
- for(let i=-2;i<=2;i++)b.repeat('Agility yard • pickets',1.105*i,.038,-2.385,0,yardPanel,.956)
- b.box(0,.772,-2.352,5.61,.087,.119,pine)
- b.box(0,.042,-1.162,2.621,.02,2.301,'rubber:#137d7c')
- for(const s of sides){
-  b.box(s*1.267,.055,-1.152,.032,.005,2.197,gold)
-  b.box(0,.055,-1.151+s*1.095,2.568,.005,.032,gold)
- }
- // Slender open shelving with old brass hooks replaces the rear wall.
- for(const x of [-1.36,.412,1.436]){
-  b.box(x,1.52,-2.257,.071,1.562,.084,cedar)
-  b.box(x,2.31,-2.257,.095,.071,.106,brass)
- }
- kennelRack(b)
- for(let j=0;j<4;j++)b.repeat('Amber weave cones',1.513+j*.314,.04,-.338-(j%2)*.29,0,yardCone,1.236)
- for(const s of sides){
-  b.box(1.99+s*.603,.793,-1.374,.069,1.456,.079,sea)
-  b.box(1.99+s*.603,.091,-1.374,.147,.11,.586,brass)
-  b.ball(1.99+s*.603,1.555,-1.374,.086,.086,.086,brass,8)
- }
- b.torus(1.99,1.064,-1.374,.577,.067,tomato,0,0,0,28)
- b.torus(1.99,1.064,-1.316,.53,.026,sand,0,0,0,28)
- for(let j=0;j<8;j++){
-  const a=j*pi/4
-  b.box(1.99+.569*Math.cos(a),1.064+.569*Math.sin(a),-1.372,.147,.121,.139,j%2?sand:brass,0,0,a)
- }
- // Bring the bolstered bed out from behind the counter.
- const bedX=-1.98,bedZ=-.524
- b.ball(bedX,.189,bedZ,.684,.152,.463,'fabric:#ea5c49',15)
- b.ball(bedX,.261,bedZ,.561,.114,.408,sail,14)
- for(const s of sides)b.ball(bedX+s*.55,.298,bedZ,.131,.198,.426,'fabric:#bc4748',9)
- b.ball(bedX,.358,bedZ-.312,.541,.199,.168,'fabric:#e85a4b',10)
- b.repeat('Dog biscuits',bedX,.381,bedZ+.092,.52,biscuit,1.067)
- // A recessed treat shop at the back of the left wing keeps the
- // demonstration, cone lane, hoop and bed readable from the promenade.
- const X=-2.024,Z=-1.608
- b.box(X,.52,Z,1.214,.94,.624,sea)
- for(let i=-4;i<=4;i++)b.box(X+i*.134,.51,Z+.329,.129,.8,.036,i%2?mint:teal)
- b.box(X,.129,Z+.029,1.259,.154,.693,navy)
- b.box(X,1.015,Z,1.311,.117,.718,pine)
- b.box(X,.927,Z,1.289,.052,.69,brass)
- b.repeat('Kennel paw seals',X,.594,Z+.358,0,paw,1.254)
- for(let i=0;i<3;i++){
-  const x=X+(i-1)*.371,y=1.394+i*.063
-  b.tube(x,1.07,Z,x,y,Z,.138,.153,[tomato,teal,navy][i],12)
-  b.tube(x,y,Z,x,y+.055,Z,.157,.112,sand,12)
-  b.ball(x,y+.061,Z,.039,.033,.039,brass,7)
-  b.repeat('Dog biscuits',x,1.243,Z+.144,0,biscuit,.79)
- }
- // Pennants on a slack rear line stay behind the trainer's silhouette.
- const flag=t=>[-2.65+5.3*t,2.951-.402*Math.sin(pi*t),-2.335]
- for(let i=0;i<13;i++){
-  b.tube(...flag(i/13),...flag((i+1)/13),.012,.012,cord,5)
-  const [u,v,w]=flag((i+.5)/13)
-  b.tri(flag((i+.106)/13),[u,v-.302,w+.029],flag((i+.894)/13),[gold,tomato,sail,teal][i%4])
- }
- const group=b.finish();group.rotation.y=trainer149.yaw;return group
-}
 function barrelRoof(b){
  const p=(j,z,offset=0)=>{const t=(j-7)*pi/22;return [1.604*Math.sin(t),1.625+1.604*Math.cos(t)+offset,z]};
  b.caster(true);
@@ -694,5 +523,5 @@ function baitShed(kit){
 }
 
 export function buildCounters(kit){
- return [tradingPost(kit),kennel(kit),baitShed(kit)]
+ return [tradingPost(kit),baitShed(kit)]
 }

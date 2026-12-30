@@ -61,7 +61,7 @@ export function actions(v,r,group){
   const tide=group.userData.tide14;
   const nudge25=group.userData.recoil669||group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
   const mount=group.userData.mount673;
-  const surfing=group.userData.rushPose6816||mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const surfing=group.userData.fetch17||group.userData.rushPose6816||mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -232,6 +232,10 @@ export function actions(v,r,group){
     }
    }
    return
+  }
+  if(group.userData.fetch17){
+   k=1;const {lift,reach}=group.userData.fetch17;
+   arm("Right",[-.30,1.06+.53*lift,.286+.30*reach-.29*lift],[0,.34*lift,1],.93,Y);return
   }
   if(group.userData.cycle682){
    // Work entirely in chassis space. The avatar pivot and frame use the same

@@ -221,8 +221,8 @@ function stencil(canvas,colors){
 // Each junction has one frame, one solid and one blade stack. The far
 // face reads from the other curb, so derive arrows from world X on both.
 export function streetDirections(x,side){
- const town=x<0?[['Cottage',-43,1],['Beach House',0,0],['The Arena',22,2]]:
-  [['Beach House',0,0],['The Arena',22,2],['Studio',43,1]];
+ const town=x<0?[['The Arena',-43,2],['Salty Paws',-27.6,1],['City N Surf',-17.4,0]]:
+  [['Beach House',0,0],['Cottage',22,1],['Starter Home',43,2]];
  const sea=x<0?[['Pier & Vault',0,0],['Marina',-46,1],['ATV Rentals',-69,2]]:
   [['Surf & Mack',42.8,2],['Beach Rentals',22,1],['Pier & Vault',0,0]];
  return (side>0?town:sea).map(([label,at,tint])=>[label,Math.sign(at-x)*side,tint])

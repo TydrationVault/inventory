@@ -393,11 +393,16 @@ export async function person(avatar,signal,visitor=false){
   const tex=A.img?new T.Texture(A.img):new T.DataTexture(new Uint8Array([238,238,238,255]),1,1);
   tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
   const finish=x.design516==='P059'||x.k==='premium/royal-velvet-coat'?{VELVET659:1}:{};
+  if(x.city17)finish.CITY17=1;
   const mat=coastOutfit(slot,tex,{...(slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{}),...(['top','bottom','hat','shoes'].includes(slot)?{WEAVE:1}:{}),...finish},e.twoSided?T.DoubleSide:T.FrontSide,{
     lining516:{value:new T.Vector3(...cfg.c.shirtColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255))},
     time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
     bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:LAYER[slot]||0}
   },vs,fs);
+  if(x.city17){
+   const d=x.city17;
+   Object.assign(mat.uniforms,{cityColor:{value:new T.Vector3(...d.color)},cityContrast:{value:new T.Vector3(...d.trim)},cityCode:{value:new T.Vector2(d.id,d.slot)}})
+  }
   if(slot==='bottom'&&A.skin&&/^(?:mini|long)?skirt(?:-|$)/.test(x.k.split('/')[1])){
    const names=Array.from(A.joints,j=>A.names[j].split(':').pop());
    const bones={PELVIS:'Hips',LTHIGH:'LeftUpLeg',RTHIGH:'RightUpLeg',LSHIN:'LeftLeg',RSHIN:'RightLeg'};
@@ -436,9 +441,10 @@ export async function person(avatar,signal,visitor=false){
  const capeTilt=group.matrix.clone();
  // The Mastery Cape is a separate procedural mesh. Toggle it on this
  // rig immediately, even if the rest of a new outfit is still loading.
- let cloth=null,wearingMastery=['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Tidal Sovereign Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
+ const packed17=cfg.parts.some(x=>x.slot==='back'&&x.k.startsWith('city/'));
+ let cloth=null,wearingMastery=!packed17&&['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Tidal Sovereign Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
  function setMastery(on){
-  wearingMastery=on===true?"Mastery Cape":on;
+  wearingMastery=packed17?false:on===true?"Mastery Cape":on;
   if(!on&&cloth)cloth(null)
  }
  const anchor={mantle10:true,slot:'back',e:{bone:'Spine2'}};

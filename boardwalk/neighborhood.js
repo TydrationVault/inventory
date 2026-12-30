@@ -23,13 +23,13 @@ const keys=['','starter','cottage','beach_house'];
 // late joiner. No private interior position is sent over the street channel.
 import {bikeLaunch} from './coast-rest.js';
 export const tourHeight=-4;
-const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
+const sx=[0,43,22,0],sy=[0,0,0,penthouseDeck],sz=-36;
 export const points={
  snacks64:[-19.4,-4.7],souvenirs64:[44,-4.7],telescope64:[28,-2.8],volley64:[-36.5,16.5],
  atvTrack64:circuit[0],light64:[lightStation.x-7,lightStation.z],
- arena:[22,-26.2],kaiGuide:meetKai,mackGuide:post689.approach,tidal:[100,30.2],rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:bikeLaunch,marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
+ saltyPaws:[-27.6,-29.85],citySurf:[-17.4,-29.85],arena:[-43,-26.1],kaiGuide:meetKai,mackGuide:post689.approach,tidal:[100,30.2],rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:bikeLaunch,marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:vaultCenter.at(0,2.88),
- starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:sandApproach,bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
+ starter:[43,-26.2],cottage:[22,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.70),sand:sandApproach,bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
 };
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -128,7 +128,7 @@ export function neighborhood(env){
   const friend517=town.people517?.near();if(friend517)return friend517;
   const amenity=town.amenities?.near();if(amenity)return amenity;
   if(m.z>13.46&&m.z<16.7&&Math.abs(m.x-22)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
-  if(m.z< -23&&Math.abs(m.x-22)<4.1)return station('arena','Enter The Arena');
+  if(m.z< -23&&Math.abs(m.x+43)<4.1)return station('arena','Enter The Arena');
   if(atSchool(m))return station('rentals','Surf School',{counter:'surfSchool'});
   if(atCounter(m))return station('rentals','ATV Rentals',{counter:'atvShop'});
   if(m.x> -46.92&&m.x< -44.6&&Math.abs(m.z-59.4)<1.36&&m.y>.6)return station('rentals','Marina',{counter:'marina'});
@@ -191,8 +191,8 @@ export function neighborhood(env){
     if(a.speech?.bubble)a.speech.bubble.style.visibility='hidden'
    }
    const tight=cam.aspect<.62||innerHeight<=620;
-   const [x,z]=petArc.at(-1.65,tight?5.58:4.66),[ax,az]=petArc.at(.16,-.85);
-   cam.position.set(x,3.74,z);cam.lookAt(ax,tight?1.04:1.53,az);cam.updateMatrixWorld();return
+   const [x,z]=petArc.at(.92,tight?4.15:3.36),[ax,az]=petArc.at(.04,.07);
+   cam.position.set(x,1.84,z);cam.lookAt(ax,tight?.47:.67,az);cam.updateMatrixWorld();return
   }
   if(!town.training||!dogs.mine?.visible||room?.preview)return;
   // An unobstructed view at the dog's eye height, above the lesson controls.
@@ -311,11 +311,11 @@ export function neighborhood(env){
    const spot=({'Surf School':[schoolSpot.x,46.25],'Marina':[-46.92,59.4,.86],'ATV Rentals':till})[a.label];
    if(hit(spot?{x:spot[0],z:spot[1],y:spot[2]||0}:{...rentals,y:0},112,1.35))stationHit=a
   }
-  else if(a?.id==='arena'&&hit({x:22,y:0,z:-27.5},160,1.82))stationHit=a;
+  else if(a?.id==='arena'&&hit({x:-43,y:0,z:-27.5},160,1.82))stationHit=a;
   else if(a?.id==='tiki'&&hit({x:22,y:0,z:12.37},130,2.15))stationHit=a;
   else if(a?.id==='market'&&hit({x:supplyArc.x,y:pierY,z:supplyArc.z},122,1.35))stationHit=a;
   else if(a?.id==='person517'&&hit(a,96,1.1))stationHit=a;
-  else if(a?.id==='trainer'&&hit({x:petArc.x,y:pierY,z:petArc.z},115,1))stationHit=a;
+  else if(a?.id==='trainer'&&hit({x:petArc.x,y:0,z:petArc.z},115,1))stationHit=a;
   // A mouse down/up without a drag may drink. Never steal a pet, home,
   // trainer, player or menu interaction, and keep touch look independent.
   if(e.pointerType==='mouse'&&e.button===0&&!document.pointerLockElement&&(!stationHit||stationHit.id==='tiki')&&town.sip150){

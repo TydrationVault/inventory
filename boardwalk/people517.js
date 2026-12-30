@@ -45,7 +45,7 @@ const hints=[
  ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[0,140,14]],
  ['sell','You can sell your fish at the bait counter.',[4.15,83,14]],
  ['prize','Got tickets? Look at the Prize Shop!',[1.8,69,14]],
- ['dog','You can meet a dog at the pet trainer!',[4.7,93,14]],
+ ['dog','Meet Rosie and Biscuit at Salty Paws!',[-30.65,-39.9,14]],
  ['kai','Kai has a job for you. He’s by the surfboards.',[45.7,42.55,30]],
  ['mack','Mack could use a hand at the lifeguard tower.',[...post689.approach,30]]
 ];

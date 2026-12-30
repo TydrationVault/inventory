@@ -16,7 +16,9 @@ const places=[
  ['ATV Track',circuit[0][0],4.32,circuit[0][1],'#ad4930','M4 11h3v8H3v-7zM17 11h3l1 1v7h-4zM7 16h10M7 12 9 8h6l2 4M9 13h1m4 0h1M6 5h3l1 3m4 0 1-3h3'],
  ['The Pier',0,pierGate.sill+2.72,pierGate.z,'#27558b','M3 10h18v3H3zM5 10V4m7 6V4m7 6V4M5 6h14M6 13v4m6-4v4m6-4v4M3 20q2-2 5 0t5 0 5 0l2 .5'],
  ['E-Bikes',bikePavilion.x,3.5,bikePavilion.z,'#13705e','M9 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m13 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 16l4-7h7l-5 7H5m6 0L8 6H6m12 10L15 5h3'],
- ['Arena',22,9.45,-27.48,'#784392','M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8']
+ ['Salty Paws',-27.6,6.4,-28.5,'#207569','M6 14Q12 5 18 14Q23 23 12 19Q1 23 6 14ZM4 8v1m5-5v1m6-1v1m5 3v1'],
+ ['City N Surf',-17.4,6.4,-28.5,'#5256af','M4 8L9 4Q12 8 15 4L20 8L18 11L16 10V20H8V10L6 11Z'],
+ ['Arena',-43,9.45,-27.48,'#784392','M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8']
 ];
 // One shared turned brass profile. Front, bevel and illuminated rim
 // share a single draw call per visible destination and no shadow pass.

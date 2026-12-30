@@ -22,7 +22,7 @@ export const penthouseDeck=house20.y;
 export const signOffsets=[0,-4.55,4.55,4.55];
 const lots=[
  [1,43,'Starter Home',0x168283],
- [2,-43,'Cottage',0x33608c],
+ [2,22,'Cottage',0x33608c],
  [3,0,'Beach House',0x16314b]
 ];
 function finish(b,parent){
@@ -119,76 +119,6 @@ function rail(b,x,y,z,w,tint=cream,classic=false){
  }
  for(const v of classic?[.13,1]:[.21,.47,.73,1])box(x,y+v,z,w+.1,v===1?.09:.037,v===1?.15:.05,v===1?wood:tint)
 }
-function shopRow(parent,side){
- const b=batch(),{box,panel,tri}=b;
- for(const [i,tint] of (side<0?[0xb66144,0x227677,0x375f92]:[0x368686,0xc55744,0xc77732]).entries()){
-  const x=side*(16.15+i*6.45),h=i===1?8.33:6.94;
-  const plaster=(side<0?[0xeeb48b,0xc4e7da,0xabcae0]:[0x93d2c8,0xf5b9a5,0xf6ce93])[i];
-  box(x,h/2,-6.24,6.45,h,8.4,plaster);
-  for(const level of [h,h-.36,3.42])box(x,level,-6.21,6.47,.19,8.96,cream);
-  box(x,h-.16,-2.01,6.44,.18,.32,tint);
-  if(i!==1){
-   const edge=x+3.24*side*(i===0?-1:1);
-   for(const z of [-3.46,-5.53,-7.6,-9.54]){
-    box(edge,4.96,z,.09,1.85,1.24,cream);
-    box(edge,4.96,z,.13,1.67,1.09,0x457890);
-    box(edge,5.33,z,.15,.05,1.13,cream)
-   }
-  }
-  for(const a of [-1.96,0,1.96])windowBay(b,x+a,(h+3.2)*.5,-1.99,1.27,1.72);
-  if(i===1){
-   box(x,4.02,-1.59,5.82,.19,1.34,cream);
-   rail(b,x,4.15,-1.05,5.58,ink)
-  }
-  for(const a of [-1.82,1.82])windowBay(b,x+a,1.56,-1.985,2.1,2.06);
-  door(b,x,.1,-1.985,tint);
-  for(const k of [-3.04,3.04])box(x+k,1.67,-1.87,.26,3.34,.37,cream);
-  for(let j=0;j<15;j++){
-   const u=x-3+.4*j,v=u+.4,color=j%2?cream:tint;
-   panel([u,2.66,-.66],[v,2.66,-.66],[v,3.29,-2.08],[u,3.29,-2.08],color);
-   panel([u,2.47,-.66],[v,2.47,-.66],[v,2.66,-.66],[u,2.66,-.66],color);
-   panel([u,2.47,-.66],[v,2.47,-.66],[v-.09,2.39,-.66],[u+.09,2.39,-.66],color);
-   if(!j||j===14){
-    const a=j?v:u;
-    tri([a,2.66,-.66],[a,3.29,-2.08],[a,2.66,-2.08],tint)
-   }
-  }
-  // Fascias belong over the canopy. Keep the full door and the
-  // pavement clear and identify the closed storefronts from both lanes.
-  const paint=canvas(960,192,(g,w,h)=>{
-   g.fillStyle=['#743426','#105450','#1c3862'][i];g.fillRect(0,0,w,h);
-   bezel(g,w,h,6,7);
-   g.fillStyle='#fff9df';g.font=['bold 106px Georgia','italic bold 106px Georgia','bold 92px Arial'][i];
-   letter(g,['Bay Books','Coral & Co.','SEA GLASS'][i],w*.5,71,w*.78,90,'#fff9df',4);
-   g.fillStyle='#ffda97';g.font='bold 35px Arial';letter(g,'O P E N I N G    S O O N',w*.5,149,393,33,g.fillStyle);
-   for(const k of [-1,1])g.fillRect(w*.5+221*k-(k<0?135:0),149,135,4)
-  });
-  box(x,3.619,-1.57,4.17,.898,.178,wood);
-  plane(parent,paint,4.084,.817,x,3.619,-1.473);
-  // Display windows have shallow internal shelves behind a reflected
-  // strip of sky. Books, glazed pots and shells use separate profiles.
-  for(const v of [-1,1]){
-   const X=x+v*1.82;
-   box(X,.694,-1.839,2.12,.071,.143,wood);
-   for(let j=0;j<6;j++){
-    const a=X-.826+.303*j,h=.152+.155*(1.12+Math.sin(4.2*j+v));
-    const paint=[0xd2704e,0xf4ce87,0x1b7178,0xefdfba,0x528c87,0xffaf65][(j+v+6)%6];
-    if(!i){
-     box(a,.73+h*.5,-1.838,.225,h,.087,paint);
-     box(a,.73+h*.7,-1.788,.163,.024,.014,cream)
-    }else if(i===1){
-     b.tube(a,.73,-1.818,a,.79+h*.31,-1.818,.064,.117,paint,8);
-     b.tube(a,.79+h*.31,-1.818,a,.78+h,-1.818,.117,.042,paint,8);
-     b.tube(a,.773+h,-1.818,a,.794+h,-1.818,.061,.061,cream,8)
-    }else for(let r=0;r<6;r++){
-     const p=k=>[a+.12*Math.cos(k*Math.PI/6),.815+.55*h*Math.sin(k*Math.PI/6),-1.79];
-     tri([a,.73,-1.79],p(r),p(r+1),r%2?cream:paint)
-    }
-   }
-  }
- }
- finish(b,parent)
-}
 // Sculpted fan palms break up the roofline. Raised planters mark the edge
 // of the public pavement without introducing obstacles on the crossing.
 function palm(b,x,z,h){
@@ -245,11 +175,10 @@ function boulevard(parent){
    box(x,1.34,-5.85,3.32,2.68+Math.sin(i)*.24,3.33,i%2?0x528060:0x497c57);
    palm(b,x,-6.72+i*.29,4.8+2*Math.sin(i*2))
   }
-  for(const [x,z,h] of [[11.5,-2.75,7.6],[32.12,-1.69,6.29],[54.95,-2.68,7.18],[15.88,-14,10.4],[48,-15.1,11.35]])if(side<0||x!==15.88)palm(b,x*side,z,h);
+  for(const [x,z,h] of [[11.5,-2.75,7.6],[side<0?33.5:32.12,-1.69,6.29],[54.95,-2.68,7.18],[48,-15.1,11.35]])if(side>0||x!==48)palm(b,x*side,z,h);
   planter(b,60.35*side,-.63,10.88)
  }
  finish(b,parent);
- shopRow(parent,-1)
 }
 
 // Build locally in both the live world and standalone preview. A delayed

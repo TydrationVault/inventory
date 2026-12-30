@@ -23,7 +23,7 @@ const pages=[
   ['rings','Ring Toss',18,10],['prizes','Prize Shop',75,8],['dotGuide','Dot',89,18],
   ['cans','Can Knockdown',18,24],['market','Pier Supply',70,27],
   ['hoops','Hoop Shot',18,38],['bait','Bait & Tackle',84,39],
-  ['laser','Laser Challenger',18,52],['trainer','Pet Trainer',78,53],
+  ['laser','Laser Challenger',18,52],
   ['wheel516','Ticket Wheel',79,66],['itemwheel517','Prize Wheel',79,80],['vaultlive','The Vault',18,66],['bay1','Fishing pier',18,92]
  ]],
  ['Beach',[-98,-9,285,121],[
@@ -35,7 +35,8 @@ const pages=[
   ['mooredBoat','Fishing boat',17,90],['sailboat','Sailboat',89,56]
  ]],
  ['Town',[-64,-47,129,65],[
-  ['cottage','Cottage',14,14],['beach_house','Beach House',41,13],['arena','Arena',64,16],['starter','Starter Home',87,13],
+  ['arena','Arena',10,10],['saltyPaws','Salty Paws',32,10],['citySurf','City N Surf',40,26],
+  ['trainer','Trainer',15,27],['beach_house','Beach House',57,10],['cottage','Cottage',71,27],['starter','Starter Home',86,10],
   ['juniperGuide','Juniper',85,42],['snacks64','Tide & Sundae',21,54],['souvenirs64','Souvenirs',82,62],
   ['ebike','E-Bikes',54,45],['welcome','Welcome sign',42,83],['telescope64','Telescope',79,79]
  ]],
@@ -46,14 +47,15 @@ const pages=[
  ]]
 ]
 const directory=[
- ['Pier & games',['rings','cans','hoops','laser','prizes','market','dotGuide','trainer','wheel516','itemwheel517','vaultlive','bait','compassRose','jumpSpot','pierMiddle',...bayPoints.flatMap(({retired},i)=>retired?[]:['bay'+(i+1)])]],
+ ['Pier & games',['rings','cans','hoops','laser','prizes','market','dotGuide','wheel516','itemwheel517','vaultlive','bait','compassRose','jumpSpot','pierMiddle',...bayPoints.flatMap(({retired},i)=>retired?[]:['bay'+(i+1)])]],
  ['Beach & ocean',['rentals','marina','atvShop','surfSchool','kaiGuide','mackGuide','tidal','sand','tiki','coconut64','volley64','quad','skiLaunch','surfWest','surfLaunch','kayakLaunch','mooredBoat','sailboat','beachEast','beachWest','beachFarWest','buoy1','redBoat','beacon','pierBack','westMark','gearEast','gearMid','gearFar']],
- ['Shore Street & promenade',['welcome','ebike','starter','cottage','beach_house','arena','juniperGuide','snacks64','souvenirs64','telescope64']],
+ ['Shore Street & promenade',['welcome','trainer','ebike','arena','saltyPaws','citySurf','beach_house','cottage','starter','juniperGuide','snacks64','souvenirs64','telescope64']],
  ['Rides & tours',['tidal','ebike','atvTrack64','rentals','light64','atvShop','marina','quad','skiLaunch','redBoat']]
 ]
 const names={
+ saltyPaws:'Salty Paws',citySurf:'City N Surf',
  tidal:'TYDAL RUSH',beachEast:'East beach',beachWest:'Mack’s beach',beachFarWest:'Far west beach',bait:'Bait & Tackle · Marlow',market:'Pier Supply · Pip',
- trainer:'Pet Trainer · Rosie',tiki:'Tiki Bar · Coco',arena:'The Arena · Coach Rook',ebike:'E-Bike Rentals · Shore Street',marina:'Marina · Jet skis & boats',
+ trainer:'Salty Paws · Pet Trainer',tiki:'Tiki Bar · Coco',arena:'The Arena · Coach Rook',ebike:'E-Bike Rentals · Shore Street',marina:'Marina · Jet skis & boats',
  rentals:'Beach Rentals · Tubing, parasailing & more',surfSchool:'Surf School · Boards',surfWest:'Rental board pickup · Past Surf School',surfLaunch:'Surf launch · Kai’s lessons',coconut64:'Coconut palm · Coco #4',
  atvTrack64:'ATV track · Start & finish'
 }
@@ -76,7 +78,8 @@ function atlas(box){
  '<path d="M-360 -105H360V60H-170'+Array.from({length:95},(_,i)=>'L'+(-172-i*2)+' '+(60+coastRise689(-172-i*2)).toFixed(2)).join('')+'Z" fill="#f5d795" stroke="#e2ffea" stroke-width="2"/>'+
  '<rect x="-310" y="-105" width="620" height="104" fill="#8bb577"/><path d="M-290-18H290" stroke="#516578" stroke-width="15"/><path d="M-290-18H290" stroke="#fff5be" stroke-width=".8" stroke-dasharray="6 4"/>'+
  '<rect x="-124" y="-9.4" width="214" height="8.5" fill="url(#plank64)"/>'+
- [-85,-64,-43,-22,0,22,43,65,86].map(x=>house(x,-34)).join('')+
+ [-85,-64,-43,0,22,43,65,86].map(x=>house(x,-34)).join('')+
+ [-27.6,-17.4].map((x,i)=>'<g transform="translate('+x+' -34)"><rect x="-4.9" y="-4" width="9.8" height="9.5" rx=".7" fill="#fff4d9"/><path d="M-5 -1L-4 -6H4L5 -1Z" fill="'+(i?'#5956bc':'#21857c')+'"/><path d="M-1.5 0h3v5.5h-3Z" fill="#214969"/></g>').join('')+
  '<g stroke="#8f5c36" stroke-width=".5" fill="url(#plank64)"><path d="M-2-4H2V59H3V66H8.35V96H3V101H-3V96H-8.35V66H-3V59H-2Z"/><circle cx="0" cy="109" r="10"/><path d="M-2 118.5H2V138.34H11V143.34H-11V138.34H-2Z"/>'+
  marinaFloors.map(deck).join('')+
  resortPaths.concat(courtStraights).map(deck).join('')+
