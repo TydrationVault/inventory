@@ -38,7 +38,7 @@ function icon(name,city){
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
  path.setAttribute('d',icons[name]||icons[city?'shirt':'paw']);svg.append(path);return svg
 }
-export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,owned,money},state){
+export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,owned,money,remember},state){
  const city=shop==='city',goods=stock.filter(p=>p.shop===shop);
  const names=city?new Map([['featured','Featured Sets'],...Object.values(section36).map(p=>[p.key,p.title])]):
   new Map(aisles33.filter(p=>p.shop===shop).map(p=>[p.department,p.name]));
@@ -79,8 +79,23 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
   if(sect)b.setAttribute('aria-label',sect.group+' '+label);
   b.append(make('small',goods.filter(p=>department(p)===k).length));rail.append(b)
  }
+ // Store view state as plain values, never detached menus or tile nodes.
+ function snapshot(selected){
+  if(!selected){
+   const top=rack.getBoundingClientRect().top;
+   selected=Array.from(rack.children).find(b=>b.dataset.sku&&b.getBoundingClientRect().top>=top)?.dataset.sku
+  }
+  const prior={shop,department:active,query:search.value,filter:filter.value,sort:sort.value,
+   limit,scroll:rack.scrollTop,rail:rail.scrollTop,selected,sku:state.sku};
+  remember(prior);return prior
+ }
+ function rememberScroll(){
+  if(node.isConnected)snapshot(rack.querySelector('[data-primary654]')?.dataset.sku)
+ }
+ rail.addEventListener('scroll',rememberScroll,{passive:true});
+ rack.addEventListener('scroll',rememberScroll,{passive:true});
  const bill=items.reduce((s,p)=>s+p.price,0);
- foot.append(make('span',state.notice||(city?'Choose a style to try it on.':'Choose a style to preview it on your dog.')),button('Cart ('+items.length+')'+(bill?' · '+money(bill):''),()=>cart(shop),'gold'));
+ foot.append(make('span',state.notice||(city?'Choose a style to try it on.':'Choose a style to preview it on your dog.')),button('Cart ('+items.length+')'+(bill?' · '+money(bill):''),()=>{snapshot();cart(shop)},'gold'));
  function paint(restore=false){
   const q=search.value.trim().toLowerCase(),match=p=>!city||filter.value==='all'||fit(p)==='unisex'||fit(p)===filter.value;
   const results=goods.filter(p=>match(p)&&(q?[p.name,names.get(department(p)),p.trail37,section36[department(p)]?.group,p.slot==='keychain'?'charms clips':p.slot,...(featuredSets33[p.sku]?.pieces||[])].join(' ').toLowerCase().includes(q):department(p)===active));
@@ -102,8 +117,7 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
   const pics=[];
   for(const p of results.slice(0,limit)){
    const figure=make('figure'),tile=button('',()=>{
-    const prior={shop,department:active,query:search.value,filter:filter.value,sort:sort.value,limit,scroll:rack.scrollTop,selected:p.sku,sku:state.sku};
-    inspect(p,prior)
+    inspect(p,snapshot(p.sku))
    });
    tile.dataset.sku=p.sku;
    if(p.bundle36)tile.classList.add(p.bundle36+'36');
@@ -118,14 +132,16 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
    if(p.sku===(restore&&state.selected||results[0].sku))tile.dataset.primary654='';
    rack.append(tile);pics.push([p,figure])
   }
-  if(results.length>limit)rack.append(button('Show more',()=>{const y=rack.scrollTop;limit+=24;paint();rack.scrollTop=y},'more33'));
+  if(results.length>limit)rack.append(button('Show more',()=>{const y=rack.scrollTop;limit+=24;paint();rack.scrollTop=y;rememberScroll()},'more33'));
   if(!results.length)rack.append(button('No matches · Clear filters',()=>{filter.value='all';go(active)},'more33'));
   rack.scrollTop=restore?state.scroll||0:0;
-  cards19(kit,pics)
+  cards19(kit,pics);rememberScroll()
  }
  paint(true);
  const current=[...rail.children].find(b=>b.dataset.section===active);
- if(current)rail.scrollTop=Math.max(0,current.offsetTop-rail.offsetTop-rail.clientHeight/2)
+ if(current)rail.scrollTop=state.rail??Math.max(0,current.offsetTop-rail.offsetTop-rail.clientHeight/2);
+ rememberScroll();
+ if(globalThis.BWPad?.mode()==='pad')rack.querySelector('[data-primary654]')?.focus({preventScroll:true})
 }
 
 export const catalogStyles33=`

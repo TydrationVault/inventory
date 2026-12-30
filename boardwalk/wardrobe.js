@@ -1,5 +1,6 @@
 import {tailoring7,maskOf,rowMask39} from './shared-tailor35.js';
-import {fit17,plan17} from './city-gear17.js';
+import {fitShoes36} from './gear-coast36.js';
+import {fit17,fitBundle41,plan17,loom} from './city-gear17.js';
 import {anatomy5165} from './anatomy5165.js?v=519c85d9ec';
 import {portrait5165} from './portrait5165.js?v=519c85d9ec';
 import {hairChoices} from './hair.js?v=18a1fb25';
@@ -1682,100 +1683,25 @@ const outfitSurface10=(()=>{
 // The sole, toe box, raised heel and instep share an anatomical last.
 // Heights are millimetres in the source foot's bind space, never world
 // offsets. Both halves ride the same animated ankles as the exposed skin.
-function footwear34(cut){
- const high=cut==='hightops',runner=cut==='runners',slip=cut==='skate';
- const sole=cut==='platform'?45:runner?31:26,collar=high?167:slip?102:122;
- const points=[],faces=[],coords=[],roles=[];
- const img=document.createElement('canvas');img.width=128;img.height=16;
- const c=img.getContext('2d');
- [[255,255,255],[254,245,225],[255,205,106],[27,34,52]].forEach((rgb,row)=>{
-  for(let i=0;i<128;i++){
-   c.fillStyle='rgba('+rgb.map(v=>Math.round(v*i/127)).join(',')+','+(row?.25:1)+')';c.fillRect(i,4*row,1,4)
-  }
- });
- for(const side of [-1,1]){
-  function skin(rows,N,band,vertex){
-   const base=roles.length;
-   for(let j=0;j<rows;j++)for(let i=0;i<N;i++){
-    const [x,y,z,k]=vertex(j,i*2*Math.PI/N);
-    points.push(side*(120+x+.036*z)*.001,y*.001,z*.001);
-    coords.push(Math.min(k,.99),.125+band*.25);roles.push(band===0?0:band===2?1:2);
-    if(!j)continue;
-    const a=base+N*(j-1)+i,b=base+N*(j-1)+(i+1)%N;
-    if(side>0)faces.push(a,b,a+N,b,b+N,a+N);
-    else faces.push(a,a+N,b,b,a+N,b+N)
-   }
-  }
-  const soleShape=[[0,.003,.7],[0,.92,.8],[2,.992,.85],[5,1,.9],[7,.987,.97],[7,.91,.78]];
-  const wall=[[6,.94,.78],[6,.99,.84],[8,1,.97],[11,1,.95],[13,.987,.8],[14,1,.96],[sole-2,.992,1],[sole,.965,.95],[sole,.86,.82]];
-  function outsole(shape,band){
-   skin(shape.length,32,band,(j,a)=>{
-    const [h,k,l]=shape[j],z=55+132*k*Math.cos(a);
-    return [(61+5*Math.sin(z*.014)-4*Math.exp(-((z-16)**2)/920))*k*Math.sin(a),h+Math.max(0,z-135)**2*.003,z,l]
-   })
-  }
-  outsole(soleShape,3);outsole(wall,1);
-  // The vamp blends into a higher back stay and rolls inward to form
-  // the padded opening. Keep enough room at the front for ankle flexion.
-  const panels=[[sole-2,56,120,55,.74],[sole+8,59,126,55,.95],[sole+22,58,121,54,1],
-   [sole+32,56,115,51,.97],[sole+39,53,104,44,.95],[sole+56,52,81,26,.96],
-   [collar-17,51,64,5,.95],[collar-6,50,58,0,.95],[collar,48,56,0,.94]];
-  const section=([h,w,l,m,k],a)=>{
-    const z=m+l*Math.cos(a);
-    return [(w+4*Math.sin(z*.014))*Math.sin(a),h,z,k]
-  };
-  skin(panels.length,32,0,(j,a)=>section(panels[j],a));
-  const welt=[[collar-7,51,59,0,.96],[collar,50,58,0,1],[collar+4,45,53,0,.97],[collar+1,39,46,0,.82],[collar-30,35,41,0,.54]];
-  skin(welt.length,32,1,(j,a)=>section(welt[j],a));
-  if(slip)continue;
-  // A flexible gusset with tubular crossed laces. Each row follows
-  // its own panel's local ellipse, including the steeper high-tops.
-  const bridge=(j,t)=>{
-   const lo=panels[j],hi=panels[j+1];
-   return lo.map((v,i)=>v+(hi[i]-v)*t)
-  };
-  const vamp=(q,a)=>{
-   const j=Math.floor(q);
-   return section(bridge(j,q-j),a)
-  };
-  // The stitched rubber toe guard follows the same lateral taper.
-  for(const sign of [-1,1])skin(15,5,1,(j,a)=>{
-   const theta=j*1.34/14;
-   const [x,y,z]=vamp(2.15+.52*Math.cos(theta*2.51),theta*sign);
-   return [x+2.1*Math.sin(theta)*sign,y+1.6*Math.sin(a),z+2*Math.cos(a)+1,.86+.11*Math.cos(a)]
-  });
-  const num=high?7:5;
-  for(let n=0;n<num;n++)for(const sign of [-1,1]){
-   const start=4+n*3.55/num,reach=3.55/num;
-   skin(9,5,1,(j,a)=>{
-    const t=j/8,[x,y,z]=vamp(start+t*reach,sign*(.45-.9*t));
-    const d=2.7*Math.cos(a)+(sign>0?2.7:1.1);
-    return [x,y+d+2*Math.sin(a),z+d-2*Math.sin(a),.92+.08*Math.cos(a)]
-   });
-   const [x,y,z]=vamp(start,.46*sign);
-   skin(4,8,2,(j,a)=>{
-    const r=[5.8,5,2.9,2.6][j],d=[-2,3,3,-2][j];
-    return [x+r*Math.cos(a)+d*.4*sign,y+r*.74*Math.sin(a)+d*.7,z-r*.74*Math.sin(a)+d*.7,.92]
-   });
-  }
- }
- return {p:Float32Array.from(points),idx:Uint16Array.from(faces),uv:Float32Array.from(coords),img,dye34:Uint8Array.from(roles)}
-}
 const soles18=new WeakMap();
-function refitShoe18(piece){
+function refitShoe18(piece,skin,city){
  if(piece.slot!=='shoes'||!piece.A.skin)return;
  const A=piece.A;
- if(soles18.has(A)){piece.A=soles18.get(A);if(piece.A.last34)piece.e.twoSided=true;return}
+ // Keep the original rig for a replacement shell. Sandals still need
+ // the fitted toes below, and legacy garments keep their own UVs.
+ if(city?.shoeShell41&&city.cut!=='slides'&&city.cut!=='sandals')return;
+ const last=!piece.pierId&&!piece.design516&&piece.k.match(/^shoes\/(sneakers|runners|skate|platform|hightops)(?:-(?:masc|fem))?$/);
+ if(last){
+  // Match base shoes and shop silhouettes on the same foot sockets.
+  fitShoes36(loom,piece,{sku:'basic-'+last[1],cut:last[1],price:0},skin);
+  return
+ }
+ if(soles18.has(A)){piece.A=soles18.get(A);return}
  const names=Array.from(A.joints,i=>A.names[i].split(':').pop());
  const L=names.indexOf('LeftFoot'),R=names.indexOf('RightFoot');
  if(Math.min(L,R)<0)return;
  const open=/^shoes\/(sandals|slides)$/.test(piece.k)&&!piece.pierId&&!piece.design516;
  let p=A.pos.slice(),idx=A.idx,uv=A.uv,img=A.img;
- const last=!piece.pierId&&!piece.design516&&piece.k.match(/^shoes\/(sneakers|runners|skate|platform|hightops)(?:-(?:masc|fem))?$/);
- let upper;
- if(last){
-  upper=footwear34(last[1]);({p,idx,uv,img}=upper);piece.e.twoSided=true
- }
  if(open){
   const thong=piece.k==='shoes/sandals';
   const xyz=[],tex=[],ix=[];
@@ -1811,7 +1737,7 @@ function refitShoe18(piece){
    },-side);
    // Elliptical cross sections in ankle coordinates, flowing down the
    // instep to the metatarsals. End the exposed skin before the sole rim.
-   const leg=[[132,0,0,0],[132,27,32,0],[119,32,39,-1],[104,34,46,1],[92,35,54,5],[78,39,68,15],[63,43,85,32],[52,45,92,40],[38,44,93,41],[25,41,88,38],[24,0,0,36]];
+   const leg=[[144,0,0,0],[140,20,30,0],[133,24,34,0],[119,29,39,-1],[104,34,46,1],[92,35,54,5],[78,39,68,15],[63,43,85,32],[52,45,92,40],[38,44,93,41],[25,41,88,38],[24,0,0,36]];
    strip(leg.length,32,(r,i,a)=>{
     const [y,w,d,z0]=leg[r],z=z0+d*Math.cos(a);
     return v(Math.sin(a)*w*(1+.095*Math.sin(.018*z)),y-Math.max(0,z-62)*.152,z,.947-.094*Math.abs(Math.sin(a))+.018*Math.cos(r),true)
@@ -1848,12 +1774,54 @@ function refitShoe18(piece){
   if(!A.motion516?.[k])floor=Math.min(floor,p[i+1])
  }
  if(Math.abs(floor)<.09)for(let i=1;i<p.length;i+=3)p[i]-=floor;
+ // Keep every legacy shoe's UVs, ornaments and animation anchors.
+ // Reduce width and tread in ankle space, taper less at the calf so
+ // boot openings clear the pants, preserve heels and the original sole.
+ const boot=/boot|combat|cowboy|chelsea/.test(piece.k);
+ const slim=/heels|flats|dress|loafers/.test(piece.k);
+ const axis=boot?.743:slim?.775:open?.901:.823;
+ // The inset foot is rigid. Ease its upper edge into the animated shin,
+ // keeping the sole, instep and sandal straps in their original positions.
+ const inset=open||(!piece.pierId&&!piece.design516&&/^shoes\/(heels|flats|clogs)(?:-|$)/.test(piece.k));
+ for(let i=0;i<p.length;i+=3){
+  const h=p[i+1],s=Math.sign(p[i]),a=s*(.120+.034*p[i+2]);
+  const cuff=sm((h-.103)/.107);
+  p[i]=a+(p[i]-a)*(axis+((boot?.825:.94)-axis)*cuff);
+  if(!open){
+   p[i+2]*=.945+.036*cuff;
+   p[i+1]-=(slim?.004:boot?.013:.010)*sm(h/.058)*(1-cuff)
+  }
+  if(inset&&h>.101&&(!open||uv[2*i/3+1]>.5)){
+   const blend=sm((h-.101)/.03),taper=1-.59*blend;
+   p[i]=s*.120+(p[i]-s*.120)*taper;
+   p[i+2]=p[i+2]*taper-.024*blend
+  }
+ }
  const B={...A,pos:p,idx,uv,img,jidx,wts,nrm:anatomy5165.normals(p,idx),map:null,g:null,area:null};
+ B.inset41=inset;
  if(open){B.mask=rowMask39(128,16,[0,1]);B.motion516=null;B.open18=true}
- if(upper){B.mask=rowMask39(128,16,[0,2,2,2]);B.motion516=null;B.last34=true;B.dye34=upper.dye34}
  soles18.set(A,B);piece.A=B
 }
 
+// Fit only the ring of exposed ankle vertices into the padded opening.
+// Preserve the original skin weights and body. All low cuts share one
+// fitted version per physique, including the guest rig.
+const ankleBodies41=new WeakMap();
+function fitAnkle41(A){
+ if(ankleBodies41.has(A))return ankleBodies41.get(A);
+ const pos=A.pos.slice();
+ for(let j=0;j<pos.length;j+=3){
+  const y=pos[j+1];
+  if(y>.158||y<.032)continue;
+  const w=sm((.158-y)/.046);
+  const x=pos[j],cx=Math.sign(x)*.121,z=pos[j+2];
+  const edge=Math.max(1,Math.hypot((x-cx)/.028,z/.042));
+  pos[j]=x+(x-cx)*w*(1/edge-1);
+  pos[j+2]=z+z*w*(1/edge-1)
+ }
+ const B={...A,pos,nrm:anatomy5165.normals(pos,A.idx),g:null};
+ ankleBodies41.set(A,B);return B
+}
 const ankleCuts659=new WeakMap();
 function ankleCut659(A,tall){
  if(A.open18)return .108;
@@ -1881,10 +1849,12 @@ export function visibleBody659(A,e,cover,parts){
  for(let i=0;i<A.area.length;i++){
   const a=A.idx[3*i],b=A.idx[3*i+1],c=A.idx[3*i+2],region=A.area[i];
   const y=(A.pos[3*a+1]+A.pos[3*b+1]+A.pos[3*c+1])/3;
-  // No foot triangles remain behind footwear. Only expose the lower
-  // shin between a turned-up hem and a shoe collar.
-  if(region==='feet')continue;
-  if(region==='legs'){
+  // Expose the lower shin between a turned-up hem and a shoe collar.
+  if(region==='feet'){
+   // Low shoes expose the ankle. Keep its real rig and skin blend through
+   // the opening, trimming the instep and toes below the padded tongue.
+   if(shoe.A.low41?y<.061:shoe.A.inset41?y<.088:true)continue
+  }else if(region==='legs'){
    if(y<cut||hidden.has('legs')&&y>Math.min(.42,hem+.031))continue;
   }else if(hidden.has(region))continue;
   indices.push(a,b,c)
@@ -2030,7 +2000,21 @@ function wristSeat659(v,x,i,hand,out){
       style516(v,av);
       v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
-      fitMidriff(v,B);anatomy5165.fit(v.cfg);for(const item of v.cfg.parts){tailoring7(item,av?.cityPieces17?.[item.slot]);refitShoe18(item);if(item.A?.open18)item.e.twoSided=true}beachFit36(v,v.body);outfitSurface10(v);portrait5165(v);if(Array.isArray(av?.city17)&&av.city17.length)fit17(v.cfg,av);
+      fitMidriff(v,B);anatomy5165.fit(v.cfg);
+      for(const item of v.cfg.parts){
+       tailoring7(item,av?.cityPieces17?.[item.slot]);
+       refitShoe18(item,v.cfg.skin,av?.cityPieces17?.shoes);
+       if(item.A?.open18)item.e.twoSided=true
+      }
+      beachFit36(v,v.body);portrait5165(v);
+      if(av?.cityPieces17)fitBundle41(v.cfg,av);
+      outfitSurface10(v);
+      if(av?.cityPieces17)fit17(v.cfg,av);
+      if(v.cfg.parts.some(x=>x.slot==='shoes'&&(x.A.low41||x.A.inset41)))v.body=fitAnkle41(v.body);
+      if(c.hat==='beanie'&&!av?.cityPieces17?.hat){
+       const hat=v.cfg.parts.find(x=>x.slot==='hat'&&x.k.includes('beanie'));
+       if(hat){const p=hat.e.pos||[0,0,0];hat.e={...hat.e,pos:[p[0],p[1]-.012,p[2]]}}
+      }
       v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }

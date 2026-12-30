@@ -103,7 +103,9 @@ export function pull20(p,dt,valid){
  }
  // Give the dog a beat to turn. The tether itself follows both skeletons.
  s.age+=dt;
- s.bite=Math.min(1,Math.max(0,(s.age-.15)/.25));
+ if(s.age>=5)return {...stop,complete:true};
+ s.bite=Math.min(1,Math.max(0,(s.age-.15)/.25),(5-s.age)/.34);
+ s.bite=s.bite*s.bite*(3-2*s.bite);
  const a=s.age*6.5;
  s.pull=.79*Math.sin(a)+.21*Math.sin(a*2.31);
  const r=Math.atan2(s.owner.x-q.x,s.owner.z-q.z);

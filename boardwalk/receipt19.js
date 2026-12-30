@@ -131,13 +131,22 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
    if(!streetSale){safely(()=>pictogram(r,image));continue}
    const shade=el('span',''),dot=el('i','shade19');dot.style.backgroundColor=r.color;
    shade.append(dot,document.createTextNode(colorName(r.color)));g.append(shade);pics.push([r,image]);
+   if(r.trail37==='tent'){g.append(el('span','','Place outdoors from Animal'));continue}
    if(r.slot==='groom'){g.append(el('span','','30 min service'));continue}
    const b=btn(g,'Equip Now',async()=>{
-    b.disabled=true;status.hidden=true;b.textContent='Equipping…';
+    // Send immediately. Serialize changes to avoid races between different
+    // colors of one slot, without holding the frame for the next rig.
+    if(tiles.ariaBusy==='true'||signal.aborted)return;
+    tiles.ariaBusy='true';status.hidden=true;b.textContent='Equipping…';
+    const controls=[...tiles.querySelectorAll('button')],previous=controls.map(x=>x.disabled);
+    controls.forEach(x=>x.disabled=true);
     try{
      const list=await equip(r,true);
-     for(const x of tiles.querySelectorAll('button')){const used=list.some(t=>key(t)===x.dataset.key&&t.worn);x.textContent=used?'Equipped ✓':'Equip Now';x.disabled=used}
-    }catch(e){b.textContent='Equip Now';b.disabled=false;status.hidden=false;status.textContent=e.message}
+     if(signal.aborted||!dlg.isConnected)return;
+     for(const x of controls){const used=list.some(t=>key(t)===x.dataset.key&&t.worn);x.textContent=used?'Equipped ✓':'Equip Now';x.disabled=used}
+    }catch(e){
+     b.textContent='Equip Now';controls.forEach((x,i)=>x.disabled=previous[i]);status.hidden=false;status.textContent=e.message
+    }finally{tiles.ariaBusy='false'}
    });
    b.dataset.key=key(r);b.setAttribute('aria-label','Equip Now · '+r.name);
   }

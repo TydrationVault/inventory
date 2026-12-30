@@ -23,7 +23,10 @@ function pattern(id,source,jacket,trail){
  for(let k=0;k<index.count;k+=3){
   const ids=[index.getX(k),index.getX(k+1),index.getX(k+2)],p=ids.map(i=>points[i]);
   if(!packed&&a.part.getX(ids[0])!==0)continue;
-  if(p.every(q=>q.z<(jacket?-.29:-.012)*unit)||p.every(q=>q.y<cy-.196*unit))continue;
+  // The rear flap and its girth strap extend well behind a normal
+  // harness. Tracing only the shoulders leaves them floating on a
+  // fallback cylinder, especially on the narrower breeds.
+  if(p.every(q=>q.z<(jacket?-.32:bags?-.235:-.035)*unit)||p.every(q=>q.y<cy-.218*unit))continue;
   const ab=p[1].clone().sub(p[0]),ac=p[2].clone().sub(p[0]);
   fit.push({o:p[0],ab,ac,n:v().crossVectors(ab,ac),ids})
  }
@@ -81,15 +84,47 @@ function pattern(id,source,jacket,trail){
  // One indexed draw holds the lining, pads, straps, welts and spine zip.
  // UVs stay in bind space, so the stitching follows the webbing.
  function cut(kind,steps,across,route,depth,roll){
+  const start=pos.length/3,stride=across+3;
+  // Close the volume of padded sections. The lining carries the same
+  // bind weights as the face. The gusset seals the entire outline,
+  // including both cut ends rather than only the two lengthwise hems.
+  const padded=kind===3||kind===4||kind===8||kind===9||kind===1&&bags;
+  const lining=[];
   for(let i=0;i<=steps;i++)for(let j=0;j<=across+2;j++){
    const h=i/steps,x=Math.max(-1,Math.min(1,2*(j-1)/across-1));
    const [t,a]=route(h,x),{p,ray,ids,wts}=trace(t,a),k=pos.length/3;
    const side=j===0||j===across+2;
    const lift=(typeof depth==='function'?depth(h,x):depth)+(side?-roll:.0012*(1-x*x));
+   if(padded){
+    const underside=kind===8?.009:kind===9?.057:.001;
+    lining.push(...p.clone().addScaledVector(ray,underside*unit).toArray())
+   }
    pos.push(...p.addScaledVector(ray,lift*unit).toArray());
    weights.push(...wts);joints.push(...ids);uv.push(x,h);layers.push(kind,side?0:1);
    if(i&&j)idx.push(k-across-4,k-across-3,k,k-across-4,k,k-1)
   }
+  if(!padded)return;
+  const end=pos.length/3,offset=end-start;
+  // Keep the outer normals smooth and give the thickness its own
+  // normals, so the highlight breaks at the seam.
+  function copy(i,inner){
+   if(inner){const k=(i-start)*3;pos.push(lining[k],lining[k+1],lining[k+2])}
+   else pos.push(pos[i*3],pos[i*3+1],pos[i*3+2]);
+   for(let j=4*i;j<4*i+4;j++){joints.push(joints[j]);weights.push(weights[j])}
+   uv.push(uv[2*i],uv[2*i+1]);layers.push(kind,0)
+  }
+  for(let i=start;i<end;i++){
+   copy(i,true);
+   const k=i+offset;
+   if(i>=start+stride&&(i-start)%stride)idx.push(k-stride-1,k,k-stride,k-stride-1,k-1,k)
+  }
+  const edge=(i,j)=>{
+   const k=pos.length/3;
+   copy(i,false);copy(j,false);copy(j,true);copy(i,true);
+   idx.push(k,k+1,k+2,k,k+2,k+3)
+  };
+  for(let i=start;i<end-stride;i+=stride){edge(i,i+stride);edge(i+2*stride-1,i+stride-1)}
+  for(let i=0;i<stride-1;i++){edge(start+i+1,start+i);edge(end-stride+i,end-stride+i+1)}
  }
  const mounts=[];
  function hardware(type,t,a,angle,lift,size=1){
@@ -138,17 +173,17 @@ function pattern(id,source,jacket,trail){
    cut(1,18,10,(u,x)=>[.106+.477*u,x*(.21-.08*cos(PI*u))+(1.3-.35*sin(PI*u))*s],.014,.009)
   }
   if(bags){
-   cut(1,22,28,(u,x)=>[-.645+.858*u+.046*x*x*(1-2*u),x*1.61],.013,.009);
+   cut(1,22,28,(u,x)=>[-.645+.858*u+.046*x*x*(1-2*u),x*1.88],.013,.009);
    for(const s of [-1,1]){
     // Bellows panels on both sides. Their depth falls away around the
     // corners. Separate raised lids, lash tabs, reflective tape and pulls.
-    const flap=(u,x)=>[-.62+.813*u+.064*x*x*(1-2*u),s*(1.241+x*.587)];
-    cut(8,23,16,flap,(u,x)=>.062+.019*(1-x*x)*sin(PI*u),.053);
-    cut(9,21,8,(u,x)=>flap(u,-.62+.45*x),.091,.032);
-    cut(7,19,2,(u,x)=>flap(.052+.896*u,-.36+.055*x),.094,.006);
+    const flap=(u,x)=>[-.56+.71*u+.064*x*x*(1-2*u)+.041*Math.max(0,x)*(1-u),s*(1.526+x*.546)];
+    cut(8,23,16,flap,(u,x)=>.057+.015*(1-x*x)*sin(PI*u),.008);
+    cut(9,21,8,(u,x)=>flap(u,-.62+.45*x),.082,.009);
+    cut(7,19,2,(u,x)=>flap(.052+.896*u,-.36+.055*x),.086,.004);
     for(const t of [.22,.78]){
-     cut(6,14,3,(u,x)=>flap(t+.047*x,-.71+1.52*u),.096,.038);
-     hardware('buckle',...flap(t,.147),0,.096,.91)
+     cut(6,14,3,(u,x)=>flap(t+.047*x,-.71+1.52*u),.088,.034);
+     hardware('buckle',...flap(t,.147),0,.088,.91)
     }
    }
   }
@@ -170,7 +205,7 @@ function pattern(id,source,jacket,trail){
   return height+(jacket?.013-height:-.003)*f*f*(3-2*f)
  };
  if(floating||bags){
-  const z=floating?-.534:-.588;
+  const z=floating?-.429:-.364;
   cut(6,54,5,(u,x)=>[z+x*.061,tau*u],(u,x)=>floating?cinch(u)-.003:.013-.004*Math.max(0,-cos(tau*u)),.009);
   if(floating)for(const s of [-1,1])hardware('buckle',z,1.37*s,0,.041,1.14)
  }
@@ -210,7 +245,7 @@ function tech35(mesh,id,item,jacket){
  const dye=new T.Color(item.color).convertLinearToSRGB();
  const neon=dye.clone().multiplyScalar(1/Math.max(.02,dye.r,dye.g,dye.b));
  const cloth=surfaces34(item.fabric34||(jacket?'neoprene':'webbing'));
- const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{shape:{value:['trail','mesh','saddle','float','wind','puffer','fleece','slicker'].indexOf(trail)+1},style:{value:style},lux:{value:+lux},now:clock34,
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,transparent:false,depthWrite:true,depthTest:true,uniforms:{shape:{value:['trail','mesh','saddle','float','wind','puffer','fleece','slicker'].indexOf(trail)+1},style:{value:style},lux:{value:+lux},now:clock34,
    weave:{value:cloth.map},height35:{value:cloth.bumpMap},...(packed?{bones:bone}:{rig:bone}),dye:{value:dye},neon:{value:neon}},vertexShader,
   fragmentShader:`
   varying vec3 N;varying vec2 tex,piece;uniform vec3 dye,neon;uniform float now,lux,style,shape;

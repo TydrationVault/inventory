@@ -586,8 +586,9 @@ export function petArt(breed,opts={}){
    if(item&&active.belt)swap34(active.belt,item);
   },get skin(){return active.mesh},get belt(){return active.belt},clasp(out,rivet){return active.anchor?.(out,0,rivet)},
   muzzle(out,bite=false){active.muzzle(out,bite);return pivot.localToWorld(out)},
-  leadClip33(out){
-   if(!active.anchor?.(out,active.side33))out.set(-.144,0,0).applyQuaternion(tag.quaternion).add(tag.position);
+  leadClip33(out,sign=-1){
+   const slot=sign<0?active.side33:active.far41;
+   if(!active.anchor?.(out,slot))out.set(.149*sign,0,0).applyQuaternion(tag.quaternion).add(tag.position);
    return out
   },
   forehead(out){active.forehead(out);return pivot.localToWorld(out)},
@@ -854,13 +855,14 @@ async function loadPacked(id,height){
   return out.set(axis(j),axis(j+4)+mesh.position.y,axis(j+8))
  }
  const side33=A.band?.[0]?.reduce((best,p,i,list)=>p[0]<list[best][0]?i:best,0);
+ const far41=A.band?.[0]?.reduce((best,p,i,list)=>p[0]>list[best][0]?i:best,0);
  return {mesh,get belt(){return belt},fit34(item){
    if(!A.band||belt.userData.sku34===item?.sku)return;
    release(belt);
    belt=fittedCollar(A,mesh,item);
    belt.userData.sku34=item?.sku;
    return belt
-  },update,muzzle,forehead,side33,back:(A.band?.[0]?.length||0)>>1,anchor,pad(out){
+  },update,muzzle,forehead,side33,far41,back:(A.band?.[0]?.length||0)>>1,anchor,pad(out){
   if(frontLeg<0||frontLeg+4>=J)return null;
   const a=(frontLeg+3)*16+12,b=a+16;
   return mesh.localToWorld(out.set(mix(W[a],W[b],.48),mix(W[a+1],W[b+1],.48),mix(W[a+2],W[b+2],.48)))

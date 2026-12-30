@@ -232,9 +232,15 @@ export function actions(v,r,group){
   }
   const lead=group.userData.lead22;
   if(lead&&!group.userData.cycle682&&!group.userData.scan173&&!group.userData.fetch17?.praise22&&!group.userData.fetch17?.bite){
-   // Keep the handle below the palm, with a little elbow give as it tightens.
-   const strain=lead.strain;k=1;
-   arm("Left",[.342+.046*strain,1.012+.033*strain,.22-.09*strain+.015*sin(lead.phase)],[.01,-.18,1],1.41,[-1,0,0]);
+   // Solve from the shoulder and the measured length of both links. Keep
+   // the fist next to the thigh, clear of the hip even on broad builds.
+   const a=pos('LeftArm'),elbow=pos('LeftForeArm'),wrist=pos('LeftHand');
+   const length=norm(sub(a,elbow))+norm(sub(wrist,elbow)),strain=lead.strain;
+   const x=Math.max(.296,a[0]+.108)+.031*strain;
+   const z=a[2]+.061+.078*strain+.019*sin(lead.phase);
+   const drop=Math.sqrt(Math.max(0,length*length-(x-a[0])**2-(z-a[2])**2));
+   k=1;
+   arm('Left',[x,a[1]-drop+.012+.024*strain,z],[0,-1,.193+.17*strain],1.41,[-1,0,0]);
    if(!group.userData.fetch17)return
   }
   if(group.userData.fetch17){

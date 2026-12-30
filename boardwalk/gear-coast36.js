@@ -223,74 +223,120 @@ export function tag36(b,p,d,socket){
 // Shared anatomical shoe last in metres. On the shop rail only the
 // separation of the pair changes. Every dyeable area is neutral on the
 // skinned mesh, so the same buffers can be shared by all custom colors.
+// A common low-profile last for the store pair, articulated shoes and
+// featured streetwear. Measurements are in metres in the foot bind frame.
+export function court41(b,p,d,fitted,side){
+ const {bands,cord,orb,ribbon}=b,{cut}=p;
+ const cosmic=p.bundle36==='cosmic',high=cut==='hightops',slip=cut==='skate',
+       run=cut==='runners',lit=p.price>=8000||cosmic,loose=slip&&p.edition35!=='ink';
+ const start=b.mark(),base=d.main,rubber=0x2fbf7ee,line=0x2fffdf2;
+ const edge=lit?led(0x5defff):run?onyx:0x2252b32;
+ const tab=lit?edge:['coral','surf'].includes(p.edition35)?coral:p.edition35==='olive'?almond:onyx;
+ const H=high?.139:cosmic?.125:run?.110:slip?.093:.099;
+ const h=cut==='platform'?.036:run?.024:cosmic?.022:.019;
+ // A rounded heel, narrowed instep and broad ball break into an oblique
+ // toe. A small rocker lifts the tip without changing ground contact.
+ const curve=x=>Math.sign(x)*pow(abs(x),.77);
+ const rocker=z=>2.16*max(0,z-.128)**2;
+ const last=(a,y,w,front,back)=>{
+  const v=curve(cos(a)),z=.5*(front+back+(front-back)*v);
+  const waist=1-.086*Math.exp(-(((z-.012)/.043)**2))+.034*sin(z*15);
+  const x=w*curve(sin(a))*waist;
+  return [x-.004*v*max(0,(z-.088)/.092),y+rocker(z),z-.006*max(0,v)*sin(a)]
+ };
+ const sole=[[0,.001],[0,.92],[.002,.986],[.004,1],[h-.007,1],[h-.006,.998],[h-.003,.998],[h-.002,.992],[h,.977],[h,0]];
+ bands(sole.map(([y,w])=>[y,w,w]),i=>i<3?onyx:i===6?edge:rubber,40,1,
+  ([x,y,z],a,i)=>{const f=sole[i][1];return last(a,y,.054*f,.057+.130*f,.057-.130*f)});
+ // Each upper row defines height, half-beam, toe and heel position.
+ // Eyestays, grommets, side panels and stitch lines sample these rows.
+ const rows=[[h-.002,.050,.181,-.067],[h+.007,.051,.182,-.068],
+  [h+.017,.051,.179,-.067],[h+.026,.050,.166,-.066],
+  [h+.032,.049,.140,-.064],[h+.040,.048,.118,-.062],
+  [h+.051,.046,.094,-.059],[h+.063,.044,.076,-.057],
+  [H-.005,.042,.064,-.054],[H,.041,.059,-.051],
+  [H+.002,.038,.056,-.048],[H-.001,.034,.052,-.044],
+  [H-.021,.033,.046,-.04],[h+.004,.001,.001,0]];
+ if(cut==='platform')for(let i=2;i<8;i++)rows[i][0]-=.014*(i-1)/6;
+ const surface=(q,a,r=0)=>{
+  const i=min(rows.length-2,Math.floor(q)),v=q-i;
+  const [y,w,front,back]=rows[i].map((x,j)=>x+(rows[i+1][j]-x)*v);
+  const [x,Y,z]=last(a,y,w,front,back),t=cos(a);
+  // Dip below the ankle, rise into the padded tongue and heel stay.
+  const u=max(0,min(1,(q-5.7)/2.8));
+  const rim=.007*t*t+(loose?.002:.009)*max(0,t)**6-.008;
+  return [x+r*sin(a),Y+u*rim+r*.65,z+t*r]
+ };
+ bands(rows.map(([y])=>[y,1,1]),i=>i>10?onyx:i===10?tab:base,40,1,
+  (v,a,i)=>surface(i,a));
+ const trim=(n,fn,r,c)=>cord(range(n,fn),r,c,4);
+ for(const k of sides){
+  // Double row of topstitch around the lace panel, ending in the quarters.
+  const eyeline=(t,off)=>surface(3.84+t*4.71,k*(.54+.181*t+off),.0013);
+  for(const off of [0,.07]){
+   trim(13,t=>eyeline(t,off),.00072,line);
+   trim(8,t=>surface(3.84-.32*(1-t*t),k*t*(.54+off),.0012),.00073,line)
+  }
+  trim(16,t=>surface(1.13+6.89*t,k*(1.17+.408*t),.001),.0009,line);
+  trim(18,t=>surface(8.8,k*(.84+2.3*t),.0011),.0011,lit?edge:rubber);
+  if(loose){
+   ribbon(range(10,t=>[eyeline(.42+.36*t,.088),eyeline(.39+.418*t,.37-.126*t)]),onyx);
+   trim(9,t=>eyeline(.39+.418*t,.37-.126*t),.00095,rubber)
+  }
+  if(run||cosmic||high)trim(16,t=>surface(2.04+4*t,k*(1.014+1.93*t),.0025),.0027,tab);
+  trim(9,t=>surface(.4+8.1*t,k*(PI-.23),.001),.0011,line);
+ }
+ if(!loose){
+  const count=high?7:slip?3:run?5:4;
+  for(let j=0;j<count;j++){
+   const u=j/(count-1),q=4.17+3.64*u,a=.396+.077*u;
+   for(const k of sides){
+    const eye=surface(q,a*k,.0026);
+    orb(...eye,.0051,.0036,.005,p.fabric34==='leather'?gold:steel,9,5)
+   }
+   // Flat tapes span the tongue. Underpasses run diagonally like a
+   // real lacing, the ends turn down through the final metal eyelets.
+   const lace=(t,offset)=>surface(q+offset,a*(2*t-1),.0033+.0015*sin(PI*t));
+   ribbon(range(12,t=>[lace(t,-.176),lace(t,.176)]),cosmic?led(0xeaffff):line);
+   trim(12,t=>lace(t,0),.00155,line);
+   if(j)trim(10,t=>surface(q-t*3.64/(count-1),a*(1-2*t),.0019),.00155,rubber)
+  }
+ }
+ if(run||high)cord([[0,H-.013,-.054],[0,H+.002,-.066],[0,H+.008,-.058],[0,H,-.048]],.004,tab,6);
+ b.shape(start,(x,y,z)=>[side*((fitted?.12:.066)+x+.04*z),y,z-(fitted?0:.055)])
+}
 export function shoes36(b,p,d,fitted=false){
- const {bands,cord,orb,cushion}=b,{cut}=p;
- const open=cut==='sandals'||cut==='slides',slip=cut==='skate',high=cut==='hightops',runner=cut==='runners',woven=p.fabric34==='rope';
- const c=d.main,lit=p.price>=8000,welt=lit?led(0x6eeaf4):open?cedar:p.design%3===0?almond:onyx;
- const heel=p.edition35==='surf'||p.edition35==='coral'?coral:p.edition35==='olive'?almond:welt;
- const raise=open?.023:runner?.032:.026,collar=high?.167:slip?.101:.122;
+ const {bands,cord,orb}=b,{cut}=p;
+ if(cut!=='sandals'&&cut!=='slides'){
+  for(const side of sides)court41(b,p,d,fitted,side);
+  return
+ }
+ const woven=p.fabric34==='rope',c=d.main,welt=p.price>=8000?led(0x6eeaf4):cedar;
+ const raise=.020;
  for(const s of sides){
   const start=b.mark();
   const arch=[[.0,0],[0,.951],[.003,.994],[.006,1],[.008,.993],[.011,1],[.015,1],[.018,.995],[raise-.002,.998],[raise, .955],[raise,0]];
   const profile=(x,h,v)=>{const z=.055+v*.132;return [x*(.061+.006*sin(z*14)-.004*Math.exp(-((z-.016)**2)/.00092)),h+max(0,z-.133)**2*.002*1000,z]};
-  bands(arch.map(([h,w])=>[h,w,w]),j=>j<4?onyx:j===5||j===6?welt:open?almond:sand,40,1,([x,h,z])=>profile(x,h,z));
-  if(open){
-   bands([[raise,.94,.94],[raise+.004,.928,.933],[raise+.004,0,0]],p.fabric34==='leather'?cedar:almond,40,1,([x,h,z])=>profile(x,h,z));
-   if(cut==='sandals'){
-    for(const t of sides){
-     const thong=(q,off=0,a=0)=>[-.019*(1-q)+t*.055*q+off*cos(a),.065+.029*sin(2.96*q)-.046*q**5+off*sin(a)*.54,.129-.101*q+off*.4*cos(a)];
-     cord(range(20,q=>thong(q)),.009,c,10,.006);
-     for(const dir of sides)cord(range(39,q=>thong(q,.008,woven?tau*q*5+dir*1.57:dir>0?1.09:2.05)),.0019,woven?dir>0?sand:cedar:almond,5)
-    }
-    cord([[-.019,.065,.129],[-.019,.022,.129]],.0055,c,7);
-    orb(-.019,.068,.129,.008,.006,.008,p.design%2?gold:c,8,5)
-   }else{
-    const route=(t,v,r=0)=>[-.057*cos(t*PI),.025+(.071+r-v*.28)*sin(t*PI),.077+v];
-    for(let j=-4;j<=4;j++)cord(range(16,t=>route(t,j*.0075)),.006,c,7);
-    for(let i=-3;i<=3;i++){
-     const lines=woven?sides:[1];
-     for(const dir of lines)cord(range(35,t=>route(t,i*.009+(woven?dir*.002*sin(t*tau*6):0),.006)),.00155,i%2?almond:cedar,5)
-    }
+  bands(arch.map(([h,w])=>[h,w,w]),j=>j<4?onyx:j===5||j===6?welt:almond,40,1,([x,h,z])=>profile(x,h,z));
+  bands([[raise,.94,.94],[raise+.004,.928,.933],[raise+.004,0,0]],p.fabric34==='leather'?cedar:almond,40,1,([x,h,z])=>profile(x,h,z));
+  if(cut==='sandals'){
+   for(const t of sides){
+    const thong=(q,off=0,a=0)=>[-.019*(1-q)+t*.055*q+off*cos(a),.065+.029*sin(2.96*q)-.046*q**5+off*sin(a)*.54,.129-.101*q+off*.4*cos(a)];
+    cord(range(20,q=>thong(q)),.009,c,10,.006);
+    for(const dir of sides)cord(range(39,q=>thong(q,.008,woven?tau*q*5+dir*1.57:dir>0?1.09:2.05)),.0019,woven?dir>0?sand:cedar:almond,5)
    }
+   cord([[-.019,.065,.129],[-.019,.022,.129]],.0055,c,7);
+   orb(-.019,.068,.129,.008,.006,.008,p.design%2?gold:c,8,5)
   }else{
-   const rows=[[raise-.003,.056,.121,0,.055],[raise+.008,.059,.126,0,.055],[raise+.022,.058,.121,0,.054],
-    [raise+.032,.056,.115,0,.051],[raise+.039,.053,.104,0,.044],[raise+.056,.052,.081,0,.026],
-    [collar-.017,.051,.064,0,.005],[collar-.006,.05,.058,0,0],[collar,.048,.056,0,0],
-    [collar+.003,.045,.053,0,0],[collar,.038,.046,0,0],[collar-.035,.034,.042,0,0],[raise+.003,0,0,0,0]];
-   const contour=([x,h,z],a)=>[x+.004*sin(a)*sin(z*14),h,z];
-   bands(rows,j=>j>9?onyx:j===9?sand:c,32,1,contour);
-   const front=(q,a)=>{
-    const i=Math.floor(q),u=q-i;
-    const [h,r,k,,t]=rows[i].map((x,j)=>x+(rows[i+1][j]-x)*u);
-    return contour([r*sin(a),h,k*cos(a)+t],a)
-   };
-   const seam=(q,a,r)=>{const [x,y,z]=front(q,a);return [x+r*sin(a),y+r*.26,z+r*cos(a)]};
-   for(const k of sides){
-    cord(range(15,t=>seam(2.255+.419*cos(t*3.04),k*1.324*t,.001)),.00186,sand,6);
-    cord(range(13,t=>seam(1.098+5.636*t,k*(1.582+1.147*t),.001)),runner?.0058:.0022,heel,6);
-    if(slip){
-     for(let j=0;j<5;j++)cord(range(9,t=>seam(4.18+1.788*t,.519*k+j*.083*k,.002)),.0027,sand,6);
-    }else{
-     const n=high?7:5;
-     for(let j=0;j<n;j++){
-      const a=4+j*3.53/n;
-      const grommet=seam(a,k*.47,.002);
-      orb(...grommet,.0057,.0044,.0059,p.design%2?steel:gold,8,4);
-      cord(range(7,t=>seam(a+t*3.53/n,k*(.47-.94*t),k<0?.003:.006)),.003,sand,6)
-     }
-    }
+   const route=(t,v,r=0)=>[-.057*cos(t*PI),.025+(.071+r-v*.28)*sin(t*PI),.077+v];
+   for(let j=-4;j<=4;j++)cord(range(16,t=>route(t,j*.0075)),.006,c,7);
+   for(let i=-3;i<=3;i++){
+    const lines=woven?sides:[1];
+    for(const dir of lines)cord(range(35,t=>route(t,i*.009+(woven?dir*.002*sin(t*tau*6):0),.006)),.00155,i%2?almond:cedar,5)
    }
-   cord(range(28,t=>seam(3.7,.92*(2*t-1),.003)),.0026,welt,6);
-   cushion(0,collar-.026,-.056,.028,.055,.011,heel,.62,12);
-   if(runner||high)cord([[0,collar-.009,-.064],[0,collar+.008,-.079],[0,collar+.012,-.064],[0,collar+.004,-.054]],.006,heel,7);
-   // The rig's bare foot stops below the shin triangles. Close the ankle
-   // inside the shoe, resolving this temporary role as skin in fitShoes36.
-   if(fitted) bands([[collar-.038,.029,.034],[collar-.01,.031,.038],
-    [collar+.002,.031,.038],[collar+.024,.028,.034],[collar+.045,.023,.029],[collar+.045,0,0]],0x5ffffff,24)
   }
   // A slight outward toe follows the rig. The two windings are mirrored
   // about the character's spine without affecting the body scale.
-  b.shape(start,(x,y,z)=>[s*((fitted?.120:.079)+x+.036*z),y,z-(fitted?0:.055)])
+  b.shape(start,(x,y,z)=>[s*((fitted?.120:.068)+.901*x+.036*z),y,z-(fitted?0:.055)])
  }
 }
 const shoeCache=new WeakMap();
@@ -313,11 +359,8 @@ export function fitShoes36(loom,x,p,skin){
    c.globalAlpha=.5;c.fillStyle='#f7f4f2';c.clearRect(0,4,4,4);c.fillRect(0,4,4,4);
    // Metal vertices read the final row, leaving the middle row for skin.
    for(let i=0;i<tags.length;i++)if(tags[i]===1)uv[2*i+1]=5/6;
-   for(let i=0;i<tags.length;i++)if(tags[i]===5){
-    tags[i]=2;uv[2*i]=2/cage.img.width;uv[2*i+1]=.5
-   }
   }
-  if(A.open18){
+  if(A.open18&&(p.cut==='sandals'||p.cut==='slides')){
    const map=new Map();
    for(let i=0;i<A.idx.length;i+=3){
     if(A.uv[2*A.idx[i]+1]<.5)continue;
@@ -334,7 +377,7 @@ export function fitShoes36(loom,x,p,skin){
   }
   const jidx=new Uint8Array(tags.length*4),wts=new Float32Array(tags.length*4);
   for(let j=0;j<tags.length;j++){jidx[4*j]=pos[3*j]>0?left:right;wts[4*j]=1}
-  lasts.set(p.sku,{...A,open18:true,motion516:null,img:cage.img,uv:Float32Array.from(uv),pos:Float32Array.from(pos),idx:Uint16Array.from(idx),nrm:Float32Array.from(nrm),dye34:Uint8Array.from(tags),jidx,wts,g:null,map:null,mask:null})
+  lasts.set(p.sku,{...A,low41:['skate','sneakers','runners','platform'].includes(p.cut),open18:true,motion516:null,img:cage.img,uv:Float32Array.from(uv),pos:Float32Array.from(pos),idx:Uint16Array.from(idx),nrm:Float32Array.from(nrm),dye34:Uint8Array.from(tags),jidx,wts,g:null,map:null,mask:null})
  }
  x.A=lasts.get(p.sku);
  x.e.twoSided=true;

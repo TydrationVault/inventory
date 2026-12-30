@@ -2,6 +2,7 @@
 // and four articulated pieces. Vertex bytes identify dye, metal, protected
 // trim, powered trim and visor in that order. Units are bind-space metres.
 import * as T from './three.js?v=18a1fb25';
+import {court41} from './gear-coast36.js';
 import {loom} from './city-gear17.js';
 import {finish34} from './pbr34.js';
 const {sin,cos,pow,PI,min,max}=Math,tau=PI*2;
@@ -223,25 +224,27 @@ function pattern(slot,eva){
  if(slot==='shoes')for(const s of sides){
   const side=joint(s),x=.12*s;
   skin((x,y,z)=>y>.106?[side+'Foot',side+'Leg',smooth((y-.1)/.13)]:[side+'Foot',side+'ToeBase',.81*smooth((z-.103)/.085)]);
+  if(!eva){
+   court41(b,{cut:'sneakers',bundle36:'cosmic'}, {main:flat},true,s);
+   continue
+  }
+  const start=b.mark();
   const foot=(rows,c)=>fit(rows.map(([y,rx,rz,z])=>[y,rx,rz,x,z]),c,.63,28,
    ([x,y,z])=>[x,y+.016*smooth((z-.13)/.08),z]);
-  foot([[0,.069,.134,.06],[.006,.078,.143,.06],[.018,.078,.143,.06],[.025,.076,.14,.06],[.052,.077,.142,.06],[.056,.072,.138,.06]],j=>j<3?graphite:eva?slate:j===4?lunar:ice);
+  foot([[0,.069,.134,.06],[.006,.078,.143,.06],[.018,.078,.143,.06],[.025,.076,.14,.06],[.052,.077,.142,.06],[.056,.072,.138,.06]],j=>j<3?graphite:slate);
   foot([[.052,.073,.137,.06],[.077,.073,.133,.06],[.09,.069,.121,.05],[.105,.067,.099,.034],[.116,.067,.083,.017],[.134,.066,.078,.005],[.152,.063,.071,.004],[.155,.046,.053,.004]],j=>j<2?fold:flat);
   for(let i=0;i<5;i++){
    const y=.101+i*.009,z=.136-.014*i;
-   cord([[x-.047,y-.007,z-.012],[x,y+.001,z+.004],[x+.047,y-.007,z-.012]],eva?.005:.0038,eva?slate:pin,6)
+   cord([[x-.047,y-.007,z-.012],[x,y+.001,z+.004],[x+.047,y-.007,z-.012]],.005,slate,6)
   }
-  if(eva){
-   foot([[.123,.068,.075,.004],[.139,.073,.081,.003],[.185,.074,.084,.004],[.213,.073,.082,.004],[.237,.077,.084,.004],[.243,.065,.075,.004]],j=>j===2?flat:graphite);
-   box(x,.182,.083,.1,.049,.027,alloy,.45);
-   box(x,.18,.096,.072,.026,.009,slate);
-   box(x,.181,.101,.033,.018,.008,red);
-   for(let i=0;i<8;i++)box(x,.014,.063+.031*(i-3.5),.158,.022,.018,graphite,.55,8)
-  }else{
-   cord([[x+s*.065,.072,.142],[x+s*.072,.081,.082],[x+s*.071,.112,.03],[x+s*.069,.122,-.037]],.005,aqua);
-   box(x,.127,.089,.056,.022,.009,ink);
-   box(x,.128,.095,.032,.007,.008,ice)
-  }
+  foot([[.123,.068,.075,.004],[.139,.073,.081,.003],[.185,.074,.084,.004],[.213,.073,.082,.004],[.237,.077,.084,.004],[.243,.065,.075,.004]],j=>j===2?flat:graphite);
+  box(x,.182,.083,.1,.049,.027,alloy,.45);
+  box(x,.18,.096,.072,.026,.009,slate);
+  box(x,.181,.101,.033,.018,.008,red);
+  for(let i=0;i<8;i++)box(x,.014,.063+.031*(i-3.5),.158,.022,.018,graphite,.55,8)
+  // Taper the moon boot below the pressure cuff. Keep tread and shaft
+  // attached to the same rig while allowing clearance under the pants.
+  b.shape(start,(X,y,z)=>[x+(X-x)*(.81+.16*smooth((y-.104)/.11)),y-.012*smooth(y/.068)*(1-smooth((y-.119)/.106)),z*.944]);
  }
  if(slot==='mannequin'){
   const clay=0x28a929e;

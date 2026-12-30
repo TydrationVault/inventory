@@ -1,20 +1,27 @@
+import {dogKit17} from './dog-kit17.js';
 import {pixelRatio} from './coast-performance.js';
 import * as T from './three.js?v=18a1fb25';
 import {petArt} from './pet-art.js?v=18cdd21ccb';
 
 // Keep the actual player's companion in the scene. This is its own rig and
 // renderer, using the same verified breed asset and collar as the Boardwalk.
-export function previewDog(host,breed,{color,name,onReady,onError,onSpin}){
+export function previewDog(host,breed,{color,name,onReady,onError,onSpin,gear,breedKey}){
  const abort=new AbortController(),signal=abort.signal;
  const dog=petArt(breed,{name,color,signal});
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let paused=reduced,angle=-.59,raf=0,last=0,dead=false,drag=null,dirty=true;
- let renderer,observer,scene,camera,canvas;
+ let renderer,observer,scene,camera,canvas,kit;
+ const wearing=rows=>rows.filter(row=>!['bed','toy','bowl'].includes(row.slot)).sort((a,b)=>Number(a.slot==='leash')-Number(b.slot==='leash'));
+ const pet={displayName:name,baseCollar:color,rig:dog,g:dog.group,key:breedKey,preview19:wearing(gear||[])};
+ function dress(rows){
+  if(dead)return;
+  pet.preview19=wearing(rows);kit?.invalidate();dirty=true
+ }
  const spin=play=>{paused=!play;onSpin(play)};
  function stop(){
   if(dead)return;
   dead=true;abort.abort();cancelAnimationFrame(raf);observer?.disconnect();
-  dog.dispose();
+  kit?.dispose();dog.dispose();
   scene?.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
   canvas?.remove();renderer?.dispose();renderer?.forceContextLoss()
  }
@@ -49,12 +56,15 @@ export function previewDog(host,breed,{color,name,onReady,onError,onSpin}){
   last=now;dirty=false;
   if(!paused)angle+=dt*Math.PI/8;
   dog.group.rotation.y=angle;
-  dog.update(dt,'idle');
-  try{renderer.render(scene,camera)}catch{fail()}
+  try{
+   dog.update(dt,'idle');
+   kit?.tick(now*.001,dt,null,'idle',true,true);
+   renderer.render(scene,camera)
+  }catch{fail()}
  }
  dog.ready.then(loaded=>{
   if(dead)return;
-  if(!loaded)return fail();
+  // When the network is unavailable, keep the same built-in breed as the live companion.
   renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
   camera=new T.PerspectiveCamera(12,1,.02,48);
   const h=dog.height;
@@ -62,6 +72,7 @@ export function previewDog(host,breed,{color,name,onReady,onError,onSpin}){
   const key=new T.DirectionalLight(0xffedd3,2.3);key.position.set(-3,6,5);
   const rim=new T.DirectionalLight(0xffe8bb,1.2);rim.position.set(5,4,-4);
   scene.add(dog.group,key,rim,new T.HemisphereLight(0xf5feff,0xb1d0dc,1.7));
+  if(gear)kit=dogKit17(scene,pet,'preview');
   // Layered trim on the turntable, below the rig's contact shadow.
   for(const [y,r,color] of [[-.056,1,0x10283d],[-.022,1,0xffcb6b],[-.012,.976,0x16485d],[-.009,.916,0x58aaaf],[-.007,.903,0x277585]]){
    const disk=new T.Mesh(new T.CircleGeometry(r*h,80),new T.MeshBasicMaterial({color}));
@@ -84,5 +95,5 @@ export function previewDog(host,breed,{color,name,onReady,onError,onSpin}){
   host.append(canvas);observer=new ResizeObserver(size);observer.observe(host);
   size();tick(performance.now());if(!dead){onReady();onSpin(!paused)}
  }).catch(fail);
- return {stop,turn,toggle:()=>{if(!dead){spin(paused);dirty=true}}}
+ return {stop,turn,dress,toggle:()=>{if(!dead){spin(paused);dirty=true}}}
 }

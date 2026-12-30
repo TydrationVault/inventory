@@ -55,7 +55,7 @@ export function plan17(avatar){
   for(const [slot,cut] of Object.entries(styles[sku])){
    if(avatar.reveal18&&(slot==='hat'||slot==='glasses'))continue;
    delete look.wear[slot];
-   pieces[slot]={sku,cut,dye};
+   pieces[slot]={sku,cut,dye,shoeShell41:slot==='shoes'&&(!!entry[sku]?.accessory36||!!entry[sku]?.bundle36)};
    if(slot==='back'||slot==='keychain')continue;
    look[slot]=cut;
    if(slot==='hat')delete look.wear.head;
@@ -220,9 +220,16 @@ function pack(b,sku,dye,fit,style,link){
  // Outward coordinates are positive Z for the selling display and negative
  // Z for the pack. Determine clearance from the actual shirt and hood.
  const f=fit?-1:1;
- let depth=0;
- if(fit)for(let i=0;i<=8;i++)for(let j=0;j<7;j++)depth=max(depth,fit.rear(j*.019,.07-i*.048,.122));
- const y=fit?(small?-.09:-.128):h*.5,z=fit?-(depth+d*.5+.014):0,face=z+f*d*.5;
+ // A hood is thicker than the lower back. Rest the load on the lumbar
+ // panel and slope the upper pad to the shoulder instead of pushing the
+ // entire bag away by the deepest point of a folded hood.
+ const y=fit?(small?-.09:-.128):h*.5;
+ const rear=u=>max(...[0,.025,.05,.074].map(x=>fit.rear(x,u,.072)));
+ const shoulder=min(.035,y+h*.32),lumbar=max(-.232,y-h*.217);
+ const bottom=fit?max(rear(lumbar),rear(lumbar+.027))-.002:0;
+ const depth=fit?max(bottom-.012,rear(shoulder),rear(shoulder-.029))-.003:0;
+ const support=u=>bottom+(depth-bottom)*min(1,max(0,(u-lumbar)/(shoulder-lumbar)));
+ const z=fit?-(support(y)+d*.5):0,face=z+f*d*.5;
  const {cushion,cord,orb,gem,bands}=b;
  const arc=(x,Y,Z,w,h)=>Array.from({length:15},(_,i)=>[x-w*cos(i*PI/14),Y+h*sin(i*PI/14),Z]);
  const a=dye.main;
@@ -366,7 +373,23 @@ function pack(b,sku,dye,fit,style,link){
  }
  }
  const mount=z+d*.5;
- const adjust=(X,Y,Z)=>[X*ratioX,y+(Y-y)*bagScale,mount+(Z-mount)*ratioZ];
+ const adjust=(X,Y,Z)=>{
+  const u=y+(Y-y)*bagScale;
+  // The rear panel follows the cloth, while the outer board and its
+  // attachments stay straight on the same sloped frame.
+  const pad=min(1,max(0,(mount-Z)/d));
+  const rise=(depth-bottom)/(shoulder-lumbar);
+  const gap=support(y)-support(u);
+  return [X*ratioX,u,mount+(Z-mount)*ratioZ+gap*(1-pad)+(y-u)*rise*pad]
+ };
+ if(fit){
+  // Sew soft rails to the inside of the back panel. Fill the recess
+  // between the shoulder blades while leaving the spinal channel open.
+  for(const s of [-1,1]){
+   const x=s*w*.185;
+   cushion(x,y+.024,mount-.004,w*.267,h*.678,.038,trim,.57,12);
+  }
+ }
  if(style?.accessory36||link){
   const socket=hook36(b,style,{w,h,d,y,z,f});
   if(link){
@@ -735,13 +758,19 @@ function cap34(sku,p,dye){
  caps34.set(key,A);
  return {slot:'hat',k:'city/'+sku,A,t:[[1,1,1],[1,1,1]],e:{bone:'Head',twoSided:true},shine:.12}
 }
+// Resolve bundle shells before the draping pass, independently of the
+// order of accessories in the purchase or wardrobe response.
+export function fitBundle41(cfg,look){
+ const piece=look.cityPieces17?.top,item=piece&&entry[piece.sku];
+ if(item?.bundle36)dress36(cfg,{...item,color:css(piece.dye.main)},look)
+}
 export function fit17(cfg,look){
  const picked=look.cityPieces17;if(!picked)return;
  const fit=picked.neck||picked.back?accessoryFit33(cfg,!!picked.back):null;
  for(const [slot,{sku,dye,cut}] of Object.entries(picked)){
   const item34={...entry[sku],part34:slot,cut:entry[sku].cut||cut,color:css(dye.main)};
   if(slot==='keychain')continue; // Inserted by the fitted pack, independent of equipment order.
-  if(item34.bundle36){if(slot==='top')dress36(cfg,item34,look);continue}
+  if(item34.bundle36)continue;
   const rgb=k=>[((k>>16)&255)/255,((k>>8)&255)/255,(k&255)/255];
   const cloth={id:designs[sku],slot:numbers[slot],color:rgb(dye.main),trim:rgb(dye.contrast)};
   if(slot==='back'||slot==='hat'||slot==='neck'||slot==='glasses'&&entry[sku].custom35){
@@ -762,6 +791,10 @@ export function fit17(cfg,look){
    else if(p&&!p.custom35&&slot!=='back'&&p.cut!=='flora')item.city17=cloth;
    if(slot==='hat'){
     Object.assign(item.e,headBand33(cfg.parts));
+    if(p?.cut==='beanie'||p?.cut==='pom'){
+     // Seat the folded rib just above the frame of sunglasses.
+     item.e.pos[1]-=p.edition35==='dock'?.019:.011
+    }
    }
    cfg.parts=cfg.parts.filter(x=>x.slot!==slot);cfg.parts.push(item)
   }else{

@@ -158,7 +158,7 @@ export function dogKit17(scene,p,id){
  function sync(t){
   if(t<poll&&skin===p.rig.skin)return;
   poll=t+.23;
-  const rows=(p.preview19||window.bwStreet17?.gear(id)||[]).filter(g=>slots.has(g.slot)&&(!g.until||Number(g.until)>Date.now()));
+  const rows=(p.preview19||window.bwStreet17?.gear(id)||[]).filter(g=>slots.has(g.slot)&&entry[g.sku]?.shop==='paws'&&(p.preview19||entry[g.sku]?.trail37!=='tent')&&(!g.until||Number(g.until)>Date.now()));
   const signature=rows.map(g=>g.sku+g.color).join('/')+(p.preview19?'preview':'');
   if(key===signature&&p.baseCollar===base&&skin===p.rig.skin)return;
   skin=p.rig.skin;key=signature;discard(straps);discard(clothes);discard(boots);base=p.baseCollar;
@@ -197,7 +197,13 @@ export function dogKit17(scene,p,id){
    neck=group(kit,'Neck jewellery');
    function dispenser(item){
     const hook=group(kit,'Collar clip'),pocket=travel37(item);
-    hook.add(pocket);pocket.position.set(0,-.101,.008);
+    // The hardware sits on the OUTER side of the weighted collar.
+    // The model's authored hook, not the centre of the bag, is its pivot.
+    const link=new T.Mesh(new T.TorusGeometry(.013,.0026,6,16),new T.MeshStandardMaterial({color:0xd8e4ec,metalness:.58,roughness:.29}));
+    link.position.set(0,-.004,.010);
+    link.rotation.y=Math.PI*.5;
+    pocket.position.set(-.005,-.119,.021);
+    hook.add(pocket,link);
     return hook
    }
    if(gear.treat?.trail37)pouch=dispenser(gear.treat);
@@ -318,13 +324,10 @@ export function dogKit17(scene,p,id){
   if(pouch||gear.charm?.trail37){
    for(const clip of [pouch,pendant]){
     if(!clip||clip.name!=='Collar clip')continue;
-    if(!p.rig.clasp(clip.position,true))clip.position.set(0,-.004,.148).applyQuaternion(neck.quaternion).add(neck.position);
-    {
-     const side=pouch&&pendant?(clip===pouch?-1:1):0;
-     clip.position.x+=side*.047;
-     clip.position.z+=.022;
-     clip.rotation.set(-.37-.12*Math.sin(t*5),side*.26,.08*Math.sin(t*7))
-    }
+    const side=clip===pouch?-1:1;
+    p.rig.leadClip33(clip.position,side);
+    clip.rotation.order='YXZ';
+    clip.rotation.set(-.39-.065*Math.sin(t*5),side*Math.PI*.5,.048*Math.sin(t*7))
    }
   }
   if(pendant&&!gear.charm?.trail37){
