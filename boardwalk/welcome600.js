@@ -147,7 +147,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   (id!=='vaultlive'||flags.prize||open('wheel516')));
  const stops=[
   ["prize","wheel516","Spin the Ticket Wheel","Tap Spin for free at the Ticket Wheel to win tickets and your first vault."],
-  ["vault","vaultlive","Open your free vault","Choose Normal Item, then Open saved. Watch your first prize appear."],
+  ["vault","vaultlive","Open your first vault","Choose Collectible, then Open Vault to reveal your prize."],
   ["item","itemwheel517","Spin the Prize Wheel","Win a wearable. Choose Wear to try it on."]
  ];
  const tabs=[
@@ -187,7 +187,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
     if(id==="wheel516"&&/ticket wheel/i.test(title))target=controlIn(panel,".wh516-btn");
     if(id==="itemwheel517"&&/prize wheel/i.test(title))target=[...panel.querySelectorAll("button")].find(b=>!b.disabled&&b.offsetWidth&&/^spin/i.test(b.textContent.trim()));
     if(id==="vaultlive"&&/vault/i.test(title))target=controlIn(panel,'button[data-vl="paid"],button[data-vault="paid"]')||
-     [...panel.querySelectorAll("button")].find(b=>!b.disabled&&b.offsetWidth&&/^Open saved/i.test(b.textContent.trim()));
+     [...panel.querySelectorAll("button")].find(b=>!b.disabled&&b.offsetWidth&&/^Open Vault/i.test(b.textContent.trim()));
    }
    if(id&&!onOverlay)target=controlIn(root,'button[data-station="'+id+'"]');
    if(!stop&&!onOverlay&&ctrlAvailable())target=controlIn(root,'[data-station="surfer"],[data-station="kaiGuide"]');
@@ -299,7 +299,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    }
    pointers?.show("instruction",null);
    if(!open('shop')){removeTip();return}
-   if(t.upsell&&open('vaultlive'))return say("outfits","New looks and décor","Did you know you can buy Normal & Premium Vaults anytime in the Shop, on the pier, or from your inventory for new outfits and house decor?",[["Shop",()=>{t.upsell=false;shop("Vaults")}],["Got it",()=>t.upsell=false]]);
+   if(t.upsell&&open('vaultlive'))return say("outfits","New looks and décor","Did you know you can buy Collectible and Clothing Vaults anytime in the Shop, on the pier, or from your inventory for new outfits and house decor?",[["Shop",()=>{t.upsell=false;shop("Vaults")}],["Got it",()=>t.upsell=false]]);
    if(f.mack&&!f.decor&&open("homes")&&!seen("home"))return say("home","Meet Juniper on Shore Street","Your Starter Home is free. Enter and open Displays to place your first item.",[["Find homes",()=>{mark("home");v.world.town.homeCommand("homes")}],...dismiss("home")]);
    if(f.decor&&!f.hustle&&f.quests?.["dot-01"]&&!seen("tickets"))return say("hustle","Ticket Hustle","Did you know you can buy Tickets anytime in the Shop—starting at $0.99?",[["Ticket Shop",()=>{mark("tickets");shop("Tickets")}],["Keep earning",()=>mark("tickets")]]);
    removeTip()

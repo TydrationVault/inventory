@@ -87,7 +87,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
  const host=root.closest('#bw')||root,tag='bw.purchases19.'+meId;
  function read(){try{return JSON.parse(localStorage.getItem(tag))||{}}catch{return {}}}
  let {pending=[],seen=[]}=read(),active=null,fast=null,street=[],queue=[],observer;
- const key=i=>i.sku+':'+i.color;
+ const key=i=>i.sku+':'+(i.original44||i.color);
  const save=()=>{try{localStorage.setItem(tag,JSON.stringify({pending,seen:seen.slice(-180)}))}catch{}};
  const newCount=shop=>street.filter(r=>r.shop===shop&&r.unread&&(!r.until||r.until>Date.now())).length;
  function paint(){
@@ -166,7 +166,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
    else if(inspect&&first.vault)safely(()=>globalThis.BWBag.view19("Vaults",first.vault));
    else if(inspect&&(board||gadget))safely(()=>globalThis.BWBag.view19('All',null,
     [...pending.filter(r=>r.art===first.art),...pending.filter(r=>r.art!==first.art)].map(r=>({...r}))));
-   else if(inspect)safely(()=>view(shop||'bag'));
+   else if(inspect)safely(()=>shop&&shop!=='bag'?view(shop):globalThis.BWBag.view19('Gear'));
    else if(prior?.isConnected)safely(()=>prior.focus({preventScroll:true}));
    safely(()=>after?.(inspect));drain()
   }
@@ -290,8 +290,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
  // Resolve from this account's live unread state, independent of badge DOM timing.
  function inspect(id){
   if(id==='bag'&&pending.length&&globalThis.BWBag){
-   const vault=pending[0].vault;
-   globalThis.BWBag.open({tab:vault?'Vaults':'All',vaultKind:vault,fresh:pending.map(r=>({...r}))});
+   globalThis.BWBag.open({tab:'Items',fresh:pending.map(r=>({...r}))});
    return true
   }
   return false

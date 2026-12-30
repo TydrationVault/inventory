@@ -31,7 +31,7 @@ export function balances43(v) {
  }
  // Wait for the world HUD. Never put a counter over a checkout or a timed run.
  function flush(){
-  if(!pending.length||active||document.hidden||!live()||v.hold?.size||v.win||v.menu||!node.offsetWidth||document.querySelector('dialog[open],.askwrap.open'))return
+  if(!pending.length||active||document.hidden||!live()||(v.hold?.size&&!(v.hold.size===1&&v.hold.has("chat")))||v.win||v.menu||!node.offsetWidth||document.querySelector('dialog[open],.askwrap.open'))return
   const end=gold.getBoundingClientRect(),deck=root.getBoundingClientRect()
   if(!end.width)return
   const n=pending.shift(),pop=document.createElement('div')

@@ -43,9 +43,19 @@ export function camp41({scene,m,player,valid,signal},town,occupied){
   });
   root.removeFromParent()
  }
- const match=(a,b)=>a?.sku===b.sku&&a.color===b.color;
+ const match=(a,b)=>a?.sku===b.sku&&(a.original44||a.color)===(b.original44||b.color);
  const owned=item=>window.bwStreet17?.paws24?.().find(row=>match(row,item)&&entry[row.sku]?.trail37==='tent');
- function verify(){if(current&&!owned(current.item))clear()}
+ const copy44=item=>({sku:item.sku,color:item.color,original44:item.original44||item.color});
+ function verify(){
+  if(!current)return;
+  const item=owned(current.item);
+  if(!item)return clear();
+  if(item.color===current.item.color)return;
+  const root=travel37(item,{signal});
+  const {point,age,root:old}=current;
+  root.position.copy(old.position);root.rotation.copy(old.rotation);root.scale.copy(old.scale);
+  clear();current={item:copy44(item),root,point,age};scene.add(root)
+ }
  function use(row){
   const item=row&&owned(row);
   if(!item||signal.aborted)return {ok:false,message:'Choose a tent you own in Animal gear.'};
@@ -59,7 +69,7 @@ export function camp41({scene,m,player,valid,signal},town,occupied){
   if(!point)return {ok:false,message:'Face a clear, flat patch of sand or boardwalk and try again.'};
   const root=travel37(item,{signal});
   clear();
-  current={item:{sku:item.sku,color:item.color},point,root,age:0};
+  current={item:copy44(item),point,root,age:0};
   root.rotation.y=-m.yaw;
   root.scale.setScalar(.001);
   root.position.set(point.x,point.y,point.z);

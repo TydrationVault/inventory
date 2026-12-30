@@ -318,7 +318,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  outside?.throwIfAborted();
  mounts23.get(container)?.();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
- let watch518,hostPaused=false,tools173,refreshQuality,applyMeter,fitting517,previewFrames,recovering517;
+ let watch518,chatOnly44=false,hostPaused=false,tools173,refreshQuality,applyMeter,fitting517,previewFrames,recovering517;
  function configure(patch){
   const wasLight=prefs.light,wasMeter=prefs.showFps;
   for(const k of Object.keys(defaults)){
@@ -753,7 +753,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  function freeze518(watching){
   paused=hostPaused||watching;input.pause(paused||!!water673?.busy()||!!launch674?.busy());if(paused)stop()
  }
- function pauseInput(b=true){
+ function pauseInput(b=true,chatOnly=false){
+  chatOnly44=b&&chatOnly;
   hostPaused=!!b;
   if(hostPaused&&watch518?.active)watch518.end();
   else freeze518(!!watch518?.active)
@@ -1691,7 +1692,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying||water673?.flying()||launch674?.active());race.prepareView();const quiet=!!(tidal?.busy()||room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    const sailing=water673?.parasailing();
    // Chat takes input focus during a flight, but the tour keeps running.
-   const skyView=!room&&!current&&!tour&&(!paused||sailing)&&!arcade&&!watching&&!job&&!tools173.flying&&!window.hall516?.inside;
+   const skyView=!room&&!current&&!tour&&(!paused||sailing||chatOnly44)&&!arcade&&!watching&&!job&&!tools173.flying&&!window.hall516?.inside;
    if(skyView){
     cam.updateMatrixWorld();
     reserveSigns32(cam,width,height,labels)

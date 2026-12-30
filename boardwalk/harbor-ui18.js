@@ -217,6 +217,33 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  const stick=find('[data-bw-stick]');if(stick)resizer.observe(stick)
  window.visualViewport?.addEventListener('resize',chatSize,{signal})
  window.addEventListener('boardwalk-hall-change',chatSize,{signal})
+ // One short, uninterrupted hint per visit. The HUD already owns this clock.
+ const desktop44=matchMedia('(pointer:fine) and (hover:hover) and (min-width:901px)')
+ const blocked44='dialog[open],.askwrap.open,.bw6-toast,.bw6-tip,.bw-win,.bw-pan,.t14-lesson,.bw-note:not([hidden]),.bw512-tour,.guideTour46,.bw-pad-keys,.vcHelp12,.gain43,.bw6-welcome,.bw6-dialog[open],.q517-talk,.bw6-coach'
+ let tip44,quiet44=0,shown44=0,next44=0
+ function fullscreenTip44(clear){
+  const v=s.v,now=performance.now()
+  if(v.didFullscreen44||now<next44)return
+  next44=now+220
+  if(!desktop44.matches||!clear||!v.inside||v.hold?.size||v.menu||v.win||document.hidden||document.fullscreenElement||document.webkitFullscreenElement||
+     matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||
+     innerHeight>=screen.height-2&&innerWidth>=screen.width-2||document.querySelector(blocked44)){
+   quiet44=shown44=0
+   if(tip44){tip44.remove();tip44=null}
+   return
+  }
+  if(!quiet44)quiet44=now
+  if(now-quiet44<8500)return
+  if(!tip44){
+   tip44=document.createElement('aside')
+   tip44.className='fullscreen44';tip44.setAttribute('role','status')
+   tip44.innerHTML='Did you know you can press <kbd>F11</kbd> for fullscreen? Try it!'
+   root.append(tip44);shown44=now
+  }else if(now-shown44>6500){
+   tip44.remove();tip44=null;v.didFullscreen44=true
+  }
+ }
+
  function sync(){
   scaleHud();refreshKeys()
   if(!rental65?.isConnected){rental65=find(".rideHUD12");if(rental65)resizer.observe(rental65)}
@@ -238,9 +265,10 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   if(shell.hidden!==hideshell39)shell.hidden=hideshell39
   const tucked=shell.hidden||!!compact||!details.hidden||!!s.v.world?.tools173?.flying
   if(quick.hidden!==tucked){quick.hidden=tucked;tools.hidden=tucked}
-  const hideMoney=tucked||!!arena||riding||chatting||!!find('.rideHUD12:not([hidden])')
+  const hideMoney=tucked||!!arena||riding||!!find('.rideHUD12:not([hidden])')
   if(money.node.hidden!==hideMoney)money.node.hidden=hideMoney
   if(!hideMoney)money.flush()
+  fullscreenTip44(!hideMoney&&!chatting&&!inside&&free&&!s.ticketStop&&!s.town.tourGuide)
   if(!tucked){
    const hide=(id,v)=>{if(rows[id].hidden!==v)rows[id].hidden=v}
    hide('book',!s.quests);hide('home',!inside||!!arena)
@@ -287,7 +315,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   map:openMap,bag:()=>rows.bag.click(),dogs:()=>rows.dogs.click()
  }
  return {sync,dispose(){if(s.v.nav43===actions)delete s.v.nav43
-  money.node.remove()
+  tip44?.remove();money.node.remove()
 if(s.town.questPath27===routeControl)delete s.town.questPath27
   if(window.BWTutorial===routeControl)delete window.BWTutorial
   s.town.minimized65=false;s.town.tourGuide=s.town.questPerson=null

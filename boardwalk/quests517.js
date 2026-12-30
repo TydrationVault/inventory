@@ -847,6 +847,7 @@ export function quests517(kit,first){
  }
  function body(id,here){
   const p=known(id),parts=[hello(p,here)];
+  if(id==='rosie'&&!here&&!town.offPets&&kit.companions44)parts.push(kit.companions44());
   if(!p.unlocked){
    const u=p.unlock_by||{};
    parts.push(box('q517-lock',mark('flag'),text(lockLine(p))));

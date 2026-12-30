@@ -25,10 +25,26 @@ export function lettering19(scene,signal,X,paw,sheetHeight=2048){
   }
   ix.push(i,i+1,i+2,i,i+2,i+3)
  };
- let count=0;
+ // Reserve a wide region in the existing Salty Paws lettering atlas, above the rugs.
+ // No extra draw call, texture or per-frame rendering of a second set of companions.
+ let count=0,groupSign=false;
+ function shopMark(dogs){
+  ctx.save();ctx.translate(0,1300);
+  ctx.fillStyle='#10283f';ctx.fillRect(0,0,1024,220);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#85f7db';
+  ctx.font='900 88px sans-serif';ctx.fillText('SALTY PAWS',dogs?325:512,dogs?85:110,567);
+  if(dogs){
+   ctx.fillStyle='#ffe1a0';ctx.font='800 38px sans-serif';ctx.fillText('MEET THE DOGS',325,159,530);
+   ctx.imageSmoothingQuality='high';ctx.drawImage(dogs,613,0,398,218)
+  }
+  ctx.restore()
+ }
  function sign(text,x,y,z,w,h,bg,fg,angle=0){
+  if(paw&&text==='SALTY PAWS'&&sheetHeight>=2048){
+   groupSign=true;shopMark(null);add(x,y,z,w,h,0,1300,1024,220,angle,false);return
+  }
   const n=count++,a=n%2*512,b=Math.floor(n/2)*72;
-  if(n>=Math.min(paw?42:56,2*Math.floor(sheetHeight/72)))throw Error('Retail lettering overflow');
+  if(n>=Math.min(paw&&sheetHeight>=2048?36:paw?42:56,2*Math.floor(sheetHeight/72)))throw Error('Retail lettering overflow');
   ctx.save();ctx.translate(a,b);
   ctx.fillStyle=bg;ctx.fillRect(0,0,512,72);
   const scale=512*h/(72*w);
@@ -75,6 +91,13 @@ export function lettering19(scene,signal,X,paw,sheetHeight=2048){
   const labels=new T.BufferGeometry();labels.setAttribute('position',new T.BufferAttribute(new Float32Array(v),3));
   labels.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));labels.setIndex(ix);
   const type=new T.Mesh(labels,new T.MeshBasicMaterial({map}));scene.add(type);
+  if(groupSign)type.onBeforeRender=()=>{
+   delete type.onBeforeRender;
+   if(signal.aborted)return;
+   const picture=new Image();picture.decoding='async';picture.fetchPriority='low';
+   picture.onload=()=>{if(!signal.aborted){shopMark(picture);map.needsUpdate=true}};
+   picture.src=new URL('./companions44.webp',import.meta.url).href
+  };
   signal.addEventListener('abort',()=>{type.removeFromParent();labels.dispose();map.dispose();type.material.dispose()},{once:true});
   return type
  }}

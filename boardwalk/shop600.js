@@ -227,6 +227,12 @@
      }
     }
     if(tab==="Tickets"){
+     const hero=node("div",null,"tickets44"),art=node("span");
+     art.setAttribute("aria-hidden","true");
+     for(let i=0;i<3;i++){
+      const ticket=node("img");ticket.alt="";ticket.src="art/fishing/ticket.webp";art.append(ticket)
+     }
+     hero.append(node("small","BOARDWALK"),node("b","Tickets"),art);out.append(hero);
      lead("Take your pick","Win tickets at games and wheels, or buy a pack. All prices in USD.");
      const g=grid();
      for(const [n,c,name,badge] of packs){
@@ -243,7 +249,7 @@
       const b=button(hub.names(k),()=>go("Vaults",k));b.prepend(hub.cover(k));b.setAttribute("aria-pressed",String(k===kind));types.append(b)
      }
      const wear=kind.includes("clothing");
-     lead(hub.names(kind)+" Vaults",(wear?"One random wearable per opening.":"Open for a random collectible or reward.")+(kind.startsWith("premium")?" Premium openings are purchase only.":" Earn a free Normal opening every 6 hours."));
+     lead(hub.names(kind)+" Vaults",(wear?"One random wearable per opening.":"Open for a random collectible or reward.")+(kind.startsWith("premium")?" Premium openings are purchase only.":" Earn one opening every 6 hours."));
      out.append(node("small",resaleRule));
      const odds=node("details");odds.append(node("summary","View prizes and odds"));odds.ontoggle=()=>{if(odds.open&&!odds.querySelector("section"))odds.append(hub.preview(kind))};out.append(odds);
      const g=grid();

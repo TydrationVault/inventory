@@ -110,7 +110,7 @@ function atlas(box){
  tables.map(({x,z})=>'<circle cx="'+x+'" cy="'+z+'" r="2.1" fill="#ff953d" stroke="#fff1bd" stroke-width=".85"/>').join('')+
  '<g transform="translate('+lightStation.x+' '+lightStation.z+')"><ellipse rx="7" ry="3" fill="#093c5e"/><path d="M-4 0L-2-10H2L4 0Z" fill="white"/><path d="M-3-6h6v3h-6zM-4-10l4-4 4 4z" fill="#e54943"/></g></svg>'
 }
-export function chart(s,{pick,title,area,extra,tourAction}){
+export function chart(s,{pick,title,area,extra,tourAction,companions44}){
  const board=el('section','chart18 chart64'),nav=el('div','filters18'),body=el('div','atlas18'),tools=el('div','bar64')
  const where=el('span','loc64'),hint=el('div','mapNote18'),list=el('div','places64')
  const world=s.v.world,spots=s.town.points,position=world.snapshot?.()
@@ -175,6 +175,10 @@ export function chart(s,{pick,title,area,extra,tourAction}){
    for(const key of places){
     if(!available(key)||!i&&n===3&&['atvShop','marina','quad','skiLaunch','tidal'].includes(key))continue
     const b=link(key,name(key),'place64')
+    if(key==='trainer'&&companions44){
+     const dogs=companions44();dogs.alt='';dogs.loading='lazy';
+     b.prepend(dogs)
+    }
     if(active)b.append(el('small','',Math.round(distance(key))+' m'))
     group.append(b)
    }
