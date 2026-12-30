@@ -189,11 +189,13 @@ export function tidalRush(o){
  // A pass run counts towards times and skill awards, never Ticket payouts.
  let left31=null,quoting38=false,query39=0;
  const modes38=['rush','rush_win'];
- let entry38='rush';
+ let entry38='rush',sponsored46=false;
+ const trial46=()=>sponsored46&&tier===0;
  const available38=()=>Number(globalThis.BWPass38?.value?.()?.available)||0;
- const enabled38=kind=>kind==='rush'?available38()>=FEES[tier]:kind==='rush_win'&&left31!=null&&left31>=0;
+ const enabled38=kind=>kind==='rush'?(trial46()||available38()>=FEES[tier]):kind==='rush_win'&&left31!=null&&left31>=0;
  const prize39=()=>left31!=null&&left31>=REWARDS[tier];
  function daily31(){
+  if(entry38==='rush'&&trial46())return 'No charge · Finish for 300 Tickets and a Collectible Vault. Unranked trial.';
   const amount=available38();
   return 'Pass '+amount.toLocaleString('en-US')+' · '+(left31==null?'Checking prizes…':left31<0?'Ticket check unavailable.':left31+' Tickets left to win today')+
    (entry38==='rush'?' · Pass run. No Ticket prize.':left31==null||left31<0?'':prize39()?' · Ticket race.':' · Daily allowance too low for the prize. This timed run pays no Tickets.')
@@ -218,7 +220,8 @@ export function tidalRush(o){
   }
   const buy=el.querySelector('[data-do=buy]');
   buy.disabled=entry38==='rush_win'&&left31==null;
-  buy.textContent=entry38==='rush'?'Use '+FEES[tier]+' pass':left31==null?'Checking…':left31<0?'Retry':'Pay '+FEES[tier]+' Tickets';
+  el.querySelector('[data-do=rush]').textContent=trial46()?'Quest trial':'Day pass';
+  buy.textContent=entry38==='rush'?(trial46()?'Start quest trial':'Use '+FEES[tier]+' pass'):left31==null?'Checking…':left31<0?'Retry':'Pay '+FEES[tier]+' Tickets';
   el.querySelector('[data-do=rush_win]').textContent=left31!=null&&left31>=0&&!prize39()?'Timed run · Tickets':'Ticket race';
   el.querySelector('.daily31').textContent=daily31();
  }
@@ -236,6 +239,8 @@ export function tidalRush(o){
  function ask(){
   if(busy()||!valid())return false;
   if(globalThis.BWActivities?.deny('tidal',notice))return true;
+  sponsored46=!!globalThis.BWAdventure46?.trial(2);
+  if(sponsored46)tier=0;
   lock(true);sound.warm();left31=null;entry38=enabled38('rush')?'rush':'rush_win';choose();askDaily31();return true
  }
  async function action(k){
@@ -249,7 +254,7 @@ export function tidalRush(o){
   if(state==='select'&&k==='times'){rankTier=tier;return times()}
   if(state==='select'){
    if(k==='close')return clear();
-   if(/^[0-3]$/.test(k)){tier=+k;return choose()}
+   if(/^[0-3]$/.test(k)){tier=+k;if(trial46())entry38='rush';return choose()}
    if(modes38.includes(k)&&enabled38(k)){entry38=k;return fee31()}
    if(k==='buy'){
     if(globalThis.BWActivities?.deny('tidal',notice))return clear();
@@ -259,7 +264,9 @@ export function tidalRush(o){
     const section=el.querySelector('section');
     quoting38=true;
     try{
-     if(!await window.bwFare38(kind,FEES[tier],'Tydal Rush · '+modes[tier]+(kind==='rush_ride'?' · No Ticket prize':''),notice)){askDaily31();return}
+     if(kind==='rush'&&trial46()){
+      if(!await window.BWAdventure46?.fare(2,notice))return
+     }else if(!await window.bwFare38(kind,FEES[tier],'Tydal Rush · '+modes[tier]+(kind==='rush_ride'?' · No Ticket prize':''),notice)){askDaily31();return}
     }finally{quoting38=false}
     if(signal.aborted||state!=='select'||section!==el.querySelector('section'))return;
     id=crypto.randomUUID();
@@ -294,7 +301,7 @@ export function tidalRush(o){
    return (prize&&document.activeElement!==close?close:prize||close).focus()
   }
   if(state==='select'){
-   if(code==='up'||code==='down'){tier=(tier+(code==='up'?3:1))%4;choose()}
+   if(code==='up'||code==='down'){tier=(tier+(code==='up'?3:1))%4;if(trial46())entry38='rush';choose()}
    if(code==='go')action(el.querySelector('[data-do=times]')===document.activeElement?'times':'buy');
    if(code==='exit')action('close')
   }else if(state==='submerged'&&code==='go')action('respawn');

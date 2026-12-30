@@ -1,3 +1,4 @@
+import {flyover46,speak46} from './flyover46.js';
 import {tech42 as buildTech42} from './tech42.js';
 import {techFloor42} from './tech-layout42.js';
 import {onSea} from './seas.js';
@@ -1926,9 +1927,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    previewFrames,setSovereignOwned:deck.setOwned,sovereignOwned:()=>deck.owned,toggleSovereign:()=>toggleSovereign(),
    denySovereign,sovereignInput:deck.handle,sovereignActive:()=>board.active,
    town,surf,vaultStation,wardrobePrize658:wardrobePrize658(previewFrames,signal),harborUI18,setRodLevel:n=>{rodTier=Math.max(1,Math.min(9,Math.trunc(Number(n))||1))},
-   tour(host,close){
+   speak46:i=>speak46(i,()=>prefs),
+   tour(host,close,guide46=false){
     if(dead||tour||room||surf.wet)return;
-    const current=tour=tourPanel(host,close,()=>{tour=null});
+    const ended=()=>{tour=null};
+    const current=tour=guide46?flyover46(host,close,ended,{prefs,shop:root.querySelector('.bw6-shop')}):tourPanel(host,close,ended);
     return ()=>current.cancel()
    },
    laserPeer661,punchPeer667:nudge25.receive,chasePeer671:nudge25.receiveChase,syncSuper670:nudge25.syncCooldown,

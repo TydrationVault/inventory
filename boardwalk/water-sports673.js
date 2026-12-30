@@ -461,7 +461,7 @@ export function waterSports673(opts){
   req.win=openWin({title:side===3?'InnerTube for two':'Tandem parasailing',node:panel,onClose:()=>{if(invitation===req)clearOffer(true)}});
   if(!req.win)clearOffer(true)
  }
- async function start(side,guest=null,pay=null){
+ async function start(side,guest=null,pay=null,trial46=false){
   if(guest&&pay!=='split'&&pay!=='gift')return;
   if(pending!=null||active())return;
   // A synced turn may already be paid. Rejoin it even after closing.
@@ -471,7 +471,9 @@ export function waterSports673(opts){
   if(!(current?.id===meId&&current.until>Date.now())){
    const split=guest&&pay==='split',fee=isTour(side)?price(side)/(split?2:1):10;
    const kind=(side===3?'tube':side===0?'parasail':'cannon')+(split?'_split':'');
-   if(!await window.bwFare38(kind,fee,(isTour(side)?label(side):'Water cannon')+(split?' share':''),notice))return;
+   if(trial46){
+    if(side!==0||guest||!await window.BWAdventure46?.fare(3,notice))return
+   }else if(!await window.bwFare38(kind,fee,(isTour(side)?label(side):'Water cannon')+(split?' share':''),notice))return;
    if(signal.aborted||pending!=null||active()||!ready())return
   }
   pending=side;pendingAt=Date.now();
@@ -827,5 +829,5 @@ export function waterSports673(opts){
  }
  function restore(){while(undo.length)undo.pop()()}
  on(signal,'abort',()=>{if(local===0)audio.tour674?.(false,0);if(local===3)audio.tube675?.(false,0);restore();div.remove();style.remove()});
- return {update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay)=>isTour(side)&&start(side,guest,pay),parasailing:()=>local===0,bookTour:(side=0)=>isTour(side)&&start(side),busy:()=>pending!=null||active()}
+ return {update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay)=>isTour(side)&&start(side,guest,pay),parasailing:()=>local===0,bookTour:(side=0,trial46=false)=>isTour(side)&&start(side,null,null,trial46),busy:()=>pending!=null||active()}
 }

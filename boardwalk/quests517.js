@@ -936,6 +936,7 @@ export function quests517(kit,first){
    if(kit.stations)parts.push(btn('All activities',kit.stations))
   }else{
    if(!grid){
+    const journey=S.adventure46?.card(redo);if(journey)parts.push(journey);
     const n=guide18(),top=box('q517-next',el('small','',n.q?.state==='active'?'Current quest':'Up next'),el('b','',n.title),n.sub?el('p','',n.sub):null,n.how?el('p','q517-how',n.how):null);
     if(n.clock)top.append(clock(n.clock));
     if(n.here)top.append(btn('Collect with '+nameOf(n.q.person),()=>talk(n.q.person),'primary'));
@@ -1120,6 +1121,7 @@ export function quests517(kit,first){
   S.v.money43?.accepted('quest517_claim',{p_req:request('c',q.id)},r);
   kit.balance(r);window.BWPass38?.refresh();
   if(q.id!=='showcase')recent26=q.id;
+  const island46=q.id==='kai-01'?S.adventure46?.start(true):null;
   moving=true;await pull();moving=false;
   if(!S.target){const t=tracked(),e=kit.errand?.();if(t)lead517(aim(t));else if(e?.on&&e.state!=='offer')kit.aim(e.key)}
   // If the answer to a claim was lost, the refreshed book still owns the handoff.
@@ -1128,9 +1130,14 @@ export function quests517(kit,first){
   if(handoff&&go?.state==='active'&&!S.target&&!S.surf?.active&&!S.navOff)lead517(aim(go));
   if(S.panel!==w&&S.panel){receipt(r.paid?'+ '+pay(r.paid):'Already in your bag',true);return}
   // The next card leads to its person. Accept appears once you stand there.
-  const next=tracked()||go;
+  const next=island46?null:tracked()||go;
   const free=q.id==='juniper-01'&&!next;
-  const forward=next?()=>{
+  const forward=island46?()=>{
+   const reward=S.panel;
+   void island46.then(ok=>{
+    if(alive()&&reward===S.panel){if(ok)S.adventure46.info(book);else book()}
+   })
+  }:next?()=>{
    const offer=by.get(next.id);
    if(!offer||!['open','active','ready'].includes(offer.state)){book();return}
    const w=open(nameOf(offer.person)+' · '+folk[offer.person].role,[story(offer,offer.state==='open'&&close2(offer.person))],null,null);
@@ -1250,7 +1257,8 @@ export function quests517(kit,first){
   // and claim receipts running while the player explores without a trail.
   rodCheck();missionCheck();speakUp();
   if(hide)return;
-  const n=nextUp(),q=n.q,s=q?.state==='active'?current(q):null;
+  const adventure=S.adventure46?.title;
+  const n=adventure?{title:adventure,errand:true}:nextUp(),q=n.q,s=q?.state==='active'?current(q):null;
   const kind=n.errand?'go':q?.state==='ready'?'ready':q?.state==='active'?'go':q?.state==='open'?'new':'later';
   let b=s&&best(s);
   // Meters are sent in larger parts. Count along here in between.

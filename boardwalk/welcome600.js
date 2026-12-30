@@ -198,7 +198,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    return !nextStop(t.flags)&&open('stories')&&!t.flags.kai&&(!quest||quest.id!=="kai-01"||quest.state==="open")&&ctrl?.at(kaiStop)
   }
 
-  const shopButton=button("Shop",()=>shop(),"bw6-shop");
+  const shopButton=button("Shop",()=>{if(!root.querySelector(".bw512-tour"))shop()},"bw6-shop");
   shopButton.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Shop';
   shopButton.dataset.feature="shop6";shopButton.title="Shop";root.append(shopButton);t.launch=shopButton;
   track("entered");resume();
@@ -243,6 +243,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    if(!live())return;
    const f=t.flags,ctrl=window.BWTutorial;
    const blocked=Array.from(active).some(d=>d.open)||document.querySelector("dialog[open]")||v.win||v.award10||root.querySelector(".bw513-live,.bw511-arcade,.bw512-tour");
+   shopButton.inert=!!v.win?.el?.classList.contains("bw512-tour");
    shopButton.hidden=!!(blocked||v.menu||root.classList.contains("choosing18")||window.hall516?.fighting||root.querySelector(".bw-load:not([hidden])"));
    if(!ctrl)return;
    const stop=nextStop(f);
@@ -255,6 +256,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    const route=guide?(stop?.[1]||(findingKai?kaiStop:null)):null;
    if(t.step!==route||t.ctrl!==ctrl){ctrl.route(route);t.step=route;t.ctrl=ctrl;if(route)track("stop",route)}
    welcomeCue(stop,guide&&!document.hidden,blocked);
+   if(v.win?.el?.matches(".bw512-tour,.greeting46")){removeTip();pointers?.show("instruction",null);return}
    if(v.win?.el.classList.contains("nav43")&&guide){
     removeTip();
     const id=f.mack&&!seen("avatar")?"edit6":f.kai&&!f.mack&&!seen("settings")?"settings":null;
