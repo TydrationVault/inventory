@@ -53,7 +53,7 @@ function profile67(A){
  if(!A)return null;
  if(soles67.has(A))return soles67.get(A);
  const points=[];
- let floor=0;
+ let floor=Infinity;
  for(let i=0;i<A.pos.length;i+=3){
    if(A.pos[i]<0||A.motion516?.[i*4/3])continue;
    points.push([A.pos[i+1]-.1109,A.pos[i+2]]);
@@ -306,7 +306,11 @@ vec3 move516(vec3 p) {
  }
  #endif
  posed=(m*vec4(local,1.)).xyz;
- bent=mat3(m)*n;
+ // Cofactor transform keeps fabric and skin normals perpendicular
+ // to the new surface, including nonuniform build and limb scaling.
+ mat3 j=mat3(m);
+ vec3 normal18=mat3(cross(j[1],j[2]),cross(j[2],j[0]),cross(j[0],j[1]))*n;
+ bent=dot(normal18,normal18)>.00000001?normalize(normal18):normalize(j*n+vec3(0.,.000001,0.));
  }`;
 const fs=`
 uniform vec3 lining516;
@@ -340,20 +344,10 @@ export function dispose(root){
  });
  root.removeFromParent();
 }
-// The beach NPCs use the player skin and clothing. Give their outfits a
-// straight cut through the waist and seat without widening both the cloth
-// and the hip sockets. Change only this instance's fit, never cached meshes.
-function visitorFit(cfg){
- if(cfg.c.body!=='fem')return;
- const s=cfg.sex;
- s.hp=.955+.32*(s.hp-1.022);
- s.sh=Math.min(.96,Math.max(.82,s.sh+.135));
- s.Hips=[.878,.942];s.UpLeg=[.914,.936];s.Spine=[.946,.938]
-}
 export async function person(avatar,signal,visitor=false){
  const v={name:'idle',life:0,t:0,fingers:new Float32Array(4),visitor},group=new T.Group(),pieces=[];
  await dress(v,avatar||{},9,signal);signal?.throwIfAborted();const cfg=v.cfg,r=rig(v.body);
- if(visitor)visitorFit(cfg);
+
  if(!cfg.parts.find(x=>x.slot==='top')||!cfg.parts.find(x=>x.slot==='bottom'))throw Error('Outfit unavailable');
  const scale=1.83*cfg.h/(r.hi-r.lo);group.scale.setScalar(scale);
  // Align the sole or wheel tread to the floor. Moving ornaments
@@ -364,11 +358,11 @@ export async function person(avatar,signal,visitor=false){
  v.restPhase67=(group.id*2.39996323)%tau;
  v.task67=0;
  v.support67=[1,-1].map(g=>[g*(.112+.006*g*v.leading67),-g*v.leading67*.035+.011,g*.127+.018*v.leading67]);
- let sole=shoe?0:r.lo;
+ let sole=shoe?Infinity:r.lo;
  if(shoe)for(let i=1,j=0;i<shoe.pos.length;i+=3,j+=4){
   if(!shoe.motion516?.[j])sole=Math.min(sole,shoe.pos[i])
  }
- group.position.y=.001-sole*scale;
+ group.position.y=.0004-(Number.isFinite(sole)?sole:0)*scale;
  function part(x,hide){
   const {A,e,t,slot}=x;
   let indices=slot==='body'?visibleBody659(A,e,hide,cfg.parts):visibleIndices(A,e,hide);if(!indices.length)return;
@@ -570,7 +564,7 @@ export async function person(avatar,signal,visitor=false){
   // supplies "idle", including during walking and running.
   if(v.freeHand67){
    v.freeHand67[0]=visitor&&beach?1:task?0:1-v.task67;
-   v.freeHand67[1]=visitor?.207+.057*weight:.045+.138*weight+.679*run*weight
+   v.freeHand67[1]=.171+.092*weight+.636*run*weight
   }
   if(avatar?.guard517){
    group.scale.set(scale*1.095,scale*1.07,scale*1.08)

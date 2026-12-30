@@ -1,3 +1,4 @@
+import {seatSections} from './arena-crowd18.js';
 import {arenaWalk24} from './arena-walk24.js';
 import {goldLine24} from './gold-line24.js';
 import {signCanvas,signTexture,printLayer} from './sign-resolution.js';
@@ -641,7 +642,7 @@ function bowl(){
  const rank=board(room,0,9.47,1-rowZ,8.1,2.15,'LEADERS','TODAY');
  for(let i of [-1,1])steel.tube(i*3.43,10.49,.89-rowZ,i*3.43,15.55,.89-rowZ,.051,.051,metal);
  board(room,0,3.79,28.45,5.17,.58,'SHORE STREET','',pi);
- const fans=seatSections(room);
+ const fans=seatSections(room,details);
  let seed=51860;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  grandstand(room,steel,led,fans,rnd,fit,details);
  joinSignage(room,'Boxing pennants',3);
@@ -651,7 +652,7 @@ function bowl(){
  for(const kind of ['oak','leather','brass','stone'])houseFinish(fit[kind].mesh(room),fit.map,kind);
  finishBatch(steel,room,'metal');finishBatch(led,room,'glow');
  fans.build();
- return {room,rank,masks,gate,score:details.finish(),anim(t,on,cheer,camera){
+ return {room,rank,masks,gate,score:details.finish(),releaseFans:fans.dispose,anim(t,on,cheer,camera){
   light.intensity=on?.93:1.38;key.intensity=on?1.85:1.43;
   lamps(cheer,on);markAisle(camera?.aspect||1.6);
   fans.animate(t,cheer,camera)
@@ -1050,246 +1051,6 @@ function corners(room,masks){
  finishBatch(weak,masks,'rope');
  const gate=finishBatch(gates,masks,'rope');
  gate.name='Canvas entrance ropes';gate.visible=false;return gate
-}
-
-// Seated spectators use indexed, smooth contours in seat-local millimetres.
-// A single draw per stand section handles seated posture and both shoulders
-// and elbows. No per-spectator skeleton, downloaded textures or frame allocations.
-
-
-const seatsVertex=`
- attribute vec3 tint;
- attribute vec4 arm;
- attribute vec3 life;
- attribute vec2 look;
- uniform float elapsed, excitement;
- varying vec3 paint;
- varying vec2 portrait;
- mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
- void main(){
-   vec3 p=position,n=normal;
-   float phase=life.x;
-   float beat=elapsed*1.65+phase;
-   float cheer=smoothstep(.065,.82,excitement*(.85+.19*sin(phase))-.044*sin(beat*2.));
-   if(life.z!=0.){
-     // Circular arcs about the shoulder, followed by the elbow. Both
-     // forearms and hands stay attached through every stage of the lift.
-     float lead=sin(beat*3.3+life.z*.46);
-     float up=cheer*(2.02+.25*lead)+.028*sin(beat+.3);
-     float rest=.14+.165*sin(phase*1.8+life.z*.25);
-     float bend=mix(rest+.032*cos(beat),1.52+.24*lead,cheer);
-     mat2 a=rot(-up), b=rot(-bend);
-     vec2 raised=a*arm.xy+b*arm.zw;
-     p.yz+=raised-arm.xy-arm.zw;
-     mat2 fan=rot(-sign(life.z)*cheer*(.35+.11*sin(beat)));
-     vec2 offset=vec2(look.x,raised.x);
-     p.xy+=fan*offset-offset;
-     n.yz=(abs(life.z)>1.5?b:a)*n.yz;
-     n.xy=fan*n.xy;
-   }
-   p.y+=life.y*(.005*sin(beat)+cheer*(.032+.026*sin(3.3*beat)));
-   p.x+=life.y*(.009*sin(beat*.6)+.016*cheer*cos(beat*1.74));
-   vec3 unit=normalize(mat3(modelMatrix)*n);
-   float light=max(0.,dot(unit,normalize(vec3(-.56,.89,.77))));
-   paint=tint*(vec3(.71,.72,.81)+.14*unit.y+light*vec3(.31,.28,.19));
-   portrait=life.z==0.?look:vec2(.001);
-   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
- }`;
-const seatsFragment=`
- uniform sampler2D map;
- varying vec3 paint;
- varying vec2 portrait;
- void main(){
-  vec4 ink=texture2D(map,portrait);
-  vec3 surface=mix(paint,ink.rgb,ink.a);
-  vec3 cool=mix(vec3(.52,.64,.83),vec3(.97,.96,.98),1.-smoothstep(2.,13.,gl_FragCoord.w>0.?1./gl_FragCoord.w:40.));
-  gl_FragColor=vec4(surface*cool,1.);
- }`;
-
-// Facial features wrap around the cheek planes. Small details are
-// mipmapped into the skin when the camera is at the opposite stand.
-function expressions(){
- const c=document.createElement('canvas');c.width=512;c.height=512;
- const g=inkContext517(c);
- if(!g)return flatMap517(0,0,0,0);
- function oval(x,y,w,h,color){
-  g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill()
- }
- function arc(x,y,cx,cy,xx,yy,w,color){
-  g.lineWidth=w;g.strokeStyle=color;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(cx,cy,xx,yy);g.stroke()
- }
- for(let style=0;style<4;style++){
-  g.save();g.translate((style%2)*256+128,Math.floor(style/2)*256);
-  for(const s of [-1,1]){
-   g.save();g.scale(s,1);
-   oval(33,126,20,12,'#48211730');
-   oval(33,125,14,6,'#fff1db');oval(32,125,6.2,6.2,'#391f17');oval(31,125,3.7,4.5,'#17141d');
-   oval(30,122,1.9,1.8,'white');
-   arc(18,125,32,113,49,123,3,'#29191e');
-   arc(15,109,32,101-style,51,110,style%2?4:7,'#2e1617db');
-   oval(50,154,17,8,'#a3423e20');
-   oval(7,158,3,1.7,'#5a241ebd');
-   g.restore()
-  }
-  if(style===2){
-   g.fillStyle='#23161caf';g.beginPath();g.moveTo(-84,138);g.quadraticCurveTo(0,225,84,138);
-   g.lineTo(89,252);g.lineTo(-89,252);g.fill();
-   arc(-23,176,1,155,23,176,6,'#2e1515ad')
-  }
-  if(style<2){
-   oval(0,185,21,9,'#763027');arc(-19,181,0,189,19,181,4,'#fff2e9')
-  }else arc(-20,183,-2,192,21,181,4,'#63221c');
-  g.restore()
- }
- const texture=new T.CanvasTexture(c);texture.flipY=false;return texture
-}
-
-function seatSections(parent){
- const material=new T.ShaderMaterial({vertexShader:seatsVertex,fragmentShader:seatsFragment,side:T.DoubleSide,
-  uniforms:{map:{value:expressions()},elapsed:{value:0},excitement:{value:0}}});
- material.map=material.uniforms.map.value;
- const batches=new Map(),sections=[];
- let sector;
- function seat(x,y,z,yaw,rnd){
-  // Keep independently culled sections narrow along each aisle.
-  const cs=Math.cos(yaw),sn=Math.sin(yaw),X=x*cs-z*sn,Z=z*cs+x*sn;
-  // Convert each stand to typed buffers before starting the next. Holding
-  // all 499 crowd members as expandable JS arrays creates a large entry spike.
-  if(compactHall&&sector!==yaw){build();sector=yaw}
-  const id=yaw+'/'+Math.floor(X/8);
-  let b=batches.get(id);
-  if(!b){b={yaw,p:[],index:[],distant:[],color:[],arm:[],life:[],uv:[]};batches.set(id,b)}
-  const pick=list=>list[Math.floor(rnd()*list.length)],female=rnd()<.48;
-  const style=(female?1:0)+(rnd()<.4?2:0);
-  const skin=pick([0xc28361,0x884d36,0xfac39c,0xd3916c,0x784739,0xffd6b3,0xad704c]);
-  const shirt=pick([0x7954ce,0x475981,0x27aeac,0xe7567b,0x6084de,0xe78840,0x455793,0xffcf69,0xdce9ff,0xbf374c,0x296499]);
-  const trim=pick([0xf6d7a2,0xe3edf7,0x152d4d,0x72dacf]),hair=pick([0x2a1b19,0x462333,0x904933,0xe8bb7d,0x221d27,0x603c28]);
-  const pants=pick([0x20314b,0x38517a,0x33405e,0x39434f,0x9f8873]),shoe=pick([0x1a2b45,shirt,0xf4f3e9]);
-  const phase=rnd()*6.28,wide=(female?.88:.99)+rnd()*.12;
-  const scale=(female?.918:.98)+rnd()*.08,turn=-.54*Math.atan2(X,-Z)+.21*(rnd()-.5);
-  const c=Math.cos(turn),s=Math.sin(turn),seatY=451;
-  const bob=female&&rnd()<.64,full=rnd()>.44,cap=rnd()<.25,jersey=rnd()<.66;
-  const slouch=rnd()*.192-.012;
-  const tilt=Math.min(.26,Math.max(-.04,Math.atan2(y-1,-Z)+rnd()*.08-.04));
-  const ct=Math.cos(tilt),st=Math.sin(tilt);
-  // A profile station gives centre, two radii, optional fabric colour.
-  // Vertical profiles travel up, horizontal ones travel toward the knees.
-  function form(color,rows,n=7,axis=0,limb=0,head=false,portrait=false,fixed=false){
-   if(compactHall){
-    // Build the far silhouette directly, including both articulated arms,
-    // rather than allocating close vertices and hiding them with drawRange.
-    if((head&&n<8&&!portrait)||n<6||rows.length<3)return;
-    n=portrait?6:4;
-    if(rows.length>3)rows=[rows[0],rows[Math.floor(rows.length*.5)],rows[rows.length-1]]
-   }
-   const base=b.p.length/3;
-   // Preserve the shape of the torso, limbs and head at the far rail.
-   // Individual eyelashes, noses, thumbs and sleeve seams are subpixel here.
-   if(!compactHall&&(!head||n>=8||portrait)&&n>=6&&rows.length>=3){
-    const m=portrait?6:4;
-    let prev=0;
-    for(let j=1;j<rows.length;j++){
-     if(j!==rows.length-1&&j!==Math.floor(rows.length*.5))continue;
-     for(let i=0;i<m;i++){
-      let a=base+Math.floor(i*n/m),k=base+Math.floor((i+1)%m*n/m);
-      if(axis)b.distant.push(a+prev*n,a+j*n,k+prev*n,k+prev*n,a+j*n,k+j*n);
-      else b.distant.push(a+prev*n,k+prev*n,a+j*n,k+prev*n,k+j*n,a+j*n)
-     }
-     prev=j
-    }
-   }
-   for(let j=0;j<rows.length;j++){
-    const [cx,cy,cz,w,h,cloth=color]=rows[j];
-    for(let i=0;i<n;i++){
-     const theta=i*Math.PI*2/n,dx=w*Math.sin(theta),dz=h*Math.cos(theta);
-     let u=cx+dx,v=cy+(axis?dz:0),d=cz+(axis?0:dz);
-     if(head){
-      const offset=d-101;
-      d=101+c*offset-s*u;u=u*c+s*offset;
-      const up=v-1120,front=d-86;v=1120+up*ct-front*st;d=86+front*ct+up*st
-     }
-     const sv=fixed?1:scale;
-     if(!fixed)d+=Math.max(0,v-530)*slouch;
-     b.p.push(X+u*(fixed||head?1:wide)*.001,y+(v<=seatY? v : seatY+(v-seatY)*sv)*.001,Z+d*.001);
-     b.color.push(cloth>>16,cloth>>8&255,cloth&255);
-     const fore=Math.abs(limb)===2;
-     b.arm.push(limb?((fore?710:v)-987)*.001*sv:0,limb?((fore?127:d)-56-(fore?0:Math.max(0,v-530)*slouch))*.001:0,fore?(v-710)*.001*sv:0,fore?(d-127-Math.max(0,v-530)*slouch)*.001:0);
-     b.life.push(phase,fixed?0:Math.max(0,Math.min(1,(v-529)/365)),limb);
-     if(portrait){
-      const f=i<=n/2?theta:theta-2*Math.PI;
-      b.uv.push((style%2+.5+Math.max(-.475,Math.min(.475,f*.32)))*.5,(Math.floor(style/2)+(1354-v)/264)*.5)
-     }else b.uv.push(limb?(u-Math.sign(limb)*184)*wide*.001:.001,.001);
-     if(j){
-      const a=base+(j-1)*n+i,k=base+(j-1)*n+(i+1)%n;
-      if(axis)b.index.push(a,a+n,k,k,a+n,k+n);else b.index.push(a,k,a+n,k,k+n,a+n)
-     }
-    }
-   }
-  }
-  // Upholstered row seats with supports beneath the pelvis.
-  form(0x34426a,[[0,-25,0,139,128],[0,334,0,104,114],[0,342,30,284,228],[0,412,30,284,228,0x546895],[0,420,30,0,0]],6,0,0,false,false,true);
-  form(0x3e5179,[[0,317,-156,255,47],[0,812,-193,265,52],[0,842,-194,218,42,0x7087af],[0,847,-194,0,0]],6,0,0,false,false,true);
-  form(pants,[[0,391,12,119,86],[0,455,21,195,143],[0,568,21,157,123]],8);
-  const waist=female?147:161;
-  form(shirt,[[0,527,25,167,132],[0,553,28,174,136],[0,692,40,waist,113],[0,853,61,183,134],[0,943,63,192,115],[0,1011,58,188,98],[0,1048,55,121,83],[0,1062,57,74,72,trim],[0,1056,57,43,48,trim]],10);
-  if(jersey){
-   form(trim,[[0,746,50,172,125],[0,790,57,179,131],[0,804,58,181,132,shirt]],10);
-   form(trim,[[0,817,61,182,133],[0,827,61,184,135]],10)
-  }
-  form(skin,[[0,1031,61,67,66],[0,1105,74,56,56],[0,1162,81,62,55]],8);
-  form(skin,[[0,1106,128,27,29],[0,1124,112,56,70],[0,1160,103,83,89],[0,1213,100,96,104],[0,1264,97,95,105],[0,1309,96,78,88],[0,1333,95,38,33]],12,0,0,true,true);
-  form(skin,[[0,1186,194,12,6],[0,1193,203,14,12],[0,1229,199,5,6]],6,0,0,true);
-  const lift=full?17:0;
-  form(hair,[[0,1171,45,77,59],[0,1227,57,101,76],[0,1260,91,105,121],[0,1318+lift,98,96,107],[-19,1344+lift,108,56,69],[-24,1354+lift,113,0,0]],10,0,0,true);
-  if(cap){
-   form(shirt,[[0,1262,94,114,131],[0,1318+lift,101,108,121],[0,1353+lift,108,69,80],[-9,1361+lift,105,0,0]],10,0,0,true);
-   form(trim,[[0,1259,212,95,49],[0,1269,212,95,49],[0,1273,212,0,0]],8,0,0,true)
-  }else{
-   const side=phase>Math.PI?1:-1;
-   form(hair,[[side*71,1227,171,4,7],[side*48,1275,196,41,24],[side*18,1301,199,57,25],[side*26,1335+lift,145,54,46],[side*31,1346+lift,133,0,0]],7,0,0,true)
-  }
-  if(bob)form(hair,[[0,994,-11,78,24],[0,1035,-14,134,71],[0,1215,21,114,84],[0,1300,73,98,77]],8,0,0,true);
-  else if(female)form(hair,[[0,1020,-76,10,10],[0,1137,-57,56,38],[0,1266,-19,39,41],[0,1282,2,20,22]],7,0,0,true);
-  for(const g of [-1,1]){
-   form(hair,[[g*90,1204,133,3,3],[g*93,1268,115,14,33],[g*70,1310,117,24,29]],5,0,0,true);
-   form(skin,[[g*91,1172,104,6,5],[g*97,1205,107,15,23],[g*94,1225,103,7,9]],5,0,0,true);
-   const leg=g*(female?95:138);
-   form(pants,[[g*94,484,0,98,92],[g*102,491,155,96,91],[leg,504,374,77,70],[leg,504,452,56,55],[leg,504,474,0,0]],7,1);
-   form(pants,[[leg,85,411,53,54],[leg,183,394,57,57],[leg,341,390,71,71],[leg,461,408,65,66],[leg,510,408,72,67]],7);
-   form(shoe,[[leg,2,466,66,134,0xf2eadb],[leg,29,466,68,135,0xf2eadb],[leg,69,462,66,131],[leg,93,422,59,74],[leg,132,404,54,61]],8);
-   form(shirt,[[g*231,823,98,58,67,trim],[g*230,842,92,59,69,trim],[g*228,850,92,59,70],[g*215,929,73,64,76],[g*193,984,61,62,72],[g*172,1016,57,45,59],[g*148,1032,53,0,0]],7,0,g);
-   form(skin,[[g*245,651,130,0,0],[g*247,669,130,32,33],[g*251,714,124,48,53],[g*239,812,98,52,56],[g*227,887,87,50,54]],7,0,g);
-   form(skin,[[g*252,710,72,0,0],[g*252,710,92,32,36],[g*243,707,143,51,48],[g*206,685,237,45,44],[g*153,650,338,29,30],[g*129,647,383,31,37],[g*109,644,412,29,34],[g*91,637,438,19,27],[g*83,633,445,0,0]],7,1,g*2);
-   form(skin,[[g*127,669,356,12,14],[g*107,674,385,16,13],[g*87,671,404,9,7],[g*81,669,410,0,0]],5,1,g*2);
-  }
- }
- function build(){
-  for(const b of batches.values()){
-   const geom=new T.BufferGeometry();
-   for(const [key,data,size] of [['position',b.p,3],['life',b.life,3],['look',b.uv,2],['arm',b.arm,4]]){
-    geom.setAttribute(key,new T.BufferAttribute(new Float32Array(data),size))
-   }
-   geom.setAttribute('tint',new T.BufferAttribute(new Uint8Array(b.color),3,true));
-   geom.setIndex(b.index);geom.computeVertexNormals();geom.computeBoundingSphere();geom.boundingSphere.radius+=.8;
-   const close=b.index.length,far=b.distant.length;
-   if(far)geom.setIndex(b.index.concat(b.distant));
-   geom.setDrawRange(0,close);
-   const middle=geom.boundingSphere.center.clone().applyAxisAngle(new V(0,1,0),b.yaw);
-   sections.push({geom,close,far,middle});
-   const mesh=new T.Mesh(geom,material);mesh.name='Arena spectators';mesh.rotation.y=b.yaw;parent.add(mesh)
-  }
-  batches.clear()
- }
- function animate(t,cheer,camera){
-  material.uniforms.elapsed.value=t;material.uniforms.excitement.value=cheer;
-  if(!camera)return;
-  for(const {geom,close,far,middle} of sections){
-   if(!far)continue;
-   if(camera.position.distanceToSquared(middle)<202)geom.setDrawRange(0,close);
-   else geom.setDrawRange(close,far)
-  }
- }
- return {seat,build,animate}
 }
 
 // Broadcasts are display snapshots. They carry no authority over scores, HP, rewards or wearables.
@@ -1776,7 +1537,7 @@ export function arenaFacade(env){
   if(!inside||(!force&&(fighting||observer)))return;
   refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
   release();clearCup657();sipStart657=0;stands?.close();stands=null;env.audio?.arena516?.('');doc.classList.remove('ah516','acombat516');
-  api.leave();layer?.remove();stage?.clear();free(hall.room);models.clear();
+  api.leave();layer?.remove();stage?.clear();hall.releaseFans();free(hall.room);models.clear();
   window.dispatchEvent(new CustomEvent('boardwalk-hall-change',{detail:{inside:false}}));
   // The stage closure owns the mount and its entire parent scene.
   stage=local=hall=null;calls++
@@ -2537,7 +2298,7 @@ export function arenaFacade(env){
    try{hall=bowl();stage=spectator(hall,api,camera);
     const sound=api.sound12?.();if(sound)stands=standsAudio12(sound[0],prefs,sound[1],sound[2])
    }
-   catch{free(hall?.room);hall=stage=null;return false}
+   catch{hall?.releaseFans();free(hall?.room);hall=stage=null;return false}
   }
   observer={id,viewId,yaw:peers.get(id).yaw,width:0};
   release();boom=0;padIndex=null;return true
@@ -2546,7 +2307,7 @@ export function arenaFacade(env){
   if(!observer)return;
   viewId=observer.viewId;observer=null;boom=0;padIndex=null;release();
   if(!inside){
-   stands?.close();stands=null;stage.clear();free(hall.room);models.clear();hall=stage=null
+   stands?.close();stands=null;stage.clear();hall.releaseFans();free(hall.room);models.clear();hall=stage=null
   }
  }
  function follow(p,dt){

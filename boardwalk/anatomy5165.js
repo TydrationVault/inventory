@@ -66,9 +66,10 @@ export const anatomy5165=(()=>{
   }
   const pair={};
   for(const sex of ['masc','fem']){
-   const b=skeleton();b.url='hm08-5167-'+sex;
+   const b=skeleton();b.url='coast-6818-'+sex;
    pair[sex]=piece(b,false);
    if(sex==='fem')smoothTorso(b);
+   sculpt18(b,sex==='fem');
    b.cranium=piece({skin:false},true);b.cranium.R=read(Uint16Array,127*97)
   }
   if(o!==bytes.byteLength)throw Error("Human mesh length");
@@ -131,29 +132,153 @@ export const anatomy5165=(()=>{
   }
   return out
  }
- // Each fit has its own chest, waist, pelvis, thigh, calf, upper arm and
- // forearm section. Place shoulder sockets and hip joints with the profile.
+ // Retopologize the CC0 control cage once per anatomical base. Bisect
+ // long edges by *shared index*, preserving the silhouette, finger joints,
+ // mask boundaries and UVs. Adaptive splitting avoids densifying the
+ // already detailed hands or paying for another full skin per slider value.
+ function sculpt18(A,feminine){
+  const p=Array.from(A.pos),uv=Array.from(A.uv),joints=Array.from(A.jidx),weights=Array.from(A.wts);
+  const grasp=Array.from(A.grasp),faces=[],areas=[],mids=new Map(),count=p.length/3;
+  function midpoint(a,b){
+   const key=a<b?a*count+b:b*count+a;
+   if(mids.has(key))return mids.get(key);
+   const i=a*3,j=b*3,dx=p[i]-p[j],dy=p[i+1]-p[j+1],dz=p[i+2]-p[j+2];
+   if(dx*dx+dy*dy+dz*dz<.000482||grasp[4*a]||grasp[4*b]||max(p[i+1],p[j+1])<.105)return -1;
+   const k=p.length/3;mids.set(key,k);
+   p.push(p[i]-.5*dx,p[i+1]-.5*dy,p[i+2]-.5*dz);
+   uv.push((uv[2*a]+uv[2*b])*.5,(uv[2*a+1]+uv[2*b+1])*.5);
+   grasp.push(0,0,0,0);
+   const sum=new Map();
+   for(const v of [a,b])for(let d=v*4;d<v*4+4;d++)if(weights[d]>0)sum.set(joints[d],(sum.get(joints[d])||0)+weights[d]);
+   const list=[...sum].sort((x,y)=>y[1]-x[1]).slice(0,4),total=list.reduce((s,v)=>s+v[1],0);
+   for(let d=0;d<4;d++){joints.push(list[d]?.[0]||0);weights.push((list[d]?.[1]||0)/total)}
+   return k
+  }
+  for(let i=0;i<A.idx.length;i+=3){
+   const a=A.idx[i],b=A.idx[i+1],c=A.idx[i+2],area=A.area[i/3];
+   const f=(...q)=>{for(let j=0;j<q.length;j+=3)areas.push(area);faces.push(...q)};
+   const x=midpoint(a,b),y=midpoint(b,c),z=midpoint(c,a);
+   if(x>=0&&y>=0&&z>=0)f(a,x,z,x,b,y,z,y,c,x,y,z);
+   else if(x>=0&&y>=0)f(a,x,c,x,y,c,x,b,y);
+   else if(x>=0&&z>=0)f(a,x,z,x,b,c,z,x,c);
+   else if(y>=0&&z>=0)f(c,z,y,z,a,b,z,b,y);
+   else if(x>=0)f(a,x,c,x,b,c);
+   else if(y>=0)f(b,y,a,y,c,a);
+   else if(z>=0)f(c,z,b,z,a,b);
+   else f(a,b,c)
+  }
+  const n=p.length/3,neighbour=new Uint16Array(n),sum=new Float32Array(n*3),zone=new Uint8Array(n);
+  const regions={torso:1,hips:2,legs:3,upperArm:4,arms:5,hands:6,neck:7};
+  for(let i=0;i<faces.length;i++){
+   const j=faces[i];neighbour[j]++;
+   zone[j]=max(zone[j],regions[areas[Math.floor(i/3)]]||0)
+  }
+  // Follow the body surface, with less correction over knuckles, throat
+  // and distal joints. A negative pass restores volume along convex edges.
+  for(const d of [.51,-.29,.42]){
+   sum.fill(0);
+   for(let i=0;i<faces.length;i++){
+    const a=faces[i]*3,b=faces[i%3===2?i-2:i+1]*3;
+    sum[a]+=p[b];sum[a+1]+=p[b+1];sum[a+2]+=p[b+2]
+   }
+   for(let i=0;i<n;i++){
+    if(!neighbour[i]||!zone[i])continue;
+    const w=d*(zone[i]===6?.31:zone[i]===7?.36:1);
+    for(let j=i*3;j<i*3+3;j++)p[j]+=w*(sum[j]/neighbour[i]-p[j])
+   }
+  }
+  // Joint loops: arm and leg bending must be independent of the body
+  // slider. A small twist band through the wrist keeps grips articulated.
+  function skin(k,a,b,t){
+   joints[k]=a;joints[k+1]=b;joints[k+2]=joints[k+3]=0;
+   weights[k]=1-t;weights[k+1]=t;weights[k+2]=weights[k+3]=0
+  }
+  for(let i=0;i<n;i++){
+   const j=i*3,k=i*4,s=p[j]<0?-1:1,x=abs(p[j]),y=p[j+1],z=p[j+2],m=zone[i];
+   const arm=s>0?9:14,leg=s>0?18:23;
+   if(m===1||m===2){
+    // Soften the iliac crest, ease the sides into the ribs and
+    // distribute spine flex over the whole abdominal wall.
+    const t=bell(y-1.139,.101),belt=bell(y-.975,.131);
+    p[j]*=1+t*(feminine?.044:.025)-belt*(feminine?.091:.038);
+    p[j+2]=z*(1-.067*belt+.025*t)-.005*t;
+    if(y>.991&&y<1.318){
+     const a=y<1.087?0:y<1.209?1:2;
+     skin(k,a,a+1,ease((y-[.974,1.087,1.209][a])/[.113,.122,.144][a]))
+    }
+   }else if(m===4||m===5){
+    const cap=bell(y-1.398,.073)*ease((x-.122)/.084);
+    const upper=bell(y-1.292,.077),low=bell(y-1.105,.077);
+    const cx=y>1.1755?.2504-.261*(y-1.1755):.2504-.19*(y-1.1755);
+    const cz=y>1.1755?.008-.033*(y-1.1755):.008-.192*(y-1.1755);
+    const flesh=.058*cap+.031*upper+.047*low;
+    p[j]+=s*((x-cx)*flesh+.0026*cap);
+    p[j+1]+=.011*cap*ease((y-1.35)/.09);
+    p[j+2]+=(z-cz)*flesh+.0019*(upper-low);
+    if(m===5||y<1.307&&x>.155)skin(k,arm,arm+1,ease((1.246-y+.12*z)/.14));
+    else if(x>.099){
+     const q=ease((x-.099)/.068+(1.425-y)*2.1);
+     const u=ease((x-.127)*6.8+(1.443-y)*5.4);
+     joints[k]=3;joints[k+1]=arm-1;joints[k+2]=arm;joints[k+3]=0;
+     weights[k]=1-q;weights[k+1]=q*(1-u);weights[k+2]=q*u;weights[k+3]=0
+    }
+   }else if(m===6){
+    const palm=bell(y-.907,.048),f=grasp[k+3];
+    p[j]+=s*(.0016*palm+.0021*f);
+    p[j+1]+=(feminine?.003:.008)*ease((.875-y)/.091);
+    p[j+2]=.078+(z-.078)*(1-.057*palm-.056*f);
+    if(y>.892)skin(k,arm+1,arm+2,ease((1.011-y)/.092))
+   }else if(m===3){
+    const knee=bell(y-.557,.063),calf=bell(y-.393,.099),ankle=bell(y-.146,.093);
+    const dx=x-.11,dz=z-.01;
+    p[j]+=s*((.053*knee+.028*calf)*dx-.005*calf-.004*ankle);
+    p[j+2]+=.005*knee+.028*calf*dz+.003*ankle;
+    if(y>=.398&&y<.684)skin(k,leg,leg+1,ease((.654-y-.13*z)/.189));
+    else if(y<=.205)skin(k,leg+1,leg+2,ease((.184-y)/.081))
+   }
+  }
+  const pos=Float32Array.from(p),idx=Uint16Array.from(faces);
+  Object.assign(A,{pos,idx,area:areas,nrm:normals(pos,idx),uv:Float32Array.from(uv),grasp:Float32Array.from(grasp),
+   jidx:Uint8Array.from(joints),wts:Float32Array.from(weights),refit18:true})
+ }
+ // Shape and socket transforms are shared by skin, garments and props.
+ // Keep the waist/thigh ratio continuous at the belt, even at the ends
+ // of the editor sliders. Complexity controls definition at joints and
+ // regional contrast instead of allocating a new mesh at every drag.
  const cuts={
-  slim:    [.875,.837,.852,.884,.898,.884,.92,.865,.90,.895],
-  average: [.959,.942,.928,.95,.954,.949,.96,.947,.96,.96],
-  athletic:[1.072,.99,.904,.955,1.074,1.029,1.067,1.018,1.05,1.145],
-  broad:   [1.122,1.132,1.153,1.104,1.12,1.073,1.087,1.081,1.117,1.19],
-  curvy:   [1.05,.997,.939,1.107,1.127,1.047,1.013,1.036,1.056,1.036]
+  slim:     [.886,.882,.883,.877,.906,.889,.892,.895,.904,.841],
+  average:  [.985,.974,.968,.946,.977,.958,.968,.979,.982,.995],
+  athletic: [1.102,1.048,.968,.96,1.042,1.04,1.055,1.116,1.061,1.193],
+  broad:    [1.147,1.129,1.116,1.056,1.12,1.074,1.093,1.137,1.141,1.24],
+  curvy:    [1.042,1.021,.991,1.048,1.075,1.024,1.023,1.045,1.053,1.033]
  };
  function fit(cfg){
-  const a=cuts[cfg.c.build]||cuts.average;
+  const c=cfg.c,a=cuts[c.build]||cuts.average;
+  const v=k=>min(1,max(-1,((c[k]??50)-50)/50));
+  const tone=v('muscle'),mass=v('weight'),detail=v('complexity');
   const [chest,ribs,waist,hips,thigh,calf,fore,upper,depth,socket]=a;
-  const fem=cfg.c.body==='fem'?1:cfg.c.body==='neutral'?.5:0;
+  const fem=c.body==='fem'?1:c.body==='neutral'?.5:0;
   const pair=(w,d=w)=>[w,d];
-  cfg.b={Spine2:pair(chest,depth),Spine1:pair(ribs,depth*.6+ribs*.4),Spine:pair(waist,.69*waist+.31*depth),
-    Hips:pair(hips,hips*.81+.19),UpLeg:pair(thigh),Leg:pair(calf),Shoulder:pair(upper),Arm:pair(upper,upper*1.02),
-    ForeArm:pair(fore),Hand:pair(.7+.3*fore),Neck:pair(.58+.42*chest)};
-  cfg.sex={...cfg.sex,sh:1+(socket-1)*1.48-.268*fem,hp:1+(hips-1)*.72+.058*fem,
-   Shoulder:pair(1-.16*fem),Arm:pair(1-.125*fem),ForeArm:pair(1-.121*fem),Hand:pair(1-.117*fem),Neck:pair(1-.193*fem)};
-  cfg.sex.Spine=pair(1-.125*fem,1-.116*fem);
-  cfg.sex.Hips=pair(1+.018*fem,1+.025*fem);
+  const waistX=waist*(1+.127*mass-.022*detail);
+  const pelvis=hips*(1+.078*mass+.012*tone);
+  const belt=pelvis*.33+waistX*.67;
+  const chestX=chest*(1+.074*tone+.057*mass+.024*detail);
+  const chestZ=depth*(1+.065*tone+.075*mass+.019*detail);
+  const arm=upper*(1+.149*tone+.068*mass+.054*detail);
+  const lower=fore*(1+.091*tone+.047*mass+.015*detail);
+  cfg.b={Spine2:pair(chestX,chestZ),Spine1:pair(.66*ribs+.22*chestX+.12*belt+.056*mass+.018*tone,.64*chestZ+.36*belt),
+   Spine:pair(belt,belt*.72+.28*chestZ+.055*mass),Hips:pair(pelvis,pelvis*.78+.22+.045*mass),
+   UpLeg:pair(thigh*(1+.053*tone+.063*mass+.012*detail)),Leg:pair(calf*(1+.047*tone+.028*mass+.022*detail)),
+   Shoulder:pair(arm*.75+chestX*.25),Arm:pair(arm,arm*1.016),ForeArm:pair(lower),
+   Hand:pair(.79+.21*lower),Neck:pair(.61+.39*chestX)};
+  cfg.sex={...cfg.sex,sh:.928+.82*(socket-1)-.128*fem+.085*tone+.037*mass,hp:1+(pelvis-1)*.65-.027*fem,
+   Shoulder:pair(1-.12*fem),Arm:pair(1-.122*fem),ForeArm:pair(1-.097*fem),Hand:pair(1-.073*fem),
+   Neck:pair(1-.154*fem),Spine2:pair(1-.093*fem,1-.062*fem),Spine1:pair(1-.101*fem,1-.067*fem),
+   Spine:pair(1-.089*fem,1-.079*fem),Hips:pair(1-.039*fem,1-.019*fem),UpLeg:pair(1-.014*fem),
+   Leg:pair(1-.059*fem),Foot:pair(1-.063*fem,1-.04*fem),ToeBase:pair(1-.063*fem,1-.04*fem)};
+  cfg.armClearance18= .043*mass+.022*tone;
   if(cfg.shortSleeve||cfg.cover.includes('arms'))cfg.cover.push('upperArm');
-  cfg.eb={skin:true,tint:'skin'};
+  cfg.eb={skin:true,tint:'skin'}
  }
  // Keep the original jacket panels, embroidery and pockets. Replace the
  // overlapping cap and two tube sections with a single articulated sleeve.

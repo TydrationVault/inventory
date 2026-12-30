@@ -242,15 +242,15 @@ export function visitors16(scene,signal,speech,requestVault){
    const jump=m.jump||0;
    const d=cam.position.distanceTo(p)/Math.max(1,.59*cam.projectionMatrix.elements[5]);
    const mesh=wardrobe.dress(g,t,d);
-   const size=g.s*(ball?1:wardrobe.rig.scale);
+   const size=g.s*wardrobe.rig.scale,soleY=p.y+jump+g.s*wardrobe.rig.floorY;
    if(g.punchReturn667&&g.crownLocal671){
     const h=g.crownLocal671,s=sin(m.yaw),c=cos(m.yaw);
-    (g.crown671??=new T.Vector3()).set(p.x+size*(h.x*c+h.z*s),p.y+jump+wardrobe.rig.floorY+size*h.y,p.z+size*(h.z*c-h.x*s))
+    (g.crown671??=new T.Vector3()).set(p.x+size*(h.x*c+h.z*s),soleY+size*h.y,p.z+size*(h.z*c-h.x*s))
    }
-   submit(mesh,p.x,p.y+jump+wardrobe.rig.floorY,p.z,0,m.yaw,0,size);
+   submit(mesh,p.x,soleY,p.z,0,m.yaw,0,size);
    if(!g.bench&&!m.swim667&&jump<2.6)shade(p.x,p.y,p.z,.87-jump*.23);
    if(!quiet&&!g.punchReturn667&&me&&Math.abs(p.y-me.y)<1.86&&(p.x-me.x)**2+(p.z-me.z)**2<60){
-    g.model.height=(ball?1.8:wardrobe.height)+jump-(m.crouch||0)-(g.bench?.29:0);
+    g.model.height=wardrobe.height+jump-(m.crouch||0)-(g.bench?.29:0);
     if(!ball||m.tap>-.21&&m.tap<.5)speech.say(g,!volley&&g.topic==='volley'?'sit':g.topic)
    }
   }

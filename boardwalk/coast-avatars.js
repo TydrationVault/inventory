@@ -5,50 +5,25 @@ import * as T from './three.js?v=18a1fb25';
 import {MeshStandardMaterial} from './coast-pbr.js';
 import {avatarFinish} from './coast-atlas.js';
 
-// Round the silhouette in bind space, once per body. Ease out at shirt
-// sleeves, watches and boot cuffs. The rig, palm centres, finger pivots
-// and covered surfaces stay where the wardrobe and IK expect them.
-const profiles=new WeakMap();
-export function coastProfile(body){
- if(!body.area||!body.grasp)return body;
- const saved=profiles.get(body);
- if(saved)return saved;
- const {pos,nrm,idx,area,grasp}=body;
- const regions={upperArm:1,arms:2,hands:3,legs:4};
- const part=new Uint8Array(pos.length/3),sum=new Float32Array(pos.length);
- for(let j=0;j<area.length;j++){
-  const r=regions[area[j]];
-  if(!r)continue;
-  for(let i=3*j;i<3*j+3;i++){
-   const k=idx[i],l=idx[i===3*j+2?i-2:i+1];
-   part[k]=r;
-   for(let a=0;a<3;a++){
-    sum[3*k+a]+=nrm[3*l+a];
-    sum[3*l+a]+=nrm[3*k+a];
-   }
-  }
- }
- const p=pos.slice(),n=nrm.slice();
- const hump=(t,w)=>Math.max(0,1-(t/w)**2)**2;
- for(let i=0;i<part.length;i++){
-  const kind=part[i];
-  if(!kind)continue;
-  const j=i*3,y=pos[j+1];
-  let width=0;
-  if(kind===1)width=.004*hump(y-1.265,.099);
-  else if(kind===2)width=.0047*hump(y-1.099,.117);
-  else if(kind===3)width=grasp[i*4]>.5?.0012*hump(grasp[i*4+3]-.58,.56):.0029*hump(y-.895,.066);
-  else width=.0056*hump(y-.399,.172);
-  const d=Math.hypot(sum[j],sum[j+1],sum[j+2])||1;
-  for(let a=j;a<j+3;a++){
-   n[a]=.72*nrm[a]+.28*sum[a]/d;
-   p[a]+=n[a]*width;
-  }
- }
- const result={pos:p,nrm:n};
- profiles.set(body,result);return result;
-}
+// Skin normals are rebuilt along with the shared topology, before
+// wardrobe masks, fit, grips and the two render paths split.
+export const coastProfile=body=>body;
 
+export const fabric18=`
+   float hem=tailorRest.y+.011*sin(tailorRest.x*21.+tailorRest.z*6.);
+   float crease=sin(hem*104.+46.*tailorRest.z)*sin(39.*hem-11.*tailorRest.x);
+   float waist=smoothstep(.83,.97,hem)*(1.-smoothstep(1.1,1.268,hem));
+   // A dark garment still reflects the sky in its weave, hem and
+   // stitched side seams. Keep the underlying dye and printed motifs.
+   float dark=1.-smoothstep(.055,.37,max(pigment.r,max(pigment.g,pigment.b)));
+   pigment+=vec3(.055,.069,.091)*dark*(.59+.41*clamp(dye.r,0.,1.));
+   float stitch=1.-smoothstep(.001,.003,abs(tailorRest.z-.005));
+   float side=smoothstep(.112,.159,abs(tailorRest.x));
+   float seam=stitch*side*step(.48,tailorRest.y)*step(tailorRest.y,1.33);
+   float edge18=1.-smoothstep(.001,.0029,abs(hem-.981));
+   pigment+=vec3(.036,.041,.05)*max(seam,.7*edge18);
+   pigment*=1.+crease*(.021+.046*waist);
+`;
 const surfaceCode=printCode17+`
 uniform sampler2D clothPalette;
 uniform vec4 clothTile;
@@ -69,15 +44,13 @@ const tintCode=`
    pigment=cityFabric17(pigment,tailorRest);
  #endif
  vec2 weave=vec2(tailorRest.x+.67*tailorRest.z,tailorRest.y-.23*tailorRest.z);
- weave=fract(weave*vec2(1.44,1.81)+vec2(.51,.135));
+ // Mirror tiles so derivatives and atlas mip levels stay continuous at joins.
+ weave=1.-abs(2.*fract(.5*(weave*vec2(1.44,1.81)+vec2(.51,.135)))-1.);
  vec2 atTile=clothTile.xy+clothTile.zw*weave;
  vec3 fibres=texture2D(clothPalette,atTile).rgb;
  vec3 finish=texture2D(roughnessMap,atTile).rgb;
  #ifdef WEAVE
-   float hem=tailorRest.y+.011*sin(tailorRest.x*21.+tailorRest.z*6.);
-   float crease=sin(hem*104.+46.*tailorRest.z)*sin(39.*hem-11.*tailorRest.x);
-   float waist=smoothstep(.83,.97,hem)*(1.-smoothstep(1.1,1.268,hem));
-   pigment*=1.+crease*(.017+.036*waist);
+${fabric18}
  #endif
  vec3 clothTint=mix(vec3(1.),fibres,complexion>.5?.43:.54);
  #ifdef VELVET659
@@ -94,6 +67,9 @@ const edgeCode=`
  float facing=clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
  float edge=1.-facing;
  outgoingLight+=diffuseColor.rgb*(.067+.136*edge*edge);
+ #ifdef WEAVE
+ outgoingLight+=vec3(.017,.023,.031)*edge*edge*(.61+.39*max(normal.y,0.));
+ #endif
  outgoingLight+=complexion*diffuseColor.rgb*vec3(.109,.052,.043)*edge;
  outgoingLight+=enamel516(vec3(0.),pigment,coord,normal)*.63;
  #ifdef VELVET659
@@ -142,13 +118,16 @@ export function coastOutfit(slot,texture,defines,side,uniforms,pose,ornament){
    .replace('#include <normal_fragment_maps>',`
     #ifdef USE_BUMPMAP
      vec2 gradient=vec2(dFdx(finish.r),dFdy(finish.r))*bumpScale;
+     // Suppress atlas wrap discontinuities at the seams.
+     vec2 tileGrad=abs(dFdx(weave))+abs(dFdy(weave));
+     gradient*=1.-smoothstep(.18,.5,max(tileGrad.x,tileGrad.y));
      normal=perturbNormalArb(-vViewPosition,normal,gradient,faceDirection);
     #endif
    `)
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*(.68+.69*finish.b);')
    .replace('#include <opaque_fragment>',edgeCode+'\n#include <opaque_fragment>');
  };
- material.customProgramCacheKey=()=>'coastal-avatar-17';
+ material.customProgramCacheKey=()=>'coastal-avatar-18';
  return material;
 }
 

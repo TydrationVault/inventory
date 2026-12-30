@@ -67,7 +67,18 @@ export const portrait5165=(()=>{
    const bottom=lo-(8.33+1.02*f)*k*pout-.67*b;
    return {lo,hi,bottom,top,k,b}
   }
-  const ala=13.45-1.4*f+nose;
+  // Keep the bridge under eyewear fixed. Model the nose tip, nostril
+  // width, tip elevation and lower bridge independently in joint space.
+  const profile=({button:[-2.12,-5.65,2.12,-3.1],straight:[-.6,3.5,-1.25,4.75],
+   broad:[3.05,1.32,-.84,-1.19],upturned:[-.66,2.54,4.08,-2.74]})[c.nose]||[0,0,0,0];
+  const ala=13.45-1.4*f+nose+profile[0];
+  function sculpt(x,y,z){
+   const [flare,projection,lift,bridge]=profile;
+   const wing=G((y-64)/11.1)*G(x/21.3),tip=G((y-66)/11.68)*G(x/12.1);
+   const root=G((y-83)/15)*G(x/9.4);
+   return [x+x*flare*wing/8.4,y+lift*(.82*tip+.18*wing),
+     z+projection*tip+bridge*root+.45*flare*wing*G((abs(x)-12.1)/6.6)]
+  }
   const {R}=anatomy5165.skull(c);
   function section(a,y){
    const t=(clamp((y+10)*.5,0,126)),i=min(125,t|0),v=t-i;
@@ -83,13 +94,13 @@ export const portrait5165=(()=>{
    }
    return section((a+b)/2,y)[2]
   }
-  return {f,section,depth,lipLine,w,lift,open,tooth,tilt,ala}
+  return {f,section,depth,lipLine,w,lift,open,tooth,tilt,ala,sculpt}
  }
  // Front depth field, in joint-local millimetres. Groom contours and
  // expressions use the deformed surface, including the nose and chin.
  const heads=new Map();
  function headShape(c,A){
-  const id=[c.body,c.face,c.mouth].join('/');
+  const id=[c.body,c.face,c.nose,c.mouth].join('/');
   let q=heads.get(id);
   if(!q){
    const B=anatomy5165.skull(c),pos=B.pos.slice(),idx=B.idx,uv=new Float32Array(pos.length*2/3);
@@ -105,17 +116,24 @@ export const portrait5165=(()=>{
     x+=near*x/60*(jaw*G((y-23)/31)+cheek*G((y-69)/33));
     z+=near*bridge*G(x/15)*G((y-82)/32);
     y+=near*G((y-32)/18)*(A.lift*t*t+A.tilt*t)*smooth((A.w+12-abs(x))/12);
+    if(z>48&&y>39&&y<124&&abs(x)<40&&c.nose&&c.nose!=='normal')[x,y,z]=A.sculpt(x,y,z);
     pos[i]=x*.001;pos[i+1]=y*.001;pos[i+2]=z*.001;
     uv[k]=(110+x)/220;uv[k+1]=(250-y)/290;
    }
    // Duplicate UVs on the rear hemisphere so no face pigment can
    // appear underneath the hair or on the back of a shaved head.
    const back=new Map(),I=idx.slice(),U=Array.from(uv),P=Array.from(pos),N=Array.from(B.nrm);
-   if(A.f){
+   {
     const n=anatomy5165.normals(pos,idx);
     for(let k=0;k<N.length;k+=3){
-     const mask=smooth((pos[k+2]-.025)/.04)*G((abs(pos[k])-.04)/.034)*G((pos[k+1]-.087)/.041);
-     for(let a=k;a<k+3;a++)N[a]+=mask*(.55*n[a]+(a===k+2?.45:0)-N[a])
+     const mask=A.f*smooth((pos[k+2]-.025)/.04)*G((abs(pos[k])-.04)/.034)*G((pos[k+1]-.087)/.041);
+     const center=smooth((pos[k+2]-.044)/.022)*G(pos[k]/.026)*G((pos[k+1]-.076)/.028);
+     for(let a=k;a<k+3;a++){
+      const cheek=lerp(N[a],.55*n[a]+(a===k+2?.45:0),mask);
+      N[a]=lerp(cheek,n[a],center)
+     }
+     const h=hypot(N[k],N[k+1],N[k+2])||1;
+     for(let a=k;a<k+3;a++)N[a]/=h
     }
    }
    for(let i=0;i<idx.length;i+=3){
@@ -184,7 +202,8 @@ export const portrait5165=(()=>{
   wash(0,18,20,5.2,shade,.28);
   wash(0,35,40,24,light,.15);
   wash(0,53,18,7,shade,.14);
-  wash(0,63,24,14,warm,.31);
+  const noseRise=A.sculpt(0,66,96)[1]-66;
+  wash(0,63+noseRise,24,14,warm,.31);
   wash(0,94,10,34,light,f?.17:.31);
   wash(-1,67,6,4.2,light,.45);
   for(const s of [-1,1]){
@@ -201,10 +220,10 @@ export const portrait5165=(()=>{
    wash(19*s,101,10,11,warm,.2);
    wash(14*s,88,7,18,shade,.156,-s*.13);
    wash(18*s,64,5.3,10,shade,.28,s*.2);
-   wash(ala*s,63,5.2,5.3,light,.38);
+   wash(ala*s,63+.31*noseRise,5.2,5.3,light,.38);
    wash(10*s,57.7,11,6.3,shade,.34,s*.17);
-   wash((ala-.92)*s,58.1,5.6,3.5,inner,.48,s*.31);
-   stroke(19,t=>[s*(ala-5.2+7.58*t),56.45+2.1*t+1.46*sin(t*PI)],inner,.78,2.67);
+   wash((ala-.92)*s,58.1+.47*noseRise,5.6,3.5,inner,.48,s*.31);
+   stroke(19,t=>[s*(ala-5.2+7.58*t),56.45+.47*noseRise+2.1*t+1.46*sin(t*PI)],inner,.78,2.67);
    wash(5.3*s,47,3.3,8,light,.145,s*-.12);
    wash(w*s,32.5+lift+s*tilt,6,5,shade,.37);
    wash((w-1)*s,32.55+lift+s*tilt,2.7,2.5,inner,.48);
@@ -395,7 +414,7 @@ export const portrait5165=(()=>{
    parts.push({slot,k:slot+'/'+kind,A:m,t:[white,white],e:{bone:'Head',twoSided:true},shine})
   }
   // Reuse the same sculpt across hair, beard and accessory changes.
-  const key=[c.skin,c.body,c.face,c.hairColor,c.brows,c.eyes,c.eyeColor,c.mouth,c.lips,c.facial,c.hat!=='none'].join('|');
+  const key=[c.skin,c.body,c.face,c.hairColor,c.nose,c.brows,c.browThickness,c.eyes,c.eyeColor,c.mouth,c.lips,c.facial,c.hat!=='none'].join('|');
   const Q=headShape(c,A),face=faces.get(key);
   if(face)parts.push(...face);
   else{
@@ -427,7 +446,7 @@ export const portrait5165=(()=>{
   const cfg=v.cfg,c=cfg.c;
   const hat=cfg.hide.includes('hair-top');
   cfg.parts=cfg.parts.filter(p=>p.k?.startsWith('premium/')||!(p.slot==='hair'||p.slot.startsWith('face/')));
-  const key=[c.skin,c.body,c.face,c.hair,c.hairColor,c.brows,c.eyes,c.eyeColor,c.mouth,c.lips,c.facial,c.hat,hat].join('|');
+  const key=[c.skin,c.body,c.face,c.hair,c.hairColor,c.nose,c.brows,c.browThickness,c.eyes,c.eyeColor,c.mouth,c.lips,c.facial,c.hat,hat].join('|');
   let pieces=cache.get(key);
   if(!pieces){
    pieces=make(cfg,hat);

@@ -307,9 +307,12 @@ export function actions(v,r,group){
    }else{
     body(.082+.163*sin(Math.PI*k)+breath,.042*sin(t*.58),0,.048+.025*sin(t*1.2));
     for(const [s,g] of both){
-     reach(s+'UpLeg',s+'Leg',s+'Foot',[x+.138*g,.109+(q.footrest||0)/scale.y,z+.483+.023*g],[g*.075,.32,1]);
+     reach(s+'UpLeg',s+'Leg',s+'Foot',[x+.138*g,.1135+(q.footrest||0)/scale.y,z+.483+.023*g],[g*.075,.32,1]);
      direct(s+'Foot',s+'ToeBase',[.077*g,-.48,.846]);
-     arm(s,[x+.197*g,base+.242,z+.318+.018*g],[-.29*g,-.411,1],.13)
+     // Spectators share the bench IK, including fixed ankle targets.
+     // Blend their arms up during a rally without lifting the seat.
+     const wave=q.cheer18?smooth(q.cheer18)*(.82+.18*sin(8.7*t+g)):0;
+     arm(s,[x+(.197+.14*wave)*g,base+.242+wave*1.14,z+.318+.018*g-.174*wave],[-.29*g,-.411+wave*1.54,1-.85*wave],.13+wave*.58)
     }
    }
   }

@@ -54,7 +54,7 @@ const AV_OPTIONS = {
 /* 5.8.0: the maker offers Male and Female with four body types each. Every other id above stays valid, so an avatar saved with it keeps its looks until its owner picks something else */
 const AV_BODIES = [["masc", "Male"], ["fem", "Female"]];
 const avBuilds = body => [["slim", "Slim"], ["average", "Average"], ["athletic", "Athletic"], body === "fem" ? ["curvy", "Curvy"] : ["broad", "Broad"]];
-const AV_DEFAULT = { body: "masc", build: "average", height: 1, skin: "#e2aa7d", face: "oval", hair: "short", hairColor: "#4a2e1d", eyes: "normal",
+const AV_DEFAULT = { muscle:50, weight:50, complexity:50, browThickness:50, nose:"normal", body: "masc", build: "average", height: 1, skin: "#e2aa7d", face: "oval", hair: "short", hairColor: "#4a2e1d", eyes: "normal",
   eyeColor: "#4a3020", brows: "normal", mouth: "smile", lips: "natural", facial: "none", hat: "none", hatColor: "#d63031", glasses: "none",
   glassesColor: "#121318", top: "hoodie", topColor: "#2f6fdb", accent: "#ffffff", shirtColor: "#ffffff", bottom: "jeans", bottomColor: "#0e2a5c", shoes: "sneakers",
   shoeColor: "#ffffff", earrings: "none", neck: "none", watch: "none", wrist: "left", bracelet: "none", jewelColor: "#f2c230" };
@@ -71,6 +71,10 @@ function avFix(c) {
   if (!c.body && c.build === "curvy") o.body = "fem";
   const h = has(c, "height") && /^(number|string)$/.test(typeof c.height) ? +c.height : 1;
   o.height = Math.max(0.85, Math.min(1.15, h || 1));
+  for(const k of ["muscle","weight","complexity","browThickness"]){
+   if(typeof c[k]==="number"&&Number.isFinite(c[k]))o[k]=Math.max(0,Math.min(100,c[k]))
+  }
+  if(["normal","button","straight","broad","upturned"].includes(c.nose))o.nose=c.nose;
   for (const k of ["skin", "hairColor", "eyeColor", "hatColor", "glassesColor", "topColor", "accent", "shirtColor", "bottomColor", "shoeColor", "jewelColor"])
     if (/^#[0-9a-f]{6}$/i.test(txt(k))) o[k] = txt(k);
   return o;
@@ -254,9 +258,9 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
      const y=pos[j+1];
      if(y<.925||y>1.105||Math.abs(pos[j])>.21)continue;
      const w=Math.min(1,(1.105-y)/.075);
-     pos[j]*=1-.22*w;pos[j+2]*=1-.235*w
+     pos[j]*=1-.037*w;pos[j+2]*=1-.081*w
     }
-    cropBodies.set(B,{...B,pos,area,map:null,g:null})
+    cropBodies.set(B,{...B,pos,nrm:anatomy5165.normals(pos,B.idx),area,map:null,g:null})
    }
    top.A=cropPanels.get(A);v.body=cropBodies.get(B)
   }
@@ -319,7 +323,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
       }
     }
   }
-  const REST = { u: [.188,-1,-.131], f: [.023,-1,.318], h: [-.096,-1,.146] };
+  const REST = { u: [.227,-1,-.138], f: [-.014,-1,.393], h: [-.156,-1,.177] };
   function moves(name, t) {                                                                         // -> how much, both arms, spine, head, how high
     const k = DUR[name] ? sm(t / .35) * sm((DUR[name] - t) / .45) : 0, o = { k, L: REST, R: REST, sp: [0, 0, 0], hd: [0, 0, 0], y: 0 }; if (!k) return o; const s = Math.sin;
     if (name === "wave") { const q = s(t * 9.5) * .34; o.R = { u: [.60, -.50, .42], f: [.14 + q, 1, .22], h: [.10 + q * 1.5, 1, .15] }; o.hd = [0, 0, -.07]; o.sp = [0, 0, .035]; }
@@ -374,13 +378,13 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
         // Slack at the collarbone, a soft elbow and palms resting
         // toward the thighs. Let the supporting arm clear the hip.
         bend(s+"Shoulder",0,g*(.072*idle+.026*air),g*(-.062*idle+.024*air)+.016*bearing);
-        u[0]+=g*(width+.006*air)+.030*bearing;u[2]+=swing-.028*g*idle;
+        u[0]+=g*(width+.006*air+(C.armClearance18||0))+.030*bearing;u[2]+=swing-.028*g*idle;
         f[0]+=.018*bearing;f[2]+=swing*.57+.024*g*idle;
-        h[0]+=.019*bearing;h[2]+=.56*swing;
+        h[0]+=.019*bearing;h[2]+=.56*swing+.025*idle*Math.sin(.76*clock+g);
         aim(W,r,s+"Arm",s+"ForeArm",u);
         aim(W,r,s+"ForeArm",s+"Hand",f);
         aim(W,r,s+"Hand",s+"HandMiddle4",h);
-        bend(s+"Hand",0,g*(-.17-.04*g)*idle,0);
+        bend(s+"Hand",.041*idle,g*(-.243-.039*g)*idle,-.048*g*idle);
         if(idle>0){
           const foot=at(W,r.i[s+"Foot"]);
           const x=g*(.112+.012*width+.006*g*bias);
@@ -1649,8 +1653,98 @@ const outfitSurface10=(()=>{
  }
 })();
 
+// Sole and inset foot share one rigid foot socket. The entire original
+// foot is culled. Only the fitted inset is visible inside open footwear.
+const soles18=new WeakMap();
+function refitShoe18(piece){
+ if(piece.slot!=='shoes'||!piece.A.skin)return;
+ const A=piece.A;
+ if(soles18.has(A)){piece.A=soles18.get(A);return}
+ const names=Array.from(A.joints,i=>A.names[i].split(':').pop());
+ const L=names.indexOf('LeftFoot'),R=names.indexOf('RightFoot');
+ if(Math.min(L,R)<0)return;
+ const open=/^shoes\/(sandals|slides)$/.test(piece.k)&&!piece.pierId&&!piece.design516;
+ let p=A.pos.slice(),idx=A.idx,uv=A.uv,img=A.img;
+ if(open){
+  const thong=piece.k==='shoes/sandals';
+  const xyz=[],tex=[],ix=[];
+  img=document.createElement('canvas');img.width=128;img.height=16;
+  const c=img.getContext('2d');
+  for(let i=0;i<128;i++){
+   const k=i*2+1;
+   c.fillStyle='rgb('+k+', '+k+', '+k+')';c.fillRect(i,0,1,8);
+   c.fillStyle='rgba('+k+', '+k+', '+k+', .5)';c.fillRect(i,8,1,8)
+  }
+  function vertex(x,y,z,shade,skin){
+   const n=xyz.length/3;xyz.push(x*.001,y*.001,z*.001);tex.push(shade*.99,skin?.75:.25);return n
+  }
+  function strip(rows,N,point,sign){
+   let prev;
+   for(let r=0;r<rows;r++){
+    const loop=Array.from({length:N},(_,i)=>point(r,i,i*Math.PI*2/N));
+    if(prev)for(let i=0;i<N;i++){
+     const j=(i+1)%N;
+     if(sign>0)ix.push(prev[i],loop[i],prev[j],prev[j],loop[i],loop[j]);
+     else ix.push(prev[i],prev[j],loop[i],prev[j],loop[j],loop[i])
+    }
+    prev=loop
+   }
+  }
+  for(const side of [-1,1]){
+   const v=(x,y,z,k,skin)=>vertex((120+x+.036*z)*side,y,z,k,skin);
+   const sole=[[0,0,.51],[0,.91,.51],[2,.98,.69],[5,1,.64],[12,1,.73],[14,.993,.94],[16,1,1],[20,1,.95],[23,.974,.76],[24,.915,.92],[24,0,.91]];
+   strip(sole.length,40,(r,i,a)=>{
+    const [y,s,k]=sole[r],z=55+131*Math.cos(a)*s;
+    const width=60+7*Math.sin(z*.015)-5*Math.exp(-((z-14)**2)/953);
+    return v(Math.sin(a)*width*s,y+Math.max(0,z-123)**2*.0015,z,k)
+   },-side);
+   // Elliptical cross sections in ankle coordinates, flowing down the
+   // instep to the metatarsals. End the exposed skin before the sole rim.
+   const leg=[[132,0,0,0],[132,27,32,0],[119,32,39,-1],[104,34,46,1],[92,35,54,5],[78,39,68,15],[63,43,85,32],[52,45,92,40],[38,44,93,41],[25,41,88,38],[24,0,0,36]];
+   strip(leg.length,32,(r,i,a)=>{
+    const [y,w,d,z0]=leg[r],z=z0+d*Math.cos(a);
+    return v(Math.sin(a)*w*(1+.095*Math.sin(.018*z)),y-Math.max(0,z-62)*.152,z,.947-.094*Math.abs(Math.sin(a))+.018*Math.cos(r),true)
+   },side);
+   for(let j=-2;j<3;j++){
+    const w=j===-2?11.8:9.6,x=j*17.4;
+    strip(9,12,(r,i,a)=>{
+     const t=r*Math.PI/8;
+     return v(x+w*Math.sin(t)*Math.sin(a),38+(j===-2?12.7:10.9)*Math.cos(t),132-j*2.7+(25-j*1.3)*Math.sin(t)*Math.cos(a),.96-.084*Math.abs(Math.sin(a)),true)
+    },side)
+   }
+   // Fitted strap sections have an inner and outer face. Every span sits
+   // above the instep and terminates inside the sole.
+   if(thong){
+    for(const sign of [-1,1])strip(21,10,(r,i,a)=>{
+     const t=r/20;
+     const x=-19*(1-t)+sign*54*t+4*Math.cos(a);
+     const height=63+28*Math.sin(2.96*t)-46*t**5;
+     return v(x,height+5*Math.sin(a),129-101*t+10*Math.cos(a),.94+.056*Math.sin(a))
+    },side*sign);
+    strip(3,10,(r,i,a)=>v(-19+5*Math.sin(a),66-r*21,129+5*Math.cos(a),.88),side)
+   }else strip(21,12,(r,i,a)=>{
+    const t=r*Math.PI/20;
+    return v(-55*Math.cos(t),26+(68+5*Math.sin(a)-10*Math.cos(a))*Math.sin(t),78+32*Math.cos(a),.9+.08*Math.sin(a))
+   },-side);
+  }
+  p=Float32Array.from(xyz);idx=Uint16Array.from(ix);uv=Float32Array.from(tex);
+  piece.e.twoSided=true
+ }
+ const jidx=new Uint8Array(p.length/3*4),wts=new Float32Array(jidx.length);
+ let floor=Infinity;
+ for(let i=0,k=0;i<p.length;i+=3,k+=4){
+  jidx[k]=p[i]>=0?L:R;wts[k]=1;
+  if(!A.motion516?.[k])floor=Math.min(floor,p[i+1])
+ }
+ if(Math.abs(floor)<.09)for(let i=1;i<p.length;i+=3)p[i]-=floor;
+ const B={...A,pos:p,idx,uv,img,jidx,wts,nrm:anatomy5165.normals(p,idx),map:null,g:null,area:null};
+ if(open){B.mask=maskOf(B);B.motion516=null;B.open18=true}
+ soles18.set(A,B);piece.A=B
+}
+
 const ankleCuts659=new WeakMap();
 function ankleCut659(A,tall){
+ if(A.open18)return .108;
  if(ankleCuts659.has(A))return ankleCuts659.get(A);
  const rims=[0,0];
  for(let i=0;i<A.pos.length;i+=3){
@@ -1675,9 +1769,13 @@ export function visibleBody659(A,e,cover,parts){
  for(let i=0;i<A.area.length;i++){
   const a=A.idx[3*i],b=A.idx[3*i+1],c=A.idx[3*i+2],region=A.area[i];
   const y=(A.pos[3*a+1]+A.pos[3*b+1]+A.pos[3*c+1])/3;
-  const z=(A.pos[3*a+2]+A.pos[3*b+2]+A.pos[3*c+2])/3;
-  const ankle=y>=cut&&y<=Math.min(.42,hem+.036)&&z<.076;
-  if(!hidden.has(region)||ankle&&(region==='feet'||region==='legs'))indices.push(a,b,c)
+  // No foot triangles remain behind footwear. Only expose the lower
+  // shin between a turned-up hem and a shoe collar.
+  if(region==='feet')continue;
+  if(region==='legs'){
+   if(y<cut||hidden.has('legs')&&y>Math.min(.42,hem+.031))continue;
+  }else if(hidden.has(region))continue;
+  indices.push(a,b,c)
  }
  return new Uint16Array(indices)
 }
@@ -1854,11 +1952,11 @@ const tailoring7=(()=>{
     [1465,131,93,99],[1454,152,99,104],[1438,171,105,109],[1418,181,110,114],
     [1397,186,115,117],[1374,188,120,119],[1352,188,125,120],[1330,186,126,120],
     [1308,183,124,119],[1289,179,120,117],[1262,173,115,115],[1231,168,111,112],
-    [1203,164,109,109],[1175,161,109,107],[1150,159,110,105],[1123,159,111,105],
-    [1100,160,112,107],[1080,163,114,110],[1061,168,117,115],[1043,175,120,119],
-    [1029,181,123,123],[1017,185,125,126],[1011,187,127,128],[1008,186,126,127],
-    [1005,188,128,129],[982,191,130,132],[975,192,131,133],[973,192,131,133],
-    [970,191,130,132],[969,185,124,126],[975,169,110,113]
+    [1203,168,113,111],[1175,166,113,110],[1150,165,113,111],[1123,165,114,112],
+    [1100,166,115,113],[1080,168,117,115],[1061,171,119,117],[1043,175,121,119],
+    [1029,178,123,122],[1017,181,125,124],[1011,183,126,126],[1008,182,125,125],
+    [1005,184,127,128],[982,188,130,131],[975,189,131,133],[973,189,131,133],
+    [970,188,130,132],[969,183,126,127],[975,171,115,116]
    ];
    const gap=y=>suit?16+62*soft((y-1120)/331):34+10*soft((y-1265)/164)+17*soft((y-1404)/88)+15*soft((1100-y)/138);
    function form(row,t){
@@ -1869,21 +1967,21 @@ const tailoring7=(()=>{
     const upper=gauss(y-1312,118);
     const collar=soft((1489-y)/47);
     const drop=(1-collar)*(kind==='vneck'?49*front:27*front-5*back);
-    const x=s*(wx+extra*collar+(fem?-6:0)*upper);
+    const x=s*(wx+extra*collar+(fem?-3:0)*upper-(tank?14*soft((y-1255)/144):0));
     const belt=soft((1115-y)/135);
-    const crease=(3.3*sin(y*.113+3*s-2.8*z)+1.7*cos(y*.17+4*s))*gauss(y-1064,64)*(.46+.54*u);
+    const crease=(2.1*sin(y*.103+3*s-2.8*z)+1.3*cos(y*.14+4*s))*gauss(y-1064,64)*(.46+.54*u);
     const fall=(1.7*cos(t*13+.003*y)+.91*sin(t*16+y*.019))*gauss(y-1205,191);
     const tucks=2.1*sin(25*u+1.3+s*2)*gauss(y-1320,86)*edge;
     const fold=crease+fall+tucks;
     const head=gauss(y-1458,57)*front;
     const depth=z*((z>0?f:b)+extra*collar+fold+4.1*edge)+(fem?24:5.5)*bust;
-    const underarm=tank?gauss(u-.78,.15)*(33*gauss(y-1289,44)-12*gauss(y-1454,32)):gauss(u-.866,.11)*(17*gauss(y-1289,27)-16*gauss(y-1454,31));
-    const cut=tank?soft((y-1300)/188)*(1+48*front+2*u-3*gauss(y-1466,26)):blouse?43*front*front*soft((y-1260)/229):0;
+    const underarm=tank?gauss(u-.78,.19)*(11*gauss(y-1289,44)-13*gauss(y-1454,42)):gauss(u-.866,.11)*(17*gauss(y-1289,27)-16*gauss(y-1454,31));
+    const cut=tank?soft((y-1300)/188)*(8+51*front+6*u-7*gauss(y-1466,26)):blouse?43*front*front*soft((y-1260)/229):0;
     const yf=y-cut-drop+underarm+gauss(y-1000,105)*(-tail-7.4*front-6*back+2.4*sin(t*3+.3))+(1-collar)*2.5*u;
     const occlusion=.966-.195*head-.096*gauss(y-1292,77)*u**8-.045*belt+.009*fold;
     const ribbing=tank||blouse?soft((y-1329)/155):0;
-    const scoop=tank?gauss(u-.777,.19)*gauss(y-1368,68):0;
-    return {x:x+s*(fold-20*scoop),y:yf,z:depth+ribbing*(16*front+5*z)+18*z*scoop,q:occlusion}
+    const scoop=tank?gauss(u-.777,.223)*gauss(y-1368,88):0;
+    return {x:x+s*(fold-24*scoop),y:yf,z:depth+ribbing*(16*front+5*z)+18*z*scoop,q:occlusion}
    }
    // Resolve the surface under pockets and button bands at arbitrary x/y.
    // Bilinear sampling of the same strips prevents floating trim in profile.
@@ -1914,7 +2012,7 @@ const tailoring7=(()=>{
     for(let i=0;i<N;i++){
      const {x,y,z,q}=ring[l][i];
      const skin=chestSkin(x,y);
-     const tone=l<=1?.8:l===2?.65:l>31?.6:l===27?.705:l===28?.96:l>=29&&knit?.79:l===30?.84:l===31?.92:1;
+     const tone=l<=1?.91:l===2?.69:l>31?.64:l===27?.73:l===28?.97:l>=29&&knit?.84:l===30?.84:l===31?.96:1;
      r.push(vertex(x,y,z,skin,q*tone))
     }
     if(l){
@@ -1970,11 +2068,11 @@ const tailoring7=(()=>{
       const cap=rim.map((id,j)=>{
        const a=PI/4+TAU*j/rim.length,k=id*3,ix=id*4;
        const x=abs(p[k]*1000),y=p[k+1]*1000,z=p[k+2]*1000;
-       const X=blend(x,183,t),Y=blend(y,1363+sin(a)*46,t),Z=blend(z,cos(a)*32-2,t);
+       const X=blend(x,164,t),Y=blend(y,1363+sin(a)*46,t),Z=blend(z,cos(a)*35-2,t);
        const skin=[ids[ix],ac,t*.79,ids[ix+1],wts[ix+1]*(1-t*.79)];
        return vertex(X*side,Y+w*sin(a),Z+w*cos(a),skin,tone*(.92+.08*sin(a)))
       });
-      if(t<.25)seam.push(...cap);
+      if(t<.7)seam.push(...cap);
       bridge(last,cap,side);last=cap
      }
      continue
@@ -1994,8 +2092,8 @@ const tailoring7=(()=>{
       if(cap){
        const t=layer[0],b=rim[j]*3,ob=sin(t*PI),ext=extra*ob;
        const x=211+(55+extra)*s,y=1323+6*s-36*inside*inside,z=3+(61+extra)*c;
-       const uplift=ob*(1+28*outside**1.3-5*inside);
-       X=blend(abs(p[b])*1000,x,t)+(6+9*outside-8*inside)*ob+outside*ext;
+       const uplift=ob*(3+35*outside**1.35-4*inside);
+       X=blend(abs(p[b])*1000,x,t)+(8+10*outside-7*inside)*ob+outside*ext;
        Y=blend(p[b+1]*1000,y,t)+uplift;
        Z=blend(p[b+2]*1000,z,t)+c*ob*(4+extra*.7);
        const ix=rim[j]*4,w=soft(t);
@@ -2027,7 +2125,7 @@ const tailoring7=(()=>{
     links.get(a)?.push(b,c);links.get(b)?.push(c,a);links.get(c)?.push(a,b)
    }
    const points=p.slice();
-   for(let step=0;step<4;step++){
+   for(let step=0;step<(tank?7:4);step++){
     for(const [i,near] of links)for(let k=0;k<3;k++){
      let sum=0;
      for(const a of near)sum+=p[3*a+k];
@@ -2134,9 +2232,9 @@ const tailoring7=(()=>{
    // height, leg centre, half-width, depth, forward shift, contact shade.
    const upper=[
     [1042,84,79,104,0],[1025,86,84,108,0],[1004,89,87,111,0],[984,91,90,115,0],
-    [963,93,93,117,-1],[944,95,95,119,-2],[925,97,97,121,-3],[906,99,99,122,-4],
-    [888,100,99,119,-3],[871,101,98,116,0],[853,102,97,112,2],[833,103,95,108,4],
-    [806,104,93,104,6],[780,104,91,101,8],[755,104,89,97,9],[730,104,87,94,10],
+    [963,91,90,117,-1],[944,92,91,119,-2],[925,93,92,121,-3],[906,94,93,122,-4],
+    [888,95,93,120,-4],[871,96,93,118,-2],[853,97,92,115,1],[833,98,91,111,4],
+    [806,98,90,107,6],[780,99,89,104,8],[755,100,88,99,9],[730,101,87,95,10],
     [711,104,86,93,11],[696,104,86,92,11]
    ];
    const turn=sport?[[657,105,86,93,12],[629,105,86,94,13,.94],[624,105,86,94,13,.69],
@@ -2159,19 +2257,21 @@ const tailoring7=(()=>{
     function panel(row,i){
      const [y,x0,rx,rz,z0,q=1]=row;
      const thigh=soft((862-y)/127)*soft((y-555)/125);
-     const cx=x0-6.9*thigh,cz=z0+16*thigh;
+     const cx=x0-3.3*thigh,cz=z0+8*thigh;
      const a=PI*(i/16-.5),t=PI*sat((i-6)/20),s=sin(a),z=cos(a);
-     const transition=soft((906-y)/112),add=plus*soft((965-y)/175)-(jersey?11:0)*soft((198-y)/21);
-     const w=rx+add,h=rz+add+3*thigh;
+     const transition=soft((906-y)/129),add=plus*soft((965-y)/175)-(jersey?11:0)*soft((198-y)/21);
+     const taper=soft((640-y)/240)*soft((y-140)/88);
+     const knee=gauss(y-542,55);
+     const w=rx+add-3.8*taper-3.1*knee,h=rz+add+2*thigh-3*taper-2.1*knee;
      const rise=1-soft((906-y)/109),inner=1-sat(min(i,32-i)/6);
      const seat=gauss(y-901,86)*max(0,-z),fold=gauss(y-819,85);
      const crease=4.2*sin(.114*y+side*.47+4*s)*fold*max(0,z);
      const press=gauss(s,.27)*(1-gauss(y-549,90))*2.5;
-     const bend=sin(.14*y+3*s)*gauss(y-539,57)*3.8;
+     const bend=sin(.112*y+3*s)*gauss(y-539,67)*2.35;
      const gather=3.6*sin(.16*y+4*s)*gauss(y-211,43);
      const plies=(crease+press+bend+gather)*(tight?.52:1);
      const X=blend((cx+w)*sin(t),cx+(w+plies*.39)*s,transition);
-     const Y=y-69*rise*inner*inner*(3-2*inner)+transition*(3.6*s-2*z)+bend*2.1;
+     const Y=y-72*rise*inner*inner*(3-2*inner)+transition*(3.6*s-2*z)+bend*1.4;
      const Z=cz+blend(h*cos(t)*(1-inner),z*(h+plies),transition)-seat*5;
      const light=q*(.974-.3*gauss(y-965,26)-.127*inner-.074*soft(-s)-.11*gauss(y-868,71)*inner+plies*.012);
      return {x:X,y:Y,z:Z,c:light}
@@ -2254,7 +2354,7 @@ const tailoring7=(()=>{
       style516(v,av);
       v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
-      fitMidriff(v,B);anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)tailoring7(item);outfitSurface10(v);portrait5165(v);if(Array.isArray(av?.city17)&&av.city17.length)fit17(v.cfg,av);
+      fitMidriff(v,B);anatomy5165.fit(v.cfg);for(const item of v.cfg.parts){tailoring7(item);refitShoe18(item);if(item.A?.open18)item.e.twoSided=true}outfitSurface10(v);portrait5165(v);if(Array.isArray(av?.city17)&&av.city17.length)fit17(v.cfg,av);
       v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }

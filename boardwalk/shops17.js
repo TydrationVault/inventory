@@ -288,7 +288,11 @@ export function shops17(o){
  const crew=[];
  for(const [key,shop] of Object.entries(stores)){
   const paws=key==='paws';
-  person({body:paws?'fem':'male',topColor:paws?'#1cafa3':'#f27648',hairColor:paws?'#391f15':'#935339'},signal).then(mdl=>{
+  const uniform={body:paws?'fem':'masc',build:'average',hair:paws?'ponytail':'quiff',
+   skin:paws?'#ba805e':'#e3a679',hairColor:paws?'#391f15':'#935339',
+   top:paws?'polo':'tee',topColor:paws?'#1cafa3':'#f27648',bottom:'jeans',
+   bottomColor:paws?'#214160':'#324468',shoes:'sneakers',shoeColor:'#f9f5ed'};
+  person(uniform,signal).then(mdl=>{
    if(signal.aborted){dispose(mdl.group);return}
    mdl.group.name=shop.name+' • Cashier';
    mdl.group.position.x=shop.x;mdl.group.position.z=-43.49;

@@ -23,15 +23,20 @@ export const groom5166=(()=>{
     const x=i/512,a=i%128/128,u=x*T;
     const drift=(curl?2:1)*(sin(t*7+u*3)+1.47*cos(t*5.3-u*5)+.7*sin(t*11+u*4));
     const l=i+drift*(lock?1.04:1.77),v=u+drift*.023;
-    const strand=bands[(l|0)&511]+.51*bands[(2.22*l+2*t|0)&511]+.5*bands[(.5*l|0)&511];
+    // Bilinear sampling along a curved fibre avoids stair-stepped stripes.
+    const fibre=k=>{
+     const base=Math.floor(k);
+     return mix(bands[base&511],bands[(base+1)&511],smooth(k-base))
+    };
+    const strand=fibre(l)+.42*fibre(2.22*l+2*t)+.44*fibre(.5*l);
     const wave=.09*sin(33*v+4.3*t)+.068*cos(99*v+sin(4*t+u))+.04*sin(18*v);
     const wick=clamp(1.35-1.54*abs(.5-a));
     const flash=bell((t-.396-.1*sin(4*v)-.026*cos(21*v))/.142);
     const bounce=bell((t-.215+.042*cos(v*6))/.071);
-    const sheen=.765+.21*smooth(t*6)+.124*bounce+.257*flash-.23*t**5;
+    const sheen=.79+.21*smooth(t*6)+.096*bounce+.193*flash-.074*t**5;
     const noise=(rnd()-.5);
     values[k]=!lock&&(under||beard)?(.88+.193*strand+.47*noise+.049*cos(l*2-j*.76)):
-     (lock?(.82+.18*wick)*sheen:.784+.12*sin(t*3.5+.21*cos(u*7)))*(1+wave+.31*strand+.084*noise)
+     (lock?(.82+.18*wick)*sheen:.784+.12*sin(t*3.5+.21*cos(u*7)))*(1+.77*wave+.264*strand+.043*noise)
    }
   }
   patterns.set(type,values);return values
@@ -47,13 +52,13 @@ export const groom5166=(()=>{
    const t=j/127,beard=type==='beard',skin=cfg.skin;
    for(let i=0;i<512;i++,k++){
     const f=bands[k],spec=max(f-.8,0)**1.35;
-    const noise=(rnd()-.5)*.112;
+    const noise=(rnd()-.5)*.071;
     const d=j>=128?0:beard?fade+(.94-fade)*smooth((.281-t+noise)/.278)
       :fade*smooth((t-.32+noise)/.70)+(1-fade)*.69*smooth((t-.84+noise)/.168);
     const edge=1-.065*bell((t-.74)/.22);
     const root=j<128&&!beard&&fade>.3?smooth((t+noise*.41-.827)/.118):0;
     for(let n=0;n<3;n++){
-     const col=rgb[n]*(.025+.920*f)+spec*(49-3*n)*(1-rgb[n]/255)+2.21*f;
+     const col=rgb[n]*(.045+.91*f)+spec*(44-2*n)*(1-rgb[n]/255)+(beard?2.21:5.24)*f;
      pixels[4*k+n]=mix(col*edge,skin[n]*255,clamp(mix(d*(.81+.16*f),1,root)))
     }
     pixels[4*k+3]=255
@@ -74,7 +79,19 @@ export const groom5166=(()=>{
  // around the scalp. Weight and taper are independent at each knot.
  function comb(mesh,rnd){
   return function lock(knots,n=12,m=8,shape=0,guide=null){
-   const path=Array.from({length:n+1},(_,j)=>at(knots,j/n));
+   // Use length along the curve for UVs. Keep the final rows closer
+   // together so tapered ends form a soft radius under directional light.
+   const tips=knots.at(-1)[3]<1&&knots.length>=6&&n>=11&&shape===0;
+   if(tips)n+=2;
+   const extent=[0],path=[];
+   for(let j=0;j<=n;j++){
+    const t=j/n,p=at(knots,tips?t+.34*t*t*(1-t):t);
+    path.push(p);
+    if(j){
+     const q=path[j-1];
+     extent.push(extent[j-1]+hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]))
+    }
+   }
    const tile=rnd()*4|0,phi=T*rnd(),frames=[];
    for(let j=0;j<=n;j++){
     const [x,y,z]=path[j],prev=path[max(0,j-1)],next=path[min(n,j+1)];
@@ -90,10 +107,11 @@ export const groom5166=(()=>{
    }
    mesh.patch(m,n,(u,t,i,j)=>{
     const [x,y,z,r,h]=path[j],[b,w]=frames[j];
+    t=extent[j]/max(.001,extent[n]);
     const a=(u-.5)*T,spiral=shape===1?sin(a*2+t*32+phi):shape===2?sin(a*4+t*29+phi):sin(a*3+phi+t*4);
-    const bevel=shape===1?.132:shape===2?.103:.061;
+    const bevel=shape===1?.112:shape===2?.081:.037;
     const width=sin(a)*max(.03,r)*(1+bevel*spiral),thick=cos(a)*max(.03,h)*(1+bevel*1.61*spiral);
-    const U=(tile+.038+.924*u+.018*sin(phi+4*t)+(shape===1?.015:0)*sin(t*35))/4;
+    const U=(tile+.04+.92*u+.014*sin(phi+4*t)+(shape===1?.013:0)*sin(t*35))/4;
     return [x+width*b[0]+thick*w[0],y+width*b[1]+thick*w[1],z+width*b[2]+thick*w[2],U,.51+t*.481]
    },false,true)
   }
@@ -210,6 +228,35 @@ export const groom5166=(()=>{
   }
   // Follow the occipital profile down to the nape, diffusing the tips
   // against the skin. Long styles continue as a loose curtain of strands.
+  // Each loose bundle has a rounded core and two finer, independently
+  // curved ribbons. Curl the ends back into the silhouette at unequal lengths.
+  function layered(knots,n,side,section,back){
+   const last=knots.length-1,bob=kind==='bob',wave=kind==='wavy';
+   const curl=bob?7:wave?10:6,phase=section*2.39;
+   const guide=knots.map(([x,y,z,w,h],i)=>{
+    const t=i/last,u=smooth((t-.59)/.41),v=smooth((t-.86)/.14),bend=sin(phase+t*6);
+    const amount=back?.61:1;
+    const rise=(bob?6.5:12.5)*(.52+.48*cos(phase))*u;
+    const r=max(.24,w*(1-.16*u)+(bob?1.16:.82)*v);
+    return [x+side*amount*(u*curl*bend-3.4*v),y+rise,z+(back?1:-1)*(v*curl+.37*u*curl*bend),
+      r,max(.21,h*(1-.15*u)+.61*v)]
+   });
+   lock(guide,n,8);
+   const count=back?1:2;
+   for(let band=0;band<count;band++){
+    const sign=band?-1:1;
+    const curve=guide.slice(back?3:2).map(([x,y,z,w,h],i,q)=>{
+     const t=i/(q.length-1),blossom=smooth(t*3),tip=smooth((t-.66)/.34);
+     const roll=sin(phase+sign*3.6*t)+.43*cos(phase*.75+7*t);
+     const offset=.48*sign*blossom*w+tip*(4.6*roll+sign*2);
+     const lift=(back?-1:1)*(.86*h*blossom+tip*3.25*roll);
+     const d=(.23+.095*sin(phase+t*6))*max(w,3.5)*sin(t*PI);
+     return [x+(back?1:side)*offset,y-tip*(bob?3:8)*(1+.75*sign*cos(phase)),
+      z+lift,.11+d,.085+d*.48]
+    });
+    lock(curve,bob?10:13,4)
+   }
+  }
   if(flow||is('emo')||(hat&&!tied&&!short&&!faded&&!twisted&&!curl&&!braided)){
    const long=loose||is('mullet'),bob=is('bob'),wave=is('wavy'),mullet=is('mullet');
    const start=mullet?2.06:loose?1.58:1.816,count=long?34:26;
@@ -230,7 +277,7 @@ export const groom5166=(()=>{
      const w=(long?14:7.5)*min(.45+4*t,1)*(1-t**3.8);
      K.push([x,Y+y-h,z,max(w,.13),max(.11,w*(long?.59:.47))])
     }
-    lock(K,long?18:11,6)
+    if(long)layered(K,17,Math.sign(s),i,true);else lock(K,11,6)
    }
    if(loose)for(const s of [-1,1])for(let j=0;j<10;j++){
     const v=j/9,o=wave?1:0,z=61-74*v,dx=6.5*v,y=hat?158:190;
@@ -247,7 +294,7 @@ export const groom5166=(()=>{
      k[0]+=(o?5:1.66)*sin(u*13+q+.27*j)*smooth(u*4);
      k[2]+=(o?5:1.54)*cos(u*11+q+.54*j)*smooth(u*4)
     }
-    lock(K,bob?17:25,7)
+    layered(K,bob?16:21,s,j,false)
    }
    // Wisps continue from the part to the sides rather than finishing
    // at the temple as a single straight border.
@@ -447,17 +494,28 @@ export const groom5166=(()=>{
      for(let j=0;j<12;j++){
       const a=T*j/12,mag=pony?39:29;
       const u=mag*sin(a),v=mag*cos(a),w=mag*.43;
-      lock([[X*.56,Y-4,Z+44,6,4],[X+.18*u,Y+3,Z,10,8],[X+.67*u,Y+15,Z-37+v*.52,w,w*.89],
+      layered([[X*.56,Y-4,Z+44,6,4],[X+.18*u,Y+3,Z,10,8],[X+.67*u,Y+15,Z-37+v*.52,w,w*.89],
        [X*1.17+.92*u,Y-16,Z-69+v*.72,w*1.12,w],[X*1.25+u,Y-86,Z-91+v,w,w*.84],
        [X*1.15+u*.77+5,Y-161,Z-109+v*.98,w*.81,w*.77],[X*1.08+u*.65-7,Y-229,Z-106+v*.76,w*.55,w*.42],
-       [X*1.16+u*.44+7,Y-266-35*rnd(),Z-91+v*.77,.21,.16]],19,7)
+       [X*1.16+u*.44+7,Y-266-35*rnd(),Z-91+v*.77,.21,.16]],19,Math.sign(u),j,true)
      }
     }
    }
   }
 
   const type=is('buzzline')?'line':short?'shaved':curl||twisted?'curl':'wave';
-  return mesh.finish(atlas(cfg,type,faded?.84:short?.40:0))
+  const cut=mesh.finish(atlas(cfg,type,faded?.84:short?.40:0));
+  // Use the existing motion channel for tip sway. Head-bound vertices
+  // stay planted. No per-frame CPU vertex updates or extra draw calls.
+  if(loose||is('mullet','ponytail','braids','pigtails','locs','twists')){
+   const p=cut.pos,weights=new Float32Array(p.length/3*4);
+   for(let i=0,j=0;i<p.length;i+=3,j+=4){
+    const w=smooth((.087-p[i+1])/(is('bob')?.12:.257));
+    if(w>0){weights[j]=3;weights[j+1]=w*(is('bob')?.0023:.0065)*(.78+.22*cos(p[i]*71))}
+   }
+   cut.motion516=weights
+  }
+  return cut
  }
  // Tapered facial hair follows the cheek, upper lip and underside of the
  // actual jaw. Outer fibres lean along the growth direction toward the chin.
@@ -573,7 +631,7 @@ export const groom5166=(()=>{
   const hair=hex.map((a,j)=>min(224,(f?.54:.74)*a+[21,14,12][j]*(1-a/255)));
   const css=(rgb,v)=>"rgb("+rgb.map(x=>Math.round(clamp(x*v,0,255))).join(",")+")";
   g.save();g.lineCap='round';
-  const density=kind==='thick'?1.37:kind==='thin'?.58:1;
+  const density=(kind==='thick'?1.37:kind==='thin'?.58:1)*(.44+1.12*clamp((c.browThickness??50)/100));
   for(const s of [-1,1]){
    const curve=(t,h)=>{
     const x=11.35+47.3*t,arch=kind==='straight'?1.72:kind==='arched'?8:4.6+1.95*f;
