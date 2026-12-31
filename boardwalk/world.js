@@ -1259,7 +1259,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const runner6812=tidal?.pre(a);
   const flight674=runner6812||mobility682?.pre(a)||launch674?.pose(a);
   if(self)tools42?.prepare();else tools42?.pre722(a,dt);
-  const contact=a.model?.update(dt,flight674?flight674.walk*dt:a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,flight674?flight674.walk:pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,runner6812?.air||a.air,a.low);
+  const contact=a.model?.update(dt,flight674?flight674.walk*dt:a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,flight674?flight674.walk:pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,runner6812?.air||(flight674?.deck52&&flight674.air)||a.air,a.low);
   tools173.visual(a);
   if(a.model){
    if(has(fishing,a.kind)&&!a.line)a.line=rod(a.pivot);
@@ -2195,7 +2195,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    player.position.set(m.x,m.y,m.z);yaw=player.face=m.yaw;pitch=.28;drive=player.speed=boom=0;
    player.lastX=m.x;player.lastZ=m.z;broadcast()
   }
-  const roadOptions6812={...sports674,fraction,land:landRide682,patrol:surf.patrol,support,
+  const roadOptions6812={...sports674,splash52:(x,z)=>shoreline.splash52(x,z),fraction,land:landRide682,patrol:surf.patrol,support,
    outside:()=>!dead&&!room&&!paused&&!window.hall516?.inside&&!tools173?.flying&&!watch518?.active,
    swimming:()=>!!surf.sea.wet&&!surf.patrol.riding&&!surf.voyage?.riding,
    pad:()=>!!root.closest('[data-pad-nav]'),

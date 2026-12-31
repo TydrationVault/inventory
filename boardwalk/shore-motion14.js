@@ -255,5 +255,5 @@ export function shoreMotion(scene,signal){
    burst(p.x+side*cos(a.face)+front*sin(a.face),p.z+side*sin(a.face)-front*cos(a.face),level+wave,swimming?5:4,.52)
   }
  }
- return {pose,step}
+ return {pose,step,splash52:(x,z)=>burst(x,z,waveHeight(x,z,roomTime518()%86400),24,1.85)}
 }

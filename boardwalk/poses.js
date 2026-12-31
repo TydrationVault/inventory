@@ -734,6 +734,39 @@ export function actions(v,r,group){
     arm(side,plus(wrist,sub(target,palm(side))),axis,curl,thumb);
     if(v.body.island709&&curl>.73)arm(side,plus(pos(side+'Hand'),sub(target,palm(side))),axis,curl,thumb)
    }
+   // Orient the thumb along the moving grip and close the fingers
+   // around it. A forward solve from the wrist limit can swap sides
+   // at a tight elbow. Solve the wrist using the palm's measured
+   // offset in the hand frame, then rotate in that same frame.
+   function sternPalm(side,goal,angle,inward,hold){
+    const upper=side+'Arm',fore=side+'ForeArm',n=side+'Hand',i=r.i[n]*16;
+    const g=side==='Right'?-1:1;
+    const column=j=>[W[i+j],W[i+j+1],W[i+j+2]];
+    const palmDelta=sub(palm(side),pos(n));
+    const coefficients=[0,4,8].map(j=>dot(column(j),palmDelta));
+    const ideal=[-g*sin(inward),cos(inward)*sin(angle),cos(inward)*cos(angle)];
+    // Follow the forearm with a soft bend. Project a fixed guide
+    // into the wrist plane so the fingers curl around the grip.
+    const inwardAxis=unit([1,.055*g*hold,.08*g*hold]);
+    const pole=[g*(.89+.34*hold),-.96,-.96];
+    let wrist=sub(goal,mul(ideal,.089)),thumb,fingers;
+    for(let pass=0;pass<4;pass++){
+     reach(upper,fore,n,wrist,pole);
+     const forearm=unit(sub(pos(n),pos(fore)));
+     fingers=unit(plus(mul(forearm,.74),mul(ideal,.26)));
+     thumb=unit(cross(fingers,inwardAxis));
+     const across=cross(thumb,fingers);
+     const offset=plus(mul(across,coefficients[0]),plus(mul(fingers,-coefficients[1]),mul(thumb,coefficients[2])));
+     wrist=sub(goal,offset)
+    }
+    const from=column(8),crossed=cross(from,thumb),sine=norm(crossed);
+    if(sine>1e-6)rot(n,mul(crossed,1/sine),Math.atan2(sine,dot(from,thumb)));
+    else if(dot(from,thumb)<0)rot(n,column(0),Math.PI);
+    const forward=mul(column(4),-1);
+    rot(n,thumb,Math.atan2(dot(thumb,cross(forward,fingers)),dot(forward,fingers)));
+    if(norm(sub(palm(side),goal))>.001)reach(upper,fore,null,goal,sub(pos(fore),pos(upper)),()=>palm(side));
+    v.fingers[g<0?0:1]=.17+.61*hold
+   }
    // Set the leading foot on the outer sponson, bring the far leg
    // over the tube and move both palms onto their actual handles.
    if(mount.transfer?.phase>0){
@@ -751,6 +784,75 @@ export function actions(v,r,group){
      direct(side+'Foot',side+'ToeBase',[g*.12,-.26*a-.055,1]);
      const grip=local(g*(.175+.103*a)-.28*s*rise,.80+.12*a+.092*rise,.445*loaded-.22*swing+.13*rise);
      arm(side,grip,[.08*g,-.5-.46*a,.87*loaded],1.33*loaded,X)
+    }
+   }else if(mount.boatStep?.ladder){
+    const L=mount.boatStep.ladder,{age,hardware:h}=L;
+    const hip=pos('Hips'),rise=(v.body.url==='board-fem'?.134:.129)*sc.y;
+    const ease=(start,end)=>smooth((age-start)/(end-start));
+    const curve=(a,b,t)=>a+(b-a)*t;
+    const tall=smooth((sc.y-.686)/.445);
+    const tread=(sign)=>{
+     const right=sign<0,level=right?[.595,h.rungs[0],h.rungs[2],-.476,-.739]:[.595,h.rungs[1],h.rungs[3],-.701,-.818];
+     const times=right?[.035,.29,.55,.79]:[.162,.423,.68,.87];
+     let y=.595,z=-3.195,x=h.u+sign*.105,step=0;
+     for(let i=0;i<4;i++){
+      const t=ease(times[i],times[i]+(i===3?.128:.125));
+      y+=t*(level[i+1]-level[i]);
+      if(!i)z=curve(z,h.v-(.124+.033*tall),smooth(t*1.18));
+      if(i===2)z=curve(z,h.v-.367,t);
+      if(i===3)z-=t*.14;
+      step+=Math.sin(t*Math.PI)
+     }
+     return {x,y:y+step*.075,z:z-step*.108}
+    };
+    const soles=[tread(-1),tread(1)];
+    const brace=ease(0,.148)*(1-ease(.68,.966));
+    const pelvis=curve(.595+hip[1]*sc.y,.529+hip[1]*sc.y*.816,ease(0,.17))
+     -.161*ease(.16,.29)-.231*ease(.28,.42)-.228*ease(.408,.55)-.251*ease(.54,.68)
+     -.321*ease(.675,.83)-.221*ease(.78,1);
+    const target=local(0,curve(pelvis,-.195,L.out)-L.y,0);
+    const shift=sub(target,hip);
+    for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=shift[j];
+    body((.47+.245*tall)*brace+.24*L.out,-.091*brace,.064*brace,-.085*brace);
+    for(const [i,[side,g]] of both.entries()){
+     const foot=soles[i];
+     const ankle=local(foot.x-L.x,foot.y+rise-L.y,foot.z-L.z);
+     reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,[g*.28,.21,1]);
+     direct(side+'Foot',side+'ToeBase',[g*.084,-.74,1]);
+     const right=g===-1;
+     const hold=right?ease(.015,.127)*(1-ease(.645,.82)):ease(.44,.650)*(1-ease(.76,.91));
+     // Slide down the return curve as the shoulder passes the top
+     // corner. A shorter swimmer reaches lower on the very same rail.
+     const shoulder=pos(side+'Arm');
+     const extension=curve(ease(.092,.245),ease(.038,.195),1-tall);
+     const low=h.grip[0],bend=h.grip[1],top=h.grip[2];
+     const targetY=curve(top[0],shoulder[1]*sc.y+L.y+.034,extension);
+     const y=right?Math.max(low[0],Math.min(top[0],targetY)):.631;
+     const u=(y-low[0])/(bend[0]-low[0]),w=(y-bend[0])/(top[0]-bend[0]);
+     const z=right?curve(h.grip[3][1],y>bend[0]?curve(bend[1],top[1],w*w):curve(low[1],bend[1],u),extension):h.v;
+     const grip=local((right?h.railU:-.439)-L.x,y-L.y,z-L.z);
+     const free=local(g*(.25+.09*brace)*sc.y,(.87-.03*brace+.38*ease(.604,.812))*sc.y,.09+.19*brace+.13*ease(.67,.84));
+     const aim=plus(free,mul(sub(grip,free),hold));
+     const rest=-1.19+.58*brace+.69*ease(.60,.83);
+     const gripAngle=right?curve(.64,.055,ease(.145,.33)):curve(-.6,.26,ease(.54,.76));
+     sternPalm(side,aim,curve(rest,gripAngle,hold),-.08+.30*hold,hold)
+    }
+   }else if(mount.boatStep?.stern){
+    const {step,stride,seated,wheel}=mount.boatStep;
+    const fem=v.body.url==='board-fem';
+    const shift=sub(local(0,.53,0),pos('Hips'));
+    for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=shift[j]*seated;
+    body(.067*seated+.048*stride+.22*sin(seated*Math.PI),.043*stride*sin(step),0,-.025*seated);
+    for(const [side,g] of both){
+     const swing=stride*g*sin(step),rise=stride*Math.max(0,g*cos(step));
+     const lift=(fem?.140:.131)*sc.y;
+     const foot=local(g*(.105+.055*seated),lift+(.13-lift)*seated+rise*.072,.42*seated+.204*swing);
+     reach(side+'UpLeg',side+'Leg',side+'Foot',foot,[g*.22,.21+.64*seated,1]);
+     direct(side+'Foot',side+'ToeBase',[g*(.084+.036*seated),-.74+.62*seated,1]);
+     const base=local(g*.25*sc.y,(.87+.031*rise)*sc.y,.09-.16*swing);
+     const target=local(g*(wheel?.189:.18),.841,wheel?.426:.43);
+     const aim=plus(base,mul(sub(target,base),seated));
+     sternPalm(side,aim,-1.19+1.15*seated,-.08+.12*seated,seated)
     }
    }else if(mount.boatStep){
     const {seated:a,stride,step,climb}=mount.boatStep;

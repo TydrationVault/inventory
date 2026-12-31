@@ -1,3 +1,4 @@
+import {deckWidth} from "./cruiser-arc52.js";
 // Four-seat, walk-through launch. Local v points toward the bow, u to port.
 // The same metre-based hull frame drives the model, hands, seats and swimming.
 import * as T from './three.js?v=18a1fb25';
@@ -145,9 +146,13 @@ function frame(b,t=roomTime518()%86400){
  f.y=f.floor+(b.lift||0)+sink;
  return f
 }
-export function deck682(b,u,v){
+export function deck682(b,u,v){return hullPoint682(b,u,deckY,v)}
+export function alignHull682(pivot,b,yaw){
+ pivot.quaternion.copy(frame(b).rot);pivot.rotateY(yaw)
+}
+export function hullPoint682(b,u,y,v){
  const f=frame(b);
- const p=new T.Vector3(u,deckY,v).applyQuaternion(f.rot);
+ const p=new T.Vector3(u,y,v).applyQuaternion(f.rot);
  return {x:b.x+p.x,y:f.y+p.y,z:b.z+p.z,yaw:b.yaw}
 }
 export function seat682(b,i){
@@ -174,17 +179,12 @@ export function poseBoat682(a,b,i){
 }
 // Open aft and forward decks, with a clear centre aisle between the seats.
 // Keep the collision envelopes and the visible pedestal/console pairs together.
-function deckWidth(v){
- const w=Math.min(1.06,1.06-.21*Math.max(0,v-1.25)-.41*Math.max(0,v-2.03));
- if(v>-.495&&v<1.145||v>-2.424&&v<-1.235||v< -2.55)return .249;
- return Math.max(.18,w)
-}
 export function deckMove682(b,p,dt,dx,dz){
  const c=cos(b.yaw),s=sin(b.yaw);
  const du=(c*dx-s*dz)*dt,dv=(s*dx+c*dz)*dt;
  const count=Math.max(1,Math.ceil(hypot(du,dv)/.078));
  for(let j=0;j<count;j++){
-  const w=deckWidth(p.v),v=clamp(p.v+dv/count,-2.997,2.889);
+  const w=deckWidth(p.v),v=clamp(p.v+dv/count,-3.235,2.889);
   p.u=clamp(p.u+du/count,-w,w);
   const width=deckWidth(v);
   if(abs(p.u)<=width+.001||width>.25){
@@ -200,25 +200,39 @@ export function board682(b,x,z){
  if(hypot(Math.max(0,abs(u)-Math.max(.13,w)),v-clamp(v,-3.32,3.46))>2.12)return null;
  return {u:0,v:v>1.19?1.57:v< -2.3?-2.713:-.875}
 }
+// Sea side of the swim platform in the same local frame as the hull.
+// Rung heights mark the rubber tread surfaces, not the metal cores.
+export const stern682={u:-.657,v:-3.54,platform:-3.16,water:-4.07,railU:-.964,
+ grip:[[.728,-3.585],[1.280,-3.528],[1.335,-3.467],[1.335,-3.082]],
+ rungs:[.510,.272,.034,-.204]};
+export function ladderNear682(b,x,z){
+ if(!board682(b,x,z))return false;
+ const {u,v}=local(b,x,z),l=stern682;
+ return v<l.v-.06&&hypot(u-l.u,v-l.water)<=.96
+}
 export function swimExit682(b,u,v,others=[]){
- const side=Math.sign(u)||-1;
- const q=clamp(v,-2.84,2.69);
- const options=[[side*2.14,q],[-side*2.14,q],[u,-4.04],[u,4.34],
-   [-2.14,-1.12],[2.14,-1.12],[-2.14,1.41],[2.14,1.41]];
- options.sort(([x,z],[a,c])=>hypot(x-u,z-v)-hypot(a-u,c-v));
- for(const [x,z] of options){
-  const p=globalPoint(b,x,z);
-  if(p.z<=62||!clearWater(p.x,p.z)||!swimLane24(p.x,p.z))continue;
-  if(others.some(o=>{
+ if(!Number.isFinite(b.x+b.z+b.yaw)||abs(b.speed||0)>.8||b.lift>.01)return null;
+ const l=stern682;
+ // Test the path as well as the endpoint. Never release a swimmer into
+ // a pier edge, a moored hull, or beyond the room's reboarding envelope.
+ function clear(x,z){
+  if(z<=62||!clearWater(x,z)||!swimLane24(x,z))return false;
+  return !others.some(o=>{
    if(!o||b===o||b.berth!=null&&b.berth===o.berth)return false;
-   const q=local(o,p.x,p.z);
-   return abs(q.u)<1.73&&q.v> -3.88&&q.v<4.04
-  }))continue;
-  return p
+   const q=local(o,x,z);
+   return abs(q.u)<1.79&&q.v> -3.97&&q.v<4.04
+  })
+ }
+ for(const offset of [0,-.21,.21,-.38,.38]){
+  let p;
+  for(let j=0;j<=4;j++){
+   p=globalPoint(b,l.u+offset*j/4,l.v-.19+(l.water-l.v+.19)*j/4);
+   if(!clear(p.x,p.z)){p=null;break}
+  }
+  if(p)return p
  }
  return null
 }
-
 // Layered deep-V hull. Stations describe the flared sheer, broad waterline
 // aft, and the narrower bow knuckle, from transom to stem.
 const stations=[
@@ -320,11 +334,6 @@ function hullArt(g,trim){
  g.box(0,.476,-3.161,2.204,.222,.65,gel);
  g.box(0,.476,-3.161,2.224,.053,.666,trim);
  for(let i=-9;i<=9;i++)g.box(i*.11,.591,-3.149,.103,.024,.589,i%2?leather:0xc07b43);
- for(const x of [-.876,-.439]){
-  bar(g,[x,.629,-3.188],[x,.629,-3.54],.022);
-  bar(g,[x,.629,-3.54],[x,-.173,-3.54],.023)
- }
- for(let j=0;j<3;j++)g.box(-.657,.489-.238*j,-3.537,.48,.042,.115,chrome);
  // Closed stern lockers and a central swim step.
  for(const s of [-1,1]){
   g.box(s*.79,.735,-2.798,.697,.276,.248,gel);
@@ -337,6 +346,75 @@ function hullArt(g,trim){
   bar(g,[u,-.136,-3.169],[u,-.136,-3.179],.061,dark)
  }
 }
+// The outboard return bends back onto the swim step. Keep the other
+// side clear so passengers can step off toward the centre aisle.
+function swimLadder682(hull){
+ const {u,v,rungs,grip,railU}=stern682;
+ const p=[],rgb=[],index=[],ring=14;
+ const add=(xyz,c)=>{p.push(...xyz);rgb.push(c.r,c.g,c.b)};
+ function strip(base,n){
+  for(let i=0;i<n;i++){
+   const a=base+i,b=base+(i+1)%n;
+   index.push(a,b,a+n,b,b+n,a+n)
+  }
+ }
+ // Sweep continuous rounded bends and flared bases. The collar profile
+ // seats against the planking instead of terminating above the deck.
+ function rail(x,stations){
+  const finish=new T.Color(0xd8e4ea),gasket=new T.Color(0x20313c);
+  for(let j=0;j<stations.length;j++){
+   const [y,z,r,seam]=stations[j],a=stations[Math.max(0,j-1)],b=stations[Math.min(stations.length-1,j+1)];
+   const dir=Math.atan2(b[0]-a[0],b[1]-a[1]),start=p.length/3;
+   for(let i=0;i<ring;i++){
+    const s=r*sin(i*2*PI/ring);
+    add([x+r*cos(i*2*PI/ring),y+s*cos(dir),z-s*sin(dir)],seam?gasket:finish)
+   }
+   if(j)strip(start-ring,ring)
+  }
+ }
+ const flange=z=>[[.598,z,.038,1],[.605,z,.038,1],[.606,z,.037],[.609,z,.036],[.612,z,.021],[.617,z,.016]];
+ function bend(a,b,c,n=6){
+  return Array.from({length:n+1},(_,i)=>{
+   const t=i/n,f=1-t;
+   return [0,1].map(k=>a[k]*f*f+b[k]*2*t*f+c[k]*t*t).concat(.016)
+  })
+ }
+ rail(railU,[...flange(-3.405),...bend([.651,-3.405],[.649,-3.598],grip[0]),
+  ...bend(grip[1],[1.335,-3.520],grip[2]),...bend(grip[3],[1.335,-3.009],[1.262,-3.009]),...flange(-3.009).reverse()]);
+ for(const s of [-1,1]){
+  const x=u+s*.2185;
+  rail(x,[...flange(-3.188),...bend([.619,-3.188],[.631,-3.188],[.631,-3.206],3),
+   ...bend([.631,v+.051],[.631,v],[.58,v]),[.16,v,.016],[.157,v,.016],[.155,v,.014],
+   [-.233,v,.014],[-.247,v,.012,1],[-.251,v,.003,1]])
+ }
+ // Rounded fluted extrusion with a recessed dark non-skid pad. The
+ // highlighted edges remain visible through the water at an angle.
+ function tread(y,detail){
+  const n=detail?21:9;
+  const section=detail?[[0,-.046],[0,-.041],[-.004,-.039],[-.004,-.034],[0,-.032],
+   [0,-.022],[-.004,-.020],[-.004,-.015],[0,-.013],[0,-.003],[-.004,0],[-.004,.005],
+   [0,.007],[0,.017],[-.004,.019],[-.004,.024],[0,.026],[0,.036],[-.004,.039],[-.004,.043],[0,.046]]:
+   [[-.004,-.052],[-.001,-.05],[0,-.046],[0,.046],[-.004,.052],[-.014,.054],[-.024,.046],[-.024,-.046],[-.016,-.054]];
+  const start=p.length/3,col=new T.Color(detail?0x283b46:0x99afb7);
+  for(const sign of [-1,1])for(const [a,z] of section)add([u+sign*(detail?.19:.219),y+a+(detail?0:-.005),v+z],col);
+  for(let i=0;i<n-(detail?1:0);i++){
+   const a=start+i,b=start+(i+1)%n;
+   index.push(a,b,a+n,b,b+n,a+n)
+  }
+  if(!detail)for(let i=1;i<n-1;i++)index.push(start,start+i+1,start+i,start+n,start+n+i,start+n+i+1)
+ }
+ for(const y of rungs)tread(y,false);
+ const basic=index.length;
+ for(const y of rungs)tread(y,true);
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+ geo.setAttribute('color',new T.BufferAttribute(Uint8Array.from(rgb,c=>Math.round(c*255)),3,true));
+ geo.setIndex(index);geo.computeVertexNormals();geo.computeBoundingSphere();
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.28,metalness:.48,side:T.DoubleSide});
+ const ladder=new T.Mesh(geo,mat);ladder.name='Stern ladder and boarding rail';hull.add(ladder);
+ return close=>geo.setDrawRange(0,close?index.length:basic)
+}
+
 function cockpit(g,glass,trim,wheel){
  for(const [i,[x,v]] of chairs.entries()){
   // Deep bucket seats, contrast panels, sewn bolsters and polished pedestals.
@@ -466,10 +544,11 @@ export function cruiser682(scene,signal){
  const wind=glass.staticMesh(hull);
  Object.assign(wind.material,{transparent:true,opacity:.29,depthWrite:false});
  hull.add(wheel);wheel.position.set(-.793,1.436,.444);steering.staticMesh(wheel);
- const trail=makeTrail(group);
+ const trail=makeTrail(group),ladder=swimLadder682(hull);
  let gone=false;
- function update(b){
+ function update(b,player,light){
   if(gone)return;
+  ladder(!player||hypot(player.x-b.x,player.z-b.z)<(light?10:18));
   const t=roomTime518()%86400,f=frame(b,t);
   hull.position.set(b.x,f.y,b.z);hull.quaternion.copy(f.rot);
   wheel.rotation.z=-(b.steer||0)*1.04;
