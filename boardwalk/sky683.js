@@ -80,7 +80,29 @@ const airPlaces=places.concat([
  ['The Vault',vaultCenter.x,7,vaultCenter.z,'#905026','M4 4h16v16H4ZM8 12a4 4 0 1 1 8 0 4 4 0 1 1-8 0M12 8v8M8 12h8'],
  ['Tiki Bar',tikiSpot.x,5,tikiSpot.z,'#a33b67','M3 6h18l-9 9ZM12 15v6M7 21h10M11 9h6M13 11l4-9h4']
 ]);
-export function buildSky683(root,signal,scene,sailing=false){
+// The place icons help someone find their way in their first ten minutes, then
+// never come back. Anyone whose account is older than that never sees them.
+// The start is kept per player, so a refresh can't begin the ten minutes again.
+const intro95=600000;
+export function guideWindow95(id,me,store,now=Date.now()){
+ const key='bw_places95_'+id;
+ let start=0;
+ try{start=Number(store?.getItem(key))||0}catch{}
+ // A clock set backwards ends the guide instead of extending it.
+ if(start)return {until:now>=start&&now-start<intro95?start+intro95:0,begin(){}};
+ const born=me?.id===id?Date.parse(me.born||''):NaN,seen=me?.srv||now;
+ if(!Number.isFinite(born)||seen-born>=intro95||now-born>=36e5)return {until:0,begin(){}};
+ const out={until:now+intro95,begin(at=Date.now()){
+  out.begin=()=>{};out.until=at+intro95;
+  try{store?.setItem(key,String(at))}catch{}
+ }};
+ return out
+}
+export function introSky95(root,signal,scene,id){
+ const guide=guideWindow95(id,typeof ME==='undefined'?null:ME,globalThis.localStorage);
+ return guide.until?buildSky683(root,signal,scene,false,guide):null
+}
+export function buildSky683(root,signal,scene,sailing=false,guide=null){
  const geo=coinGeometry(),beacons=new T.Group(),still=matchMedia('(prefers-reduced-motion:reduce)');
  beacons.name='Coastal wayfinding';beacons.renderOrder=800;scene.add(beacons);
  const layer=document.createElement('div');
@@ -126,8 +148,8 @@ export function buildSky683(root,signal,scene,sailing=false){
  const draw=(cam,w,h,show,gliding=false,labels=[])=>{
   bounds22.length=0;
   const now=Date.now();
-  if(start===undefined){if(!show)return true;start=now}
-  const fade=sailing?0:(now-start-300000)/3000;
+  if(start===undefined){if(!show)return true;start=now;guide?.begin(now)}
+  const fade=sailing?0:(now-(guide?.until??start+intro95))/3000;
   if(fade>=1){dispose();return false}
   beacons.visible=show;if(layer.hidden===show)layer.hidden=!show;
   if(!show)return true;

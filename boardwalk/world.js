@@ -10,7 +10,7 @@ import {whatsNew20} from './whats-new20.js';
 import {shops17} from './shops17.js';
 import {tidalRush} from './tidal-runtime.js';
 import {signBounds32} from './signs32.js';
-import {buildSky683} from './sky683.js';
+import {buildSky683,introSky95} from './sky683.js';
 import {quadSeats6812} from './quad-seat6812.js';
 import {mobility682 as buildMobility682} from './mobility682.js';
 import {launcher674} from './launch674.js';
@@ -2021,7 +2021,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }
    if(cam.userData.techFocus691!==focus691)tools42?.syncHint691();
    if(sky683&&!sky683(cam,width,height,skyView&&!sailing,!!launch674?.active(),labels))sky683=null;
-   // Flights are independent of the introductory five-minute guide.
+   // Flights are independent of the new player's ten-minute guide.
    if(sailing){
     sailSky21??=buildSky683(root,signal,scene,true);
     sailSky21(cam,width,height,skyView,false,labels)
@@ -2226,7 +2226,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     surf.sea.climbing||surf.patrol.riding||surf.voyage?.riding||player.punchCatch672||player.punchRecoil669||vaultStation?.viewing22)
   });
   newBadges20=whatsNew20(scene,signal,root,meId);
-  sky683=buildSky683(root,signal,scene);
+  sky683=introSky95(root,signal,scene,meId);
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518,
    onRaceError(error,back){
     reportFault713('atv',error,'race');
