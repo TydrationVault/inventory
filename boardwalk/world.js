@@ -691,7 +691,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const city17=streetShop17?.gear(rec.id).filter(item=>item.shop==='city').map(({sku,color})=>({sku,color}))||[];
   const modelWear={...wear};rec.pack17=city17.some(i=>streetShop17.entry26(i.sku)?.slot==='back');
   if(rec.pack17)delete modelWear.back;
-  rec.model?.setMastery?.(rec.pack17?null:cloth152(wear.back));
+  // Classic renders the star cape as a regular wearable. Only the new
+  // bodies anchor its cloth to their fitted shoulder seams.
+  const capeFor=model=>rec.pack17?null:rec.wear.back==='Cape of Stars'&&model?.group?.userData?.avatar70?rec.wear.back:cloth152(rec.wear.back);
+  rec.model?.setMastery?.(capeFor(rec.model));
   if(cloth152(modelWear.back))delete modelWear.back;
   for(const k of ['bubble','title','rodskin'])delete modelWear[k];
   rec.far70=distant70(rec);
@@ -703,7 +706,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(dead||rec.removed||serial!==rec.serial){dispose(obj.group);return}
    const prior=rec.model;
    if(prior?.group.userData.avatar70&&obj.group.userData.avatar70)obj.resume702?.(prior.state702?.());
-   obj.setMastery?.(rec.pack17?null:cloth152(rec.wear.back));
+   obj.setMastery?.(capeFor(obj));
    rec.pivot.add(obj.group);rec.model=obj;
    if(prior)dispose(prior.group)
   };
