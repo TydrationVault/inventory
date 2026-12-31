@@ -91,7 +91,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
   }));
   customize.style.gridColumn="1/-1";customize.style.minHeight="44px";
   options.append(...choices,customize);form.append(options);
-  return ()=>draft.get(selected)
+  return Object.assign(()=>draft.get(selected),{bindGuest:draft.bindGuest})
  }
  function account(mode="auto",after){
   if(busy)return;
@@ -110,6 +110,9 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
    l.append(i);f.append(l);return i
   }
   const email=reg?field("Email","email","email","email"):null,user=field("Username","username","text","username"),pass=field("Password","password","password",reg?"new-password":"current-password");
+  if(reg){
+   user.placeholder="3–30 characters";pass.placeholder="At least 6 characters"
+  }
   const chosen=reg?signupAvatar(f):null;
   const submit=button(reg?"Create Account":"Sign in",null,"bw6-gold");submit.type="submit";
   f.append(err,submit);d.body.append(f);
@@ -124,8 +127,11 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
    try{
     const uid=api.me();
     if(reg){
-     if(!me())await guest.start();
-     await guest.register({username:user.value.trim(),password:pass.value,email:email.value.trim(),island70:chosen()});
+     guest.valid(user.value,pass.value);
+     const recovery=email.value.trim();
+     if(!/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(recovery)||/@players\.tydrationvault\.com$/i.test(recovery))throw Error("Enter a valid email for password resets.");
+     chosen.bindGuest(me()||await guest.start());
+     await guest.register({username:user.value.trim(),password:pass.value,email:recovery,island70:chosen()});
      track("registered")
     }else await guest.signIn({username:user.value.trim(),password:pass.value});
     pass.value="";d.close();await Promise.allSettled([sync(),tour?.refresh()]);
@@ -136,7 +142,10 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
     if(!game.on)await join(reg||!!after);
     toast(reg?"Congrats, welcome to The Boardwalk!":"Welcome back!",true);
     if(after)setTimeout(after,120)
-   }catch(ex){err.textContent=formError(ex)}
+   }catch(ex){
+    err.textContent=formError(ex);
+    err.scrollIntoView({block:"nearest"})
+   }
    finally{busy=false;d.oncancel=null;d.querySelectorAll("button").forEach(b=>b.disabled=false)}
   };
   if(!save)(email||user).focus()
@@ -156,8 +165,12 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
   const parent=visit()?.el;if(!parent||!enabled())return;
   const actionLabels=JSON.stringify(actions.map(([label])=>label));
   if(tip?.dataset.key===key&&tip.isConnected&&tip.dataset.actions===actionLabels&&
-     tip.querySelector("b + span")?.textContent===copy)return;
+     tip.querySelector("b + span")?.textContent===copy&&tip.querySelector("b")?.textContent===title)return;
   removeTip();tip=node("aside",null,"bw6-tip");tip.dataset.key=key;tip.dataset.actions=actionLabels;tip.setAttribute("aria-live","polite");
+  if(["wheel516","vaultlive","itemwheel517","meetKai","move","look","controller"].includes(key)){
+   const stop=key==="meetKai"?"kaiGuide":key;
+   tip.dataset.guide=["wheel516","vaultlive","itemwheel517","kaiGuide"].includes(stop)&&window.BWTutorial?.at(stop)?"arrived":"route"
+  }
   if(target)tour?.point("instruction",target,key);
   if(animate){
    const hand=node("span",null,"bw6-hand "+animate);
@@ -175,7 +188,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
  const nextStop=flags=>stops.find(([key,id])=>!flags[key]&&open(id)&&
   (id!=='vaultlive'||flags.prize||open('wheel516')));
  const stops=[
-  ["prize","wheel516","Spin the Ticket Wheel","Tap Spin for free at the Ticket Wheel to win tickets and your first vault."],
+  ["prize","wheel516","Spin the Ticket Wheel","Choose Spin for free tickets and your first vault."],
   ["vault","vaultlive","Open your first vault","Choose Collectible, then Open Vault to reveal your prize."],
   ["item","itemwheel517","Spin the Prize Wheel","Win a wearable. Choose Wear to try it on."]
  ];
@@ -193,7 +206,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
   const seen=k=>read(prefs(k))==="1";
   const mark=k=>{remember(prefs(k));removeTip()};
   const dismiss=k=>[["Got it",()=>mark(k)]];
-  const touch=()=>window.BWPad?.mode()==="touch"||window.BWPad?.mode()!=="pad"&&matchMedia("(pointer:coarse)").matches;
+  const touch=()=>window.BWPad?.mode ? window.BWPad.mode()==="touch" : matchMedia("(pointer:coarse)").matches;
   const isPad=()=>window.BWPad?.mode()==="pad";
   const root=v.el;
   let pointers;
@@ -307,16 +320,19 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
     const binding=window.BWPad?.hint?.("interact","E")||"E";
     const prefix=!ctrl.at(id)?"":isPad()?"Press "+binding+" to interact. ":
       touch()?"Tap the station button. ":"Press "+binding+" to interact. ";
-    return say(id,title,prefix+info)
+    const short=matchMedia("(max-width:760px) and (max-height:800px),(pointer:coarse) and (max-height:800px)").matches;
+    const cue=touch()?"Tap":("Press "+binding);
+    const hint=id==="vaultlive"?"Open":"Spin";
+    return say(id,short?(prefix?cue+" → "+hint:title):title,short?"":prefix+info,[[short?"Skip":"Skip tutorial",()=>{if(live()&&enabled())ctrl.toggle()}]])
    }
    if(!kaiStarted&&!open('stories')){pointers?.show('instruction',null);removeTip();return}
-   if(!seen("controller")&&!f.kai&&isPad())mark("controller");
+   if(!seen("controller")&&!f.kai&&(isPad()||touch()))mark("controller");
    if(!seen("controller")&&!f.kai)return say("controller","Controller support","Playing on PC? You can plug in and play with a controller anytime!",[["Find Kai",()=>{mark("controller");t.changed()}],["Dismiss",()=>mark("controller")]]);
    if(!f.kai){
-    const mobile=touch()&&!isPad();
-    if(!seen("move"))return say("move","On your way to Kai",isPad()?"Move the left stick to walk.":mobile?"Drag the left joystick to walk.":"Press W, A, S or D to walk.",[["Skip",()=>mark("move")]],null,mobile?"drag":"");
-    if(!seen("look"))return say("look","Look around",isPad()?"Turn with the right stick.":mobile?"Swipe on the right to turn the camera.":"Drag with the mouse to turn your camera.",[["Skip",()=>mark("look")]],null,mobile?"swipe":"");
-    if(findingKai)return say("meetKai","Meet Kai at Surf School",ctrl.at(kaiStop)?
+    const mobile=touch()&&!isPad(),short=mobile&&matchMedia("(max-height:800px)").matches;
+    if(!seen("move"))return say("move",short?"Drag the left joystick":"On your way to Kai",short?"":isPad()?"Move the left stick to walk.":mobile?"Drag the left joystick to walk.":"Press W, A, S or D to walk.",[["Skip",()=>mark("move")]],null,mobile?"drag":"");
+    if(!seen("look"))return say("look",short?"Swipe on the right to turn":"Look around",short?"":isPad()?"Turn with the right stick.":mobile?"Swipe on the right to turn the camera.":"Drag with the mouse to turn your camera.",[["Skip",()=>mark("look")]],null,mobile?"swipe":"");
+    if(findingKai)return say("meetKai",short?(ctrl.at(kaiStop)?"Talk to Kai":"Find Kai at Surf School"):"Meet Kai at Surf School",short?"":ctrl.at(kaiStop)?
       "Choose Talk to Kai, then Accept First Footprints.":"Follow the gold route to Surf School.");
     removeTip();return
    }
@@ -417,7 +433,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
  async function boot(){
   const query=new URLSearchParams(location.search);
   if(!query.has("join")&&!query.has("signin6"))return;
-  if(query.has("signin6")&&(!me()||guest.isGuest()))account("login");else await join()
+  if(query.has("signin6")&&(!me()||guest.isGuest()))account(query.get("signin6")==="create"?"create":"login");else await join()
  }
  window.BW6={account,signOut,shop,ticketHelp,avatar,boot,join,track,input:(...a)=>tour?.input(...a),saved:()=>tour?.saved(),changed:()=>tour?.changed(),intro:()=>tour?.flags,inventory};
 };

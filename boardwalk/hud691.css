@@ -414,3 +414,76 @@ dialog.bw6-store .featureVaults43 .wv-hanger svg{width:80%;height:80%}
 #bw.tidy18:has(.bw-win.boutique17:not([hidden])) :is(.bw-use,.mob682.prompt,.shopHint17,.browse42){
  visibility:hidden;pointer-events:none
 }
+
+/* The tracker and station action stay operable. On the narrowest
+   screens a station prompt replaces its matching arrival instruction. */
+html body #bw.tidy18:has(.tracker18 .step18[aria-expanded=true])>.bw6-tip[data-guide]{display:none}
+html body #bw.tidy18>.bw6-tip[data-guide]{
+ margin:0!important;transform:none!important;pointer-events:auto;
+ line-height:1.2;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+ box-sizing:border-box
+}
+@media(min-width:761px) and (pointer:fine){
+ html body #bw.tidy18:has(.shell18)>.bw6-tip[data-guide]{
+  top:calc(var(--trackY691) + var(--questH691,0px))!important;bottom:auto!important;
+  left:max(var(--side691),50vw - 16em)!important;padding:8px 12px;
+  width:min(32em,100vw - 2 * var(--side691))!important;max-width:none;text-align:left;
+  max-height:calc(100dvh - var(--trackY691) - var(--questH691,0px) - var(--floor691) - 12px)
+ }
+ #bw.tidy18>.bw6-tip[data-guide]:has(>button:only-of-type){
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:10px;align-items:center
+ }
+ #bw.tidy18>.bw6-tip[data-guide] button:only-of-type{grid-area:1/2/3/3;margin:0;padding:.4em;min-height:max(44px,2.5em)}
+}
+@media(min-width:761px) and (pointer:fine) and (max-height:915px){
+ /* Include the same scope as the shared world and Arena rule. */
+ html body #bw.tidy18:has(>.bw6-tip[data-guide]) :is(.bw-use,#hall516 .hContext){
+  top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 25px)!important;
+  max-width:min(52vw,540px)!important;transform:translateX(-50%)!important
+ }
+}
+@media(pointer:coarse),(max-width:760px){
+ html body #bw.tidy18>.bw6-tip[data-guide]{
+  padding:8px;left:max(2.5vw,50vw - 225px)!important;width:min(95vw,450px)!important
+ }
+}
+
+@media(min-width:761px) and (max-width:1199px) and (pointer:fine){
+ #bw.tidy18:has(>.bw6-tip[data-guide]) button.bw-b.chat515{
+  flex-direction:column;gap:2px;min-height:max(45px,calc(44px / var(--footScale65)));height:auto;padding:4px;
+ }
+ #bw.tidy18:has(>.bw6-tip[data-guide]) button.chat515 svg,
+ #bw.tidy18:has(>.bw6-tip[data-guide]) .crew20 button.owner20 span{display:none}
+}
+@media(max-height:800px) and (pointer:coarse),(max-height:800px) and (max-width:760px){
+ html body #bw.tidy18>.bw6-tip[data-guide][data-key]{
+  top:auto!important;bottom:var(--joy18,185px)!important;
+  max-height:calc(100dvh - var(--clear691) - var(--joy18,185px) - 4px)!important;
+  padding:6px
+ }
+ html body #bw.tidy18>.bw6-tip[data-guide]:has(>button){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center
+ }
+ html body #bw.tidy18>.bw6-tip[data-guide] span:empty{display:none}
+ html body #bw.tidy18>.bw6-tip[data-guide] button{margin:0;padding:.25em .45em}
+ #bw.tidy18:has(>.bw6-tip[data-guide=arrived]) .tracker18{display:none!important}
+ html body #bw.tidy18:has(.bf510-use:not([hidden]))>.bw6-tip[data-guide=arrived][data-key]{
+  top:var(--trackY691)!important;left:var(--side691)!important;
+  display:block;width:calc(100vw - 2 * var(--side691))!important;bottom:auto!important;
+  max-height:calc(100dvh - var(--trackY691) - var(--joy18,185px) - max(52px,53px * var(--hud691)) - 10px)!important;
+ }
+ html body #bw.tidy18:has(>.bw6-tip[data-guide]) :is(.bw-use,#hall516 .hContext){
+  top:calc(100dvh - var(--joy18,185px) - max(51px,52px * var(--hud691)))!important
+ }
+ html body #bw.tidy18:has(.bf510-use:not([hidden]))>.bw6-tip[data-guide=arrived] button{margin-top:4px}
+ /* Away from the next stop, keep its route in view even if a different
+    vendor is nearby. The skip button fits between Chat and Owner. */
+ html body #bw.tidy18:has(.bf510-use:not([hidden]))>.bw6-tip[data-guide=route][data-key]{
+  top:auto!important;bottom:var(--footY65)!important;left:50%!important;transform:translateX(-50%)!important;
+  width:max-content!important;max-width:calc(100vw - 2 * var(--side691));
+  display:block;background:none;border:0;box-shadow:none;padding:0
+ }
+ html body #bw.tidy18:has(.bf510-use:not([hidden]))>.bw6-tip[data-guide=route] :is(b,span:not(.bw6-hand)){display:none}
+ html body #bw.tidy18:has(.bf510-use:not([hidden]))>.bw6-tip[data-guide=route]:not(:has(button)){display:none}
+ html body #bw.tidy18:has(.bf510-use:not([hidden])):has(.hand42:not([hidden]))>.bw6-tip[data-guide=route]{display:none}
+}

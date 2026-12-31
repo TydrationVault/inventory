@@ -35,11 +35,22 @@ a:focus-visible,button:focus-visible{outline:3px solid #5ef8ff}a:hover,button:ho
  section{padding-bottom:6svh}section p,footer{font-size:clamp(13px,3.6vw,16px)}footer a,footer button{min-height:44px;display:flex;align-items:center}
 }
 @media(max-height:680px){section{padding:3svh 0;gap:13px}footer{font-size:13px}.intro{margin-top:8px}}
+#create{color:#fff2c1}
+header nav a,footer nav :is(a,button),dialog button{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:510px){
+ header strong{display:none}
+ header nav{gap:4px}
+ header span{gap:0}
+ h1{margin-top:max(0px,calc(27svh - 62px))}
+}
+[data-using-pad] :focus{outline:3px solid #5ef8ff;outline-offset:3px}
+dialog label{display:flex;align-items:center;gap:10px;min-height:44px}
+dialog input{width:19px;height:19px;flex:none}
 @media(prefers-reduced-motion:reduce){#play{transition:none}}
 </style></head>
 <body><main>
 <img class="sky" src="home/boardwalk.webp" alt="" fetchpriority="high">
-<header><span><img src="boardwalk-icon.svg" alt=""><strong>TYDRATION STUDIOS</strong></span><a id="login" href="game.html?signin6=1">Sign in</a></header>
+<header><span><img src="boardwalk-icon.svg" alt=""><strong>TYDRATION STUDIOS</strong></span><nav aria-label="Account"><a id="create" href="game.html?signin6=create">Sign up</a><a id="login" href="game.html?signin6=1">Sign in</a></nav></header>
 <h1><img src="home/boardwalk-title.webp" width="1096" style="height:auto" alt="The Boardwalk"></h1>
 <p class="intro">Meet friends on the pier, catch a&nbsp;wave, and win prizes at the arcade.</p>
 <section><a id="play" href="game.html?join=1">Enter The Boardwalk<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
@@ -52,5 +63,48 @@ a:focus-visible,button:focus-visible{outline:3px solid #5ef8ff}a:hover,button:ho
 const find=id=>document.getElementById(id);
 find("settings").onclick=()=>document.querySelector("dialog").showModal();
 for(const key of ["mute","lite"])try{const el=find(key);el.checked=localStorage.getItem("bw6."+key)==="1";el.onchange=()=>localStorage.setItem("bw6."+key,el.checked?"1":"0")}catch{}
+// Give the opening page the same controls as the account dialog.
+(()=>{
+ if(!navigator.getGamepads)return;
+ const prefs=document.querySelector("dialog"),root=document.documentElement;
+ const mode=()=>root.removeAttribute("data-using-pad");
+ for(const type of ["keydown","pointerdown","pointermove"])addEventListener(type,mode,{passive:true});
+ let prev=-1,index=-1;
+ function step(){
+  requestAnimationFrame(step);
+  if(document.hidden){prev=-1;return}
+  let pads;
+  try{pads=navigator.getGamepads()}catch{return}
+  const pressed=g=>g.buttons.some(b=>b.pressed)||Math.max(Math.abs(g.axes[0]||0),Math.abs(g.axes[1]||0))>.58;
+  const pad=Array.from(pads).find(g=>g?.connected&&pressed(g));
+  if(!pad){prev=0;return}
+  if(index!==pad.index){index=pad.index;if(prev!==0)prev=-1}
+  const b=i=>pad.buttons[i]?.pressed;
+  const [x=0,y=0]=pad.axes;
+  const dir=b(12)?1:b(13)?2:b(14)?3:b(15)?4:Math.abs(x)>Math.abs(y)?x>.58?4:x<-.58?3:0:y>.58?2:y<-.58?1:0;
+  const next=b(1)?6:b(0)?5:dir;
+  if(!next||prev===next||prev===-1)return;
+  const first=!root.hasAttribute("data-using-pad");
+  prev=next;root.setAttribute("data-using-pad","");
+  const focus=n=>{n.focus({preventScroll:true});n.scrollIntoView({block:"nearest"})};
+  const current=document.activeElement;
+  if(next===6){if(prefs.open){prefs.close();focus(find("settings"))}else focus(find("play"));return}
+  if(prefs.open){
+   const controls=[...prefs.querySelectorAll("button,input")],at=controls.indexOf(current);
+   if(next===5&&at>=0)current.click();
+   else focus(controls[(Math.max(0,at)+(next===1||next===3?2:1))%3]);
+   return
+  }
+  const rows=[[find("create"),find("login")],[find("play")],[...document.querySelectorAll("footer button,footer a")]];
+  const row=rows.findIndex(r=>r.includes(current));
+  if(next===5){(row<0?find("play"):current).click();return}
+  if(first||row<0){focus(find("play"));return}
+  const r=rows[row],col=r.indexOf(current);
+  if(next===3||next===4)focus(r[(col+(next===3?-1:1)+r.length)%r.length]);
+  else focus(rows[(row+(next===1?2:1))%3][0])
+ }
+ prefs.addEventListener("close",()=>{if(root.hasAttribute("data-using-pad"))find("settings").focus()});
+ requestAnimationFrame(step)
+})();
 fetch("https://boardwalk.tydration.workers.dev/online",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(Number.isSafeInteger(d?.count)&&d.count>0)find("online").textContent=d.count+" online now"}).catch(()=>{});
 </script></body></html>
