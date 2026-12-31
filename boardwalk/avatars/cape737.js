@@ -2,6 +2,7 @@
 // Bind the cloth to the actual garment, including the hood on replacement tops.
 import * as T from '../three.js?v=18a1fb25';
 import {mastery} from '../mastery.js?v=c4d75a3f08';
+import {packSize35} from '../outfitter35.js';
 import {buildState} from './builds.js';
 
 const names737=new Set(['Cape of Stars','Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape',
@@ -80,6 +81,11 @@ function pattern(source,body,female){
 // The shoulder edge follows the skinned cloth. Below the shoulder blades,
 // gravity takes over. The hips limit inward travel without stretching a crest.
 const vertex737=`
+ #ifdef PACK737
+ uniform mat4 load737,back737;
+ uniform vec3 pad737;
+ uniform float reach737;
+ #endif
  uniform vec3 edge737[17], seam737[17], across737, rear737;
  uniform float floor737, clock, spread, flying, fold, rush, extent737;
  varying vec2 st;
@@ -108,6 +114,48 @@ const vertex737=`
   depth+=collar*(.002+.006*v);
   vec3 q=edge+rear737*depth+across737*(x*grow+.021*v*v*sin(a*.64)*fall);
   q.y-=d*cos(trail);
+  #ifdef PACK737
+  // Tuck the yoke under the moving pack, drawing the two sides inward
+  // between its waist anchors. Release the train from the padded lower
+  // seam, rather than letting the running flare start at the neck.
+  vec3 shoulder=(load737*vec4(edge,1.)).xyz;
+  float relax=1.-.47*settling;
+  float narrow=mix(.253,.228,1.-smoothstep(.94,.99,extent737));
+  float halfWidth=narrow*relax;
+  vec3 end=vec3(x*halfWidth,-pad737.y,pad737.z);
+  vec3 base=(back737*vec4(end,1.)).xyz;
+  float section=max(.13,distance(edge,base));
+  float t=min(d/section,1.),loose=max(0.,d-section);
+  vec3 p=mix(shoulder,end,t);
+  p.z-=.020+.017*sin(3.14159*t);
+  p.z+=.006*x*x;
+  float touch=1.-smoothstep(pad737.y-.026,pad737.y+.07,p.y);
+  float trim=pad737.z-.0025*collar+.0012*f;
+  float crease=smoothstep(pad737.x-.021,pad737.x+.13,abs(p.x));
+  trim-=crease*(.012+.004*f);
+  p.z=mix(p.z,trim,smoothstep(.008,.117,d)*touch);
+  p.z=max(p.z,trim-.045*smoothstep(pad737.y-.087,pad737.y+.039,p.y));
+  vec3 hinge=(back737*vec4(p,1.)).xyz;
+  float sprint=smoothstep(.52,.95,spread);
+  float sweep=.27+.31*spread+.77*sprint+.52*flying+.31*billow+.22*fold;
+  float heel=reach737-dot(hinge,rear737);
+  float clear=smoothstep(.13,.40,heel)*(1.-settling);
+  sweep=max(sweep,1.51*clear);
+  sweep=min(1.52,sweep)+.046*sprint-(.18+.55*sprint)*loose*loose;
+  sweep+=.023*sin(a);
+  sweep=mix(sweep,.146,settling);
+  float fan=smoothstep(0.,.49,loose);
+  float edgeWidth=dot(edge-edge737[8],across737)+x*grow;
+  float gathered=mix(.24,1.,smoothstep(.28,.50,loose))*settling;
+  float targetX=edgeWidth*(1.-settling+gathered)+.019*v*v*sin(a*.64);
+  float nowX=dot(hinge-edge737[8],across737);
+  q=hinge+across737*((targetX-nowX)*fan);
+  q+=rear737*(loose*sin(sweep)-fan*ripple+.002*f*t);
+  q.y-=loose*cos(sweep)+fan*.035*w*w;
+  float slack=smoothstep(.0,.096,loose);
+  float hip=max(0.,floor737+.037-dot(q,rear737))*(1.-settling);
+  q+=rear737*hip*slack;
+  #endif
   // At ground level the hem falls into soft folds behind the seated body.
   float rest=.012+.005*sin(17.*x)+.005*cos(10.*x);
   float grounded=max(0.,rest-q.y);
@@ -117,7 +165,7 @@ const vertex737=`
   shade=.915+.089*f+.021*cos(20.*x+v*2.);
   st=uv;
  }`;
-export function fitCape737({man,group,body,name,far,dye}){
+export function fitCape737({man,group,body,name,far,dye,pack,cut}){
  const stars=name==='Cape of Stars';
  const female=body==='female',shape=buildState(man),base=shape?.src||man.geometry;
  const rows=pattern(shape?.shell||base,base,female);
@@ -129,7 +177,14 @@ export function fitCape737({man,group,body,name,far,dye}){
  const bridge=[];
  if(stars)for(const side of [-1,1])for(const z of [-.079,-.051,-.024,0,.022,.046])
   bridge.push({x:side*(female?.101:.128),y:z,z:1.23,limit:female?1.400:1.51});
- const points=(stars?rows.concat(sample(shape?.shell||base,badge,true,false,base),sample(shape?.shell||base,bridge,true,true,base)):rows).map(links=>({
+ const anchors=stars?rows.concat(sample(shape?.shell||base,badge,true,false,base),sample(shape?.shell||base,bridge,true,true,base)):rows;
+ // Distant webbing follows a single spine bone. Keep the two layers
+ // aligned on a bend by sharing nine samples from the jacket panels.
+ const sockets=[];
+ if(pack&&far)for(const y of female?[.978,1.106,1.234]:[1.09,1.22,1.35]){
+  for(const x of [-.098,0,.098])sockets.push({x:female?x*.79:x,y,z:female?-.016:-.04})
+ }
+ const points=(sockets.length?anchors.concat(sample(shape?.shell||base,sockets,false,false,base)):anchors).map(links=>({
   p:V(),links:links.map(l=>({...l,q:l.rest.clone()}))
  }));
  const used=[...new Set(points.flatMap(t=>t.links.map(l=>l.b)))],mats=[];
@@ -140,10 +195,35 @@ export function fitCape737({man,group,body,name,far,dye}){
  const holder=new T.Group();holder.name='Award garment';
  // A single upload per visible design, even across near/far transitions.
  // A borrowed Arena texture remains owned by the exterior renderer.
- const u={},assign=()=>Object.assign(u,{
+ const u={};
+ const heels=pack?['LeftFoot','RightFoot','LeftToeBase','RightToeBase'].map(k=>man.skeleton.getBoneByName(k)).filter(Boolean):null;
+ if(pack){
+  const [w,h,d]=packSize35(cut);
+  u.pad737={value:V(w*.5,h*(cut==='board'?.67:.5)+(stars?.055:.027),d*.5+(far?.024:.031))};
+  u.load737={value:new T.Matrix4()};u.back737={value:new T.Matrix4()};
+  u.reach737={value:0}
+ }
+ const fitDistant=pack&&far?(()=>{
+  const rear=points.slice(anchors.length).map(t=>t.p),X=V(),N=V(),U=V(),P=V();
+  const depth=u.pad737.value.z*pack.scale.z;
+  return frame=>{
+   U.subVectors(rear[7],rear[1]).normalize();
+   X.subVectors(rear[8],rear[6]).add(tmp.subVectors(rear[5],rear[3])).normalize();
+   N.crossVectors(X,U).normalize();X.crossVectors(U,N).normalize();
+   P.copy(rear[4]);
+   let gap=0;
+   for(const q of rear)gap=Math.max(gap,tmp.subVectors(P,q).dot(N));
+   P.addScaledVector(N,-(depth+gap+.010));
+   frame.makeBasis(X,U,N).scale(pack.scale).setPosition(P);
+   pack.matrixAutoUpdate=false;
+   pack.matrix.copy(pack.parent.matrixWorld).invert().multiply(group.matrixWorld).multiply(frame);
+   pack.updateWorldMatrix(false,true)
+  }
+ })():null;
+ const assign=()=>Object.assign(u,{
   edge737:{value:points.slice(0,17).map(t=>t.p)},seam737:{value:points.slice(17,34).map(t=>t.p)},
   across737:{value:V()},rear737:{value:V()},floor737:{value:0},extent737:{value:female?.938:1},
-  badge737:{value:points.slice(40).map(t=>t.p)}
+  badge737:{value:points.slice(40,anchors.length).map(t=>t.p)}
  });
  let entry,move,mat,cloth;
  if(stars){
@@ -157,6 +237,7 @@ export function fitCape737({man,group,body,name,far,dye}){
  move=mastery(holder);cloth=holder.children[0];mat=cloth.material;
  move(identity,0,0,0,0,0,true,name);
  mat.vertexShader=vertex737;
+ if(pack)mat.defines={...mat.defines,PACK737:1};
  // Keep every seam sample and the original embroidery in the distant
  // mesh. Skip alternate cells only on the regular two-panel cloth grid.
  if(far&&cloth.geometry.attributes.position.count===33*(49+13)){
@@ -202,6 +283,18 @@ export function fitCape737({man,group,body,name,far,dye}){
    floor+=(hands-floor)*settling
   }
   u.floor737.value=floor+.012;
+  if(pack){
+   const frame=u.back737.value;
+   if(fitDistant)fitDistant(frame);
+   else frame.multiplyMatrices(inv,pack.matrixWorld);
+   u.load737.value.copy(frame).invert();
+   let heel=0;
+   for(const b of heels){
+    tmp.setFromMatrixPosition(b.matrixWorld).applyMatrix4(inv);
+    heel=Math.max(heel,(tmp.dot(n)+.09)*T.MathUtils.smoothstep(tmp.y,.28,.56))
+   }
+   u.reach737.value=heel
+  }
   const smooth=T.MathUtils.smoothstep,target=group.userData.tidalDoll?0:(air?.tidalFlare||0);
   flare+=(target-flare)*(1-Math.exp(-step.dt*(target>flare?29:16)));
   const lift=air?.flying?smooth(Math.min(air.age/.145,air.lift/.38)||0,0,1):0;
@@ -209,6 +302,7 @@ export function fitCape737({man,group,body,name,far,dye}){
  }
  function dispose(){
   holder.removeFromParent();
+  if(fitDistant){pack.matrixAutoUpdate=true;pack.updateMatrix()}
   if(stars){move.dispose();return}
   if(entry&&!--entry.refs){atlases.delete(name);entry.map.dispose()}
   mat.dispose();cloth.geometry.dispose()

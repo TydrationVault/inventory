@@ -52,12 +52,14 @@ function tailor(T,man,group) {
    put(1,P.getY(a),P.getY(b),P.getY(c),a,b,c)
   }
  }
- function onCloth(start,dir,shoulder=false) {
+ function onCloth(start,dir,shoulder=false,broad=false) {
   let best=Infinity,found;
-  const tris=dir.x===0?bands[0].get(cell(start.x)):bands[1].get(cell(start.y));
+  // Retry at full precision without the spatial bins if a thin
+  // fitted jacket seam falls exactly on an index slice boundary.
+  const tris=broad?(index||Array.from({length:P.count},(_,i)=>i)):dir.x===0?bands[0].get(cell(start.x)):bands[1].get(cell(start.y));
   // Ray from the inside to the first face (including back-facing
   // triangles). A ray cast from outside would pick up swinging sleeves.
-  for(let k=0;k<tris.length;k+=3){
+  for(let k=0;k<(tris?.length||0);k+=3){
    const a=tris[k],b=tris[k+1],c=tris[k+2];
    A.fromBufferAttribute(P,a);
    B.fromBufferAttribute(P,b).sub(A);
@@ -83,6 +85,7 @@ function tailor(T,man,group) {
     return onCloth(seam,new T.Vector3(0,0,-1),hidden)
    }
   }
+  if(!found&&!broad)return onCloth(start,dir,shoulder,true);
   if(!found)throw Error('No jacket surface at '+start.toArray());
   const rest=start.clone().addScaledVector(dir,best),pt=rest.clone();
   // Collect contributions to the anchor per joint. Weighted homogeneous
@@ -426,7 +429,7 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
   // Tension the load during locomotion. Keep the same tension through takeoff and landing.
   const target=bag&&(run||walk||jump)?1:0;
   braced=fresh?target:braced+(target-braced)*(1-Math.exp((target?-46:-26)*dt));
-  P.addScaledVector(N,-(d*.5*fit+.016-.004*braced+clearance));
+  P.addScaledVector(N,-(d*.5*fit+.016-.004*braced+clearance+(cargo.userData.underlay?(female?.021:.013):0)));
   q.setFromRotationMatrix(orientation.makeBasis(X,U,N));
   if(fresh){
    lift.reset();rock.reset();swing.reset();pend.reset(.075);

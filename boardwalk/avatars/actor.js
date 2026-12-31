@@ -371,11 +371,15 @@ export async function createAvatar(avatar,signal){
  }
  let underhair,gear,pair,shorts,jacket,tint,pinna,closed=false;
  const hair=Number.isInteger(spec.hair)&&spec.hair>0&&spec.hair<=14?spec.hair:0,items=avatar.city17||[];
- const packed737=items.some(i=>gearStock(i)?.slot==='back'||clothing728[i?.sku]?.slot==='back'||i?.sku==='spacewalk');
+ const pack737=items.map(gearStock).find(i=>i?.slot==='back');
+ // Keep the back slot exclusive for outfits that have no pack frame.
+ const packed737=items.some(i=>i?.sku==='spacewalk'||clothing728[i?.sku]?.slot==='back'&&gearStock(i)?.slot!=='back');
  let award737,cloth737;
  function setMastery(name){
   if(closed)return;
-  const next=packed737||avatar.welcome70?null:capeName737(name);
+  const load=pack737&&gear?.sockets?.pack?.cargo;
+  const next=packed737||avatar.welcome70||pack737&&!load?null:capeName737(name);
+  if(load)load.userData.underlay=!!next;
   if(next!==award737){cloth737?.dispose();cloth737=null;award737=next}
  }
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
@@ -727,7 +731,7 @@ export async function createAvatar(avatar,signal){
   jacket?.update?.(step);
   if(award737){
    try{
-    cloth737??=fitCape737({man,group,body,name:award737,far,dye:avatar.vaultDyes21?.P133});
+    cloth737??=fitCape737({man,group,body,name:award737,far,pack:pack737&&gear.sockets.pack.cargo,cut:pack737?.cut,dye:avatar.vaultDyes21?.P133});
     const hidden=data.diveKit||mode==='atv'||mode==='ski'||mode==='rescue'||mode==='kayak'||onBoard;
     cloth737.update(step,air,low,hidden)
    }catch(error){

@@ -37,7 +37,7 @@ function drape(mesh,src,u){
  const {worn:pos,wornNormal:norm,normal:base}=mesh.geometry.attributes;
  const Edge=u.edge737.value,Seam=u.seam737.value,B=u.badge737.value;
  const edge=V(),seam=V(),q=V(),axis=V(),n=V(),r=V();
- const badge=[V(),V()];
+ const badge=[V(),V()],pointEnd=V();
  const radius=[.105,.149,.160,.166],offset=[-.122,-.044,.023,.087],liftY=[.122,.14,.138,.084];
  const scale=u.extent737.value;
  const points=[];
@@ -101,6 +101,37 @@ function drape(mesh,src,u){
     q.copy(edge).addScaledVector(n0,depth)
      .addScaledVector(x0,(a*.89*scale-(edge.dot(x0)-Edge[8].dot(x0)))*grow+.021*h*h*Math.sin(wave*.64)*fall);
     q.y-=d*Math.cos(trail);
+    if(u.pad737){
+     const pad=u.pad737.value,back=u.back737.value,load=u.load737.value;
+     const relax=1-.47*settling;
+     const half=(scale<1?.228:.253)*relax;
+     pointEnd.set(x*half,-pad.y,pad.z);
+     
+     // Land the lowest stitched fold of the structured cape on the
+     // frame rim. Without this pin its long original cells cut across
+     // the load even when both ends of every edge are clear of it.
+     const seamLength=.608*.864*scale;
+     const t=Math.min(d/seamLength,1),loose=Math.max(0,d-seamLength);
+     q.copy(edge).applyMatrix4(load).lerp(pointEnd,t);
+     q.z-=.020+.017*Math.sin(Math.PI*t)-.006*x*x;
+     const touch=1-smooth(q.y,pad.y-.026,pad.y+.07);
+     const crease=smooth(Math.abs(q.x),pad.x-.021,pad.x+.13);
+     const trim=pad.z+.0012*f-crease*(.012+.004*f);
+     q.z+=(trim-q.z)*smooth(d,.008,.117)*touch;
+     q.z=Math.max(q.z,trim-.045*smooth(q.y,pad.y-.087,pad.y+.039));
+     q.z=Math.max(q.z,pad.z-.005-.043*smooth(q.y,pad.y-.079,pad.y+.039));
+     q.applyMatrix4(back);
+     const sprint=smooth(spread,.52,.95),clear=smooth(u.reach737.value-q.dot(n0),.13,.40)*(1-settling);
+     let sweep=Math.max(1.51*clear,.27+.31*spread+.77*sprint+.52*lift+.31*billow+.22*low);
+     sweep=Math.min(1.52,sweep)+.046*sprint-(.18+.55*sprint)*loose*loose+.023*Math.sin(wave);
+     sweep+=(.146-sweep)*settling;
+     const fan=smooth(loose,0,.49),gathered=(.24+.76*smooth(loose,.28,.50))*settling;
+     const targetX=a*.89*scale*(1-settling+gathered)+.019*h*h*Math.sin(wave*.64);
+     q.addScaledVector(x0,(targetX-q.dot(x0)+Edge[8].dot(x0))*fan);
+     q.addScaledVector(n0,loose*Math.sin(sweep)+fan*(Math.max(-.027,bias)-sway)+.002*f*t);
+     q.y-=loose*Math.cos(sweep)+fan*.035*x*x;
+     q.addScaledVector(n0,Math.max(0,u.floor737.value+.037-q.dot(n0))*(1-settling)*smooth(loose,0,.096));
+    }
     const ground=.020+.005*Math.sin(17*x)+.005*Math.cos(10*x),end=Math.max(0,ground-q.y);
     q.addScaledVector(n0,end*.95);
     q.y=Math.max(ground+.007*Math.sin(end*26)*smooth(end,0,.08),q.y);
