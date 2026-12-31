@@ -554,7 +554,7 @@ export function tidalRush(o){
   let tidalGround27;
   if(!air&&!j.doll){
    const a=Math.PI-face,c=Math.cos(a),s=Math.sin(a);
-   const k=local&&PADS[j.support]?padPose(PADS[j.support],(seed+(j===r?tick:(lastArt-start)*HZ/1000)*j.rate)/HZ,slope,j.rate):null;
+   const k=local&&PADS[j.support]?padPose(PADS[j.support],(seed+(j===r?tick:(performance.now()-start)*HZ/1000)*j.rate)/HZ,slope,j.rate):null;
    tidalGround27={x:k?k.sx*c-k.sz*s:0,z:k?k.sx*s+k.sz*c:0,lift:.025}
   }
   return {walk:air?0:local?Math.hypot(j.vx,j.vz):j.goal.speed,air:{flying:air,v:vy,age,lift:air?.44:0,land:0,tidalFlare:flare,tidalGround27}}
