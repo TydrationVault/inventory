@@ -44,7 +44,8 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
   new Map(aisles33.filter(p=>p.shop===shop).map(p=>[p.department,p.name]));
  const node=make('div',null,'s17 catalog33 '+shop),rail=make('nav'),main=make('div',null,'main33'),bar=make('div',null,'filters33');
  const title=make('div',null,'heading33'),rack=make('div',null,'rack33'),head=make('h3'),number=make('span'),search=make('input'),foot=make('div',null,'foot33');
- const w=sheet(shop,stores[shop].name,node);if(!w)return;
+ let visible692;
+ const w=sheet(shop,stores[shop].name,node,()=>visible692?.disconnect());if(!w)return;
  node.append(rail,main,foot);main.append(bar,title,rack);title.append(head,number);
  const route=state.department||names.keys().next().value;
  let active=route,limit=state.limit||24;
@@ -113,6 +114,7 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
   if(city)head.dataset.group=q?'':section36[active]?.group||'';
   number.textContent=results.length+(results.length===1?' style':' styles');
   for(const b of rail.querySelectorAll('button'))b.setAttribute('aria-pressed',String(!q&&b.dataset.section===active));
+  visible692?.disconnect();
   rack.replaceChildren();
   const pics=[];
   for(const p of results.slice(0,limit)){
@@ -135,7 +137,20 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
   if(results.length>limit)rack.append(button('Show more',()=>{const y=rack.scrollTop;limit+=24;paint();rack.scrollTop=y;rememberScroll()},'more33'));
   if(!results.length)rack.append(button('No matches · Clear filters',()=>{filter.value='all';go(active)},'more33'));
   rack.scrollTop=restore?state.scroll||0:0;
-  cards19(kit,pics);rememberScroll()
+  if(city&&typeof IntersectionObserver==='function'){
+   const rows=new WeakMap(pics.map(([p,box])=>[box,p]));
+   const observer=visible692=new IntersectionObserver(events=>{
+    const batch=[];
+    for(const {target,isIntersecting} of events){
+     if(!target.isConnected||!rack.contains(target))continue;
+     if(isIntersecting)batch.push([rows.get(target),target]);
+     else target.replaceChildren()
+    }
+    if(batch.length)cards19(kit,batch)
+   },{root:rack,rootMargin:'160px 0px'});
+   for(const [,box] of pics)observer.observe(box)
+  }else cards19(kit,pics);
+  rememberScroll()
  }
  paint(true);
  const current=[...rail.children].find(b=>b.dataset.section===active);

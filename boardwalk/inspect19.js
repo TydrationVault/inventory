@@ -63,7 +63,12 @@ export function palette19(node,p,initial,change){
  }
  update(initial);return ()=>value
 }
+// Shared textures install dispose callbacks in each WebGL renderer that
+// uploads them. Recreating a context for every visit retains its entire
+// renderer graph. There is exactly one preview renderer for this page.
+let shared692=null,owner692=null;
 function studio(){
+ if(shared692)return shared692;
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(31,1,.008,40);
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
  const key=new T.DirectionalLight(0xffeedc,2.05),rim=new T.DirectionalLight(0xb5faff,1.28);
@@ -98,7 +103,68 @@ function studio(){
   cam.position.set(d*Math.sin(rotation)*Math.cos(tilt),cy+d*Math.sin(tilt),d*Math.cos(rotation)*Math.cos(tilt));cam.lookAt(0,cy,0);
   cam.updateProjectionMatrix();renderer.render(scene,cam)
  }
- return {canvas,set,draw,end(){renderer.dispose();if(!renderer.getContext().isContextLost())renderer.forceContextLoss()}}
+ function clear(){
+  if(obj)scene.remove(obj);
+  obj=null;
+  renderer.renderLists.dispose()
+ }
+ function end(){
+  clear();
+  canvas.remove();
+  canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;
+  if(canvas.width!==1||canvas.height!==1)renderer.setSize(1,1,false)
+ }
+ return shared692={canvas,set,draw,clear,end,lost:()=>renderer.getContext().isContextLost()}
+}
+// Preserve original positions, indices, seam coordinates and print shaders.
+// Only encode unit-length normals and linear RGB on private shop meshes.
+// Never rewrite an attribute shared with player or world geometry.
+function packDisplay692(root){
+ root.traverse(m=>{
+  const g=m.geometry;
+  if(!m.isMesh||!g||g.userData.shared34)return;
+  for(const name of ['normal','color']){
+   const a=g.attributes[name];
+   if(!a||a.itemSize!==3||a.isInterleavedBufferAttribute||!(a.array instanceof Float32Array))continue;
+   const signed=name==='normal',q=signed?32767:65535,src=a.array;
+   const values=signed?new Int16Array(src.length):new Uint16Array(src.length);
+   let valid=true;
+   for(let i=0;i<src.length;i++){
+    const v=src[i];
+    if(!(v>=(signed?-1:0)&&v<=1)){valid=false;break}
+    values[i]=Math.round(v*q)
+   }
+   if(valid)g.setAttribute(name,new T.BufferAttribute(values,3,true))
+  }
+ })
+}
+// Private City previews sample only R (height) and G (roughness).
+// Upload these two original bytes in RG8. Keep the authored color space,
+// mip chain and filtering. Never mutate the material used in the world.
+function packRelief692(mat){
+ const build=mat.onBeforeCompile;
+ let compact;
+ mat.onBeforeCompile=function(shader,gl){
+  build.call(this,shader,gl);
+  const ref=shader.uniforms.relief34,source=ref?.value;
+  if(!source?.isCanvasTexture||!source.userData.shared34)return;
+  if(!compact){
+   try{
+    const im=source.image,w=im.width,h=im.height;
+    const src=im.getContext('2d').getImageData(0,0,w,h).data;
+    const rg=new Uint8Array(2*w*h);
+    for(let i=0,j=0;i<src.length;i+=4){
+     rg[j++]=src[i];rg[j++]=src[i+1]
+    }
+    // The bundled Three build supports RGFormat but elides its named export.
+    compact=new T.DataTexture(rg,w,h,1030);
+    for(const k of ['flipY','wrapS','wrapT','magFilter','minFilter','generateMipmaps','anisotropy'])compact[k]=source[k];
+    compact.name='City preview relief';compact.needsUpdate=true;
+    mat.addEventListener('dispose',()=>{compact?.dispose();compact=null})
+   }catch{return}
+  }
+  ref.value=compact
+ }
 }
 function product(kit,p){
  let obj;
@@ -108,11 +174,13 @@ function product(kit,p){
   const b=kit.build('Pet display',0,0,0,true);petDisplay(b,p,0,0);
   obj=new T.Mesh(b.finish(),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}))
  }
+ if(p.shop==='city')packDisplay692(obj);
  const meshes=[];obj.traverse(m=>{if(m.isMesh)meshes.push(m)});
  let beads=false;
  for(const m of meshes){
   if(m.material.isShaderMaterial){sparks34(m,p);continue}
   finish34(m.material,beads?{...p,noSparks34:true}:p,'fabric',m);
+  if(p.shop==='city')packRelief692(m.material);
   beads=true
  }
  return obj
@@ -138,8 +206,8 @@ function angle35(r){
  return [.075,.045]
 }
 const photoKey34=r=>r.sku+r.color+JSON.stringify(r.modelUrl||'');
-// Cache only flattened, non-personal product images. Never retain a
-// player model, context or offscreen 3D scene between store visits.
+// Cache only flattened, non-personal product images. Never retain the
+// shopper or the previously inspected model between turns.
 const images33=new Map();
 // These are transparent photos of the same display meshes used by the fitting
 // room. One small WebP per department, with an independent fallback for dyes,
@@ -214,6 +282,18 @@ export function warmRack39(row){
  const spec=row&&atlas39(row);
  if(spec&&!touch691()&&!navigator.connection?.saveData&&!document.hidden&&pending39.size<2)request39(spec[0])
 }
+// Crop the compressed WebP in the compositor. All visible cards in a
+// department reference one decoded image, without a canvas per item.
+function photo692(src,spec,row){
+ const pic=make('div','photo692');
+ const [,color,x,y]=spec,w=src.naturalWidth,h=src.naturalHeight;
+ pic.style.cssText='width:100%;aspect-ratio:256/232;pointer-events:none;background-repeat:no-repeat';
+ pic.style.backgroundImage='url("'+src.src+'")';
+ pic.style.backgroundSize=(w*100/256)+'% '+(h*100/232)+'%';
+ pic.style.backgroundPosition=(x*100/(w-256||1))+'% '+(y*100/(h-232||1))+'%';
+ pic.setAttribute('role','img');pic.setAttribute('aria-label',colorName(color)+' '+row.name);
+ return pic
+}
 export function cards19(kit,pics){
  const pending=[];
  for(const pair of pics){
@@ -223,6 +303,9 @@ export function cards19(kit,pics){
   request39(spec[0],box).then(src=>{
    if(!box.isConnected||dot.parentNode!==box)return;
    if(!src){dot.remove();enqueue39(kit,[pair]);return}
+   if(row.shop==='city'&&box.closest('.catalog33')){
+    box.replaceChildren(photo692(src,spec,row));return
+   }
    const img=make('canvas','');img.width=256;img.height=232;
    const context=img.getContext('2d');
    if(!context){dot.remove();enqueue39(kit,[pair]);return}
@@ -253,7 +336,7 @@ function fallback39(kit,pics,finish){
   box?.replaceChildren(image);
   return image
  };
- let renderer;const end39=()=>{try{renderer?.end()}finally{finish()}};
+ let renderer;const end39=()=>{try{if(!owner692)renderer?.end()}finally{finish()}};
  async function next(){
   let pair;
   while((pair=pics.shift())){
@@ -266,6 +349,7 @@ function fallback39(kit,pics,finish){
   const [r,box]=pair;
   let obj;
   try{
+   if(owner692){pics.unshift(pair);requestAnimationFrame(next);return}
    obj=product(kit,r);
    if(hasModel34(r)){
     // Full-size fitting can wait for the complete model. A single slow
@@ -274,6 +358,7 @@ function fallback39(kit,pics,finish){
     try{await swap34(obj,r,{signal:ac.signal})}finally{clearTimeout(limit)}
    }
    if(!box.isConnected){if(pics.length)requestAnimationFrame(next);else end39();return}
+   if(owner692){pics.unshift(pair);requestAnimationFrame(next);return}
    renderer??=studio();renderer.set(obj);
    const [a,t]=angle35(r);renderer.draw(304,276,a,1.07,t);
    copy(renderer.canvas,box,r);
@@ -282,7 +367,7 @@ function fallback39(kit,pics,finish){
    if(!hasModel34(r)||obj.userData.model34)images33.set(photoKey34(r),copy(renderer.canvas,null,r));
    if(images33.size>(matchMedia('(pointer:coarse)').matches?24:48))images33.delete(images33.keys().next().value)
   }catch(e){console.warn('Display image',r.sku,e.message)}
-  finally{if(obj){dropModel34(obj);dispose(obj)}}
+  finally{if(obj){if(!owner692)renderer?.clear();dropModel34(obj);dispose(obj)}}
   if(pics.length)requestAnimationFrame(next);else end39()
  }
  requestAnimationFrame(next)
@@ -291,16 +376,76 @@ export function inspect19(stage,kit,p,o,getGear){
  let spin=0,zoom=1,tilt=0,frame=0,dead=false,version=0,actor=null,clean=null,buffer,stamp=0,queued;
  const label=make('span','stageMsg19','Loading…'),tray=make('div','zoom19');
  stage.append(label,tray);
- let renderer;
- try{renderer=studio()}catch{label.textContent='3D preview unavailable';return {dye(){},end(){}}}
- const {canvas}=renderer;stage.prepend(canvas);
+ owner692?.();
+ let renderer,canvas,watch,display=null,photo=null,timer=0,waiting=false;
+ const pointers=new Map(),ac=new AbortController();let length=0;
+ function clearModel(){
+  clearTimeout(timer);display?.abort();display=null;
+  actor=null;
+  renderer?.clear();
+  const release=clean;clean=null;release?.()
+ }
+ function end(){
+  if(dead)return;
+  dead=true;version++;
+  clearTimeout(queued);cancelAnimationFrame(frame);watch?.disconnect();ac.abort();
+  pointers.clear();photo?.remove();
+  if(owner692===end)owner692=null;
+  try{clearModel()}finally{renderer?.end()}
+ }
+ owner692=end;
+ if(o.signal)o.signal.addEventListener('abort',end,{once:true,signal:ac.signal});
+ function backup(error){
+  if(dead)return;
+  const token=++version;
+  clearTimeout(queued);clearModel();waiting=false;
+  if(canvas)canvas.hidden=true;
+  tray.style.display='none';label.hidden=false;
+  const spec=sheets39[p.sku];
+  const msg=String(error?.message||error||'');
+  label.textContent=msg.startsWith('Bring')?msg:spec?'Loading product photo…':'Preview unavailable';
+  stage.dataset.ready='error';
+  if(!spec)return;
+  request39(spec[0],stage).then(src=>{
+   if(dead||token!==version||!stage.isConnected)return;
+   if(!src){label.textContent='Photo unavailable. Reopen to retry.';return}
+   photo?.remove();photo=photo692(src,spec,p);
+   photo.style.cssText+=';position:absolute;inset:0;margin:auto;width:auto;height:78%;max-width:96%;max-height:84%';
+   const size=Math.min(stage.clientWidth*.93,stage.clientHeight*.78*256/232);
+   if(size){photo.style.width=size+'px';photo.style.height=size*232/256+'px'}
+   stage.prepend(photo);label.textContent='Original color · Reopen for 3D';label.style.top='3px';
+   stage.dataset.ready='photo'
+  })
+ }
+ try{
+  renderer=studio();canvas=renderer.canvas;canvas.hidden=false;stage.prepend(canvas);
+  canvas.addEventListener('webglcontextlost',backup,{signal:ac.signal});
+ }catch(e){
+  backup(e);
+  // The initial dye call follows creation synchronously. Later user
+  // gestures may retry without closing the product or losing the cart.
+  let first=true,next;
+  return {
+   dye(...args){
+    if(first){first=false;return}
+    if(!next&&!dead){
+     end();label.remove();tray.remove();
+     next=inspect19(stage,kit,p,o,getGear)
+    }
+    next?.dye(...args)
+   },
+   end(){next?.end();end()}
+  }
+ }
  canvas.setAttribute('aria-label','Drag to turn. Pinch or use the wheel to zoom.');
- const pointers=new Map();let length=0;
  const scale=n=>{zoom=clamp(zoom*n,.64,3.3);draw()};
  function draw(){
   if(dead||!clean)return;
-  const dpr=Math.min(2,window.devicePixelRatio||1);
-  renderer.draw(Math.round(stage.clientWidth*dpr),Math.round(stage.clientHeight*dpr),spin,zoom,tilt)
+  try{
+   if(renderer.lost())throw Error('Preview context lost');
+   const dpr=Math.min(2,window.devicePixelRatio||1);
+   renderer.draw(Math.round(stage.clientWidth*dpr),Math.round(stage.clientHeight*dpr),spin,zoom,tilt)
+  }catch(e){backup(e)}
  }
  function reset(tryOn=false){
   spin=['back','keychain'].includes(p.slot)&&tryOn?Math.PI-.33:p.slot==='charm'?tryOn?-.52:-.22:p.shop==='paws'?tryOn?-1.03:p.slot==='harness'?-.43:-.8:p.slot==='neck'?.09:.32;zoom=(!tryOn&&p.slot==='neck')?.78:1;
@@ -325,7 +470,7 @@ export function inspect19(stage,kit,p,o,getGear){
  canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-.0014*clamp(e.deltaY,-200,200)))};
  tray.append(button('−',()=>scale(.81)),button('Turn',()=>{spin+=Math.PI/2;draw()}),button('+',()=>scale(1.22)));
  tray.firstChild.setAttribute('aria-label','Zoom out');tray.lastChild.setAttribute('aria-label','Zoom in');
- const watch=new ResizeObserver(draw);watch.observe(stage);
+ watch=new ResizeObserver(draw);watch.observe(stage);
  function tick(now){
   if(dead)return;
   frame=requestAnimationFrame(tick);
@@ -341,11 +486,18 @@ export function inspect19(stage,kit,p,o,getGear){
  }
  frame=requestAnimationFrame(tick);
  const strapItem=p.trail37==='treat'||p.trail37==='waste';
- const ac=new AbortController();let display=null;
+
  async function replace(row,tryOn){
   const own=++version;
-  let release;display?.abort();display=null;
+  if(dead)return;
+  clearModel();
+  photo?.remove();photo=null;
+  let release;waiting=true;
+  timer=setTimeout(()=>{if(!dead&&own===version)backup(Error('Preview timeout'))},12000);
+  label.hidden=false;label.style.top='';label.style.bottom='';label.textContent='Loading…';
+  canvas.hidden=false;tray.style.display='';
   try{
+   if(renderer.lost())throw Error('Preview context lost');
    let group,bounds,preview;
    if(tryOn&&(row.shop==='city'||strapItem)){
     const extra=strapItem?[]:p.mirror?row.extra:[row],worn=[...getGear().filter(v=>v.shop==='city')];
@@ -361,7 +513,10 @@ export function inspect19(stage,kit,p,o,getGear){
     if(worn.some(i=>i.slot==='keychain')&&!worn.some(i=>i.slot==='back')&&!worn.some(i=>i.sku==='spacewalk'))
      worn.push({shop:'city',sku:'riptidepack',color:'#476f67',slot:'back'});
     const avatar={...o.player.avatar,wear:{...o.player.wear},city17:worn};
-    const model=await person(avatar,ac.signal);group=model.group;release=()=>dispose(group);
+    // Wardrobe file reads are shared with the game. A stale consumer
+    // discards its result without aborting another player's pending load.
+    const model=await person(avatar,o.signal||ac.signal);group=model.group;release=()=>dispose(group);
+    if(dead||own!==version)return release();
     const gear=getGear();
     bags42(model,strapItem?[row,...gear]:gear);
     model.update(.02,0,0);
@@ -377,7 +532,8 @@ export function inspect19(stage,kit,p,o,getGear){
     release=()=>{dropModel34(group);dispose(group)};
     if(hasModel34(row)){
      display=new AbortController();
-     swap34(group,row,{signal:display.signal,changed(){if(!dead&&own===version)draw()}})
+     const ok=await swap34(group,row,{signal:display.signal});
+     if(!ok)throw Error('Item model unavailable')
     }
    }
    // A fitted avatar can finish mounting an imported piece after its first draw.
@@ -390,21 +546,22 @@ export function inspect19(stage,kit,p,o,getGear){
    if(matchMedia('(prefers-reduced-motion:reduce)').matches)animated=false;
    if(animated)preview={...preview,shine:true,shineAt:0};
    if(dead||own!==version)return release();
-   renderer.set(group,bounds);clean?.();clean=release;actor=preview;label.hidden=true;
+   clearTimeout(timer);waiting=false;
+   renderer.set(group,bounds);clean=release;release=null;actor=preview;label.hidden=true;
    if(buffer!==tryOn){buffer=tryOn;reset(tryOn)}
-   draw();stage.dataset.ready='true'
+   if(own===version){draw();if(own===version)stage.dataset.ready='true'}
   }catch(e){
    release?.();if(dead||own!==version)return;
-   label.textContent=e.message.startsWith('Bring')?e.message:'Preview unavailable';label.hidden=false;stage.dataset.ready='error';
-   console.warn('Shop preview',p.sku,e.message)
+   backup(e)
   }
  }
  return {
   dye(color,tryOn=false,extra=[]){
-   clearTimeout(queued);version++;stage.dataset.ready='false';
+   if(dead)return;
+   clearTimeout(queued);clearTimeout(timer);version++;stage.dataset.ready='false';
    const paint=()=>replace({...p,color,extra},tryOn);
-   if(clean)queued=setTimeout(paint,tryOn?130:24);else paint()
+   if(clean||waiting)queued=setTimeout(paint,tryOn?130:24);else paint()
   },
-  end(){dead=true;display?.abort();ac.abort();clearTimeout(queued);cancelAnimationFrame(frame);watch.disconnect();clean?.();renderer.end()}
+  end
  }
 }
