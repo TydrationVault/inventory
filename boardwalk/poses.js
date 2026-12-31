@@ -1831,7 +1831,9 @@ export function actions(v,r,group){
    for(const [s,g] of both){
     const ankle=s+'Foot',p=pos(ankle),toe=sub(pos(s+'ToeBase'),p);
     const weight=k;k=1;
-    reach(s+'UpLeg',s+'Leg',ankle,plus(p,[0,drop,back]),[g*.26,0,1]);
+    // A running heel can be higher than the lowered hip. Keep it below.
+    const tuck=.8*weight*Math.max(0,p[1]+drop-.24);
+    reach(s+'UpLeg',s+'Leg',ankle,plus(p,[0,drop-tuck,back]),[g*.26,0,1]);
     direct(ankle,s+'ToeBase',toe);k=weight;
     rot(s+'Arm',Z,.10*g);rot(s+'Arm',X,-.12);
     rot(s+'ForeArm',X,-.7)

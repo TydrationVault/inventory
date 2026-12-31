@@ -436,7 +436,7 @@ function garment(A,man,feet,female,item){
  const hips=man.skeleton.bones.findIndex(b=>b.name==='Hips');
  for(let i=0;i<n;i++){
   const x=A.pos[3*i],h=A.pos[3*i+1],z=A.pos[3*i+2];
-  const f=feet[+(x<-.00001)],hip=smooth(h,.731,.979),turn=1-smooth(h,.712,.866);
+  const f=feet[+(x<-.00001)],hip=smooth(h,.836,1.004),turn=1-smooth(h,.712,.866);
   const y=(female?.624:.596)+(h-.656)*(female?.881:.942);
   const belt=smooth(h,item.cityBottom&&!female?.991:.94,1.042),s=(x<0?-1:1);
   p[3*i]=x*((female?.950:.968)-.157*belt)+s*.023*turn*smooth(Math.abs(x),0,.055);
