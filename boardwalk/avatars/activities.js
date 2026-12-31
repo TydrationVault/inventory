@@ -146,7 +146,38 @@ export function activityRig(group,bones,body,base){
   curls.push({b,close,side:part[1]==='Left'?1:0,mask:part[2]==='Index'?2:part[2]==='Thumb'?3:0})
  }
  let timer=0,stage='idle',live=false,hadBench=false,clearBench=false;
+ // Hand off the last rendered stroke to the tow grip and back. The
+ // destination stays live while reaching. Reversing mid-reach starts
+ // from the displayed pose, including finger curl, on this rig only.
+ let towCache,hadTow,elapsed=0,duration=0;
+ function clearTow(){
+  hadTow=undefined;duration=0;
+  if(data.seekingTow)delete data.seekingTow
+ }
+ function towTransition(dt){
+  const unit=data.tech42?.kind==='sea-scooter';
+  if(hadTow!==undefined&&unit!==hadTow){
+   elapsed=0;
+   duration=unit?.3:.34
+  }
+  hadTow=unit;
+  if(elapsed+dt+1e-6<duration){
+   const from=ease(elapsed/duration);
+   elapsed+=dt;
+   const remain=(1-ease(elapsed/duration))/(1-from);
+   for(const {b,q} of towCache)b.quaternion.slerp(q,remain);
+   group.updateWorldMatrix(false,true);
+   // Keep any reader of hand25 in sync with the displayed fingers.
+   capture();
+   if(unit)data.seekingTow=true
+  }else duration=0;
+  if(data.seekingTow&&(!duration||!unit))delete data.seekingTow;
+  towCache??=links.filter(b=>/^(Spine|neck|Head|(?:Left|Right)(?:Shoulder|Arm|ForeArm|Hand))/.test(b.name))
+   .map(b=>({b,q:new T.Quaternion()}));
+  for(const {b,q} of towCache)q.copy(b.quaternion)
+ }
  function prepare(dt,stageInput,surfTime,speed,time,low,emote,age){
+  if(stageInput!=='swim'&&(stageInput!=='wade'||!data.tide14?.weight))clearTow();
   const active=needsPose(data,stageInput,low,emote);
   const busy=task.has(emote)||!!emote?.phase||!!data.bench;
   if(busy)timer=.42;
@@ -276,6 +307,9 @@ export function activityRig(group,bones,body,base){
    if(!f.side&&f.mask)amount*=1-v.fingers[f.mask];
    if(amount>0)f.b.quaternion.slerp(f.close,Math.min(1,amount))
   }
+  if((stage==='swim'||stage==='wade'&&data.tide14?.weight)&&!data.climbProgress&&!data.missionPose&&
+     !data.tidalDoll&&!data.work517&&!data.mount673&&!data.scan173)towTransition(dt);
+  else clearTow();
   if(data.tidalDoll)doll.ground?.();
   return true
  }

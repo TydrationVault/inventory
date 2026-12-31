@@ -12,7 +12,7 @@ export const span722=k=>({'pulse-saber':.55,'laser-pointer':3.5,'glow-wand':2.2,
 const rigQuat=new T.Quaternion(),hand=new T.Vector3();
 export function placeHand722(player,held,k,state,dt){
  const rig=player.model.group;
-  player.model.hand25('Right',hand);held.visible=player.pivot.visible;
+  player.model.hand25('Right',hand);held.visible=player.pivot.visible&&!(k===sub&&rig.userData.seekingTow);
   held.quaternion.copy(player.pivot.getWorldQuaternion(rigQuat));held.position.copy(hand);
   if(k===sub){held.translateX(.202);held.rotateX(rig.userData.dive517||0)}else if(k===rc)held.translateX(.078);
   else if(k==='slate-tablet')held.translateX(.103);else if(k==='pocket-phone')held.translateX(.026);
@@ -72,7 +72,7 @@ export function gadgetFX722(scene,spotRoot=scene){
    }
    dot.visible=true;dot.position.copy(light);held.lookAt(light)
   }else if(dot)dot.visible=false;
-  if(key===sub&&power>.15&&t>nextBubble){
+  if(key===sub&&held?.visible&&power>.15&&t>nextBubble){
    nextBubble=t+.042;
    held.getWorldDirection(dir);
    for(const sign of [-1,1]){

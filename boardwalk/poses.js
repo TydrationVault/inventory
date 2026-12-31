@@ -98,6 +98,33 @@ export function actions(v,r,group){
     if(l>1e-6)rot(joint,mul(c,1/l),Math.atan2(l,dot(u,v)))
    }
   }
+  // Keep a high elbow from the catch through recovery. Normalizing the
+  // reach to the arm avoids locking a shorter swimmer's elbow on pull.
+  function swimArm(side,g,drive,stroke,lead,target){
+   const upper=side+'Arm',elbow=side+'ForeArm',hand=side+'Hand';
+   const a=pos(upper),b=pos(elbow),c=pos(hand),span=norm(sub(a,b))+norm(sub(b,c));
+   const recover=smooth(-stroke*2.3),rise=Math.max(0,-stroke),pull=Math.max(0,stroke);
+   const leadIn=smooth(lead),finish=smooth(-lead);
+   const forward=.924*lead+.092*pull*pull-.22*pull*leadIn;
+   const deep=.245+.525*pull-.462*rise;
+   const x=.176+.327*rise*rise-.042*finish;
+   const dst=plus(a,mul([g*x,forward,deep],span));
+   const h=smooth(drive);
+   for(let n=0;n<3;n++)target[n]+=(dst[n]-target[n])*h;
+   const pole=[g*(1-.28*h-.59*recover*h),-.36+h*(.65+.39*pull),-.84-.226*h];
+   reach(upper,elbow,hand,target,pole);
+   const line=unit(sub(pos(hand),pos(elbow)));
+   // The hand and forearm push as a pair. Keep the thumb in and
+   // pronate at the forearm rather than twisting through the cuff.
+   const i=r.i[hand]*16;
+   const palm=mul([W[i],W[i+1],W[i+2]],-g);
+   const normal=[-g*(.07+.94*finish),-.08-pull,.28+.73*leadIn];
+   const u=unit(cross(line,palm)),w=unit(cross(line,normal));
+   const roll=Math.atan2(dot(line,cross(u,w)),Math.max(.24,dot(u,w)));
+   rot(elbow,line,roll*h*.84);
+   const aim=plus(line,mul(unit([.058*g,-pull*.84*drive,1]),.171+.074*rise*h));
+   direct(hand,hand+'Middle4',aim)
+  }
   function settleGrip716(side,grip){
    if(!sized716||norm(sub(palm(side),grip))<.001)return;
    const upper=side+'Arm',fore=side+'ForeArm';
@@ -191,7 +218,10 @@ export function actions(v,r,group){
    const g=s==='Right'?-1:1,n=s+'Hand';
    // Keep the elbow clear of the raised rod or bar before constraining the wrist.
    const grip709=v.body.island709&&curl>.73&&(fishing||mount||group.userData.ride518?.rear6812||sized716&&(scooter||group.userData.cycle682||surfStage==='atv'||surfStage==='ski'));
-   const pole=towLift!=null?[(.45-.60*towLift-.16*(1-towLift)*smooth((.92-group.scale.x)/.2))*g,-1,-.55]:
+   // The old elbow pole could become parallel to a rising forearm.
+   // Follow the grip pitch so the elbow stays on the same side.
+   const steer=towLift!=null&&(surfStage==='swim'||tide?.weight)?towLift:0;
+   const pole=towLift!=null?[(.45-.60*towLift-.16*(1-towLift)*smooth((.92-group.scale.x)/.2))*g,-1,-.55+.86*steer*steer]:
     grip709&&group.userData.stature716&&(group.userData.ride518?.rear6812||group.userData.cycle682?.passenger)?[1.25*g,-.28,-.44]:grip709&&fishing&&s==='Right'?[1.12*g,-1,-.55]:grip709&&mount?[.82*g,-1,-.93]:[.62*g,-1,-.55];
    reach(s+'Arm',s+'ForeArm',n,target,elbowPole||pole);
    if(kind==='train'||v.visitor&&group.userData.beachPose&&!group.userData.beachPose.motion?.ready){
@@ -279,12 +309,24 @@ export function actions(v,r,group){
    // without changing the grip spacing or moving the tow bar off-centre.
    const cant=tow?(swimming?.56-.10*reach:.64)+.085*(1-reach)*smooth((.94-group.scale.x)/.20):0;
    const lift=tow?(swimming?reach:0.15):null;
+   // At the waterline the dry grip tracks the moving shoulders.
+   // Move both handle targets together into the prone grip as the
+   // chest pitches forward so the scooter never changes width.
+   const shore=tow&&swimming&&surfStage==='wade'&&tide?.active?1-smooth(tide.weight/.65):0;
+   const shortReach=small&&swimming?.016*reach*smooth((.89-group.scale.x)/.17):0;
+   let dx=0,dy=0,dz=0;
+   if(shore){
+    const mid=mul(plus(pos('LeftArm'),pos('RightArm')),.5);
+    const h=small?.92:1,lean=small?smooth(mid[2]/.06)*(1-smooth((group.scale.y-.72)/.12)):0;
+    dx=mid[0]*shore;dy=(mid[1]-.167*h-1.241)*shore;
+    dz=((.496+.047*lean)*h-.443-(small?.029:.069))*shore
+   }
    const weight=k;
    k=1;
    for(const [side,sign] of both){
     if(controller&&side==='Left'&&group.userData.lead22)continue;
     const axis=controller?Y:[-sign*cos(cant),sin(cant)*forward[1],sin(cant)*forward[2]];
-    const goal=[half*sign,y,z],wrist=sub(goal,mul(forward,.085));
+    const goal=[half*sign+dx,y+dy-shortReach,z+dz],wrist=sub(goal,mul(forward,.085));
     arm(side,wrist,forward,1.37,axis,lift);
     arm(side,plus(wrist,sub(goal,palm(side))),forward,1.37,axis,lift);
     if(tow){
@@ -1374,8 +1416,11 @@ export function actions(v,r,group){
     const y=1.29+drive*.63*lead+scull*(-.12+.08*lead);
     const z=.19+drive*((swim?.415:.34)*stroke-.157)+.24*scull*stroke;
     if(!scooter){
-     reach(base,side+'ForeArm',hand,[x,y,z],[g,-.36,-.84]);
-     direct(hand,hand+'Middle4',[.12*g,.85*lead*drive,.98-.44*stroke])
+     if(swim&&v.body.island709)swimArm(side,g,drive,stroke,lead,[x,y,z]);
+     else{
+      reach(base,side+'ForeArm',hand,[x,y,z],[g,-.36,-.84]);
+      direct(hand,hand+'Middle4',[.12*g,.85*lead*drive,.98-.44*stroke])
+     }
     }
     const kick=g*sin(cycle*2);
     rot(side+'UpLeg',X,swim?.23*kick*drive-.085+scull*(.20*g*sin(cycle)-.23):.075+.052*kick);
