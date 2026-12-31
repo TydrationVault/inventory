@@ -1,3 +1,4 @@
+import {colorSource} from './dropper.js';
 import {loadAppearance} from './avatars/load702.js';
 import {flyover46,speak46} from './flyover46.js';
 import {tech42 as buildTech42} from './tech42.js';
@@ -1983,6 +1984,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))
    fitting517=previewFrames;
   const canvas=renderer.domElement;canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none';root.append(canvas);
+  colorSource(renderer,scene,cam,'Around me');
   if(mobile()||fitting517)
    recovering517=watchGraphics517(canvas,signal,fail,()=>size(true),()=>streetShop17,renderer.getContext());
   else canvas.addEventListener('webglcontextlost',()=>fail(Error('Graphics context lost. Please retry.')),{signal});

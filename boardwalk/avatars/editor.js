@@ -1,3 +1,4 @@
+import {colorSource,dropper} from '../dropper.js';
 import * as T from '../three.js?v=18a1fb25';
 import {person,dispose} from './scene703.js';
 import {builds} from './builds.js';
@@ -107,7 +108,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
    <div data-panel="beard" hidden></div>
    <div data-panel="skin" hidden></div>
    <div data-panel="colors" hidden>
-    ${colors.map(([k,name])=>`<div data-color="${k}"><label>${name}<input type="color" aria-label="${name} color"></label><button data-original>Original</button><div class="e70-shades" role="group" aria-label="${name} swatches">${chips(k)}</div></div>`).join('')}
+    ${colors.map(([k,name])=>`<div data-color="${k}"><label>${name}<input type="color" aria-label="${name} color"></label><button data-picker aria-label="Pick ${name} color from screen">Pick</button><button data-original>Original</button><div class="e70-shades" role="group" aria-label="${name} swatches">${chips(k)}</div></div>`).join('')}
    </div>
    <p class="e70-help"></p>
   </div>
@@ -339,6 +340,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
     for(const [c,w,p] of [[0xfff0d7,2.05,[-3,4,3.6]],[0xbddaff,1.64,[3,2,-2]],[0xf6ffff,.56,[1,1,2]]]){
      const lamp=new T.DirectionalLight(c,w);lamp.position.set(...p);scene.add(lamp)
     }
+    colorSource(renderer,scene,cam,'Avatar');
     observer.observe(stage);
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(animate)
    }
@@ -392,6 +394,8 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
  for(const row of all('[data-color]')){
   const inp=row.querySelector('input'),k=row.dataset.color;
   inp.oninput=()=>revise({...looks[active],[k]:inp.value},inp);
+  const pick=row.querySelector('[data-picker]');
+  pick.onclick=()=>dropper(pick,col=>revise({...looks[active],[k]:col}));
   row.querySelector('[data-original]').onclick=()=>{const next={...looks[active]};delete next[k];revise(next)};
   for(const b of row.querySelectorAll('[data-tone]'))b.onclick=()=>revise({...looks[active],[k]:b.dataset.tone})
  }
@@ -403,7 +407,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
  $('[data-zoom=fit]').onclick=()=>{spin=0;manual=false;view()};
  // A tap, or disabling the last Undo, can leave WebKit focused on the page.
  document.addEventListener('keydown',e=>{
-  if(!dlg.open||active==='classic'||saving||e.shiftKey||e.altKey||e.isComposing||!e.ctrlKey&&!e.metaKey)return;
+  if(!dlg.open||document.getElementById('bwDrop729')||active==='classic'||saving||e.shiftKey||e.altKey||e.isComposing||!e.ctrlKey&&!e.metaKey)return;
   if(e.key.toLowerCase()!=='z'&&e.code!=='KeyZ')return;
   if(e.target!==document.body&&!dlg.contains(e.target))return;
   e.preventDefault();e.stopPropagation();if(!e.repeat)undo.click()
@@ -450,6 +454,13 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
   requestAnimationFrame(gamepad);
   const dt=Math.min(.05,(t-padTime)/1000);padTime=t;
   const pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);if(!pad||saving)return;
+  const picker=document.getElementById('bwDrop729');
+  if(picker){
+   const press=[0,1].find(i=>pad.buttons[i]?.pressed)??-1;
+   if(press===1&&prev!==1)picker.querySelector('button:last-child')?.click();
+   if(press===0&&prev!==0&&picker.contains(document.activeElement))document.activeElement.click();
+   prev=press;return
+  }
   if(actor&&active!=='classic'&&!document.hidden){
    const [x,y]=cameraStick(pad.axes,typeof deadzone==='function'?deadzone():deadzone);
    const trigger=v=>v>.16?(v-.16)/.84:0;

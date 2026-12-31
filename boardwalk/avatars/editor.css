@@ -203,7 +203,10 @@ html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3
 #bwEditor70 .e70-feature .e70-picture{margin-bottom:15px;width:68px;height:68px;border-radius:13px}
 #bwEditor70 .e70-feature .e70-bounds{gap:5px}
 #bwEditor70 .e70-feature .e70-bounds span:last-child{text-align:right}
-#bwEditor70 [data-color]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+#bwEditor70 [data-color]{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+#bwEditor70 [data-color] [data-picker]{color:#8fffe5}
+#bwEditor70 [data-color] button:not([data-tone]){min-height:44px;padding-inline:9px}
+@media(max-width:360px){#bwEditor70 [data-color] label{font-size:14px}#bwEditor70 [data-color] input{width:45px;min-width:44px}#bwEditor70 [data-color] button:not([data-tone]){padding-inline:6px;font-size:14px}}
 #bwEditor70 .e70-shades{display:flex;align-items:center;grid-column:1/-1;flex-wrap:wrap;gap:3px 4px}
 #bwEditor70 [data-tone]{display:grid;place-items:center;width:44px;height:44px;border:0;padding:2px;border-radius:50%;background:transparent;box-shadow:none}
 #bwEditor70 [data-tone]::before{content:"";width:32px;height:32px;border-radius:50%;background:var(--tone);border:1px solid #fff7}

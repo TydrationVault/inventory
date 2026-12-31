@@ -1,3 +1,4 @@
+import {colorSource,dropper} from './dropper.js';
 import {mobile} from './coast-performance.js';
 import {finish34,tier34,sparks34} from './pbr34.js';
 import {swap34,hasModel34,dropModel34,modelsReady34} from './models34.js';
@@ -26,7 +27,10 @@ export function palette19(node,p,initial,change){
  const options=Object.keys(swatches).slice(0,12);
  if(!options.includes(p.color))options[2]=p.color;
  const label=make('b','dyeName19'),chips=make('div','swatches');
- node.append(label,chips);
+ const head=make('div',''),copy=button('Pick color',()=>dropper(copy,update));
+ head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:4px';
+ copy.style.cssText='font-size:15px;padding:6px 12px;min-height:44px';
+ head.append(label,copy);node.append(head,chips);
  let [h,s,v]=hsv(initial),value=initial;
  const spot=make('i',''),wheel=make('div','wheel19'),channels=[];
  function update(col,manual=false){
@@ -74,6 +78,7 @@ function studio(){
  const key=new T.DirectionalLight(0xffeedc,2.05),rim=new T.DirectionalLight(0xb5faff,1.28);
  key.position.set(-2,4,4);rim.position.set(2,3,-2);scene.add(key,rim,new T.HemisphereLight(0xf9faff,0xe8e6ff,1.85));
  const canvas=renderer.domElement;
+ colorSource(renderer,scene,cam,'Preview');
  let obj,cy=0,radius=1,height=1;
  function set(g,dimensions){
   if(obj)scene.remove(obj);obj=g;scene.add(g);
