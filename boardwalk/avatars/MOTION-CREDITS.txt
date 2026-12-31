@@ -11,7 +11,7 @@ Bruce Hahne prepared the MotionBuilder BVH conversion (2010), with no additional
 https://github.com/una-dinosauria/cmu-mocap/blob/master/READMEFIRST.txt
 https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/READMEFIRST.txt
 
-The supplied FBX files provide the walk cycle and the lower-body running stride. Their contact timing and root travel were fitted separately to each shoe mesh. Free palms and finger spacing were fitted to the knuckles on the two supplied rigs. The following captures are from CMU. Frame ranges count the initial T pose as frame 0.
+The supplied FBX files provide the walk cycle and the lower-body running stride. Their contact timing and root travel were fitted separately to each shoe mesh. Free palms and finger spacing were fitted to the knuckles on the two supplied rigs. Locomotion includes per-body shoulder and hip rotation, arm arcs and a two-link leg fit to preserve source footfalls. Idle includes a narrower planted stance, breathing and head movement. The following captures are from CMU. Frame ranges count the initial T pose as frame 0.
 
 Run • Steady run, 09_06, central cycle around frames 24–113 with overlapping ends. The captured torso, shoulder and arm motion was synchronized to the fitted leg stride. Elbow flexion, finger curl, palm alignment and jacket clearance were adjusted for each avatar.
 https://github.com/una-dinosauria/cmu-mocap/blob/master/data/009/09_06.bvh
@@ -25,8 +25,19 @@ https://github.com/una-dinosauria/cmu-mocap/blob/master/data/141/141_16.bvh
 Throw • Throw, 113_24, 157–493, grip fitted to a 67 mm ball
 https://github.com/una-dinosauria/cmu-mocap/blob/master/data/113/113_24.bvh
 
-Jump • Jumping Heights, 143_06, 216–318, takeoff and landing
-https://github.com/una-dinosauria/cmu-mocap/blob/master/data/143/143_06.bvh
+Standing jump • CMU 16_03 high jump, frames 111–310. The ankle and knee tuck also uses 16_09, 269–393. Two-handed arm drive from 75_15, 813–877.
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/016/16_03.bvh
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/016/16_09.bvh
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/075/75_15.bvh
+
+Walking jump • CMU 133_03 walk jump, 693–845. The knee tuck also uses 16_09, 269–393, and the arm swing uses 75_03, 75–143.
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/133/133_03.bvh
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/075/75_03.bvh
+
+Running jump • CMU 127_26 run jump over, 41–160. The leading knee and both arms use the same capture with separate timing.
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/127/127_26.bvh
+
+All three jumps were retargeted to the supplied rigs. Contact height uses the skinned sneaker sole. The world supplies translation. Arm clearance, hand posture and landing transitions are fitted for each body.
 
 Pet • Kneeling to comfort a second performer, 23_03, 1–663, adjusted for a dog's head using an arm contact constraint
 https://github.com/una-dinosauria/cmu-mocap/blob/master/data/023/23_03.bvh
@@ -53,8 +64,3 @@ Sit • Sit down and stretch, 114_16, 306–829, stops in a floor-seated pose
 https://github.com/una-dinosauria/cmu-mocap/blob/master/data/114/114_16.bvh
 
 The clips are cropped, retimed, filtered and retargeted to the two supplied skeletons. Finger shapes, hand contacts and floor contacts are fitted because the original capture does not provide full finger articulation.
-
-Grab3D CC0 character sources with walk and run
-https://grab3d.com/models/characters/man/
-https://grab3d.com/models/characters/woman/
-https://creativecommons.org/publicdomain/zero/1.0/

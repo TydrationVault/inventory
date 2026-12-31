@@ -7,7 +7,7 @@ import {emotes} from '../social.js?v=95408f1d';
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x)),V=()=>new T.Vector3();
 const models=new Map(),motion=new Map();
 const failedFiles=new Set(),pendingParts=new Map();
-const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=702':'?a=70a'),import.meta.url).href;
+const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=704':'?a=70a'),import.meta.url).href;
 function part(name,normal){
  let pending=pendingParts.get(name);
  if(pending?.then)return pending;
@@ -132,7 +132,7 @@ export async function createAvatar(avatar,signal){
   actions[clip.name]={tracks,duration:clip.duration}
  }
  const q=new T.Quaternion(),v=V(),probe=V(),palm=V().fromArray(handSocket);
- const seat=new T.Matrix4(),local=new T.Matrix4(),floor=new T.Vector3();
+ const seat=new T.Matrix4();
  let gear,pair,closed=false;
  const hair=spec.hair===1?1:0,items=avatar.city17||[];
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
@@ -157,6 +157,9 @@ export async function createAvatar(avatar,signal){
  group.userData.avatar70=body;
  const data=group.userData;
  let phase=0,time=0,current='',previous=0,fade=0,outgoing=null;
+ let cross=.14,leap='jump',arc=0;
+ // Capture the actually displayed pose, including interrupted blends.
+ const frozen=base.map(([b])=>[b,b.quaternion.clone()]),origin=V();
  let emote,age=0,airborne=false,land=0,mode='idle',toss=-1,lastStep=0;
  function sample(action,p,w){
   const a=actions[action],at=a.duration*clamp(p);
@@ -174,12 +177,32 @@ export async function createAvatar(avatar,signal){
   if(toss>=0){toss+=dt;if(toss>=actions.throw.duration)toss=-1}
   const moving=speed>.14,run=speed>2.92;
   let action=moving?(run?'run':'walk'):'idle',p;
-  if(airborne&&!air?.flying)land=.48;
+  const wasFlying=airborne;
+  if(wasFlying&&!air?.flying)land=.30;
   airborne=!!air?.flying;
   if(airborne){
-   action='jump';p=(.4+.65*clamp((air.age||0)/1.097))/1.7
+   if(!wasFlying||air.prep704>0&&land>0){
+    leap=run?'jumpRun':moving?'jumpWalk':'jump';arc=0;land=0
+   }
+   action=leap;
+   // The capture has no trajectory. Match its lift, apex and reach to
+   // the active flight, accounting for boosts, stairs and low ceilings.
+   if(air.prep704>0){
+    p=.20*(1-air.prep704/air.ready704)/1.60
+   }else{
+    const age=air.age||0,vy=air.v||0,lift=air.lift||0;
+    const left=(vy+Math.sqrt(vy*vy+26.8*lift))/13.4;
+    const clock=age/1.097;
+    const portion=Number.isFinite(air.v)&&air.ready704>0?
+     (vy>0?.5*age/Math.max(.001,age+vy/13.4):Math.max(.5,age/Math.max(.001,age+left))):clock;
+    arc=Math.max(arc,clamp(portion));
+    p=(.2+1.10*arc)/1.60
+   }
   }else if(land>0){
-   action='jump';land=Math.max(0,land-dt);p=1-land/.48*(.65/1.7)
+   action=leap;
+   land=Math.max(0,land-dt);
+   p=1-land/1.60;
+   if(!land)phase=run?.56:.5
   }else if(toss>=0){action='throw';p=(releaseFrame?1.6:toss)/actions.throw.duration}
   else if(data.pet70&&actions.pet){action='pet';p=clamp(data.pet70.age/2.1)}
   else if(typeof emote==='string'&&Object.hasOwn(emotes,emote)&&actions[emote]){
@@ -193,30 +216,32 @@ export async function createAvatar(avatar,signal){
     p=phase
    }
   }
-  if(action!==current){
-   outgoing=current?{key:current,p:previous}:null;fade=outgoing?.14:0;current=action
+  if(action!==current||airborne&&!wasFlying){
+   // The baked recovery ends exactly on the incoming stride. A second
+   // grounded crossfade here would pull a suspended running foot down.
+   const joined=previous===1&&((current==='jumpWalk'&&action==='walk')||(current==='jumpRun'&&action==='run'));
+   outgoing=current&&!joined?{key:current==='jumpRun'&&previous===1?'run':current,p:current==='jumpRun'&&previous===1?.56:previous}:null;
+   cross=airborne?(air.prep704>0?.078:.125):current.startsWith('jump')?.095:action==='idle'?.205:.155;
+   if(outgoing){
+    for(const [b,rot] of frozen)rot.copy(b.quaternion);
+    origin.copy(bones.Hips.position)
+   }
+   fade=outgoing?cross:0;current=action
   }
   previous=p;
   for(const [b,pos,rot] of base){b.position.copy(pos);b.quaternion.copy(rot)}
   fade=Math.max(0,fade-dt);
-  const mix=fade?T.MathUtils.smoothstep(1-fade/.14,0,1):1;
-  if(mix<1)sample(outgoing.key,outgoing.p,1);
-  sample(action,p,mix);
+  const mix=fade?T.MathUtils.smoothstep(1-fade/cross,0,1):1;
+  sample(action,p,1);
+  if(mix<1){
+   for(const [b,rot] of frozen)b.quaternion.slerp(rot,1-mix);
+   bones.Hips.position.lerp(origin,1-mix)
+  }
   for(const [b,off] of arms)b.position.addScaledVector(off,shoulders);
   const step={time,dt,speed,action,progress:p,shoulders,hair,items,tech:data.tech42};
   gear?.pose?.(step);
   group.updateWorldMatrix(true,true);
-  if(mix<1)levelTransition(group,man,bones.Hips,outgoing,action,p,mix);
-  // World physics already lifts the pivot. Remove capture-space height once.
-  if(airborne&&action==='jump'){
-   local.copy(group.matrixWorld).invert();
-   let min=Infinity;
-   for(const name of ['LeftFoot','RightFoot','LeftToeBase','RightToeBase']){
-    const b=bones[name];if(b)min=Math.min(min,floor.setFromMatrixPosition(b.matrixWorld).applyMatrix4(local).y)
-   }
-   if(Number.isFinite(min))bones.Hips.position.y-=Math.max(0,min-.055);
-   bones.Hips.updateWorldMatrix(false,true)
-  }
+  if(mix<1&&(!airborne||air?.prep704>0))levelTransition(group,man,bones.Hips,outgoing,action,p,mix);
   if(action==='pet'&&data.pet70){
    followPet(group,bones,group.worldToLocal(probe.copy(data.pet70.target)),p)
   }
@@ -242,10 +267,10 @@ export async function createAvatar(avatar,signal){
  const actor={group,bones,man,dispose,height,clearance:height+.095,voice153:avatar.voice22||body,update,far70:far,
   setShoulders(n){shoulders=clamp(n,-100,100)/100;update(0,0)},
   act(kind,t){emote=kind;age=Number(t)||0},surf(kind){mode=kind},
-  state702:()=>({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep}),
+  state702:()=>({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc}),
   resume702(s){
    if(!s)return;
-   ({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep}=s);
+   ({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc}=s);
    if(actions[current]){
     sample(current,previous,1);
     for(const [b,off] of arms)b.position.addScaledVector(off,shoulders);

@@ -412,9 +412,9 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
   // The sampled jacket already includes pose and shoulder deformation.
   let clearance=0;
   for(const p of rear)clearance=Math.max(clearance,tmp.subVectors(P,p).dot(N));
-  const run=action==='run',walk=action==='walk',jump=action==='jump';
-  // Tension the load during locomotion. Leave bends, emotes and jumps free.
-  const target=bag&&(run||walk)?1:0;
+  const run=action==='run',walk=action==='walk',jump=action.startsWith('jump');
+  // Tension the load during locomotion. Keep the same tension through takeoff and landing.
+  const target=bag&&(run||walk||jump)?1:0;
   braced=fresh?target:braced+(target-braced)*(1-Math.exp((target?-46:-26)*dt));
   P.addScaledVector(N,-(d*.5*fit+.016-.004*braced+clearance));
   q.setFromRotationMatrix(orientation.makeBasis(X,U,N));
@@ -428,7 +428,7 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
    velocity.copy(sample);last.copy(P)
   }
   const stride=Math.sin(tau*progress),step=Math.cos(2*tau*progress);
-  const j=jump?-.005*bell(progress,.21,.046)+.030*bell(progress,.443,.164)-.017*bell(progress,.627,.042):0;
+  const j=jump?-.002*bell(progress,.065,.04)+.008*bell(progress,.465,.19)-.005*bell(progress,.87,.048):0;
   const pace=speed>0?clamp(speed/(run?5.3125:2.65),.4,1.14):1;
   const bounce=(run?.0055:walk?.0021:0)*pace;
   const rise=j+(bounce*step-clamp(accel.y,-14,14)*.00046)*(1-.63*braced);

@@ -104,13 +104,23 @@ const GLIDE=1.524,GLIDE_TIME=2*TAKEOFF/GRAVITY;
 const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Tidal Sovereign Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(name)?name:false;
 function hasCape(wear){return !!cloth152(wear?.back)||wear?.back==='Cape of Stars'}
 function jumpState(y){return {y,v:0,lift:0,age:0,flying:false,land:0}}
-function beginJump(air,up=false){
+function beginJump(air,up=false,actor){
  if(air.flying)return false;
+ // Compress on the ground before pushing off. Leave Classic, rides,
+ // ledge falls and water physics on their existing paths.
+ const speed=actor?.speed||0;
+ air.ready704=air.prep704=actor?.model?.group?.userData?.avatar70?
+  (speed>2.92?.10:speed>.14?.125:.16):0;
  air.v=TAKEOFF*(up?Math.sqrt(1.25):1);air.flying=true;air.age=air.land=0;return true
 }
 function integrateJump(air,dt,floor,ceiling){
  air.land=Math.max(0,air.land-dt);
  if(!air.flying){air.y=floor;air.lift=0;return false}
+ if(air.prep704>0){
+  const used=Math.min(dt,air.prep704);
+  air.prep704-=used;dt-=used;air.y=floor;air.lift=0;
+  if(!dt)return false
+ }
  air.age+=dt;
  air.y+=air.v*dt-.5*GRAVITY*dt*dt;air.v-=GRAVITY*dt;
  if(air.y>ceiling){air.y=ceiling;air.v=Math.min(0,air.v)}
@@ -728,7 +738,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   }
   if(!rec.h29&&!isRide12(rec.sea)&&validJump(p.jump)){
    // First sample is only a baseline. Repeated packets cannot restart a jump.
-   if(rec.counter!==null&&rec.counter!==p.jump)beginJump(rec.air,town?.bar?.jump(rec.id));
+   if(rec.counter!==null&&rec.counter!==p.jump)beginJump(rec.air,town?.bar?.jump(rec.id),rec);
    rec.counter=p.jump
   }
   if(p.username&&rec.username!==String(p.username).slice(0,36)){
@@ -1025,7 +1035,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   // Leaving a bench or low rail is a short fall. Stairs keep their
   // continuous ramp, and the airborne capsule never snaps to a lower top.
   if(!motion29&&!riding&&!passenger&&!a.air.flying&&(a.air.onProp?a.air.y>floor[0]+.12:a.air.y>floor[0]+.28)&&!wet&&!arc&&!pool&&!edgeY){
-   a.air.flying=true;a.air.v=a.air.age=a.air.land=0
+   a.air.flying=true;a.air.prep704=a.air.ready704=a.air.v=a.air.age=a.air.land=0
   }
   a.air.onProp=!!floor[2];
   const overhead=floor[2]?floor[0]-((outside?street.surface:surface)(p.x,p.z,p.y)?.[0]??floor[0]):0;
@@ -1405,7 +1415,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }
    const oldX=m.x,oldZ=m.z;
    const pool=room?.deck20,swimming=!!pool?.wet(m),climbing=!!pool?.climbing,poolY=m.y;
-   const tookOff=!hover29&&!swimming&&!climbing&&!surf.wet&&surf.pose==='idle'&&!paused&&jump&&!player.air.land&&headroom(m.x,m.z,m.y)+(surface(m.x,m.z,m.y)?.[0]??m.y)>m.y+player.model.clearance+.08&&beginJump(player.air,town?.bar?.active()==='sunset');
+   const tookOff=!hover29&&!swimming&&!climbing&&!surf.wet&&surf.pose==='idle'&&!paused&&jump&&!player.air.land&&headroom(m.x,m.z,m.y)+(surface(m.x,m.z,m.y)?.[0]??m.y)>m.y+player.model.clearance+.08&&beginJump(player.air,town?.bar?.active()==='sunset',player);
    // A normal street hop needs enough clearance for the high shuttle
    // roof. Leave jumps over props, arena seats, decks and water unchanged.
    if(tookOff&&car21&&m.z< -17.95&&m.z> -27.15&&m.y<.1)
@@ -1420,7 +1430,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     air.glide=ready
    }
    if(!air.flying||!ready)air.glide=false;
-   const boost=air.glide?GLIDE*Math.min(dt,Math.max(0,GLIDE_TIME-air.age))/GLIDE_TIME:0;
+   const boost=air.glide?GLIDE*Math.min(Math.max(0,dt-(air.prep704||0)),Math.max(0,GLIDE_TIME-air.age))/GLIDE_TIME:0;
    const beforeDepth=surf.sea.depth;
    let strokeSpeed65=0;
    if(surf.pose==='paddle'&&!surf.patrol.riding&&player.model?.group){
