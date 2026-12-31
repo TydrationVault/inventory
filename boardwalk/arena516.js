@@ -1638,11 +1638,42 @@ export function arenaFacade(env){
   env.audio?.arena516?.('hall');scores()
  }
  function fight(){if(!inside)return;fightLens=0;hide();stage.clear();retire(podium?.id);podium=null;openId="";fighting=true;env.audio?.arena516?.('fight');doc.classList.add('acombat516');eye=null;hall.masks.visible=true}
+ function report737(error,phase){
+  if(!signal.aborted)try{env.onFault?.('mission',error,'arena_'+phase)}catch{}
+ }
+ function safely737(fn){
+  try{fn()}catch(error){report737(error,'release')}
+ }
+ function recover737(error,phase){
+  report737(error,phase);
+  if(phase==='frame')safely737(()=>renderer.resetState?.());
+  if(arrival){
+   const entry=arrival;arrival=null;
+   safely737(()=>{player.pivot.position.copy(entry.origin);player.pivot.rotation.y=entry.yaw});
+   safely737(()=>holdDoor(false))
+  }else if(observer){
+   safely737(()=>env.endObserver737?.());
+   safely737(stopObserving);
+   return inside
+  }else if(inside){
+   // Fighters render on a separate canvas. Retry the backdrop next
+   // frame without ending, restarting or settling a live bout.
+   if(phase==='frame'&&(fighting||api?.run))return true;
+   leave(true)
+  }else if(phase==='frame')return false;
+  safely737(()=>env.notice?.('The Arena was interrupted. You can try again.'));
+  return false
+ }
  function leave(force=false){
   if(!inside||(!force&&(fighting||observer)))return;
   refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
-  release();clearCup657();sipStart657=0;stands?.close();stands=null;env.audio?.arena516?.('');doc.classList.remove('ah516','acombat516');
-  api.leave();layer?.remove();stage?.clear();hall.releaseFans();env.discover22?.release?.();free(hall.room);models.clear();
+  // A failed effect must not keep the shell input lock or overlay.
+  safely737(release);safely737(clearCup657);sipStart657=0;
+  safely737(()=>stands?.close());stands=null;safely737(()=>env.audio?.arena516?.(''));
+  doc.classList.remove('ah516','acombat516');
+  safely737(()=>api.leave());layer?.remove();safely737(()=>stage?.clear());
+  safely737(()=>hall.releaseFans());safely737(()=>env.discover22?.release?.());
+  safely737(()=>free(hall.room));models.clear();
   window.dispatchEvent(new CustomEvent('boardwalk-hall-change',{detail:{inside:false}}));
   // The stage closure owns the mount and its entire parent scene.
   stage=local=hall=null;calls++
@@ -2264,6 +2295,10 @@ export function arenaFacade(env){
  }
  function enterHall(){
   if(inside||ended||!api)return;
+  try{buildHall737()}catch(error){recover737(error,'entry')}
+ }
+ function buildHall737(){
+  if(!api.H)throw new Error('Arena renderer unavailable');
   mood=0;lastBeat='';actedAt=0;hall=bowl();inside=true;build();api.start();doc.classList.add('ah516');
   stage=spectator(hall,api,camera);
   window.dispatchEvent(new CustomEvent('boardwalk-hall-change',{detail:{inside:true}}));
@@ -2360,7 +2395,7 @@ export function arenaFacade(env){
   const p=local.pivot.position,aspect=env.root.clientWidth/env.root.clientHeight||innerWidth/innerHeight;
   camera.aspect=aspect;camera.fov=58;camera.near=.07;
   if(battle&&eye){
-   const ratio=(api.run?.v?.canvas.clientHeight||innerHeight*.81)/innerHeight;
+   const ratio=(api.run?.v?.canvas?.clientHeight||innerHeight*.81)/innerHeight;
    camera.fov=fov;camera.aspect=aspect/ratio;
    camera.position.fromArray(eye).multiplyScalar(scale);camera.position.y+=deck;goal.fromArray(focus).multiplyScalar(scale);goal.y+=deck;
    // Cover the full projected diagonal and an off-centre fight. The
@@ -2467,6 +2502,9 @@ export function arenaFacade(env){
   camera.lookAt(goal);camera.updateProjectionMatrix()
  }
  function tick(time,dt){
+  try{return frame737(time,dt)}catch(error){return recover737(error,'frame')}
+ }
+ function frame737(time,dt){
   const now=performance.now();
   for(const [id,o] of peers){
    const a=others.get(id);
@@ -2588,7 +2626,9 @@ export function arenaFacade(env){
   const k='arenaResume516:'+api?.user, r=JSON.parse(sessionStorage.getItem(k));if(r)sessionStorage.removeItem(k);
   if(r&&Date.now()-r.time<1800000)setTimeout(async()=>{
    if(ended||inside||!api||api.busy())return;start();
-   if(r.training){await api.roster();if(!ended&&inside&&!fighting)hint("Return to Coach Rook and select your hero to resume AI training.")}
+   if(r.training){
+    try{await api.roster()}catch(error){if(!ended&&inside)report737(error,'roster');return}
+    if(!ended&&inside&&!fighting)hint("Return to Coach Rook and select your hero to resume AI training.")}
   },1400)
  }catch{}
  function voiceRange(id){
