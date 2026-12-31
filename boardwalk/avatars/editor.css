@@ -82,8 +82,8 @@ html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3
 #bwEditor70 .e70-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:18px}
 #bwEditor70 .e70-presets button{border-radius:13px;padding:3px;font-size:15px}
 #bwEditor70 button{font-size:16px;min-height:44px;line-height:1.18;padding:5px 8px;touch-action:manipulation}
-#bwEditor70 [data-tabs]{background:#061f35;border-radius:14px;padding:3px;gap:3px}
-#bwEditor70 [data-tabs] button{border:none;background:transparent;box-shadow:none;color:#bed4df;border-radius:11px}
+#bwEditor70 [data-tabs]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#061f35;border-radius:14px;padding:3px;gap:3px}
+#bwEditor70 [data-tabs] button{padding-inline:3px;border:none;background:transparent;box-shadow:none;color:#bed4df;border-radius:11px}
 #bwEditor70 [data-tabs] button[aria-pressed=true]{background:#70f6df;color:#04283b}
 #bwEditor70 .e70-slider{margin:0 0 15px;font-size:16px}
 #bwEditor70 [data-key]{height:42px}
@@ -117,4 +117,15 @@ html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3
 }
 @media(min-width:721px) and (max-height:660px) and (min-aspect-ratio:4/5){
  #bwEditor70 .edit70{grid-template-rows:minmax(0,1fr)}
+}
+
+#bwEditor70 [data-panel=face] .e70-bounds{font-size:14px;color:#c2dae2;gap:8px}
+#bwEditor70 [data-panel=face] .e70-bounds span:last-child{text-align:right}
+#bwEditor70 [data-panel=face] .e70-slider{margin-bottom:24px}
+#bwEditor70 [data-panel=face] .e70-slider:last-child{margin-bottom:6px}
+#bwEditor70 [data-key]{scroll-margin-block:30px}
+#bwEditor70 [data-key]:focus-visible{outline-offset:-1px;border-radius:9px}
+#bwEditor70 [data-panel=face] [data-key]{height:44px}
+@media(max-height:660px){
+ #bwEditor70 [data-panel=face] .e70-slider{margin-bottom:12px}
 }

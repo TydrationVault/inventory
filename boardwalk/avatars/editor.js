@@ -2,6 +2,16 @@ import * as T from '../three.js?v=18a1fb25';
 import {person,dispose} from './scene703.js';
 import {builds} from './builds.js';
 const dimensions=['build','muscle','height','shoulders','chest','arms','waist','hips','legs'];
+const face=[
+ ['faceShape','Face shape','Rounder','Longer'],
+ ['jaw','Jaw width','Narrower','Wider'],
+ ['cheeks','Cheek fullness','Slimmer','Fuller'],
+ ['nose','Nose projection','Closer to face','Farther out'],
+ ['eyes','Eye spacing','Closer together','Farther apart'],
+ ['eyebrows','Eyebrow height','Lower','Higher'],
+ ['lips','Mouth width','Narrower','Wider'],
+ ['ears','Ear position','Closer to head','Farther out']
+];
 const colors=[
  ['skinColor','Skin','#db9c78'],['hairColor','Hair','#51332a'],['browColor','Eyebrows','#4d3028'],
  ['beardColor','Beard','#4a3129'],['eyeColor','Eyes','#574337']
@@ -9,6 +19,10 @@ const colors=[
 const limits={build:['Slim','Full'],muscle:['Soft','Strong'],height:['Shorter','Taller']};
 const label=k=>k[0].toUpperCase()+k.slice(1);
 const title=(key,n)=>key==='height'?Math.round(100+.15*n)+'%':String(n);
+function slider(key,name,[low,high]=[]){
+ const ends=low?`<span class="e70-bounds" id="bounds70-${key}"><span>${low}</span><span>${high}</span></span>`:'';
+ return `<label class="e70-slider">${name} <output></output><input data-key="${key}" type="range" min="-100" step="1" max="100" aria-label="${name}"${low?' aria-describedby="bounds70-'+key+'"':''}>${ends}</label>`
+}
 let current;
 export function edit({body,avatar,city17,wear,save,light}){
  if(current)return current;
@@ -23,11 +37,14 @@ export function edit({body,avatar,city17,wear,save,light}){
  <section>
   <h1 id="editTitle70">Edit Your Avatar</h1>
   <div class="e70-line" data-body aria-label="Avatar"><button value="male">Male</button><button value="female">Female</button><button value="classic">Classic</button></div>
-  <div class="e70-line" data-tabs><button data-tab="build">Build</button><button data-tab="hair">Hair</button><button data-tab="colors">Colors</button></div>
+  <div class="e70-line" data-tabs role="group" aria-label="Appearance"><button data-tab="build">Build</button><button data-tab="face">Face</button><button data-tab="hair">Hair</button><button data-tab="colors">Colors</button></div>
   <div class="e70-options">
    <div data-panel="build">
     <div class="e70-presets">${builds.map((b,i)=>`<button data-build="${i}">${b.name}</button>`).join('')}</div>
-    ${dimensions.map((key,i)=>`${i===3?'<h2>Fine-tune</h2>':''}<label class="e70-slider">${label(key)} <output></output><input data-key="${key}" type="range" min="-100" step="1" max="100" aria-label="${label(key)}">${limits[key]?`<span class="e70-bounds"><span>${limits[key][0]}</span><span>${limits[key][1]}</span></span>`:''}</label>`).join('')}
+    ${dimensions.map((key,i)=>(i===3?'<h2>Fine-tune</h2>':'')+slider(key,label(key),limits[key])).join('')}
+   </div>
+   <div data-panel="face" hidden>
+    ${face.map(([key,name,low,high])=>slider(key,name,[low,high])).join('')}
    </div>
    <div data-panel="hair" hidden><h2>Hairstyle</h2><div class="e70-line" data-hair><button value="0">Original</button><button value="1">Longer</button></div></div>
    <div data-panel="colors" hidden>
@@ -41,7 +58,7 @@ export function edit({body,avatar,city17,wear,save,light}){
  </section></div>`;
  const $=s=>dlg.querySelector(s),all=s=>[...dlg.querySelectorAll(s)];
  const stage=$('.e70-stage'),img=$('img'),status=$('[role=status]'),retry=$('[data-retry]'),apply=$('[data-save]');
- const fresh=()=>({hair:0,...Object.fromEntries(dimensions.map(k=>[k,0]))});
+ const fresh=()=>({hair:0,...Object.fromEntries([...dimensions,...face.map(([key])=>key)].map(k=>[k,0]))});
  const spec=avatar.island70,looks={male:fresh(),female:fresh(),classic:{}};
  let tab='build',pending,watch,restart,dirty=0;
  if(spec&&looks[spec.body])Object.assign(looks[spec.body],spec);
@@ -73,7 +90,7 @@ export function edit({body,avatar,city17,wear,save,light}){
   renderer.setSize(w*d,h*d,false);
   const height=active==='classic'?Math.max(actor.clearance||0,actor.height):active==='female'?1.99:2.11,fov=26;
   cam.aspect=w/h;cam.updateProjectionMatrix();
-  const close=tab==='colors'&&active!=='classic',focus=close?actor.height*.881:height*.49;
+  const close=(tab==='face'||tab==='colors')&&active!=='classic',focus=close?actor.height*.881:height*.49;
   const dist=Math.max(close?.66:height*1.13,(close?.62:1.26)/cam.aspect)/(2*Math.tan(fov*Math.PI/360));
   cam.position.set(0,focus+(close?.008:.052),dist);cam.lookAt(0,focus,0);draw()
  }

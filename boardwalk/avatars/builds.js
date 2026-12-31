@@ -40,9 +40,11 @@ function fields(body,spec){
  const occlusion=Math.max(mid,seat*.91,ribs)+(female?.047:.062)*arm;
  const spread=occlusion*(female?.88:occlusion>0?.694:.83);
  const outward=clamp(spread+stride*(1-clamp((female?7.9:5.5)*occlusion,0,.50)),female?-.035:-.042,female?.080:.081);
- const key=[b,m,c,a,w,h,l].join(',');
- return {female,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
-  scale:1+n('height')*.15,armOffset:outward-stride,key,neutral:!b&&!m&&!c&&!a&&!w&&!h&&!l}
+ const faceShape=n('faceShape'),jaw=n('jaw'),cheeks=n('cheeks'),nose=n('nose'),eyes=n('eyes'),eyebrows=n('eyebrows'),lips=n('lips'),ears=n('ears');
+ const faceActive=!!(faceShape||jaw||cheeks||nose||eyes||eyebrows||lips||ears);
+ const key=[b,m,c,a,w,h,l,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears].join(',');
+ return {female,faceActive,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
+  scale:1+n('height')*.15,armOffset:outward-stride,key,neutral:!faceActive&&!b&&!m&&!c&&!a&&!w&&!h&&!l}
 }
 
 // The sleeves follow the rest rig from the deltoid through the bent elbow
@@ -77,8 +79,84 @@ function sleeve(o,p,x,y,z){
  o.y=mix(lift,spread*(f?-.361:-.413),hand);
  o.z=mix(depth,p.hand*Math.min(.003,wz-(f?.018:0)),hand)
 }
+// Face is one surface with the original beard, ear accessories and hair.
+// Shape the lower face using the eye line and nose tip of each bind pose.
+// Keep the brow, eyes, lip corners and temple attachments in place.
+function lowerFace(q,p,x,y,z){
+ const f=p.female,side=x<0?-1:1,ax=Math.abs(x)*1000,depth=z*1000;
+ const d=(f?1551:1660)-1000*y;
+ if(d< -52||d>148||ax>113||depth< -54)return;
+ // Preserve the painted features as complete patches. Spacing translates
+ // each eye with its lid, and brow height stops below the hairline.
+ if(p.eyes){
+  const sideMask=ramp(ax,3,f?20:18)*(1-ramp(ax,f?48:46,f?67:63));
+  const upper=ramp(d,f?-28:-20,f?-12:-9)*(1-ramp(d,f?12:10,f?32:29));
+  const field=ramp(depth,f?57:29,f?83:57)*(1-ramp(depth,f?90:78,f?99:91));
+  q.x+=side*(f?.0028:.0026)*p.eyes*upper*sideMask*field;
+ }
+ if(p.eyebrows){
+  const h=ramp(d,f?-49:-39,f?-33:-26)*(1-ramp(d,f?-24:-17,f?-9:-6));
+  const band=ramp(ax,3,15)*(1-ramp(ax,48,f?66:63));
+  const slope=f?.40*Math.max(0,ax-19):0;
+  const surface=ramp(depth,f?59:39,f?86:60)*(1-ramp(depth+slope,f?102:80,f?109:89));
+  q.y+=.0029*p.eyebrows*h*band*surface;
+ }
+ if(p.lips){
+  const edge=ramp(ax,0,23)*(1-ramp(ax,29,53));
+  const region=hill(d,42,f?66:64,87)*ramp(depth,f?52:39,f?83:63);
+  q.x+=side*.0032*edge*region*p.lips
+ }
+ if(p.ears){
+  const near=ramp(ax,f?70:66,f?85:82)*hill(d,f?3:1,f?22:29,f?42:57)*(1-ramp(ax,f?88:90,f?97:106));
+  const zBand=f?hill(depth,-10,2,18):hill(depth,-40,-17,4);
+  q.x+=side*.0031*p.ears*near*zBand
+ }
+
+ if(d<8||d>148||ax>80||depth< -22)return;
+ const mask=ramp(depth,f?-5:-18,f?36:26)*(1-ramp(ax,f?40:47,f?64:71));
+ const sideFace=ramp(ax,4,42);
+ // Maintain lip width as jaw and cheek volume change. Share the
+ // deformation budget for the three controls at extreme combinations.
+ const lip=hill(d,33,63,92)*(1-ramp(ax,15,47));
+ const scale=(1-.23*ramp(Math.abs(p.faceShape)+Math.abs(p.jaw)+Math.abs(p.cheeks),1.05,3))*
+  (1-.23*p.full-.09*p.lean-.08*p.strong);
+ const local=mask*scale*(1-.90*lip);
+ if(p.faceShape){
+  const s=p.faceShape*mask*scale;
+  const chin=hill(d,48,f?103:114,148);
+  const taper=hill(d,11,58,119)*sideFace;
+  q.y-=(f?.0077:.0084)*chin*s;
+  q.x-=side*.0024*taper*s*(1-.86*lip);
+  q.z+=.0011*chin*s
+ }
+ if(p.jaw){
+  const s=local*p.jaw;
+  const angle=hill(d,40,f?84:90,127);
+  const edge=ramp(ax,11,41);
+  q.x+=side*(f?.0060:.0068)*angle*edge*s;
+  q.z+=.0022*hill(d,64,f?95:106,133)*(1-ramp(ax,10,42))*s
+ }
+ if(p.cheeks){
+  const s=p.cheeks*hill(d,11,37,71)*local*sideFace;
+  q.x+=side*.0044*s;
+  q.y+=.0009*s;
+  q.z+=(f?.0049:.0046)*s
+ }
+ if(p.nose){
+  const width=1-ramp(ax,6,25);
+  const bridge=ramp(depth,f?89:66,f?108:88);
+  const s=width*hill(d,10,f?34:35,53)*bridge*p.nose;
+  q.z+=(f?.0045:.0054)*s;
+  q.x+=.15*x*s
+ }
+}
+
 function project(q,p,x,y,z){
- if(y<.238||y>1.65){q.x=x;q.y=y;q.z=z;return}
+ if(y<.238||y>1.65){
+  q.x=x;q.y=y;q.z=z;
+  if(p.faceActive&&y>1.65)lowerFace(q,p,x,y,z);
+  return
+ }
  const f=p.female,ax=Math.abs(x),side=x<0?-1:1;
  let dx=0,dy=0,dz=0;
  if(y<.985){
@@ -145,7 +223,8 @@ function project(q,p,x,y,z){
    dx=mix(dx,q.x,mask);dy=mix(dy,q.y,mask);dz=mix(dz,q.z,mask)
   }
  }
- q.x=x+side*dx;q.y=y+dy;q.z=z+dz
+ q.x=x+side*dx;q.y=y+dy;q.z=z+dz;
+ if(p.faceActive&&y>1.40)lowerFace(q,p,x,y,z)
 }
 
 // Derive normals from the differential of each fitted local patch. This
@@ -157,7 +236,7 @@ function resculpt(src,g,p,wear){
  Y.set(X);if(M)M.set(N);if(U)U.set(T);
  if(!p.neutral)for(let i=0,j=0;i<X.length;i+=3,j+=4){
   const x=X[i],y=X[i+1],z=X[i+2];
-  if(y<=.238||y>=1.65)continue;
+  if(y<=.238||y>=(p.faceActive?1.720:1.65))continue;
   project(v,p,x,y,z);
   if(v.x===x&&v.y===y&&v.z===z)continue;
   Y[i]=v.x;Y[i+1]=v.y;Y[i+2]=v.z;
@@ -183,7 +262,7 @@ function resculpt(src,g,p,wear){
   const dst=wear.attributes[k],n=B[k].itemSize;
   if(!dst||dst.count<B[k].count)continue;
   for(let i=0,j=0;i<X.length;i+=3,j+=n){
-   if(X[i+1]<=.238||X[i+1]>=1.65)continue;
+   if(X[i+1]<=.238||X[i+1]>=1.720)continue;
    for(let s=0;s<n;s++)dst.array[j+s]=B[k].array[j+s]
   }
   dst.needsUpdate=true
