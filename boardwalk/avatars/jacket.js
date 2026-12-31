@@ -607,7 +607,18 @@ function bentPanel745(shader,rest){
   ${marker}
   {
    vec3 cut745=${rest};
-   float reach745=smoothstep(.101,.145,abs(cut745.x))*smoothstep(1.21,1.29,cut745.y)*(1.-smoothstep(1.40,1.46,cut745.y));
+   ${rest==='lay26'?`
+   // The compressed gusset can turn past the rest normal. Follow the
+   // actual bent surface only where the two directions diverge.
+   vec3 area745=cross(dFdx(vViewPosition),dFdy(vViewPosition));
+   float size745=dot(area745,area745);
+   vec3 face745=area745*inversesqrt(max(1.e-24,size745));
+   float reach745=(1.-metal34)*smoothstep(.068,.121,abs(cut745.x))*smoothstep(1.14,1.246,cut745.y)*(1.-smoothstep(1.404,1.484,cut745.y));
+   float split745=1.-smoothstep(.40,.89,dot(face745,normal));
+   float oblique745=1.-smoothstep(.12,.55,dot(normal,normalize(vViewPosition)));
+   vec3 orient745=mix(normal,face745,reach745*max(split745,oblique745));
+   if(size745>1.e-23)normal=orient745*inversesqrt(max(1.e-9,dot(orient745,orient745)));
+   `:'float reach745=smoothstep(.101,.145,abs(cut745.x))*smoothstep(1.21,1.29,cut745.y)*(1.-smoothstep(1.40,1.46,cut745.y));'}
    vec3 view745=normalize(vViewPosition);
    float facing745=dot(normal,view745);
    float bent745=1.-smoothstep(-.11,.46,facing745);
@@ -735,23 +746,33 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;
  shirt.castShadow=man.castShadow;shirt.receiveShadow=man.receiveShadow;
- const mat=shirt.material;
+ // The fabric finish replaces the display material. Shade and dispose
+ // the material that is actually attached to the worn jacket.
+ const mat=!hoodie&&!far?finish34(shirt.material,meta,'fabric',shirt):shirt.material;
  if(!hoodie){
-  if(!far)finish34(mat,meta,'fabric',shirt);
   const base=mat.onBeforeCompile,key=mat.customProgramCacheKey();
-  mat.customProgramCacheKey=()=>key+'/yard703';
+  mat.customProgramCacheKey=()=>key+(far?'/yard703':'/yard-gusset66');
   mat.onBeforeCompile=function(shader,r){
    base.call(this,shader,r);
-   shader.fragmentShader='varying float cloth706;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\n diffuseColor.rgb*=cloth706;');
+   shader.fragmentShader='varying float cloth706;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\n diffuseColor.rgb*='+(far?'cloth706':'mix(cloth706,1.,step(.5,mask34))')+';');
    shader.vertexShader='attribute float shade706;varying float cloth706;attribute vec3 cutYard;\n'+shader.vertexShader.replace('lay26=position+printOffset;', 'cloth706=shade706;lay26=cutYard+printOffset;')
    if(!far){
-    shader.fragmentShader=shader.fragmentShader.replace('vec2(3.12,3.97)','vec2(9.36,11.91)');
-    shader.fragmentShader=shader.fragmentShader
-     .replace('tier34>.5?.24:.49','.65')
-     .replace('tier34>.5?.84:.42','.32')
-     .replace('normal,eye34,metal34,tier34','normal,eye34,.23*metal34,tier34')
-     .replace('diffuseColor.rgb,rest34,mask34,side34,pipe34,metal34,fabric34','diffuseColor.rgb,rest34,mask34,side34,pipe34,.10*metal34,fabric34');
-    textileRelief(shader,true,item);bentPanel745(shader,"lay26")
+    // Only cloth receives the tighter weave. Keep the finish and
+    // spacing of the original metal fasteners.
+    shader.fragmentShader=shader.fragmentShader.replace('vec2(3.12,3.97)','vec2(3.12,3.97)*mix(3.,1.,step(.5,mask34))');
+    textileRelief(shader,true,item);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`
+      #include <normal_fragment_begin>
+      vec3 metalNormal66=normal,metalDye66=diffuseColor.rgb;
+      float metalGloss66=roughnessFactor;
+    `);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+      normal=mix(normal,metalNormal66,metal34);
+      diffuseColor.rgb=mix(diffuseColor.rgb,metalDye66,metal34);
+      roughnessFactor=mix(max(roughnessFactor,.87),metalGloss66,metal34);
+      #include <normal_fragment_maps>
+    `);
+    bentPanel745(shader,"lay26")
    }
   };
  }
