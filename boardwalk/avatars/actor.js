@@ -395,7 +395,7 @@ export async function createAvatar(avatar,signal){
    if(starter||items.some(row=>shoe70(row?.sku))){
     const {fitFootwear}=await part('footwear',()=>import('./footwear.js'));
     signal?.throwIfAborted?.();
-    pair=fitFootwear({body,group,man,bones},items,starter)
+    pair=fitFootwear({body,group,man,bones,far},items,starter)
    }
    // City sends the effective colours of worn rows, including restored outfits.
    // Layer the supported pieces after footwear, and unwind the same stack on abort.

@@ -100,7 +100,144 @@ function tailor(A,female,pine,starter){
  return g
 }
 
-function build(sku,female){
+// Finish the open throat with separately modelled parts: a stuffed collar
+// that meets the ankle, a padded tongue, tied laces with aglets and a heel
+// pull. They share the pair's buffers, dye swatches and single draw call.
+const RIM746=20;
+function dress746(g,female){
+ const {position:p,uv,dye34}=g.attributes,n=p.count/2,I=g.index.array;
+ // Measure on the foot stored first, in its own toe-out frame.
+ const side=p.getX(0)<0?-1:1;
+ const at=i=>{const z=p.getZ(i);return V(side*p.getX(i)-.12-.04*z,p.getY(i),z)};
+ const swatch=i=>[uv.getX(i),uv.getY(i),dye34.getX(i)];
+ const cloth=swatch(400),tape=swatch(1696+150),metal=swatch(1696);
+ const pos=[],map=[],tag=[],tris=[];
+ function vertex(v,[a,b,c]){pos.push(v.x,v.y,v.z);map.push(a,b);tag.push(c);return pos.length/3-1}
+ // Sweep an elliptical section. frame() returns centre, two radii vectors.
+ function sweep(count,seg,frame,color,loop=false){
+  const first=pos.length/3;
+  for(let i=0;i<count;i++){
+   const {c,u,v}=frame(i);
+   for(let k=0;k<seg;k++){const a=k/seg*Math.PI*2;vertex(c.clone().addScaledVector(u,Math.cos(a)).addScaledVector(v,Math.sin(a)),color)}
+  }
+  for(let i=0;i<count-(loop?0:1);i++)for(let k=0;k<seg;k++){
+   const a=first+i*seg+k,b=first+i*seg+(k+1)%seg,j=first+((i+1)%count)*seg,c=j+k,d=j+(k+1)%seg;
+   tris.push(a,b,c,b,d,c)
+  }
+  if(!loop)for(const [row,flip] of [[0,true],[count-1,false]]){
+   const mid=vertex(frame(row).c,color),o=first+row*seg;
+   for(let k=0;k<seg;k++){const a=o+k,b=o+(k+1)%seg;flip?tris.push(mid,b,a):tris.push(mid,a,b)}
+  }
+ }
+ const ring=Array.from({length:40},(_,i)=>at(RIM746*40+i));
+ const front=ring.reduce((a,b)=>b.y>a.y?b:a),lip=front.y,lipZ=front.z;
+ // Collar: follow the opening around the heel, from eyestay to eyestay.
+ const back=ring.map((v,i)=>({v,i})).filter(({v})=>v.z<(female?.027:.033));
+ back.sort((a,b)=>a.i-b.i);
+ const smooth=T.MathUtils.smoothstep;
+ const pad=(i,color,grow,drop)=>{
+  const {v}=back[i],prev=back[Math.max(0,i-1)].v,next=back[Math.min(back.length-1,i+1)].v;
+  const along=next.clone().sub(prev).normalize();
+  const inward=V(-v.x,0,-.002-v.z).addScaledVector(along,-along.dot(V(-v.x,0,-.002-v.z))).setY(0).normalize();
+  const end=smooth(Math.min(i,back.length-1-i),-.8,4.5);
+  // Fill exactly the space left around the fitted ankle on this last.
+  const angle=Math.atan2(v.x/.0195,(v.z+.001)/.0225);
+  const ankle=V(.0195*Math.sin(angle),0,-.001+.0225*Math.cos(angle));
+  const space=Math.hypot(v.x-ankle.x,v.z-ankle.z);
+  const wide=T.MathUtils.clamp((space+.0016)/1.86,.0042,.0098)*grow*(.55+.45*end);
+  const up=V(0,1,0);
+  return {c:v.clone().addScaledVector(inward,wide*.86).addScaledVector(up,-.0010-drop),u:inward.multiplyScalar(wide),v:up.multiplyScalar((.0060+.22*wide)*grow*(.45+.55*end))}
+ };
+ sweep(back.length,12,i=>pad(i,cloth,1,0),cloth);
+ // A narrow bound edge along the padding, just inside the topline.
+ sweep(back.length,6,i=>{
+  const {c,u,v}=pad(i,cloth,1,0);
+  return {c:c.clone().addScaledVector(u,-.72).addScaledVector(v,.80),u:u.multiplyScalar(.21),v:v.multiplyScalar(.17)}
+ },cloth);
+ // Tongue: a stuffed panel leaning from under the laces to the shin.
+ const tall=female?.009:.012,rows=16,tongue=pos.length;
+ sweep(rows,22,i=>{
+  const t=i/(rows-1),rise=lip-.034+(tall+.034)*t,round=Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,(t-.70)/.305),2.4)));
+  const z=lipZ-.0065-.0135*t*t+.0025*t;
+  return {c:V(0,rise,z),u:V((.0190+.0045*t)*(.30+.70*round),0,0),v:V(0,.0014,.0046*(.35+.65*round))}
+ },cloth);
+ // Wrap the panel around the front of the shin.
+ for(let i=tongue;i<pos.length;i+=3)pos[i+2]-=15*pos[i]*pos[i];
+ // Read the surface under the bow, including the crossed laces.
+ const tops=[];
+ for(let i=0;i<I.length;i+=3){
+  if(I[i]>=n)continue;
+  const a=at(I[i]),b=at(I[i+1]),c=at(I[i+2]);
+  if(Math.max(a.y,b.y,c.y)<.035||Math.min(a.z,b.z,c.z)>.12||Math.max(a.z,b.z,c.z)<.02)continue;
+  tops.push([a,b,c])
+ }
+ function surface(x,z){
+  let y=.03;
+  for(const [a,b,c] of tops){
+   const d=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z);if(Math.abs(d)<1e-12)continue;
+   const u=((b.z-c.z)*(x-c.x)+(c.x-b.x)*(z-c.z))/d,v=((c.z-a.z)*(x-c.x)+(a.x-c.x)*(z-c.z))/d;
+   if(u<0||v<0||u+v>1)continue;
+   y=Math.max(y,u*a.y+v*b.y+(1-u-v)*c.y)
+  }
+  return y
+ }
+ function cord(points,color,w=.00235,h=.00125,seg=8){
+  sweep(points.length,seg,i=>{
+   const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dir=b.clone().sub(a).normalize();
+   const across=V(dir.z,0,-dir.x);if(across.lengthSq()<1e-8)across.set(1,0,0);across.normalize();
+   const up=dir.clone().cross(across).normalize();
+   return {c:points[i],u:across.multiplyScalar(w),v:up.multiplyScalar(h)}
+  },color)
+ }
+ const z0=lipZ+(female?.0125:.0115),y0=surface(0,z0)+.0022;
+ const drape=(x,z,lift)=>V(x,Math.max(surface(x,z)+.0014,y0-.62*Math.abs(x))+lift,z);
+ for(const s of [-1,1]){
+  // Loops spread sideways and fall over the quarter panels.
+  const loop=[];
+  for(let i=0;i<=16;i++){
+   const t=i/16,r=Math.pow(Math.sin(Math.PI*t),.82);
+   loop.push(drape(s*.0270*r,z0+.0078*Math.sin(2*Math.PI*t)+.0045*r,.0026*r+.0010))
+  }
+  cord(loop,tape);
+  const tail=[];
+  for(let i=0;i<=8;i++){const t=i/8;tail.push(drape(s*(.0015+.0175*t+.004*Math.sin(Math.PI*t)),z0+.0265*t,.0011))}
+  cord(tail,tape);
+  // The plastic tip carries on in the direction of the lace.
+  const last=tail[8],step=last.clone().sub(tail[7]).normalize();
+  cord([last.clone().addScaledVector(step,-.0008),last.clone().addScaledVector(step,.0052)],metal,.00108,.00108)
+ }
+ cord([V(-.0034,y0+.0013,z0+.0004),V(-.0012,y0+.0026,z0),V(.0012,y0+.0026,z0),V(.0034,y0+.0013,z0-.0004)],tape,.0042,.0027,10);
+ // Webbing pull stitched to the back seam.
+ const heel=ring.reduce((a,b)=>b.z<a.z?b:a),hy=heel.y,hz=heel.z;
+ cord([V(0,hy-.017,hz-.0088),V(0,hy-.008,hz-.0072),V(0,hy+.001,hz-.0054),V(0,hy+.0072,hz-.0030),V(0,hy+.0080,hz-.0004),V(0,hy+.0048,hz+.0016),V(0,hy-.001,hz+.0022)],tape,.0044,.0009);
+ // Copy each new part to both feet. Mirroring reverses the winding.
+ const extra=pos.length/3,size=2*(n+extra),dst=new T.BufferGeometry();
+ const add=(k,itemSize,fill)=>{
+  const src=g.attributes[k].array,out=new src.constructor(size*itemSize);
+  for(let j=0;j<2;j++){
+   const to=j*(n+extra);
+   out.set(src.subarray(j*n*itemSize,(j+1)*n*itemSize),to*itemSize);
+   for(let i=0;i<extra;i++)fill(out,(to+n+i)*itemSize,i,j)
+  }
+  dst.setAttribute(k,new T.BufferAttribute(out,itemSize))
+ };
+ const foot=j=>p.getX(j*n)<0?-1:1;
+ add('position',3,(a,o,i,j)=>{const x=pos[3*i],z=pos[3*i+2];a[o]=foot(j)*(.12+.04*z+x);a[o+1]=pos[3*i+1];a[o+2]=z});
+ add('uv',2,(a,o,i)=>{a[o]=map[2*i];a[o+1]=map[2*i+1]});
+ add('dye34',1,(a,o,i)=>{a[o]=tag[i]});
+ add('ids',4,(a,o,i,j)=>{a[o]=+(foot(j)<0)});
+ add('weights',4,()=>{});
+ const faces=[];
+ for(const v of I)faces.push(v<n?v:v+extra);
+ for(let j=0;j<2;j++){
+  const o=j*(n+extra)+n;
+  for(let i=0;i<tris.length;i+=3)foot(j)>0?faces.push(o+tris[i],o+tris[i+1],o+tris[i+2]):faces.push(o+tris[i],o+tris[i+2],o+tris[i+1])
+ }
+ dst.setIndex(faces);dst.computeVertexNormals();g.dispose();
+ return dst
+}
+
+function build(sku,female,far){
  const starter=sku==='shoes/sneakers';
  if(!starter&&!['coveglow','pineslip'].includes(sku))throw Error('Not a verified SKU');
  // fit17 replaces the entire shoe surface for closed shoes. Its only inherited datum is the name of each foot.
@@ -113,7 +250,9 @@ function build(sku,female){
  }else fit17({parts:[x],skin:[.91,.7,.52]},plan17({city17:[{sku,color:entry[sku].color}]}));
  const {A,item34}=x;
  if(!A.low41||!item34)throw Error('Missing store item');
- const g=tailor(A,female,sku==='pineslip',starter);
+ // The distance model keeps its original silhouette and sole contacts.
+ const last=tailor(A,female,sku==='pineslip',starter);
+ const g=far?last:dress746(last,female);
  // A tiny lookup table of discrete dye swatches. Sampling its mips with
  // anisotropic filtering can return black on WebKit or bleed into other
  // swatches. Keep the full palette. The detail maps are independent.
@@ -340,7 +479,8 @@ export function fitFootwear(actor,items,starter){
   (starter?.sku==='shoes/sneakers'?starter:null);
  if(!row)return null;
  const sku=row.sku,female=body==='female',base=man.geometry;
- const key=body+sku,shared=pairs.get(key)||build(sku,female);
+ const far=!!actor.far,key=body+sku+(far?'/far':'');
+ const shared=pairs.get(key)||build(sku,female,far);
  pairs.set(key,shared);shared.users++;
  let mesh,fit,closed=false;
  function dispose(){
