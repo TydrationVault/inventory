@@ -50,7 +50,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   }
   motorOn722=thrust;
   power+=((thrust?1:0)-power)*(1-Math.exp(-dt*(thrust?4.5:7.8)));
-  if(power<.002)power=0;
+  if(power<.002)power=0;else if(power>.999)power=1;
   fan=(fan+power*dt*33)%(Math.PI*2);held.turnFan42(fan)
  }
  // Continue in camera heading without requiring the left stick or W.
@@ -380,7 +380,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  function speed(base){
   if(!item||paused()||blocked())return base;
   if(item.key===bike)return now()<expires?19:15;
-  if(item.key===sub&&water())return base+power*Math.max(0,8.75-base);
+  if(item.key===sub&&water())return base+(4.4-base)*power;
   return base
  }
  function down(e){
@@ -396,6 +396,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  },{capture:true,signal});
  const api={snapshot722,peer722:peers.peer722,pre722:peers.pre722,pose722:peers.pose722,drop722:peers.drop722,impact722:peers.impact722,
   ask,sync,syncHint691,tick,towing,place,prepare,pose,equip,pack,activate,speed,receipt,item:techItem42,icon:techIcon42,
+  get towPower(){return item?.key===sub&&water()&&canUse()?power:0},
   get key(){return getKey()},get driving(){return !!car},get car(){return car&&{...car}},
   sold:k=>{inventory.delete(k);if(k===getKey())pack()},reserved:b=>!!item&&b===BWPad.button('zoomout')};
  globalThis.BWTech42=api;

@@ -906,7 +906,8 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {useTent41:camp.use,get tent41(){return camp.item},isTug41,get prefersTug41(){return prefersTug41()},
+ return {tentPeer726:camp.peer,resetTents726:camp.reset,rejectTent726:camp.reject,
+  useTent41:camp.use,get tent41(){return camp.item},isTug41,get prefersTug41(){return prefersTug41()},
   laser42,resend22,gear20,syncToy40,try19,groom19,spaView19,toss,canToss,beginAim22,cancelAim22,get aiming22(){return !!aiming22},aimView22(pitch){if(aiming22)aiming22.pitch=pitch},tug,canTug,cancelTug,get tugging(){return !!pets.get(me)?.tug20},get throwing(){return !!pets.get(me)?.fetch17},stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){dot42=null;camp.clear();cancelAim22();resend22();cmd='';for(const p of pets.values()){p.praise22=null;p.parked22=false;p.spa19?.dispose();p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
- dispose(){camp.clear();cancelAim22();for(const id of solo.keys())clearSolo(id);for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}
+ dispose(){camp.reset();cancelAim22();for(const id of solo.keys())clearSolo(id);for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}
 }

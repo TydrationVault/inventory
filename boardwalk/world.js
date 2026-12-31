@@ -1218,7 +1218,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(!motion29&&!tidal?.running()&&!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
    const ride=surf?.patrol;
    const activity=!room&&!tour&&(ride?.vehicle==='atv'||ride?.vehicle==='surfboard'&&!ride.state?.boardStep)?ride.vehicle:null;
-   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,tidal?.busy()?'tidal':activity);
+   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,tidal?.busy()?'tidal':activity,tools42?.towPower||0);
   }
   return landed
  }
@@ -1487,6 +1487,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const changedPose=!!m.crouching!==input.crouching;
    m.crouching=input.crouching;
    if(town?.entering&&(x||z||jump||dx||dy||paused))town.skipEntry();
+   const tow727=tools42?.towing();
+   if(tow727)dx*=.5;
    yaw=rideYaw651(view651,yaw,m.yaw,dx,dy,surf.patrol,time,dt);
    if(player.kind!=='sit'||room){rest651.elapsed=0;rest651.manual=false}
    else if(!paused&&recline651(rest651,m,player.model?.group.userData.bench,yaw,pitch,dt,dx||dy)){
@@ -1505,7 +1507,15 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const arcadeView=!room&&!surf.wet&&m.z>=65.9&&m.z<=96&&Math.abs(m.x)<8.5;
    pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?(outerPier674?-1.45:-1.21):-.14,arcadeView?1.32:.96+.44*rail);
    const s=Math.sin(yaw),c=Math.cos(yaw);let ax=x*c-z*s,az=x*s+z*c;
-   if(tools42?.towing()&&Math.hypot(x,z)<.08){ax=s;az=-c;z=-1}
+   if(tow727){
+    // Bend actual travel through the turn, including camera-only towing.
+    // One radian takes about 0.87 s. At full thrust this gives a 3.8 m arc radius.
+    const n=Math.hypot(x,z),desired=n<.08?yaw:Math.atan2(ax,-az);
+    const err=delta(m.yaw,desired),limit=dt*1.15;
+    const heading=m.yaw+clamp(err*(1-Math.exp(-7.5*dt)),-limit,limit);
+    ax=Math.sin(heading);az=-Math.cos(heading);
+    if(n<.08)z=-1
+   }
    const streetScene=streetTraffic.get(scene);
    const traffic=!hover29&&!room&&!surf.wet&&streetScene;
    streetScene?.drive(dt,room?null:m,room?null:others,time);
@@ -1600,6 +1610,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      speed=drive*stick*(direct||(!ordinary&&air.flying)?1:.24+.76*clamp((turn+.2)/1.2,0,1))
     }
     if(tookOff&&ordinary&&air.ready704)air.ready704=air.prep704=prepTime715(pressure==null&&stick&&drive?target:speed);
+    if(tow727){drive=Math.min(drive,4.4);speed=Math.min(speed,4.4)}
     const distance=dt*speed+boost;
     if(pool)pool.move(room,m,ax*distance,az*distance,air);
     else if(surf.wet)surf.advance(m,ax*distance,az*distance);

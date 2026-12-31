@@ -483,29 +483,92 @@ export function soundscape(signal,settings,ctx,places=null){
   }
   return buf
  }
+ // Original non-musical sound design. Two slow, band-limited currents and
+ // a low motor with a faint blade harmonic. No external files or music bus.
+ let deep727=null;
+ function current727(){
+  const hz=16000,len=hz*8,lap=hz>>1,b=ac.createBuffer(2,len,hz);
+  let seed=727;
+  const noise=()=>((seed=Math.imul(1664525,seed)+1013904223|0)/2147483648);
+  for(let channel=0;channel<2;channel++){
+   const samples=b.getChannelData(channel);
+   let fast=0,body=0,slow=0,swirl=0;
+   for(let i=0;i<len+lap;i++){
+    const raw=noise(),p=i/len;
+    fast+=.206*(raw-fast);body+=.071*(raw-body);slow+=.023*(raw-slow);
+    swirl+=.00026*(noise()-swirl);
+    const pulse=.86+.14*Math.sin(Math.PI*2*p+channel*.84)+Math.max(-.16,Math.min(.16,swirl*9));
+    const v=((body-slow)*.77+(fast-body)*.16)*pulse;
+    if(i<len)samples[i]=v;
+    else{
+     const j=i-len,theta=j/lap*Math.PI*.5;
+     samples[j]=v*Math.cos(theta)+samples[j]*Math.sin(theta)
+    }
+   }
+  }
+  return b
+ }
+ function stopOcean727(t){
+  const old=deep727;if(!old)return;
+  deep727=null;
+  for(const g of [old.sea,old.drive])g.gain.setTargetAtTime(0,t,.024);
+  for(const s of old.sources)s.stop(t+.15)
+ }
+ function oceanMix727(depth,under,power,t){
+  const listen=!settings.muted&&!arenaMode&&!document.hidden&&settings.master>0;
+  const sea=listen&&under?settings.ocean*.01*(.54+.18*Math.min(1,depth/4)):0;
+  const drive=listen&&power>0?Math.min(power,1)*settings.effects*.00042:0;
+  if(!sea&&!drive&&!deep727)return;
+  if(!deep727){
+   if(ac.state!=='running'||!ac.createBufferSource||!ac.createOscillator)return;
+   const bed=gain(master,0),motor=gain(master,0),harmonic=gain(motor,.21);
+   const wash=ac.createBufferSource(),wheel=ac.createOscillator(),blade=ac.createOscillator();
+   wash.buffer=clips.current727??=current727();wash.loop=true;wash.connect(bed);
+   wheel.type=blade.type='sine';wheel.frequency.value=68;blade.frequency.value=137;
+   wheel.connect(motor);blade.connect(harmonic);
+   const sources=[wash,wheel,blade];
+   for(const s of sources){s.onended=()=>s.disconnect();s.start(t)}
+   deep727={sea:bed,drive:motor,wheel,blade,sources,last:t}
+  }
+  const q=deep727;
+  if(sea||drive)q.last=t;
+  if(t-q.last>1.8){stopOcean727(t);return}
+  if(sea!==q.wash){
+   q.sea.gain.setTargetAtTime(sea,t,sea?.4:.29);q.wash=sea
+  }
+  if(drive!==q.level||power!==q.spin){
+   q.drive.gain.setTargetAtTime(drive,t,drive?.12:.09);
+   const hz=68+44*power;
+   q.wheel.frequency.setTargetAtTime(hz,t,.11);
+   q.blade.frequency.setTargetAtTime(2*hz+1.4,t,.11);
+   q.level=drive;q.spin=power
+  }
+ }
+
  let submersed=false,nextBreath=0;
- function depthMix(depth,gear,t){
-  const under=depth>.42&&!arenaMode;
+ function depthMix(depth,gear,t,power){
+  const under=depth>(submersed?.31:.42)&&!arenaMode;
+  oceanMix727(depth,under,power,t);
   if(under!==submersed){
    submersed=under;
-   waterBus.gain.setTargetAtTime(under?(filter?0:.34):1,t,.072);
-   muffled.gain.setTargetAtTime(under?1.14:0,t,.072)
+   waterBus.gain.setTargetAtTime(under?(filter?0:.34):1,t,.2);
+   muffled.gain.setTargetAtTime(under?.63:0,t,.24)
   }
   if(under&&filter)filter.frequency.setTargetAtTime(810-Math.min(9,depth)*39,t,.15);
   const audible=under&&!settings.muted&&!document.hidden&&settings.master>0&&settings.effects>0;
-  bubbles.gain.setTargetAtTime(audible?settings.effects*(gear?.0078:.0052):0,t,.049);
+  bubbles.gain.setTargetAtTime(audible?settings.effects*(gear?.0026:.0014):0,t,.18);
   if(!audible||ac.state!=='running'||t<nextBreath)return;
   const breath=clips.diveBubbles??=exhale();
   nextBreath=play('diveBubbles',bubbles,0,breath.duration,.028,.12,.83+Math.random()*.24)+
    (gear?1.27:2.45)+Math.random()*.71
  }
- function tick(x,z,game=null,fishing=false,outside=true,trainer=true,depth=0,gear=false,activity=null){
+ function tick(x,z,game=null,fishing=false,outside=true,trainer=true,depth=0,gear=false,activity=null,power=0){
   if(dead||signal.aborted)return;
   const t=ac.currentTime;
   const set=(g,v)=>g.gain.setTargetAtTime(v,t,.12);
   set(master,settings.muted||document.hidden?0:settings.master/100);
   updatePunch676();
-  depthMix(depth,gear,t);
+  depthMix(depth,gear,t,power);
   if(arenaMode){
    const level=arenaMode==='hall'&&!settings.muted&&t>=resumeHall?baseTrim63*settings.music/100:0;
    mix(level?hallTheme:null,1,t);
@@ -558,7 +621,7 @@ export function soundscape(signal,settings,ctx,places=null){
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ac.suspend().catch(()=>{});else resume()},{signal});
  function destroy(){
-  if(dead)return;playlist.stop();tidal.destroy();cycleSound684(null);wing684(0,0);silenceMotor();dead=true;updatePunch676();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
+  if(dead)return;stopOcean727(ac.currentTime);playlist.stop();tidal.destroy();cycleSound684(null);wing684(0,0);silenceMotor();dead=true;updatePunch676();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
   setTimeout(()=>{for(const s of playing)s.stop();master.disconnect();if(!ctx)ac.close().catch(()=>{})},90)
  }
  // Short nonmusical water and line cues on the same effects bus as footsteps.

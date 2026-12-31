@@ -20,12 +20,34 @@ const limits={build:['Slim','Full'],muscle:['Soft','Strong'],height:["4'0\"","6'
 const label=k=>k[0].toUpperCase()+k.slice(1);
 const heightInches=(body,o)=>o.stature??(body==='female'?1.70:1.80)*(1+(o.height||0)*.0015)/.0254;
 const title=(key,n)=>key==='height'?`${Math.floor(n/12)}'${n%12}"`:String(n);
+const skinTones=['#ffe3cf','#f8d2b0','#efc095','#e2aa7d','#cf9366','#b97a4e','#9c623b','#7d4a2b','#5e3520','#46271a'];
+const hairTones=['#231914','#492b1c','#785132','#996537','#be804c','#dcb470','#a8341f','#969390','#323335'];
+const eyeTones=['#4a3020','#7b5a2a','#2b6cb0','#62b6ff','#2f855a','#8e9aa8','#1a1a1a','#9b5cff'];
+const pick=values=>values[Math.floor(Math.random()*values.length)];
+function randomLook(body,look){
+ // Preserve each player's chosen stature, including pre-7.0.25 percentage heights.
+ const next={...look},preset=pick(builds);
+ for(const k of dimensions)if(k!=='height')next[k]=preset[k];
+ for(const [k] of face)next[k]=Math.round((Math.random()+Math.random()-1)*85);
+ next.hair=pick([0,1]);
+ next.skinColor=pick(skinTones);next.eyeColor=pick(eyeTones);
+ next.browColor=next.hairColor=pick(hairTones);
+ if(body==='male')next.beardColor=next.hairColor;
+ return next
+}
+function cameraStick(axes,setting){
+ const x=axes?.[2]??0,y=axes?.[3]??0,n=Math.hypot(x,y);
+ const d=Number.isFinite(setting)?Math.min(40,Math.max(0,setting))/100:.16;
+ if(!Number.isFinite(n)||n<=d+1e-7)return [0,0];
+ const scale=Math.min(1,(n-d)/(1-d))/n;
+ return [x*scale,y*scale]
+}
 function slider(key,name,[low,high]=[]){
  const ends=low?`<span class="e70-bounds" id="bounds70-${key}"><span>${low}</span><span>${high}</span></span>`:'';
  return `<label class="e70-slider">${name} <output></output><input data-key="${key}" type="range" min="${key==='height'?48:-100}" step="1" max="${key==='height'?77:100}" aria-label="${name}"${low?' aria-describedby="bounds70-'+key+'"':''}>${ends}</label>`
 }
 let current;
-export function edit({body,avatar,city17,wear,save,light}){
+export function edit({body,avatar,city17,wear,save,light,deadzone}){
  if(current)return current;
  const dlg=document.createElement('dialog'),cancel=new AbortController();
  dlg.id='bwEditor70';dlg.setAttribute('aria-labelledby','editTitle70');dlg.setAttribute('aria-modal','true');
@@ -45,7 +67,13 @@ export function edit({body,avatar,city17,wear,save,light}){
   <div class="e70-turn"><button aria-label="Turn left">↶</button><button aria-label="Turn right">↷</button></div>
  </div>
  <section>
-  <h1 id="editTitle70">Edit Your Avatar</h1>
+  <div class="e70-title">
+   <h1 id="editTitle70">Edit Your Avatar</h1>
+   <div class="e70-tools" data-tools>
+    <button data-undo disabled title="Undo the last edit" aria-keyshortcuts="Control+Z Meta+Z"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M4 9h10a6 6 0 0 1 0 12h-4"/></svg>Undo</button>
+    <button data-random title="Try another look"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-4-4 4 4-4 4M3 18h2c2 0 3-1 5-3m4-6c2-2 3-3 5-3h2m-4-4 4 4-4 4"/></svg>Randomize</button>
+   </div>
+  </div>
   <div class="e70-line" data-body aria-label="Avatar"><button value="male">Male</button><button value="female">Female</button><button value="classic">Classic</button></div>
   <div class="e70-line" data-tabs role="group" aria-label="Appearance"><button data-tab="build">Build</button><button data-tab="face">Face</button><button data-tab="hair">Hair</button><button data-tab="colors">Colors</button></div>
   <div class="e70-options">
@@ -70,6 +98,8 @@ export function edit({body,avatar,city17,wear,save,light}){
  const stage=$('.e70-stage'),img=$('img'),status=$('[role=status]'),retry=$('[data-retry]'),apply=$('[data-save]');
  const fresh=()=>({hair:0,...Object.fromEntries([...dimensions,...face.map(([key])=>key)].map(k=>[k,0]))});
  const spec=avatar.island70,looks={male:fresh(),female:fresh(),classic:{}};
+ const history={male:[],female:[]},undo=$('[data-undo]');
+ let editing=null;
  let tab='build',pending,watch,restart,dirty=0;
  if(spec&&looks[spec.body])Object.assign(looks[spec.body],spec);
  let active=body||spec?.body||'classic',actor,renderer,cam,scene,spin=0,seq=0,frame,settle,last=0,resolve,saving=false,finished=false;
@@ -159,7 +189,8 @@ export function edit({body,avatar,city17,wear,save,light}){
   const o=looks[active],classic=active==='classic';
   for(const b of all('[data-body] button'))b.setAttribute('aria-pressed',String(b.value===active));
   for(const b of all('[data-hair] button'))b.setAttribute('aria-pressed',String(+b.value===o.hair));
-  zoomBar.hidden=$('[data-tabs]').hidden=$('[data-reset]').hidden=classic;
+  zoomBar.hidden=$('[data-tabs]').hidden=$('[data-reset]').hidden=$('[data-tools]').hidden=classic;
+  undo.disabled=classic||!history[active].length;
   for(const b of all('[data-build]')){
    const preset=builds[b.dataset.build];
    b.setAttribute('aria-pressed',String(dimensions.every(k=>k==='height'||o[k]===preset[k])))
@@ -188,6 +219,33 @@ export function edit({body,avatar,city17,wear,save,light}){
    actor.setBody?.(looks[active]);view()
   })
  }
+ // Only draft values enter this per-body stack. Never retain renderers, gear or account objects.
+ const sameLook=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>a[k]===b[k]);
+ function display(next){
+  const reload=next.hair!==looks[active].hair;
+  looks[active]=next;
+  if(reload)load();else refresh()
+ }
+ function revise(next,input=null){
+  const old=looks[active],stack=history[active];
+  if(!stack||saving||sameLook(old,next))return;
+  if(!input||editing!==input){
+   stack.push(old);
+   if(stack.length>80)stack.shift()
+  }
+  editing=input;
+  if(input&&sameLook(next,stack[stack.length-1])){stack.pop();editing=null}
+  display(next)
+ }
+ function finishGesture(){editing=null}
+ dlg.addEventListener('change',finishGesture);
+ dlg.addEventListener('focusout',finishGesture);
+ dlg.addEventListener('pointerdown',finishGesture,true);
+ undo.onclick=()=>{
+  const stack=history[active];if(!stack?.length||saving)return;
+  finishGesture();display(stack.pop())
+ };
+ $('[data-random]').onclick=()=>revise(randomLook(active,looks[active]));
  function showFallback(){
   if(finished)return;
   if(renderer)renderer.domElement.hidden=true;
@@ -216,7 +274,7 @@ export function edit({body,avatar,city17,wear,save,light}){
    if(!same()){dispose(next.group);return}
    clearTimeout(watch);retry.hidden=true;
    actor=next;
-   if(!classic)actor.setBody?.(o);
+   if(!classic)actor.setBody?.(looks[active]);
    if(!renderer){
     renderer=new T.WebGLRenderer({alpha:true,antialias:!light,powerPreference:'low-power'});
     const canvas=renderer.domElement;
@@ -252,21 +310,21 @@ export function edit({body,avatar,city17,wear,save,light}){
   try{await save({...looks[active],body:active});end(true)}
   catch{saving=false;dlg.inert=false;status.textContent='Couldn’t save. Check your connection and try again.'}
  };
- for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{if(b.value!==active){active=b.value;load()}};
- for(const b of dlg.querySelectorAll('[data-hair] button'))b.onclick=()=>{if(+b.value!==looks[active].hair){looks[active].hair=+b.value;load()}};
+ for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{if(b.value!==active){finishGesture();active=b.value;load()}};
+ for(const b of dlg.querySelectorAll('[data-hair] button'))b.onclick=()=>revise({...looks[active],hair:+b.value});
  retry.onclick=()=>load();
  for(const b of all('[data-tab]'))b.onclick=()=>selectTab(b.dataset.tab);
  for(const b of all('[data-build]'))b.onclick=()=>{
-  const o=looks[active],preset=builds[b.dataset.build];
+  const o={...looks[active]},preset=builds[b.dataset.build];
   for(const key of dimensions)if(key!=='height')o[key]=preset[key];
-  refresh()
+  revise(o)
  };
- for(const s of all('[data-key]'))s.oninput=()=>{
-  const o=looks[active],k=s.dataset.key;
+ for(const s of all('[data-key]'))s.oninput=e=>{
+  const o={...looks[active]},k=s.dataset.key;
   measuring=k==='height';
   if(measuring){manual=false;o.stature=+s.value;delete o.height}
   else o[k]=+s.value;
-  refresh()
+  revise(o,e?.target)
  };
  heightInput.onfocus=()=>{measuring=true;manual=false;view()};
  heightInput.onblur=()=>{measuring=false;view()};
@@ -275,15 +333,22 @@ export function edit({body,avatar,city17,wear,save,light}){
  };
  for(const row of all('[data-color]')){
   const inp=row.querySelector('input'),k=row.dataset.color;
-  inp.oninput=()=>{looks[active][k]=inp.value;refresh()};
-  row.querySelector('button').onclick=()=>{delete looks[active][k];refresh()}
+  inp.oninput=()=>revise({...looks[active],[k]:inp.value},inp);
+  row.querySelector('button').onclick=()=>{const next={...looks[active]};delete next[k];revise(next)}
  }
- $('[data-reset]').onclick=()=>{looks[active]=fresh();spin=0;load()};
+ $('[data-reset]').onclick=()=>{spin=0;manual=false;revise(fresh());selectTab(tab)};
  const turnButtons=dlg.querySelectorAll('.e70-turn button');
  turnButtons.forEach((b,i)=>b.onclick=()=>turn(i?-.6:.6));
  $('[data-zoom=in]').onclick=()=>adjust(1.3);
  $('[data-zoom=out]').onclick=()=>adjust(1/1.3);
  $('[data-zoom=fit]').onclick=()=>{spin=0;manual=false;view()};
+ // A tap, or disabling the last Undo, can leave WebKit focused on the page.
+ document.addEventListener('keydown',e=>{
+  if(!dlg.open||active==='classic'||saving||e.shiftKey||e.altKey||e.isComposing||!e.ctrlKey&&!e.metaKey)return;
+  if(e.key.toLowerCase()!=='z'&&e.code!=='KeyZ')return;
+  if(e.target!==document.body&&!dlg.contains(e.target))return;
+  e.preventDefault();e.stopPropagation();if(!e.repeat)undo.click()
+ },{signal:cancel.signal,capture:true});
  dlg.onkeydown=e=>{
   if(active==='classic'||e.altKey||e.metaKey||e.ctrlKey||!['+','=','-'].includes(e.key))return;
   e.preventDefault();e.stopPropagation();adjust(e.key==='-'?1/1.3:1.3)
@@ -321,8 +386,9 @@ export function edit({body,avatar,city17,wear,save,light}){
   const dt=Math.min(.05,(t-padTime)/1000);padTime=t;
   const pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);if(!pad||saving)return;
   if(actor&&active!=='classic'&&!document.hidden){
-   const dead=x=>Math.abs(x)>.16?Math.sign(x)*(Math.abs(x)-.16)/.84:0;
-   const x=dead(pad.axes?.[2]),y=dead(pad.axes?.[3]),z=dead(pad.buttons[7]?.value)-dead(pad.buttons[6]?.value);
+   const [x,y]=cameraStick(pad.axes,typeof deadzone==='function'?deadzone():deadzone);
+   const trigger=v=>v>.16?(v-.16)/.84:0;
+   const z=trigger(pad.buttons[7]?.value)-trigger(pad.buttons[6]?.value);
    if(x||y||z){
     spin+=x*dt*3.1;
     const before=span;

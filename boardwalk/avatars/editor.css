@@ -157,3 +157,26 @@ html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3
  #bwEditor70 .e70-rule span{font-size:0}
  #bwEditor70 .e70-rule i{width:12px}
 }
+
+/* Keep draft actions beside the title and off the preview, including on phones. */
+#bwEditor70 .e70-title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+#bwEditor70 .e70-title h1{font-size:clamp(20px,2.2vw,31px);text-wrap:balance}
+#bwEditor70 .e70-tools{display:flex;align-items:center;gap:6px}
+#bwEditor70 .e70-tools button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;white-space:nowrap;border-radius:13px;color:#ecfcff;font-size:15px}
+#bwEditor70 .e70-tools button:disabled{color:#a5bdd0;cursor:default;border-color:#91acc34d;background:transparent}
+#bwEditor70 .e70-tools [data-random]{color:#97ffec;background:#10445a;border-color:#50dbcb88}
+#bwEditor70 .e70-tools svg{display:block;width:18px;height:18px;stroke-width:2;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#bwEditor70 .e70-tools button:enabled:active{background:#23627a}
+@media(max-width:900px),(orientation:landscape) and (max-height:530px){
+ #bwEditor70 .e70-title{gap:5px}
+ #bwEditor70 .e70-title h1{font-size:20px}
+ #bwEditor70 .e70-tools button{padding-inline:7px;font-size:14px}
+}
+@media(max-width:420px),(min-width:721px) and (max-width:810px),(orientation:landscape) and (max-height:530px){
+ #bwEditor70 .e70-tools svg{display:none}
+}
+@media(max-width:360px),(max-height:660px){
+ #bwEditor70 .e70-title h1{font-size:18px}
+ #bwEditor70 .e70-tools{gap:4px}
+ #bwEditor70 .e70-tools button{padding-inline:5px}
+}

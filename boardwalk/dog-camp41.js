@@ -31,17 +31,53 @@ function site(m,valid){
 // One local pitch per owner. Placement is independent of the dog skeleton,
 // so dismissing, changing or calling a companion never moves the tent.
 export function camp41({scene,m,player,valid,signal},town,occupied){
- let current=null;
- function clear(){
-  if(!current)return;
-  const root=current.root;
-  current=null;
+ let current=null,seq=0;
+ const peers=new Map();
+ function retire(root){
   dropModel34(root);
   root.traverse(o=>{
    if(!o.geometry?.userData?.shared34)o.geometry?.dispose();
    o.material?.dispose()
   });
   root.removeFromParent()
+ }
+ // Only the owner samples a site. A peer can only build the catalog tent
+ // chosen by the room at its fixed world point. No dog or rig is required.
+ function peer(id,d){
+  if(!id||signal.aborted)return;
+  const old=peers.get(id);
+  if(d){
+   const {sku,color,x,y,z,r}=d,item=entry[sku];
+   if(item?.shop!=='paws'||item.trail37!=='tent'||!/^#[0-9a-f]{6}$/.test(color)||
+      ![x,y,z,r].every(Number.isFinite)||(!old&&peers.size>=12))return;
+   if(old&&['sku','color','x','y','z','r'].every(k=>old.d[k]===d[k]))return;
+   const root=travel37({...item,color},{signal});
+   root.position.set(x,y,z);root.rotation.y=r;root.visible=!town.room;
+   if(old)retire(old.root);
+   peers.set(id,{root,d});scene.add(root)
+  }else if(old){peers.delete(id);retire(old.root)}
+ }
+ function clear(send=true){
+  if(!current)return;
+  retire(current.root);current=null;
+  if(send&&!signal.aborted)town.sendTent726?.({sku:null})
+ }
+ function reset(){
+  clear(false);
+  for(const {root} of peers.values())retire(root);
+  peers.clear()
+ }
+ signal.addEventListener('abort',reset,{once:true});
+ function publish(){
+  const {item,point,root}=current;
+  current.n=++seq;
+  const r=root.rotation.y;
+  if(town.sendTent726?.({sku:item.sku,original44:item.original44,n:seq,...point,r:Math.atan2(Math.sin(r),Math.cos(r))}))return true;
+  clear(false);return false
+ }
+ function reject(n){
+  if(!current||current.n!==n)return false;
+  clear(false);return true
  }
  const match=(a,b)=>a?.sku===b.sku&&(a.original44||a.color)===(b.original44||b.color);
  const owned=item=>window.bwStreet17?.paws24?.().find(row=>match(row,item)&&entry[row.sku]?.trail37==='tent');
@@ -54,7 +90,7 @@ export function camp41({scene,m,player,valid,signal},town,occupied){
   const root=travel37(item,{signal});
   const {point,age,root:old}=current;
   root.position.copy(old.position);root.rotation.copy(old.rotation);root.scale.copy(old.scale);
-  clear();current={item:copy44(item),root,point,age};scene.add(root)
+  clear(false);current={item:copy44(item),root,point,age};scene.add(root);publish()
  }
  function use(row){
   const item=row&&owned(row);
@@ -68,15 +104,20 @@ export function camp41({scene,m,player,valid,signal},town,occupied){
   const point=site(m,valid);
   if(!point)return {ok:false,message:'Face a clear, flat patch of sand or boardwalk and try again.'};
   const root=travel37(item,{signal});
-  clear();
+  clear(false);
   current={item:copy44(item),point,root,age:0};
   root.rotation.y=-m.yaw;
   root.scale.setScalar(.001);
   root.position.set(point.x,point.y,point.z);
   scene.add(root);
+  if(!publish())return {ok:false,message:'Check your connection and try pitching again.'};
   return {ok:true,message:item.name+' pitched. Use Pack up in Animal gear to take it down.'}
  }
  function tick(dt){
+  for(const [id,{root,d}] of peers){
+   root.visible=!town.room;
+   if(d.until&&d.until<=Date.now())peer(id,null)
+  }
   if(!current)return;
   if(town.room||town.entering||signal.aborted){clear();return}
   if(current.age>=1.35)return;
@@ -90,7 +131,7 @@ export function camp41({scene,m,player,valid,signal},town,occupied){
   const height=.064+.936*smooth((t-.56)/.55);
   root.scale.set(width,height,width)
  }
- return {use,clear,tick,verify,
+ return {use,clear,tick,verify,peer,reset,reject,
   get item(){return current?.item||null},
   get placing(){return !!current&&current.age<1.35},
   // Use the same train gesture and palm joint as setting down a meal.
