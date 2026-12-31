@@ -1,3 +1,4 @@
+import {fitWebbing} from './builds.js';
 // At distance use the same catalogue cuts and colour channels. Less than
 // a pixel of stitching can be omitted. No skinned anchors or simulations.
 import {loom,palette} from '../city-gear17.js';
@@ -71,8 +72,9 @@ export function fixedPack({THREE:T,body,man,bones},bag,key,clips){
   ];
   b.cord(path,female?.017:.021,bag?palette(bag.sku,bag.color).main:0x2423642,4,.009);
  }
- origin.add(b.show());
- return {sockets,update({pack}){origin.visible=pack},dispose(){
+ const web=b.show();origin.add(web);
+ const refit=fitWebbing(man,web,cargo,clips,body);
+ return {sockets,update({pack}){refit?.();origin.visible=pack},dispose(){
   for(const clip of Object.values(clips))if(clip.parent===origin)clip.removeFromParent();
   release(origin)
  }}

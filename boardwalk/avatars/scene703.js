@@ -10,7 +10,7 @@ export function selected703(look){
 export function person(look,signal,valid){
  if(!selected703(look))return classic(look,signal);
  const group=new Group(),life=new AbortController();
- let current,closed=false,watch,first,finish,shoulders=look.island70.shoulders;
+ let spec,current,closed=false,watch,first,finish,shoulders=look.island70.shoulders;
  const ready=new Promise((ok,fail)=>{first={ok,fail}});
  const full=new Promise(resolve=>{finish=resolve});
  const body=look.island70.body;
@@ -21,6 +21,10 @@ export function person(look,signal,valid){
   get far70(){return current?.far70},
   get height(){return current.height},get clearance(){return current.clearance},
   get active703(){return current},
+  setBody(value){
+   spec={...value};shoulders=spec.shoulders;
+   return current?.setBody?.(spec)
+  },
   setShoulders(value){shoulders=value;current.setShoulders(value)},
   update(...args){
    if(!current)return false;
@@ -46,7 +50,8 @@ export function person(look,signal,valid){
   if(!live()){next.dispose();return}
   const previous=current;
   if(previous)next.resume702?.(previous.state702?.());
-  if(shoulders!=null&&shoulders!==look.island70.shoulders)next.setShoulders(shoulders);
+  if(spec)next.setBody?.(spec);
+  else if(shoulders!=null&&shoulders!==look.island70.shoulders)next.setShoulders(shoulders);
   group.add(next.group);current=next;previous?.dispose();
   clearInterval(watch);
   first?.ok(instance);first=null;

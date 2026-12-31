@@ -1,3 +1,5 @@
+import {applyColors} from './colors.js';
+import {fitBody,poseBuild} from './builds.js';
 import * as T from '../three.js?v=18a1fb25';
 import {GLTFLoader} from '../gltf34.js';
 import {shoe70} from './fits.js';
@@ -7,7 +9,7 @@ import {emotes} from '../social.js?v=95408f1d';
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x)),V=()=>new T.Vector3();
 const models=new Map(),motion=new Map();
 const failedFiles=new Set(),pendingParts=new Map();
-const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=704':'?a=70a'),import.meta.url).href;
+const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=704':name.startsWith('tint')?'?a=705':'?a=70a'),import.meta.url).href;
 function part(name,normal){
  let pending=pendingParts.get(name);
  if(pending?.then)return pending;
@@ -18,7 +20,7 @@ function part(name,normal){
 async function file(body,name){
  const key=body+'/'+name;
  const c=new AbortController();let timer;
- const watchdog=()=>{clearTimeout(timer);timer=setTimeout(()=>c.abort(),30000)};
+ const watchdog=()=>{clearTimeout(timer);timer=setTimeout(()=>c.abort(),12000)};
  // Time out only if the download stops advancing. A slow file with a live
  // connection may take considerably longer than the old eleven-second limit.
  watchdog();
@@ -43,7 +45,7 @@ async function file(body,name){
   failedFiles.delete(key);return bytes
  }catch(err){
   failedFiles.add(key);
-  throw new Error(key+' — '+(c.signal.aborted?'no download progress for 30 seconds':err.message||err.name),{cause:err})
+  throw new Error(key+' — '+(c.signal.aborted?'no download progress for 12 seconds':err.message||err.name),{cause:err})
  }finally{clearTimeout(timer)}
 }
 async function texture(body,name){
@@ -116,6 +118,7 @@ export async function createAvatar(avatar,signal){
  const spec=avatar.island70,body=spec.body==='female'?'female':'male',far=!!avatar.far70;
  const {group,bones,man,anim,release}=await acquire(body,far,signal);
  if(avatar.light70)man.castShadow=false;
+ const shape=fitBody(man,body,spec,{mutable:!!avatar.edit705});
  const {clips,handSocket,paceSpeed}=anim;
  const height=body==='male'?1.80:1.70;
  const actions=Object.create(null),base=Object.values(bones).map(b=>[b,b.position.clone(),b.quaternion.clone()]);
@@ -133,12 +136,12 @@ export async function createAvatar(avatar,signal){
  }
  const q=new T.Quaternion(),v=V(),probe=V(),palm=V().fromArray(handSocket);
  const seat=new T.Matrix4();
- let gear,pair,closed=false;
+ let gear,pair,tint,closed=false;
  const hair=spec.hair===1?1:0,items=avatar.city17||[];
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
-  pair?.dispose();gear?.dispose();man.skeleton.dispose();release()
+  tint?.dispose();pair?.dispose();gear?.dispose();shape.dispose();man.skeleton.dispose();release()
  }
  try{
   if(!avatar.welcome70&&(!far||items.length||hair||Object.keys(avatar.wear||{}).length)){
@@ -152,7 +155,10 @@ export async function createAvatar(avatar,signal){
     pair=fitFootwear({body,group,man,bones},items)
    }
   }
+  tint=await applyColors({THREE:T,man,group,body,far,signal,edit705:!!avatar.edit705,texture},spec);
+  signal?.throwIfAborted?.()
  }catch(err){dispose();throw err}
+ group.scale.setScalar(shape.scale);
  group.userData.dispose70=dispose;
  group.userData.avatar70=body;
  const data=group.userData;
@@ -212,7 +218,7 @@ export async function createAvatar(avatar,signal){
   if(p==null){
    if(action==='idle')p=(time/actions.idle.duration)%1;
    else {
-    phase=(phase+clamp(distance||0,0,.42)/(paceSpeed[action]*actions[action].duration))%1;
+    phase=(phase+clamp(distance||0,0,.42)/(paceSpeed[action]*actions[action].duration*shape.scale))%1;
     p=phase
    }
   }
@@ -237,7 +243,7 @@ export async function createAvatar(avatar,signal){
    for(const [b,rot] of frozen)b.quaternion.slerp(rot,1-mix);
    bones.Hips.position.lerp(origin,1-mix)
   }
-  for(const [b,off] of arms)b.position.addScaledVector(off,shoulders);
+  poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action,p);
   const step={time,dt,speed,action,progress:p,shoulders,hair,items,tech:data.tech42};
   gear?.pose?.(step);
   group.updateWorldMatrix(true,true);
@@ -264,7 +270,14 @@ export async function createAvatar(avatar,signal){
   const b=bones[{Spine2:'Spine',Spine1:'Spine01',Neck:'neck'}[name]||name]||bones.Spine;
   return seat.copy(group.matrixWorld).invert().multiply(b.matrixWorld).toArray()
  }
- const actor={group,bones,man,dispose,height,clearance:height+.095,voice153:avatar.voice22||body,update,far70:far,
+ const actor={group,bones,man,dispose,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:avatar.voice22||body,update,far70:far,
+  setBody(next){
+   if(!shape.set(next))return false;
+   tint?.set(next);
+   shoulders=clamp(Number(next.shoulders)||0,-100,100)/100;
+   group.scale.setScalar(shape.scale);update(0,0);
+   return true
+  },
   setShoulders(n){shoulders=clamp(n,-100,100)/100;update(0,0)},
   act(kind,t){emote=kind;age=Number(t)||0},surf(kind){mode=kind},
   state702:()=>({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc}),
@@ -273,7 +286,7 @@ export async function createAvatar(avatar,signal){
    ({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc}=s);
    if(actions[current]){
     sample(current,previous,1);
-    for(const [b,off] of arms)b.position.addScaledVector(off,shoulders);
+    poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),current,previous);
     group.updateWorldMatrix(true,true)
    }
   },

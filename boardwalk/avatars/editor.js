@@ -1,5 +1,14 @@
 import * as T from '../three.js?v=18a1fb25';
 import {person,dispose} from './scene703.js';
+import {builds} from './builds.js';
+const dimensions=['build','muscle','height','shoulders','chest','arms','waist','hips','legs'];
+const colors=[
+ ['skinColor','Skin','#db9c78'],['hairColor','Hair','#51332a'],['browColor','Eyebrows','#4d3028'],
+ ['beardColor','Beard','#4a3129'],['eyeColor','Eyes','#574337']
+];
+const limits={build:['Slim','Full'],muscle:['Soft','Strong'],height:['Shorter','Taller']};
+const label=k=>k[0].toUpperCase()+k.slice(1);
+const title=(key,n)=>key==='height'?Math.round(100+.15*n)+'%':String(n);
 let current;
 export function edit({body,avatar,city17,wear,save,light}){
  if(current)return current;
@@ -13,24 +22,34 @@ export function edit({body,avatar,city17,wear,save,light}){
  </div>
  <section>
   <h1 id="editTitle70">Edit Your Avatar</h1>
+  <div class="e70-line" data-body aria-label="Avatar"><button value="male">Male</button><button value="female">Female</button><button value="classic">Classic</button></div>
+  <div class="e70-line" data-tabs><button data-tab="build">Build</button><button data-tab="hair">Hair</button><button data-tab="colors">Colors</button></div>
   <div class="e70-options">
-  <fieldset><legend>Avatar</legend><div class="e70-line" data-body><button value="male">Male</button><button value="female">Female</button><button value="classic">Classic</button></div></fieldset>
-  <fieldset data-hairstyle><legend>Hair</legend><div class="e70-line" data-hair><button value="0">Original</button><button value="1">Longer</button></div></fieldset>
-  <label class="e70-slider">Shoulders <output></output><input type="range" min="-100" step="1" max="100" aria-label="Shoulders"></label>
-  <p class="e70-help"></p></div>
-  <div class="e70-actions"><span role="status" aria-live="polite"></span>
-   <div class="e70-line"><button data-close>Cancel</button><button data-save>Save Avatar</button></div>
+   <div data-panel="build">
+    <div class="e70-presets">${builds.map((b,i)=>`<button data-build="${i}">${b.name}</button>`).join('')}</div>
+    ${dimensions.map((key,i)=>`${i===3?'<h2>Fine-tune</h2>':''}<label class="e70-slider">${label(key)} <output></output><input data-key="${key}" type="range" min="-100" step="1" max="100" aria-label="${label(key)}">${limits[key]?`<span class="e70-bounds"><span>${limits[key][0]}</span><span>${limits[key][1]}</span></span>`:''}</label>`).join('')}
+   </div>
+   <div data-panel="hair" hidden><h2>Hairstyle</h2><div class="e70-line" data-hair><button value="0">Original</button><button value="1">Longer</button></div></div>
+   <div data-panel="colors" hidden>
+    ${colors.map(([k,name])=>`<div data-color="${k}"><label>${name}<input type="color" aria-label="${name} color"></label><button>Original</button></div>`).join('')}
+   </div>
+   <p class="e70-help"></p>
+  </div>
+  <div class="e70-actions"><div class="e70-message"><span role="status" aria-live="polite"></span><button data-retry hidden>Retry</button></div>
+   <div class="e70-line"><button data-close>Cancel</button><button data-reset>Reset</button><button data-save>Save Avatar</button></div>
   </div>
  </section></div>`;
- const $=s=>dlg.querySelector(s),buttons=Array.from(dlg.querySelectorAll('button'));
- const stage=$('.e70-stage'),img=$('img'),status=$('[role=status]'),slider=$('input'),apply=$('[data-save]');
- const spec=avatar.island70,looks={male:{hair:0,shoulders:0},female:{hair:0,shoulders:0},classic:{hair:0,shoulders:0}};
+ const $=s=>dlg.querySelector(s),all=s=>[...dlg.querySelectorAll(s)];
+ const stage=$('.e70-stage'),img=$('img'),status=$('[role=status]'),retry=$('[data-retry]'),apply=$('[data-save]');
+ const fresh=()=>({hair:0,...Object.fromEntries(dimensions.map(k=>[k,0]))});
+ const spec=avatar.island70,looks={male:fresh(),female:fresh(),classic:{}};
+ let tab='build',pending,watch,restart,dirty=0;
  if(spec&&looks[spec.body])Object.assign(looks[spec.body],spec);
- let active=body||spec?.body||'classic',actor,renderer,cam,scene,spin=0,seq=0,frame,last=0,down,resolve,saving=false,finished=false;
+ let active=body||spec?.body||'classic',actor,renderer,cam,scene,spin=0,seq=0,frame,settle,last=0,down,resolve,saving=false,finished=false;
  current=new Promise(done=>resolve=done);
  const end=result=>{
   if(finished)return;
-  finished=true;seq++;cancel.abort();cancelAnimationFrame(frame);observer.disconnect();
+  finished=true;seq++;pending?.abort();clearTimeout(watch);clearTimeout(restart);cancelAnimationFrame(dirty);cancel.abort();cancelAnimationFrame(frame);clearTimeout(settle);observer.disconnect();
   if(actor)dispose(actor.group);
   if(renderer){renderer.dispose();renderer.forceContextLoss()}
   dlg.close();dlg.remove();current=null;resolve(result)
@@ -38,7 +57,13 @@ export function edit({body,avatar,city17,wear,save,light}){
  function turn(v){spin+=v;draw()}
  function draw(){
   if(!actor||!renderer||finished)return;
-  actor.group.rotation.y=spin;renderer.render(scene,cam)
+  actor.group.rotation.y=spin;renderer.render(scene,cam);
+  // WebKit may present the previous buffer after an isolated static draw.
+  // With reduced motion, present the same pose again once the compositor has settled.
+  if(!frame){
+   clearTimeout(settle);
+   settle=setTimeout(()=>{if(!finished&&actor&&renderer)renderer.render(scene,cam)},100)
+  }
  }
  function size(){
   if(!renderer||!actor)return;
@@ -46,10 +71,11 @@ export function edit({body,avatar,city17,wear,save,light}){
   if(!w||!h)return;
   const d=Math.min(light?1.1:1.7,devicePixelRatio||1,Math.sqrt(870000/(w*h)));
   renderer.setSize(w*d,h*d,false);
-  const height=Math.max(actor.clearance||0,actor.height),fov=26;
+  const height=active==='classic'?Math.max(actor.clearance||0,actor.height):active==='female'?1.99:2.11,fov=26;
   cam.aspect=w/h;cam.updateProjectionMatrix();
-  const dist=Math.max(height*1.14,1.26/cam.aspect)/(2*Math.tan(fov*Math.PI/360));
-  cam.position.set(0,height*.54,dist);cam.lookAt(0,height*.50,0);draw()
+  const close=tab==='colors'&&active!=='classic',focus=close?actor.height*.881:height*.49;
+  const dist=Math.max(close?.66:height*1.13,(close?.62:1.26)/cam.aspect)/(2*Math.tan(fov*Math.PI/360));
+  cam.position.set(0,focus+(close?.008:.052),dist);cam.lookAt(0,focus,0);draw()
  }
  function animate(t){
   if(finished)return;
@@ -57,28 +83,70 @@ export function edit({body,avatar,city17,wear,save,light}){
   if(actor&&!document.hidden&&t-last>(light?66:33)){actor.update(Math.min(.09,(t-last)/1000),0);draw();last=t}
  }
  const observer=new ResizeObserver(size);
+ function selectTab(key){
+  tab=key;
+  for(const b of all('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+  for(const panel of all('[data-panel]'))panel.hidden=panel.dataset.panel!==tab||active==='classic';
+  $('.e70-options').scrollTop=0;size()
+ }
+ function sync(){
+  const o=looks[active],classic=active==='classic';
+  for(const b of all('[data-body] button'))b.setAttribute('aria-pressed',String(b.value===active));
+  for(const b of all('[data-hair] button'))b.setAttribute('aria-pressed',String(+b.value===o.hair));
+  $('[data-tabs]').hidden=$('[data-reset]').hidden=classic;
+  for(const b of all('[data-build]')){
+   const preset=builds[b.dataset.build];
+   b.setAttribute('aria-pressed',String(dimensions.every(k=>k==='height'||o[k]===preset[k])))
+  }
+  for(const s of all('[data-key]')){
+   const k=s.dataset.key;s.value=o[k]||0;
+   s.parentNode.querySelector('output').textContent=title(k,+s.value)
+  }
+  for(const [key,,base] of colors){
+   const row=$('[data-color="'+key+'"]');row.hidden=key==='beardColor'&&active==='female';
+   row.querySelector('input').value=o[key]||base;
+   row.querySelector('button').disabled=!o[key]
+  }
+  $('.e70-help').textContent=classic?'Your saved Classic outfit is safe. Change it in My Character.':'Your saved outfit stays available on Classic.';
+ }
+ function refresh(){
+  sync();
+  if(dirty)return;
+  dirty=requestAnimationFrame(()=>{
+   dirty=0;
+   if(finished||active==='classic'||!actor)return;
+   actor.setBody?.(looks[active]);draw()
+  })
+ }
  function showFallback(){
   if(finished)return;
   if(renderer)renderer.domElement.hidden=true;
-  img.hidden=active==='classic';status.textContent='Preview unavailable. Your saved items are safe.';
+  img.hidden=active==='classic';retry.hidden=false;
+  status.textContent='Preview unavailable. Your saved items are safe.'
  }
- async function load(){
+ async function load(again=false){
   const token=++seq,classic=active==='classic',o=looks[active];
+  clearTimeout(watch);clearTimeout(restart);pending?.abort();pending=new AbortController();
   if(actor){dispose(actor.group);actor=null}
   if(renderer)renderer.domElement.hidden=true;
   img.hidden=classic;if(!classic)img.src=new URL('./'+active+'/portrait.webp',import.meta.url);
-  slider.value=o.shoulders;$('output').textContent=o.shoulders;
-  $('[data-hairstyle]').hidden=$('.e70-slider').hidden=classic;
-  $('.e70-help').textContent=classic?'Keep wearing all your saved clothes. Edit your Classic look in My Character.':'Your original outfit stays saved with Classic. Gear marked “Coming soon for this avatar” stays in your inventory.';
-  for(const b of buttons)if(b.value)b.setAttribute('aria-pressed',String(b.closest('[data-hair]')?+b.value===o.hair:b.value===active));
-  status.textContent='Loading preview…';
-  const look={...avatar,wear,city17};
+  sync();selectTab(tab);retry.hidden=!again;
+  status.textContent=again?'Retrying preview…':'Loading preview…';
+  const same=()=>!finished&&token===seq;
+  const look={...avatar,wear,city17,edit705:true,light70:light};
   delete look.island70;
   if(!classic)look.island70={...o,body:active};
+  watch=setTimeout(()=>{
+   if(!same()||actor)return;
+   retry.hidden=false;status.textContent='Still loading. Retrying automatically.';
+   if(classic)pending.abort()
+  },6500);
   try{
-   const next=await person({...look,light70:light},cancel.signal,()=>!finished&&token===seq);
-   if(token!==seq){dispose(next.group);return}
+   const next=await person(look,pending.signal,same);
+   if(!same()){dispose(next.group);return}
+   clearTimeout(watch);retry.hidden=true;
    actor=next;
+   if(!classic)actor.setBody?.(o);
    if(!renderer){
     renderer=new T.WebGLRenderer({alpha:true,antialias:!light,powerPreference:'low-power'});
     const canvas=renderer.domElement;canvas.setAttribute('aria-label','Avatar preview. Drag to turn.');
@@ -96,7 +164,13 @@ export function edit({body,avatar,city17,wear,save,light}){
    if(next.far70)next.models34?.then(ok=>{if(ok&&token===seq&&!finished&&actor===next)draw()});
    renderer.domElement.hidden=false;img.hidden=true;
    if(!saving)status.textContent=''
-  }catch{if(seq===token)showFallback()}
+  }catch(error){
+   if(!same())return;
+   clearTimeout(watch);
+   if(error?.name!=='AbortError')console.warn('[Boardwalk] preview retry',active,error?.message);
+   showFallback();
+   if(!actor)restart=setTimeout(()=>{if(same()&&!saving)load(true)},1600)
+  }
  }
  document.body.append(dlg);dlg.showModal();
  dlg.oncancel=e=>{e.preventDefault();if(!saving)end(false)};
@@ -109,7 +183,20 @@ export function edit({body,avatar,city17,wear,save,light}){
  };
  for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{if(b.value!==active){active=b.value;load()}};
  for(const b of dlg.querySelectorAll('[data-hair] button'))b.onclick=()=>{if(+b.value!==looks[active].hair){looks[active].hair=+b.value;load()}};
- slider.oninput=()=>{looks[active].shoulders=+slider.value;$('output').textContent=slider.value;actor?.setShoulders?.(+slider.value);draw()};
+ retry.onclick=()=>load();
+ for(const b of all('[data-tab]'))b.onclick=()=>selectTab(b.dataset.tab);
+ for(const b of all('[data-build]'))b.onclick=()=>{
+  const o=looks[active],preset=builds[b.dataset.build];
+  for(const key of dimensions)if(key!=='height')o[key]=preset[key];
+  refresh()
+ };
+ for(const s of all('[data-key]'))s.oninput=()=>{looks[active][s.dataset.key]=+s.value;refresh()};
+ for(const row of all('[data-color]')){
+  const inp=row.querySelector('input'),k=row.dataset.color;
+  inp.oninput=()=>{looks[active][k]=inp.value;refresh()};
+  row.querySelector('button').onclick=()=>{delete looks[active][k];refresh()}
+ }
+ $('[data-reset]').onclick=()=>{looks[active]=fresh();spin=0;load()};
  const turnButtons=dlg.querySelectorAll('.e70-turn button');
  turnButtons.forEach((b,i)=>b.onclick=()=>turn(i?-.6:.6));
  stage.onpointerdown=e=>{if(!e.target.closest('button')){down=e.clientX;stage.setPointerCapture(e.pointerId)}};
@@ -127,8 +214,9 @@ export function edit({body,avatar,city17,wear,save,light}){
   if(index===1)return end(false);
   if(index===0)return document.activeElement?.click();
   const dir=index===13||index===15?1:-1;
-  if(document.activeElement===slider&&index>=14){slider.value=+slider.value+dir*5;slider.oninput();return}
-  const opts=[...dlg.querySelectorAll('button,input')].filter(x=>x.offsetHeight);
+  const slider=document.activeElement;
+  if(slider?.type==='range'&&index>=14){slider.value=+slider.value+dir*5;slider.oninput();return}
+  const opts=[...dlg.querySelectorAll('button,input')].filter(x=>x.offsetHeight&&!x.disabled);
   opts[(opts.indexOf(document.activeElement)+opts.length+dir)%opts.length]?.focus()
  }
  load();$('[data-body] [aria-pressed=true]')?.focus();requestAnimationFrame(gamepad);

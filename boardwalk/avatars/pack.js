@@ -1,3 +1,4 @@
+import {buildState} from './builds.js';
 // City N Surf procedural inventory. All anchors are in bind-space metres.
 import {finish34} from '../pbr34.js';
 import {loom, palette} from '../city-gear17.js';
@@ -29,7 +30,8 @@ function oscillator(hz,ratio,min,max,bounce=0) {
 // section, so even a raised shoulder carries its own part of the webbing.
 function tailor(T,man,group) {
  const points=[],mats=man.skeleton.bones.map(()=>new T.Matrix4());
- const attr=man.geometry.attributes,index=man.geometry.index?.array;
+ const shape=buildState(man),source=shape?.src||man.geometry;
+ const attr=source.attributes,index=source.index?.array;
  const joints=attr.skinIndex,weights=attr.skinWeight,P=attr.position;
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),U=new T.Vector3(),N=new T.Vector3(),Q=new T.Vector3();
  const inv=new T.Matrix4(),M=new T.Matrix4();
@@ -102,7 +104,10 @@ function tailor(T,man,group) {
    for(const l of links)l.p.addScaledVector(A.subVectors(shoulder,rest),l.weight);
    pt.copy(shoulder)
   }
-  for(const l of links)l.p.divideScalar(l.weight);
+  for(const l of links){
+   l.p.divideScalar(l.weight);
+   if(shape)l.rest=l.p.clone()
+  }
   points.push({pt,links});
   return pt
  }
@@ -111,7 +116,12 @@ function tailor(T,man,group) {
   bands.length=0;
   points.forEach(p=>p.links.forEach(l=>used.add(mats.indexOf(l.matrix))))
  }
+ let version=-1;
  function update(){
+  if(shape&&version!==shape.version){
+   version=shape.version;
+   for(const {links} of points)for(const l of links)shape.map(l.p.copy(l.rest))
+  }
   inv.copy(group.matrixWorld).invert();
   for(const i of used){
    const {bones,boneInverses}=man.skeleton;

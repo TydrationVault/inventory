@@ -217,7 +217,22 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     FILES.set(url, f); pump(); return f.p;
   }
   export function clearWardrobe(){FILES.clear();listP=null;LIST=null}
-  function list(signal) { return listP || (listP = fetch(BASE + "parts.json" + new URL(import.meta.url).search,{signal}).then(r => { if (!r.ok) throw new Error("no avatar list"); return r.json(); }).then(j => { signal?.throwIfAborted();return LIST=j }).catch(e => { if(!signal?.aborted)listP=null;throw e; })); }
+  function list(signal){
+    if(listP)return listP;
+    const job=fetch(BASE+"parts.json"+new URL(import.meta.url).search,{signal}).then(r=>{
+      if(!r.ok)throw new Error("no avatar list");
+      return r.json()
+    }).then(j=>{
+      signal?.throwIfAborted();
+      if(listP===job)LIST=j;
+      return j
+    }).catch(e=>{
+      // An aborted preview must never leave a rejected manifest in cache.
+      if(listP===job)listP=null;
+      throw e
+    });
+    listP=job;return job
+  }
   /* the alpha of a texture says what may be tinted: 1.0 base, 0.5 accent (iris), 0.25 keeps its own colour. Turned into two weights here, so that filtering never makes a wrong colour at an edge */
   function headFix(A) {
     const hd = Array.from(A.joints, j => /(^|:)(Head|HeadTop_End|headfront)$/.test(A.names[j] || "")), H = Array.from(A.joints).findIndex(j => /(^|:)Head$/.test(A.names[j] || "")); if (H < 0) return; const W = A.wts = new Float32Array(A.wts), J = A.jidx = new Uint8Array(A.jidx);
