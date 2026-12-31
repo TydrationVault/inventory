@@ -1,5 +1,5 @@
 import {fishingT,castingRails} from './fishing-pier25.js';
-import {pierPlan,arcadeRails} from './layout.js?v=0728212e06';
+import {pierPlan,arcadeRails,popDeck} from './layout.js?v=0728212e06';
 import {pierY,stairPairs,rampHeight,rampEnd,promenadeY,rails,welcomeArc45} from './promenade-layout.js';
 import {entranceWidth,pierGate} from './solids.js?v=0728212e06';
 import {railR,steps,turn,polar} from './dock.js?v=7f56554600';
@@ -48,7 +48,7 @@ const walkway=[-1,1].flatMap(s=>{
   lines.push([x,start,x,z-half+.09],...[-1,1].map(t=>[s*from,z+t*(half-.09),s*to,z+t*(half-.09),pierY,0]));
   start=z+half-.09
  }
- return [...lines,[x,start,x,pierGate.z-.41],[x,pierGate.z+.41,x,66]]
+ return [...lines,[x,start,x,pierGate.z-.41],[x,pierGate.z+.41,x,s>0?popDeck.rail:66]]
 });
 const round=Array.from({length:steps},(_,i)=>i<3||i>=steps-3||i===12||i>=23&&i<27?null:
  [polar(railR,i*turn,0),polar(railR,(i+1)*turn,0)]).filter(Boolean)

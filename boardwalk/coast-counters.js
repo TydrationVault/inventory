@@ -1,6 +1,6 @@
 import {pierY} from './promenade-layout.js';
 // Both shops use their gameplay service origins. Local +Z faces the aisle.
-import {market149} from './layout.js?v=0728212e06';
+import {market149,shopBuilt} from './layout.js?v=0728212e06';
 import {counter} from './dock.js?v=7f56554600';
 
 const pi=Math.PI,sides=[-1,1];
@@ -473,7 +473,7 @@ function sideShop(b,s,end,back){
 }
 function tradingPost(kit){
  const b=kit.build('Pier Supply • Pip’s trading post',market149.x,pierY,market149.z);
- const w=market149.width,depth=market149.depth;
+ const w=shopBuilt,depth=market149.depth;
  b.caster(true);
  b.box(0,1.479,.111-depth,w-.16,2.937,.176,sea);
  b.caster(false);
@@ -509,7 +509,7 @@ function tradingPost(kit){
  b.box(0,3.234,-2.878,3.478,.087,1.17,brass);
  b.box(0,3.162,-.169,3.433,.156,.126,brass);
  for(const s of sides)b.box(1.646*s,3.178,-1.273,.108,.441,2.24,navy);
- const group=b.finish();group.rotation.y=market149.yaw;return group
+ const group=b.finish(market149.width/shopBuilt);group.rotation.y=market149.yaw;return group
 }
 
 // MARLOW’S SHED

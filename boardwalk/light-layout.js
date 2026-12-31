@@ -27,7 +27,7 @@ export const keepOpen=[
  footprint(vaultCenter.x,vaultCenter.z,pierY,3.81,2.38,6.75),
  // Canopy valances extend past the solid back corners.
  ...[69,77,85].map(z=>footprint(-pierPlan.front-1.3,z,pierY,1.65,2.502,5.4)),
- footprint(-pierPlan.front-3.5,93,pierY,3.79,2.502,5.4),
+ footprint(-pierPlan.front-3.5,93,pierY,3.79,2.502,5.4),footprint(pierPlan.front+1.3,93,pierY,1.65,1.95,5.4),
  ...[redemption,market149].map(k=>footprint(k.x+k.depth/2,k.z,pierY,k.depth/2+.42,k.width/2+.088,5.8))
 ];
 reserved.place('Structures, signs and pedestrian access',keepOpen);
@@ -52,7 +52,7 @@ export const pierStrings=[13,25.5,39.5,46.7].map(z=>
 const fair=(s,z,x=pierPlan.edge-.31)=>reserve('Carnival '+s+' '+z,d=>z+d>=66.217&&z+d<=99.156&&[s*x,z+d,pierY,pierY+6.26],3);
 export const gameStrings=[
  [fair(-1,66.326),fair(1,66.326)],
- [fair(-1,81),fair(1,79.83)],
+ [fair(-1,81),fair(1,78.725)],
  [fair(-1,97.3,2.84),fair(1,97.3,2.84)]
 ];
 export const stringSolids=[...westStrings,...eastStrings,entryHooks,...pierStrings,...gameStrings].flat().map(poleBox);

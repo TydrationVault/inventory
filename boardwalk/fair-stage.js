@@ -226,7 +226,7 @@ function goal(){
 }
 // One set of dimensions for the street and for play. Never score against
 // a different shape than the one a player sees when walking up to a booth.
-export const scaleAt={rings:1,cans:.94,hoops:.65};
+export const scaleAt={rings:1,cans:.94,hoops:.65,dunk:1};
 export const stack=[[-.38,.22],[0,.22],[.38,.22],[-.19,.66],[.19,.66],[0,1.1]];
 // Local motion proxies preserve the toss/knockdown simulation. The model
 // and its print use the same transforms, including while a stack collapses.
@@ -260,6 +260,7 @@ function scoreBoard(scene,id){
  const panel=new T.Group(),k=scaleAt[id];
  panel.scale.setScalar(1/k);
  panel.position.set(0,((id==='hoops'?2.98:2.67)-1.045)/k,-.93/k);
+ if(id==='dunk')panel.position.set(1.16,1.62,-.18);
  scene.add(panel);
  const frame=batch();
  frame.box(0,0,0,1.12,.32,.101,blue);
@@ -276,7 +277,7 @@ function scoreBoard(scene,id){
   last=value;
   c.fillStyle='#08162c';c.fillRect(0,0,384,96);
   c.textAlign='center';c.textBaseline='middle';
-  c.font='900 51px sans-serif';c.fillStyle='#ffdc85';letter(c,'SCORE',110,48,184,60,c.fillStyle);
+  c.font='900 51px sans-serif';c.fillStyle='#ffdc85';letter(c,id==='dunk'?'DUNKS':'SCORE',110,48,184,60,c.fillStyle);
   const digits=String(value).padStart(2,'0');
   for(let i=0;i<2;i++){
    const x=255+i*75;
@@ -353,6 +354,7 @@ export function makeStage(court,id,idle=false){
   m.ring(0,0,0,.174,.023,i=>i%(idle?6:10)<2?ivory:0xf33626,0,idle?24:40,idle?6:8);
   m.ring(0,.015,0,.174,.009,0xffca60,0,idle?24:40,5);projectile=m.mesh('rubber')
  }
+ if(id==='dunk')projectile.scale.setScalar(.62);
  const ballShadow=idle?null:shadow(.46),cans3d=[],rings3d=[],updates=[];
  if(!idle)scene.add(ballShadow,projectile);
  if(cans){
@@ -377,7 +379,7 @@ export function makeStage(court,id,idle=false){
  }
  function ball(pos){
   projectile.position.copy(pos);
-  ballShadow.visible=projectile.visible&&Math.abs(pos.z)<1.27&&Math.abs(pos.x)<2.08&&pos.y>0;
+  ballShadow.visible=projectile.visible&&Math.abs(pos.z)<1.27&&Math.abs(pos.x)<2.08&&pos.y>0&&id!=='dunk';
   if(ballShadow.visible){ballShadow.position.set(pos.x,.005,pos.z);ballShadow.material.opacity=clamp(1-pos.y*.4,.12,.95)}
  }
  let dead=false;

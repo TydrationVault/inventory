@@ -17,7 +17,7 @@ import * as T from './three.js?v=18a1fb25';
 import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=2612271115';
 import {homeRoom} from './home-room.js?v=2612271115';
 import {companions,lesson,collars,breeds} from './companions.js?v=2612271115';
-import {kiosks,vaultCenter,wheelStand,itemWheelStand,laserStand} from './layout.js?v=0728212e06';
+import {kiosks,vaultCenter,wheelStand,itemWheelStand,laserStand,dunkStand,popStand} from './layout.js?v=0728212e06';
 
 import {buildKiosk45} from './kiosk45.js';
 import {guide45} from './guide45.js';
@@ -34,7 +34,7 @@ export const points={
  snacks64:[-19.4,-4.7],souvenirs64:[44,-4.7],telescope64:[28,-2.8],volley64:courtView,
  atvTrack64:circuit[0],light64:[lightStation.x-7,lightStation.z],
  tydeTech:tech42.waypoint,saltyPaws:[-27.6,-29.85],citySurf:[-17.4,-29.85],arena:[-43,-26.1],kaiGuide:meetKai,mackGuide:post689.approach,tidal:[100,30.2],rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:bikeLaunch,marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
- wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:vaultCenter.at(0,2.88),
+ wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),dunk:dunkStand.at(0,1.75),balloons:popStand.at(0,1.6),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:vaultCenter.at(0,2.88),
  starter:[43,-26.2],cottage:[22,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.70),sand:sandApproach,bait:baitApproach,welcome:welcomeApproach45,
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
 };
@@ -369,7 +369,7 @@ export function neighborhood(env){
   }
   else if(a?.id==='arena'&&hit({x:-43,y:0,z:-27.5},160,1.82))stationHit=a;
   else if(a?.id==='tiki'&&hit({x:22,y:0,z:12.37},130,2.15))stationHit=a;
-  else if(a?.id==='market'&&hit({x:supplyArc.x,y:pierY,z:Math.max(-5.8,Math.min(5.8,m.z-supplyArc.z))+supplyArc.z},122,1.35))stationHit=a;
+  else if(a?.id==='market'&&hit({x:supplyArc.x,y:pierY,z:Math.max(-5.3,Math.min(5.3,m.z-supplyArc.z))+supplyArc.z},122,1.35))stationHit=a;
   else if(a?.id==='person517'&&hit(a,96,1.1))stationHit=a;
   else if(a?.id==='trainer'&&hit({x:petArc.x,y:0,z:petArc.z},115,1))stationHit=a;
   // A mouse down/up without a drag may drink. Never steal a pet, home,

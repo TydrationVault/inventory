@@ -16,7 +16,7 @@ import {pierGate} from './solids.js';
 import {lightStation,missionSea,houseboat,sloops} from './ocean-layout.js';
 import {jetGates} from './jet-course-layout.js';
 import {moor} from './fishing-route5166.js';
-import {kiosks,wheelStand,itemWheelStand,laserStand,market149,redemption,dotStand,trainer149,vaultCenter,launchPost,atLaunchPost} from './layout.js';
+import {kiosks,wheelStand,itemWheelStand,laserStand,dunkStand,market149,redemption,dotStand,trainer149,vaultCenter,launchPost,atLaunchPost} from './layout.js';
 import {counter} from './dock.js';
 
 const near=(x,z,r)=>m=>(m.x-x)**2+(m.z-z)**2<r*r;
@@ -66,6 +66,7 @@ export const spots22=[
  coast('cannon','Water cannons',0,29,pierY+2.45,5.5,pier(m=>Math.hypot(Math.abs(m.x)-2.4,m.z-29)<2.24)),
  ...kiosks.map(k=>booth(k.id,k.name,k,7.61,k.width??4.5,k.reach??2.48)),
  booth('laser',laserStand.name,laserStand,8.15,4.6,1.64),
+ booth('dunk',dunkStand.name,dunkStand,7.95,3.6,1.7),
  booth('market','Pier Supply',market149,7.65,market149.width,market149.reach),
  coast('dot','Arcade host',...dotStand,pierY+3.41,2.04,m=>redemption.near(m,1.27,2.62),'stories'),
  coast('bait','Bait & Tackle',counter.x,counter.z,7.68,4.8,pier(room(counter.x+1.27,counter.z,1.79,2.53)),'bait',1),

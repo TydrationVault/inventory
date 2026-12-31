@@ -185,7 +185,7 @@ export function coastalKit(scene,signal){
    face(p(-1,-1),p(1,-1),p(1,1),p(-1,1),s)
   }
 
-  function finish(){
+  function finish(fit=1){
    const geo=new T.BufferGeometry();
    if(pawShop35)geo.userData.pawShop35=true;
    geo.setAttribute('position',new T.BufferAttribute(new Float32Array(xyz),3));
@@ -229,6 +229,7 @@ export function coastalKit(scene,signal){
      child.updateMatrix();child.matrixAutoUpdate=false
     }
    }
+   if(fit!==1)group.scale.x=fit;
    scene[Symbol.for('boardwalk.placement')]?.install(group);
    scene.add(group);return group
   }

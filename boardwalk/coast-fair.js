@@ -1,4 +1,5 @@
 import {pierY} from './promenade-layout.js';
+import {shopBuilt} from './layout.js?v=0728212e06';
 // Positions are relative to each station. Local Z=0 is the public edge,
 // the timber back meets the rail at -2.50 and all targets rest on y=1.045.
 import * as T from './three.js?v=18a1fb25';
@@ -13,12 +14,15 @@ const themes={
  rings:{dark:'#5c152f',base:'#ad2839',bright:'#f24b39'},
  cans:{dark:'#0a353e',base:'#116866',bright:'#15b8a0'},
  hoops:{dark:'#122b53',base:'#244f92',bright:'#4087c4'},
+ balloons:{dark:'#123a55',base:'#c2322f',bright:'#e8483a'},
  prizes:{dark:'#5b2453',base:'#95376e',bright:'#ea6998'}
 };
 
 // A live world requests its stands before the compressed scenery arrives.
 // Preview cameras can do it in the reverse order. Both share one atlas.
 const registry=Symbol.for('boardwalk.carnival');
+// Shared with the Balloon Pop gallery in pop-stand.js.
+export {entry as carnivalEntry,themes,striped,marquee,hardwood,star,button,bow,parcel,penguin,octopus};
 function entry(scene){
  return scene[registry]??={pending:[],kit:null}
 }
@@ -40,8 +44,9 @@ export function carnivalStand(scene,k,group,bulbs){
   const palette={ink:'paint:'+hue.dark,base:'paint:'+hue.base,trim:'paint:'+hue.bright,
    stripe:'fabric:'+hue.bright,shadow:'fabric:'+hue.base};
   const fresh=label=>kit.build(k.name+' • '+label,k.x,pierY,k.z);
+  const fit=k.id==='prizes'?k.width/shopBuilt:1;
   function join(b,parent){
-   const parts=b.finish();parts.position.set(0,0,0);parent.add(parts)
+   const parts=b.finish(fit);parts.position.set(0,0,0);parent.add(parts)
   }
   const b=fresh('counter'),lights=[];
   if(k.id==='rings'){
@@ -61,6 +66,7 @@ export function carnivalStand(scene,k,group,bulbs){
   }
   if(k.id!=='prizes')rewardCabinets(b,k.id,palette);
   join(b,group);
+  if(fit!==1)for(const l of lights)l[0]*=fit;
   group.userData.updateLamps=bulbs(k.id==='rings'?display:group,lights)
  }
  if(q.kit)mount(q.kit);else q.pending.push(mount)
@@ -142,7 +148,7 @@ function rafters(b,k,p,height){
 }
 
 function marquee(b,k,p,points,y){
- const overhang=k.id==='rings'?.59:k.id==='cans'?.533:k.id==='hoops'?.429:0;
+ const overhang=k.id==='rings'?.59:k.id==='cans'?.533:k.id==='hoops'?.429:k.id==='balloons'?.533:0;
  if(overhang)rafters(b,k,p,y);
 
  const length=k.id==='cans'?3.86:3.68;
@@ -505,7 +511,7 @@ function bow(b,x,y,z,r){
 // Two curved display wings flank a dedicated service bay. Dot has a
 // continuous raised floor behind a shallow ledge, clear to wave and turn.
 function prizeStand(b,k,p,lights){
- const half=k.width/2,back=-k.depth,depth=k.depth;
+ const half=shopBuilt/2,back=-k.depth,depth=k.depth;
  const lip=.61;
  b.caster(true);
  b.box(0,.09,back/2,2*half-.14,.18,depth-.04,walnut);

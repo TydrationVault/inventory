@@ -33,9 +33,9 @@ export function waterBridge(group,bones){
   if(key!==last||whip){
    const jump=Math.hypot(root.x-oldRoot.x,root.z-oldRoot.z),hop=key==='kayak'&&jump>.05;
    length=0;
-   // Tours place the rider after this solve as well, and hand back a
+   // Tours and the bow seat place the rider after this solve as well, and hand back a
    // pivot at the same spot. Compare those inside the pivot's own frame.
-   aboard=key==='tour'||last==='tour'||staged;
+   aboard=key==='tour'||last==='tour'||staged||!!group.userData.placed;
    if(staged){
     // Carry the pose from where it was drawn to where it will be drawn.
     const to=drawn?drawn.position:root;parentTurn.copy(drawn?drawn.quaternion:pivotTurn).invert();

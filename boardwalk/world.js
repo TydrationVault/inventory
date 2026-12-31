@@ -13,6 +13,7 @@ import {signBounds32} from './signs32.js';
 import {buildSky683,introSky95} from './sky683.js';
 import {quadSeats6812} from './quad-seat6812.js';
 import {mobility682 as buildMobility682} from './mobility682.js';
+import {tandemSeats} from './tandem-kayak.js';
 import {launcher674} from './launch674.js';
 import { atvPad,atvCommand,atvPrompt,atvKey } from './atv-input655.js';
 export { bindAtv655,atvHint655 } from './atv-input655.js';
@@ -1401,7 +1402,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    B.copy(p);B.y+=1.1;B.applyMatrix4(cam.matrixWorldInverse);
    if(a!==player)a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
-   B.copy(p);B.y+=a.sea==='kayak'?1.48:a.sea==='ski'||a.sea==='surfboard'||a.sea==='rescue'||a.sea==='sail'?1.96:waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.sit14?1-.44*a.sit14.amount:a.model?.action70==='sit'?1-.44*Math.min(1,a.model.progress70/.8):a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
+   B.copy(p);B.y+=a.sea==='kayak'||a.model?.group?.userData.ride518?.tandem?1.48:a.sea==='ski'||a.sea==='surfboard'||a.sea==='rescue'||a.sea==='sail'?1.96:waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.sit14?1-.44*a.sit14.amount:a.model?.action70==='sit'?1-.44*Math.min(1,a.model.progress70/.8):a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
    const cycle=a.model?.group?.userData.cycle682;
    if(cycle){
     B.y=p.y+(cycle.passenger?2.15:2.02);
@@ -2127,7 +2128,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);town.amenities.hold();
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
    course?.tick(time,cam,p,!tidal?.busy()&&!town?.guideOff17&&!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
-   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);newyear27?.(cam,height*(renderer.getPixelRatio?.()||1),{inside:!!room||!!window.hall516?.inside}); // newyear27
+   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m,cam,root,width,height,labels,audio,!!(room||tour||window.hall516?.inside));water(time,!!room);newyear27?.(cam,height*(renderer.getPixelRatio?.()||1),{inside:!!room||!!window.hall516?.inside}); // newyear27
    water.depth517(cam,time,tools173.flying||water673?.flying()||launch674?.active());race.prepareView();const quiet=!!(tidal?.busy()||room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    const sailing=water673?.parasailing();
    // Chat takes input focus during a flight, but the tour keeps running.
@@ -2335,7 +2336,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    transition:()=>{input.cancelRun();input.stand();drive=0;boom=0;cancelAction()}
   };
   await yieldBuild39(signal);
-  mobility682=guardRide737(quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812)),'mobility',sports674);
+  mobility682=guardRide737(tandemSeats(roadOptions6812,quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812))),'mobility',sports674);
   tidal=tidalRush({...sports674,onFault:reportFault713,rushInput:input.rushInput,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   town.petBike22=id=>!room&&mobility682?.petBike22?.(id);
   town.petStow22=()=>!!(board.active||board.coasting||current||tour||arcade||job||race?.competing||spin?.a===player||itemStage517?.packet()||

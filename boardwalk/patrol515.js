@@ -24,6 +24,7 @@ import {batch} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {rentalBoard173} from './surfer.js?v=2612271115';
 import {rentalKayak23} from './kayak23.js';
+import {TANDEM,tandemKayak,bowClear} from './tandem-kayak.js';
 import {rentals,surfLaunch,surfWest,kayakLaunch,atRentalDesk,rentalsApproach} from './beach.js?v=7f56554600';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
@@ -415,6 +416,7 @@ export function patrol515(env){
  function place(point,yaw){
   m.x=point.x;m.z=point.z;m.y=point===ski||point.z===65.4?.86:0;m.yaw=yaw;m.moving=false;
   state=mount?createRide(mount,m):null;
+  if(TANDEM&&mount==='kayak')state.tandem='stern';
   if(state)state.shoreRide=!!rental&&(mount==='atv'||mount==='ski');
   if(mount==='atv'){state.y=point.y??terrain(m.x,m.z);m.y=state.y}
   resetNumber++;face(yaw)
@@ -538,10 +540,13 @@ export function patrol515(env){
   const burst=state.paddleBurst||0;
   state.walkX=walkX;state.walkZ=walkZ;
   const before=state.boardStep;
-  const clear=mount==='surfboard'?boardClear:state.shoreRide?rentalGo:mount==='atv'?bikeLane:rideWater;
+  const clear=mount==='surfboard'?boardClear:state.tandem?(x,z,k,s)=>rideWater(x,z,k)&&bowClear(s,s.yaw,rideWater,x,z):state.shoreRide?rentalGo:mount==='atv'?bikeLane:rideWater;
   state.trim=mount==='ski'?trim:0;
   state.padCarve=mount==='ski'&&padCarve;
+  const heading=state.yaw;
   driveRide(state,dt,steer,gas,!!rental?.held,roomTime518()%86400,clear,street.quadRamps);
+  // The long bow may not swing through a pier or a moored hull.
+  if(state.tandem&&!bowClear(state,heading,rideWater)){state.yaw=heading;state.rate=0}
   if(mount==='surfboard'&&state){
    if(state.boardStep==='carry'&&rental.exiting)stepOffBoard(state,true);
    if(state.stow>=1){
@@ -568,6 +573,7 @@ export function patrol515(env){
  function remove(a){
   const ride=riders.get(a);if(!ride)return;
   if(a.model?.group)delete a.model.group.userData.ride518;
+  if(ride.tandem)delete a.pivot.userData.tandem;
   a.pivot.rotation.set(0,a.pivot.rotation.y,0);
   if(a.spot)a.spot.rotation.set(-PI/2,0,0);
   riders.delete(a);
@@ -595,8 +601,8 @@ export function patrol515(env){
   const boat=s!=='atv',kind=s==='rescue'?'ski':s;
   if(riders.has(a)&&riders.get(a).motion.kind!==kind)remove(a);
   if(!riders.has(a)){
-   const model=s==='kayak'?rentalKayak23(a.pivot):s==='surfboard'?rentalBoard173(a.pivot):vehicle(a.pivot,boat,env.signal);
-   model.motion=createRide(kind,a.pivot.position);riders.set(a,model)
+   const model=s==='kayak'?(TANDEM?tandemKayak:rentalKayak23)(a.pivot):s==='surfboard'?rentalBoard173(a.pivot):vehicle(a.pivot,boat,env.signal);
+   model.motion=createRide(kind,a.pivot.position);if(model.tandem)model.motion.tandem='stern';riders.set(a,model)
   }
   const ride=riders.get(a),motion=a===player?state:a.state518||ride.motion;
   if(!motion)return;

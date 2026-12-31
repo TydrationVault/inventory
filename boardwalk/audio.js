@@ -434,6 +434,14 @@ export function soundscape(signal,settings,ctx,places=null){
   if(cue==='rc-car'){tone('triangle',264,982,.3,.026);tone('sine',115,57,.1,.034,.44)}
   if(cue==='volt-bike'){tone('sine',112,264,.49,.033);tone('triangle',232,505,.39,.012,.11)}
   if(cue==='sea-scooter'){tone('sine',81,191,.42,.037);tone('triangle',162,375,.36,.011)}
+  // Dunk tank. Bulb horn, slide whistle, bell, splash body and a wet pop.
+  if(cue==='dunk-honk'){tone('sawtooth',233,196,.15,.045);tone('square',311,262,.15,.018);tone('sawtooth',247,185,.25,.050,.21);tone('square',330,247,.25,.018,.21)}
+  if(cue==='dunk-laugh')for(let i=0;i<5;i++)tone('triangle',520-34*i,430-34*i,.085,.042,i*.115);
+  if(cue==='dunk-ping'){tone('sine',1240,1190,.34,.055);tone('triangle',2510,2400,.12,.020)}
+  if(cue==='dunk-bell'){for(const d of [0,.13,.26]){tone('sine',1568,1560,.42,.075,d);tone('sine',3140,3110,.20,.022,d)}tone('triangle',190,70,.12,.12)}
+  if(cue==='dunk-slide')tone('sine',1320,235,.50,.060,.03);
+  if(cue==='dunk-splash'){tone('sine',150,43,.42,.23);tone('triangle',330,88,.24,.06,.03);for(let i=0;i<7;i++)tone('sine',360+130*(i%4),760+190*(i%3),.075,.022,.42+i*.115)}
+  if(cue==='dunk-pop'){tone('sine',260,820,.10,.06);tone('sawtooth',150,92,.26,.022,.16)}
   if(cue==='charge'){tone('triangle',142,813,.95,.073);tone('sine',55,186,.95,.19)}
   if(cue==='boom')tone('sine',119,41,.69,.246);
   if(cue==='snap'){tone('sine',218,81,.18,.29);tone('triangle',136,47,.28,.087,.065)}

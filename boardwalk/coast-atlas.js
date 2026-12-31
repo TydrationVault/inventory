@@ -162,7 +162,7 @@ function createAtlas(){
  const printed=material.clone();
  printed.name='Boardwalk • engraved shop signs';
  let type;
- const columns=4,rows=10,width=1024,height=256;
+ const columns=4,rows=12,width=1024,height=256;
  function sign(text,bg,ink,aspect){
   const ratio=Math.round(aspect*8)/8;
   const key=[text,bg,ink,ratio].join('|');
@@ -190,14 +190,14 @@ function createAtlas(){
        // Bound the footprint to this sign's cell even at a grazing
        // angle. Fetch the uniform ink tint from its own printed centre.
        vec2 stamp=vec2(vMapUv.x,1.-vMapUv.y*2.);
-       vec2 cell=stamp*vec2(4.,10.);
+       vec2 cell=stamp*vec2(4.,12.);
        vec2 limit=vec2(.05,.02);
        vec2 gradU=clamp(dFdx(stamp),-limit,limit);
        vec2 gradV=clamp(dFdy(stamp),-limit,limit);
        vec2 margin=.5-abs(fract(cell)-.5);
        float ink=textureGrad(engraving,stamp,gradU*.78,gradV*.78).r;
        glyph=smoothstep(.025,.84,ink)*smoothstep(0.,.048,min(margin.x,margin.y));
-       vec2 tintUV=(floor(cell)+.5)/vec2(4.,10.);
+       vec2 tintUV=(floor(cell)+.5)/vec2(4.,12.);
        inkTint=textureLod(emissiveMap,vec2(tintUV.x,(1.-tintUV.y)*.5),0.).rgb;
        diffuseColor.rgb=mix(diffuseColor.rgb,inkTint,glyph);
       }`)
@@ -209,7 +209,7 @@ function createAtlas(){
       }`);
     lightThroughHaze(shader,'vMapUv.y<.5')
    };
-   printed.customProgramCacheKey=()=>'coastal-engraving-3'
+   printed.customProgramCacheKey=()=>'coastal-engraving-4'
   }
   const i=signs.size,col=i%columns,row=Math.floor(i/columns);
   if(row>=rows)throw Error('Lettering atlas capacity');
