@@ -1,3 +1,4 @@
+import {shortSteps} from './steps.js';
 import {tiltedPad} from './doll.js';
 import {activityRig,needsPose} from './activities.js';
 import {applyColors} from './colors.js';
@@ -11,7 +12,7 @@ import {emotes} from '../social.js?v=95408f1d';
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x)),V=()=>new T.Vector3();
 const models=new Map(),motion=new Map();
 const failedFiles=new Set(),pendingParts=new Map();
-const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=708':name.startsWith('tint')?'?a=705':'?a=70a'),import.meta.url).href;
+const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=7010':name.startsWith('tint')?'?a=705':'?a=70a'),import.meta.url).href;
 function part(name,normal){
  let pending=pendingParts.get(name);
  if(pending?.then)return pending;
@@ -322,6 +323,7 @@ export async function createAvatar(avatar,signal){
  const hair=spec.hair===1?1:0,items=avatar.city17||[];
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
  let rig709,pad709;
+ const steps710=shortSteps(T,group,bones);
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
   rig709?.dispose();tint?.dispose();pair?.dispose();gear?.dispose();shape.dispose();man.skeleton.dispose();release()
@@ -377,7 +379,10 @@ export async function createAvatar(avatar,signal){
    const contact=1-data.tide14.weight;
    speed*=contact;distance*=contact
   }
-  const moving=speed>.14,run=speed>2.92;
+  const ordinary=!riding&&!rigTask&&!air?.flying&&!airborne&&air?.tidalFlare==null&&
+   !land&&toss<0&&!data.pet70&&!emote&&mode==='idle';
+  const tap=steps710(dt,distance,ordinary,current,paceSpeed.walk*actions.walk.duration,previous);
+  const moving=tap?!tap.done:speed>.14,run=!tap&&speed>2.92;
   let action=moving?(run?'run':'walk'):'idle',p;
   const wasFlying=airborne;
   if(wasFlying&&!air?.flying)land=.30;
@@ -411,6 +416,7 @@ export async function createAvatar(avatar,signal){
    action=emote;
    p=emote==='sit'?clamp(age/actions.sit.duration):clamp(age/emotes[emote])
   }
+  if(tap&&!tap.done){p=phase=tap.p}
   if(p==null){
    if(action==='idle')p=(time/actions.idle.duration)%1;
    else {
@@ -437,13 +443,17 @@ export async function createAvatar(avatar,signal){
    // grounded crossfade here would pull a suspended running foot down.
    const joined=previous===1&&((current==='jumpWalk'&&action==='walk')||(current==='jumpRun'&&action==='run'));
    outgoing=current&&!joined?{key:current==='jumpRun'&&previous===1?'run':current,p:current==='jumpRun'&&previous===1?.56:previous}:null;
-   cross=airborne?(air.prep704>0?.078:.125):current.startsWith('jump')?.095:action==='idle'?.205:.155;
-   settle708=action==='idle'&&(current==='walk'||current==='run')&&distance<.008&&
+   // The jump can start on either support leg. Carry the displayed pose
+   // through push-off and into the first part of flight before committing
+   // to the landing lead. The physics clock remains authoritative.
+   const takeoff=action==='jumpRun'?.20:action==='jumpWalk'?.17:.123;
+   cross=airborne?(air.prep704>0?takeoff:Math.max(.125,takeoff)):current.startsWith('jump')?.095:action==='idle'?.205:.155;
+   settle708=!tap&&action==='idle'&&(current==='walk'||current==='run')&&distance<.008&&
     !data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
     changeSteps708(group,bones,soleGeometry707,man):null;
    if(settle708)cross=.36;
    bridge708=(current==='walk'&&action==='run'||current==='run'&&action==='walk')?{phase:previous,key:current}:null;
-   if(bridge708)cross=action==='run'?.055:.092;
+   if(bridge708)cross=action==='run'?.12:.092;
    start708=action==='walk'&&current==='idle'&&!data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
     changeSteps708(group,bones,soleGeometry707,man,true):null;
    const stance=k=>k==='idle'||k==='walk'||k==='run';
@@ -456,6 +466,7 @@ export async function createAvatar(avatar,signal){
    if(start708){
     sample('walk',.012,1);start708.destination(true)
    }
+   if(tap?.done){outgoing=null;align708=false}
    fade=outgoing?cross:0;current=action
   }
   previous=p;
@@ -479,7 +490,11 @@ export async function createAvatar(avatar,signal){
    for(const [b,rot] of frozen)b.quaternion.slerp(rot,1-mix);
    bones.Hips.position.lerp(origin,1-mix)
   }
-  poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action,p);
+  if(tap&&!tap.done){
+   sample('idle',time/actions.idle.duration%1,1);
+   sample('walk',tap.gait,tap.weight)
+  }
+  poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action,p,tap&&!tap.done?1-tap.weight:0);
   const step={time,dt,speed,action,progress:p,shoulders,hair,items,tech:data.tech42};
   const tide=data.tide14;
   if(tide||ground707){
@@ -497,9 +512,13 @@ export async function createAvatar(avatar,signal){
    foot.quaternion.copy(foot.parent.getWorldQuaternion(q).invert()).multiply(from.slerp(to,mix));
    foot.updateWorldMatrix(false,true)
   }
-  if(start708)start708.place(p,flex??=flex707(),(p-.012)*paceSpeed.walk*actions.walk.duration);
+  if(start708&&(!tap||tap.blend))start708.place(p,flex??=flex707(),(p-.012)*paceSpeed.walk*actions.walk.duration);
   if(mix<1&&settle708)settle708.place(1-fade/cross,flex??=flex707());
-  if(mix<1&&(!airborne||air?.prep704>0))levelTransition(group,man,bones.Hips,outgoing,action,p,mix);
+  // A tick may consume the exact last fraction of the crouch with zero
+  // flight time. Keep the planted sole level until actual takeoff.
+  const planted710=!airborne||air.prep704>0||(air.ready704>0&&air.age<1e-5&&air.lift<1e-5);
+  if(mix<1&&planted710)levelTransition(group,man,bones.Hips,outgoing,action,p,mix);
+  if(tap&&!tap.done)tap.place(flex??=flex707());
   if(!riding&&!data.tidalDoll&&air?.tidalFlare==null&&tide?.sole707&&(action==='idle'||action==='walk'||action==='run'||action.startsWith('jump'))){
    const contact=1-T.MathUtils.smoothstep(air?.lift||0,.005,.32);
    if(contact>0){
@@ -553,7 +572,7 @@ export async function createAvatar(avatar,signal){
   if(gear)gear.update(step);
   pair?.update();
   const foot=phase<.5?0:1,contact=moving&&foot!==lastStep;lastStep=foot;
-  return contact
+  return tap?!!tap.contact:contact
  }
  function gripAxis23(side,out,axis){
   if(posed709)return rig709.gestures.gripAxis23(side,out,axis);

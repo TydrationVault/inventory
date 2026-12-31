@@ -296,6 +296,17 @@ function release(src,g){
  for(const [name,attr] of Object.entries(src.attributes))if(g.attributes[name]===attr)g.deleteAttribute(name);
  g.dispose()
 }
+// Cache the clearance by skeleton, including for a live editor preview.
+// Width comes from the fitted trouser seam, thigh and hand, in metres.
+const resting710=new WeakMap();
+let helpers710;
+function handClearance710(bone,p){
+ if(!bone)return;
+ const hip=(p.female?.202:.187)*p.hip;
+ const seam=.083*p.leg+.052*p.hip+.004*p.strong;
+ const width=Math.max(hip,seam)+.040*p.hand;
+ resting710.set(bone,width-.005)
+}
 export function fitBody(man,body,spec,{mutable=false}={}){
  const src=man.geometry;
  let p=fields(body,spec),entry,variants,active=true;
@@ -311,11 +322,13 @@ export function fitBody(man,body,spec,{mutable=false}={}){
   man.geometry=entry.g;
   man.boundingBox=man.boundingSphere=null
  }
+ const hips=man.skeleton?.getBoneByName?.('Hips');
+ handClearance710(hips,p);
  const state={src,version:0,map(q){project(q,p,q.x,q.y,q.z)}};
  if(entry)stateByMesh.set(man,state);
  function set(next){
   if(!active||!mutable)return false;
-  const prior=p;p=fields(body,next);
+  const prior=p;p=fields(body,next);handClearance710(hips,p);
   if(prior.key===p.key)return true;
   resculpt(src,entry.g,p,man.geometry);state.version++;
   man.boundingBox=man.boundingSphere=null;
@@ -324,6 +337,7 @@ export function fitBody(man,body,spec,{mutable=false}={}){
  function dispose(){
   if(!active)return;
   active=false;
+  if(hips)resting710.delete(hips);
   if(!entry)return;
   stateByMesh.delete(man);
   if(man.geometry===entry.g){man.geometry=src;man.boundingBox=man.boundingSphere=null}
@@ -394,7 +408,34 @@ function clapSolver(T,bones){
   }
  }
 }
-export function poseBuild(T,bones,arms,amount,action,p){
+export function poseBuild(T,bones,arms,amount,action,p,standingMix=0){
+ const weight=action==='idle'||action==='jump'?1:
+  action==='jumpWalk'||action==='jumpRun'?1-.35*ramp(p,.96,1):standingMix;
+ const stride=action==='walk'||action==='run';
+ if(weight>0||stride){
+  const clearance=resting710.get(bones.Hips);
+  if(clearance!=null){
+   const spacing=arms[0][1].length();
+   const gap=clearance-spacing*amount;
+   // Only custom shapes can exceed this reserve. All seven presets
+   // retain their original shoulder placement during normal strides.
+   const extra=gap*weight+(stride?Math.max(0,gap-.012)*(1-weight):0);
+   if(extra>.00001){
+    // Open the shoulder angle just enough to clear the fitted hips, keeping
+    // both bone lengths, shoulder width and the elbow's relaxed bend.
+    const {v,dir,axis,q}=helpers710??={v:new T.Vector3(),dir:new T.Vector3(),axis:new T.Vector3(),q:new T.Quaternion()};
+    for(const [a,side] of arms){
+     const left=a===bones.LeftArm,b=left?bones.LeftForeArm:bones.RightForeArm;
+     const h=left?bones.LeftHand:bones.RightHand;
+     v.copy(h.position).applyQuaternion(b.quaternion).add(b.position).applyQuaternion(a.quaternion);
+     dir.copy(side).normalize();
+     axis.crossVectors(v,dir);
+     const radius=axis.length();
+     if(radius>.18)a.quaternion.premultiply(q.setFromAxisAngle(axis.normalize(),Math.min(.17,extra/radius)))
+    }
+   }
+  }
+ }
  if(!amount)return;
  if(action==='clap'){
   let solve=solvers.get(bones);
