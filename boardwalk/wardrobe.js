@@ -724,7 +724,7 @@ function thread515(a,d,near=false,jacket=false){
    }
   }
   const zipper=['suit','puffer','jacket','zipup','leather','denim','flannel'].includes(d.key);
-  if(zipper){plate(124,17,8,185,3);plate(127,17,2,185,1);for(let i=0;i<7;i++)dot(122,37+24*i,2.2,2)}
+  if(zipper&&!(jacket&&d.key==='puffer')){plate(124,17,8,185,3);plate(127,17,2,185,1);for(let i=0;i<7;i++)dot(122,37+24*i,2.2,2)}
   const x=jacket?161:zipper?153:128,r=jacket?15:zipper?21:36;
   dot(x,90,r+2,3);dot(x,90,r,1);dot(x,90,r-2,3);draw(x,90,r/29);
   if(zipper){plate(88,84,19,7,2);plate(88,94,19,3,1)}
@@ -2185,7 +2185,7 @@ export function velvetPrint(source,near){
 }
 export function jacketPrint(source,name,near=false){
  const row=piers515.get(name);
- if(row?.slot!=='top'||!['jacket','leather'].includes(row.key))throw Error('Unsupported jacket design');
+ if(row?.slot!=='top'||!['jacket','leather','puffer'].includes(row.key))throw Error('Unsupported jacket design');
  return thread515(source,row,near,true)
 }
 

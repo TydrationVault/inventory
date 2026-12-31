@@ -312,6 +312,11 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false){
     // each thigh drives forward. Gather the front into the zip band.
     const ease=female&&shorts?smooth((1.098-y)/.103)*smooth((.057-z)/.092):0;
     q.x*=1-.047*band+.084*ease;
+    if(A.rain&&female){
+     // The quilted cut already includes its storm allowance. Release
+     // the front and gather the hip all the way into the bound hem.
+     q.x*=1-.032*band-.056*ease
+    }
     q.z-=(q.z+(female?.011:.039))*.023*band+.012*ease
    }
    if(!female&&y>1.412){
@@ -843,6 +848,21 @@ function leatherPattern(){
  layer.idx=idx;
  return orderedLeather=layer
 }
+let linedRaincoat;
+function stormPattern(){
+ if(linedRaincoat)return linedRaincoat;
+ const rain=catalogCut35('top','puffer'),lining=catalogCut35('top','jacket');
+ const pos=rain.pos.slice();
+ // Both patterns share the same stitch order, including the separate
+ // facings, snapped band and turned pockets. Ease the quilt towards its
+ // lining so ribs stay rounded through the back crest and crossing stripe.
+ if(rain.idx.length!==lining.idx.length||rain.idx.some((k,j)=>k!==lining.idx[j]))return rain;
+ for(let i=0;i<pos.length;i+=3){
+  const depth=.32+.26*smooth((Math.abs(pos[i])-.154)/.074);
+  for(const k of [i,i+2])pos[k]=lining.pos[k]+(rain.pos[k]-lining.pos[k])*depth
+ }
+ return linedRaincoat={...rain,pos}
+}
 // The two older jackets store their artwork in the Classic GLB geometry
 // (premium/striped-jacket and premium/varsity-wave-jacket). Reproject the
 // original swatches and embroidered wave paths on the new pattern panels.
@@ -1028,7 +1048,7 @@ function pullover(T,A,item,far,female,lined){
  if(item.dye)material.uniforms.vaultDye21={value:pigment(item.dye)};
  const suit=item.sku==='top/suit'||item.sku==='P059';
  if(item.sku==='P059')material.defines.VELVET659=1;
- const leather=item.sku==='top/leather'||item.cut==='leather',bomber=leather||item.sku==='top/jacket'||item.cut==='jacket';
+ const leather=item.sku==='top/leather'||item.cut==='leather',bomber=leather||item.sku==='top/jacket'||item.cut==='jacket'||item.cut==='puffer';
  if(bomber||suit||item.cut==='zipup'){
   const trim=new Uint8Array(A.dye34.length);
   for(let i=0;i<trim.length;i++)trim[i]=+(A.dye34[i]===1);
@@ -1100,7 +1120,7 @@ function pullover(T,A,item,far,female,lined){
     if(inside)dye=textureLod(map,${item.cut==='zipup'?'vec2(113.,438.)/vec2(256.,512.)':'vec2(124.5,181.5)/256.'},0.);
     vec3 dyeTone=`).replace('outgoingLight+=enamel516(', 'if(!inside)outgoingLight+=enamel516(')
   }
-  if(!far){textileRelief(shader,true,item);shader.fragmentShader=shader.fragmentShader.replace('lay26*1000.','tailorRest*1000.');bentPanel745(shader,'tailorRest')}
+  if(!far){textileRelief(shader,true,A.rain?{...item,cut:'zipup'}:item);shader.fragmentShader=shader.fragmentShader.replace('lay26*1000.','tailorRest*1000.');bentPanel745(shader,'tailorRest')}
   if(item.cut==='zipup'||suit){
    shader.vertexShader='attribute float brass;varying float hardware;\n'+shader.vertexShader.replace('cloth706=shade706;','cloth706=shade706;hardware=brass;');
    shader.fragmentShader='varying float hardware;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
@@ -1148,23 +1168,25 @@ function pullover(T,A,item,far,female,lined){
 
 export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar},item){
  const suit=item?.sku==='top/suit'||item?.sku==='P059';
- const leather=item?.sku==='top/leather'||item?.sku==='N107'||item?.sku==='P116',bomber=suit||leather||item?.sku==='top/jacket'||item?.sku==='N137'||item?.sku==='N114'||item?.sku==='striped-jacket',hoodie=!bomber&&item?.sku!=='cvyard';
+ const puffer=item?.sku==='N111';
+ const leather=item?.sku==='top/leather'||item?.sku==='N107'||item?.sku==='P116',bomber=puffer||suit||leather||item?.sku==='top/jacket'||item?.sku==='N137'||item?.sku==='N114'||item?.sku==='striped-jacket',hoodie=!bomber&&item?.sku!=='cvyard';
  const zip=item?.cut==='zipup'&&['N112','laserline-jacket','N079'].includes(item.sku);
  if(hoodie&&!zip&&!['top/hoodie','N080','N135','moon-jelly-hoodie'].includes(item?.sku))return null;
  signal?.throwIfAborted?.();
  const row=hoodie||bomber?item:entry[item.sku],color=item.color||row.color,sku=row.sku,meta={...row,color};
  const source=man.geometry,sk=man.skeleton,female=body==='female';
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
- const cut=suit?catalogCut35('top','suit'):zip?catalogCut35('top','zipup'):leather?leatherPattern():bomber?catalogCut35('top','jacket'):hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
+ const cut=puffer?stormPattern():suit?catalogCut35('top','suit'):zip?catalogCut35('top','zipup'):leather?leatherPattern():bomber?catalogCut35('top','jacket'):hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
  const team=item.sku==='N114'||item.sku==='striped-jacket';
  const A=suit?(sku==='P059'?(await import('../wardrobe.js')).velvetPrint(cut,!far):cut):
   team?racingPanels(teamPrint(cut,item.sku,!far),cut,'',true):
   zip?racingPanels((await import('../wardrobe.js')).zipPrint(cut,item.name,!far),cut,item.sku):
-  bomber&&item.cut?racingPanels((await import('../wardrobe.js')).jacketPrint(cut,item.name,!far),cut):
+  bomber&&item.cut?racingPanels((await import('../wardrobe.js')).jacketPrint(cut,item.name,!far),cut,'',puffer):
   hoodie&&item.source!=='classic'?(await import('../wardrobe.js')).hoodiePrint734(cut,item.name,!far):cut;
  signal?.throwIfAborted?.();
  const shorts=man.parent.children.some(o=>o.userData.shorts728);
  const lined=!shorts&&(zip||['N080','N135','moon-jelly-hoodie'].includes(item.sku));
+ if(puffer)A.rain=true;
  const sample=hoodie||bomber?pullover(T,A,item,far,female,lined):displayCity19(sku,color).getObjectByProperty('isMesh',true);
  const g=sample.geometry;
  if(A.face)g.setAttribute('patchFace',new T.BufferAttribute(A.face,2));

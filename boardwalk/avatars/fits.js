@@ -60,6 +60,7 @@ const hoodies734=new Map([
  ['Varsity Wave Jacket',{sku:'N114',color:'#115bb1',source:'vault',cut:'jacket'}],
  ['Striped Jacket',{sku:'striped-jacket',color:'#e83b51',source:'prize',cut:'jacket'}],
  ['Velvet Rope Blazer',{sku:'P059',color:'#4a1737',source:'vault',cut:'suit',glow:1}],
+ ['Duck Patrol Raincoat',{sku:'N111',color:'#ffc531',source:'vault',cut:'puffer'}],
  ['After Hours Biker',{sku:'N107',color:'#342f66',source:'vault',cut:'leather'}],
  ['Emberwing Jacket',{sku:'P116',color:'#be2637',source:'vault',cut:'leather',glow:2}]
 ]);
