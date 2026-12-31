@@ -190,7 +190,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
  const stops=[
   ["prize","wheel516","Spin the Ticket Wheel","Choose Spin for free tickets and your first vault."],
   ["vault","vaultlive","Open your first vault","Choose Collectible, then Open Vault to reveal your prize."],
-  ["item","itemwheel517","Spin the Prize Wheel","Win a wearable. Choose Wear to try it on."]
+  ["item","itemwheel517","Spin the Prize Wheel","Spin for a prize. Find it in Backpack."]
  ];
  const tabs=[
   ["Sound","Proximity voice is on by default after the waiting period. Your mic starts on push to talk. Mute or adjust audio here. Use Players to mute, block or report someone."],
