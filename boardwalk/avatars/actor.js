@@ -427,7 +427,8 @@ export async function createAvatar(avatar,signal){
     if(!jacket)throw Error('Unable to fit '+jacketRow.sku)
    }
    if(garment)shape.dress([man,...shorts?.layers||[],...jacket?.layers||[]],jacket?.shell);
-   gear.setLook({hair,items,wear:avatar.wear||{},shoulders,profile:avatar});
+   await gear.setLook({hair,items,wear:avatar.wear||{},shoulders,profile:avatar,signal});
+   signal?.throwIfAborted?.();
   }
   if(body==='female'&&(avatar.edit705||earType733(spec.earType)!=='default')){
    const {fitPinna733}=await part('pinna733',()=>import('./pinna733.js'));

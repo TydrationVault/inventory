@@ -3,13 +3,14 @@
 export function styleHair(T,man,head,group,female){
  const four=()=>({x:0,y:0,z:0,w:0,set(x,y,z,w){this.x=x;this.y=y;this.z=z;this.w=w}});
  const uniforms={
-  crown70:{value:four()}, waves70:{value:four()},frames70:{value:0},nape703:{value:0}
+  crown70:{value:four()}, waves70:{value:four()},frames70:{value:0},nape703:{value:0},milliner:{value:0}
  };
  const code=`
   uniform vec4 crown70;
   uniform vec4 waves70;
   uniform float frames70;
   uniform float nape703;
+  uniform float milliner;
   void comb70(inout vec3 p){
    if(p.y<1.32)return;
    ${female?`
@@ -38,6 +39,19 @@ export function styleHair(T,man,head,group,female){
     float r=length(q/crown70.yz);
     p.xz-=q*a*max(0.,1.-taper/max(.0001,r));
     p.y-=.33*max(0.,h-.043);
+    // Leave room under the pompom or the recessed felt crown.
+    if(milliner>1.5)p.y-=.75*max(0.,p.y-crown70.x-.047);
+   }
+   // Part the curls under the cushions and band only.
+   if(milliner>.5&&milliner<1.5){
+    vec2 center=vec2(${female?'1.523,-.012':'1.635,-.026'});
+    float weight=1.-smoothstep(.036,.089,abs(p.z-center.y));
+    weight*=smoothstep(-.092,-.034,p.y-center.x);
+    float limit=${female?'.104':'.077'};
+    p.x-=weight*sign(p.x)*max(0.,abs(p.x)-limit);
+    float t=abs(p.x)/limit;
+    float dome=center.x+${female?'.163':'.138'}-${female?'.069':'.064'}*t*t;
+    p.y-=weight*max(0.,p.y-dome);
    }
   }
  `;
@@ -53,6 +67,7 @@ export function styleHair(T,man,head,group,female){
  let original,mat;
  function set({hair,hat,glasses,back}){
   const c=uniforms.crown70.value;
+  uniforms.milliner.value=hat?.userData.earcups?1:hat?.userData.lowDome?2:0;
   if(hat?.userData.knit703)female?c.set(1.568,.096,.111,-.018):c.set(1.665,.080,.097,-.021);
   else if(hat)female?c.set(1.592,.105,.133,-.016):c.set(1.684,.094,.112,-.021);
   else c.set(0,0,0,0);

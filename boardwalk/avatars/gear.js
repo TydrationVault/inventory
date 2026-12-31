@@ -68,7 +68,7 @@ export function createGear(actor){
    sockets.pack=load?.sockets||null
   }
  }
- function setLook({items=[],hair:cut=0,wear,profile}={}){
+ async function setLook({items=[],hair:cut=0,wear,profile,signal}={}){
   hair=cut===1?1:0;
   const look={},blocked=[];
   for(const row of items){
@@ -78,12 +78,25 @@ export function createGear(actor){
    if(item)look[item.slot]={...item,color:row.color||item.color}
   }
   if(!look.glasses&&!items.some(i=>i?.slot==='glasses'||i?.slot==='set'))look.glasses=savedFrames(profile,wear?.glasses);
-  if(!look.hat&&wear?.hat==='Tidal Sovereign Crown'&&!items.some(i=>i?.slot==='hat'||i?.slot==='set'))look.hat={sku:'tidal-crown',slot:'hat'};
+  if(!look.hat&&!items.some(i=>i?.slot==='hat'||i?.slot==='set')){
+   if(wear?.hat==='Tidal Sovereign Crown')look.hat={sku:'tidal-crown',slot:'hat'};
+   else if(wear?.hat||profile?.hat&&profile.hat!=='none'){
+    const {savedHat}=await import('./headwear.js').catch(error=>{
+     signal?.throwIfAborted();
+     return import('./headwear.js?retry='+Date.now())
+    });
+    signal?.throwIfAborted();
+    look.hat=await savedHat(T,female,far,profile,wear?.hat,signal)
+   }
+  }
   back=look.back;keychain=look.keychain;
   if(keychain&&!back)blocked.push({...gearStatus(keychain,body,hair),fits:false,reason:'Equip a backpack first'});
   if(id(look.hat)!==priorHead){
    if(hat)release(hat);
-   hat=look.hat?headItem(look.hat):null;priorHead=id(look.hat)
+   if(look.hat?.create){
+    hat=look.hat.create();anchor.add(hat)
+   }else hat=look.hat?headItem(look.hat):null;
+   priorHead=id(look.hat)
   }
   if(id(look.glasses)!==priorGlasses){
    if(glasses)release(glasses);

@@ -159,7 +159,7 @@ function avFix(c) {
     const mat = J.materials && J.materials[p.material || 0], ti = mat && mat.pbrMetallicRoughness && mat.pbrMetallicRoughness.baseColorTexture;
     if (ti) { const im = J.images[J.textures[ti.index].source], bv = J.bufferViews[im.bufferView];
       const url = URL.createObjectURL(new Blob([new Uint8Array(bin, bv.byteOffset || 0, bv.byteLength)], { type: im.mimeType || "image/jpeg" }));
-      W.img = await new Promise((res, rej) => { const e = new Image(); e.onload = () => { URL.revokeObjectURL(url); res(e); }; e.onerror = () => rej(new Error("texture")); e.src = url; }); }
+      W.img = await new Promise((res, rej) => { const e = new Image(); e.onload = () => { URL.revokeObjectURL(url); res(e); }; e.onerror = () => { URL.revokeObjectURL(url); rej(new Error("texture")); }; e.src = url; }); }
     W.static = true; return W;
   }
   function sample(c, t, out, oo) {
@@ -2141,6 +2141,17 @@ function pocket737(source,design,near){
  return A
 }
 // Keep the zip shell and its original artwork together. The two
+// Read the same GLB, dye swatches and stamped details as the saved preview.
+export async function headPattern(key,name,near,signal){
+ if(!/^(?:hat\/(?:cap|backcap|trucker|snapback|headset|fedora|cowboy|beanie)|premium\/(?:ringmaster-hat|crown-of-the-deep))$/.test(key))throw Error('Unsupported headwear');
+ const source=await file(key+'.glb',false,2,signal);
+ signal?.throwIfAborted();
+ if(!source.img)throw Error('Missing headwear texture '+key);
+ if(!name)return source;
+ const row=piers515.get(name);
+ if(row?.slot!=='hat'||key!=='hat/'+row.key)throw Error('Unsupported hat print');
+ return thread515(source,row,near)
+}
 // Pier prints and the anorak come from different pattern libraries.
 export function zipPrint(source,name,near=false){
  const design=atelier516.get(name);
