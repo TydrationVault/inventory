@@ -48,7 +48,10 @@ export function soundscape(signal,settings,ctx,places=null){
    return
   }
   const r=await fetch(new URL(key+'.mp3'+(key==='fetch-m22'?'?v=6.8.32':''),import.meta.url),{signal});if(!r.ok)throw Error(key);
-  const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
+  const bytes=await r.arrayBuffer();
+  if(dead||signal.aborted)return;
+  const buf=key===tones||key===call?await decodeReef(key,bytes):await ac.decodeAudioData(bytes);
+  if(!dead&&!signal.aborted)clips[key]=buf
  };
  // Greetings share the existing effects mixer. Keep the original recordings
  // and load the extra dialogue bank only on first use.
@@ -516,7 +519,7 @@ export function soundscape(signal,settings,ctx,places=null){
  }
  function oceanMix727(depth,under,power,t){
   const listen=!settings.muted&&!arenaMode&&!document.hidden&&settings.master>0;
-  const sea=listen&&under?settings.ocean*.01*(.54+.18*Math.min(1,depth/4)):0;
+  const sea=listen&&under?settings.ocean*.01*(.11+.04*Math.min(1,depth/4)):0;
   const drive=listen&&power>0?Math.min(power,1)*settings.effects*.00042:0;
   if(!sea&&!drive&&!deep727)return;
   if(!deep727){
@@ -545,6 +548,89 @@ export function soundscape(signal,settings,ctx,places=null){
   }
  }
 
+ // Both recordings contain only low, soft sound. Decode directly at 16 kHz
+ // to keep the full stereo image in about 8 MB instead of 25 MB on phones.
+ let reefDecoder;
+ async function decodeReef(key,bytes){
+  if(!reefDecoder)try{reefDecoder=new window.OfflineAudioContext(2,1,16000)}catch{reefDecoder=ac}
+  let b;
+  try{b=await reefDecoder.decodeAudioData(bytes)}
+  catch(error){reefDecoder=ac;throw error}
+  if(!(b.duration>=(key===tones?40:4)))throw Error('Short underwater recording');
+  return b
+ }
+ // The two original reef recordings share the unlocked context. Pull them
+ // only while diving, and never start a cue from a late download callback.
+ const tones='reef-tones',call='reef-call',reef=gain(master,0),whale=gain(master,0);
+ const rise=Float32Array.from({length:65},(_,i)=>Math.sin(i*Math.PI/128)),fall=rise.slice().reverse();
+ const passages=new Set();
+ let nextReef=0,fade=0,late=Math.random()<.5,heard=-Infinity,nextCall=0,called=-Infinity;
+ let lastReef=0,lastWhale=0;
+ function reefClip(key,t){
+  if(clips[key])return clips[key];
+  if(!loading.has(key)&&t>=(retryAt.get(key)||0)){
+   loading.add(key);
+   load(key).catch(()=>retryAt.set(key,ac.currentTime+24)).finally(()=>loading.delete(key))
+  }
+ }
+ function reefMix(t,score){
+  const listen=submersed&&!settings.muted&&!document.hidden&&settings.master>0&&ac.state==='running';
+  const volume=listen&&!radio147?score:0;
+  const sea=listen?settings.ocean*.01:0;
+  if(sea!==lastWhale){
+   whale.gain.setTargetAtTime(sea*.22,t,.35);lastWhale=sea
+  }
+  if(!sea)nextCall=0;
+  else{
+   if(!nextCall)nextCall=Math.max(t+34+Math.random()*39,called+105);
+   if(t>=nextCall-6){
+    const b=reefClip(call,t);
+    if(b&&t>=nextCall){
+     play(call,whale,0,b.duration,1.15,1.75,.93+.09*Math.random(),.73+.27*Math.random());
+     called=t;nextCall=t+121+Math.random()*96
+    }
+   }
+  }
+  if(!sea&&clips[call]&&t-called>20)delete clips[call];
+
+  // Adjacent passes draw from different parts of the recording. Schedule
+  // the equal-power overlap in audio time, independent of frame cadence.
+  const b=volume?reefClip(tones,t):null;
+  const target=b?volume:0;
+  if(target!==lastReef){
+   if(!target)heard=t; // Let the release finish even after a long frame.
+   reef.gain.setTargetAtTime(target,t,target?.66:.44);lastReef=target
+  }
+  if(!b){
+   // Short trips to the surface keep their place. Longer ones give the
+   // decoded buffer back, including when audio is switched off mid-dive.
+   if(t-heard>3&&passages.size){
+    for(const s of passages)s.stop();
+    passages.clear();nextReef=fade=0
+   }
+   if(t-heard>15&&clips[tones])delete clips[tones];
+   return false
+  }
+  heard=t;
+  if(t>=nextReef-3){
+   const start=Math.max(t+.04,nextReef);
+   const length=b.duration*(.46+.14*Math.random());
+   const offset=(b.duration-length)*((late?.67:.07)+.26*Math.random());
+   late=!late;
+   const src=ac.createBufferSource(),gate=gain(reef,0);
+   src.buffer=b;src.connect(gate);
+   const attack=fade?Math.max(.36,nextReef+fade-start):.56;
+   fade=4.5+Math.random()*3.5;
+   nextReef=start+length-fade;
+   gate.gain.setValueCurveAtTime(rise,start,attack);
+   gate.gain.setValueCurveAtTime(fall,nextReef,fade);
+   passages.add(src);playing.add(src);
+   src.onended=()=>{passages.delete(src);playing.delete(src);src.disconnect();gate.disconnect()};
+   src.start(start,offset,length)
+  }
+  return true
+ }
+
  let submersed=false,nextBreath=0;
  function depthMix(depth,gear,t,power){
   const under=depth>(submersed?.31:.42)&&!arenaMode;
@@ -556,11 +642,12 @@ export function soundscape(signal,settings,ctx,places=null){
   }
   if(under&&filter)filter.frequency.setTargetAtTime(810-Math.min(9,depth)*39,t,.15);
   const audible=under&&!settings.muted&&!document.hidden&&settings.master>0&&settings.effects>0;
-  bubbles.gain.setTargetAtTime(audible?settings.effects*(gear?.0026:.0014):0,t,.18);
+  bubbles.gain.setTargetAtTime(audible?settings.effects*(gear?.0009:.00048):0,t,.18);
   if(!audible||ac.state!=='running'||t<nextBreath)return;
   const breath=clips.diveBubbles??=exhale();
-  nextBreath=play('diveBubbles',bubbles,0,breath.duration,.028,.12,.83+Math.random()*.24)+
-   (gear?1.27:2.45)+Math.random()*.71
+  const offset=Math.random()*.21;
+  nextBreath=play('diveBubbles',bubbles,offset,breath.duration-offset,.09,.18,.77+Math.random()*.34,.66+.34*Math.random())+
+   (gear?1.6+Math.random()*2.6:3.1+Math.random()*6.8)
  }
  function tick(x,z,game=null,fishing=false,outside=true,trainer=true,depth=0,gear=false,activity=null,power=0){
   if(dead||signal.aborted)return;
@@ -570,6 +657,7 @@ export function soundscape(signal,settings,ctx,places=null){
   updatePunch676();
   depthMix(depth,gear,t,power);
   if(arenaMode){
+   reefMix(t,0);
    const level=arenaMode==='hall'&&!settings.muted&&t>=resumeHall?baseTrim63*settings.music/100:0;
    mix(level?hallTheme:null,1,t);
    set(arcade,level);set(feet,settings.effects*.007);
@@ -591,19 +679,22 @@ export function soundscape(signal,settings,ctx,places=null){
   focusKey=rush?'tidal':active;
   const zone=settle(near,t,active);
   const theme=mix(level?zone:null,active?1:amount,t);
+  const hasReef=reefMix(t,zone||u?0:level);
+  // While waiting for the new track, leave a little of the coast audible.
+  const duck=submersed?(hasReef?0:.3):1;
   if(full){
    if(!exclusive)for(const bus of [music,arcade]){
     bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(0,t)
    }
   }else{
-   music.gain.setTargetAtTime(level*(1-theme),t,u?.072:level?.54:.12);
+   music.gain.setTargetAtTime(level*(1-theme)*duck,t,u?.072:level?.54:.12);
    arcade.gain.setTargetAtTime(level,t,u?.072:.12)
   }
   exclusive=full;
   set(feet,settings.effects*.007);
   // On the track keep only a faint coast bed under the engine.
   const oceanScale=activity==='tidal'?.07:tubeAt!==null?.31:tourAt674!==null?.42:activity==='atv'?.085:activity==='surfboard'?.68:1;
-  set(surf,baseTrim63*settings.ocean*.01*oceanLevel(z,booth,x)*oceanScale);
+  set(surf,baseTrim63*settings.ocean*.01*oceanLevel(z,booth,x)*oceanScale*(submersed?.12:1));
   if(ac.state!=='running')return;
   if(clips.surf&&t>=wave){
    wave=play('surf',surf,Math.random()*3,28+Math.random()*4,2.4,2.5,.96+Math.random()*.08)-2.42;
