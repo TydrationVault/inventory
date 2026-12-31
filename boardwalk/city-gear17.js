@@ -1,3 +1,4 @@
+import {tailorHat} from './avatars/millinery.js';
 // City N Surf. These are reversible visual layers over the account's saved
 // outfit. A preview, local actor and peer are dressed from the same recipe.
 import {dress36,display36} from './cosmic36.js';
@@ -991,7 +992,7 @@ export function display26(p,color,standard){
   })
  }
  if(p.accessory36&&slot!=='back'){
-  if(slot==='hat')hat36(b,p,d,millinery);
+  if(slot==='hat'){add(tailorHat(T,{...p,color:color||p.color},false,false,true));return root}
   else if(slot==='glasses')eyewear36(b,p,d);
   else if(slot==='shoes')shoes36(b,p,d);
   else if(slot==='keychain')tag36(b,p,d);

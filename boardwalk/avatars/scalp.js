@@ -141,6 +141,14 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
     const tuck=sm(y,crown-.018,crown+.044);
     x*=1-.13*tuck;z-=tuck*(z+.018)*.125;y-=tuck*(knit?.042:.022);
    }
+   if(hat?.userData.crown108){
+    // The secondary rear scan is wider than the original skull at
+    // its upper seam. Keep that hidden seam inside the swept hair.
+    const blend=sm(-z,.044,.089)*sm(y,1.515,1.564);
+    const r=Math.hypot(x/.095,(z+.01)/.115);
+    const t=blend*Math.max(0,1-.864/Math.max(r,.001));
+    x*=1-t;z-=(z+.01)*t;
+   }
    coords.push(x,y,z);
    const h=sm(y,1.413,1.482),neck=sm(y,1.324,1.416)*(1-h),amount=sm(Math.abs(x),.017,.080);
    const rest=1-h-neck;

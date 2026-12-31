@@ -193,7 +193,7 @@ function fibres(T){
 }
 let grain,users=0;const builds=new Map();
 export function afro(T,anchor,group,far,{hat,profile}={}){
- const code=hat?.userData.earcups?3:hat?.userData.knit703?2:hat?1:0;
+ const code=hat?.userData.earcups?3:hat?.userData.knit703&&!hat.userData.crown108?2:hat?1:0;
  const key=code+(far?4:0);
  let entry=builds.get(key);
  if(!entry){

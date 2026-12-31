@@ -1,3 +1,5 @@
+import {rigidSocket} from './socket-fit.js';
+import {wristChannels} from './wristwear.js';
 import {earType733} from './ears733.js';
 import {jumpPlant} from './jump-plant.js';
 import {tiltedPad} from './doll.js';
@@ -405,7 +407,7 @@ export async function createAvatar(avatar,signal){
  const savedBottom=avatar.welcome70||avatar.city17?.some(r=>['bottom','set'].includes(clothing728[r?.sku]?.slot))?null:savedShorts728(avatar);
  const savedTop=avatar.welcome70||avatar.city17?.some(r=>['top','set'].includes(clothing728[r?.sku]?.slot))?null:savedHoodie734(avatar);
  const garment=!avatar.welcome70&&(!!savedTop||!!savedBottom||(avatar.city17||[]).some(x=>garmentSlot703(x?.sku)));
- const shape=fitBody(man,body,spec,{mutable:!!avatar.edit705,garment});
+ const shape=fitBody(man,body,spec,{mutable:!!avatar.edit705,garment,stockWrist108:!avatar.welcome70&&wristChannels(avatar)});
  const soleGeometry707=man.geometry;
  let probe707,stairProbe707,feet14,flex,ground707=false;
  const {clips,handSocket,paceSpeed}=anim;
@@ -435,16 +437,13 @@ export async function createAvatar(avatar,signal){
    const toe=bones[side+'ToeBase'].position.clone().applyMatrix4(mount.clone().invert());
    mount.multiply(new T.Matrix4().makeRotationY(Math.atan2(toe.x,toe.z)));
    mount.multiply(new T.Matrix4().makeTranslation(side==='Left'?.008:-.008,-.007,.002));
-   mount.scale(new T.Vector3(.94,1.13,1.14));
   }else if(name==='Spine2'){
    const fit=buildState(man),front=V().set(.132,1.307,.153),back=V().set(.107,1.309,-.161);
    fit?.map(front);fit?.map(back);
    mount.multiply(new T.Matrix4().makeTranslation(0,body==='female'?-.039:-.064,(front.z+back.z)*.5+.006));
-   mount.scale(new T.Vector3(front.x/.132,.96,(front.z-back.z)/.314*(body==='female'?.932:.898)))
   }else if(name==='Head'){
    const f=body==='female';
    mount.multiply(new T.Matrix4().makeTranslation(0,f?-.009:-.021,f?.028:.014));
-   mount.scale(new T.Vector3(f?1.12:1.03,f?1.04:1,1.04))
   }
   sockets709.set(b,mount);
   return mount
@@ -474,7 +473,7 @@ export async function createAvatar(avatar,signal){
   if(!avatar.welcome70){
    const {createGear}=await part('gear',()=>import('./gear.js'));
    signal?.throwIfAborted?.();
-   gear=createGear({THREE:T,group,bones,man,body,far,handSocket});
+   gear=createGear({THREE:T,group,bones,man,body,far,handSocket,light:!!avatar.light70});
    const starter=items.some(r=>(clothing728[r?.sku]?.slot==='shoes'||(clothing728[r?.sku]?.slot==='set'&&!clothing728[r?.sku]?.parts36)))?null:savedSneakers(avatar);
    if(starter||items.some(row=>shoe70(row?.sku))){
     const {fitFootwear}=await part('footwear',()=>import('./footwear.js'));
@@ -959,7 +958,7 @@ export async function createAvatar(avatar,signal){
  }
  function mount(name){
   const b=bones[{Spine2:'Spine',Spine1:'Spine01',Neck:'neck'}[name]||name]||bones.Spine;
-  seat.copy(group.matrixWorld).invert().multiply(b.matrixWorld);
+  rigidSocket(seat.copy(group.matrixWorld).invert().multiply(b.matrixWorld));
   if(name==='Head'||name==='Hips'||name==='Spine2'||name==='LeftFoot'||name==='RightFoot')
    seat.multiply(sockets709.get(b)||socket709(name,b));
   return seat.toArray()

@@ -1,3 +1,4 @@
+import {rigidSocket} from './socket-fit.js';
 import {cityLast} from './open-footwear.js';
 import {shoe70} from './fits.js';
 import * as T from '../three.js?v=18a1fb25';
@@ -729,8 +730,11 @@ export function fitFootwear(actor,items,starter){
    inverseRoot.copy(group.matrixWorld).invert();
    for(let i=0;i<feet.length;i++){
     const f=feet[i];
-    f.matrix.copy(inverseRoot).multiply(f.foot.matrixWorld).multiply(f.invBind).multiply(f.socket);
-    f.toeMatrix.copy(inverseRoot).multiply(f.toeBone.matrixWorld).multiply(f.toeIBM).multiply(f.socket);
+    // Apply joint translations in a unit frame so even the offset to
+    // the sole cannot be sheared. Keep the independent toe articulation.
+    rigidSocket(f.matrix.copy(inverseRoot).multiply(f.foot.matrixWorld)).multiply(f.invBind).multiply(f.socket);
+    rigidSocket(f.toeMatrix.copy(inverseRoot).multiply(f.toeBone.matrixWorld)).multiply(f.toeIBM).multiply(f.socket);
+    rigidSocket(f.matrix,f.scale);rigidSocket(f.toeMatrix,f.scale);
     f.correct(inverseRoot);
     send(matrices,i*12,f.matrix);send(matrices,24+i*12,f.toeMatrix)
    }

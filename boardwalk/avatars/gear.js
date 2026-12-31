@@ -1,8 +1,10 @@
+import {rigidSocket} from './socket-fit.js';
+import {tailorHat} from './millinery.js';
 // No profile state is written here. Only the equipped catalogue rows are
 // resolved. Runtime sockets stay attached even when the bag is swapped.
 import {gearStock,gearStatus,twoSlotCity} from './fits.js';
-import {loom,millinery,palette} from '../city-gear17.js';
-import {hat36,eyewear36} from '../gear-coast36.js';
+import {loom,palette} from '../city-gear17.js';
+import {eyewear36} from '../gear-coast36.js';
 import {equipment,release,makePack} from './pack.js';
 import {styleHair} from './hair.js';
 import {createFlow} from './flow.js';
@@ -22,6 +24,7 @@ export function createGear(actor){
  const bindHead=new T.Matrix4().copy(group.matrixWorld).invert().multiply(head.matrixWorld);
  const anchor=new T.Group();anchor.name='Head mounts';anchor.matrixAutoUpdate=false;
  anchor.matrix.copy(bindHead).invert();head.add(anchor);
+ const inverseBind=rigidSocket(bindHead.clone()).invert(),local=new T.Matrix4(),placement=new T.Matrix4();
  for(const side of ['Left','Right']){
   const s=clips[side]=new T.Group();
   s.name=side+' lower strap';group.add(s)
@@ -38,7 +41,7 @@ export function createGear(actor){
    anchor.add(piece);return piece
   }
   const b=far?distantLoom():loom(),hat=item.slot==='hat',d=palette(item.sku,item.color);
-  if(hat)hat36(b,item,d,millinery);
+  if(hat){const piece=tailorHat(T,item,female,far,false,actor.light);anchor.add(piece);return piece}
   else{
    eyewear36(b,item,d);
    // Ease the tips behind the ear. Only the temples extend this far back.
@@ -48,27 +51,16 @@ export function createGear(actor){
    })
   }
   const mesh=far?distantItem(b,item):equipment(T,b,item.name,null,item);anchor.add(mesh);
-  if(hat&&item.cut==='beanie'){
-   // Keep the sewn label clear of the brows and let the folded edge
-   // follow the skull down to the nape. Pivot on the catalogue cuff.
-   const short=item.edition35==='dock',band=short ? .151 : .14;
-   mesh.userData.knit703=true;
-   mesh.scale.set(female ? 1.01 : .851,short ? .83 : .717,female ? .997 : .868);
-   mesh.rotation.x=female?-.172:-.151;
-   const edge=new T.Vector3(0,band,-.006).multiply(mesh.scale).applyQuaternion(mesh.quaternion);
-   mesh.position.set(0,female?1.571:1.667,female?-.014:-.018).sub(edge)
-  }else if(hat){
-   const y=(female?1.592:1.684)+(item.cut==='bucket'?.024:item.cut==='dad'?.006:0);
-   mesh.scale.set(female?1.16:1.025,1.14,female?1.215:1.031);
-   mesh.position.set(0,y-1.14*.15,female?-.01:-.015)
-  }else{
+  {
    // The shop frames share lens centres at ±42 mm. Pivot on the
    // bridge and match the temple bends to each unscaled head.
    const sport=item.cut==='sport',width=female?.956:.853;
-   const rise=female?.913:.858,depth=female?.874:.847;
-   mesh.scale.set(width,rise,depth);
-   mesh.position.set(0,(female?1.550:1.659)-rise*(sport?.103:.104),
-    (female?.112:.0865)-depth*(sport?.118:.119))
+
+   // Fit only the arms to the ears. Preserve the lens and bridge aspect.
+   const scale=width;
+   mesh.scale.setScalar(scale);
+   mesh.position.set(0,(female?1.550:1.659)-scale*(sport?.103:.104),
+    (female?.112:.0865)-scale*(sport?.118:.119))
    // The wrap and the wire bridge share the same lens role. Protect
    // their reflection from the fabric relief used on the rest of the item.
    if(!far){
@@ -158,12 +150,24 @@ export function createGear(actor){
    const cut=module[name];
    flow?.dispose();
    flow=cut(T,anchor,group,far,{hat,glasses,back:back||wear?.back,profile,man});
-   if(!female)style.patch(flow.mesh.material)
+   if(!female||hat?.userData.crown108){
+    const mats=flow.mesh.material;
+    for(const m of Array.isArray(mats)?mats:[mats])style.patch(m)
+   }
   }else if(!female&&hair===1){
-   flow?.dispose();flow=createFlow(T,head,bindHead,group,far,man.children.some(o=>o.userData.hoodDown));
+   flow?.dispose();flow=createFlow(T,anchor,new T.Matrix4(),group,far,man.children.some(o=>o.userData.hoodDown));
    style.patch(flow.mesh.material)
   }else if(flow){flow.dispose();flow=null}
+  // Only a floating halo sits above loose hair. Never use a hairstyle
+  // to enlarge or lift a fitted hat or change the wearer's crown.
+  if(halo&&!hat&&flow?.mesh?.geometry){
+   const g=flow.mesh.geometry;
+   if(!g.boundingBox)g.computeBoundingBox();
+   const bottom=halo.geometry.boundingBox.min.y*halo.scale.y;
+   halo.position.y=Math.max(halo.position.y,g.boundingBox.max.y+.021-bottom)
+  }
   if(!female||hair<2||hair===8)style.set({hair:hair===1?1:0,hat,glasses,back});
+  else if(hat?.userData.crown108)style.set({hair:0,hat,hairOnly:true});
   neck?.dispose();neck=neckwear(T,man,female,profile,wear,items);
   wrist?.dispose();wrist=wristwear(T,man,bones,female,profile,wear,items);
   earrings?.dispose();
@@ -172,6 +176,12 @@ export function createGear(actor){
   return blocked
  }
  function update(step){
+  head.updateWorldMatrix(true,false);
+  local.copy(group.matrixWorld).invert().multiply(head.matrixWorld);
+  rigidSocket(placement.copy(local)).multiply(inverseBind);
+  anchor.matrix.copy(local).invert().multiply(placement);
+  anchor.matrixWorldNeedsUpdate=true;
+  anchor.updateMatrixWorld(true);
   neck?.update();wrist?.update();earrings?.update();
   if(female&&hair===1&&!far)style.update(step);
   if(flow&&(!far||female&&hair>=2))flow.update({...step,hair});

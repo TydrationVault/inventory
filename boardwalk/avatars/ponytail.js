@@ -46,7 +46,7 @@ const seams=[
 ];
 function groom(T,far,hat,spectacles,pack,variation){
  const V=(...p)=>new T.Vector3(...p),seamsToJoin=[],po=[],idx=[],uv=[],pigment=[],wind=[],bounce=[],curl=[],tiltY=[],tiltZ=[];
- const covered=hat&&!hat.userData.earcups, knit=!!hat?.userData.knit703;
+ const covered=hat&&!hat.userData.earcups, knit=!!hat?.userData.knit703&&!hat.userData.crown108;
  const tieY=covered?(knit?1512:1543):1621;
  const lift=covered?(knit?1543:1569):0;
 
@@ -134,7 +134,14 @@ function groom(T,far,hat,spectacles,pack,variation){
     v.z+=2*frontEdge;
     v.y+=18*frontEdge;
     v.y-=pull*(knit?49:27);
-    v.y=mix(v.y,tieY+(v.y-(knit?1581:1600))*.68,rear*.52)
+    v.y=mix(v.y,tieY+(v.y-(knit?1581:1600))*.68,rear*.52);
+    // Preserve the roots along the occipital ridge as the upper
+    // hair is tucked under the sloped band by comb70.
+    if(hat.userData.crown108){
+     const root=ease((-v.z-45)/57)*ease((v.y-1501)/54);
+     v.z-=root*9;
+     v.y+=root*14
+    }
    }
    if(variation?.comb)variation.comb(v,a,t,covered,knit);
    if(!covered){
@@ -357,8 +364,8 @@ function groom(T,far,hat,spectacles,pack,variation){
 }
 const cache=new Map();
 export function ponytail(T,anchor,group,far,{hat,glasses,back,profile}={},variation=null){
- const cap=hat?.userData.knit703?2:hat&&!hat.userData.earcups?1:0;
- const key=[variation?.label||'pony',cap,+!!far,+!!glasses,+!!back].join('/');
+ const cap=hat?.userData.knit703&&!hat.userData.crown108?2:hat&&!hat.userData.earcups?1:0;
+ const key=[variation?.label||'pony',cap,+!!hat?.userData.crown108,+!!far,+!!glasses,+!!back].join('/');
  let entry=cache.get(key);
  if(!entry){
   entry={geometry:groom(T,far,hat,!!glasses,!!back,variation),users:0};cache.set(key,entry)

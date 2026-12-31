@@ -1,3 +1,4 @@
+import {bandWeights,wristFinish,handFrames,handSection} from './hands.js';
 import {earFields733,shapeEar733} from './ears733.js';
 import { sculptEyes731 } from './eyes731.js';
 // Body shapes for both authored skins. All dimensions are in metres in the
@@ -364,15 +365,24 @@ function project(q,p,x,y,z){
 
 // Derive normals from the differential of each fitted local patch. This
 // preserves authored seams, the UV topology and the tangents of the fabric.
-function resculpt(src,g,p,wear){
+function resculpt(src,g,p,wear,hand){
  const A=src.attributes,B=g.attributes,X=A.position.array,Y=B.position.array;
  const N=A.normal?.array,M=B.normal?.array,T=A.tangent?.array,U=B.tangent?.array;
  const v={x:0,y:0,z:0},u={...v},w={...v},eps=.00012;
  Y.set(X);if(M)M.set(N);if(U)U.set(T);
- if(!p.neutral)for(let i=0,j=0;i<X.length;i+=3,j+=4){
+ if(hand?.arm&&B.color){
+  B.color.array.set(A.color.array);B.color.needsUpdate=true
+ }
+ function shape(out,x,y,z){
+  if(hand&&y>.687&&y<1.122&&Math.abs(x)>(p.female?.267:.339)&&handSection(out,x,y,z,p.female,hand)){
+   if(!p.neutral)project(out,p,out.x,out.y,out.z)
+  }else if(!p.neutral)project(out,p,x,y,z);
+  else {out.x=x;out.y=y;out.z=z}
+ }
+ if(!p.neutral||hand)for(let i=0,j=0;i<X.length;i+=3,j+=4){
   const x=X[i],y=X[i+1],z=X[i+2];
   if(p.inseam?y<=.153||y>=.807:y<=.238||y>=(p.forehead?1.756:p.faceActive?1.720:1.65))continue;
-  project(v,p,x,y,z);
+  shape(v,x,y,z);
   if(v.x===x&&v.y===y&&v.z===z)continue;
   Y[i]=v.x;Y[i+1]=v.y;Y[i+2]=v.z;
   if(!N)continue;
@@ -381,13 +391,14 @@ function resculpt(src,g,p,wear){
   if(T){tx=T[j];ty=T[j+1];tz=T[j+2]}
   else if(Math.abs(a)<.78){tx=0;ty=c;tz=-b}
   else {tx=-c;ty=0;tz=a}
-  project(u,p,x+eps*tx,y+eps*ty,z+eps*tz);
-  project(w,p,x+eps*(b*tz-c*ty),y+eps*(c*tx-a*tz),z+eps*(a*ty-b*tx));
+  shape(u,x+eps*tx,y+eps*ty,z+eps*tz);
+  shape(w,x+eps*(b*tz-c*ty),y+eps*(c*tx-a*tz),z+eps*(a*ty-b*tx));
   const ax=u.x-v.x,ay=u.y-v.y,az=u.z-v.z,bx=w.x-v.x,by=w.y-v.y,bz=w.z-v.z;
   const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
   const f=1/Math.sqrt(nx*nx+ny*ny+nz*nz);
   if(Number.isFinite(f)){M[i]=nx*f;M[i+1]=ny*f;M[i+2]=nz*f}
   if(T){const r=1/Math.sqrt(ax*ax+ay*ay+az*az);if(Number.isFinite(r)){U[j]=ax*r;U[j+1]=ay*r;U[j+2]=az*r}}
+  if(hand&&y>.815&&y<1.113&&Math.abs(x)>(p.female?.267:.339))wristFinish(g,p,hand,i,j)
  }
  for(const k of ['position','normal','tangent']){
   if(!B[k])continue;
@@ -436,18 +447,23 @@ function handClearance710(bone,p){
  const width=Math.max(hip,seam)+.040*p.hand;
  resting710.set(bone,width-.005)
 }
-export function fitBody(man,body,spec,{mutable=false,garment=false}={}){
+export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108=null}={}){
  const src=man.geometry;
  let p=fields(body,spec),entry,variants,active=true;
- if(!garment&&(mutable||!p.neutral)){
+ const frames=handFrames(man.skeleton),stock={frames,stock:true,long:stockWrist108};
+ const key=p.key+'/'+(+!!stockWrist108?.[0]+2*!!stockWrist108?.[1]);
+ if(!garment){
   if(mutable){entry={g:own(src),users:0}}
   else {
    variants=variantsBySource.get(src);
    if(!variants){variants=new Map();variantsBySource.set(src,variants)}
-   entry=variants.get(p.key);
-   if(!entry){entry={g:own(src),users:0};variants.set(p.key,entry)}
+   entry=variants.get(key);
+   if(!entry){entry={g:own(src),users:0};variants.set(key,entry)}
   }
-  if(!entry.users++&&!p.neutral)resculpt(src,entry.g,p);
+  if(!entry.users++){
+   bandWeights(entry.g,stock);
+   resculpt(src,entry.g,p,null,stock)
+  }
   man.geometry=entry.g;
   man.boundingBox=man.boundingSphere=null
  }
@@ -459,15 +475,18 @@ export function fitBody(man,body,spec,{mutable=false,garment=false}={}){
  function dress(meshes,shell){
   if(!garment)return;
   state.shell=shell;
-  if(!mutable&&p.neutral)return;
   for(const mesh of meshes){
    const src=mesh.geometry;
-   const dst=own(src);
+   const hand=mesh===man?(src.attributes.cuffPigment?{frames,long:src.userData.fullWrist108}:stock):
+    mesh.name==='SleeveSkin'?{frames,arm:true}:null;
+   if(!mutable&&p.neutral&&!hand)continue;
+   const dst=own(src,hand?.arm?['position','normal','tangent','color']:undefined);
    dst.morphTargetsRelative=src.morphTargetsRelative;
    dst.morphAttributes=src.morphAttributes;
-   stack.push({mesh,src,dst});
+   if(hand)bandWeights(dst,stock);
+   stack.push({mesh,src,dst,hand});
    mesh.geometry=dst;
-   if(!p.neutral)resculpt(src,dst,p);
+   resculpt(src,dst,p,null,hand);
    mesh.boundingSphere=mesh.boundingBox=null
   }
  }
@@ -484,10 +503,10 @@ export function fitBody(man,body,spec,{mutable=false,garment=false}={}){
   const prior=p;p=fields(body,next);handClearance710(hips,p);
   if(prior.key===p.key)return true;
   if(garment){
-   for(const {mesh,src,dst}of stack){
-    resculpt(src,dst,p);mesh.boundingSphere=mesh.boundingBox=null
+   for(const {mesh,src,dst,hand}of stack){
+    resculpt(src,dst,p,null,hand);mesh.boundingSphere=mesh.boundingBox=null
    }
-  }else resculpt(src,entry.g,p,man.geometry);
+  }else resculpt(src,entry.g,p,man.geometry,stock);
   state.version++;
   man.boundingBox=man.boundingSphere=null;
   return true
@@ -500,7 +519,7 @@ export function fitBody(man,body,spec,{mutable=false,garment=false}={}){
   if(!entry)return;
   if(man.geometry===entry.g){man.geometry=src;man.boundingBox=man.boundingSphere=null}
   if(--entry.users)return;
-  variants?.delete(p.key);
+  variants?.delete(key);
   release(src,entry.g)
  }
  return {get scale(){return p.scale},get armOffset(){return p.armOffset},set,dress,undress,dispose}

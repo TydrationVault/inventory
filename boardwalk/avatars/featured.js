@@ -4,7 +4,7 @@ import * as T from '../three.js?v=18a1fb25';
 import {entry} from '../store-layout6817.js';
 import {bundlePanel36} from '../cosmic36.js';
 import {finish34} from '../pbr34.js';
-import {sleeve,underlay,turnedEdges} from './jacket.js';
+import {sleeve,underlay,turnedEdges,cuffClearance} from './jacket.js';
 import {releaseGarment} from './builds.js';
 
 const V=(...values)=>new T.Vector3(...values),ss=T.MathUtils.smoothstep;
@@ -117,6 +117,7 @@ function panel(item,slot,far,man,female,arms,light){
     ids[i*4]=id(a);ids[i*4+1]=id(b);weights[i*4]=1-w;weights[i*4+1]=w
    }
   }
+  if(slot==='top'&&!eva)cuffClearance(T,arms,P,ids,sk,female);
   g.setAttribute('skinIndex',new T.BufferAttribute(ids,4));
   g.setAttribute('skinWeight',new T.BufferAttribute(weights,4))
  }
@@ -170,7 +171,7 @@ export function addJacket({man,body,far,avatar},item){
  // hidden wrist triangles at the inside edge as the hand folds back.
  const visible=i=>{
   const x=p.getX(i);
-  if(!female||Math.abs(x)<.24)return true;
+  if(!female||Math.abs(x)<.24||arms[+(x<0)].channel)return true;
   const {wrist:w,fore:d}=arms[+(x<0)];
   return (x-w.x)*d.x+(p.getY(i)-w.y)*d.y+(p.getZ(i)-w.z)*d.z>.002
  };

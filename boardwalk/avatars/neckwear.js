@@ -24,117 +24,319 @@ function choose(profile,wear,items){
 }
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
 const smooth=n=>{const v=clamp(n);return v*v*(3-2*v)};
-// Rasterise the front chest only when a look changes, in bind coordinates.
-// The necklace follows the real fitted garment, including its animated
-// shoulder weights, instead of swinging from a single rigid head socket.
-function panel(outer,f){
- const A=outer.geometry.attributes,I=outer.geometry.index?.array,P=A.position;
- const pitch=.006,bottom=f?1.028:1.11,n=49,m=76;
- const bins=new Float32Array(n*m).fill(-1),hits=new Int32Array(n*m).fill(-1);
- const N=I?.length||P.count;
- for(let t=0;t<N;t+=3){
-  const a=I?I[t]:t,b=I?I[t+1]:t+1,c=I?I[t+2]:t+2;
-  const ax=P.getX(a),ay=P.getY(a),az=P.getZ(a);
-  if(Math.abs(ax)>.225||ay<bottom-.08||ay>bottom+.49||az<-.078)continue;
-  const bx=P.getX(b),by=P.getY(b),bz=P.getZ(b),cx=P.getX(c),cy=P.getY(c),cz=P.getZ(c);
-  const d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
-  if(Math.abs(d)<1e-9)continue;
-  const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)/pitch)+24),x1=Math.min(n-1,Math.floor(Math.max(ax,bx,cx)/pitch)+24);
-  const y0=Math.max(0,Math.ceil((Math.min(ay,by,cy)-bottom)/pitch)),y1=Math.min(m-1,Math.floor((Math.max(ay,by,cy)-bottom)/pitch));
-  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
-   const x=(i-24)*pitch-cx,y=j*pitch+bottom-cy;
-   const u=((by-cy)*x+(cx-bx)*y)/d,v=((cy-ay)*x+(ax-cx)*y)/d,w=1-u-v;
-   if(Math.min(u,v,w)<-.0001)continue;
-   const z=u*az+v*bz+w*cz,l=j*n+i;
-   if(z>bins[l]){bins[l]=z;hits[l]=u>v?(u>w?a:c):(v>w?b:c)}
+// Take a depth and skin-weight impression of the actual worn surface. A fine
+// grid catches zips, drawstrings and collar rims between the regular vertices.
+function impression(man,shell,f,over=false){
+ const pitch=.004,bottom=over?-.16:f?1.046:1.134,n=63,m=over?67:103,mid=31;
+ const high=f?1.407:1.547;
+ const depth=new Float32Array(n*m).fill(-1),hit=new Int32Array(n*m).fill(-1);
+ // The original female mesh includes a full hair cap down to the nape.
+ // A coat follows the spine here, even when the hair follows the head.
+ const surfaces=over&&shell&&(f||shell.userData.hoodDown)?[shell]:shell?[man,shell]:[man];
+ for(const [layer,surface] of surfaces.entries()){
+  const A=surface.geometry.attributes,I=surface.geometry.index?.array,P=A.position,N=I?.length||P.count;
+  const y=over?i=>P.getZ(i):i=>P.getY(i),z=over?i=>P.getY(i):i=>P.getZ(i);
+  for(let t=0;t<N;t+=3){
+   const a=I?I[t]:t,b=I?I[t+1]:t+1,c=I?I[t+2]:t+2;
+   const ax=P.getX(a),ay=y(a),az=z(a);
+   if(Math.abs(ax)>.21||ay<bottom-.08||ay>bottom+.485||az<(over?high-.17:-.12))continue;
+   const bx=P.getX(b),by=y(b),bz=z(b),cx=P.getX(c),cy=y(c),cz=z(c);
+   if(over&&surface===man&&Math.max(az,bz,cz)>high)continue;
+   const d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+   if(Math.abs(d)<1e-9)continue;
+   const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)/pitch)+mid),x1=Math.min(n-1,Math.floor(Math.max(ax,bx,cx)/pitch)+mid);
+   const y0=Math.max(0,Math.ceil((Math.min(ay,by,cy)-bottom)/pitch)),y1=Math.min(m-1,Math.floor((Math.max(ay,by,cy)-bottom)/pitch));
+   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+    const x=(i-mid)*pitch-cx,y=j*pitch+bottom-cy;
+    const u=((by-cy)*x+(cx-bx)*y)/d,v=((cy-ay)*x+(ax-cx)*y)/d,w=1-u-v;
+    if(Math.min(u,v,w)<-.0001)continue;
+    const z=u*az+v*bz+w*cz,l=j*n+i;
+    if(z>depth[l]){
+     depth[l]=z;hit[l]=layer+2*(u>v?(u>w?a:c):(v>w?b:c))
+    }
+   }
   }
  }
- return (x,y)=>{
-  const ix=clamp(Math.round(x/pitch)+24,3,n-4),iy=clamp(Math.round((y-bottom)/pitch),3,m-4);
-  let weight=0,depth=0,front=-1,k=-1,best=2e3;
-  for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){
-   const l=(iy+j)*n+ix+i,z=bins[l];if(z<-.04)continue;
-   const d=i*i+j*j,w=1/(1+d);
-   depth+=z*w;weight+=w;front=Math.max(front,z-d*.00038);
-   if(d<best){best=d;k=hits[l]}
+ return (x,y,r=2,bones=false)=>{
+  const ix=clamp(Math.round(x/pitch)+mid,r,n-r-1),iy=clamp(Math.round((y-bottom)/pitch),r,m-r-1);
+  const sum=bones?new Map():null;
+  let z=-1;
+  for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+   const k=(iy+j)*n+ix+i,h=hit[k];
+   if(h<0)continue;
+   const dist=i*i+j*j;
+   z=Math.max(z,depth[k]-.00028*dist);
+   if(!sum)continue;
+   const attrs=surfaces[h%2].geometry.attributes,b=h>>1;
+   for(let q=0;q<4;q++){
+    const w=attrs.skinWeight.getComponent(b,q);
+    if(w<.001)continue;
+    const id=attrs.skinIndex.getComponent(b,q);
+    sum.set(id,(sum.get(id)||0)+w/(1+dist))
+   }
   }
-  return {z:weight?.37*depth/weight+.63*front:0,k}
+  if(!sum)return z;
+  const list=[...sum].sort((a,b)=>b[1]-a[1]).slice(0,4);
+  if(!list.length)return [[11,1]];
+  const total=list.reduce((s,v)=>s+v[1],0);
+  for(const pair of list)pair[1]/=total;
+  return list
  }
+}
+// A strand's stations are cross-sections of the original model. Both spirals
+// share an axis. A mounted stone, chain link or pendant moves as one piece.
+function strands(raw,sku,pass){
+ const ring=[],jewels=[],n=raw.count;
+ const add=(a,b,parts=[[a,b]])=>ring.push({a,b,parts});
+ const sections=(count,size)=>{for(let j=0;j<count;j++)add(j*size,(j+1)*size)};
+ let end=n,drop=n;
+ if(pass){
+  for(let j=0;j<35;j++)add(j*10,j*10+10);
+  for(let j=33;j>=1;j--)add(350+j*10,360+j*10);
+  ring[0].parts.push([350,360]);ring[34].parts.push([690,700]);drop=pass
+ }else if(sku==='P142'){
+  for(let j=0;j<260;j+=5)add(j,j+5,[[j,j+5],[j+260,j+265]]);
+  for(let j=0;j<6;j++)jewels.push([520+112*j,632+112*j,[-10.72,-7.18,-3.58,3.5,7.1,10.66][j]]);
+  drop=1192
+ }else if(sku==='P068'){
+  const order=[0,40,80,120,160,200,328,440,552,680,792,904,1032,1144,1256,1384,1496,1608,1736,1776,1816,1856,1896];
+  for(let j=0;j<22;j++){
+   const i=(11+j)%22;
+   add(order[i],order[i]+40,[[order[i],order[i+1]]])
+  }
+ }else if(sku==='P108'){
+  // Last 28 vertices are the nape clasp, not part of the anchor.
+  for(let j=0;j<32;j++){
+   const i=(15+j)%32,a=i===31?1036:i*28;
+   add(a,a+28)
+  }
+  drop=868;end=1036
+ }else if(sku==='N102')sections(128,9);
+ else if(sku==='neck/cuban'){
+  sections(23,5);
+  for(let j=0;j<15;j++)jewels.push([115+j*24,139+j*24,(j-7)*1.15])
+ }else{
+  sections(32,5);
+  if(n===292)for(let j=0;j<11;j++)jewels.push([160+j*12,172+j*12,(j-5)*4/3]);
+  else drop=160
+ }
+ return {ring,jewels,end,drop}
 }
 function attach(T,man,f,row,src){
  const bind=buildState(man),raw=src.geometry.attributes.position;
  const shell=man.children.find(o=>o.userData.item34&&!o.userData.shorts728);
- const outer=shell||man,g=src.geometry.clone(),p=g.attributes.position;
- const shirt=outer.geometry.attributes;
+ const g=src.geometry.clone(),p=g.attributes.position,normal=g.attributes.normal;
  const idx=new T.BufferAttribute(new Uint16Array(4*p.count),4),weights=new T.BufferAttribute(new Float32Array(4*p.count),4);
  g.setAttribute('skinIndex',idx);g.setAttribute('skinWeight',weights);
+ const pivot=new T.BufferAttribute(new Float32Array(p.count*3),3);
+ g.setAttribute('partPivot',pivot);
  const mesh=new T.SkinnedMesh(g,src.first?src.material.clone():jewelryFinish(T,src,row));
- mesh.name=mesh.userData.sku=row.sku;
- mesh.bind(man.skeleton,man.bindMatrix);
- mesh.frustumCulled=false;
- const center=f?1.239:1.310,scale=f?.805:.868,wide=f?.75:.81;
- const first=src.first||({'neck/pendant':160,'neck/medal':160,P108:868,P142:1192})[row.sku];
- const q=new T.Vector3(),heavy=row.sku==='P068'||row.sku==='neck/cuban';
- let version=-1;
+ // Blend positions with the cloth. Remove shear and scale from the
+ // local frame of each part so movement cannot squash its metalwork.
+ const mat=mesh.material,compile=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+ mat.customProgramCacheKey=()=>key+'/neck-rigid';
+ mat.onBeforeCompile=function(shader,renderer){
+  compile.call(this,shader,renderer);
+  shader.vertexShader='attribute vec3 partPivot;\n'+shader.vertexShader
+   .replace('#include <skinnormal_vertex>',`mat4 field=bindMatrixInverse*(
+    skinWeight.x*boneMatX+skinWeight.y*boneMatY+
+    skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix;
+    vec3 basisX=normalize(field[0].xyz),basisZ=normalize(cross(basisX,field[1].xyz));
+    mat3 basis=mat3(basisX,cross(basisZ,basisX),basisZ);
+    objectNormal=basis*objectNormal;
+    #ifdef USE_TANGENT
+     objectTangent=basis*objectTangent;
+    #endif`)
+   .replace('#include <skinning_vertex>',`transformed=(field*vec4(partPivot,1.)).xyz+basis*(transformed-partPivot);`)
+ };
+ mesh.name=mesh.userData.sku=row.sku;mesh.bind(man.skeleton,man.bindMatrix);mesh.frustumCulled=false;
+ const {sku}=row,compass=sku==='P142',cuban=sku==='P068'||sku==='neck/cuban',anchor=sku==='P108',pass=!!src.first;
+ const {ring,jewels,end,drop}=strands(raw,sku,src.first),N=ring.length;
+ const V=(...args)=>new T.Vector3(...args),q=V(),q0=V(),q1=V();
+ const scale=(f?.919:1)*(compass?.683:anchor?.84:cuban?.77:.79);
+ const clearance=pass?.005:compass?.011:cuban?.019:anchor?.012:sku==='N102'?.0105:.0085;
+ const center=ring.map(({a,b,parts})=>{
+  const point=V();
+  const ranges=compass?parts:[[a,b]];
+  for(const [first,last] of ranges)for(let k=first;k<last;k++)point.add(q.fromBufferAttribute(raw,k));
+  return point.multiplyScalar(1/((b-a)*ranges.length))
+ });
+ const rot=new T.Quaternion();
+ function place(a,b,from,to,skin,size=scale){
+  for(let i=a;i<b;i++){
+   q.fromBufferAttribute(raw,i).sub(from).multiplyScalar(size).applyQuaternion(rot).add(to);
+   p.setXYZ(i,q.x,q.y,q.z);pivot.setXYZ(i,to.x,to.y,to.z);
+   if(normal){
+    q.fromBufferAttribute(src.geometry.attributes.normal,i).applyQuaternion(rot);
+    normal.setXYZ(i,q.x,q.y,q.z)
+   }
+   for(let j=0;j<4;j++){
+    idx.setComponent(i,j,skin[j]?.[0]||0);weights.setComponent(i,j,skin[j]?.[1]||0)
+   }
+  }
+ }
+ let version=-1,skinSource;
  function update(){
-  const v=bind?.version||0;if(v===version)return;version=v;
-  const sample=panel(outer,f);
-  let drop;
-  if(first){
-   q.set(0,center-.042*scale,.138*scale-.022);
-   bind?.map(q);
-   let {z,k}=sample(0,q.y);
-   if(k>=0){
-    for(const a of [-.03,0,.03])for(const b of [.012,-.01,-.036,-.064,-.092]){
-     z=Math.max(z,sample(a,q.y+b*scale).z)
+  const v=bind?.version||0;if(v===version&&skinSource===man.geometry)return;
+  version=v;skinSource=man.geometry;
+  const sample=impression(man,shell,f),crest=impression(man,shell,f,true);
+  const hood=shell?.userData.hoodDown;
+  const bareNape=!shell&&!f;
+  const shoulder=f&&(anchor||sku==='P068')?.004:0;
+  const width=(f?.056:.063)+(!shell&&cuban?.006:0);
+  const y0=(f?1.225:1.308)+(pass?-.011:drop<end?-.008:cuban?0:.029);
+  const throat=f?1.373:1.449;
+  const shaped=(x,y,z)=>{const p=V(x,y,z);bind?.map(p);return p};
+  // Seat the rigid pendant against the slope of the chest. The bail follows
+  // the same angle. Sample its full width so an open jacket cannot cut it.
+  const axis=shaped(0,y0,.105);
+  let tilt=0;
+  if(drop<end){
+   const wide=scale*(compass?.049:pass?.037:.039),length=scale*(compass?.14:.105);
+   const base=sample(0,axis.y),low=sample(0,axis.y-length);
+   tilt=Math.atan(clamp((base-low)/length,-.24,.37));
+   let floor=-1;
+   for(let j=0;j<=10;j++){
+    const y=-length*j/10,w=wide*(compass?Math.sin(Math.PI*(.114+.85*j/10)):1);
+    for(let i=-3;i<=3;i++)floor=Math.max(floor,sample(w*i/3,axis.y+y,1)-y*Math.tan(tilt))
+   }
+   axis.z=Math.max(floor+(anchor?.017:pass?.012:compass?.008:.013),base+clearance)
+  }else axis.z=sample(0,axis.y)+clearance;
+  const sides=[];
+  for(const sign of (pass?[-1,1]:[1,-1])){
+   // A smooth catenary runs over the zipper and drawcords, then rolls up
+   // over the collar. Use a moving support rather than copying every fold.
+   const points=[axis],peak=shaped(width*sign,throat,.07);
+   for(let j=1;j<=24;j++){
+    const t=j/24,a=t*Math.PI*.5;
+    const x=peak.x*Math.sin(a)**.95,y=axis.y+(peak.y-axis.y)*(1-Math.cos(a));
+    const z=sample(x,y,compass?4:3);
+    points.push(V(x,y,z+clearance+shoulder*smooth((y-throat+.055)/.05)))
+   }
+   const upper=(f?1.393:1.474)-(hood?0:.012);
+   for(let j=1;j<=6;j++){
+    const x=peak.x*(1+.129*j/6),y=peak.y+(upper-peak.y)*j/6;
+    const z=sample(x,y,3);
+    if(z<.012)break;
+    points.push(V(x,y,z+clearance+shoulder*smooth((y-throat+.055)/.05)))
+   }
+   // A support envelope bridges texture-scale wrinkles and hard zip teeth
+   // without imprinting either in the strands or faceted settings.
+   const rawDepth=points.map(p=>p.z);
+   for(let i=1;i<points.length;i++){
+    const p=points[i];
+    for(let j=0;j<points.length;j++){
+     const x=points[j].x-p.x,y=points[j].y-p.y;
+     p.z=Math.max(p.z,rawDepth[j]-(x*x+y*y)/.086)
     }
-    drop={k,y:q.y,z:z+(src.first?.007:.008)}
+   }
+   // Cross each shoulder along the measured top of the garment, then
+   // rest on the nape. The hood ridge can sit above the bare trapezius.
+   const turn=points.at(-1),w=peak.x,back=f?-.099:bareNape?(sku==='P068'?-.158:-.151):-.123,start=points.length;
+   const seat=Math.max(turn.y,(f?1.396:1.462)+clearance);
+   const ridge=(x,z)=>Math.max(seat,crest(x,z,3)+clearance)+shoulder*smooth((z+.04)/.065);
+   // On the original open collar the uncompressed nape meets the back
+   // of the skull when the swimmer looks up. Route around the joint.
+   const arc=bareNape?(sku==='P068'?Math.max(1.56,.109/Math.abs(w)):cuban?1.56:1.47):1.255;
+   for(let j=1;j<=9;j++){
+    const t=j/9,x=w*(1.129+(arc-1.129)*t),z=turn.z+(-.045-turn.z)*t;
+    points.push(V(x,ridge(x,z),z))
+   }
+   for(let j=1;j<=10;j++){
+    const a=j*Math.PI/20,x=w*arc*Math.cos(a),z=-.045+(back+.045)*Math.sin(a);
+    points.push(V(x,ridge(x,z),z))
+   }
+   const support=points.map(p=>p.y);
+   for(let i=start;i<points.length;i++){
+    const p=points[i];
+    for(let j=start;j<points.length;j++){
+     const x=points[j].x-p.x,z=points[j].z-p.z;
+     p.y=Math.max(p.y,support[j]-(x*x+z*z)/.083)
+    }
+   }
+   for(let j=0;j<3;j++){
+    const prior=points.map(p=>p.clone());
+    for(let i=1;i<points.length-1;i++)points[i].multiplyScalar(.5).addScaledVector(prior[i-1],.25).addScaledVector(prior[i+1],.25)
+   }
+   sides.push(new T.CatmullRomCurve3(points))
+  }
+  // Close the interlocked chain by scaling each entire link uniformly
+  // against the measured length. No independent horizontal or depth scales.
+  const span=sides[0].getLength()+sides[1].getLength();
+  const pitch=anchor?.0307:.049;
+  const linkScale=anchor||sku==='P068'?span/(N*pitch):scale;
+  const pads=[];
+  function at(j){
+   const i=j>N/2?j-N:j< -N/2?j+N:j;
+   const pt=sides[i<0?1:0].getPointAt(Math.abs(i)*2/N);
+   if(pads.length){
+    const k=(i+N)%N,l=Math.floor(k);
+    pt.addScaledVector(pads[l],1-k+l).addScaledVector(pads[(l+1)%N],k-l)
+   }
+   return pt
+  }
+  function source(j){
+   const u=(j+N)%N,i=Math.floor(u);
+   return center[i].clone().lerp(center[(i+1)%N],u-i)
+  }
+  function station(i,skin=true){
+   const point=at(i);
+   const t0=q0.subVectors(source(i+1),source(i-1)).normalize();
+   const t1=q1.subVectors(at(i+1),at(i-1)).normalize();
+   rot.setFromUnitVectors(t0,t1);
+   if(skin)skin=point.z<.056?crest(point.x,point.z,3,true):sample(point.x,point.y,3,true);
+   return {point,skin}
+  }
+  // A link lying flat and the next link standing on edge have very
+  // different footprints. Check the back of each setting against the two
+  // surfaces and ease the strand out together, preserving the link shape.
+  const needs=ring.map(()=>V());
+  function support(a,b,from,i,size){
+   const {point}=station(i,false),h=V();
+   for(let j=a;j<b;j++){
+    q.fromBufferAttribute(raw,j).sub(from).multiplyScalar(size).applyQuaternion(rot).add(point);
+    const x=q.x,y=q.y,z=q.z;
+    const lift=z<.068&&y>throat-.024?crest(x,z,1)-y+(cuban?.008:.005):Infinity;
+    const face=z>.019?sample(x,y,1)-z+.0048:Infinity;
+    if(Math.min(lift,face)<=0||!isFinite(Math.min(lift,face)))continue;
+    if(lift<face)h.y=Math.max(h.y,Math.min(.018,lift));
+    else h.z=Math.max(h.z,Math.min(.018,face))
+   }
+   needs[(Math.floor(i)+N)%N].max(h);
+   needs[(Math.ceil(i)+N)%N].max(h)
+  }
+  for(let i=0;i<N;i++)for(const [a,b] of ring[i].parts)support(a,b,center[i],i,linkScale);
+  for(const [a,b,i] of jewels)support(a,b,source(i),i,scale);
+  if(drop<end){
+   rot.setFromAxisAngle(V(1,0,0),tilt);
+   for(let i=drop;i<end;i++){
+    q.fromBufferAttribute(raw,i).sub(center[0]).multiplyScalar(scale).applyQuaternion(rot).add(axis);
+    needs[0].z=Math.max(needs[0].z,sample(q.x,q.y,1)-q.z+(pass?.009:.007))
    }
   }
-  for(let j=0;j<p.count;j++){
-   const x=raw.getX(j),y=raw.getY(j),z=raw.getZ(j);
-   if(drop&&j>=first){
-    p.setXYZ(j,x*scale,drop.y+(y+.042)*scale,drop.z+(z-.138)*scale);
-    for(let n=0;n<4;n++){
-     idx.setComponent(j,n,shirt.skinIndex.getComponent(drop.k,n));
-     weights.setComponent(j,n,shirt.skinWeight.getComponent(drop.k,n))
-    }
-    continue;
+  for(let i=0;i<N;i++){
+   const h=needs[i].clone(),reach=Math.ceil(.07*N/span);
+   for(let j=-reach;j<=reach;j++){
+    const other=needs[(i+j+N)%N],w=1-smooth(Math.abs(j)/(reach+1));
+    h.y=Math.max(h.y,w*other.y);h.z=Math.max(h.z,w*other.z)
    }
-   const rise=smooth((y-.05)/.095);
-   q.set(x*wide*(1-.26*rise-.125*smooth((y-.112)/.052)),center+y*scale+(shell?(f?.027:.026):(f?.034:.033))*rise,z*scale-.022);
-   bind?.map(q);
-   const {z:skin,k}=sample(q.x,q.y);
-   const front=smooth((z+.011)/.081);
-   const expected=.138-.034*smooth((y+.005)/.133)-.047*smooth((y-.13)/.045);
-   const collar=smooth((y-.083)/.066);
-   const plus=(src.first?.005:heavy?.012:row.sku==='P142'?.010:.006)+(z-expected)*scale*(1-.78*collar);
-   q.z=q.z*(1-front)+(skin+plus)*front;
-   // Route the hidden nape run underneath the back collar, including
-   // the oversized shoulders of rope links on the shorter skeleton.
-   if(z<.006){
-    const tuck=smooth((.006-z)/.065);
-    q.z+=(-.033-q.z)*tuck;
-    q.x*=1-.18*tuck;
-    q.y-=.013*tuck
-   }
-   if(drop){
-    const alpha=smooth((.024-y)/.049);
-    q.z+=(drop.z+(z-.138)*scale-q.z)*alpha;
-    q.y+=(drop.y+(y+.042)*scale-q.y)*alpha;
-    q.x+=(x*scale-q.x)*alpha
-   }
-   p.setXYZ(j,q.x,q.y,q.z);
-   if(k>=0&&front>.25){
-    for(let n=0;n<4;n++){
-     idx.setComponent(j,n,shirt.skinIndex.getComponent(k,n));
-     weights.setComponent(j,n,shirt.skinWeight.getComponent(k,n))
-    }
-   }else{
-    idx.setXYZW(j,11,31,0,0);weights.setXYZW(j,.7,.3,0,0)
-   }
+   pads.push(h)
   }
-  p.needsUpdate=idx.needsUpdate=weights.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()
+  for(let i=0;i<N;i++){
+   const {point,skin}=station(i);
+   for(const [a,b] of ring[i].parts)place(a,b,center[i],point,skin,linkScale)
+  }
+  for(const [a,b,i] of jewels){
+   const {point,skin}=station(i);
+   place(a,b,source(i),point,skin)
+  }
+  if(drop<end){
+   rot.setFromAxisAngle(V(1,0,0),tilt);
+   place(drop,end,center[0],at(0),sample(0,axis.y,3,true))
+  }
+  p.needsUpdate=idx.needsUpdate=weights.needsUpdate=pivot.needsUpdate=true;
+  if(normal)normal.needsUpdate=true;else g.computeVertexNormals();
+  g.computeBoundingSphere()
  }
  update();man.add(mesh);
  return {update,dispose(){mesh.removeFromParent();g.dispose();mesh.material.dispose()}}

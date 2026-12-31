@@ -1,3 +1,5 @@
+import {wristChannels} from './wristwear.js';
+const channels=new WeakMap();
 import {textileRelief} from './drape.js';
 import {garmentBase,releaseGarment} from './builds.js';
 // Yard hooded canvas jacket. Re-fit the City rail's actual cut on the
@@ -375,6 +377,7 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false,short,hooded=f
   }
   q.toArray(positions,i*3)
  }
+ if(!short)cuffClearance(T,arms,positions,joints,sk,female);
  if(suit)seatFittings(positions,A.idx,A.velvet);
  if(short!=='tank')cap744(positions,weights,female,hoodie,short,stand);
  g.setAttribute('shade706',new T.BufferAttribute(shade,1));
@@ -470,6 +473,48 @@ function cuff736(P,k,x,y,z,arm,female,hoodie){
  // that break through the ribbing when the palm turns under.
  return along>(female?(hoodie?-.040:-.034):(hoodie?-.001:.005))
 }
+// Give an equipped band a clear strip of wrist. Roll only its own
+// sleeve back along the forearm, leaving the hand free to turn.
+export function cuffClearance(T,arms,p,ids,sk,female){
+ const bands=channels.get(sk);
+ if(!bands)return;
+ for(let side=0;side<2;side++)if(bands[side]){
+  const arm=arms[side],name=side?'Right':'Left';
+  const id=k=>sk.bones.findIndex(b=>b.name===name+k);
+  const point=k=>new T.Vector3().setFromMatrixPosition(sk.boneInverses[id(k)].clone().invert());
+  const width=point('HandIndex1').sub(point('HandPinky1'));
+  const normal=width.clone().crossVectors(arm.fore,width).normalize();
+  if(normal.z>0)normal.negate();
+  width.crossVectors(normal,arm.fore).normalize();
+  const shift=(female?.006:.004)*(side?-1:1);
+  const seam=width.multiplyScalar(shift).addScaledVector(normal,.0015);
+  arm.channel=bands[side];
+  takeUp(T,arm,p,ids,id('ForeArm'),seam)
+ }
+}
+function takeUp(T,arm,p,ids,fore,seam){
+ const v=new T.Vector3(),axis=arm.fore,w=arm.wrist;
+ const rows=[];
+ let edge=Infinity;
+ for(let i=0;i<p.length;i+=3){
+  v.fromArray(p,i).sub(w);
+  const h=-v.dot(axis);
+  if(h>.192||h<-.091||v.addScaledVector(axis,h).lengthSq()>.114*.114)continue;
+  rows.push(i);edge=Math.min(edge,h)
+ }
+ const up=Math.max(0,arm.channel-edge);
+ for(const i of rows){
+  v.fromArray(p,i).sub(w);
+  const a=-v.dot(axis),gather=1-smooth((a-edge)/(.192-edge));
+  const k=i/3*4,raised=a+up*gather;
+  const ease=1-smooth((raised-.080)/.062);
+  // Centre the rolled rib on the wrist, preserving its woven relief.
+  // Carry the entire facing on the forearm when the player turns a palm.
+  for(let j=k;j<k+4;j++)if(ids[j]===arm.hand)ids[j]=fore;
+  v.addScaledVector(axis,a).multiplyScalar(1+.096*ease).addScaledVector(seam,ease);
+  v.add(w).addScaledVector(axis,-raised).toArray(p,i)
+ }
+}
 function collar736(P,k,x,y,z){
  const tuck=edgeBlend736((1.552-y)/.031)*edgeBlend736((.012-z)/.076);
  const cheek=edgeBlend736((1.565-y)/.075)*edgeBlend736((Math.abs(x)-.016)/.030);
@@ -487,6 +532,8 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=
  // Measure along each forearm before sculpting. This continuous field
  // is independent of UV splits, the new skin color and wrist flexion.
  const crease=new Uint8Array(p.count);
+ g.userData.fullWrist108=arms.map(a=>!!a.channel);
+ g.userData.hoodie108=!!hoodie;
  const originalJeans=!female&&!shorts;
  const h=shorts?.680:.985;
  for(let i=0,k=0;i<p.count;i++,k+=3){
@@ -495,7 +542,7 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=
    const arm=arms[x<0?1:0],w=arm.wrist,d=arm.fore;
    const along=(x-w.x)*d.x+(y-w.y)*d.y+(z-w.z)*d.z;
    crease[i]=Math.round(255*edgeBlend736(female?(.032-along)/.026:(.034-along)/.015));
-   keep[i]=+cuff736(P,k,x,y,z,arm,female,hoodie)
+   keep[i]=arm.channel?+(along>-.080):+cuff736(P,k,x,y,z,arm,female,hoodie)
   }else if(originalPants&&y<1.02){
    // The stock blazer and trousers share an atlas and skeleton. Finish
    // the rise using only the navy island. The distant cut has a coarser
@@ -801,6 +848,14 @@ function turnedEdges(T,man,female,spec,originalJeans,nape=false){
      float shade=${female?'clamp(.92+.08*raw.r,.90,1.02)':'clamp(.852+.17*raw.r,.866,1.02)'};
      diffuseColor.rgb=mix(diffuseColor.rgb,edge706*shade,wristEdge);
     }
+   }`);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+   vec3 wristNormal108=normal;
+   #include <normal_fragment_maps>
+   if(wristEdge>0.&&abs(opening706.x)>.26){
+    normal=normalize(mix(normal,wristNormal108,wristEdge));
+    diffuseColor.rgb=mix(diffuseColor.rgb,edge706*vec3(.94,.96,1.),wristEdge);
+    roughnessFactor=mix(roughnessFactor,.81,wristEdge);metalnessFactor*=1.-wristEdge;
    }`);
   // At the back of the neck, blend from the scanned skin to the
   // selected tone *after* the native tint pass. The original collar
@@ -1270,6 +1325,8 @@ function pullover(T,A,item,far,female,lined){
 }
 
 export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar},item){
+ const bands108=wristChannels(avatar);
+ if(bands108)channels.set(man.skeleton,bands108);else channels.delete(man.skeleton);
  if(entry[item?.sku]?.bundle36){
   const part=await import('./featured.js');signal?.throwIfAborted?.();
   return part.addJacket({man,body,bones,far,tailor,signal,avatar},item)

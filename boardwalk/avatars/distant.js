@@ -1,3 +1,4 @@
+import {rigidSocket} from './socket-fit.js';
 import {fitWebbing,buildState} from './builds.js';
 // At distance use the same catalogue cuts and colour channels. Less than
 // a pixel of stitching can be omitted. Swim straps follow the existing torso bones.
@@ -82,15 +83,23 @@ function waistWeb(T,web,man,female,spine){
  strap.bind(man.skeleton,man.bindMatrix);
  web.remove(mesh);web.add(strap)
 }
-export function fixedPack({THREE:T,body,man,bones},bag,key,clips){
+export function fixedPack({THREE:T,body,man,bones,group},bag,key,clips){
  const female=body==='female',fit=female?.715:.786;
  const cut=man.children.find(n=>n.userData.item34?.department33==='wswim')?.userData.item34.shape36;
  const band=cut==='bikini';
  const spine=bones.Spine01;
  const origin=new T.Group();origin.name='Distant pack';origin.matrixAutoUpdate=false;
  const index=man.skeleton.bones.indexOf(spine);
- origin.matrix.copy(man.skeleton.boneInverses[index]).multiply(man.bindMatrix);
- spine.add(origin);
+ // The cargo, charm and both clip points share one rigid torso frame.
+ // Strip bone stretch before translating from the spine to the pack.
+ // The actor root supplies stature once, also for light visitors.
+ const offset=rigidSocket(man.skeleton.boneInverses[index].clone().multiply(man.bindMatrix));
+ function place(){
+  origin.matrix.copy(group.matrixWorld).invert().multiply(spine.matrixWorld);
+  rigidSocket(origin.matrix).multiply(offset);
+  origin.matrixWorldNeedsUpdate=true
+ }
+ place();group.add(origin);
  const cargo=new T.Group();origin.add(cargo);
  const sockets={cargo};
  const [w,h,d]=packSize35(bag?.cut||'canvas');
@@ -159,7 +168,10 @@ export function fixedPack({THREE:T,body,man,bones},bag,key,clips){
  const web=b.show();origin.add(web);
  if(band)waistWeb(T,web,man,female,index);
  const refit=fitWebbing(man,web,cargo,clips,body);
- return {sockets,update({pack}){refit?.();origin.visible=pack},dispose(){
+ return {sockets,update({pack}){
+  refit?.();place();origin.visible=pack;
+  origin.updateMatrixWorld(true)
+ },dispose(){
   for(const clip of Object.values(clips))if(clip.parent===origin)clip.removeFromParent();
   release(origin)
  }}

@@ -2,6 +2,7 @@
 // Request only equipped pieces. Do not hold up the character or room while
 // waiting for an accessory, and never change an item's ownership or slot.
 import {GLTFLoader} from '../gltf34.js';
+import {rigidSocket} from './socket-fit.js';
 import {buildState} from './builds.js';
 
 const watches=new Set(['gold','silver','diamond','sport','smart','black']);
@@ -29,6 +30,15 @@ function choose(slot,profile,wear,items){
  const attr=key==='sport'||key==='band'||key==='beads'?'accent':key==='bangles'?'jewelColor':'';
  const tint=profile?.[attr];
  return {file:slot+'/'+key,sku:slot+'/'+key,watch,face:watch?32:0,tint:valid(tint)?tint:null}
+}
+export function wristChannels(profile){
+ const left=profile?.wrist!=='right',wear=profile?.wear||{},items=profile?.city17||[];
+ const watch=choose('watch',profile,wear,items),bracelet=choose('bracelet',profile,wear,items);
+ if(!watch&&!bracelet)return;
+ const bands=[0,0];
+ if(watch)bands[+!left]=.054;
+ if(bracelet)bands[+left]=bracelet.sku==='P098'?.062:bracelet.sku==='bracelet/beads'?.038:.045;
+ return bands
 }
 const cache=new Map();
 async function load(file){
@@ -86,104 +96,137 @@ function finish(T,src,row){
  }
  return mat
 }
-// A cuff flexes with both the hand and forearm. Press its knit edge
-// against the band in the same posed frame, independent of arm twist.
-// Only a wearer's actual long-sleeve instance is patched.
-function cuffs(T,shirt){
- if(!shirt)return;
- const src=shirt.material,mat=src.clone(),key=src.customProgramCacheKey();
- const before=shirt.onBeforeRender;
- const sides=[0,1].map(()=>({local:{value:new T.Matrix4()},span:{value:new T.Vector3()}}));
- mat.customProgramCacheKey=()=>key+'/fitted-cuff';
- mat.onBeforeCompile=function(shader,r){
-  src.onBeforeCompile.call(this,shader,r);
-  for(const [i,row] of sides.entries()){
-   shader.uniforms['cuffSpace'+i]=row.local;shader.uniforms['cuffSpan'+i]=row.span
-  }
-  shader.vertexShader=`
-   uniform mat4 cuffSpace0,cuffSpace1;
-   uniform vec3 cuffSpan0,cuffSpan1;
-   void wearBand(inout vec3 point,mat4 W,vec3 limits){
-    if(limits.y<.0001)return;
-    vec3 p=(W*vec4(point,1.)).xyz;
-    float edge=abs(p.y);
-    if(edge>limits.y+.066)return;
-    float width=length(p.xz/limits.xz);
-    if(width>2.4||width<.84)return;
-    float press=(1.-smoothstep(limits.y+.023,limits.y+.066,edge))*(1.-smoothstep(1.8,2.4,width));
-    vec3 move=vec3(p.x,0.,p.z)*((.84/width-1.)*press);
-    point+=move*mat3(W);
+// The native character has a fused cuff. Use the selected skin pigment
+// between the original hand and the newly raised edge of the sleeve.
+// Keep this material private to the current wearer, including the editor.
+function stockSkin(T,man,bones,female,profile){
+ const channels=wristChannels(profile);
+ if(man.geometry.attributes.cuffPigment||!channels)return;
+ const sk=man.skeleton,src=man.material,mat=src.clone();
+ const planes=['Left','Right'].map((side,i)=>{
+  if(!channels[i])return [0,0,0,-1];
+  const local=k=>new T.Vector3().setFromMatrixPosition(sk.boneInverses[sk.bones.indexOf(bones[side+k])].clone().invert());
+  const wrist=local('Hand'),d=local('ForeArm').sub(wrist).normalize();
+  return [d.x,d.y,d.z,-d.dot(wrist)]
+ });
+ const key=src.customProgramCacheKey();
+ mat.customProgramCacheKey=()=>key+'/stockBand/'+Number(female);
+ mat.onBeforeCompile=function(s,r){
+  src.onBeforeCompile.call(this,s,r);
+  s.uniforms.wristPlane108={value:new Float32Array(planes.flat())};
+  s.uniforms.channel108={value:new Float32Array(channels)};
+  s.vertexShader='varying vec3 wristPoint108;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwristPoint108=position;');
+  s.fragmentShader='uniform vec4 wristPlane108[2];uniform vec2 channel108;varying vec3 wristPoint108;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`
+   vec3 plain108=normal;
+   #include <normal_fragment_maps>
+   if(abs(wristPoint108.x)>${female?'.265':'.33'}){
+    bool left=wristPoint108.x>0.;
+    float h=dot(left?wristPlane108[0]:wristPlane108[1],vec4(wristPoint108,1.));
+    float end=left?channel108.x:channel108.y;
+    if(end>.001)end=max(end,${female?'.082':'.051'});
+    float strip=step(.001,end)*smoothstep(-.030,-.012,h)*(1.-smoothstep(end-.001,end+.001,h));
+    vec3 skin=${female?'vec3(.913,.474,.31)':'vec3(.865,.346,.211)'};
+    ${this.customProgramCacheKey().includes('/pigment705/')?'skin=mix(skin,tintSkin705.rgb,tintSkin705.a);':''}
+    diffuseColor.rgb=mix(diffuseColor.rgb,skin,strip);
+    normal=normalize(mix(normal,plain108,strip));
+    roughnessFactor=mix(roughnessFactor,.81,strip);metalnessFactor*=1.-strip;
    }
-   `+shader.vertexShader.replace('#include <skinning_vertex>',`#include <skinning_vertex>
-    // Limit cuff pressure to the sleeve in bind space. A hand
-    // reaching across the chest must not move the chest panel.
-    if(position.y<1.18&&position.x>.265)wearBand(transformed,cuffSpace0,cuffSpan0);
-    if(position.y<1.18&&position.x<-.265)wearBand(transformed,cuffSpace1,cuffSpan1);`);
+  `)
  };
- shirt.material=mat;
- shirt.onBeforeRender=function(...args){
-  before.apply(this,args);
-  for(const s of sides)if(s.mesh)s.local.value.copy(s.mesh.matrixWorld).invert().multiply(this.matrixWorld)
- };
- return {set(mesh,left,rx,rz,h){
-  const band=sides[left?0:1];band.mesh=mesh;band.span.value.set(rx,h,rz)
- },dispose(){if(shirt.material===mat)shirt.material=src;shirt.onBeforeRender=before;mat.dispose()}}
+ man.material=mat;
+ return ()=>{if(man.material===mat)man.material=src;mat.dispose()}
 }
-function attach(T,man,bones,female,row,side,src,tailor){
- const V=()=>new T.Vector3(),sk=man.skeleton,bind=buildState(man),parent=bones[side+'ForeArm'];
- const local=k=>V().setFromMatrixPosition(sk.boneInverses[sk.bones.indexOf(bones[side+k])].clone().invert());
+
+// These are the original twelve stones, with one unscaled local centre
+// per connected component. Equal arc spacing keeps them in contact on a
+// gently oval wrist without flattening a single bead.
+function beads(p,src,rx,rz){
+ const r=.176*(rx+rz),scale=r/.0134,wide=rx+r,deep=rz+r;
+ for(let n=0;n<12;n++){
+  const a=n*Math.PI/6;
+  const t=a-.5*(wide-deep)/(wide+deep)*Math.sin(2*a);
+  const x=wide*Math.sin(t)-scale*.0467*Math.sin(a);
+  const z=deep*Math.cos(t)-scale*.0467*Math.cos(a);
+  for(let i=n*26;i<n*26+26;i++)p.setXYZ(i,x+scale*src.getX(i),scale*src.getY(i),z+scale*src.getZ(i))
+ }
+}
+function links(p,raw,row,rx,rz,scale){
+ if(row.sku==='bracelet/beads')return beads(p,raw,rx,rz);
+ const fancy=row.file.startsWith('premium/');
+ const lion=row.sku==='P098',captain=row.sku==='P120',silver=row.sku==='bracelet/silver';
+ const face=row.face||(lion?520:silver?144:p.count);
+ const r=row.sku==='bracelet/gold'?.035:row.sku==='bracelet/bangles'?.038:
+    silver||row.watch&&fancy?.0405:row.sku==='N090'?.040:lion?.042:.043;
+ const back=lion?.043:silver?.043:captain?.0395:fancy?.0335:.0347;
+ const links=row.sku==='watch/gold'||row.sku==='watch/silver';
+ // Keep each faceted insert rigid around its own seat on the band. The
+ // Sea Glass setting alternates 136- and 120-vertex assemblies.
+ function setting(i,a,b,c,turn,unit,seat){
+  p.setXYZ(i,a*unit+(rx-seat*unit)*Math.sin(turn),b*unit,c*unit+(rz-seat*unit)*Math.cos(turn))
+ }
+ for(let i=0;i<p.count;i++){
+  const a=raw.getX(i),b=raw.getY(i),c=raw.getZ(i);
+  if(row.sku==='N090'&&i>=200){
+   // Keep the ten cut stones rigid, including their individual bezels.
+   // The first 200 vertices are two continuous retaining rails.
+   const pair=i-200,turn=(2*Math.floor(pair/256)+Number(pair%256>=136))*Math.PI/5;
+   const scaleStone=.98*Math.PI*(rx+rz)/10/.0274;
+   setting(i,a,b,c,turn,scaleStone,.0398)
+  }else if(lion&&i>=352&&i<520){
+   setting(i,a,b,c,(2+Math.floor((i-352)/24))*Math.PI/5,scale,.042)
+  }else if(row.sku==='P150'&&i>=32&&i<face&&(i-32)%68>=16){
+   setting(i,a,b,c,(2+Math.floor((i-32)/68))*Math.PI/6,scale,.0405)
+  }else if(i<face||links&&i>=192&&i<288){
+   const d=Math.max(.001,Math.hypot(a,c));
+   const h=row.sku==='bracelet/band'?.0014+(d-.0445-.086*b)*scale:
+    row.watch&&i<32&&!captain?.00135+.010*b:(d-r)*scale;
+   p.setXYZ(i,a*(rx+h)/d,b*scale,c*(rz+h)/d)
+  }else p.setXYZ(i,a*scale,b*scale,rz+.001+(c-back)*scale)
+ }
+}
+function attach(T,man,bones,female,row,side,src){
+ const sk=man.skeleton,bind=buildState(man),parent=bones[side+'ForeArm'];
+ const local=k=>new T.Vector3().setFromMatrixPosition(sk.boneInverses[sk.bones.indexOf(bones[side+k])].clone().invert());
  const base=local('Hand'),y=local('ForeArm').sub(base).normalize();
- const x=local('HandIndex1').sub(local('HandPinky1')),z=V().crossVectors(x,y).normalize();
+ const x=local('HandIndex1').sub(local('HandPinky1')),z=new T.Vector3().crossVectors(x,y).normalize();
  if(z.z>0)z.negate();
  x.crossVectors(y,z).normalize();
- // A tee and tank share the same sculpted bare arm. A long sleeve
- // keeps its own turned edge and needs extra room around the wrist.
- const shell=man.children.some(o=>o.userData.item34&&!o.userData.shorts728);
- const short=man.children.some(o=>o.name==='SleeveSkin');
  const raw=src.geometry.attributes.position,g=src.geometry.clone(),p=g.attributes.position;
  const mesh=new T.Mesh(g,finish(T,src,row));
  mesh.name=row.sku;mesh.userData.sku=row.sku;
- const scale=female?.60:.686;
- const state=sk.bones.indexOf(parent);
+ mesh.matrixAutoUpdate=false;
+ const pose=new T.Matrix4(),relative=new T.Matrix4(),rigid=new T.Matrix4();
  let version=-1;
- function update(){
+ function size(){
   const v=bind?.version||0;if(v===version)return;version=v;
-  const axial=short?.033:shell?(female?.035:.021):female?.035:.013;
-  const across=short?(female?.004:0):shell?-.003:female?.006:.010;
-  const depth=short?(female?-.0008:0):shell?.0004:female?.0028:.001;
-  const center=base.clone().addScaledVector(y,axial).addScaledVector(x,side==='Right'?-across:across).addScaledVector(z,depth);
-  // Fit to measured cross-sections of the full scan, the separate
-  // forearm skin and the cloth cuff, prior to body build edits.
-  const width=short?(female?.020:.023):shell?(female?.036:.040):female?.027:.039;
-  const reach=short?(female?.020:.023):shell?(female?.037:.040):female?.026:.032;
-  const cx=center.clone().addScaledVector(x,width),cz=center.clone().addScaledVector(z,reach);
+  const across=(female?.004:.00155)*(side==='Right'?-1:1);
+  const center=base.clone().addScaledVector(y,.025).addScaledVector(x,across);
+  const cx=center.clone().addScaledVector(x,female?.0235:.028);
+  const cz=center.clone().addScaledVector(z,female?.019:.0215);
   bind?.map(cx);bind?.map(cz);bind?.map(center);
-  const rx=cx.distanceTo(center),rz=cz.distanceTo(center);
-  tailor?.set(mesh,side==='Left',rx,rz,row.sku==='P098'?.032:.018);
-  const pose=new T.Matrix4().makeBasis(x,y,z).setPosition(center).premultiply(sk.boneInverses[state]);
-  pose.decompose(mesh.position,mesh.quaternion,mesh.scale);
-  // Resize the band only. Never stretch the dial into an ellipse.
-  for(let i=0;i<p.count;i++){
-   const a=raw.getX(i),b=raw.getY(i),c=raw.getZ(i);
-   const link=(!row.face||i<row.face)||((row.sku==='watch/gold'||row.sku==='watch/silver')&&i>=192&&i<288);
-   const r=row.sku==='bracelet/beads'?.039:row.sku==='bracelet/gold'?.043:row.sku==='bracelet/bangles'?.042:.045;
-   if(link){
-    // Refit the original tapered links to both the cuff and the skin.
-    const taper=i<32&&row.watch&&row.sku!=='P120'?(.045/Math.max(.001,Math.hypot(a,c)))*(1+.012*b/.017):1;
-    p.setXYZ(i,a*rx/r*taper,b*scale,c*rz/r*taper)
-   }
-   else p.setXYZ(i,a*scale,b*scale,rz+(c-.040)*scale)
-  }
+  const beads=row.sku==='bracelet/beads';
+  const rx=cx.distanceTo(center)+(beads?.0006:.00165),rz=cz.distanceTo(center)+(beads?.0006:.00155);
+  pose.makeBasis(x,y,z).setPosition(center).premultiply(sk.boneInverses[sk.bones.indexOf(parent)]);
+  links(p,raw,row,rx,rz,female?.60:.676);
   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()
  }
- update();parent.add(mesh);
+ // Transport only the rotation and translation from the forearm. Undo
+ // parent shear and nonuniform bone scale in actor space, retaining the
+ // same uniform stature as the rest of the player. No finger or wrist
+ // animation is touched, including while gripping a vehicle or swimming.
+ function update(){
+  size();
+  relative.copy(man.matrixWorld).invert().multiply(parent.matrixWorld);
+  rigidSocket(rigid.multiplyMatrices(relative,pose));
+  mesh.matrix.copy(relative).invert().multiply(rigid);mesh.matrixWorldNeedsUpdate=true
+ }
+ parent.add(mesh);update();
  return {update,mesh,dispose(){mesh.removeFromParent();mesh.material.dispose();g.dispose()}}
 }
 export function wristwear(T,man,bones,female,profile,wear,items){
  const watch=choose('watch',profile,wear,items),strap=choose('bracelet',profile,wear,items);
  if(!watch&&!strap)return;
- const sleeve=man.children.find(o=>o.userData.item34&&!o.userData.shorts728);
- const tailor=cuffs(T,!man.children.some(o=>o.name==='SleeveSkin')&&sleeve);
+ const reset=stockSkin(T,man,bones,female,profile);
  const left=profile.wrist!=='right',bands=[];
  let closed=false;
  for(const row of [watch,strap]){
@@ -194,7 +237,7 @@ export function wristwear(T,man,bones,female,profile,wear,items){
    const handle=entry.handle=acquire(row.file);
    handle.asset.then(src=>{
     if(closed)return;
-    entry.band=attach(T,man,bones,female,row,side,src,tailor)
+    entry.band=attach(T,man,bones,female,row,side,src)
    }).catch(error=>{
     if(closed)return;
     console.warn('[Boardwalk] Retrying '+row.file,error);
@@ -206,7 +249,7 @@ export function wristwear(T,man,bones,female,profile,wear,items){
  }
  return {
   update(){for(const e of bands)if(e.band){e.band.mesh.visible=!man.parent?.userData?.diveKit;e.band.update()}},
-  dispose(){closed=true;tailor?.dispose();for(const e of bands){clearTimeout(e.timer);e.band?.dispose();e.handle?.release()}}
+  dispose(){closed=true;reset?.();for(const e of bands){clearTimeout(e.timer);e.band?.dispose();e.handle?.release()}}
  }
 }
 

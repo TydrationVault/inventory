@@ -3,10 +3,10 @@
 export function styleHair(T,man,head,group,female){
  const four=()=>({x:0,y:0,z:0,w:0,set(x,y,z,w){this.x=x;this.y=y;this.z=z;this.w=w}});
  const uniforms={
-  crown70:{value:four()}, waves70:{value:four()},frames70:{value:0},nape703:{value:0},milliner:{value:0}
+  rim108:{value:four()},crown70:{value:four()}, waves70:{value:four()},frames70:{value:0},nape703:{value:0},milliner:{value:0}
  };
  const code=`
-  uniform vec4 crown70;
+  uniform vec4 crown70;uniform vec4 rim108;
   uniform vec4 waves70;
   uniform float frames70;
   uniform float nape703;
@@ -29,7 +29,47 @@ export function styleHair(T,man,head,group,female){
    `:''}
    // Ease hair under the band's inner ellipse. Above the seam the
    // shell tapers to a narrower dome. Original bangs remain below it.
-   if(crown70.x>0.){
+   if(rim108.y>0.){
+    vec2 offset=p.xz-vec2(0.,crown70.w);
+    vec2 normalised=offset/crown70.yz;
+    float radius=max(length(normalised),.0001);
+    float front=normalised.y/radius;
+    float h=p.y-crown70.x-rim108.x*front+.0033*(1.-front*front);
+    ${female?'':`
+    // Fold outer strands down and out under the sweatband. The brow
+    // and temples inside the skull envelope retain the original shape.
+    float lock=smoothstep(.878,1.037,radius)*smoothstep(-.046,-.004,h)
+             *(1.-smoothstep(.032,.081,h))*smoothstep(-.48,.44,front);
+    float fall=min(max(0.,p.y-1.688),lock*(.029+.004*cos(74.*p.x-6.*front)));
+    // The curved bill dips lower at both ends. Keep those strands
+    // swept along its underside, leaving the center fringe longer.
+    if(rim108.w>.5&&front>.40){
+     float apex=smoothstep(.858,1.01,radius)*smoothstep(.4,.78,front);
+     float end=apex*(1.-smoothstep(.001,.042,h-fall));
+     float bill=1.717-.018*pow(clamp(abs(p.x)/.070,0.,1.),2.);
+     fall+=max(0.,p.y-fall-bill)*end;
+    }
+    p.y-=fall;
+    h-=fall;
+    offset.x+=.007*lock*sign(p.x);
+    p.x+=.007*lock*sign(p.x);
+    radius=max(length(offset/crown70.yz),.0001);
+    `}
+    // A downturned brim has a lower outer edge. Taper the outer locks
+    // under that slope, leaving the hair beneath its hem at full volume.
+    float drop=rim108.z;
+    if(drop>0.){
+     float brim=clamp((radius-.925)*2.7,0.,1.);
+     float below=min(h,-.003-drop*brim);
+     float slide=smoothstep(.93,1.13,radius)*(1.-smoothstep(-.019,.008,h));
+     p.y-=slide*(h-below);
+     h=mix(h,below,slide);
+    }
+    float tuck=smoothstep(-.018-.85*drop,.001,h);
+    float limit=max(.14,.947-.62*pow(clamp((h+.006)/rim108.y,0.,1.),2.1));
+    p.xz-=offset*tuck*max(0.,1.-limit/radius);
+    p.y-=.66*max(0.,h-rim108.y*.54);
+   }else if(crown70.x>0.){
     float h=p.y-crown70.x;
     // Tuck the loose ends under the sloped rear edge too, especially
     // on the lighter mesh where the hair locks have fewer segments.
@@ -65,16 +105,19 @@ export function styleHair(T,man,head,group,female){
   material.customProgramCacheKey=()=>key+'/tuck703/'+Number(female)
  }
  let original,mat;
- function set({hair,hat,glasses,back}){
+ function set({hair,hat,glasses,back,hairOnly=false}){
   const c=uniforms.crown70.value;
   uniforms.milliner.value=hat?.userData.earcups?1:hat?.userData.lowDome?2:0;
-  if(hat?.userData.knit703)female?c.set(1.568,.096,.111,-.018):c.set(1.665,.080,.097,-.021);
-  else if(hat)female?c.set(1.592,.105,.133,-.016):c.set(1.684,.094,.112,-.021);
+  const rim=hat?.userData.crown108;
+  uniforms.rim108.value.set(rim?.lift*.001||0,rim?.top*.001||0,rim?.brim||0,rim?.bill?1:0);
+  if(rim)c.set(rim.cy*.001,rim.x*.001,rim.z*.001,rim.cz*.001);
+  else if(hat?.userData.knit703)female?c.set(1.568,.096,.111,-.018):c.set(1.665,.080,.097,-.021);
+  else if(hat&&!hat.userData.earcups)female?c.set(1.592,.105,.133,-.016):c.set(1.684,.094,.112,-.021);
   else c.set(0,0,0,0);
   uniforms.nape703.value=hat?.userData.knit703 && !female ? .031 : 0;
   uniforms.frames70.value=glasses?1:0;
   uniforms.waves70.value.w=hair?(back?.37:1):0;
-  if(!mat&&(hat||female&&(glasses||hair))){
+  if(!hairOnly&&!mat&&(hat||female&&(glasses||hair))){
    original=man.material;man.material=mat=original.clone();
    // Material.clone omits the previous garment's shader and its cache key.
    mat.onBeforeCompile=original.onBeforeCompile;
