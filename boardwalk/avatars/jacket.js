@@ -505,6 +505,10 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far){
 // Lift the front panel on the side where the thigh rises. The original
 // skirt of the shell is below the leg pivot on this skeleton, so this
 // localised fold keeps seated and running poses out of the stitched hem.
+// WebKit may miscompile the hot loop after many outfit swaps,
+// leaving invalid offsets for every vertex. Read the coefficients
+// from a typed table and keep the original double precision.
+const liftTable64=new Float64Array([.041,.018,.062,.040,.016,.055]);
 function hem(T,g,female,hoodie,stock){
  const sleeve=collarRows744+(hoodie?0:430);
  const p=g.attributes.position,low=female?.868:.907;
@@ -529,7 +533,7 @@ function hem(T,g,female,hoodie,stock){
     const rear=1-smooth((z+.118)/.140);
     const roll=smooth((low+.164-y)/.14);
     offsets[i*3]=sign*flank*fold*(female?-.010+.029*rear-.007*roll:-.014+.022*rear-.003*roll);
-    offsets[i*3+1]=fold*(female?.040+.016*rear+.055*flank:.041-.018*rear+.062*flank);
+    offsets[i*3+1]=fold*(female?liftTable64[3]+liftTable64[4]*rear+liftTable64[5]*flank:liftTable64[0]-liftTable64[1]*rear+liftTable64[2]*flank);
     offsets[i*3+2]=fold*(.013+rear*(female?-.014+.048*roll:.004+.040*roll))
     if(stock){
      // The wide-leg trousers sit lower than the independent bottoms.

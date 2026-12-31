@@ -72,7 +72,10 @@ function bodyCut(base,feet,female,shod){
   const x=a.getX(i),y=a.getY(i),z=a.getZ(i);
   if(Math.abs(x)>.268)continue;
   if(y>.62&&y<top+.059){
-   const c=female?-.016:-.032,shrink=1-(female?.225:.21)*(1-smooth(y,top-.020,top+(female?.034:.055)));
+   const c=female?-.016:-.032;
+   const t=female?(y*1000-812)/54:(y*1000-835)/75;
+   const unit=t<=0?0:t>=1?1:t*t*(3-2*t);
+   const shrink=1-(female?.225:.21)*(1-unit);
    a.setXYZ(i,x*shrink,y,c+(z-c)*shrink)
   }else if(!shod&&y<.2){
    const f=feet[+(x<0)],dx=x-f.ankle.x,dz=z-f.ankle.z;
