@@ -1,0 +1,92 @@
+// No profile state is written here. Only the equipped catalogue rows are
+// resolved. Runtime sockets stay attached even when the bag is swapped.
+import {gearStock,gearStatus} from './fits.js';
+import {loom,millinery,palette} from '../city-gear17.js';
+import {hat36,eyewear36} from '../gear-coast36.js';
+import {equipment,release,makePack} from './pack.js';
+import {styleHair} from './hair.js';
+import {createFlow} from './flow.js';
+import {distantItem,distantLoom,fixedPack} from './distant.js';
+import {grips} from './grips.js';
+
+const id=p=>p?p.sku+'@'+p.color:'';
+export function createGear(actor){
+ const {THREE:T,bones,body,man,group,far}=actor;
+ const female=body==='female',head=bones.Head,clips={},grip=grips(actor);
+ const style=styleHair(T,man,head,group,female);
+ const bindHead=new T.Matrix4().copy(group.matrixWorld).invert().multiply(head.matrixWorld);
+ const anchor=new T.Group();anchor.name='Head mounts';anchor.matrixAutoUpdate=false;
+ anchor.matrix.copy(bindHead).invert();head.add(anchor);
+ for(const side of ['Left','Right']){
+  const s=clips[side]=new T.Group();
+  s.name=side+' lower strap';group.add(s)
+ }
+ const sockets={head:anchor,clips};
+ let hair=0,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='';
+ function headItem(item){
+  const b=far?distantLoom():loom(),hat=item.slot==='hat',d=palette(item.sku,item.color);
+  if(hat)hat36(b,item,d,millinery);
+  else eyewear36(b,item,d);
+  const mesh=far?distantItem(b,item):equipment(T,b,item.name,null,item);anchor.add(mesh);
+  if(hat){
+   const band=item.cut==='beanie'&&item.edition35!=='dock'?.14:.15;
+   const y=(female?1.592:1.684)+(item.cut==='bucket'?.024:item.cut==='dad'?.006:0),sy=item.cut==='beanie'?.97:1.14;
+   mesh.scale.set(female?1.16:1.025,sy,female?1.215:1.031);
+   mesh.position.set(0,y-sy*band,female?-.01:-.015)
+  }else{
+   mesh.scale.set(female?1.075:1,.965,female?1.09:1.02);
+   mesh.position.set(0,female?1.447:1.54,female?-.019:-.023)
+  }
+  return mesh
+ }
+ function syncStraps42(){
+  const needs=!!(clips.Left.children.length||clips.Right.children.length);
+  const k=back?id(back)+'/'+id(keychain):needs?'straps':'';
+  if(k!==loadId){
+   const next=k?(far?fixedPack:makePack)(actor,back,keychain,clips):null;
+   load?.dispose();load=next;loadId=k;
+   sockets.pack=load?.sockets||null
+  }
+ }
+ function setLook({items=[],hair:cut=0}={}){
+  hair=cut===1?1:0;
+  const look={},blocked=[];
+  for(const row of items){
+   const status=gearStatus(row,body,hair);
+   if(!status.fits){blocked.push(status);continue}
+   const item=gearStock(row);
+   if(item)look[item.slot]={...item,color:row.color||item.color}
+  }
+  back=look.back;keychain=look.keychain;
+  if(keychain&&!back)blocked.push({...gearStatus(keychain,body,hair),fits:false,reason:'Equip a backpack first'});
+  if(id(look.hat)!==priorHead){
+   if(hat)release(hat);
+   hat=look.hat?headItem(look.hat):null;priorHead=id(look.hat)
+  }
+  if(id(look.glasses)!==priorGlasses){
+   if(glasses)release(glasses);
+   glasses=look.glasses?headItem(look.glasses):null;priorGlasses=id(look.glasses)
+  }
+  if(!female){
+   if(hair&&!flow){
+    flow=createFlow(T,head,bindHead,group,far);
+    style.patch(flow.mesh.material)
+   }else if(!hair&&flow){flow.dispose();flow=null}
+  }
+  style.set({hair,hat,glasses,back});
+  syncStraps42();
+  return blocked
+ }
+ function update(step){
+  if(female&&hair&&!far)style.update(step);
+  if(flow&&!far)flow.update({...step,hair});
+  const visible=!group.userData.diveKit;
+  clips.Left.visible=clips.Right.visible=visible;
+  if(load)load.update({...step,pack:visible})
+ }
+ function dispose(){
+  style.dispose();flow?.dispose();load?.dispose();release(anchor);
+  for(const c of Object.values(clips))release(c)
+ }
+ return {sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
+}

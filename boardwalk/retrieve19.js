@@ -129,7 +129,7 @@ function return22(p,m,valid){
 export function chase19(p,m,t,dt,valid){
  const f=p.fetch17,q=p.g.position,age=t-f.start;
  const stop={r:p.g.rotation.y,speed:0};
- if(age<.17)return {r:f.r,speed:0};
+ if(age<(f.island70?f.release:.17))return {r:f.r,speed:0};
  if(!f.caught&&age>=f.release+f.travel-.035&&hypot(q,f.landing)<.165&&Math.abs(q.y-f.landing.y)<.23){
   f.caught=t;f.path=[];f.next=0;f.speed=.5
  }

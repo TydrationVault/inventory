@@ -185,6 +185,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   p.aim=remoteDog22(p.aim,{...pos,r:yaw(d[3]),g:d[4]},seconds);
   if(ball!==undefined){
    const loc=Array.isArray(ball)&&ball.length===3&&ball.every(Number.isFinite)?town.world({x:ball[0],y:ball[1],z:ball[2]}):null;
+   if(loc&&!(p.ball17?.until>seconds)&&fetch22==null)others.get(id)?.model?.startThrow70?.();
    p.ball17=loc?{point:[loc.x,loc.y,loc.z],until:seconds+.8}:null;
    p.praise22=Number.isFinite(fetch22)?{age:fetch22,t:seconds}:null
   }
@@ -332,6 +333,9 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   const p=pets.get(me);action('');p.kerb=null;
   const ground=town.surf?.sea?.lower?dryPassage:valid;
   p.fetch17=throw19(p,player,m,seconds,ground,town.room,aiming22?.plan);
+  if(p.fetch17&&player.model?.startThrow70){
+   player.model.startThrow70();p.fetch17.release=1.6;p.fetch17.island70=true
+  }
   if(p.fetch17){p.fetch17.toy690=p.kit.gear.toy;audio?.preparePraise22?.(player.model?.voice153)}
   cancelAim22();
   return true
@@ -447,6 +451,8 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
    if(dog.g.visible&&dist(q,o)<(visit24.feed?2.82:1.55)&&Math.abs(q.y-o.y)<.34){
     const g=actor.pivot;
     g.rotation.y+=yaw(Math.atan2(q.x-o.x,q.z-o.z)-g.rotation.y)*ease(age/.28)*(1-ease((age-1.5)/.6));
+    if(!visit24.feed&&actor.model?.group.userData.avatar70)
+     actor.model.group.userData.pet70={age,target:dog.rig.forehead(new T.Vector3())};
     return 5.15+age*1.95
    }
   }
@@ -455,6 +461,8 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   const a=actor.id===me?cmd:p.a,age=t-p.cueAt;
   const praise=actor.id===me?p.fetch17?.praise22:p.praise22&&t-p.praise22.t<.75?p.praise22.age+t-p.praise22.t:null;
   if(praise!=null&&praise<=3.15){
+   if(praise>=1.05&&actor.model?.group.userData.avatar70)
+    actor.model.group.userData.pet70={age:praise-1.05,target:p.rig.forehead(new T.Vector3())};
    const pivot=actor.pivot,q=p.g.position,o=actor.position,blend=ease(praise/.28)*(1-ease((praise-2.68)/.47));
    pivot.rotation.y+=yaw(Math.atan2(q.x-o.x,q.z-o.z)-pivot.rotation.y)*blend;return
   }
@@ -466,6 +474,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   if(a==='paw'&&actor.model&&age<3.75){
    const point=p.rig.pad(hand);
    if(!point||dist(q,o)>1.47||Math.abs(q.y-o.y)>.26)return;
+   if(actor.model.group.userData.avatar70)actor.model.group.userData.pet70={age:age*.56,target:point.clone()};
    actor.model.group.userData.paw153=actor.model.group.worldToLocal(point).toArray();
    return 11+age
   }

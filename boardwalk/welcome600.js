@@ -65,6 +65,30 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
  function inventory(){window.bwVaultInventory144?.({})}
  const {shop,resume,ticketHelp}=window.makeShop6({visit,api,sb,hub,node,button,dialog,toast,account,track,inventory,sync});
  function formError(error){return typeof error?.message==="string"&&error.message.length<180?error.message:"Couldn’t finish that request. Try again."}
+ function signupAvatar(form){
+  const prior=me()?.avatar?.island70;
+  let selected=prior?.body==="female"?"female":"male";
+  const options=node("div",null,"bw70-choose");
+  options.setAttribute("role","group");options.setAttribute("aria-label","Choose an avatar");
+  options.append(node("style",`
+   .bw6-account .bw70-choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+   .bw6-account .bw70-choose>span{grid-column:1/-1;font-size:14px}
+   .bw6-account .bw70-choose button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:4px 6px;font-weight:750}
+   .bw6-account .bw70-choose img{width:clamp(34px,12vw,46px);height:42px;object-fit:cover;object-position:50% 9%;border-radius:9px}
+  `),node("span","Choose an avatar · Switch anytime"));
+  const choices=["male","female"].map(body=>{
+   const b=button(body==="male"?"Male":"Female",()=>{
+    selected=body;
+    for(const option of choices)option.setAttribute("aria-pressed",String(option===b))
+   });
+   b.setAttribute("aria-pressed",String(body===selected));
+   const img=node("img");img.alt="";img.draggable=false;img.onerror=()=>img.remove();
+   img.src="boardwalk/avatars/"+body+"/portrait.webp";b.prepend(img);return b
+  });
+  options.append(...choices);form.append(options);
+  return ()=>({body:selected,hair:prior?.body===selected&&prior.hair===1?1:0,
+   shoulders:prior?.body===selected&&Number.isFinite(prior.shoulders)?prior.shoulders:0})
+ }
  function account(mode="auto",after){
   if(busy)return;
   clearDialogs();
@@ -82,6 +106,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    l.append(i);f.append(l);return i
   }
   const email=reg?field("Email","email","email","email"):null,user=field("Username","username","text","username"),pass=field("Password","password","password",reg?"new-password":"current-password");
+  const chosen=reg?signupAvatar(f):null;
   const submit=button(reg?"Create Account":"Sign in",null,"bw6-gold");submit.type="submit";
   f.append(err,submit);d.body.append(f);
   if(me()&&guest.isGuest())d.body.append(button("Continue as Guest",()=>{d.close();track("save_later")}));
@@ -96,7 +121,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
     const uid=api.me();
     if(reg){
      if(!me())await guest.start();
-     await guest.register({username:user.value.trim(),password:pass.value,email:email.value.trim()});
+     await guest.register({username:user.value.trim(),password:pass.value,email:email.value.trim(),island70:chosen()});
      track("registered")
     }else await guest.signIn({username:user.value.trim(),password:pass.value});
     pass.value="";d.close();await Promise.allSettled([sync(),tour?.refresh()]);
@@ -104,7 +129,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
      if(after)sessionStorage.setItem("bw6.returnShop","1");
      location.replace("game.html?join=1");return
     }
-    if(!game.on)await join();
+    if(!game.on)await join(reg||!!after);
     toast(reg?"Congrats, welcome to The Boardwalk!":"Welcome back!",true);
     if(after)setTimeout(after,120)
    }catch(ex){err.textContent=formError(ex)}
@@ -327,11 +352,42 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   const landing=document.getElementById("welcomeBoot");
   landing.hidden=false;landing.replaceChildren(node("h2","Couldn’t reach the pier"),node("p",formError(err)),button("Try again",()=>join()),button("Back",()=>location.replace("./")))
  };
- async function join(){
+ function checkoutReturn(){
+  const query=new URLSearchParams(location.search);
+  if(["store","checkout","receipt","payment","paid","trained","wardrobe_receipt","wardrobe_back","back"].some(k=>query.has(k)))return true;
+  try{return !!sessionStorage.getItem("bw6.returnShop")}catch{return false}
+ }
+ async function greetReturning(id){
+  const bridge=window.bw70;
+  const same=()=>me()?.id===id&&!guest.isGuest()&&!game.on;
+  if(!bridge?.claim||!bridge?.edit||!same()||checkoutReturn())return;
+  // Never consume an account's one-time invitation if its dialog cannot load.
+  let greet,timer;
+  try{
+   const mod=await Promise.race([import("./avatars/meet.js"),new Promise(resolve=>{timer=setTimeout(resolve,8000)})]);
+   greet=mod?.meet
+  }catch{return}finally{clearTimeout(timer)}
+  if(typeof greet!=="function"||!same())return;
+  try{
+   if(!await bridge.claim()||!same())return;
+   const body=await greet({light:!!api.get("light")});
+   if((body==="male"||body==="female")&&same())await bridge.edit(body)
+  }catch{ /* A failed invitation must never block entry or change an outfit. */ }
+ }
+ let joining;
+ function join(skipGreeting=false){
+  if(joining)return joining;
+  if(game.on)return;
+  joining=enter(skipGreeting).finally(()=>{joining=null});return joining
+ }
+ async function enter(skipGreeting){
   const landing=document.getElementById("welcomeBoot");
   try{
    if(!me())await guest.start();
-   if(!me()?.id)throw Error("Couldn’t start your player. Please try again.");
+   const id=me()?.id;
+   if(!id)throw Error("Couldn’t start your player. Please try again.");
+   if(!skipGreeting)await greetReturning(id);
+   if(me()?.id!==id)throw Error("Your sign-in changed. Please try again.");
    history.replaceState(history.state,"","game.html?join=1");
    game.enter();if(!game.on)throw Error("Please reload to enter.");
    landing.hidden=true

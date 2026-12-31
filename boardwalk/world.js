@@ -586,6 +586,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   tag.lastElementChild.textContent=solo?'':a.username;
   tag.style.borderColor=champion?'#ffc954':'#d8faff66';a.mid=0
  }
+ function distant70(rec){
+  if(rec.self70||!rec.avatar?.island70)return false;
+  const threshold=(prefs.light?9:mobile()?12:20)+(rec.far70?-1.5:1.5);
+  return Math.hypot(rec.position.x-m.x,rec.position.z-m.z)>threshold
+ }
  function attach(rec,p){
   // Appearance-only room messages may arrive while a character is walking,
   // casting or speaking. Swap the rig only if model-bearing slots changed.
@@ -599,7 +604,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   rec.model?.setMastery?.(rec.pack17?null:cloth152(wear.back));
   if(cloth152(modelWear.back))delete modelWear.back;
   for(const k of ['bubble','title','rodskin'])delete modelWear[k];
-  const avatar={...rec.avatar,wear:modelWear,city17};
+  rec.far70=distant70(rec);
+  const avatar={...rec.avatar,wear:modelWear,city17,far70:rec.far70,light70:prefs.light};
   const serial=JSON.stringify(avatar);if(serial===rec.serial)return rec.load;
   rec.serial=serial;
   return rec.load=person(avatar,signal).then(obj=>{
@@ -612,7 +618,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  function actor(p,self=false,view=false){
   const target=self?m:view?{...p}:room&&!room.preview?{...(valid(p.x,p.z,p.y)?p:room.spawn),moving:!!p.moving,yaw:angle(p.yaw)}:prepare(p),pivot=new T.Group(),spot=shadow();
   scene.add(pivot);pivot.add(spot);
-  const a={id:idOf(p),position:pivot.position,target,pivot,spot,username:String(p.username||'').slice(0,36),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
+  const a={self70:self,id:idOf(p),position:pivot.position,target,pivot,spot,username:String(p.username||'').slice(0,36),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
   pivot.position.set(target.x,(support(target.x,target.z,target.y)||street.surface(target.x,target.z)||[0])[0],target.z);
   a.air=jumpState(pivot.position.y);
   a.counter=validJump(p.jump)?p.jump:null;
@@ -1049,6 +1055,12 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   // celebration without cancelling another person's game or fishing.
   const dancing=!motion29&&pose==='idle'&&!isFishing(a.kind)&&!a.air.flying&&a.speed<.30&&step<.018;
   const dance=dancing?vaultStation.dance(self?p:t,self):-1;
+  if(a.avatar?.island70){
+   if(a.model?.group.userData.avatar70){
+    a.model.group.userData.pet70=null;delete a.model.group.userData.paw153;
+   }
+   if(!self&&distant70(a)!==a.far70)attach(a,{}).catch(()=>{})
+  }
   const lessonTime=dancing&&!a.kind&&!current&&dance<0?town?.dogs.gesture?.(a,time):undefined;
   if(lessonTime!=null)a.model?.act('train',lessonTime);
   else a.model?.act(self&&current?current.state:dance>=0?'dance':a.kind||null,dance>=0?dance:a.elapsed||0);

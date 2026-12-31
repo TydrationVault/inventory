@@ -390,7 +390,8 @@ export function dogKit17(scene,p,id){
    fingers.praise22={age:praise,jaw:local(goal.clone()),brow:local(p.rig.forehead(axis))};
    fingers.sku=sku;
    const u=Math.max(0,Math.min(1,(praise-.91)/.16)),blend=u*u*(3-2*u);
-   place20(actor.model,hand,sku,axis);
+   if(actorData.avatar70&&sku==='tennis')actor.model.gripAxis23('Left',hand,axis);
+   else place20(actor.model,hand,sku,axis);
    // The handoff is complete. Let the pat and praise finish without
    // keeping a returned rope or chew in the player's hand.
    if(blend===1&&sku!=='tennis'){toy.visible=false;return}
@@ -431,6 +432,9 @@ export function dogKit17(scene,p,id){
    p.rig.muzzle(goal,true);
    toy.position.copy(goal);toy.rotation.copy(p.g.rotation)
   }else{
+   if(f.island70&&!f.separated70){
+    place20(actor.model,hand,sku,axis);f.from.copy(hand);f.separated70=true
+   }
    fly22(f,age,toy)
   }
  }

@@ -354,6 +354,10 @@ vec3 enamel516(vec3 lit,vec3 raw,vec2 uv,vec3 n){
 
 `;
 export function dispose(root){
+ const actors=[];
+ root.traverse(o=>{if(o.userData?.dispose70)actors.push(o)});
+ for(const o of actors)o.userData.dispose70();
+ if(actors.includes(root))return;
  root.traverse(o=>{
   if(!o.geometry?.userData?.shared34)o.geometry?.dispose();
   const m=o.material;
@@ -370,6 +374,11 @@ export function dispose(root){
  root.removeFromParent();
 }
 export async function person(avatar,signal,visitor=false){
+ if(!visitor&&['male','female'].includes(avatar?.island70?.body)){
+  try{return await (await import('./avatars/actor.js')).createAvatar(avatar,signal)}
+  catch(err){if(signal?.aborted)throw err}
+  // A temporary art download failure leaves the saved legacy look available.
+ }
  const v={name:'idle',life:0,t:0,fingers:new Float32Array(4),visitor},group=new T.Group(),pieces=[];
  await dress(v,avatar||{},9,signal);signal?.throwIfAborted();const cfg=v.cfg,r=rig(v.body);
 

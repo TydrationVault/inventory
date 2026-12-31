@@ -1,0 +1,189 @@
+/* The dialog sits in the browser's top layer outside of the gameplay HUD. */
+#bwMeet70.m70-styled {
+ --gold:#ffd275;
+ --pale:#ebfbff;
+ --figure:min(34vw,33vh,340px);
+ isolation:isolate;
+ overflow:hidden;
+ overflow-y:auto;
+ font:600 16px/1.24 ui-rounded,"Avenir Next","Trebuchet MS",system-ui,sans-serif;
+ background:
+   radial-gradient(ellipse 72% 43% at 50% 56%,#ffce96 0%,#ffa48698 24%,#fe97a354 42%,transparent 74%),
+   linear-gradient(to bottom,#071b3d 0%,#155578 33%,#578faf 53%,#f5c99a 60%,#1a7890 65%,#042441 90%);
+ color:var(--pale);
+ touch-action:pan-y;
+ overscroll-behavior:none;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-tap-highlight-color:transparent;
+}
+#bwMeet70::backdrop{background:#092846}
+#bwMeet70 *{box-sizing:border-box}
+#bwMeet70 .m70-scenery{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#bwMeet70 .m70-coast{position:absolute;inset:auto 0 0;width:100%;height:65%;z-index:-2;pointer-events:none}
+#bwMeet70 .m70-lights{position:absolute;left:-3%;top:-3%;width:29%;z-index:-1;overflow:visible;pointer-events:none}
+#bwMeet70 .m70-lights circle{filter:drop-shadow(0 0 6px #ffbc56)}
+#bwMeet70 .m70-right{left:auto;right:-3%;transform:scaleX(-1)}
+#bwMeet70 .m70-shell{
+ min-height:420px;
+ height:100%;
+ display:grid;
+ grid-template-rows:auto minmax(0,1fr) auto;
+ justify-items:center;
+ padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ background:linear-gradient(0deg,#0416308f 0%,transparent 25%);
+}
+#bwMeet70 .m70-heading{align-self:start;margin:clamp(0px,1.2vh,20px) 0 0}
+#bwMeet70 .m70-surf{width:clamp(40px,6.25vh,76px);display:block;margin:0 auto clamp(2px,.74vh,11px);color:var(--gold)}
+#bwMeet70 .m70-heading h1{
+ font:900 clamp(34px,min(6.5vw,7.5vh),90px)/1.04 ui-rounded,"Avenir Next","Trebuchet MS",system-ui,sans-serif;
+ letter-spacing:-.052em;
+ margin:0;
+ color:#fffdf7;
+ text-wrap:balance;
+ text-shadow:0 .058em #082f52,0 .10em .23em #001b36a8;
+}
+#bwMeet70 .m70-heading h1 span{color:var(--gold);white-space:nowrap}
+#bwMeet70 .m70-heading p{
+ color:#edfbff;
+ margin:clamp(8px,1.21vh,20px) auto clamp(6px,1.13vh,16px);
+ line-height:1.3;
+ font-size:clamp(15px,min(2.2vw,2.42vh),26px);
+ text-wrap:balance;
+ font-weight:600;
+ letter-spacing:.002em;
+ text-shadow:0 2px 6px #002441b0;
+}
+#bwMeet70 .m70-choices{
+ width:min(100%,calc(var(--figure)*2.12));
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);min-width:0;max-height:100%;
+ position:relative;
+ min-height:0;
+ gap:clamp(8px,2.6vw,48px);
+ isolation:isolate;
+}
+#bwMeet70 button{
+ -webkit-appearance:none;appearance:none;
+ font:inherit;
+ cursor:pointer;
+ border:0;
+ margin:0;
+ padding:0;
+ background:none;
+ color:inherit;
+ touch-action:manipulation;
+ transition:filter .18s,background-color .18s,box-shadow .18s,transform .18s;
+}
+#bwMeet70 .m70-model{
+ position:relative;
+ display:grid;
+ grid-template-rows:minmax(0,1fr) auto;
+ justify-items:center;align-items:end;
+ min-width:0;min-height:0;height:100%;
+ border-radius:26px;
+}
+#bwMeet70 .m70-choices canvas{display:block;position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:2}
+#bwMeet70 .m70-image{position:relative;width:100%;min-width:0;min-height:0;height:100%;max-height:64vw;display:block;pointer-events:none}
+#bwMeet70 .m70-image img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+#bwMeet70 .m70-image.m70-ready img{visibility:hidden}
+#bwMeet70 .m70-pad{
+ position:absolute;
+ bottom:clamp(43px,6vh,59px);
+ width:86%;height:8%;
+ border-radius:50%;
+ background:radial-gradient(ellipse 52% 70%,#031932ae 15%,#12445aa8 48%,#4daaa8c7 100%);
+ border:clamp(2px,.3vh,4px) solid #aaf7ee;
+ box-shadow:0 7px 0 1px #0a2b45,0 11px 13px #03162c8c,0 0 27px #97f5ef67;
+ pointer-events:none;
+ transition:box-shadow .18s,background .18s;
+}
+#bwMeet70 .m70-model[aria-checked=true] .m70-pad{
+ background:radial-gradient(ellipse 53% 73%,#051a29ce 4%,#506350b3 52%,#ffb54a 110%);
+ border-color:#ffdc84;
+ box-shadow:0 7px 0 1px #1b3643,0 10px 14px #081e3980,0 0 35px #ffe6a69e;
+}
+#bwMeet70 .m70-name{
+ min-height:clamp(35px,5vh,53px);
+ padding:.3em 1em;
+ margin-top:clamp(8px,1.15vh,18px);
+ color:#efffff;
+ font-size:clamp(15px,2.1vh,23px);
+ font-weight:780;
+ letter-spacing:-.01em;
+ border:1.5px solid #74cbd2;
+ background:#0d3855;
+ border-radius:100px;
+ display:flex;align-items:center;justify-content:center;gap:.48em;
+ white-space:nowrap;
+ box-shadow:0 4px 9px #0425437a;
+ transition:color .18s,background .18s,border-color .18s;
+}
+#bwMeet70 .m70-ring{display:grid;place-items:center;height:1.12em;width:1.12em;border-radius:50%;border:1.5px solid #b1eefa}
+#bwMeet70 .m70-ring svg{width:1em;display:block;opacity:0}
+#bwMeet70 [aria-checked=true] .m70-ring svg{opacity:1}
+#bwMeet70 [aria-checked=true] .m70-ring{background:#ffd278;border-color:transparent;color:#06304d}
+#bwMeet70 [aria-checked=true] .m70-name{color:#ffe29d;border-color:#ffd06e;background:#123246}
+#bwMeet70 .m70-actions{margin:clamp(12px,2.1vh,32px) 0 0;display:grid;justify-items:center;gap:clamp(3px,.8vh,13px);width:min(93vw,465px)}
+#bwMeet70 .m70-start{
+ display:flex;align-items:center;justify-content:center;gap:.76em;
+ width:min(100%,max(315px,40vh));
+ min-height:clamp(50px,7.2vh,76px);
+ padding:0 .9em;
+ border:2px solid #ffebbe;
+ border-radius:100px;
+ font-size:clamp(18px,min(2.92vh,4.7vw),26px);
+ font-weight:850;
+ letter-spacing:-.025em;
+ color:#092d45;
+ background:linear-gradient(#ffe29c,#ffbf50);
+ box-shadow:inset 0 1px #ffffffcd,0 4px #ae601a,0 7px 16px #00173087;
+}
+#bwMeet70 .m70-start svg{width:1.14em;height:1.14em}
+#bwMeet70 .m70-later{color:#e1f3ff;padding:.6em 1.2em;min-height:44px;font-size:clamp(15px,2vh,19px);font-weight:680;border-radius:24px}
+#bwMeet70 .m70-start:active{transform:translateY(2px);box-shadow:0 2px #ae601a}
+#bwMeet70 button:focus-visible{outline:3px solid #fff;outline-offset:5px}
+#bwMeet70 .m70-model:focus-visible{outline:none}
+#bwMeet70 .m70-model:focus-visible .m70-name{outline:3px solid #fff;outline-offset:3px}
+@media (hover:hover){
+ #bwMeet70 button:hover{filter:brightness(1.08)}
+ #bwMeet70 .m70-later:hover{background:#c1eaff1a}
+}
+@media (min-aspect-ratio:4/5) and (max-aspect-ratio:3/2){#bwMeet70 .m70-lights{width:18%}}
+@media (max-aspect-ratio:4/5){
+ #bwMeet70.m70-styled{--figure:min(46vw,32vh)}
+ #bwMeet70 .m70-shell{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(22px,env(safe-area-inset-bottom))}
+ #bwMeet70 .m70-lights{width:49%;top:0;left:-23%}
+ #bwMeet70 .m70-right{left:auto;right:-23%}
+ #bwMeet70 .m70-heading{margin-top:min(3vh,24px)}
+ #bwMeet70 .m70-heading h1{font-size:clamp(34px,min(11vw,6.5vh),72px)}
+ #bwMeet70 .m70-heading h1 span{display:block}
+ #bwMeet70 .m70-heading p{font-size:clamp(15px,4.3vw,21px);max-width:20em;margin-top:1.6vh}
+ #bwMeet70 .m70-actions{margin-top:clamp(20px,3.7vh,45px)}
+ #bwMeet70 .m70-image{max-height:89vw}
+ #bwMeet70 .m70-name{font-size:clamp(15px,4vw,20px)}
+ #bwMeet70 .m70-pad{width:95%}
+ #bwMeet70 .m70-start{width:min(86vw,400px)}
+}
+@media(max-height:650px){
+ #bwMeet70 .m70-heading{margin-top:0}
+ #bwMeet70 .m70-lights,#bwMeet70 .m70-surf{display:none}
+ #bwMeet70 .m70-shell{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ #bwMeet70 .m70-actions{margin-top:12px;gap:3px}
+ #bwMeet70 .m70-choices{gap:10px}
+ #bwMeet70 .m70-name{margin-top:6px;min-height:30px;font-size:14px}
+ #bwMeet70 .m70-pad{bottom:36px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #bwMeet70.m70-styled{--figure:min(22vw,40vh)}
+ #bwMeet70 .m70-shell{min-height:276px;grid-template-columns:42% 58%;grid-template-rows:1fr 1fr;align-items:center;column-gap:0}
+ #bwMeet70 .m70-heading{grid-area:1/1;align-self:end}
+ #bwMeet70 .m70-heading h1{font-size:clamp(24px,7.9vh,40px)}
+ #bwMeet70 .m70-heading h1 span{display:block}
+ #bwMeet70 .m70-heading p{font-size:clamp(12px,3.85vh,18px)}
+ #bwMeet70 .m70-choices{grid-area:1/2/3/3;align-self:stretch}
+ #bwMeet70 .m70-actions{grid-area:2/1;width:100%;align-self:start}
+ #bwMeet70 .m70-start{width:98%;min-height:42px;font-size:clamp(13px,2.25vw,17px);padding:0 .4em;gap:.35em}
+ #bwMeet70 .m70-later{font-size:14px;min-height:34px}
+ #bwMeet70 .m70-lights{display:none}
+}
+@media(prefers-reduced-motion:reduce){#bwMeet70 *{transition:none!important}}

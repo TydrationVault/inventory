@@ -1,0 +1,57 @@
+Boardwalk avatar motion credits
+
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+
+Commercial use
+Carnegie Mellon University Graphics Lab allows its motion data in commercial products. The university prohibits direct resale of the motion data, even in converted form. The Boardwalk client uses fitted motion inside the game.
+https://mocap.cs.cmu.edu/
+
+Bruce Hahne prepared the MotionBuilder BVH conversion (2010), with no additional restrictions on the conversion.
+https://github.com/una-dinosauria/cmu-mocap/blob/master/READMEFIRST.txt
+https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/READMEFIRST.txt
+
+The walk and run cycles came from the two supplied character FBX files. Their contact timing and root travel were fitted separately to each shoe mesh. All other clips use these CMU captures. Frame ranges below count the initial T pose as frame 0.
+
+Idle • Standing Still, 113_21, 145–801, loop blend
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/113/113_21.bvh
+
+Wave • Wave Hello, 141_16, 1–271, adjusted palm and finger spread
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/141/141_16.bvh
+
+Throw • Throw, 113_24, 157–493, grip fitted to a 67 mm ball
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/113/113_24.bvh
+
+Jump • Jumping Heights, 143_06, 216–318, takeoff and landing
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/143/143_06.bvh
+
+Pet • Kneeling to comfort a second performer, 23_03, 1–663, adjusted for a dog's head using an arm contact constraint
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/023/23_03.bvh
+
+Dance • Chicken dance, 18_15, 55–536
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/018/18_15.bvh
+
+Laugh • Laugh, 13_14, 790–1100, head marker stabilized
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/013/13_14.bvh
+
+Clap • Chicken dance, 19_15, 511–714, isolated four claps and aligned the palms
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/019/19_15.bvh
+
+Cheer • Direct traffic and wave, 13_27, 2312–2757, isolated repeated overhead gestures
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/013/13_27.bvh
+
+Point • Direct traffic, wave and point, 13_28, 2116–2247, isolated the forward signal and extended the index finger
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/013/13_28.bvh
+
+Thumbs up • Basketball signals, 29_02, 2640–2894, raised-hand gesture with fitted thumb and curled fingers
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/029/29_02.bvh
+
+Sit • Sit down and stretch, 114_16, 306–829, stops in a floor-seated pose
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/114/114_16.bvh
+
+The clips are cropped, retimed, filtered and retargeted to the two supplied skeletons. Finger shapes, hand contacts and floor contacts are fitted because the original capture does not provide full finger articulation.
+
+Grab3D CC0 character sources with walk and run
+https://grab3d.com/models/characters/man/
+https://grab3d.com/models/characters/woman/
+https://creativecommons.org/publicdomain/zero/1.0/

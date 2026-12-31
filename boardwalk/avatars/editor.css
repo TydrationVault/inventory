@@ -1,0 +1,72 @@
+#bwEditor70{padding:0;background:#071e36;border:1px solid #83dce35c;border-radius:27px;color:#fcfaff;width:min(94vw,960px);height:min(92dvh,670px);max-width:100vw;max-height:100dvh;overflow:hidden;font:600 clamp(15px,1.35vw,18px)/1.3 system-ui,sans-serif;margin:auto;box-shadow:0 30px 110px #0008}
+#bwEditor70::backdrop{background:#011529e8}
+#bwEditor70 *{box-sizing:border-box}
+#bwEditor70 [hidden]{display:none!important}
+#bwEditor70 .edit70{display:grid;height:100%;grid-template-columns:47% minmax(0,1fr)}
+#bwEditor70 .e70-stage{position:relative;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 48% 65%,#76e1d09c,transparent 61%),linear-gradient(170deg,#0c3758,#117390 78%,#16708a 78%,#06304b);overflow:hidden}
+#bwEditor70 .e70-stage :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;pointer-events:none}
+#bwEditor70 .e70-stage img{padding:8%}
+#bwEditor70 .e70-shadow{position:absolute;bottom:6.5%;width:63%;height:5%;left:18.5%;background:radial-gradient(ellipse,#012442af,transparent 69%)}
+#bwEditor70 .e70-turn{position:absolute;inset:auto 10px 9px;display:flex;justify-content:space-between;z-index:2}
+#bwEditor70 section{display:flex;flex-direction:column;background:linear-gradient(#103351,#051d36);min-height:0;padding:clamp(18px,3vw,42px);gap:15px;overflow:auto}
+#bwEditor70 h1{font:900 clamp(26px,3vw,40px)/1.08 system-ui;letter-spacing:-.045em;margin:0}
+#bwEditor70 fieldset{margin:0;padding:0;border:0;min-width:0}
+#bwEditor70 :is(legend,.e70-slider){padding:0;color:#b9f7ff;margin:0 0 8px;display:block;font-size:1em;font-weight:750}
+#bwEditor70 .e70-line{display:flex;gap:8px}
+#bwEditor70 button{border-radius:16px;border:1px solid #97d5e266;background:#0b2747e8;color:white;min-height:46px;min-width:44px;font:inherit;font-weight:750;padding:8px;cursor:pointer}
+#bwEditor70 .e70-line button{flex:1}
+#bwEditor70 button[aria-pressed=true]{background:#195970;color:white;box-shadow:inset 0 0 0 1px #59f3ea;border-color:#59f3ea}
+#bwEditor70 .e70-turn button{font-size:22px}
+#bwEditor70 .e70-options{display:grid;gap:18px;margin:auto 0}
+#bwEditor70 .e70-slider output{float:right;color:white;font-variant-numeric:tabular-nums}
+#bwEditor70 input{width:100%;display:block;height:34px;accent-color:#70f7e7;cursor:ew-resize;margin:0}
+#bwEditor70 .e70-help{font-weight:500;color:#c3d8e8;font-size:.92em;line-height:1.45;margin:0}
+#bwEditor70 button[data-save]{background:linear-gradient(#ffe59b,#ffc44f);color:#0a2542;flex:1.7}
+#bwEditor70 :focus-visible{outline:3px solid #fff;outline-offset:2px}
+#bwEditor70 [role=status]{display:block;color:#ffdf90;font-size:.85em;margin-bottom:6px}
+#bwEditor70 [role=status]:empty{margin:0}
+@media(max-width:720px),(max-aspect-ratio:4/5){
+ #bwEditor70{width:100vw;height:100dvh;border:none;border-radius:0;background:#0c3758}
+ #bwEditor70 .edit70{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(192px,1fr) auto;padding-top:env(safe-area-inset-top)}
+ #bwEditor70 section{padding:16px clamp(14px,5vw,28px) max(env(safe-area-inset-bottom),16px);gap:13px;max-height:calc(100dvh - 200px - env(safe-area-inset-top))}
+ #bwEditor70 .e70-options{gap:12px}
+ #bwEditor70 .e70-slider{margin:0}
+ #bwEditor70 .e70-help{font-size:13px}
+ #bwEditor70 button{padding:6px;min-height:44px}
+ #bwEditor70 .e70-actions{position:sticky;bottom:-1px;background:#081f37;box-shadow:0 5px 0 9px #081f37}
+}
+@media(max-height:730px) and (max-width:720px){
+ #bwEditor70 :is(legend,.e70-slider){margin-bottom:3px;font-size:14px}
+ #bwEditor70 .e70-options{gap:7px}
+ #bwEditor70 section{gap:9px;padding-top:10px}
+}
+.bw70note{color:#ffdc90!important;font-size:13px!important;font-weight:750;white-space:normal!important;line-height:1.2!important;overflow:visible!important;display:block!important}
+#bw .wc46 .wc46-row:has(.bw70note) .wc46-title{height:auto;min-height:60px}
+#bw .wc46 .wc46-row:has(.bw70note){height:auto!important}
+#bw .e70-edit{display:flex;gap:6px;width:100%;min-width:0}
+#bw .e70-edit button{flex:1;font-size:clamp(13px,1vw,16px);white-space:normal;padding:6px;line-height:1.15}
+@media (orientation:landscape) and (max-height:530px){
+ #bwEditor70{width:100vw;height:100dvh;border:none;border-radius:0}
+ #bwEditor70 .edit70{grid-template-columns:40% minmax(0,1fr);grid-template-rows:1fr}
+ #bwEditor70 section{max-height:none;padding:10px 14px;gap:8px}
+ #bwEditor70 .e70-options{gap:7px}
+ #bwEditor70 .e70-actions{position:static}
+ #bwEditor70 .e70-help{font-size:13px}
+}
+/* Keep wardrobe compatibility and product controls visible above a short screen's fold. */
+#bw.tidy18 .catalog33 .main33{grid-template-columns:minmax(0,1fr)}
+#bw.tidy18 .catalog33 .main33>*,#bw.tidy18 .catalog33 .heading33 h3{min-width:0}
+#bw.tidy18 .catalog33 .heading33 h3{overflow-wrap:anywhere}
+#bw.tidy18 .s17 .turntable{min-height:calc(3 * var(--row691) + 34px)}
+@media(max-width:739px){
+ #bw.tidy18 .s17.inspect19>:is(.strip:first-child,.inspectBar19.bw70note){order:-1}
+}
+/* Legacy prizes and clothing vaults stay available to Classic characters.
+   Match the clothing art and the active tab so ordinary item packs are unchanged. */
+html.island70 :is(.iw517-row,.iw517-ribbon)>div>strong::after,
+html.island70 .finder-card173:has(progress)>div>strong::after,
+html.island70 .bw6-store .featureVaults43 .bw6-card:has(.wv-hanger)>b::after,
+html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3::after{
+ content:"Coming soon for this avatar";display:block;font-size:14px;line-height:1.23;white-space:normal;overflow-wrap:anywhere;font-weight:750;color:#ffe09b;margin-top:4px
+}
+#bw.tidy18 .s17 .turntable canvas:not([hidden]){position:absolute;inset:0;display:block}

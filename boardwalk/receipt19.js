@@ -131,6 +131,7 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
    if(!streetSale){safely(()=>pictogram(r,image));continue}
    const shade=el('span',''),dot=el('i','shade19');dot.style.backgroundColor=r.color;
    shade.append(dot,document.createTextNode(colorName(r.color)));g.append(shade);pics.push([r,image]);
+   if(window.bw70?.blocked(r)){g.append(el('span','bw70note',window.bw70.notice));continue}
    if(r.trail37==='tent'){g.append(el('span','','Place outdoors from Animal'));continue}
    if(r.slot==='groom'){g.append(el('span','','30 min service'));continue}
    const b=btn(g,'Equip Now',async()=>{

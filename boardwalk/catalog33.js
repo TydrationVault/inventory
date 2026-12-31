@@ -125,6 +125,7 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
    if(p.bundle36)tile.classList.add(p.bundle36+'36');
    const badge=items.some(v=>v.sku===p.sku)?'In cart':owned(p.sku)?'Owned':featuredSets33[p.sku]?'Bundle only':'';
    tile.append(figure,make('b',p.name),make('small',money(p.price)));
+   if(window.bw70?.blocked(p))tile.append(make('small',window.bw70.notice,'bw70note'));
    if(badge)tile.append(make('span',badge));
    if(p.slot==='keychain')tile.append(make('em','Bag charm','charm36'));
    if(p.price>=8000&&!p.bundle36){
