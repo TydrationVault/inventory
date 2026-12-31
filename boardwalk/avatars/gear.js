@@ -102,12 +102,13 @@ export function createGear(actor){
    if(item)look[item.slot]={...item,color:row.color||item.color}
   }
   if(!look.glasses&&!items.some(i=>i?.slot==='glasses'||i?.slot==='set'))look.glasses=savedFrames(profile,wear?.glasses);
-  const covered=items.some(i=>i?.slot==='hat'||i?.slot==='set');
+  const covered=!!look.hat||items.some(i=>i?.slot==='hat'||i?.slot==='head'||i?.slot==='set');
+  const haloOnly=!covered&&!wear?.hat&&wear?.head==='Halo of First Light';
   const saved=()=>import('./headwear.js').catch(error=>{
    signal?.throwIfAborted();
    return import('./headwear.js?retry='+Date.now())
   });
-  if(!look.hat&&!covered){
+  if(!covered&&!haloOnly){
    if(wear?.hat==='Tidal Sovereign Crown')look.hat={sku:'tidal-crown',slot:'hat'};
    else if(wear?.hat||profile?.hat&&profile.hat!=='none'){
     const {savedHat}=await saved();
@@ -115,7 +116,7 @@ export function createGear(actor){
     look.hat=await savedHat(T,female,far,profile,wear?.hat,signal)
    }
   }
-  if(wear?.head==='Halo of First Light'&&!covered&&!items.some(i=>i?.slot==='head')){
+  if(haloOnly){
    const {savedHat}=await saved();
    look.halo=await savedHat(T,female,far,profile,wear.head,signal)
   }

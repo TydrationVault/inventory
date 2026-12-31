@@ -368,6 +368,7 @@ export function shops17(o){
   const {data:d,error}=await rpc('bw_shop17_wear',{p_sku:row.sku,p_color:origin44(row),p_on:on});
   if(error||!d?.ok||!Array.isArray(d.items))throw Error(d?.message||d?.reason||'Could not save that change.');
   if(signal.aborted)return [];
+  if(row.shop==='city'&&window.bwOutfit105?.(meId,d,true))return gear(meId);
   invalid(meId);pending.delete(meId);apply(meId,d.items,true);return gear(meId)
  }
  
