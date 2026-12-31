@@ -70,3 +70,5 @@ html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3
  content:"Coming soon for this avatar";display:block;font-size:14px;line-height:1.23;white-space:normal;overflow-wrap:anywhere;font-weight:750;color:#ffe09b;margin-top:4px
 }
 #bw.tidy18 .s17 .turntable canvas:not([hidden]){position:absolute;inset:0;display:block}
+/* Keep the centre of product and outfit previews clear at all HUD sizes. */
+#bw.tidy18 .s17 .turntable .try19{width:27%;max-width:27%;padding-inline:4px;white-space:normal;text-wrap:balance}

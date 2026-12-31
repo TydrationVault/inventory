@@ -1,5 +1,6 @@
 import * as T from '../three.js?v=18a1fb25';
 import {GLTFLoader} from '../gltf34.js';
+import {shoe70} from './fits.js';
 import {decodeMotion,levelTransition,followPet} from './pace.js';
 import {emotes} from '../social.js?v=95408f1d';
 
@@ -86,19 +87,24 @@ export async function createAvatar(avatar,signal){
  }
  const q=new T.Quaternion(),v=V(),probe=V(),palm=V().fromArray(handSocket);
  const seat=new T.Matrix4(),local=new T.Matrix4(),floor=new T.Vector3();
- let gear,closed=false;
+ let gear,pair,closed=false;
  const hair=spec.hair===1?1:0,items=avatar.city17||[];
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
-  gear?.dispose();man.skeleton.dispose();release()
+  pair?.dispose();gear?.dispose();man.skeleton.dispose();release()
  }
  try{
   if(!avatar.welcome70&&(!far||items.length||hair||Object.keys(avatar.wear||{}).length)){
    const {createGear}=await import('./gear.js');
    signal?.throwIfAborted?.();
    gear=createGear({THREE:T,group,bones,man,body,far,handSocket});
-   gear.setLook({hair,items,wear:avatar.wear||{},shoulders})
+   gear.setLook({hair,items,wear:avatar.wear||{},shoulders});
+   if(items.some(row=>shoe70(row?.sku))){
+    const {fitFootwear}=await import('./footwear.js');
+    signal?.throwIfAborted?.();
+    pair=fitFootwear({body,group,man,bones},items)
+   }
   }
  }catch(err){dispose();throw err}
  group.userData.dispose70=dispose;
@@ -169,6 +175,7 @@ export async function createAvatar(avatar,signal){
    followPet(group,bones,group.worldToLocal(probe.copy(data.pet70.target)),p)
   }
   if(gear)gear.update(step);
+  pair?.update();
   const foot=phase<.5?0:1,contact=moving&&foot!==lastStep;lastStep=foot;
   return contact
  }
