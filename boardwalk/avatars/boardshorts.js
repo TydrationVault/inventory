@@ -48,13 +48,26 @@ function anchor(man,s){
 }
 // Match the two surfaces where the high waist meets the fitted front.
 function waistNormals(g){
- const {position:p,normal:n}=g.attributes,v=V(),a=V();
- for(let i=0;i<p.count;i++){
-  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+ // Both the GLB and fitted panels have tightly packed Float32 triples.
+ // Keep the original normal until the complete replacement is valid.
+ const p=g.attributes.position.array,n=g.attributes.normal.array;
+ for(let i=0;i<p.length;i+=3){
+  const x=p[i],y=p[i+1],z=p[i+2];
   if(y<.785||y>.935||z<.011||Math.abs(x)>.137)continue;
-  const u=smooth(z,.011,.042)*(1-smooth(Math.abs(x),.092,.135))*smooth(y,.79,.838)*(1-smooth(y,.86,.916));
-  const dir=a.set(2*x,.02,1).normalize();
-  v.fromBufferAttribute(n,i).lerp(dir,u*.94).normalize();n.setXYZ(i,v.x,v.y,v.z)
+  const ax=Math.abs(x);
+  const front=(z-.011)/(.042-.011),sideMix=(ax-.092)/(.135-.092);
+  const rise=(y-.79)/(.838-.79),fall=(y-.86)/(.916-.86);
+  const frontW=z<=.011?0:z>=.042?1:front*front*(3-2*front);
+  const sideW=ax<=.092?0:ax>=.135?1:sideMix*sideMix*(3-2*sideMix);
+  const riseW=y<=.79?0:y>=.838?1:rise*rise*(3-2*rise);
+  const fallW=y<=.86?0:y>=.916?1:fall*fall*(3-2*fall);
+  const t=frontW*(1-sideW)*riseW*(1-fallW)*.94;
+  const a=n[i],b=n[i+1],c=n[i+2],side=2*x;
+  const r=1/Math.sqrt(side*side+.02*.02+1);
+  const nx=a+(side*r-a)*t,ny=b+(.02*r-b)*t,nz=c+(r-c)*t;
+  const m=1/Math.sqrt(nx*nx+ny*ny+nz*nz);
+  if(!Number.isFinite(m))continue;
+  n[i]=nx*m;n[i+1]=ny*m;n[i+2]=nz*m
  }
 }
 function bodyCut(base,feet,female,shod){
