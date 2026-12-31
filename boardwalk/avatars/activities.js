@@ -12,6 +12,46 @@ export function needsPose(data,mode,low,emote){
  return !!(low||task.has(emote)||emote?.phase||data.divePrep!=null||data.tide14?.weight||
   mode&&mode!=='idle'&&mode!=='wade'||flags.some(key=>data[key]))
 }
+// Measure only visible seat fabric. Masked sections of the original
+// outfit must not lift the player above the slats. Measurements use the
+// active mesh including its build and the binding of its own LOD.
+function benchProbe(group,links,W){
+ let mesh;
+ group.traverse(o=>{
+  if(o.isSkinnedMesh&&(o.userData.shorts728||!mesh&&o.skeleton.bones.includes(links[0])))mesh=o
+ });
+ if(!mesh)return;
+ const {geometry:geo,skeleton,bindMatrix}=mesh,{position:p,skinIndex:idx,skinWeight:sw}=geo.attributes;
+ const remap=skeleton.bones.map(b=>16*links.indexOf(b));
+ const point=new T.Vector3();
+ // Only build the sample for a new contact. Do not keep it afterwards.
+ return {p,measure(base,z,edge,knees){
+  const used=geo.index?new Uint8Array(p.count):null;
+  if(used)for(const j of geo.index.array)used[j]=1;
+  let lowest=Infinity;
+  for(let j=0;j<p.count;j++){
+   if(used&&!used[j]||p.getY(j)<.41||p.getY(j)>.98||Math.abs(p.getX(j))>.223||p.getZ(j)>.21)continue;
+   let x=0,y=0,v=0;
+   for(let l=0;l<4;l++){
+    const w=sw.getComponent(j,l);
+    if(!w)continue;
+    const index=idx.getComponent(j,l),b=remap[index];
+    if(!(b>=0))continue;
+    point.fromBufferAttribute(p,j).applyMatrix4(bindMatrix).applyMatrix4(skeleton.boneInverses[index]);
+    const {x:X,y:Y,z:Z}=point;
+    x+=w*(W[b]*X+W[b+4]*Y+W[b+8]*Z+W[b+12]);
+    y+=w*(W[b+1]*X+W[b+5]*Y+W[b+9]*Z+W[b+13]);
+    v+=w*(W[b+2]*X+W[b+6]*Y+W[b+10]*Z+W[b+14])
+   }
+   if(knees)for(const knee of knees){
+    const p=knee.at;
+    if(Math.abs(x-p[0])<.048&&v>p[2]-.103&&v<p[2]-.052)knee.high=Math.max(knee.high,y-p[1])
+   }
+   if(v<z+edge&&v>z-.18)lowest=Math.min(lowest,y)
+  }
+  return Number.isFinite(lowest)?T.MathUtils.clamp(base-lowest,-.071,.081):0
+ }}
+}
 // The activity solver works in avatar coordinates. Keep the native bind
 // transforms, lengths and skin weights. Only the wrist axes differ.
 export function activityRig(group,bones,body,base){
@@ -105,7 +145,7 @@ export function activityRig(group,bones,body,base){
   const close=bind.clone().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-angle));
   curls.push({b,close,side:part[1]==='Left'?1:0,mask:part[2]==='Index'?2:part[2]==='Thumb'?3:0})
  }
- let timer=0,stage='idle',live=false;
+ let timer=0,stage='idle',live=false,hadBench=false,clearBench=false;
  function prepare(dt,stageInput,surfTime,speed,time,low,emote,age){
   const active=needsPose(data,stageInput,low,emote);
   const busy=task.has(emote)||!!emote?.phase||!!data.bench;
@@ -191,14 +231,23 @@ export function activityRig(group,bones,body,base){
   if(!prone&&!standing173)group.position.y=tide?.ground||0;
   stage=surfStage;
   live=active||timer>0;
-  const kind=data.bench?'sit':busy?emote:null;
-  gestures.act(kind,data.bench?Math.max(age||0,.76):age);
+  // The proximity seat supplies both entry and exit progress. A seat
+  // without this field (Arena) retains its own placement.
+  const bench=data.bench;
+  if(bench&&Number.isFinite(bench.amount)&&!bench.recline)v.bench??=benchProbe(group,links,W);
+  if(!bench)v.contact=null;
+  clearBench=hadBench&&!bench&&!busy;
+  hadBench=!!bench;
+  const at=bench&&Number.isFinite(bench.amount)?Math.max(0,Math.min(1,bench.amount))*.73:bench?Math.max(age||0,.76):age;
+  // Reset the previous IK strength before losing the physical anchor.
+  // Otherwise the release timer would play the unrelated floor sit.
+  gestures.act(bench||clearBench?'sit':busy?emote:null,clearBench?0:at);
   if(!live){clearMission(group);data.showCup149=false}
   return live
  }
  function apply(dt,moving,low,surfTime,speed){
   capture();
-  gestures.apply(dt,moving,low,stage,surfTime,speed);
+  gestures.apply(dt,clearBench?false:moving,low,stage,surfTime,speed);
   if((stage==='swim'||stage==='wade')&&!data.climbProgress&&!data.missionPose){
    const tide=data.tide14;
    const stroke=tide?.active?tide.drive*tide.weight:stage==='swim'?1:0;

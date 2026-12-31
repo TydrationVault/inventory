@@ -454,7 +454,68 @@ export function actions(v,r,group){
   // Anchor the pelvis in the furniture frame, independently of avatar
   // size. Inclined seats support the back and heels, upright ones the feet.
   // Use the same joint targets on remote players and instanced visitors.
+  // Upright seats share the time of the proximity interaction. First
+  // step back toward the bench, then lower the weight onto the slats.
+  function chair746(q,t){
+   if(k<.0001)return;
+   const scale=group.scale.y,weight=k,female=v.body.url==='board-fem',older=pos('Hips');
+   const seat=((q.seatHeight??.48)-group.position.y)/scale,foot=(q.footrest||0)/scale;
+   const front=q.seatHeight===.525?.122:q.seatHeight===.45?.239:q.seatHeight===.465?.308:.274;
+   const dx=(q.dx||0)/scale,dz=(q.dz||0)/scale;
+   const depth=.413,rise=female?.151:.139;
+   const edge=Math.max(0,front/scale-.135);
+   const legs=both.map(([s,g])=>{
+    const B=pos(s+'Leg'),C=pos(s+'Foot');
+    return {s,g,C,len:norm(sub(B,C))}
+   });
+   function seatAt(pad,u){
+    const x=u*dx,z=u*(dz+edge);
+    const lift=(seat+pad-older[1])*u;
+    for(let j=0;j<v.body.n;j++){
+     W[16*j+12]+=x;W[16*j+13]+=lift;W[16*j+14]+=z
+    }
+    for(const {s,g,C,len}of legs){
+     // Keep reachable shoes planted. On taller benches the shorter
+     // legs swing clear with the toes pointing slightly downward.
+     const y=Math.max(foot+rise,seat+.038-len+.85*(pad-.225));
+     const gap=y-foot-rise,dip=.45*smooth(gap/.184);
+     const footZ=dz+edge+depth+.013*g;
+     const w=smooth((u-(g>0?.22:0))/.76);
+     const arc=Math.sin(w*Math.PI)*Math.min(.08,Math.hypot(footZ-C[2],dx)*.27);
+     const qx=C[0]+(dx+.138*g-C[0])*w;
+     const qz=C[2]+(footZ-C[2])*w;
+     const qy=C[1]+(foot+rise-C[1])*w+gap*smooth((u-.62)/.38)+arc;
+     k=1;
+     reach(s+'UpLeg',s+'Leg',s+'Foot',[qx,qy,qz],[g*.075,.32,1]);
+     k=smooth(u*5);
+     direct(s+'Foot',s+'ToeBase',[.077*g,-.48-dip*smooth((u-.62)/.38),.846]);
+     k=weight
+    }
+   }
+   // Set the support from the worn surface once per seat or refit.
+   const fit=v.contact,version=v.bench.p.version;
+   if(!fit||fit.q!==q||fit.scale!==scale||fit.version!==version||Math.abs(fit.height-seat)>.002){
+    const before=W.slice();
+    let pad=.225,knees;
+    for(let pass=0;pass<3;pass++){
+     seatAt(pad,1);
+     if(pass===2)knees=legs.map(({s})=>({at:pos(s+'Leg'),high:.061}));
+     pad+=v.bench.measure(seat,dz,front/scale,knees);
+     W.set(before)
+    }
+    v.contact={q,scale,height:seat,pad,version,knees}
+   }
+   seatAt(v.contact.pad,weight);
+   body(.082+.163*sin(Math.PI*weight)+.011*sin(1.46*t),.042*sin(t*.58),0,.048+.025*sin(t*1.2));
+   for(const {s,g}of legs){
+    const wave=q.cheer18?smooth(q.cheer18)*(.82+.18*sin(8.7*t+g)):0;
+    const knee=pos(s+'Leg'),support=v.contact.knees[g>0?1:0].high;
+    const from=knee[1]+support+(female?.073:.061)+(female?.005:.009)*smooth((scale-1)/.10);
+    arm(s,[knee[0]+(.039+.17*wave)*g,from+wave*1.29,knee[2]-.135-.194*wave],[-.23*g,-.141+wave*1.5,1-.85*wave],.23+wave*.48,[-g,0,-.26])
+   }
+  }
   function restOnSeat(q,t){
+   if(v.body.island709&&v.bench&&Number.isFinite(q.amount)&&q===group.userData.bench&&!q.recline)return chair746(q,t);
    const scale=group.scale,rest=q.recline;
    const x=k*(q.dx||0)/scale.x,z=k*(q.dz||0)/scale.z;
    const base=((q.seatHeight??.48)-group.position.y)/scale.y;
