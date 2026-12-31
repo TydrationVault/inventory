@@ -86,7 +86,7 @@ const pants745=`
 // frequency before the thread spacing falls below the pixel footprint.
 function finish745(item,top,panels){
  const sku=item.sku,denim=item.cut==='jeans'||sku==='N010',woven=item.cut==='chinos'||sku==='N080'||sku==='cvyard';
- const knit=sku==='moon-jelly-hoodie',fleece=sku==='N135'||sku==='top/hoodie',shell=sku==='cvtide'||sku==='N087';
+ const knit=sku==='moon-jelly-hoodie',fleece=sku==='N135'||sku==='top/hoodie',shell=sku==='cvtide'||sku==='N087'||sku==='top/jacket';
  const surface=denim?.82:knit?.89:fleece?.94:shell?.56:woven?.80:.87;
  return `
   {
@@ -189,7 +189,7 @@ function finish745(item,top,panels){
 }
 export function textileRelief(shader,top,item={}){
  const cut=top?'lay26':'tailorRest';
- const detail=top?jacketRelief(item.sku==='cvyard'):tideRelief(!!item.cut);
+ const detail=top?jacketRelief(item.sku==='cvyard'||item.sku==='top/jacket'):tideRelief(!!item.cut);
  const finish=finish745(item,top,!top&&shader.fragmentShader.includes('panel745'));
  const flag='#include <normal_fragment_begin>';
  shader.fragmentShader=detail+shader.fragmentShader.replace(flag,`

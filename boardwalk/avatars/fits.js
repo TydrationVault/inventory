@@ -57,6 +57,10 @@ export function savedHoodie734(look){
   const row=hoodies734.get(name);
   return row?{...row,name,slot:'top'}:null
  }
+ if(look.top==='jacket')return {sku:'top/jacket',name:'Bomber jacket',slot:'top',source:'classic',
+  color:/^#[0-9a-f]{6}$/i.test(look.topColor)?look.topColor:'#2f6fdb',
+  accent:/^#[0-9a-f]{6}$/i.test(look.accent)?look.accent:'#ffffff',
+  lining:/^#[0-9a-f]{6}$/i.test(look.shirtColor)?look.shirtColor:'#ffffff'};
  if(look.top!=='hoodie')return null;
  return {sku:'top/hoodie',name:'Hoodie',slot:'top',source:'classic',
   color:/^#[0-9a-f]{6}$/i.test(look.topColor)?look.topColor:'#2f6fdb',
@@ -75,13 +79,13 @@ export function savedSneakers(look){
 // Restrict UI exceptions to these exact saved layers and City products.
 export function unisex731(kind,key){
  return kind==='shoes'?key==='sneakers':kind==='city'?!!garmentSlot703(key):
-  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?key==='hoodie':kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
+  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='jacket'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
 }
 export function fittedBottom731(row){
  if(row.shop==='city')return false;
  if(row.slot==='shoes')return row.basic24==='sneakers';
  if(row.slot==='top'){
-  if(row.basic24)return row.basic24==='hoodie';
+  if(row.basic24)return row.basic24==='hoodie'||row.basic24==='jacket';
   const hoodie=hoodies734.get(row.name);
   return !!hoodie&&(!row.key||row.key===hoodie.sku)
  }

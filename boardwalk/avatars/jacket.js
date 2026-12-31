@@ -196,7 +196,7 @@ function sleeves744(g,item){
  g.setAttribute('uv',uv)
 }
 
-function fit(T,g,A,sk,female,arms,shorts,hoodie){
+function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber){
  const pelvis=sk.bones.findIndex(b=>b.name==='Hips');
  const old=A.pos,n=old.length/3;
  const names=A.joints.map(i=>A.names[i]),map={Spine:'Spine02',Spine1:'Spine01',Spine2:'Spine'};
@@ -252,14 +252,14 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie){
   }
   if(!hoodie&&A.dye34[i]===2&&A.uv[i*2]<1.5&&Math.abs(x)<.007&&z>.055)q.z-=.015;
   // Curve the opened collar into the edge of the white lining.
-  if(!hoodie&&i>=n-948&&i<n-420&&z>0){
+  if(!hoodie&&!bomber&&i>=n-948&&i<n-420&&z>0){
    const center=smooth((z-.020)/.084)*(1-smooth((Math.abs(x)-.029)/.072));
    q.y+=.053*center*(1-smooth((y-1.399)/.097));
    q.z-=.018*center
   }
   // Recess the inner collar's transition under the throat. Keep the
   // turned outer edge, drawstrings, facing and zipper in place.
-  if(!female&&y>1.369&&y<1.536&&z>-.072&&Math.abs(x)<.113){
+  if(!bomber&&!female&&y>1.369&&y<1.536&&z>-.072&&Math.abs(x)<.113){
    const inner=smooth((y-1.369)/.060)*(1-smooth((y-1.492)/.044))
      *(1-smooth((Math.abs(x)-.052)/.061))*(1-smooth((z-.073)/.041));
    q.z-=.035*inner
@@ -275,6 +275,37 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie){
    const fold=smooth((1.068-q.y)/.206);
    q.x*=1-.049*fold;
    q.z-=(q.z+.011)*.025*fold
+  }
+  if(bomber){
+   // Ease the outer shell above the knit cuff. The hand and lining
+   // share the Yard wrist profile; the collar stays at the nape.
+   const wrist=smooth((1.085-y)/.050)*amount;
+   if(wrist){
+    const {fore}=arms[+(x<0)];
+    q.addScaledVector(fore,wrist*(female?.012:.010))
+   }
+   if(!amount){
+    const band=smooth((1.030-y)/.035);
+    // Give the two rear panels room over the sewn pocket bags as
+    // each thigh drives forward. Gather the front into the zip band.
+    const ease=female&&shorts?smooth((1.098-y)/.103)*smooth((.057-z)/.092):0;
+    q.x*=1-.047*band+.084*ease;
+    q.z-=(q.z+(female?.011:.039))*.023*band+.012*ease
+   }
+   if(!female&&y>1.412){
+    // Finish the neckline over the original fused rib. The collar
+    // roll is integral to the bomber, unlike the canvas hood.
+    const rim=smooth((y-1.412)/.05);
+    const outer=i>=collarRows744&&i<collarRows744+430;
+    if(outer){
+     q.x=x*1.03;q.z=z*1.02-.036;
+     const nape=smooth((.012-z)/.057);
+     q.y=1.515+.96*(y-1.472)+.012*smooth(-z/.059)+.014*nape*smooth((y-1.478)/.017)
+    }else{
+     q.y+=rim*.018;
+     q.z+=.007*rim
+    }
+   }
   }
   q.toArray(positions,i*3)
  }
@@ -333,7 +364,7 @@ function collar736(P,k,x,y,z){
  if(!(tuck>=0&&tuck<=1&&cheek>=0&&cheek<=1))return;
  P[k]=x*(1-.25*tuck-.23*cheek);P[k+1]=y-.021*tuck-.021*cheek;P[k+2]=z+.015*tuck-.002*cheek
 }
-function underlay(T,source,female,arms,shorts,hoodie,sk,far){
+function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber){
  const originalPants=female&&!shorts;
  const g=garmentBase(source,!originalPants?['position']:far?['position','normal','skinIndex','skinWeight','uv']:['position','normal','skinIndex','skinWeight']),p=g.attributes.position,P=p.array;
  const ids=g.attributes.skinIndex,wts=g.attributes.skinWeight,normals=g.attributes.normal;
@@ -410,6 +441,19 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far){
    }
   }else if(y>(female?1.397:1.534)||a<(female?.059:.077)&&z>(female?-.064:-.084)&&y>(female?1.324:1.434)){
    if(!female&&y<1.564)collar736(P,k,x,y,z);
+   if(bomber&&!female&&y<1.572){
+    const tuck=edgeBlend736((1.572-y)/.030)*edgeBlend736((a-.031)/.043);
+    P[k]*=1-.36*tuck;
+    P[k+1]-=.028*tuck;
+    P[k+2]-=.35*tuck*(z+.041)
+   }
+   if(bomber&&!female&&y<1.596&&z<-.035){
+    // Roll the fused ribbing under the back collar when the head
+    // tilts forward. Blend only across the rear neckline.
+    const nape=edgeBlend736((1.596-y)/.037)*edgeBlend736((-.035-z)/.040);
+    P[k+1]-=.035*nape;
+    P[k+2]+=.008*nape
+   }
    keep[i]=1
   }
  }
@@ -509,7 +553,7 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far){
 // leaving invalid offsets for every vertex. Read the coefficients
 // from a typed table and keep the original double precision.
 const liftTable64=new Float64Array([.041,.018,.062,.040,.016,.055]);
-function hem(T,g,female,hoodie,stock){
+function hem(T,g,female,hoodie,stock,bomber){
  const sleeve=collarRows744+(hoodie?0:430);
  const p=g.attributes.position,low=female?.868:.907;
  const lifts=[];
@@ -542,6 +586,13 @@ function hem(T,g,female,hoodie,stock){
      offsets[i*3]+=sign*.002*side;
      offsets[i*3+1]-=(.013+.026*rear)*side+.016*fold*rear;
      offsets[i*3+2]+=fold*(.012-.039*rear)
+    }
+    if(bomber&&female&&!stock){
+     // An independent pair has a high yoke. Let the band follow
+     // that curve, keeping the folded rear panel outside the rise.
+     const seat=fold*rear*(1-.52*flank);
+     offsets[i*3+1]-=.009*seat;
+     offsets[i*3+2]-=.030*seat
     }
    }
   }
@@ -655,9 +706,15 @@ function pullover(T,A,item,far,female,lined){
  const pigment=hex=>item.source==='classic'?V(...hex.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255)):V();
  const shimmer=new Float32Array(4);
  const material=coastOutfit('top',texture,{WEAVE:1},T.DoubleSide,{
-  lining516:{value:V()},glow516:{value:shimmer},base:{value:pigment(item.color)},accent:{value:pigment(item.accent)},
+  lining516:{value:item.lining?pigment(item.lining):V()},glow516:{value:shimmer},base:{value:pigment(item.color)},accent:{value:pigment(item.accent)},
   bias:{value:0}
  },'uniform float bias; attribute vec3 cutYard; void coastalPose(out vec3 p,out vec3 n){p=position;n=normal;}',fs);
+ const bomber=item.sku==='top/jacket';
+ if(bomber){
+  const trim=new Uint8Array(A.dye34.length);
+  for(let i=0;i<trim.length;i++)trim[i]=+(A.dye34[i]===1);
+  geometry.setAttribute('brass',new T.BufferAttribute(trim,1))
+ }
  const setup=material.onBeforeCompile;
  material.onBeforeCompile=function(shader,renderer){
   setup.call(this,shader,renderer);
@@ -705,6 +762,23 @@ function pullover(T,A,item,far,female,lined){
     vec3 dyeTone=`).replace('outgoingLight+=enamel516(', 'if(!inside)outgoingLight+=enamel516(')
   }
   if(!far){textileRelief(shader,true,item);shader.fragmentShader=shader.fragmentShader.replace('lay26*1000.','tailorRest*1000.');bentPanel745(shader,'tailorRest')}
+  if(bomber){
+   shader.vertexShader='attribute float brass;varying float hardware;\n'+shader.vertexShader.replace('cloth706=shade706;','cloth706=shade706;hardware=brass;');
+   shader.fragmentShader='varying float hardware;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    vec3 mm=1000.*tailorRest;
+    float widthB=abs(mm.x);
+    float cuffB=smoothstep(212.,231.,widthB)*(1.-smoothstep(1034.,1045.,mm.y));
+    float bandB=(1.-smoothstep(180.,205.,widthB))*(1.-smoothstep(998.,1011.,mm.y));
+    float collarB=smoothstep(1457.,1484.,mm.y);
+    float knitB=vMapUv.x>1.5?0.:max(max(cuffB,bandB),collarB);
+    float ribB=(widthB>215.?mm.z-.135*mm.y:mm.x+.69*mm.z);
+    float ribFade=1.-smoothstep(.8,2.8,fwidth(ribB));
+    diffuseColor.rgb*=1.+knitB*(-.14+.132*sin(2.*ribB)*ribFade);
+    roughnessFactor=mix(roughnessFactor,.9,knitB);
+    if(hardware>.5){metalnessFactor=.77;roughnessFactor=.33;}
+   `)
+  }
  };
  material.customProgramCacheKey=()=> 'island-hood734/'+Number(far)+'/'+item.sku+(lined?'/hem':'')+(item.sku==='N135'?'/'+Number(female):'');
  const calm=item.source==='wheel'&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -718,20 +792,20 @@ function pullover(T,A,item,far,female,lined){
 }
 
 export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar},item){
- const hoodie=item?.sku!=='cvyard';
+ const bomber=item?.sku==='top/jacket',hoodie=!bomber&&item?.sku!=='cvyard';
  if(hoodie&&!['top/hoodie','N080','N135','moon-jelly-hoodie'].includes(item?.sku))return null;
  signal?.throwIfAborted?.();
- const row=hoodie?item:entry[item.sku],color=item.color||row.color,sku=row.sku,meta={...row,color};
+ const row=hoodie||bomber?item:entry[item.sku],color=item.color||row.color,sku=row.sku,meta={...row,color};
  const source=man.geometry,sk=man.skeleton,female=body==='female';
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
- const cut=hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
+ const cut=bomber?catalogCut35('top','jacket'):hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
  const A=hoodie&&item.source!=='classic'?(await import('../wardrobe.js')).hoodiePrint734(cut,item.name,!far):cut;
  signal?.throwIfAborted?.();
  const shorts=man.parent.children.some(o=>o.userData.shorts728);
  const lined=!shorts&&['N080','N135','moon-jelly-hoodie'].includes(item.sku);
- const sample=hoodie?pullover(T,A,item,far,female,lined):displayCity19(sku,color).getObjectByProperty('isMesh',true);
+ const sample=hoodie||bomber?pullover(T,A,item,far,female,lined):displayCity19(sku,color).getObjectByProperty('isMesh',true);
  const g=sample.geometry;
- fit(T,g,A,sk,female,arms,shorts,hoodie);
+ fit(T,g,A,sk,female,arms,shorts,hoodie,bomber);
  if(hoodie)sleeves744(g,item);
  if(item.sku==='N135'){
   // Keep a single outer panel across the distant cut's index remap.
@@ -741,15 +815,15 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
   outer.fill(1,start+256,start+296); // centre seam
   g.setAttribute('outerHood',new T.BufferAttribute(outer,1))
  }
- hem(T,g,female,hoodie,female&&!shorts);tailor?.(g,body,hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
+ hem(T,g,female,hoodie,female&&!shorts,bomber);tailor?.(g,body,hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
  const shirt=new T.SkinnedMesh(g,sample.material);
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;
  shirt.castShadow=man.castShadow;shirt.receiveShadow=man.receiveShadow;
  // The fabric finish replaces the display material. Shade and dispose
  // the material that is actually attached to the worn jacket.
- const mat=!hoodie&&!far?finish34(shirt.material,meta,'fabric',shirt):shirt.material;
- if(!hoodie){
+ const mat=!hoodie&&!bomber&&!far?finish34(shirt.material,meta,'fabric',shirt):shirt.material;
+ if(!hoodie&&!bomber){
   const base=mat.onBeforeCompile,key=mat.customProgramCacheKey();
   mat.customProgramCacheKey=()=>key+(far?'/yard703':'/yard-gusset66');
   mat.onBeforeCompile=function(shader,r){
@@ -776,7 +850,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
    }
   };
  }
- const lining=underlay(T,source,female,arms,shorts,hoodie,sk,far);man.geometry=lining;man.add(shirt);
+ const lining=underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber);man.geometry=lining;man.add(shirt);
  const legPairs=['Left','Right'].map(s=>[bones[s+'UpLeg'],bones[s+'Leg']]);
  const axis=new T.Vector3(),hip=axis.clone(),up=axis.clone(),inv=new T.Matrix4();
  function update(step){

@@ -7,12 +7,25 @@ Object.assign(tables,{"male-jeans":[3916,"BgAHACYAGgA6ABkAJgAHAEYABwAIAEYACABJAE
 const layouts=new Map();
 export function tailor(g,body,name,shell=null){
  const key=body+'-'+name;
- const [count,bytes]=tables[key];
+ // The bomber shares the Yard jacket's topology through the hip pockets.
+ // Exclude the separate hood, drawstrings and their hardware on this cut.
+ const bomber=name==='top/jacket';
+ const [size,bytes]=tables[bomber?body+'-cvyard':key];
+ const count=bomber?7446:size;
  const total=g.attributes.position.count;
  if((shell?shell.pos.length/3:total)!==count||g.groups.length)return;
  let layout=layouts.get(key);
  if(!layout){
-  const raw=atob(bytes),from=[],map=new Int32Array(count).fill(-1);
+  let raw=atob(bytes);
+  if(bomber){
+   let shell='';
+   const inside=k=>(raw.charCodeAt(k)|(raw.charCodeAt(k+1)<<8))<count;
+   for(let i=0;i<raw.length;i+=6){
+    if(inside(i)&&inside(i+2)&&inside(i+4))shell+=raw.slice(i,i+6)
+   }
+   raw=shell
+  }
+  const from=[],map=new Int32Array(count).fill(-1);
   const idx=new Uint16Array(raw.length>>1);
   for(let i=0;i<idx.length;i++){
    const k=raw.charCodeAt(i*2)|(raw.charCodeAt(i*2+1)<<8);
