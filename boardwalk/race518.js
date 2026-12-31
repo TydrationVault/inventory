@@ -78,7 +78,19 @@ export function race518({scene,cam,root,signal,m,patrol,send,onRaceError,onRaceS
   entered=false;line=null;kind=null;started=false;pendingAt=goAt=0;
   arrow.visible=false;warning.hidden=hud.hidden=true;patrol.racing62(null);sync()
  }
- const sync=()=>send({t:'race518',kind,grid19:true});
+ // Race presentation, reporting and the optional pass refresh must
+ // never interrupt the world frame or a confirmed finish.
+ function report(error,phase){
+  try{onRaceSync?.(error,phase)}catch(e){console.warn('ATV diagnostic',e)}
+ }
+ function sync(){
+  try{return send({t:'race518',kind,grid19:true})}
+  catch(error){report(error,'sync');return false}
+ }
+ function refreshPass(){
+  try{Promise.resolve(globalThis.BWPass38?.refresh?.()).catch(error=>report(error,'pass'))}
+  catch(error){report(error,'pass')}
+ }
  function packet(p){
   if(!p||p.kind!=='atv')return false;
   if(p.t==='line19')return observe(p);
@@ -94,7 +106,7 @@ export function race518({scene,cam,root,signal,m,patrol,send,onRaceError,onRaceS
    p.done!=null&&typeof p.done!=='boolean'||
    (p.done?!timer:!progress)||
    p.line19!=null&&!Number.isSafeInteger(p.line19.at))){
-   if(confirmed)onRaceSync?.(new TypeError('Invalid race snapshot'));
+   if(confirmed)report(new TypeError('Invalid race snapshot'),'resync');
    confirmed=false;return false
   }
   if('line19' in p){
@@ -107,10 +119,10 @@ export function race518({scene,cam,root,signal,m,patrol,send,onRaceError,onRaceS
    retry=performance.now()+3500;return false
   }
   if(p.done){
-   globalThis.BWPass38?.refresh?.();
+   if(Number.isFinite(p.best)&&p.best>0)best=p.best;
    leave();finish={kind:p.kind,medal:typeof p.medal==='string'?p.medal:'',elapsed:p.elapsed,
     award:Number.isFinite(p.award)?p.award:0};
-   showTill=performance.now()+5500;last=next=0;lap=1;started=false;return true
+   showTill=performance.now()+5500;last=next=0;lap=1;started=false;refreshPass();return true
   }else{
    next=p.next;lap=p.lap;started=p.started;
    if(started){
@@ -122,12 +134,22 @@ export function race518({scene,cam,root,signal,m,patrol,send,onRaceError,onRaceS
   best=Number.isFinite(p.best)&&p.best>0?p.best:0
  }
  function prepareView(){
-  if(track)track.visible=boxVisible(cam,-160,4,53,99,7,58);
+  if(!track)return;
+  // Keep the last good culling result until the next frame.
+  try{track.visible=boxVisible(cam,-160,4,53,99,7,58)}
+  catch(error){report(error,'track')}
  }
  // Confine an unexpected race failure to the heat. Use the same pickup
  // and remaining rental time as the normal Back at pickup action.
  function tick(dt,hidden){
-  if(!entered)return advance(dt,hidden);
+  if(!entered){
+   try{advance(dt,hidden)}
+   catch(error){
+    hud.hidden=warning.hidden=true;arrow.visible=false;
+    report(error,'rideHUD')
+   }
+   return
+  }
   try{advance(dt,hidden)}
   catch(error){
    console.warn('ATV race interrupted',error);

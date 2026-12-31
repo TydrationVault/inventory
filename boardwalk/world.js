@@ -441,8 +441,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  const deck=sovereign29(T,scene,root,signal,{available:()=>!tools42?.key&&canRide29(),paused:()=>paused||dead,
   toggle:toggleSovereign,preflight:()=>send518({t:'hover29'})});
  const board=deck.motion;
- function canRide29(){
-  return !techFloor42(m.x,m.z)&&!dead&&!room&&!arcade&&!current&&!tour&&!job&&!spin&&!tidal?.busy()&&!race?.competing&&
+ function canRide29(){return !techFloor42(m.x,m.z)&&onFoot737()}
+ function onFoot737(){
+  return !dead&&!room&&!arcade&&!current&&!tour&&!job&&!spin&&!tidal?.busy()&&!race?.competing&&
    !water673?.busy()&&!launch674?.busy()&&!mobility682?.busy()&&!tools173?.flying&&!tools173?.scanning&&
    !watch518?.active&&!window.hall516?.inside&&!town?.entering&&!town?.amenities?.observing&&
    !town?.dogs?.aiming22&&!town?.dogs?.tugging&&!vaultStation?.viewing22&&!town?.training&&
@@ -560,6 +561,65 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    return true
   }
   return false
+ }
+ // A resume is a fresh placement on the public walking mesh. Never use a
+ // saved transform as authority for a prop, a room, a rail or a vehicle.
+ function returnSpot737(p){
+  if(!p||dead||signal.aborted||room||town?.entering||window.hall516?.inside)return null;
+  const {x,y,z,yaw}=p;
+  if(![x,z,yaw].every(Number.isFinite)||Math.abs(yaw)>1e5||
+     y!==undefined&&!Number.isFinite(y))return null;
+  const ground=street.surface(x,z);
+  if(!ground||!['wood','sand','street'].includes(ground[1])||
+     y!==undefined&&Math.abs(y-ground[0])>.15)return null;
+  // The three open shops have adjoining walls. Search only on the saved
+  // side of a doorway and in that same shop, never through a dividing wall.
+  const section=(x,z)=>z>=-27.33?0:techFloor42(x,z)?1:x< -22.5?2:3;
+  const area=section(x,z),height=Math.max(2.15,player?.model?.clearance||0);
+  const clear=(u,v,h)=>{
+   if(section(u,v)!==area)return null;
+   const f=street.valid(u,v,undefined,height);
+   if(!f||f[2]||f[1]!==ground[1]||Math.abs(f[0]-h)>.17)return null;
+   const foot=street.support(u,v,f[0]),standing=street.valid(u,v,f[0],height);
+   if(!foot||!standing||foot[2]||standing[2]||foot[1]!==f[1]||standing[1]!==f[1]||
+      Math.abs(foot[0]-f[0])>.02||Math.abs(standing[0]-f[0])>.02||
+      !(street.headroom(u,v,f[0])>=height))return null;
+   return f
+  };
+  function probe(u,v){
+   const f=clear(u,v,ground[0]);if(!f)return null;
+   // A little room on all sides for a tall avatar and its equipment.
+   for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    if(!clear(u+.18*Math.cos(a),v+.18*Math.sin(a),f[0]))return null
+   }
+   for(const peer of others.values()){
+    if(peer.removed)continue;
+    for(const q of [peer.position,peer.target])
+     if(!q||!(Math.hypot(q.x-u,q.z-v)>1.12))return null
+   }
+   return {x:u,y:f[0],z:v,yaw}
+  }
+  const exact=probe(x,z);if(exact)return exact;
+  // Keep the search small and deterministic. A moved stall or another
+  // player can occupy a once-safe point between saving and reconnecting.
+  for(let ring=1;ring<=10;ring++)for(let k=0;k<16;k++){
+   const a=k*Math.PI/8;
+   const at=probe(x+.25*ring*Math.cos(a),z+.25*ring*Math.sin(a));
+   if(at)return at
+  }
+  return null
+ }
+ function freePosition737(){
+  if(!onFoot737()||paused||hostPaused||m.crouching||player.air.flying||
+     player.car21?.carrier||player.car21?.exiting||player.model.group.userData.missionPose||
+     board.active||board.coasting||surf.wet||surf.pose!=='idle'||surf.patrol.rented||
+     surf.voyage?.cinematic25||mobility682?.parked()||tools42?.key||itemStage517?.packet()||
+     window.bwActionPose||facade516?.entrySpeed)return false;
+  return true
+ }
+ function checkpoint737(){
+  return freePosition737()?returnSpot737(m):null
  }
  function relocate(at){
   if(!room)at=street.recoverShore150(at);
@@ -2147,7 +2207,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    onRaceError(error,back){
     reportFault713('atv',error,'race');
     notice173(back?'Race interrupted. Back at pickup with the same rental.':'Race interrupted. Try again at the start.')
-   },onRaceSync:error=>reportFault713('atv',error,'resync')});
+   },onRaceSync:(error,phase='resync')=>reportFault713('atv',error,phase)});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena,discover22:newBadges20.indoor,viewport22:()=>[width,height]});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});
   watch518=watchPlayers({root,cam,others,signal,owner:showOwner518,authorize:owner173,freeze:freeze518,notice:notice173,
@@ -2161,6 +2221,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   return {
    tech722,syncTech722,tools42,streetShop17,tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
+   checkpoint737,
+   restorePosition737(p,refresh=false){
+    if(refresh&&(!Number.isFinite(p?.y)||!freePosition737()))return false;
+    const at=returnSpot737(p);return !!at&&relocate(at)
+   },
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;
     const floor=street.support(m.x,m.z);
