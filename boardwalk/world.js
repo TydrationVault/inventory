@@ -48,6 +48,7 @@ import {openSeaLimit} from './ocean-layout.js';
 import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=2612271115';
 import {enterCourt} from './court.js?v=c4d75a3f08';
 import {stageWalk,wheelMark,leapClock} from './stage-walk.js';
+import {newYearGate} from './newyear27-gate.js'; // newyear27
 export {previewDog} from './pet-preview.js?v=18cdd21ccb';
 export {dogPortrait} from './player-asset.js?v=0728212e06';
 export {reelChallenge,fishingTap} from './reeling.js?v=18cdd21ccb';
@@ -878,7 +879,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
- let tools42,newBadges20,streetShop17,tidal,nudge25,water673,launch674,mobility682,sky683,sailSky21;
+ let tools42,newBadges20,streetShop17,tidal,nudge25,water673,launch674,mobility682,sky683,sailSky21,newyear27;
  // Send only the activity category. A shooter never receives the player's
  // dialog, inventory, score or quest progress. Local protection takes effect
  // synchronously, even when a burst and opening a dialog cross in flight.
@@ -1686,7 +1687,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const plaza516=!room&&m.x>-55&&m.x<-11&&m.z< -11;
    const centralWalk=!surf.wet&&Math.abs(m.x)<23;
    const outerPier674=centralWalk&&m.z>91;
-   const lookUp=!surf.patrol.riding&&!room&&(centralWalk||plaza516||!surf.wet&&pitch<-.14);
+   const lookUp=!surf.patrol.riding&&!room&&(centralWalk||plaza516||newyear27?.live||!surf.wet&&pitch<-.14);
    const arcadeView=!room&&!surf.wet&&m.z>=65.9&&m.z<=96&&Math.abs(m.x)<8.5;
    pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?(outerPier674?-1.45:-1.21):-.14,arcadeView?1.32:.96+.44*rail);
    const s=Math.sin(yaw),c=Math.cos(yaw);let ax=x*c-z*s,az=x*s+z*c;
@@ -2126,7 +2127,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);town.amenities.hold();
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
    course?.tick(time,cam,p,!tidal?.busy()&&!town?.guideOff17&&!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
-   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying||water673?.flying()||launch674?.active());race.prepareView();const quiet=!!(tidal?.busy()||room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
+   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);newyear27?.(cam,height*(renderer.getPixelRatio?.()||1),{inside:!!room||!!window.hall516?.inside}); // newyear27
+   water.depth517(cam,time,tools173.flying||water673?.flying()||launch674?.active());race.prepareView();const quiet=!!(tidal?.busy()||room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    const sailing=water673?.parasailing();
    // Chat takes input focus during a flight, but the tour keeps running.
    const skyView=!room&&!current&&!tour&&(!paused||sailing||chatOnly44)&&!arcade&&!watching&&!job&&!tools173.flying&&!window.hall516?.inside;
@@ -2259,7 +2261,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    loadInteriors(signal),...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
   signal.throwIfAborted();water.setLight(prefs.light);
   water.setSky15(window.bwSky15||'auto');
-  window.addEventListener('boardwalk-sky15',e=>water.setSky15(e.detail),{signal});
+  let skyMode27=null; // newyear27
+  window.addEventListener('boardwalk-sky15',e=>{skyMode27=e.detail;water.setSky15(e.detail)},{signal});
+  const lamps27=[];scene.traverse(l=>{if(l.isHemisphereLight||l.isDirectionalLight)lamps27.push(l)}); // newyear27
+  newyear27=newYearGate({scene,signal,light:prefs.light,phone:mobile(),lamps:lamps27,notice:notice173,audio:(t,inside)=>audio.newyear27?.(t,inside),sky:v=>water.setSky15(v),resumeSky:()=>water.setSky15(skyMode27)}); // newyear27
   await yieldBuild39(signal);
   beach=sandBeach(scene);course=fishingTour(scene);
   town=neighborhood({scene,cam,signal,root,me:meId,m,others,views,player,changeRoom,street,audio,prefs,
