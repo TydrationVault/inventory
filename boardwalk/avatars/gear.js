@@ -70,7 +70,7 @@ export function createGear(actor){
    const item=gearStock(row);
    if(item)look[item.slot]={...item,color:row.color||item.color}
   }
-  if(!look.glasses&&!wear?.glasses&&!items.some(i=>i?.slot==='glasses'||i?.slot==='set'))look.glasses=savedFrames(profile);
+  if(!look.glasses&&!items.some(i=>i?.slot==='glasses'||i?.slot==='set'))look.glasses=savedFrames(profile,wear?.glasses);
   back=look.back;keychain=look.keychain;
   if(keychain&&!back)blocked.push({...gearStatus(keychain,body,hair),fits:false,reason:'Equip a backpack first'});
   if(id(look.hat)!==priorHead){

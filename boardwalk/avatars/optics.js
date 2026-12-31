@@ -1,7 +1,10 @@
 // Optical centres, bridge and ear bends in unscaled head bind space (mm).
-// Classic saved cuts only. City frames and equipment always take precedence.
+// City equipment has priority over the active Vault or Pier layer, then basics.
 const cuts=new Map([['nerd','Thick frames'],['shades','Shades'],['round','Round'],['aviator','Aviators'],['visor','Visor'],['star','Stars']]);
-export function savedFrames(p){
+export function savedFrames(p,worn){
+ if(worn==='Prism Visor')return {name:worn,slot:'glasses',basic:'visor',sku:'prism-visor',color:'#381d79'};
+ if(worn==='Midnight Shades')return {name:worn,slot:'glasses',basic:'shades',sku:'N092',color:'#0a0c15'};
+ if(worn)return null;
  const name=cuts.get(p?.glasses);
  if(!name)return null;
  return {name,slot:'glasses',basic:p.glasses,sku:'glasses/'+p.glasses,
@@ -9,12 +12,14 @@ export function savedFrames(p){
 }
 export function fitFrames(T,item,female,far){
  const k=item.basic,star=k==='star',visor=k==='visor',avi=k==='aviator',thick=k==='nerd',sun=k==='shades';
+ const midnight=item.sku==='N092',prism=item.sku==='prism-visor';
  const round=k==='round',cx=female?39:34.5,cy=female?1550:1659,depth=female?112:88;
- const W=cx-(round?10:star?3:7.6),H=round?W:star?W*1.05:visor?23:avi?W*.795:W*.734;
+ const W=cx-(round?10:star?3:7.6),H=round?W:star?W*1.05:visor?23:avi?W*.795:midnight?W*.79:W*.734;
  const frame=new T.Group();frame.name=item.name;frame.userData.sku=item.sku;
  frame.position.y=cy*.001;
- const paint=new T.Color(item.color),metal=new T.Color('#b7b5ae'),pad=new T.Color('#d1b99a');
- const tint=new T.Color(sun?'#141922':avi?'#383940':star?item.color:'#c0e3f8');
+ const paint=new T.Color(item.color),metal=new T.Color(midnight?'#dda638':prism?'#7afaff':'#b7b5ae'),pad=new T.Color('#d1b99a');
+ const tint=new T.Color(midnight?'#0b111d':sun?'#141922':avi?'#383940':star?item.color:'#c0e3f8');
+ const facets=prism?['#381d79','#e51e76','#f8c059','#fffcf7','#7afaff','#381d79'].map(c=>new T.Color(c)):null;
  const wrap=x=>depth-(female?16:23)*(x/(cx+W))**2;
  const bend=far?4:8,pieces=[];
  function layer(name,material){
@@ -62,6 +67,12 @@ export function fitFrames(T,item,female,far){
   }
  }
  const colorAt=([x,y])=>{
+  if(prism){
+   const t=Math.max(0,Math.min(.999,(x/(cx+W)+1)*.5+y*.0025)),stops=[0,.25,.43,.52,.75,1];
+   let k=0;while(t>stops[k+1])k++;
+   const color=facets[k].clone().lerp(facets[k+1],(t-stops[k])/(stops[k+1]-stops[k]));
+   return color.multiplyScalar(.91+.18*y/H)
+  }
   if(visor){
    const a=Math.abs(x)/(W+cx),v=new T.Color('#56e6de').lerp(new T.Color('#4e73da'),Math.min(1,2*a));
    return v.lerp(new T.Color('#ec459e'),Math.max(0,2*a-1)).multiplyScalar(.83+.18*y/H)
@@ -72,7 +83,7 @@ export function fitFrames(T,item,female,far){
  const span=cx+W;
  for(const dir of (visor?[1]:[-1,1])){
   const edge=steps(star?(far?20:80):(far?24:64),u=>{
-   const a=u*tau,e=avi?.78:round?1:star?1:visor?.4:.435;
+   const a=u*tau,e=avi?.78:round?1:star?1:visor?.4:midnight?.665:.435;
    let v=power(Math.sin(a),e),h=power(Math.cos(a),e);
    if(star){
     const j=Math.floor(u*10),r=u*10-j;
@@ -84,8 +95,8 @@ export function fitFrames(T,item,female,far){
    const y=H*v+(avi?1.8*h:0)+(visor&&v<0?21*Math.exp(-((x/11)**2)):0);
    return [x,y,wrap(x)+y*.055]
   });
-  band(edge,width,avi?1.49:width*.91,paint,true);
-  const count=far?2:5;
+  band(edge,width,avi?1.49:width*.91,prism?u=>u<.5?paint:metal:paint,true);
+  const count=prism?(far?4:11):far?2:5;
   for(let j=0;j<=count;j++){
    const q=j/count,mid=visor?0:dir*cx;
    glass(edge.map(([x,y])=>{
@@ -114,7 +125,7 @@ export function fitFrames(T,item,female,far){
  }
  if(!visor){
   const half=star?cx-W*.4:cx-W+2.5;
-  const bridge=(height,bow,w)=>band(steps(13,u=>{const x=(u*13/6-1)*half;return [x,height+bow*(1-(x/half)**2),wrap(x)+.5]}),w,w,paint);
+  const bridge=(height,bow,w)=>band(steps(13,u=>{const x=(u*13/6-1)*half;return [x,height+bow*(1-(x/half)**2),wrap(x)+.5]}),w,w,midnight?metal:paint);
   bridge(star?3:6,star?1.6:3.5,avi?1.18:width);
   if(avi)band([[-cx*.71,H-.5,depth-1],[-cx*.48,H,depth],[0,H+.35,depth+.7],[cx*.48,H,depth],[cx*.71,H-.5,depth-1]],1.15,1.2,paint)
  }
