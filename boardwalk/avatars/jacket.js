@@ -335,7 +335,8 @@ function underlay(T,source,female,arms,shorts,hoodie){
  // Measure along each forearm before sculpting. This continuous field
  // is independent of UV splits, the new skin color and wrist flexion.
  const crease=new Uint8Array(p.count);
- const h=shorts?.680:female?.808:.938;
+ const originalJeans=!female&&!shorts;
+ const h=shorts?.680:female?.808:.985;
  for(let i=0,k=0;i<p.count;i++,k+=3){
   const x=P[k],y=P[k+1],z=P[k+2],a=Math.abs(x);
   if(a>(female?.259:.333)&&y>.675){
@@ -345,7 +346,20 @@ function underlay(T,source,female,arms,shorts,hoodie){
    keep[i]=+cuff736(P,k,x,y,z,arm,female,hoodie)
   }else if(y<h+.065){
    keep[i]=+(y<h);
-   if(!shorts){
+   if(originalJeans){
+    // The default trousers share vertices with the original knit. Fold
+    // only the rise beneath the new top, following the denim yoke.
+    // Bit 1 marks a face that must end at the rise, even if another
+    // vertex of that face is still part of the jeans.
+    if(y>=h||(a>.203&&y>=.901)){keep[i]=2;continue}
+    // Retain a continuation of the denim under the top. This covers
+    // the space the front lining otherwise shows through in a deep sit.
+    if(y>.89)crease[i]=Math.round(255*edgeBlend736((y-.89)/.024));
+    const side=edgeBlend736((a-.080)/.054);
+    const taper=1+.18*edgeBlend736((a-.141)/.024)*edgeBlend736((.089-Math.abs(z))/.049);
+    const tuck=edgeBlend736((y-.824+.009*side)/.088)*taper;
+    P[k]=x*(1-.265*tuck);P[k+1]=y+.018*tuck+.068*edgeBlend736((y-.909)/.073);P[k+2]=z*(1-.335*tuck)
+   }else if(!shorts){
     const tuck=edgeBlend736((y-h+(female?.082:.037))/(female?.085:.034));
     if(tuck>0&&tuck<=1){P[k]=x*(1-.186*tuck);P[k+1]=y+(female?.125:.021)*tuck;P[k+2]=z*(1-.21*tuck)}
    }
@@ -357,7 +371,9 @@ function underlay(T,source,female,arms,shorts,hoodie){
  const old=source.index.array;
  for(let i=0;i<old.length;i+=3){
   const a=old[i],b=old[i+1],c=old[i+2];
-  if(keep[a]||keep[b]||keep[c])idx.push(a,b,c)
+  // Keep the old pullover out of the free edge, including on distant
+  // players, where a single triangle can span several centimetres.
+  if((keep[a]|keep[b]|keep[c])===1)idx.push(a,b,c)
  }
  g.setIndex(idx);g.setAttribute('cuffPigment',new T.BufferAttribute(crease,1,true));
  return g
@@ -401,10 +417,10 @@ function hem(T,g,female,hoodie){
 // baked into the very same triangles as skin. Refinish those transition
 // texels in the wearer's pigment, keeping their baked recess shading.
 // Actual skin and the jacket have independent material channels.
-function turnedEdges(T,man,female,spec){
+function turnedEdges(T,man,female,spec,originalJeans){
  const src=man.material,mat=src.clone(),edge=new T.Color();
  const key=src.customProgramCacheKey();
- mat.customProgramCacheKey=()=>key+(female?'/wristF':'/wristM');
+ mat.customProgramCacheKey=()=>key+(female?'/wristF':originalJeans?'/wristM-hem':'/wristM');
  mat.onBeforeCompile=function(shader,r){
   src.onBeforeCompile.call(this,shader,r);
   shader.uniforms.edge706={value:edge};
@@ -422,7 +438,18 @@ function turnedEdges(T,man,female,spec){
      float recess=clamp(.4+.91*sample706.r,.48,.92);
      diffuseColor.rgb=mix(diffuseColor.rgb,edge706*recess,cloth);
     }
-    if(wristEdge>0.){
+    if(${originalJeans?'true':'false'}&&wristEdge>0.&&a<.265&&y<1.2){
+     float texel=smoothstep(.10,.40,diffuseColor.g);
+     // Borrow weave from the unprinted denim on each native atlas.
+     // Repeat the swatch in mirrored tiles to keep the fibres continuous.
+     bool farRise=textureSize(map,0).x<1000;
+     vec2 center=farRise?vec2(.39233,.80609):vec2(.10854,.65456);
+     vec2 panel=vec2(opening706.x+.53*opening706.z,opening706.y-.29*opening706.z);
+     vec2 tile=1.-abs(2.*fract(panel*vec2(8.,6.))-1.);
+     vec3 denim=textureLod(map,center+.025*(tile-.5),farRise?0.:.75).rgb;
+     denim*=.88+.14*clamp(diffuseColor.g,0.,1.);
+     diffuseColor.rgb=mix(diffuseColor.rgb,denim,max(texel,smoothstep(.952,.976,y))*wristEdge);
+    }else if(wristEdge>0.){
      vec3 raw=texture2D(map,vMapUv).rgb;
      float shade=${female?'clamp(.92+.08*raw.r,.90,1.02)':'clamp(.852+.17*raw.r,.866,1.02)'};
      diffuseColor.rgb=mix(diffuseColor.rgb,edge706*shade,wristEdge);
@@ -470,7 +497,7 @@ function lunarInk(image){
  lunarInks.set(image,tile);
  return tile
 }
-function pullover(T,A,item,far,female){
+function pullover(T,A,item,far,female,lined){
  const geometry=new T.BufferGeometry();
  geometry.setAttribute('position',new T.BufferAttribute(A.pos,3));
  geometry.setAttribute('uv',new T.BufferAttribute(A.uv,2));
@@ -520,9 +547,19 @@ function pullover(T,A,item,far,female){
     }
    `);
   }
+  if(lined){
+   // A garment's printed face should never be repeated on its inside.
+   // All three authored prints have a clean swatch between the pocket
+   // and ribbing. Read the original atlas there without a mip bleeding
+   // the stripe into the lining. Keep the woven finish on both faces.
+   shader.fragmentShader=shader.fragmentShader.replace('vec3 dyeTone=',`
+    bool inside=!gl_FrontFacing&&tailorRest.y<1.139&&abs(tailorRest.x)<.197;
+    if(inside)dye=textureLod(map,vec2(124.5,181.5)/256.,0.);
+    vec3 dyeTone=`).replace('outgoingLight+=enamel516(', 'if(!inside)outgoingLight+=enamel516(')
+  }
   if(!far){textileRelief(shader,true,item);shader.fragmentShader=shader.fragmentShader.replace('lay26*1000.','tailorRest*1000.');bentPanel745(shader,'tailorRest')}
  };
- material.customProgramCacheKey=()=> 'island-hood734/'+Number(far)+'/'+item.sku+(item.sku==='N135'?'/'+Number(female):'');
+ material.customProgramCacheKey=()=> 'island-hood734/'+Number(far)+'/'+item.sku+(lined?'/hem':'')+(item.sku==='N135'?'/'+Number(female):'');
  const calm=item.source==='wheel'&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  function glow({time=0,speed=0,action}={}){
   const weight=Math.min(1,speed/5.3125);
@@ -543,9 +580,10 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const cut=hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
  const A=hoodie&&item.source!=='classic'?(await import('../wardrobe.js')).hoodiePrint734(cut,item.name,!far):cut;
  signal?.throwIfAborted?.();
- const sample=hoodie?pullover(T,A,item,far,female):displayCity19(sku,color).getObjectByProperty('isMesh',true);
- const g=sample.geometry;
  const shorts=man.parent.children.some(o=>o.userData.shorts728);
+ const lined=!female&&!shorts&&['N080','N135','moon-jelly-hoodie'].includes(item.sku);
+ const sample=hoodie?pullover(T,A,item,far,female,lined):displayCity19(sku,color).getObjectByProperty('isMesh',true);
+ const g=sample.geometry;
  fit(T,g,A,sk,female,arms,shorts,hoodie);
  if(hoodie)sleeves744(g,item);
  if(item.sku==='N135'){
@@ -597,7 +635,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
    shirt.morphTargetInfluences[2+i]=gather
   }
  }
- const join=turnedEdges(T,man,female,avatar?.island70);
+ const join=turnedEdges(T,man,female,avatar?.island70,!female&&!shorts);
  return {layers:[shirt],shell:g,update,setSkin:join.setSkin,dispose(){
   join.dispose?.();
   man.geometry=source;
