@@ -25,6 +25,21 @@ function joggerRows(wide){
  }
  return ids
 }
+function blazerRows(body,g){
+ // Identical upper shell and sleeve topology through vertex 4349.
+ // Preserve all suit-specific lapels, facing, pockets and buttons.
+ const raw=atob(tables[body+'-cvyard'][1]),idx=[];
+ const read=k=>raw.charCodeAt(k)|(raw.charCodeAt(k+1)<<8);
+ for(let i=0;i<raw.length;i+=6){
+  const a=read(i),b=read(i+2),c=read(i+4);
+  if(a<4350&&b<4350&&c<4350)idx.push(a,b,c)
+ }
+ const src=g.index.array;
+ for(let i=0;i<src.length;i+=3){
+  if(src[i]>=4350&&src[i+1]>=4350&&src[i+2]>=4350)idx.push(src[i],src[i+1],src[i+2])
+ }
+ return idx
+}
 // Reuse the reduced pullover torso and hood. The zip shell inserts
 // 825 zipper vertices before the hood and has a placket in place of
 // the pullover pocket. Keep its placket, omit individual teeth at range.
@@ -47,13 +62,14 @@ export function tailor(g,body,name,shell=null){
  // The bomber shares the Yard jacket's topology through the hip pockets.
  // Exclude the separate hood, drawstrings and their hardware on this cut.
  const bomber=name==='top/jacket';
- const [size,bytes]=name==='zipup'?[5989,null]:name==='joggers'?[2944,null]:name==='baggy'?[3756,null]:tables[bomber?body+'-cvyard':key];
+ const suit=name==='suit'||name==='P059';
+ const [size,bytes]=suit?[name==='P059'?6651:5907,null]:name==='zipup'?[5989,null]:name==='joggers'?[2944,null]:name==='baggy'?[3756,null]:tables[bomber?body+'-cvyard':key];
  const count=bomber?7446:size;
  const total=g.attributes.position.count;
  if((shell?shell.pos.length/3:total)!==count||g.groups.length)return;
  let layout=layouts.get(key);
  if(!layout){
-  const seam=name==='zipup'?zipRows(body,g):bytes===null?joggerRows(name==='baggy'):null;
+  const seam=suit?blazerRows(body,g):name==='zipup'?zipRows(body,g):bytes===null?joggerRows(name==='baggy'):null;
   let raw=bytes===null?'':atob(bytes);
   if(bomber){
    let shell='';

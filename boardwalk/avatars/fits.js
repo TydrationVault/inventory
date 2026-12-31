@@ -59,6 +59,7 @@ const hoodies734=new Map([
  ['Thunder Run Racing Jacket',{sku:'N137',color:'#25375f',source:'vault',cut:'jacket'}],
  ['Varsity Wave Jacket',{sku:'N114',color:'#115bb1',source:'vault',cut:'jacket'}],
  ['Striped Jacket',{sku:'striped-jacket',color:'#e83b51',source:'prize',cut:'jacket'}],
+ ['Velvet Rope Blazer',{sku:'P059',color:'#4a1737',source:'vault',cut:'suit',glow:1}],
  ['After Hours Biker',{sku:'N107',color:'#342f66',source:'vault',cut:'leather'}],
  ['Emberwing Jacket',{sku:'P116',color:'#be2637',source:'vault',cut:'leather',glow:2}]
 ]);
@@ -73,7 +74,7 @@ export function savedHoodie734(look){
   }
   return row?{...row,name,slot:'top'}:null
  }
- if(look.top==='jacket'||look.top==='leather')return {sku:'top/'+look.top,name:look.top==='jacket'?'Bomber jacket':'Leather jacket',slot:'top',source:'classic',
+ if(look.top==='jacket'||look.top==='leather'||look.top==='suit')return {sku:'top/'+look.top,name:look.top==='jacket'?'Bomber jacket':look.top==='suit'?'Blazer':'Leather jacket',slot:'top',source:'classic',
   color:/^#[0-9a-f]{6}$/i.test(look.topColor)?look.topColor:'#2f6fdb',
   accent:/^#[0-9a-f]{6}$/i.test(look.accent)?look.accent:'#ffffff',
   lining:/^#[0-9a-f]{6}$/i.test(look.shirtColor)?look.shirtColor:'#ffffff'};
@@ -96,7 +97,7 @@ export function savedSneakers(look){
 export function unisex731(kind,key){
  if(kind==='prize')return key===joggers.sku||key==='striped-jacket'||key==='laserline-jacket';
  return kind==='shoes'?key==='sneakers':kind==='city'?!!garmentSlot703(key):
-  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='jacket'||key==='leather'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
+  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
 }
 export function fittedBottom731(row){
  if(row.shop==='city')return false;

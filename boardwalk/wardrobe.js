@@ -2156,6 +2156,33 @@ export function hoodiePrint734(source,name,near=false){
  if(row?.slot!=='top'||row.key!=='hoodie')throw Error('Unsupported hoodie design');
  return thread515(source,row,near)
 }
+const velvetPanels=new WeakMap();
+export function velvetPrint(source,near){
+ let cache=velvetPanels.get(source);
+ if(!cache)velvetPanels.set(source,cache=new Map());
+ if(cache.has(near))return cache.get(near);
+ const row=atelier516.get('Velvet Rope Blazer');
+ const cut=sew516(source,row,near);
+ cut.velvet=true;
+ const n=source.pos.length/3;
+ const hardware=new Uint8Array(cut.pos.length/3);
+ hardware.set(source.dye34);
+ // Keep the unprinted velvet pile on the back, arms and collar.
+ // The lapels, lustrous welts and piping have their own mesh panels.
+ for(let i=0;i<n;i++){
+  const x=source.pos[i*3],y=source.pos[i*3+1],z=source.pos[i*3+2];
+  if(source.uv[i*2]>1.5){cut.uv[i*2]=2+72/256;cut.uv[i*2+1]=.952}
+  else if(source.dye34[i]===1){cut.uv[i*2]=40/256;cut.uv[i*2+1]=.952}
+  else if(i<4669||z<0)cut.uv[i*2]=(43+104*x)/256;
+ }
+ for(let i=n;i<hardware.length;i++){
+  const gold=cut.uv[i*2]>32/256;
+  hardware[i]=gold?1:0
+ }
+ cut.dye34=hardware;
+ cache.set(near,cut);
+ return cut
+}
 export function jacketPrint(source,name,near=false){
  const row=piers515.get(name);
  if(row?.slot!=='top'||!['jacket','leather'].includes(row.key))throw Error('Unsupported jacket design');
