@@ -10,7 +10,7 @@ const stock=Object.values(entry).filter(p=>!p.retired36);
 export function warmDepartment39(shop,id){
  warmRack39(stock.find(p=>p.shop===shop&&department(p)===id))
 }
-const fit=p=>p.fit26||featuredSets33[p.sku]?.fit26||globalThis.bwFits22?.fit('city',p.sku)||'unisex';
+const fit=p=>globalThis.bw70?.unisex731?.('city',p.sku)?'unisex':p.fit26||featuredSets33[p.sku]?.fit26||globalThis.bwFits22?.fit('city',p.sku)||'unisex';
 const icons={
  tents:'M2 20L14 3M10 3l12 17H2M8 20l4-7 4 7',
  boots:'M5 4h8v7l6 3q3 1 2 6H3V4h2M3 17h18M8 8h5M8 11h5',

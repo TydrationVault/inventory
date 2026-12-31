@@ -2066,3 +2066,18 @@ function visibleIndices(A,e,hide){
 export {aim,dress, joints, pose, rig, turn, seat, at, visibleIndices, LAYER}
 
 export {parse as parseSkinGLB,mul,trs,sample};
+
+// Fitted versions use the same names, UVs and original Vault art.
+export async function shortsPattern728(name,signal){
+ const design=atelier516.get(name);
+ if(!design||design.slot!=='bottom')throw Error('Unknown shorts design');
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
+ let source;
+ try{source=await file('bottom/shorts.glb',true,1,controller.signal)}
+ finally{clearTimeout(timer)}
+ signal?.throwIfAborted?.();
+ if(design.id==='N010')return sew516(source,design);
+ const pier=piers515.get(name);
+ if(pier?.key==='shorts')return thread515(source,pier);
+ throw Error('Unsupported shorts design')
+}

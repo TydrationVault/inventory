@@ -60,7 +60,11 @@ export function styleHair(T,man,head,group,female){
   uniforms.frames70.value=glasses?1:0;
   uniforms.waves70.value.w=hair?(back?.37:1):0;
   if(!mat&&(hat||female&&(glasses||hair))){
-   original=man.material;man.material=mat=original.clone();patch(mat)
+   original=man.material;man.material=mat=original.clone();
+   // Material.clone omits the previous garment's shader and its cache key.
+   mat.onBeforeCompile=original.onBeforeCompile;
+   mat.customProgramCacheKey=()=>original.customProgramCacheKey();
+   patch(mat)
   }
  }
  const inv=new T.Matrix4(),pos=new T.Vector3(),last=pos.clone(),prior=pos.clone(),motion=pos.clone(),a=pos.clone(),v=pos.clone();

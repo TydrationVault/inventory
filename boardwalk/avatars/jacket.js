@@ -1,0 +1,300 @@
+import {textileRelief} from './drape.js';
+import {garmentBase,releaseGarment} from './builds.js';
+// Yard hooded canvas jacket. Re-fit the City rail's actual cut on the
+// wearer's bind skeleton, keeping the original swatch, hardware and print.
+import {entry} from '../store-layout6817.js';
+import {catalogCut35} from '../shared-tailor35.js';
+import {displayCity19} from '../retail-fashion19.js';
+import {finish34} from '../pbr34.js';
+
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+function sleeve(T,sk,female,sign){
+ const side=sign===1?'Left':'Right';
+ const V=(...a)=>new T.Vector3(...a);
+ const bone=name=>sk.bones.findIndex(b=>b.name===side+name);
+ const point=name=>V().setFromMatrixPosition(sk.boneInverses[bone(name)].clone().invert());
+ const upper=point('Arm'),elbow=point('ForeArm'),wrist=point('Hand'),fore=wrist.clone().sub(elbow).normalize();
+ const dest=wrist.clone().addScaledVector(fore,female?.001:.018);
+ const sourceUpper=V(sign*.187,1.396,.001),sourceElbow=V(sign*.250,1.179,.007),sourceWrist=V(sign*.284,.978,.043);
+ function line(a,b,c,d){
+  const src=b.clone().sub(a),length=src.length(),dst=d.clone().sub(c);
+  const dir=src.normalize(),rotation=new T.Quaternion().setFromUnitVectors(dir,dst.clone().normalize());
+  return (v,out,r)=>{
+   out.copy(v).sub(a);
+   const along=out.dot(dir);
+   return out.addScaledVector(dir,-along).applyQuaternion(rotation).multiplyScalar(r).add(c).addScaledVector(dst,along/length)
+  }
+ }
+ const arm=line(sourceUpper,sourceElbow,upper,elbow);
+ const lower=line(sourceElbow,sourceWrist,elbow,dest);
+ return {arm,lower,wrist,fore,hand:bone('Hand')}
+}
+
+// Fold depths are millimetres in the unposed City pattern. Pull lines
+// gather at the underarm, elbow, pocket opening and the sewn waist band.
+// A continuous warp keeps the separate cords, zipper and pressed hems
+// joined as the same panel turns away from the light.
+const bell=(d,w)=>Math.exp(-(d*d)/(w*w));
+function roll(d,w){
+ return .63*bell(d+w*.96,w)-bell(d,w*.56)+.37*bell(d-w*1.18,w*.81)
+}
+function drape(p,sleeve){
+ const a=Math.abs(p.x)*1000,sign=Math.sign(p.x),y=p.y*1000,z=p.z*1000;
+ const front=smooth((z+57)/114),face=2*front-1;
+ const wr=smooth((1069-y)/43);
+ const u=Math.max(-1,Math.min(1,(a-254+.188*(y-1160))/55));
+ const w=Math.max(-1,Math.min(1,(z-12+.146*(y-1160))/58));
+ const upper=smooth((1360-y)/80)*sleeve;
+ const waist=y-1079,diagonal=waist-.28*a+.075*z;
+ let crease= 6.6*roll(diagonal-1.25*sign,19)*bell(a-124,73)
+             +4.2*roll(waist+29+.087*a+8.7*sign-7*face,16)*bell(a-105,84)
+             +5.1*roll(waist+69-.068*a+5*sign+14*face,13)*bell(a-137,60)
+             +6.8*roll(y-1205-.56*a+15*sign,24)*bell(a-135,52)
+             +4.9*roll(y-1282-.32*a+6*sign+13*face,19)*bell(a-142,62)
+             +2.9*roll(a-104+.21*(y-1140)+7*sign,23)*bell(y-1180,94)
+             +3.7*roll(a-43-.11*(y-1250)-8*sign,32)*bell(y-1212,112)*(1-front);
+ crease*= (1-sleeve)*smooth((y-978)/38)*smooth((1420-y)/84)*(1-.91*front*(1-smooth((a-30)/43)));
+ // Compression folds change direction on either side of the elbow.
+ const inner=1-smooth((u+.05)/1.05);
+ const cuff=1-wr;
+ const braid= (6.8*roll(y-1202+21*u-5*w+3*sign,15)
+              +8.6*roll(y-1168-17*u-10*w+4*sign,15)
+              +6.4*roll(y-1121+18*w-14*u,21))*(.62+.38*inner)
+              +6.7*roll(y-1085-12*w-6*sign+13*u,16)
+              +4.1*roll(y-1052+12*u+4*sign,13)
+              +4.9*roll(y-1274+12*w-19*u,19);
+ const depth=braid*upper*cuff;
+ const width=smooth((a-75)/100);
+ p.x+=sign*.001*(crease*width*.74+depth*u);
+ p.z+=.001*(crease*face*(1-.53*width)+depth*w);
+ p.y+=.001*(roll(diagonal+7,18)*(1-sleeve)*1.17+upper*cuff*(2.7*u*w+1.4*depth));
+ // Store broad shadows in bind space. Fine canvas texture and seams use
+ // the retailer's shader at full resolution.
+ const shoulderShade=.123*bell(a-175,27)*bell(y-1322,78);
+ const placket=front*(.22*bell(a-36,7)+.11*bell(a-43,13))*smooth((1445-y)/68);
+ const collar=.21*bell(y-1439+.21*a,30)*bell(a,111);
+ const hood=.27*(1-front)*bell(y-1280-.74*a,40)*bell(a,87);
+ const seam=.18*bell(y-1007-.017*a,5)*(1-sleeve);
+ return 1+Math.min(.078,.026*(crease+depth))-shoulderShade-(1-sleeve)*(placket+collar+hood)-seam
+}
+
+function fit(T,g,A,sk,female,arms){
+ const old=A.pos,n=old.length/3;
+ const names=A.joints.map(i=>A.names[i]),map={Spine:'Spine02',Spine1:'Spine01',Spine2:'Spine'};
+ const id=names.map(name=>sk.bones.findIndex(b=>b.name===(map[name]||name)));
+ const shade=new Float32Array(n);
+ const joints=new Uint16Array(n*4),weights=A.wts.slice(),positions=new Float32Array(n*3);
+ const p=new T.Vector3(),q=p.clone(),s=p.clone(),t=p.clone();
+ for(let i=0;i<n;i++){
+  let amount=0,lower=0;
+  const j=i*4;
+  for(let k=j;k<j+4;k++){
+   const joint=A.jidx[k],w=weights[k];joints[k]=id[joint];
+   if(!w)continue;
+   if(id[joint]<0)throw Error('Missing jacket joint '+names[joint]);
+   if(names[joint].endsWith('Arm'))amount+=w;
+   if(names[joint].endsWith('ForeArm'))lower+=w
+  }
+  p.fromArray(old,i*3);shade[i]=drape(p,amount);
+  const {x,y,z}=p,waist=smooth((1.18-y)/.21),collar=smooth((y-1.36)/.13);
+  if(female){
+   const front=Math.exp(-(((y-1.30)/.17)**2));
+   q.set(x*(.78+.17*waist-.058*collar),
+    .862+1.046*(y-.970),
+    z*(.90+.122*waist-.06*collar)+(z>0?.023:0)*front-.012+.013*front)
+  }else{
+   q.set(x*(1.043-.061*waist-.088*collar),
+    .903+1.166*(y-.970),
+    z*(1.088-.028*waist-.16*collar)-.039-.007*collar)
+  }
+  // Follow the raised nape on the stock rig. Keep the front opening and cords
+  // at their original heights, with the turned back edge folded over the lining.
+  if(!female)q.y+=.038*smooth((y-1.374)/.141)*smooth((.027-z)/.086);
+  if(amount){
+   const {arm,lower:fore,hand}=arms[+(x<0)];
+   const cuff=smooth((1.054-y)/.058);
+   arm(p,s,female?.804:.96);fore(p,t,female?.832+.045*cuff:.944+.034*cuff);
+   q.lerp(s.lerp(t,lower),amount);
+   if(cuff){
+    const handWeight=cuff*(female?.54:.84);
+    for(let k=j;k<j+3;k++)weights[k]*=1-handWeight;
+    joints[j+3]=hand;weights[j+3]=handWeight
+   }
+  }
+  // The City template stacks both a pullover placket and two jacket
+  // tracks. Turn the redundant placket into the facing and let the
+  // inset shirt cover it from the collar to the bottom of the zip.
+  if(A.uv[i*2]>1.5&&z>0){
+   q.z+=.0038*(1-smooth((Math.abs(x)-.021)/.025));
+   q.y+=.008*smooth((y-1.344)/.1)
+  }
+  if(A.dye34[i]===2&&A.uv[i*2]<1.5&&Math.abs(x)<.007&&z>.055)q.z-=.015;
+  // Curve the opened collar into the edge of the white lining.
+  if(i>=n-948&&i<n-420&&z>0){
+   const center=smooth((z-.020)/.084)*(1-smooth((Math.abs(x)-.029)/.072));
+   q.y+=.053*center*(1-smooth((y-1.399)/.097));
+   q.z-=.018*center
+  }
+  // Recess the inner collar's transition under the throat. Keep the
+  // turned outer edge, drawstrings, facing and zipper in place.
+  if(!female&&y>1.369&&y<1.536&&z>-.072&&Math.abs(x)<.113){
+   const inner=smooth((y-1.369)/.060)*(1-smooth((y-1.492)/.044))
+     *(1-smooth((Math.abs(x)-.052)/.061))*(1-smooth((z-.073)/.041));
+   q.z-=.035*inner
+  }
+  q.toArray(positions,i*3)
+ }
+ // Use the same undistorted print coordinates as the unposed catalogue.
+ g.setAttribute('shade706',new T.BufferAttribute(shade,1));
+ g.setAttribute('cutYard',g.attributes.position);
+ g.setAttribute('position',new T.BufferAttribute(positions,3));
+ g.setAttribute('normal',new T.BufferAttribute(new Float32Array(positions.length),3));
+ g.setAttribute('skinIndex',new T.BufferAttribute(joints,4));
+ g.setAttribute('skinWeight',new T.BufferAttribute(weights,4));
+ g.computeVertexNormals();
+}
+
+// The licensed actors are single fused meshes. Remove the hidden jacket
+// and sleeves without altering their shared geometry, hand rig or head.
+function underlay(T,source,female,arms,shorts){
+ const g=garmentBase(source,['position']),{position:p}=g.attributes;
+ const keep=new Uint8Array(p.count),idx=[],v=new T.Vector3();
+ const h=shorts?.680:female?.808:.938;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.abs(x);
+  if(a>(female?.259:.333)&&y>.675){
+   const {wrist,fore}=arms[+(x<0)];
+   v.fromBufferAttribute(p,i).sub(wrist);
+   const along=v.dot(fore);
+   keep[i]=+(along>(female?-.056:-.014));
+   const k=smooth(((female?.008:.042)-along)/.04);
+   if(k&&along>-.09){
+    v.addScaledVector(fore,-along).multiplyScalar(1-(female?.22:.50)*k).add(wrist).addScaledVector(fore,along);
+    if(!female)v.addScaledVector(fore,-.014*k);
+    p.setXYZ(i,v.x,v.y,v.z)
+   }
+  }else if(y<h+.065){
+   keep[i]=+(y<h);
+   if(!shorts){
+    const tuck=smooth((y-h+(female?.082:.037))/(female?.085:.034));
+    if(tuck)p.setXYZ(i,x*(1-.186*tuck),y+(female?.125:.021)*tuck,z*(1-.21*tuck))
+   }
+  }else if(y>(female?1.397:1.534)||a<(female?.059:.077)&&z>(female?-.064:-.084)&&y>(female?1.324:1.434)){
+   if(!female&&y<1.564){
+    const tuck=smooth((1.552-y)/.031)*smooth((.012-z)/.076);
+    const cheek=smooth((1.565-y)/.075)*smooth((a-.016)/.030);
+    p.setXYZ(i,x*(1-.25*tuck-.23*cheek),y-.021*tuck-.021*cheek,z+.015*tuck-.002*cheek)
+   }
+   keep[i]=1
+  }
+ }
+ const old=source.index.array;
+ for(let i=0;i<old.length;i+=3){
+  const a=old[i],b=old[i+1],c=old[i+2];
+  if(keep[a]||keep[b]||keep[c])idx.push(a,b,c)
+ }
+ g.setIndex(idx);
+ return g
+}
+// Lift the front panel on the side where the thigh rises. The original
+// skirt of the shell is below the leg pivot on this skeleton, so this
+// localised fold keeps seated and running poses out of the stitched hem.
+function hem(T,g,female){
+ const p=g.attributes.position,low=female?.868:.907;
+ const lifts=[1,-1].map(sign=>{
+  const offsets=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++){
+   const y=p.getY(i),x=sign*p.getX(i),z=p.getZ(i);
+   const power=smooth((low+.195-y)/.197)*smooth((x+.110)/.216)*smooth((z+.10)/.158);
+   offsets[i*3+1]=(female?.078:.044)*power;
+   offsets[i*3+2]=.024*power
+  }
+  return new T.BufferAttribute(offsets,3)
+ });
+ g.morphTargetsRelative=true;g.morphAttributes.position=lifts
+}
+// At the neck and hands, a few millimetres of the old olive sweater are
+// baked into the very same triangles as skin. Refinish those transition
+// texels in the wearer's pigment, keeping their baked recess shading.
+// Actual skin and the jacket have independent material channels.
+function turnedEdges(T,man,female,spec){
+ if(female)return {};
+ const src=man.material,mat=src.clone(),edge=new T.Color();
+ const key=src.customProgramCacheKey();
+ mat.customProgramCacheKey=()=>key+'/turned706';
+ mat.onBeforeCompile=function(shader,r){
+  src.onBeforeCompile.call(this,shader,r);
+  shader.uniforms.edge706={value:edge};
+  shader.vertexShader='varying vec3 opening706;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nopening706=position;');
+  shader.fragmentShader='uniform vec3 edge706;varying vec3 opening706;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   {
+    float a=abs(opening706.x),y=opening706.y;
+    bool neck=a<.119&&y>1.35&&y<1.574&&opening706.z<.103;
+    bool wrists=a>.355&&y>.694&&y<1.135;
+    if(neck||wrists){
+     vec3 sample706=sRGBTransferOETF(vec4(texture2D(map,vMapUv).rgb,1.)).rgb;
+     float cloth=smoothstep(.695,.751,sample706.g/max(.001,sample706.r))*
+      (1.-smoothstep(.78,.861,sample706.b/max(.001,sample706.g)))*
+      (1.-smoothstep(.71,.85,sample706.r));
+     float recess=clamp(.4+.91*sample706.r,.48,.92);
+     diffuseColor.rgb=mix(diffuseColor.rgb,edge706*recess,cloth);
+    }
+   }`)
+ };
+ function setSkin(s={}){
+  edge.set(typeof s.skinColor==='string'&&/^#[a-f0-9]{6}$/i.test(s.skinColor)?s.skinColor:0xef9d7f)
+ }
+ setSkin(spec);man.material=mat;
+ return {setSkin,dispose(){man.material=src;mat.dispose()}}
+}
+export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar},item){
+ if(item?.sku!=='cvyard')return null;
+ signal?.throwIfAborted?.();
+ const row=entry[item.sku],color=item.color||row.color,sku=row.sku,meta={...row,color};
+ const source=man.geometry,sk=man.skeleton,female=body==='female';
+ const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
+ const A=catalogCut35('top',row.cut,row),display=displayCity19(sku,color);
+ const sample=display.getObjectByProperty('isMesh',true);
+ const g=sample.geometry;
+ fit(T,g,A,sk,female,arms);hem(T,g,female);tailor?.(g,body,sku);
+ const shirt=new T.SkinnedMesh(g,sample.material);
+ shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
+ shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;
+ shirt.castShadow=man.castShadow;shirt.receiveShadow=man.receiveShadow;
+ if(!far)finish34(shirt.material,meta,'fabric',shirt);
+ const mat=shirt.material,base=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+ mat.customProgramCacheKey=()=>key+'/yard703';
+ mat.onBeforeCompile=function(shader,r){
+  base.call(this,shader,r);
+  shader.fragmentShader='varying float cloth706;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\n diffuseColor.rgb*=cloth706;');
+  shader.vertexShader='attribute float shade706;varying float cloth706;attribute vec3 cutYard;\n'+shader.vertexShader.replace('lay26=position+printOffset;', 'cloth706=shade706;lay26=cutYard+printOffset;')
+  if(!far){
+   shader.fragmentShader=shader.fragmentShader.replace('vec2(3.12,3.97)','vec2(9.36,11.91)');
+   shader.fragmentShader=shader.fragmentShader
+    .replace('tier34>.5?.24:.49','.65')
+    .replace('tier34>.5?.84:.42','.32')
+    .replace('normal,eye34,metal34,tier34','normal,eye34,.23*metal34,tier34')
+    .replace('diffuseColor.rgb,rest34,mask34,side34,pipe34,metal34,fabric34','diffuseColor.rgb,rest34,mask34,side34,pipe34,.10*metal34,fabric34');
+   textileRelief(shader,true)
+  }
+ };
+ const lining=underlay(T,source,female,arms,man.parent.children.some(o=>o.userData.shorts728));man.geometry=lining;man.add(shirt);
+ const legPairs=['Left','Right'].map(s=>[bones[s+'UpLeg'],bones[s+'Leg']]);
+ const axis=new T.Vector3(),hip=axis.clone(),inv=new T.Matrix4();
+ function update(){
+  inv.copy(man.matrixWorld).invert();
+  for(let i=0;i<2;i++){
+   const [thigh,knee]=legPairs[i];
+   axis.setFromMatrixPosition(knee.matrixWorld).sub(hip.setFromMatrixPosition(thigh.matrixWorld)).transformDirection(inv);
+   shirt.morphTargetInfluences[i]=smooth((axis.z-.13)/.703)
+  }
+ }
+ const join=turnedEdges(T,man,female,avatar?.island70);
+ return {layers:[shirt],shell:g,update,setSkin:join.setSkin,dispose(){
+  join.dispose?.();
+  man.geometry=source;
+  shirt.removeFromParent();g.dispose();mat.dispose();releaseGarment(source,lining)
+ }}
+}

@@ -30,7 +30,7 @@ function oscillator(hz,ratio,min,max,bounce=0) {
 // section, so even a raised shoulder carries its own part of the webbing.
 function tailor(T,man,group) {
  const points=[],mats=man.skeleton.bones.map(()=>new T.Matrix4());
- const shape=buildState(man),source=shape?.src||man.geometry;
+ const shape=buildState(man),source=shape?.shell||shape?.src||man.geometry;
  const attr=source.attributes,index=source.index?.array;
  const joints=attr.skinIndex,weights=attr.skinWeight,P=attr.position;
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),U=new T.Vector3(),N=new T.Vector3(),Q=new T.Vector3();

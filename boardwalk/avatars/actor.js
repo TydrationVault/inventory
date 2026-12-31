@@ -6,7 +6,8 @@ import {applyColors} from './colors.js';
 import {buildState,fitBody,poseBuild,drape708} from './builds.js';
 import * as T from '../three.js?v=18a1fb25';
 import {GLTFLoader} from '../gltf34.js';
-import {shoe70} from './fits.js';
+import {entry as clothing728} from '../store-layout6817.js';
+import {shoe70,garmentSlot703,savedShorts728} from './fits.js';
 import {decodeMotion,levelTransition,followPet} from './pace.js';
 import {emotes} from '../social.js?v=95408f1d';
 
@@ -165,6 +166,47 @@ function groundProbe707(man,geometry,precise=false){
   return out
  }
 }
+// Ease the folded knee past the jacket sleeve during the floor sit.
+// Rotate about the hip-to-heel line so the ankle stays planted, then
+// clear each arm in turn and settle the upper body on the free hands.
+function sitContact728(bones,body){
+ const hip=bones.RightUpLeg,knee=bones.RightLeg,ankle=bones.RightFoot;
+ const right=V(),axis=V(),base=V(),forward=V(),up=V().set(0,1,0);
+ const heel=new T.Quaternion(),q=heel.clone(),inv=q.clone(),turn=q.clone();
+ const ease=T.MathUtils.smoothstep;
+ const swivel=(bone,axis,angle)=>{
+  if(!angle)return;
+  bone.parent.getWorldQuaternion(q);
+  inv.copy(q).invert().multiply(turn.setFromAxisAngle(axis,angle)).multiply(q);
+  bone.quaternion.premultiply(inv);bone.updateWorldMatrix(false,true)
+ };
+ return (p,shoulders)=>{
+  const t=ease(p,.535,.775);
+  if(t){
+   ankle.getWorldPosition(axis).sub(hip.getWorldPosition(base)).normalize();
+   ankle.getWorldQuaternion(heel);
+   swivel(hip,axis,t*(body==='male'?.36:.49));
+   ankle.quaternion.copy(knee.getWorldQuaternion(q).invert()).multiply(heel);
+   ankle.updateWorldMatrix(false,true)
+  }
+  bones.RightArm.getWorldPosition(right).sub(bones.LeftArm.getWorldPosition(base)).setY(0).normalize();
+  const lean=ease(p,.70,.89),reach=ease(p,.74,.88);
+  swivel(bones.Spine02,right,lean*.29);
+  swivel(bones.neck,right,-lean*.22);
+  swivel(bones.RightArm,right,-reach*.33);
+  swivel(bones.RightForeArm,right,-reach*.16);
+  swivel(bones.LeftHand,right,-ease(p,.675,.945)*1.023);
+  swivel(bones.LeftForeArm,right,-ease(p,.46,.78)*.88);
+  forward.crossVectors(up,right);
+  if(body==='male'&&shoulders<0)swivel(bones.RightArm,forward,.19*Math.max(-.3,shoulders)*ease(p,.712,.815)*(1-ease(p,.87,.952)));
+  swivel(bones.LeftArm,forward,.56*(body==='male'?ease(p,.17,.295):ease(p,.062,.255))*(1-ease(p,.562,.76)));
+  if(body==='female'){
+   swivel(bones.RightArm,forward,-.711*ease(p,.735,.839)*(1-ease(p,.897,.976)));
+   swivel(bones.RightArm,right,-.31*ease(p,.805,.881)*(1-ease(p,.936,.993)))
+  }
+ }
+}
+
 // Flex the uphill leg without lengthening it or rolling the sole. This
 // leaves the pelvis on the grade instead of bouncing with the lead foot.
 function flex707(){
@@ -277,7 +319,9 @@ export async function createAvatar(avatar,signal){
  const spec=avatar.island70,body=spec.body==='female'?'female':'male',far=!!avatar.far70;
  const {group,bones,man,anim,release}=await acquire(body,far,signal);
  if(avatar.light70)man.castShadow=false;
- const shape=fitBody(man,body,spec,{mutable:!!avatar.edit705});
+ const savedBottom=avatar.welcome70||avatar.city17?.some(r=>['bottom','set'].includes(clothing728[r?.sku]?.slot))?null:savedShorts728(avatar);
+ const garment=!avatar.welcome70&&(!!savedBottom||(avatar.city17||[]).some(x=>garmentSlot703(x?.sku)));
+ const shape=fitBody(man,body,spec,{mutable:!!avatar.edit705,garment});
  const soleGeometry707=man.geometry;
  let probe707,stairProbe707,flex,ground707=false;
  const {clips,handSocket,paceSpeed}=anim;
@@ -321,27 +365,52 @@ export async function createAvatar(avatar,signal){
   sockets709.set(b,mount);
   return mount
  }
- let gear,pair,tint,closed=false;
+ let gear,pair,shorts,jacket,tint,closed=false;
  const hair=spec.hair===1?1:0,items=avatar.city17||[];
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
- let rig709,pad709;
+ let rig709,pad709,seat728;
  const measure711=()=>(probe707??=groundProbe707(man,soleGeometry707))(runway711,group.matrixWorld.elements[13]);
  const steps710=shortSteps(T,group,bones);
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
-  rig709?.dispose();tint?.dispose();pair?.dispose();gear?.dispose();shape.dispose();man.skeleton.dispose();release()
+  rig709?.dispose();tint?.dispose();gear?.dispose();shape.undress();jacket?.dispose();shorts?.dispose();pair?.dispose();shape.dispose();man.skeleton.dispose();release()
  }
  try{
   if(!avatar.welcome70){
    const {createGear}=await part('gear',()=>import('./gear.js'));
    signal?.throwIfAborted?.();
    gear=createGear({THREE:T,group,bones,man,body,far,handSocket});
-   gear.setLook({hair,items,wear:avatar.wear||{},shoulders});
    if(items.some(row=>shoe70(row?.sku))){
     const {fitFootwear}=await part('footwear',()=>import('./footwear.js'));
     signal?.throwIfAborted?.();
     pair=fitFootwear({body,group,man,bones},items)
    }
+   // City sends the effective colours of worn rows, including restored outfits.
+   // Layer the supported pieces after footwear, and unwind the same stack on abort.
+   let tailor;
+   if(garment&&far){
+    try{({tailor}=await part('far-clothes',()=>import('./far-clothes.js')))}
+    catch(error){console.warn('[Boardwalk] Using original garment cut',error)}
+    signal?.throwIfAborted?.()
+   }
+   const shortsRow=items.find(r=>garmentSlot703(r?.sku)==='bottom')||savedBottom;
+   if(shortsRow){
+    const {addShorts}=await part('boardshorts',()=>import('./boardshorts.js'));
+    signal?.throwIfAborted?.();
+    shorts=await addShorts({THREE:T,man,group,body,avatar,bones,far,tailor,signal},shortsRow);
+    signal?.throwIfAborted?.();
+    if(!shorts)throw Error('Unable to fit '+shortsRow.sku)
+   }
+   const jacketRow=items.find(r=>garmentSlot703(r?.sku)==='top');
+   if(jacketRow){
+    const {addJacket}=await part('jacket',()=>import('./jacket.js'));
+    signal?.throwIfAborted?.();
+    jacket=await addJacket({THREE:T,man,group,body,avatar,bones,far,tailor,signal},jacketRow);
+    signal?.throwIfAborted?.();
+    if(!jacket)throw Error('Unable to fit '+jacketRow.sku)
+   }
+   if(garment)shape.dress([man,...shorts?.layers||[],...jacket?.layers||[]],jacket?.shell);
+   gear.setLook({hair,items,wear:avatar.wear||{},shoulders});
   }
   tint=await applyColors({THREE:T,man,group,body,far,signal,edit705:!!avatar.edit705,texture},spec);
   signal?.throwIfAborted?.()
@@ -535,6 +604,7 @@ export async function createAvatar(avatar,signal){
   const solving=active&&action!=='pet'&&action!=='throw';
   if(!solving)gear?.pose?.(step);
   group.updateWorldMatrix(true,true);
+  if(action==='sit'&&p>.062&&!solving&&!riding)(seat728??=sitContact728(bones,body))(p,shoulders);
   // Preserve the planted heading through a change of gait. Blending
   // each link independently can add a momentary twist at the shoe.
   if(align708&&mix<1)for(const {foot,from,to} of soles708){
@@ -623,6 +693,8 @@ export async function createAvatar(avatar,signal){
   }else if(pad709)pad709.reset();
   if(gear)gear.update(step);
   pair?.update();
+  shorts?.update?.(step);
+  jacket?.update?.(step);
   const foot=phase<.5?0:1,contact=moving&&foot!==lastStep;lastStep=foot;
   return tap?!!tap.contact:contact
  }
@@ -648,7 +720,7 @@ export async function createAvatar(avatar,signal){
  const actor={group,bones,man,dispose,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:avatar.voice22||body,update,far70:far,
   setBody(next){
    if(!shape.set(next))return false;
-   sockets709.clear();tint?.set(next);
+   sockets709.clear();tint?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);
    shoulders=clamp(Number(next.shoulders)||0,-100,100)/100;
    group.userData.stature716=next.stature;
    group.scale.setScalar(shape.scale);update(0,0);

@@ -392,17 +392,19 @@ function resculpt(src,g,p,wear){
 export function drape708(geometry){
  resculpt(geometry,geometry,{inseam:true})
 }
-function own(src){
+export function garmentBase(src,attrs){return own(src,attrs)}
+export function releaseGarment(src,g){release(src,g)}
+function own(src,attrs=['position','normal','tangent']){
  const g=new src.constructor();
  g.setIndex(src.index);
  for(const [name,attr] of Object.entries(src.attributes))g.setAttribute(name,
-  name==='position'||name==='normal'||name==='tangent'?attr.clone():attr);
+  attrs.includes(name)?attr.clone():attr);
  for(const {start,count,materialIndex} of src.groups)g.addGroup(start,count,materialIndex);
  g.setDrawRange(src.drawRange.start,src.drawRange.count);
  return g
 }
 function release(src,g){
- g.setIndex(null);
+ if(g.index===src.index)g.setIndex(null);
  for(const [name,attr] of Object.entries(src.attributes))if(g.attributes[name]===attr)g.deleteAttribute(name);
  g.dispose()
 }
@@ -417,10 +419,10 @@ function handClearance710(bone,p){
  const width=Math.max(hip,seam)+.040*p.hand;
  resting710.set(bone,width-.005)
 }
-export function fitBody(man,body,spec,{mutable=false}={}){
+export function fitBody(man,body,spec,{mutable=false,garment=false}={}){
  const src=man.geometry;
  let p=fields(body,spec),entry,variants,active=true;
- if(mutable||!p.neutral){
+ if(!garment&&(mutable||!p.neutral)){
   if(mutable){entry={g:own(src),users:0}}
   else {
    variants=variantsBySource.get(src);
@@ -435,12 +437,41 @@ export function fitBody(man,body,spec,{mutable=false}={}){
  const hips=man.skeleton?.getBoneByName?.('Hips');
  handClearance710(hips,p);
  const state={src,version:0,map(q){project(q,p,q.x,q.y,q.z)}};
- if(entry)stateByMesh.set(man,state);
+ if(entry||garment)stateByMesh.set(man,state);
+ const stack=[];
+ function dress(meshes,shell){
+  if(!garment)return;
+  state.shell=shell;
+  if(!mutable&&p.neutral)return;
+  for(const mesh of meshes){
+   const src=mesh.geometry;
+   const dst=own(src);
+   dst.morphTargetsRelative=src.morphTargetsRelative;
+   dst.morphAttributes=src.morphAttributes;
+   stack.push({mesh,src,dst});
+   mesh.geometry=dst;
+   if(!p.neutral)resculpt(src,dst,p);
+   mesh.boundingSphere=mesh.boundingBox=null
+  }
+ }
+ function undress(){
+  for(const {mesh,src,dst} of stack){
+   mesh.geometry=src;
+   dst.morphAttributes={};
+   release(src,dst)
+  }
+  stack.length=0
+ }
  function set(next){
   if(!active||!mutable)return false;
   const prior=p;p=fields(body,next);handClearance710(hips,p);
   if(prior.key===p.key)return true;
-  resculpt(src,entry.g,p,man.geometry);state.version++;
+  if(garment){
+   for(const {mesh,src,dst}of stack){
+    resculpt(src,dst,p);mesh.boundingSphere=mesh.boundingBox=null
+   }
+  }else resculpt(src,entry.g,p,man.geometry);
+  state.version++;
   man.boundingBox=man.boundingSphere=null;
   return true
  }
@@ -448,14 +479,14 @@ export function fitBody(man,body,spec,{mutable=false}={}){
   if(!active)return;
   active=false;
   if(hips)resting710.delete(hips);
+  undress();stateByMesh.delete(man);
   if(!entry)return;
-  stateByMesh.delete(man);
   if(man.geometry===entry.g){man.geometry=src;man.boundingBox=man.boundingSphere=null}
   if(--entry.users)return;
   variants?.delete(p.key);
   release(src,entry.g)
  }
- return {get scale(){return p.scale},get armOffset(){return p.armOffset},set,dispose}
+ return {get scale(){return p.scale},get armOffset(){return p.armOffset},set,dress,undress,dispose}
 }
 export const buildState=man=>stateByMesh.get(man);
 
