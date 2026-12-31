@@ -788,7 +788,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const id=idOf(p);if(!id||dead||id===meId)return;
   let rec=others.get(id);
   if(!rec){
-   if(others.size>=slots.length-1)return;
+   // Position and wear events can precede the first saved appearance.
+   // The join callback sends the latest position with that first appearance.
+   if(!Object.hasOwn(p,'avatar')||others.size>=slots.length-1)return;
    rec=actor(p);others.set(id,rec);
    rec.load.catch(e=>{if(!rec.removed&&!dead)console.warn('Boardwalk appearance',e.message)});
   }
