@@ -6,6 +6,17 @@ export function radial(x,y,d){
   const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d)return [0,0];
   const a=Math.min(1,(n-d)/(1-d))/n;return [x*a,y*a]
  }
+// Recover physical stick travel only for ordinary walking. Ease out of
+// the centre without moving the quarter, half and full speed landmarks.
+// Vehicles, camera and TYDAL RUSH still use their original radial axes.
+function walkingPressure(x,y,d){
+ const n=Math.min(1,Math.hypot(x,y));
+ if(!(n>d))return 0;
+ const edge=Math.max(.25,d+.09);
+ if(n>=edge)return n;
+ const t=(n-d)/(edge-d);
+ return n*t*(2-t)
+}
 // Both exploration controllers call this once per frame on dead-zoned axes.
 // The original push may still be held during the click. Its release is part
 // of that gesture. A fresh deflection always belongs to manual movement.
@@ -93,7 +104,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if((mode!=='running'||holdStart===null)&&!sprint.hidden)sprint.hidden=true;
   if(mode===stick.dataset.bwStick)return;
   stick.dataset.bwStick=mode;
-  if(autoRun)dot.style.transform='';
+  if(autoRun&&!thumb)dot.style.transform='';
   dot.firstChild.style.display=mode!=='idle'?'block':'none';
   dot.style.backgroundColor=mode!=='idle'?'#9bf8df':'#fffc'
  }
@@ -124,6 +135,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    sprintUses=Math.min(2,sprintUses+1);
    try{localStorage.setItem(sprintKey,String(sprintUses))}catch{}
   }
+  if(thumb){thumb.autoX=dx;thumb.autoY=dy}
   holdStart=null;autoRun=true;indicate()
  }
  function endMove(e){
@@ -134,7 +146,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  }
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
  let ledge=false,ascending=false,crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
- let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padCarve=false,analog=false,zoomReady=true;
+ let walkPressure=null,padIndex=null,padRevision=BWPad.revision,jogHeld=false,padCarve=false,analog=false,zoomReady=true;
  function releasePad(){
   if(padRun.active)disarm();
   boostPad=false;padIndex=null;crouch=false;padHeld=menu=jogHeld=crouchHeld=true;padCarve=analog=zoomReady=false
@@ -398,14 +410,21 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   }
   if(paused)return; // During a flight only the two-finger branch above is live.
   if(thumb?.id===e.pointerId){
+   if(thumb.stop){
+    if(Math.hypot(e.clientX-thumb.stopX,e.clientY-thumb.stopY)<4)return;
+    thumb.stop=false
+   }
    const x=e.clientX-thumb.x,y=e.clientY-thumb.y;
    // Clamp the radius, never the angle. Forward sprint is a hold,
    // not a rectangular snap zone that steals diagonal input.
    const n=Math.max(thumb.travel,Math.hypot(x,y));
    dx=x/n;dy=y/n;
+   // A deliberate change of heading or pressure resumes manual steering,
+   // even if the finger stays in the forward auto-sprint sector.
+   if(autoRun&&Math.hypot(dx-thumb.autoX,dy-thumb.autoY)>.1)disarm();
    if(dy<-.85&&!water&&!boostMode){crouch=false;trackHold()}
    else disarm();
-   dot.style.transform=autoRun?'':'translate('+dx*thumb.travel+'px,'+dy*thumb.travel+'px)';
+   dot.style.transform='translate('+dx*thumb.travel+'px,'+dy*thumb.travel+'px)';
    indicate()
   }else if(drag?.id===e.pointerId){
    // Staggered lifts at the end of a pinch must not turn the avatar.
@@ -425,11 +444,12 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   }
  }
  function beginMove(e,pos){
-  // A tap to stop must never start a new sprint from the same contact.
-  if(autoRun){cancelRun();return}
+  // A tap stops auto-sprint. A drag on the same contact can steer.
+  const stop=autoRun;
+  if(stop)cancelRun();
   holdStart=null;
   const travel=Math.max(1,(Math.min(pos.width,pos.height)-dot.getBoundingClientRect().width)/2);
-  thumb={id:e.pointerId,x:pos.left+pos.width/2,y:pos.top+pos.height/2,travel};
+  thumb={id:e.pointerId,x:pos.left+pos.width/2,y:pos.top+pos.height/2,travel,stop,stopX:e.clientX,stopY:e.clientY};
   e.currentTarget.setPointerCapture(e.pointerId);shift(e)
  }
  on(canvas,'pointerdown',e=>{
@@ -498,7 +518,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if(onAtv!==atv){resetAtv();pressed.clear();zoomReady=false}
   onAtv=atv;noBoost=atv;
   let stickX=0;
-  padCarve=analog=false;
+  padCarve=analog=false;walkPressure=null;
   const obscured=blurred||document.hidden||!!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');
   const blocked=paused||obscured;
   const trimVisible=touch&&ski&&!road&&!blocked;
@@ -558,6 +578,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    else if(!running){
     if(wasRunning||!centred||jogHeld)disarm();
     analog=!vehicle&&!thumb&&!mx&&!my&&!centred;
+    if(analog&&!racing)walkPressure=walkingPressure(a[0],a[1],d);
     if(ski){
      // The horizontal axis only steers. Analog triggers leave the full
      // throttle range available even while the rider holds a tight turn.
@@ -587,7 +608,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if((mx||my)&&thumb&&dy<-.85){cancelRun();x=y=0}
   if(road||racing)disarm();else checkHold();
   const sprinting=autoRun||!!thumb&&dy<-.85;
-  if(autoRun){x=0;y=-1}else{x+=mx;y+=my}
+  if(!racing&&!vehicle&&thumb&&!mx&&!my)walkPressure=walkingPressure(dx,dy,.08);
+  // The latch takes over only when the finger lifts. Keep the exact
+  // stick vector during a long hold, including near-forward diagonals.
+  if(autoRun&&!thumb){x=0;y=-1}else{x+=mx;y+=my}
   if(jump||sprinting)crouch=false;
   const jog=!crouch&&(sprinting||analog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
   // Afloat, W controls effort and A/D control the rail independently.
@@ -602,6 +626,6 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const n=padCarve||surfing||ski?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   if(x||y||rx||ry)window.BW6?.input(!!(x||y),autoRun,Math.abs(rx)+Math.abs(ry)>.0005);rx=ry=0;return result
  }
- return {swim,poll,rushInput,get weightAxis(){return weightAxis},get freeLook(){return freeLook},get padSprint(){return padRun.active},get stickMove(){return !!thumb||analog},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
+ return {swim,poll,rushInput,get walkPressure(){return walkPressure},get weightAxis(){return weightAxis},get freeLook(){return freeLook},get padSprint(){return padRun.active},get stickMove(){return !!thumb||analog},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
   boostTap=false;return active&&!paused&&!document.hidden},cancelRun,cancelSprint(){if(holdStart!==null||autoRun||padRun.active)disarm()},get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }
