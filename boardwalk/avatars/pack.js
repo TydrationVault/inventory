@@ -378,6 +378,7 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
  const cargo=addSocket(T,root,'Load',0,0,0);
  cargo.scale.setScalar(fit);
  const [w,h,d]=packSize35(bag?.cut||'canvas'),shape={w,h,d,y:0,z:0,f:-1};
+ const hooded=man.children.some(o=>o.userData.hoodDown);
  const tile=ripstop(T),dye=bag&&palette(bag.sku,bag.color);
  let hinge;
  if(bag){
@@ -386,7 +387,9 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
  if(bag.cut==='alpine')tailoring(packB,shape);
  const hook=hook36(packB,bag,shape);
  // Padded load rails sit between webbing and jacket.
- for(const s of [-1,1])packB.cushion(s*w*.193,0,d*.5,w*.228,h*.662,.043,0x21d2831,.55,12);
+ // Compress the pads into the upper back while keeping the load
+ // itself outside the folds. The webbing still rides the animated cloth.
+ for(const s of [-1,1])packB.cushion(s*w*.193,0,d*.5+(hooded?.005:0),w*.228,h*.662,hooded?.066:.043,0x21d2831,.55,12);
  const body=equipment(T,packB,bag.name,tile,bag);cargo.add(body);
  hinge=addSocket(T,cargo,'Keychain',hook.X,hook.Y,hook.Z);
  if(key){
@@ -436,7 +439,7 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
   // Tension the load during locomotion. Keep the same tension through takeoff and landing.
   const target=bag&&(run||walk||jump)?1:0;
   braced=fresh?target:braced+(target-braced)*(1-Math.exp((target?-46:-26)*dt));
-  P.addScaledVector(N,-(d*.5*fit+.016-.004*braced+clearance+(cargo.userData.underlay?(female?.021:.013):0)));
+  P.addScaledVector(N,-(d*.5*fit+(hooded?.012:.016)-.004*braced+clearance+(cargo.userData.underlay?(female?.021:.013):0)));
   q.setFromRotationMatrix(orientation.makeBasis(X,U,N));
   if(fresh){
    lift.reset();rock.reset();swing.reset();pend.reset(.075);

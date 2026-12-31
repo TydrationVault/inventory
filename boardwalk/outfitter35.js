@@ -30,9 +30,14 @@ export function capKnit35(b,p,d){
  }
  if(p.price>=8000)cord(path(56,u=>[.112*sin(u*tau),edge-.009+.004*cos(u*tau),.131*cos(u*tau)-.006]),.0023,LED(d.light),6);
  // Sewn woven label with a minimal mountain-and-wave insignia.
- const Y=(edge+lower)/2+.004;
+ const Y=(edge+lower)/2+.004,tab=b.mark();
  cushion(0,Y,.125,.043,.025,.004,style==='watch'?0x2674734:graphite,.38,12);
  cord([[-.015,Y-.003,.128],[-.005,Y+.006,.128],[.002,Y-.001,.128],[.007,Y+.003,.128],[.014,Y-.003,.128]],.00165,p.price>=8000?LED(d.light):ivory,5);
+ if(p.accessory36)b.shape(tab,(x,y,z)=>{
+  // Set the label into the rib peaks and bend its ends with the fold.
+  const t=min(1,max(0,(y-lower-.021)/(edge-lower-.029)));
+  return [x,y,(.130-.001*t)*Math.sqrt(1-(x/.111)**2)-.0046+.79*(z-.125)]
+ });
  if(style==='pom'){
   orb(0,top+.012,-.022,.038,.038,.039,c,16,10);
   for(let i=0;i<12;i++)orb(.03*sin(i*2.4),top+.017+.014*sin(i*1.1),-.025+.03*cos(i*2.4),.014,.014,.014,i%2?shadow:d.light,7,4)

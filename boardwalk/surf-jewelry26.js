@@ -158,7 +158,7 @@ export function hats26(b,p,dye,original){
    return [x,.16-curve(x),.112+(.066-.005*j)*cos(a)]
   }),.00115,j?light:dark,5);
   orb(0,crown,-.006,.011,.006,.011,main);
-  const front=high?.12:.114,y=high?.211:.194;
+  const front=high?.12:.114,y=high?.211:.194,embroidery=b.mark();
   if(high){
    b.cushion(0,y,front,.095,.049,.007,patch);
    b.cushion(0,y,front+.004,.086,.041,.005,main);
@@ -166,6 +166,19 @@ export function hats26(b,p,dye,original){
    orb(-.011,y+.004,front+.008,.014,.013,.003,butter,12,6)
   }
   for(let j=0;j<2;j++)cord(Array.from({length:17},(_,i)=>[(i-8)*.004,y-.011+.008*j+.005*sin(i*.51),front+(high?.012:.003)]),.0026,cream,5);
+  if(p.accessory36){
+   // Press the two woven badge layers, piping and embroidery to the
+   // actual crown. The front panel leans back as it rises and its
+   // curvature changes between the short and trucker patterns.
+   b.shape(embroidery,(x,y,z)=>{
+    let k=1;
+    while(k<rows.length-1&&rows[k][0]<y)k++;
+    const a=rows[k-1],r=rows[k],t=Math.max(0,Math.min(1,(y-a[0])/(r[0]-a[0])));
+    const depth=h=>h[2]*Math.sqrt(Math.max(0,1-(x/h[1])**2));
+    const surface=depth(a)*(1-t)+depth(r)*t-.006;
+    return [x,y,surface+(high?.001:.0001)+(z-front)*(high?.65:.39)]
+   })
+  }
   return
  }
  if(cut==='cap')original(b,'cap',dye);

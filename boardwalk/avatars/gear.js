@@ -149,7 +149,7 @@ export function createGear(actor){
    flow=cut(T,anchor,group,far,{hat,glasses,back:back||wear?.back,profile,man});
    if(!female)style.patch(flow.mesh.material)
   }else if(!female&&hair===1){
-   flow?.dispose();flow=createFlow(T,head,bindHead,group,far);
+   flow?.dispose();flow=createFlow(T,head,bindHead,group,far,man.children.some(o=>o.userData.hoodDown));
    style.patch(flow.mesh.material)
   }else if(flow){flow.dispose();flow=null}
   if(!female||hair<2||hair===8)style.set({hair:hair===1?1:0,hat,glasses,back});

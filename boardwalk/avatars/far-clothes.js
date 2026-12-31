@@ -43,7 +43,7 @@ function blazerRows(body,g){
 // Reuse the reduced pullover torso and hood. The zip shell inserts
 // 825 zipper vertices before the hood and has a placket in place of
 // the pullover pocket. Keep its placket, omit individual teeth at range.
-function zipRows(body,g){
+function zipRows(body,g,shell){
  const raw=atob(tables[body+'-hoodie'][1]),idx=[];
  const read=k=>raw.charCodeAt(k)|(raw.charCodeAt(k+1)<<8);
  const shift=i=>i<3920?i:i+825;
@@ -51,13 +51,13 @@ function zipRows(body,g){
   const a=read(i),b=read(i+2),c=read(i+4);
   if(a<5080&&b<5080&&c<5080)idx.push(shift(a),shift(b),shift(c))
  }
- const src=g.index.array;
+ const src=shell?.idx||g.index.array;
  for(let i=0;i<src.length;i+=3){
   if(src[i]>=5905&&src[i+1]>=5905&&src[i+2]>=5905)idx.push(src[i],src[i+1],src[i+2])
  }
  return idx
 }
-export function tailor(g,body,name,shell=null){
+export function tailor(g,body,name,shell=null,pipingStart=0){
  const key=body+'-'+name;
  // The bomber shares the Yard jacket's topology through the hip pockets.
  // Exclude the separate hood, drawstrings and their hardware on this cut.
@@ -69,7 +69,7 @@ export function tailor(g,body,name,shell=null){
  if((shell?shell.pos.length/3:total)!==count||g.groups.length)return;
  let layout=layouts.get(key);
  if(!layout){
-  const seam=suit?blazerRows(body,g):name==='zipup'?zipRows(body,g):bytes===null?joggerRows(name==='baggy'):null;
+  const seam=suit?blazerRows(body,g):name==='zipup'?zipRows(body,g,shell):bytes===null?joggerRows(name==='baggy'):null;
   let raw=bytes===null?'':atob(bytes);
   if(bomber){
    let shell='';
@@ -91,7 +91,21 @@ export function tailor(g,body,name,shell=null){
  let {idx,from}=layout;
  // Keep authored accessories on their fitted vertices while reducing the
  // underlying cloth. Never mutate the shared plain-hoodie index table.
- if(shell&&total>count){
+ if(pipingStart&&shell&&total>count){
+  // Reflective trim is inserted between the sleeve assembly and hood.
+  // Map the plain cut around that range and carry the trim unchanged.
+  const more=total-count,limit=pipingStart+more,src=g.index.array;
+  const extra=[],offset=from.length-pipingStart;
+  for(let k=0;k<src.length;k+=3){
+   const a=src[k],b=src[k+1],c=src[k+2];
+   if(a>=pipingStart&&a<limit)extra.push(a+offset,b+offset,c+offset);
+  }
+  if(!extra.length||src.length!==shell.idx.length+extra.length)return;
+  from=from.map(i=>i<pipingStart?i:i+more);
+  for(let i=pipingStart;i<limit;i++)from.push(i);
+  const joined=new Uint16Array(idx.length+extra.length);
+  joined.set(idx);joined.set(extra,idx.length);idx=joined
+ }else if(shell&&total>count){
   const extra=g.index.array.subarray(shell.idx.length);
   if(!extra.length||extra.some(i=>i<count||i>=total))return;
   const offset=from.length-count,joined=new Uint16Array(idx.length+extra.length);

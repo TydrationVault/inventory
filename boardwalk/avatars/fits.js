@@ -3,7 +3,8 @@
 import {accessories36} from '../accessories36.js';
 const bySku=new Map(accessories36.map(p=>[p.sku,p]));
 export const shoe70=sku=>sku==='pineslip'||sku==='coveglow';
-export const garmentSlot703=sku=>sku==='cvlace'?'set':sku==='cvtide'?'bottom':sku==='cvyard'?'top':null;
+const cityHoods=new Set(["cvbay","cvcalm","cvcoast","cvdawn","cvember","cvflat","cvgiant","cvglow","cvmire","cvnight","cvpier","cvpoint","cvrays","cvrockpool","cvsailwind","cvsquall","cvsqualllit","cvstone","cvsurf","cvwest","cvyard"]);
+export const garmentSlot703=sku=>sku==='cvlace'?'set':sku==='cvtide'?'bottom':cityHoods.has(sku)?'top':null;
 const supported=new Set(['hat','glasses','back','keychain']);
 const clips=new Map([['snackclip','treat'],['crispclip','treat'],['bagclip','waste'],['glowclip','waste']]);
 const handheld=new Set(['laser-pointer','bubble-jet','pocket-phone','glow-wand','slate-tablet','pulse-saber','sea-scooter','rc-car']);

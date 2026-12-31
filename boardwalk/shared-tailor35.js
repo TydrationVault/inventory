@@ -290,7 +290,7 @@ export const tailoring7=(()=>{
      [1478,96,90,.76],[1477,92,84,.59],[1472,80,70,.54]];
     grid(roll.length,N-5,1,(j,i)=>{
      const [y,w,h,c]=roll[j],t=.56+i*(TAU-1.12)/(N-6),end=min(i,N-6-i),out=1-soft(end/3);
-     const height=y+lift*soft((y-1472)/27)-max(0,cos(t))**2*20-5*out;
+     const height=y+lift*soft((y-1472)/27)-max(0,cos(t))**2*20-5*out-(hood?15*soft(.75-cos(t)):0);
      const z=h*cos(t)-7+out*max(0,cos(t))*13;
      return vertex(w*sin(t),height,z,bodySkin(height),c*(1-.075*out))
     })
@@ -504,15 +504,42 @@ export const tailoring7=(()=>{
     }
    }
    if(hood){
-    // A folded hood with an inset drawcord channel and two hanging cords.
-    const rows=[[1270,20,-109,19],[1292,78,-116,27],[1345,118,-126,39],[1407,134,-122,46],[1467,132,-100,57],[1501,114,-83,56],[1518,97,-62,37],[1517,72,-67,26]];
-    grid(rows.length,32,-1,(j,i)=>{
-     const [y,w,z,h]=rows[j],a=i*TAU/32;
-     return vertex(w*sin(a),y+sin(a)*6,cos(a)*h+z,bodySkin(y),.9+.09*sin(a*5)*gauss(y-1421,107),cord?4:0)
+    // A collapsed, lined hood. Each course sweeps from the inner panel
+    // across the shoulder to the outside fold and back. The turned lip
+    // remains open over the nape, with a double seam down the spine.
+    // Reuse the eight original courses so print and far meshes still match.
+    // centre height, shoulder lift, width, inside and outside depths, side depth
+    const courses=[
+     [1368,31,101,110,121,93],
+     [1373,34,116,104,141,86],
+     [1389,37,131,98,149,72],
+     [1401,40,137,92,136,55],
+     [1424,30,142,85,150,39],
+     [1448,15,129,79,142,15],
+     [1459,7,119,71,132,6],
+     [1454,3,107,66,120,10]
+    ];
+    function laid(j,a){
+     const [yc,lift,w,inside,outside,side]=courses[j],u=sin(a),v=cos(a);
+     const edge=u*u,back=soft(.5-.63*v),ease=soft(j/4);
+     // Let one side fall looser, gathering into the opposite shoulder.
+     const x=w*u+2.5*sin(.79*j-.43)*(1-edge)+2.2*edge;
+     const slump=(3*cos(4.7*u-.73)+3.2*sin(8.4*u+.6*j))*ease;
+     const y=yc+lift*edge-9*soft(v)*ease+slump+6*u+back*(4.2*sin(5*u+.7*j)+1.4*u);
+     const crease=(8.8*gauss(u-.33+.16*(j-3),.19)-4.4*gauss(u+.32-.09*(j-3),.20)
+       +4.2*sin(10*u+.53*j))*gauss(j-3.65,2.42);
+     const z=-blend(side,v>0?inside:outside,abs(v)) +back*crease+soft(v)*12;
+     return [x,y,z]
+    }
+    grid(8,32,-1,(j,i)=>{
+     const a=i*TAU/32,[x,y,z]=laid(j,a);
+     const tone=[.64,.96,.97,.84,.98,.95,.99,.73][j]-.23*soft(cos(a));
+     return vertex(x,y,z,chestSkin(x,y),tone,cord?4:0)
     },true);
-    grid(rows.length,5,1,(j,i)=>{
-     const [y,w,z,h]=rows[j];
-     return vertex((i-2)*1.7,y,z-h-1.6+abs(i-2)*.5,bodySkin(y),[.93,.83,.66,.87,.93][i])
+    grid(8,5,1,(j,i)=>{
+     const [x,y,z]=laid(j,PI);
+     const depth=[.1,1.35,.72,1.35,.1][i];
+     return vertex(x+(i-2)*1.32,y,z-depth,chestSkin(x,y),[.77,.98,.75,.98,.77][i])
     });
     const ring=[[1490,43,44,.45],[1505,58,58,.58],[1512,69,71,.71],[1518,81,86,.86],[1523,89,97,.98],[1514,101,107,.87],[1508,109,112,.74],[1501,108,111,.98],[1487,117,116,.9],[1471,116,114,.82],[1459,99,103,.67]];
     grid(ring.length,48,1,(j,i)=>{
@@ -520,7 +547,12 @@ export const tailoring7=(()=>{
      const face=max(0,cos(a));
      const cut=cord?86:72;
      const lift=cord?16*soft(-cos(a)):0;
-     return vertex(w*sin(a),y-cut*face**3+lift+5*sin(a*4),h*cos(a)+face*(cord?19:8),bodySkin(y),c*(cord?.75:1),cord?4:j===5?tier===2?5:1:0)
+     // Roll the bound edge into the shoulder fold. A narrower inner
+     // radius avoids intersecting the stand collar on the canvas cut.
+     const rear=soft(-2.3*cos(a)),flank=1-face*face,turn=soft((j-1)/3);
+     const edgeY=y-cut*face**3+lift+4*sin(a*4)-flank*(5+4*rear)*turn;
+     const edgeW=w+7*rear*turn,edgeD=h+rear*(6+7*turn);
+     return vertex(edgeW*sin(a),edgeY,edgeD*cos(a)+face*(cord?19:8),bodySkin(edgeY),c*(cord?.75:1),cord?4:j===5?tier===2?5:1:0)
     },true);
     for(const s of [-1,1]){
      grid(21,8,1,(j,i)=>{
@@ -532,7 +564,13 @@ export const tailoring7=(()=>{
     if(cord){
      patch(surface,1,[[1338,66,143,3],[1334,66,143,6],[1329,66,143,4],[1310,66,143,4],[1287,66,143,4],[1250,66,143,4],[1242,74,135,3]],10,(j,t)=>.97-.2*abs(2*t-1)**8)
     }else if(kind==='hoodie')patch(surface,1,[[1154,-63,63,2,.78],[1150,-65,65,4,.91],[1132,-71,71,7],[1080,-128,128,7],[1039,-131,131,7],[1021,-129,129,5],[1015,-122,122,3,.75]],28,(j,u)=>.969-.25*abs(2*u-1)**8);
-    else patch(surface,1,[[1450,-6,6,3],[1432,-6,6,5],[1345,-6,6,5],[1260,-6,6,5],[1165,-6,6,5],[1090,-6,6,5],[1025,-6,6,5],[972,-6,6,5]],4,(j,u)=>.5+.44*(abs(2*u-1)<.3),1)
+    else{
+     // An open canvas jacket already has two separate zipper tracks.
+     // Turn the third (closed) tape under its facing on the rack too.
+     const tape=p.length;
+     patch(surface,1,[[1450,-6,6,3],[1432,-6,6,5],[1345,-6,6,5],[1260,-6,6,5],[1165,-6,6,5],[1090,-6,6,5],[1025,-6,6,5],[972,-6,6,5]],4,(j,u)=>.5+.44*(abs(2*u-1)<.3),1);
+     if(shape==='canvas')for(let k=tape+2;k<p.length;k+=3)p[k]-=.015
+    }
    }else if(blouse){
     // The neckline is an opening onto the actual skin of the chest.
     // Brass studs sit in a narrow continuous front placket.

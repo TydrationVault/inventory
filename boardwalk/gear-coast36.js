@@ -21,7 +21,7 @@ export function hat36(b,p,d,old){
    cord(range(32,t=>{const a=PI*(t-.5),x=.096*sin(a);return [x,.154-.009*(x/.094)**2,.113+.072*cos(a)]}),.0016,lit?led(d.light):style==='spray'?sand:cedar,6)
   }
   if(style==='salt'||style==='spray')cord(range(14,t=>[.095*(2*t-1),.161-.005*cos(PI*t),.111-.039*(2*t-1)**2]),.0033,style==='salt'?almond:coral);
-  if(style==='sun'||lit)orb(.018,high?.224:.206,high?.132:.115,.009,.009,.002,lit?led(d.light):coral,14,6);
+  if(style==='sun'||lit)orb(.018,high?.224:.206,high?.122:.1075,.009,.009,.002,lit?led(d.light):coral,14,6);
   return
  }
  // The brim curves away from the eyes and gently rises at the side seams.
@@ -47,8 +47,14 @@ export function hat36(b,p,d,old){
   cord(loop(.232,.105,.118),.0014,d.light,5);
   cord(loop(.25,.097,.111),.0015,d.dark,5)
  }
+ const badge=b.mark();
  cushion(0,.182,.121,.042,.024,.005,straw?welt:onyx);
- cord([[-.015,.18,.125],[-.008,.186,.125],[.004,.179,.125],[.012,.184,.125]],.0014,straw?almond:sand,6)
+ cord([[-.015,.18,.125],[-.008,.186,.125],[.004,.179,.125],[.012,.184,.125]],.0014,straw?almond:sand,6);
+ b.shape(badge,(x,y,z)=>{
+  const t=Math.min(1,Math.max(0,(y-.168)/.030));
+  const width=.110-.002*t,depth=.128-.005*t;
+  return [x,y,-.007+depth*sqrt(max(0,1-(x/width)**2))+.001+(z-.121)*.72]
+ })
 }
 
 const glassTones={

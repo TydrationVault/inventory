@@ -18,7 +18,7 @@ function fibres(T,random){
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return map
 }
 let tile,users=0;
-export function createFlow(T,head,bindHead,group,far=false){
+export function createFlow(T,head,bindHead,group,far=false,hood=false){
  let seed=295;
  function rnd(){seed=Math.imul(1664525,seed)+1013904223>>>0;return seed/4294967296}
  const V=(...p)=>new T.Vector3(...p),points=[],idx=[],uv=[],col=[],sway=[],lift=[],flow=[];
@@ -43,6 +43,13 @@ export function createFlow(T,head,bindHead,group,far=false){
     const f=j/sides,a=f*tau-Math.PI,w=sin(a),b=cos(a);
     const groove=1+.09*sin(5*a+phase+t*2.8)+.05*cos(3*a+phase);
     const pt=p.clone().addScaledVector(across,width*.001*w*taper).addScaledVector(up,thickness*.001*b*groove*taper);
+    if(hood){
+     // Comb the free ends up and out over the turned rear binding. This
+     // extension is per wearer, so bare necklines keep their original cut.
+     const t=sat((1.612-pt.y)/.106),n=sat((.011-pt.z)/.085);
+     const fall=t*t*(3-2*t)*n*n*(3-2*n);
+     pt.z-=.016*fall;pt.y+=.029*fall;pt.x*=1+.044*fall
+    }
     points.push(...pt.toArray());uv.push(base+.62*f,1-t);
     const l=tint*(.72+.27*b+.09*sin(phase+3*a)+.075*cos(7*t+phase))*(.84+.17*sin(t*3.8));
     col.push(l,l,l);

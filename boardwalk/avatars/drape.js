@@ -35,7 +35,9 @@ const jacketRelief=zipper=>`
            +.59*gather706(a-43.-.11*(y-1250.)-8.*s,19.)*tuft706(y-1212.,128.)*(1.-front);
   float panel=(1.-smoothstep(187.,208.,a))*(1.-.81*front*(1.-smoothstep(30.,69.,a)));
   float hood=(1.-smoothstep(-148.,-112.,z))*smoothstep(1231.,1320.,y);
-  float roll=gather706(y-1362.+.36*a+7.*s,17.)*tuft706(a-74.,70.)+.58*gather706(a-76.+.24*(y-1424.),14.);
+  float roll=.91*gather706(y-1405.-.26*a+6.*sin(cut.x*.041),11.)*tuft706(a-47.,80.)
+            +.68*gather706(y-1433.-.16*a+5.*sin(cut.x*.058),8.)*tuft706(a-68.,56.)
+            +.46*gather706(a-76.+.37*(y-1424.)+9.*s,11.);
   y=place;\n  float opening=a-(34.+10.*smoothstep(1265.,1429.,y)+17.*smoothstep(1404.,1492.,y)+15.*(1.-smoothstep(962.,1100.,y)));
   float zip=front*tuft706(opening-9.,3.)*(1.-smoothstep(1387.,1417.,y));
   float band=tuft706(y-998.-.014*a,4.)*panel;
@@ -85,8 +87,8 @@ const pants745=`
 // Textile grain is sampled in the undeformed pattern. Attenuate each
 // frequency before the thread spacing falls below the pixel footprint.
 function finish745(item,top,panels){
- const sku=item.sku,denim=item.cut==='jeans'||sku==='N010',woven=item.cut==='chinos'||sku==='N080'||sku==='cvyard';
- const knit=sku==='moon-jelly-hoodie',fleece=sku==='N135'||sku==='top/hoodie',shell=item.cut==='zipup'||sku==='cvtide'||sku==='N087'||sku==='top/jacket'||sku==='N137';
+ const sku=item.sku,denim=item.shape36==='cutoffs'||item.cut==='jeans'||sku==='N010',woven=['wide','linen','hybrid'].includes(item.shape36)||item.shape36==='canvas'||item.cut==='chinos'||sku==='N080'||sku==='cvyard';
+ const knit=item.shape36==='jog'||item.shape36==='sweat'||item.shape36==='baja'||sku==='moon-jelly-hoodie',fleece=item.shape36==='big'||item.shape36==='pullover'||sku==='N135'||sku==='top/hoodie',shell=item.shape36==='board'||item.shape36==='scallop'||item.cut==='zipup'||sku==='cvtide'||sku==='N087'||sku==='top/jacket'||sku==='N137';
  const varsity=sku==='N114';
  const leather=sku==='top/leather'||sku==='N107'||sku==='P116';
  const surface=leather?.475:denim?.82:knit?.89:fleece?.94:shell?.56:woven?.80:.87;
