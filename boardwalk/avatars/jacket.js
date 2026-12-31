@@ -470,7 +470,7 @@ function lunarInk(image){
  lunarInks.set(image,tile);
  return tile
 }
-function pullover(T,A,item,far){
+function pullover(T,A,item,far,female){
  const geometry=new T.BufferGeometry();
  geometry.setAttribute('position',new T.BufferAttribute(A.pos,3));
  geometry.setAttribute('uv',new T.BufferAttribute(A.uv,2));
@@ -494,9 +494,35 @@ function pullover(T,A,item,far){
    vec4 dye=dot(dx734,dx734)+dot(dy734,dy734)<1.e-10
     ?textureLod(map,coord,0.):textureGrad(map,coord,dx734,dy734);
   `);
+  if(item.sku==='N135'){
+   // The hood is a separate panel. The projected medallion split as
+   // soon as the hood and back moved apart. Restore the uninterrupted
+   // pinstripes there, then print one complete emblem on the hood.
+   shader.vertexShader='attribute float outerHood; varying vec3 patrolInk;\n'+shader.vertexShader.replace('tailorRest=cutYard;',`
+    tailorRest=cutYard;
+    patrolInk=vec3(vec2(position.x, ${female?'1.300':'1.402'}-position.y)*${female?'508.':'383.'},outerHood);
+   `);
+   shader.fragmentShader='varying vec3 patrolInk;\n'+shader.fragmentShader.replace('vec2 dx734=dFdx(coord),dy734=dFdy(coord);',`
+    vec2 dx734=dFdx(coord),dy734=dFdy(coord);
+    vec2 badge=vec2(128.,90.)/256.;
+    vec2 logoCoord=badge+patrolInk.xy/256.;
+    vec2 logoX=dFdx(logoCoord),logoY=dFdy(logoCoord);
+    if(tailorRest.z<-.03){
+     // The original vertical stripe repeats every 10 ink units. Pull
+     // the same row from an undamaged repeat beneath the old crest.
+     vec2 delta=coord-badge;
+     if(dot(delta,delta)<(40.*40.)/(256.*256.)){
+      coord.x=(79.+mod(256.*coord.x-79.,10.))/256.;
+     }
+     if(patrolInk.z>.5&&dot(patrolInk.xy,patrolInk.xy)<38.*38.){
+      coord=logoCoord;dx734=logoX;dy734=logoY;
+     }
+    }
+   `);
+  }
   if(!far){textileRelief(shader,true,item);shader.fragmentShader=shader.fragmentShader.replace('lay26*1000.','tailorRest*1000.');bentPanel745(shader,'tailorRest')}
  };
- material.customProgramCacheKey=()=> 'island-hood734/'+Number(far)+'/'+item.sku;
+ material.customProgramCacheKey=()=> 'island-hood734/'+Number(far)+'/'+item.sku+(item.sku==='N135'?'/'+Number(female):'');
  const calm=item.source==='wheel'&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  function glow({time=0,speed=0,action}={}){
   const weight=Math.min(1,speed/5.3125);
@@ -517,11 +543,19 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const cut=hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
  const A=hoodie&&item.source!=='classic'?(await import('../wardrobe.js')).hoodiePrint734(cut,item.name,!far):cut;
  signal?.throwIfAborted?.();
- const sample=hoodie?pullover(T,A,item,far):displayCity19(sku,color).getObjectByProperty('isMesh',true);
+ const sample=hoodie?pullover(T,A,item,far,female):displayCity19(sku,color).getObjectByProperty('isMesh',true);
  const g=sample.geometry;
  const shorts=man.parent.children.some(o=>o.userData.shorts728);
  fit(T,g,A,sk,female,arms,shorts,hoodie);
  if(hoodie)sleeves744(g,item);
+ if(item.sku==='N135'){
+  // Keep a single outer panel across the distant cut's index remap.
+  const outer=new Uint8Array(g.attributes.position.count);
+  const start=collarRows744+2*sleeveCount744;
+  for(let row=start;row<start+8*32;row+=32)outer.fill(1,row+8,row+25);
+  outer.fill(1,start+256,start+296); // centre seam
+  g.setAttribute('outerHood',new T.BufferAttribute(outer,1))
+ }
  hem(T,g,female,hoodie);tailor?.(g,body,hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
  const shirt=new T.SkinnedMesh(g,sample.material);
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;

@@ -99,7 +99,12 @@ function finish745(item,top,panels){
    float dust=fract(52.982*fract(dot(floor(vec2(u,v)*vec2(.81,.96)),vec2(.06711,.00584))))-.5;
    float thread=0.;
    ${denim?`
-   float warp=sin(2.86*u+2.12*v+.44*sin(v*.22)+.23*sin(.52*u));
+   ${sku==='bottom/jeans'? `// At distance, the far shader uses the original palette alone.
+   // Rejoin that dye as a pixel spans the full width of the stitches.
+   float span759=max(abs(dFdx(vViewPosition.x)),abs(dFdy(vViewPosition.y)));
+   float finish759=1.-smoothstep(.0055,.011,span759);
+   vec3 plain759=diffuseColor.rgb;
+   `:''}float warp=sin(2.86*u+2.12*v+.44*sin(v*.22)+.23*sin(.52*u));
    float slub=sin(1.29*u-.016*v+.33*sin(v*.082)+sin(.089*u)+.39*sin(1.2*v));
    thread=.24*warp*closeUp+(.07*slub+.23*dust)*mid;
    float t=abs(p.x)-95.;
@@ -130,6 +135,42 @@ function finish745(item,top,panels){
    float slash=abs(q.x-5.-.79*(964.-v));
    float rim=1.-smoothstep(.37,1.61,abs(abs(slash-2.4)-2.4));
    stitch+=rim*front*smoothstep(876.,888.,v)*(1.-smoothstep(957.,965.,v))*(.77+.23*mid*sin(1.69*v));
+   // Dark warp and pale weft settle differently as indigo wears away.
+   // Stay in bind-space, where the folded cloth already has a panel arc.
+   vec3 unwashed=diffuseColor.rgb;
+   float ankle=1.-smoothstep(25.,121.,abs(v-224.-4.*bias));
+   float shin=(1.-smoothstep(4.,77.,abs(t-8.+bias*6.)))*(1.-smoothstep(8.,143.,abs(v-345.)));
+   float breakAt=v-486.+.17*p.z+8.*bias;
+   float bunch=front*(.83*tuck706(breakAt+.32*(t-14.)+6.*bias,11.)
+                       +.50*tuck706(breakAt-23.-.34*(t-8.),10.)
+                       +.57*tuck706(breakAt+27.-.25*(t-16.),9.))
+                   *(1.-smoothstep(6.,79.,abs(t-.15*p.z)));
+   float stone=front*(.75*thigh+.66*knee+.21*shin+.12*ankle)
+           +(1.-front)*(.34*seat+.15*shin+.15*ankle);
+   float pocketWear=(1.-smoothstep(.3,8.,abs(edge-1.)))*(1.-front);
+   float whisker=clamp(fold759+.05,0.,1.);
+   float fray=(.24*max(bunch,0.)+.42*whisker+.19*crease*front+.22*pocketWear+.18*(1.-smoothstep(2.,13.,abs(u)))*smoothstep(101.,136.,abs(p.x)));
+   // Blend out tiny dyed picks before aliasing, retaining larger vertical
+   // yarn variations at the size of a normal in-game player.
+   vec2 yarnCell=floor(vec2(u*.41,v*.57));
+   vec3 scramble=fract(yarnCell.xyx*vec3(.1031,.1030,.0973));
+   scramble+=dot(scramble,scramble.yzx+19.19);
+   float fuzz=fract((scramble.x+scramble.y)*scramble.z)-.5;
+   float tuft=fract(52.982*fract(dot(floor(vec2(u*.17,v*.07)),vec2(.06711,.00584))))-.5;
+   float rollOff=1.-smoothstep(2.5,8.,footprint);
+   float spun=sin(u*.493+.49*sin(u*.062+v*.013)+.04*v);
+   float dapple=1.+.06*sin(.031*u+.024*v+.7*bias)+.056*sin(.057*v-.021*u);
+   float dyeWear=clamp((stone+fray)*dapple,0.,1.43);
+   float deep=1.-smoothstep(.15,.61,max(diffuseColor.b,max(diffuseColor.r,diffuseColor.g)));
+   float value759=dot(diffuseColor.rgb,vec3(.23,.66,.11));
+   float faded=deep*smoothstep(.003,.056,diffuseColor.b-diffuseColor.r);
+   diffuseColor.rgb=mix(diffuseColor.rgb,value759*vec3(.83,1.01,1.07),faded*.46);
+   diffuseColor.rgb+=vec3(.027,.028,.026)*(.18+dyeWear)*deep;
+   diffuseColor.rgb*=1.+(.07*spun+.49*fuzz)*mid+.16*tuft*rollOff;
+   diffuseColor.rgb*=1.+.076*dyeWear-.19*max(-fold759,0.)+.31*bunch*rollOff;
+   // The fused waist still carries the original dye above the new rise.
+   diffuseColor.rgb=mix(diffuseColor.rgb,unwashed,smoothstep(748.,950.,v));
+   diffuseColor.rgb=mix(plain759,diffuseColor.rgb,finish759);
    diffuseColor.rgb+=vec3(.127,.078,.038)*stitch*(1.-smoothstep(2.,7.,footprint));
    `:''}
    `:knit?`
@@ -154,9 +195,9 @@ export function textileRelief(shader,top,item={}){
  shader.fragmentShader=detail+shader.fragmentShader.replace(flag,`
   ${flag}
   vec3 original706=${cut}*1000.;
-  ${finish}
+  ${item.sku==='bottom/jeans'?'float fold759=tailoring706(original706);':''}${finish}
   float res706=1.-smoothstep(3.8,14.,fwidth(original706.y));
-  float gatherF706=tailoring706(original706)*res706;
+  float gatherF706=${item.sku==='bottom/jeans'?'fold759':'tailoring706(original706)'}*res706;
   diffuseColor.rgb*=clamp(1.+.21*gatherF706,.64,1.15);
   vec3 u706=dFdx(-vViewPosition),v706=dFdy(-vViewPosition);
   vec3 r706=cross(v706,normal),s706=cross(normal,u706);
