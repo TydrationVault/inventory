@@ -33,13 +33,35 @@ export function savedShorts728(look){
   color:/^#[0-9a-f]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'}
 }
 
+const hoodies734=new Map([
+ ['Sea Patrol Fleece',{sku:'N135',color:'#1679aa',source:'vault'}],
+ ['Moon Jelly Hoodie',{sku:'moon-jelly-hoodie',color:'#5849ab',source:'wheel'}]
+]);
+export function savedHoodie734(look){
+ const name=look.wear?.top;
+ if(name){
+  const row=hoodies734.get(name);
+  return row?{...row,name,slot:'top'}:null
+ }
+ if(look.top!=='hoodie')return null;
+ return {sku:'top/hoodie',name:'Hoodie',slot:'top',source:'classic',
+  color:/^#[0-9a-f]{6}$/i.test(look.topColor)?look.topColor:'#2f6fdb',
+  accent:/^#[0-9a-f]{6}$/i.test(look.accent)?look.accent:'#ffffff'}
+}
+
 // These cuts have been individually fitted to both Island rigs.
 // Restrict UI exceptions to these exact saved layers and City products.
 export function unisex731(kind,key){
  return kind==='city'?!!garmentSlot703(key):
-  kind==='vault'?vaultShorts728.has(key):kind==='bottom'&&key==='shorts'
+  kind==='vault'?vaultShorts728.has(key)||hoodies734.has(key):kind==='top'?key==='hoodie':kind==='bottom'&&key==='shorts'
 }
 export function fittedBottom731(row){
- return row.slot==='bottom'&&row.shop!=='city'&&
+ if(row.shop==='city')return false;
+ if(row.slot==='top'){
+  if(row.basic24)return row.basic24==='hoodie';
+  const hoodie=hoodies734.get(row.name);
+  return !!hoodie&&(!row.key||row.key===hoodie.sku)
+ }
+ return row.slot==='bottom'&&
   (row.basic24?row.basic24==='shorts':!row.key&&vaultShorts728.has(row.name))
 }

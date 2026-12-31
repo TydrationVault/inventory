@@ -61,14 +61,8 @@
 @media(max-width:739px){
  #bw.tidy18 .s17.inspect19>:is(.strip:first-child,.inspectBar19.bw70note){order:-1}
 }
-/* Legacy prizes and clothing vaults stay available to Classic characters.
-   Match the clothing art and the active tab so ordinary item packs are unchanged. */
-html.island70 :is(.iw517-row,.iw517-ribbon)>div>strong::after,
-html.island70 .finder-card173:has(progress)>div>strong::after,
-html.island70 .bw6-store .featureVaults43 .bw6-card:has(.wv-hanger)>b::after,
-html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3::after{
- content:"Coming soon for this avatar";display:block;font-size:14px;line-height:1.23;white-space:normal;overflow-wrap:anywhere;font-weight:750;color:#ffe09b;margin-top:4px
-}
+/* The actual design or vault membership controls these labels. */
+.fit728{display:block;font-size:14px;line-height:1.23;white-space:normal;overflow-wrap:anywhere;font-weight:750;color:#ffe09b;margin-top:4px}
 #bw.tidy18 .s17 .turntable canvas:not([hidden]){position:absolute;inset:0;display:block}
 /* Keep the centre of product and outfit previews clear at all HUD sizes. */
 #bw.tidy18 .s17 .turntable .try19{width:27%;max-width:27%;padding-inline:4px;white-space:normal;text-wrap:balance}

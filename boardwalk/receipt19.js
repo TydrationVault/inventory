@@ -122,6 +122,8 @@ export function receipts19({meId,signal,root,audio,notice,renderCards,view,equip
   const heading=el('h2','','PURCHASE COMPLETE!');
   dlg.setAttribute('aria-label','Purchase complete');dlg.append(body);
   top.append(el('small','',cash?'✦  THANK YOU!  ✦':'✦  Congrats!  ✦'),heading,el('div','recDetail19',detail||rows.length+(rows.length===1?' item':' items')+'  •  '+Number(total).toLocaleString('en-US')+' tickets'));
+  const fitNote=first.vault&&window.bw70?.vaultNote(first.vault);
+  if(fitNote)top.append(el("div","recDetail19",fitNote));
   const btn=(target,text,go,c='')=>{const x=el('button',c,text);x.type='button';x.onclick=go;target.append(x);return x};
   const status=el('div','recDetail19');status.role='status';status.hidden=true;
   const pics=[];

@@ -133,6 +133,7 @@
    const name=k==="tickets"?"tickets":hub.names(k)+" Vault"+(n>1?"s":"");
    body.append(node("h3",num(n)+" "+name+" · "+usd(cents)+" USD"));
    if(k!=="tickets")body.append(node("p",resaleNote(cents,n)));
+   if(hub.fitNote?.(k))body.append(node("p",hub.fitNote(k),"fit728"));
    body.append(node("p","Waiting for Stripe…"));
    track("checkout",k,n);
    const active=()=>host.open&&order?.host===host&&uid===api.me();
@@ -223,6 +224,7 @@
      const g=grid();g.classList.add("featureVaults43");
      for(const k of vaults){
       const tile=card(g,hub.names(k),k.includes("clothing")?"Random clothing":"Random item",()=>go("Vaults",k),"From "+usd(price(k,1)));
+      if(hub.fitNote?.(k))tile.querySelector("b").append(node("small",hub.fitNote(k),"fit728"));
       tile.prepend(hub.cover(k))
      }
     }
@@ -250,6 +252,7 @@
      }
      const wear=kind.includes("clothing");
      lead(hub.names(kind)+" Vaults",(wear?"One random wearable per opening.":"Open for a random collectible or reward.")+(kind.startsWith("premium")?" Premium openings are purchase only.":" Earn one opening every 6 hours."));
+     if(hub.fitNote?.(kind))types.nextElementSibling.append(node("small",hub.fitNote(kind),"fit728"));
      out.append(node("small",resaleRule));
      const odds=node("details");odds.append(node("summary","View prizes and odds"));odds.ontoggle=()=>{if(odds.open&&!odds.querySelector("section"))odds.append(hub.preview(kind))};out.append(odds);
      const g=grid();

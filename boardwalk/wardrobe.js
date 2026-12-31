@@ -2081,3 +2081,11 @@ export async function shortsPattern728(name,signal){
  if(pier?.key==='shorts')return thread515(source,pier);
  throw Error('Unsupported shorts design')
 }
+
+// Use the original Pier and Prize Wheel palette and print, in the
+// rest-space coordinates of the shared top cut.
+export function hoodiePrint734(source,name){
+ const row=piers515.get(name);
+ if(row?.slot!=='top'||row.key!=='hoodie')throw Error('Unsupported hoodie design');
+ return thread515(source,row)
+}

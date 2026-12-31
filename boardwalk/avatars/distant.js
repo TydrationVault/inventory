@@ -1,4 +1,4 @@
-import {fitWebbing} from './builds.js';
+import {fitWebbing,buildState} from './builds.js';
 // At distance use the same catalogue cuts and colour channels. Less than
 // a pixel of stitching can be omitted. No skinned anchors or simulations.
 import {loom,palette} from '../city-gear17.js';
@@ -70,6 +70,17 @@ export function fixedPack({THREE:T,body,man,bones},bag,key,clips){
    [t*.126,1.191,.09],[t*.143,1.146,.081],[t*.186,1.115,.027],
    [t*.197,1.093,-.04],[t*.178,1.098,-.112],[t*.077,1.104,-.198]
   ];
+  // The rigid distant harness follows the thicker collar and upper
+  // chest of a fitted top. Bare torso and the near solver stay separate.
+  if(buildState(man)?.shell){
+   if(female){
+    path[4][2]=.090;
+    path.splice(4,0,[s*.090,1.357,.077])
+   }else{
+    path[6][2]=.065;path[7][2]=.098;
+    path.splice(6,0,[s*.124,1.444,.045])
+   }
+  }
   b.cord(path,female?.017:.021,bag?palette(bag.sku,bag.color).main:0x2423642,4,.009);
  }
  const web=b.show();origin.add(web);

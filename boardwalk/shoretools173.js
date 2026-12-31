@@ -66,6 +66,7 @@ async function display(where,mode,options={}){
   }
   const cape=card(wrap,'tidefinder-cape','Tidefinder Cape'+(h.cape?'  ✓ Earned':''),'Find 50 treasures, with at least 15 on each shore. '+(tier?'':'Get a detector at Pier Supply. '));
   const meter=node('progress');meter.max=50;meter.value=progress;meter.setAttribute('aria-label','Treasures found');cape.append(meter,node('small',progress+' / 50 total  ·  West '+h.west+' / 15  ·  East '+h.east+' / 15'));
+  if(window.bw70?.blocked({key:'tidefinder-cape',slot:'back'}))cape.append(node('small',window.bw70.notice));
   if(!h.cape&&earned)act(cape,'Claim cape',()=>trade('claim',{}));
   wrap.append(note)
  }

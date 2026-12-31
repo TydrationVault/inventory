@@ -244,11 +244,13 @@ export function openItemWheel517(A,bag,closed){
  replay.hidden=true;
  const ribbon=node('div','iw517-ribbon'),crown=prizes[grand],caption=node('div');
  caption.append(node('small','','GRAND PRIZE  ·  '+odds(grand)),node('strong','',crown.name));
+ if(window.bw70?.blocked(crown))caption.append(node('small','fit728',window.bw70.notice));
  ribbon.append(image(crown),caption);
  const list=node('div','iw517-list');list.hidden=true;
  for(const [i,item] of prizes.entries()){
   const row=node('div','iw517-row'),label=node('div');
   label.append(node('strong','',item.name),node('small','',odds(i)));
+  if(window.bw70?.blocked(item))label.append(node('small','fit728',window.bw70.notice));
   row.append(image(item),label);row.style.borderLeftColor=palette[i][0];
   if(i===grand)row.classList.add('iw517-crown');list.append(row)
  }
@@ -392,7 +394,7 @@ export function openItemWheel517(A,bag,closed){
   angle=wrap(-middle(lastSlot??0));
   canvas.style.transform='rotate('+angle+'rad)';
   result.textContent=award?'You won '+item.name+'!':item&&d.remaining?'Last spin · '+item.name:'21 wheel exclusives';
-  detail.textContent=award?'Added to your bag.':'Each spin is random. Repeats add another copy.';
+  detail.textContent=award?window.bw70?.blocked(item)?window.bw70.notice+'. Saved in Backpack.':'Added to your bag.':'Each spin is random. Repeats add another copy.';
   busy=false;
   if(d.remaining){mode='wait';replay.hidden=!item;tick()}
   else{

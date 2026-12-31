@@ -8,7 +8,7 @@ import {buildState,fitBody,poseBuild,drape708} from './builds.js';
 import * as T from '../three.js?v=18a1fb25';
 import {GLTFLoader} from '../gltf34.js';
 import {entry as clothing728} from '../store-layout6817.js';
-import {shoe70,garmentSlot703,savedShorts728} from './fits.js';
+import {shoe70,garmentSlot703,savedShorts728,savedHoodie734} from './fits.js';
 import {decodeMotion,levelTransition,followPet} from './pace.js';
 import {emotes} from '../social.js?v=95408f1d';
 
@@ -321,7 +321,8 @@ export async function createAvatar(avatar,signal){
  const {group,bones,man,anim,release}=await acquire(body,far,signal);
  if(avatar.light70)man.castShadow=false;
  const savedBottom=avatar.welcome70||avatar.city17?.some(r=>['bottom','set'].includes(clothing728[r?.sku]?.slot))?null:savedShorts728(avatar);
- const garment=!avatar.welcome70&&(!!savedBottom||(avatar.city17||[]).some(x=>garmentSlot703(x?.sku)));
+ const savedTop=avatar.welcome70||avatar.city17?.some(r=>['top','set'].includes(clothing728[r?.sku]?.slot))?null:savedHoodie734(avatar);
+ const garment=!avatar.welcome70&&(!!savedTop||!!savedBottom||(avatar.city17||[]).some(x=>garmentSlot703(x?.sku)));
  const shape=fitBody(man,body,spec,{mutable:!!avatar.edit705,garment});
  const soleGeometry707=man.geometry;
  let probe707,stairProbe707,flex,ground707=false;
@@ -402,7 +403,7 @@ export async function createAvatar(avatar,signal){
     signal?.throwIfAborted?.();
     if(!shorts)throw Error('Unable to fit '+shortsRow.sku)
    }
-   const jacketRow=items.find(r=>garmentSlot703(r?.sku)==='top');
+   const jacketRow=items.find(r=>garmentSlot703(r?.sku)==='top')||savedTop;
    if(jacketRow){
     const {addJacket}=await part('jacket',()=>import('./jacket.js'));
     signal?.throwIfAborted?.();
