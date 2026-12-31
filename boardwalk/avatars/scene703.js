@@ -29,9 +29,9 @@ export function person(look,signal,valid){
    }
    current?.setMastery?.(name)
   },
-  setBody(value){
+  setBody(value,drag=false){
    spec={...value};shoulders=spec.shoulders;
-   return current?.setBody?.(spec)
+   return current?.setBody?.(spec,drag)
   },
   setShoulders(value){shoulders=value;current.setShoulders(value)},
   update(...args){

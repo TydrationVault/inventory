@@ -6,18 +6,20 @@ import { sculptEyes731 } from './eyes731.js';
 const preset=(name,build,muscle,chest=0,arms=0,waist=0,hips=0,legs=0,shoulders=0,height=0)=>
  Object.freeze({name,build,muscle,height,shoulders,chest,arms,waist,hips,legs,glutes:0});
 export const builds=Object.freeze([
- preset('Slim',-100,-12,-14,-8,-8,-10,-13,-21),
+ preset('Slim',-84,-6,-10,-4,-13,-8,-9,-15),
  preset('Average',0,0),
- preset('Athletic',-20,67,22,10,-31,0,15,18),
- preset('Muscular',12,100,44,56,-48,0,36,54),
- preset('Broad',58,10,46,18,36,33,22,100),
- preset('Curvy',37,-13,40,2,-85,100,47,-14),
- preset('Full',100,-22,15,20,39,47,17,17)
+ preset('Athletic',-12,64,19,10,-25,3,14,20),
+ preset('Muscular',17,95,35,29,-31,6,26,43),
+ preset('Broad',55,19,38,18,25,26,23,80),
+ preset('Curvy',33,-7,37,3,-63,82,37,-8),
+ preset('Full',91,-13,20,17,33,41,23,16)
 ]);
 const stateByMesh=new WeakMap(),variantsBySource=new WeakMap();
 const clamp=(v,l=-1,h=1)=>Math.min(h,Math.max(l,v));
 function ramp(x,a,b){
- const t=clamp((x-a)/(b-a),0,1);
+ if(a<b){if(x<=a)return 0;if(x>=b)return 1}
+ else {if(x>=a)return 0;if(x<=b)return 1}
+ const t=(x-a)/(b-a);
  return t*t*(3-2*t)
 }
 function hill(x,a,b,c){
@@ -37,21 +39,23 @@ function fields(body,spec){
  const female=body==='female',n=k=>clamp(Math.round(+spec[k]||0)/100);
  const b=n('build'),m=n('muscle'),s=n('shoulders'),w=n('waist'),h=n('hips'),glutes=n('glutes'),c=n('chest'),l=n('legs'),a=n('arms');
  const strong=Math.max(0,m),soft=Math.max(0,-m),full=Math.max(0,b),lean=Math.max(0,-b),bulk=full-.74*lean;
- const waist=clamp(.26*bulk-.043*strong+.027*soft+.162*w,-.294,.365);
- const chest=clamp(.154*bulk+.061*m+.13*c,-.252,.235);
- const hip=clamp(.175*bulk+.017*strong+.123*h,-.225,.256);
- const leg=clamp(.19*bulk+.106*strong-.055*soft+.205*l,-.32,.37);
- const arm=clamp(.197*bulk+.173*strong-.073*soft+.208*a,-.315,.416);
- const shoulder=clamp(.072*bulk+.041*m+.025*c,-.09,.103);
- const neck=clamp(.123*bulk+.072*m+.017*c,-.147,.192);
- const hand=clamp(.055*b+.039*m+.022*a,-.085,.093);
+ // Saturate combined values smoothly. Retain useful fine adjustment at
+ // the ends of a preset without multiplying its maximum by another slider.
+ const volume=(v,lo,hi)=>{const limit=v<0?lo:hi;return limit*Math.tanh(v/limit)};
+ const waist=volume(.26*bulk-.045*strong+.02*soft+.17*w,.29,.39);
+ const chest=volume(.156*bulk+.092*m+.14*c,.245,.283);
+ const hip=volume(.18*bulk+.03*strong+.145*h,.224,.265);
+ const leg=volume(.19*bulk+.116*strong-.042*soft+.20*l,.245,.34);
+ const arm=volume(.174*bulk+.139*strong-.052*soft+.185*a,.224,.316);
+ const shoulder=volume(.081*bulk+.066*m+.024*c+.044*s,.085,.149);
+ const neck=volume(.105*bulk+.058*m+.021*c,.124,.154);
+ const hand=volume(.049*b+.036*m+.024*a,.073,.087);
  const mid=(female?.151:.185)*waist,ribs=(female?.129:.174)*chest,seat=(female?.196:.174)*hip;
  const stride=(female?.028:.032)*s;
- // Movement clearance comprises the torso envelope and the sleeve itself.
- // Limit the corrective translation for a narrow build with broad shoulders.
  const occlusion=Math.max(mid,seat*.91,ribs)+(female?.047:.062)*arm;
- const spread=occlusion*(female?.88:occlusion>0?.694:.83);
- const outward=clamp(spread+stride*(1-clamp((female?7.9:5.5)*occlusion,0,.50)),female?-.035:-.042,female?.080:.081);
+ const spread=occlusion*(female?.83:.72);
+ const socket=stride*(s<0?.40:1)*(1-clamp(6*occlusion,0,.50));
+ const outward=clamp(spread+socket,Math.max(-.012,spread-.012),female?.077:.079);
  const faceShape=n('faceShape'),jaw=n('jaw'),cheeks=n('cheeks'),nose=n('nose'),eyes=n('eyes'),eyebrows=n('eyebrows'),lips=n('lips'),ears=n('ears');
  const forehead=n('forehead'),jawAngle=n('jawAngle'),chin=n('chin'),cheekbones=n('cheekbones'),noseTip=n('noseTip'),noseWidth=n('noseWidth'),noseLength=n('noseLength'),noseBridge=n('noseBridge'),lipShape=n('lipShape'),lipSize=n('lipSize');
  const detail730=!!(forehead||jawAngle||chin||cheekbones||noseTip||noseWidth||noseLength||noseBridge||lipShape||lipSize);
@@ -59,9 +63,9 @@ function fields(body,spec){
  const orbit=!!(eyeShape||eyeSize||eyeAngle||eyelids||browShape||browThickness);
  const auricle=earFields733(spec);
  const faceActive=!!(auricle||orbit||detail730||faceShape||jaw||cheeks||nose||eyes||eyebrows||lips||ears);
- const key=[b,m,c,a,w,h,l,glutes,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness,auricle?.key||''].join(',');
- return {female,auricle,glutes,orbit,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness,detail730,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,faceActive,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
-  scale:statureScale(body,spec,1+n('height')*.15),armOffset:outward-stride,key,neutral:!glutes&&!faceActive&&!b&&!m&&!c&&!a&&!w&&!h&&!l}
+ const key=[b,m,s,c,a,w,h,l,glutes,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness,auricle?.key||''].join(',');
+ return {female,s,auricle,glutes,orbit,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness,detail730,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,faceActive,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
+  scale:statureScale(body,spec,1+n('height')*.15),armOffset:outward-stride,key,neutral:!s&&!glutes&&!faceActive&&!b&&!m&&!c&&!a&&!w&&!h&&!l}
 }
 
 // The sleeves follow the rest rig from the deltoid through the bent elbow
@@ -76,14 +80,14 @@ function sleeve(o,p,x,y,z){
  const t=ramp((u+v)*.5,-.071,.071),dist=mix(u,v,t);
  const x0=ex+mix(u*ux,v*vx,t),y0=ey+mix(u*uy,v*vy,t),z0=ez+mix(u*uz,v*vz,t);
  const L=f?.234:.254;
- const biceps=hill(dist,-L*1.35,-L*.605,-.012);
- const forearm=hill(dist,-.01,.075,L*.94);
- const cap=hill(dist,-L-.08,-L,-.106);
- const arm=p.arm*(.62+.48*biceps+.135*forearm+.21*cap)+p.strong*(.11*biceps+.029*forearm);
- const pad=cap*(.014*p.strong+.019*p.bulk+.008*p.c);
+ const biceps=hill(dist,-L*1.44,-L*.56,.052);
+ const forearm=hill(dist,-.092,.071,L*1.08);
+ const cap=hill(dist,-L-.109,-L,-.043);
+ const arm=p.arm*(.71+.211*biceps+.169*forearm+.147*cap)+p.strong*(.032*biceps+.019*forearm);
+ const pad=cap*(.009*p.strong+.013*p.bulk+.006*p.c+.005*p.s);
  const width=arm*(x-x0)+pad;
  const capEdge=ramp(x,f?.123:.171,f?.182:.24);
- const round=capEdge*(f?.043:.031)*(Math.max(0,p.arm)+.11*p.full);
+ const round=capEdge*(f?.022:.019)*(Math.max(0,p.arm)+.11*p.full);
  const lift=arm*(y-y0)+cap*(.010*p.strong+.005*p.bulk-round);
  const depth=arm*(z-z0)+p.strong*.007*biceps;
  // Keep the palm centres and socket axes invariant. Add volume at the edge
@@ -265,7 +269,7 @@ function lowerFace(q,p,x,y,z){
  }
 }
 
-function project(q,p,x,y,z){
+function anatomy(q,p,x,y,z){
  if(p.inseam){
   // Bring the inside of the wide trouser cuff in along its local axis
   // while leaving the shoes and outside silhouette in place.
@@ -274,7 +278,7 @@ function project(q,p,x,y,z){
   const seam=(.043-.016*ramp(y,.26,.58))*(1-ramp(y,.646,.807));
   q.x=x+side*cloth*seam;q.y=y;q.z=z;return
  }
- if(y<.238||y>1.65){
+ if(y<.238||y>1.65||p.female&&!p.faceActive&&y>=1.548){
   q.x=x;q.y=y;q.z=z;
   if(p.faceActive&&y>1.65)lowerFace(q,p,x,y,z);
   return
@@ -284,15 +288,15 @@ function project(q,p,x,y,z){
  if(y<.985){
   // Shape the outside seam of each trouser leg more than the inseam.
   // Preserve the hem, shoe fit and room for the opposing leg in stride.
-  const seat=ramp(y,.655,f?.915:.906),bend=f?.542:.508;
+  const seat=ramp(y,.60,f?.933:.926),bend=f?.542:.508;
   const axis=(f?.182:.187)-.096*y;
   const z0=-.062+.044*ramp(y,.26,.59);
   const calf=hill(y,.238,bend-.131,bend+.022),quad=hill(y,bend-.043,.688,.874);
   const taper=ramp(y,.238,bend-.089);
-  const width=p.leg*(.54+.32*calf+.34*quad)+p.strong*(.041*calf+.062*quad);
+  const width=Math.max(p.leg,-.092-.153*ramp(y,bend-.092,.708))*(.61+.25*calf+.30*quad)+p.strong*(.041*calf+.062*quad);
   const u=ax-axis;
   const seam=.40+.60*ramp(u,-.078,.029);
-  const legX=(u*width*seam+.012*p.leg)*ramp(ax,.001,.056)*taper;
+  const legX=(u*width*seam+.012*Math.max(p.leg,-.092-.153*ramp(y,bend-.092,.708)))*ramp(ax,.001,.056)*taper;
   const legZ=(width*(z-z0)+p.strong*(.008*quad-.007*calf))*taper;
   const sideHip=ax*p.hip*(.934+.11*ramp(z,-.104,.038));
   const back=1-ramp(z,-.102,.038);
@@ -304,7 +308,7 @@ function project(q,p,x,y,z){
   // The side, front and back respond independently. In front, the upper
   // chest and lower abdomen have separate peaks. On the back the scapula
   // and waist transition gradually into the existing clothing.
-  const y0=f?.909:.882,ym=f?1.063:1.041,yc=f?1.243:1.269,ys=f?1.36:1.408;
+  const y0=f?.876:.859,ym=f?1.085:1.068,yc=f?1.243:1.269,ys=f?1.36:1.408;
   const mid=ramp(y,y0,ym),rib=ramp(y,ym,yc),shoulder=ramp(y,yc,ys);
   const neck=ramp(y,ys,f?1.467:1.556);
   const belt=mix(p.hip,p.waist,mid);
@@ -320,23 +324,23 @@ function project(q,p,x,y,z){
   const center=1-.43*ramp(ax,.04,.165);
   const stomach=.031*p.full-.008*p.lean+.011*p.soft-.004*p.strong+.012*p.w;
   const chest=.012*p.strong+.009*p.c+.005*p.bulk;
-  const trunkX=ax*sideWidth*(1-neck);
-  const trunkY=(.011*p.strong+.004*p.bulk)*shoulder*(1-neck);
-  const trunkZ=(torsoZ+front*center*(belly*stomach+pec*chest)-back*pec*.006*p.strong)*(1-neck);
+  const trunkX=ax*(sideWidth+.03*p.strong*hill(y,ym,1.31,ys+.084))*(1-neck);
+  const trunkY=(.012*p.strong+.005*p.bulk)*shoulder*(1-neck);
+  const trunkZ=(torsoZ+front*center*(belly*stomach+pec*chest)-back*pec*.009*p.strong)*(1-neck);
   const t=ramp(y,.848,.973);
   dx=mix(dx,trunkX,t);dy=trunkY;dz=mix(dz,trunkZ,t)
  }
  // A local change in projection through the back of the seat. Taper into
  // the upper thigh and the waist, keeping the centre seam and outer hips.
  // The fitted layers use this same bind-space field and normal derivative.
- if(p.glutes&&y>.675&&y<1.080&&z<-.022&&ax<.23){
-  const arc=hill(y,.695,f?.886:.889,f?1.067:1.069);
-  const outer=1-ramp(ax,f?.108:.096,f?.224:.211);
-  const rear=ramp(-z,.022,.133);
-  const rise=.75+.25*hill(ax,.002,f?.074:.068,.154);
+ if(p.glutes&&y>.603&&y<1.143&&z<-.004&&ax<.25){
+  const arc=hill(y,.603,f?.864:.868,1.143);
+  const outer=1-ramp(ax,.078,.245);
+  const rear=ramp(-z,.004,.146);
+  const rise=.82+.18*hill(ax,.002,f?.074:.068,.166);
   const g=p.glutes*arc*outer*rear;
   const fullness=1+.13*p.hip+.06*p.leg;
-  dz-=g*rise*fullness*(g>0?(f?.041:.039):.021);
+  dz-=g*rise*fullness*(g>0?(f?.031:.030):.018);
   dy+=g*.006*hill(y,.695,.824,1.003);
   dx+=g*.006*hill(ax,.014,.114,.222)
  }
@@ -363,34 +367,120 @@ function project(q,p,x,y,z){
  if(p.faceActive&&y>1.40)lowerFace(q,p,x,y,z)
 }
 
+// Profiles describe construction, independent of the print or catalog ID.
+// The bind shape already includes the tailor's ease. Keep a small outer
+// allowance and transfer the seat displacement down loose panels.
+function profileFor(mesh,row,bottom){
+ if(mesh.name==='Calves703'||mesh.name==='SleeveSkin')return null;
+ if(!bottom)return 'fitted';
+ const kind=row?.parts36?.bottom||mesh.userData.item34?.cut||row?.cut||'';
+ if(/skirt|dress/.test(kind)||/skirt|dress/.test(mesh.name))return 'flared-skirt';
+ if(mesh.userData.item34?.swim||/bikini|onepiece|leggings/.test(row?.shape36))return 'fitted';
+ return 'relaxed-hang'
+}
+function deformBodyPoint(q,p,x,y,z,profile){
+ if(!p.neutral)anatomy(q,p,x,y,z);
+ else {q.x=x;q.y=y;q.z=z}
+ if(!profile)return;
+ const ax=Math.abs(x),side=x<0?-1:1;
+ const rise=ramp(y,.261,.58);
+ const skirt=profile==='flared-skirt',loose=profile==='relaxed-hang';
+ // Keep the complete lining and bottom edge on the same profile, even
+ // below the ankle cutoff for anatomy. Never inherit negative leg taper.
+ if(skirt&&y<.914){
+  const t=1-ramp(y,.681,.914),flare=.049+.072*(1-ramp(y,.18,.81));
+  const back=1-ramp(z,-.128,-.01);
+  const center=p.female?-.015:-.032;
+  const wide=1+.94*p.hip+flare;
+  const deep=1+.93*p.hip+flare+back*(.086*p.h+.192*p.glutes);
+  q.x=mix(q.x,x*wide,t);q.z=mix(q.z,center+(z-center)*deep,t);
+  q.y=mix(q.y,y,t)
+ }
+ if(loose&&y<.913){
+  const rear=1-ramp(z,-.09,-.008),outer=ramp(ax,.07,.171);
+  const carry=(1-ramp(y,.686,.913))*rise;
+  const width=(p.female?.173:.163)*p.hip+.006;
+  const back=.139*p.hip+.012*p.h+.030*p.glutes+.030;
+  q.x+=side*carry*outer*Math.max(0,width-side*(q.x-x));
+  q.z-=carry*rear*Math.max(0,back+q.z-z);
+  q.z+=carry*ramp(z,.003,.085)*Math.max(0,.084*p.hip+.004-(q.z-z));
+  // The rig rotates the legs inward from bind to standing. Offset
+  // the inner panels by that convergence without moving the rise.
+  const seam=(1-ramp(y,.585,.765))*ramp(y,.43,.572);
+  const inside=seam*(1-ramp(ax,.03,.09))*ramp(ax,0,.009);
+  q.x+=side*inside*Math.max(0,.046-side*q.x)
+ }
+ if(y<=.238)return;
+ const allowance=.0024*rise*(1-ramp(y,1.411,1.542));
+ const legMix=skirt?0:1-ramp(y,.732,.882),dx=ax-legMix*(.187-.096*y);
+ const dz=z+.028-.010*legMix,k=allowance/Math.sqrt(dx*dx+dz*dz+.0003);
+ const sleeveMask=ramp(ax,p.female?.15:.21,p.female?.19:.253)*ramp(y,.8,.99);
+ q.x+=side*dx*k*(1-sleeveMask)*mix(ramp(ax,0,.006),ramp(ax,.021,.082),legMix);
+ q.z+=dz*k*(1-sleeveMask)
+}
+// Reuse the visible index set. A covered actor can retain a full GLB
+// position buffer while only a fraction of its triangles are drawable.
+const visible=new WeakMap();
+function activeOffsets(g){
+ const I=g.index;
+ if(!I)return null;
+ if(!visible.has(I)){
+  const mask=new Uint8Array(g.attributes.position.count),used=[];
+  for(const n of I.array)mask[n]=1;
+  for(let i=0;i<mask.length;i++)if(mask[i])used.push(i*3);
+  visible.set(I,new Uint32Array(used))
+ }
+ return visible.get(I)
+}
 // Derive normals from the differential of each fitted local patch. This
 // preserves authored seams, the UV topology and the tangents of the fabric.
-function resculpt(src,g,p,wear,hand){
+function resculpt(src,g,p,wear,hand,profile,drag=false){
  const A=src.attributes,B=g.attributes,X=A.position.array,Y=B.position.array;
  const N=A.normal?.array,M=B.normal?.array,T=A.tangent?.array,U=B.tangent?.array;
  const v={x:0,y:0,z:0},u={...v},w={...v},eps=.00012;
- Y.set(X);if(M)M.set(N);if(U)U.set(T);
- if(hand?.arm&&B.color){
+ Y.set(X);if(!drag){if(M)M.set(N);if(U)U.set(T)}
+ if(!drag&&hand?.arm&&B.color){
   B.color.array.set(A.color.array);B.color.needsUpdate=true
  }
  function shape(out,x,y,z){
   if(hand&&y>.687&&y<1.122&&Math.abs(x)>(p.female?.267:.339)&&handSection(out,x,y,z,p.female,hand)){
-   if(!p.neutral)project(out,p,out.x,out.y,out.z)
-  }else if(!p.neutral)project(out,p,x,y,z);
-  else {out.x=x;out.y=y;out.z=z}
+   deformBodyPoint(out,p,out.x,out.y,out.z,profile)
+  }else deformBodyPoint(out,p,x,y,z,profile)
  }
- if(!p.neutral||hand)for(let i=0,j=0;i<X.length;i+=3,j+=4){
+ const offsets=activeOffsets(src),count=offsets?.length??X.length/3;
+ // The scan-to-palm correction is independent of all body measurements.
+ // Keep the corrected bind points for subsequent input frames only.
+ const prep=hand&&drag?(hand.bind??=new Float64Array(X.length)):null;
+ const seed=prep&&!hand.seeded;
+ if(seed)hand.seeded=true;
+ if(!p.neutral||hand||profile)for(let k=0;k<count;k++){
+  const i=offsets?offsets[k]:k*3,j=i/3*4;
   const x=X[i],y=X[i+1],z=X[i+2];
-  if(p.inseam?y<=.153||y>=.807:y<=.238||y>=(p.forehead?1.756:p.faceActive?1.720:1.65))continue;
-  shape(v,x,y,z);
+  if(p.inseam?y<=.153||y>=.807:y<=.238||y>=(p.forehead?1.756:p.faceActive?1.720:p.female?1.548:1.65))continue;
+  if(prep&&y>.687&&y<1.122&&Math.abs(x)>(p.female?.267:.339)){
+   if(seed){
+    v.x=x;v.y=y;v.z=z;
+    handSection(v,x,y,z,p.female,hand);
+    prep[i]=v.x;prep[i+1]=v.y;prep[i+2]=v.z
+   }
+   deformBodyPoint(v,p,prep[i],prep[i+1],prep[i+2],profile)
+  }else shape(v,x,y,z);
   if(v.x===x&&v.y===y&&v.z===z)continue;
   Y[i]=v.x;Y[i+1]=v.y;Y[i+2]=v.z;
-  if(!N)continue;
+  if(!N||drag)continue;
   const a=N[i],b=N[i+1],c=N[i+2];
   let tx,ty,tz;
-  if(T){tx=T[j];ty=T[j+1];tz=T[j+2]}
-  else if(Math.abs(a)<.78){tx=0;ty=c;tz=-b}
-  else {tx=-c;ty=0;tz=a}
+  // UV splits carry independent tangents. A reshaped patch must
+  // orthogonalize them against the welded normal before transporting
+  // the normal, or a printed seam becomes a lighting discontinuity.
+  if(T){
+   const dot=a*T[j]+b*T[j+1]+c*T[j+2];
+   tx=T[j]-a*dot;ty=T[j+1]-b*dot;tz=T[j+2]-c*dot
+  }
+  if(!T||tx*tx+ty*ty+tz*tz<.0001){
+   if(Math.abs(a)<.78){tx=0;ty=c;tz=-b}
+   else {tx=-c;ty=0;tz=a}
+  }
   shape(u,x+eps*tx,y+eps*ty,z+eps*tz);
   shape(w,x+eps*(b*tz-c*ty),y+eps*(c*tx-a*tz),z+eps*(a*ty-b*tx));
   const ax=u.x-v.x,ay=u.y-v.y,az=u.z-v.z,bx=w.x-v.x,by=w.y-v.y,bz=w.z-v.z;
@@ -401,7 +491,7 @@ function resculpt(src,g,p,wear,hand){
   if(hand&&y>.815&&y<1.113&&Math.abs(x)>(p.female?.267:.339))wristFinish(g,p,hand,i,j)
  }
  for(const k of ['position','normal','tangent']){
-  if(!B[k])continue;
+  if(!B[k]||drag&&k!=='position')continue;
   B[k].needsUpdate=true;
   if(!wear||g===wear||wear.attributes[k]===B[k])continue;
   // Live equipped editor. Preserve every split edge at the trouser cuff.
@@ -444,8 +534,8 @@ function handClearance710(bone,p){
  if(!bone)return;
  const hip=(p.female?.202:.187)*p.hip;
  const seam=.083*p.leg+.052*p.hip+.004*p.strong;
- const width=Math.max(hip,seam)+.040*p.hand;
- resting710.set(bone,width-.005)
+ const width=Math.max(hip,seam,p.chest*.09)+.04*p.hand+.012*p.strong+.032*Math.max(0,p.arm)+.009*Math.max(0,-p.s);
+ resting710.set(bone,width+.002)
 }
 export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108=null}={}){
  const src=man.geometry;
@@ -469,24 +559,29 @@ export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108
  }
  const hips=man.skeleton?.getBoneByName?.('Hips');
  handClearance710(hips,p);
- const state={src,version:0,map(q){project(q,p,q.x,q.y,q.z)}};
+ const state={src,version:0,map(q,profile){deformBodyPoint(q,p,q.x,q.y,q.z,profile)}};
  if(entry||garment)stateByMesh.set(man,state);
  const stack=[];
- function dress(meshes,shell){
+ state.surface=source=>{
+  const layer=stack.find(o=>o.src===source);
+  return (layer?.dst||(source===src&&entry?.g))?.attributes.position
+ };
+ function dress(meshes,shell,bottoms,row){
   if(!garment)return;
   state.shell=shell;
   for(const mesh of meshes){
    const src=mesh.geometry;
    const hand=mesh===man?(src.attributes.cuffPigment?{frames,long:src.userData.fullWrist108}:stock):
     mesh.name==='SleeveSkin'?{frames,arm:true}:null;
-   if(!mutable&&p.neutral&&!hand)continue;
+   const profile=mesh===man?null:profileFor(mesh,row,bottoms?.includes(mesh));
+   if(!mutable&&p.neutral&&!hand&&!profile)continue;
    const dst=own(src,hand?.arm?['position','normal','tangent','color']:undefined);
    dst.morphTargetsRelative=src.morphTargetsRelative;
    dst.morphAttributes=src.morphAttributes;
    if(hand)bandWeights(dst,stock);
-   stack.push({mesh,src,dst,hand});
+   stack.push({mesh,src,dst,hand,profile});
    mesh.geometry=dst;
-   resculpt(src,dst,p,null,hand);
+   resculpt(src,dst,p,null,hand,profile);
    mesh.boundingSphere=mesh.boundingBox=null
   }
  }
@@ -498,15 +593,17 @@ export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108
   }
   stack.length=0
  }
- function set(next){
+ let pending=false;
+ function set(next,drag=false){
   if(!active||!mutable)return false;
   const prior=p;p=fields(body,next);handClearance710(hips,p);
-  if(prior.key===p.key)return true;
+  if(prior.key===p.key&&(!pending||drag))return true;
+  pending=drag;state.drag=drag;state.face=p.faceActive||prior.faceActive;
   if(garment){
-   for(const {mesh,src,dst,hand}of stack){
-    resculpt(src,dst,p,null,hand);mesh.boundingSphere=mesh.boundingBox=null
+   for(const {mesh,src,dst,hand,profile}of stack){
+    resculpt(src,dst,p,null,hand,profile,drag);mesh.boundingSphere=mesh.boundingBox=null
    }
-  }else resculpt(src,entry.g,p,man.geometry,stock);
+  }else resculpt(src,entry.g,p,man.geometry,stock,null,drag);
   state.version++;
   man.boundingBox=man.boundingSphere=null;
   return true

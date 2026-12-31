@@ -149,18 +149,6 @@ export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar},item
  if(far)farShell(g,cut,collar);
  shirt.updateMorphTargets();
  const lining=underlay(T,source,female,arms,separate,!collar,sk,far,collar,exposed);
- if(tank&&!female){
-  // The taller crew neck covers these old collar texels. Blend their
-  // original mapped surface into the neck tone under a scooped tank.
-  const {position:p,cuffPigment:dye}=lining.attributes;
-  for(let i=0;i<p.count;i++){
-   const y=p.getY(i),u=Math.abs(p.getX(i)),z=p.getZ(i);
-   if(y>1.405&&y<1.558&&u<.096&&z<-.023){
-    const amount=smooth((1.558-y)/.038)*smooth((-.023-z)/.027)*smooth((.096-u)/.031);
-    if(amount>dye.getX(i))dye.setX(i,amount)
-   }
-  }
- }
  man.geometry=lining;man.add(shirt);
  const join=turnedEdges(T,man,female,avatar.island70,!female&&!separate,tank&&!female);
  const skin=anchor?bindSkin(T,anchor,man,female,avatar.island70):null;

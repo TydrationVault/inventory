@@ -211,7 +211,7 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCu
   const y=(a.pos[A*3+1]+a.pos[B*3+1]+a.pos[C*3+1])/3;
   if(crop&&region==='torso'&&y>(separate?.964:.944)&&y<1.228||
      !coveredArms&&(region==='hands'&&y>.930||(region==='arms'||region==='upperArm')&&(tank||y<(loose?1.252:1.278)))||
-     region==='neck'&&y<(f?1.509:1.596)||tank&&region==='torso'&&y>(cityCut?1.18:1.252))idx.push(vertex(A),vertex(B),vertex(C))
+     tank&&region==='torso'&&y>(cityCut?1.18:1.252)&&y<1.435)idx.push(vertex(A),vertex(B),vertex(C))
  }
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));

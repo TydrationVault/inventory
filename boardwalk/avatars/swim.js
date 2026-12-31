@@ -162,19 +162,6 @@ function bareShoulder(anchor,female,band){
  }
  anchor.computeVertexNormals()
 }
-function neckline(g,female){
- const {position:p,cuffPigment:dye}=g.attributes;
- for(let i=0;i<p.count;i++){
-  const y=p.getY(i),a=Math.abs(p.getX(i)),z=p.getZ(i);
-  if(female&&y>1.237&&y<1.408&&a<.097&&z>-.091){
-   const pull=soft((1.410-y)/.031)*soft((.097-a)/.022);
-   p.setXYZ(i,p.getX(i)*(1-.71*pull),y+.036*pull,z-(z+.019)*.83*pull)
-  }else if(!female&&y>1.405&&y<1.558&&a<.096&&z<-.023){
-   const amount=soft((1.558-y)/.038)*soft((-.023-z)/.027)*soft((.096-a)/.031);
-   if(amount>dye.getX(i))dye.setX(i,amount)
-  }
- }
-}
 function shapeShell(g,female,shape,sk,T,anchor){
  const {position:p,cutYard:cut,shade706:shade}=g.attributes;
  const mid=female?-.013:-.036,band=shape==='bikini',single=shape==='onepiece';
@@ -328,7 +315,6 @@ export async function addSwim({THREE:T,man,body,bones,far,signal,avatar},item){
  if(far&&!band)farShell(g,single?'tank':'flannel',stand);
  shirt.updateMorphTargets();
  const lining=underlay(T,source,female,arms,separate,true,sk,far,false,guard?null:short||'tee',guard);
- if(tank)neckline(lining,female);
  man.geometry=lining;man.add(shirt);
  const join=turnedEdges(T,man,female,avatar.island70,!female&&!separate,tank&&!female);
  const skin=anchor?bindSkin(T,anchor,man,female,avatar.island70):null;

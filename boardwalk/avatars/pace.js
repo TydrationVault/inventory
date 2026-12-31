@@ -169,3 +169,65 @@ export function followPet(group,bones,targetLocal,progress){
  arm.updateWorldMatrix(false,true);
  return Math.abs(radius-desired)<.000001
 }
+
+// Correct the relaxed take in its native Armature coordinates before
+// blending locomotion. Solve the two legs to their sampled ankle targets,
+// preserving the original foot orientation and side-to-side weight shift.
+export function standingPose(T,b,female){
+ const V=()=>new T.Vector3(),Q=()=>new T.Quaternion();
+ const hips=b.Hips,rot=hips.quaternion,root=hips.position;
+ const legs=['Left','Right'].map(side=>({
+  thigh:b[side+'UpLeg'],shin:b[side+'Leg'],foot:b[side+'Foot'],
+  knee:V(),ankle:V(),upper:Q(),lower:Q(),end:Q()
+ }));
+ const origin=V(),ray=V(),pole=V(),delta=V(),axis=V().set(1,0,0);
+ const r=Q(),tmp=Q(),q=Q();
+ const tilt=female?.035:.065,advance=female?-.007:.005;
+ return ()=>{
+  for(const L of legs){
+   L.upper.multiplyQuaternions(rot,L.thigh.quaternion);
+   L.lower.multiplyQuaternions(L.upper,L.shin.quaternion);
+   L.end.multiplyQuaternions(L.lower,L.foot.quaternion);
+   origin.copy(L.thigh.position).applyQuaternion(rot).add(root);
+   L.knee.copy(L.shin.position).applyQuaternion(L.upper).add(origin);
+   L.ankle.copy(L.foot.position).applyQuaternion(L.lower).add(L.knee)
+  }
+  // Roll the pelvis toward neutral around the hip joints. Reduce the
+  // forward lean through the lower spine and keep the gaze horizontal.
+  rot.premultiply(r.setFromAxisAngle(axis,tilt));
+  root.z+=advance;
+  const lean=female?-.009:-.047;
+  const local=(joint,parent,angle)=>{
+   q.copy(parent).invert().multiply(r.setFromAxisAngle(axis,angle)).multiply(parent);
+   joint.quaternion.premultiply(q)
+  };
+  local(b.Spine02,rot,lean-tilt);
+  tmp.copy(rot).multiply(b.Spine02.quaternion).multiply(b.Spine01.quaternion).multiply(b.Spine.quaternion);
+  local(b.neck,tmp,-lean*.72);
+  let lift=.019;
+  for(const L of legs){
+   origin.copy(L.thigh.position).applyQuaternion(rot).add(root);
+   const reach=L.shin.position.length()+L.foot.position.length()-.00145;
+   delta.subVectors(origin,L.ankle);
+   lift=Math.min(lift,Math.sqrt(Math.max(0,reach*reach-delta.x**2-delta.z**2))-delta.y)
+  }
+  root.y+=Math.max(0,lift);
+  for(const L of legs){
+   origin.copy(L.thigh.position).applyQuaternion(rot).add(root);
+   ray.subVectors(L.ankle,origin);
+   const length=ray.length(),a=L.shin.position.length(),c=L.foot.position.length();
+   ray.normalize();
+   pole.subVectors(L.knee,origin);pole.addScaledVector(ray,-pole.dot(ray)).normalize();
+   const k=(length*length+a*a-c*c)/(2*length);
+   L.knee.copy(origin).addScaledVector(ray,k).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-k*k)));
+   const align=(prev,rest,from,to,parent,bone)=>{
+    ray.copy(rest).applyQuaternion(prev).normalize();
+    prev.premultiply(q.setFromUnitVectors(ray,delta.subVectors(to,from).normalize()));
+    bone.quaternion.copy(parent).invert().multiply(prev)
+   };
+   align(L.upper,L.shin.position,origin,L.knee,rot,L.thigh);
+   align(L.lower,L.foot.position,L.knee,L.ankle,L.upper,L.shin);
+   L.foot.quaternion.copy(L.lower).invert().multiply(L.end)
+  }
+ }
+}

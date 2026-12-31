@@ -122,9 +122,10 @@ function tailor(T,man,group) {
    for(let j=0;j<4;j++){
     const weight=weights.getComponent(vi,j)*found[3+i];if(!weight)continue;
     const joint=joints.getComponent(vi,j);
-    if(!contributions.has(joint))contributions.set(joint,{matrix:mats[joint],p:new T.Vector3(),weight:0});
+    if(!contributions.has(joint))contributions.set(joint,{matrix:mats[joint],p:new T.Vector3(),weight:0,samples:[]});
     const c=contributions.get(joint);
-    c.p.addScaledVector(A,weight);c.weight+=weight
+    c.p.addScaledVector(A,weight);c.weight+=weight;
+    if(shape)c.samples.push([vi,weight])
    }
   }
   const links=Array.from(contributions.values());
@@ -136,7 +137,8 @@ function tailor(T,man,group) {
    l.p.divideScalar(l.weight);
    if(shape)l.rest=l.p.clone()
   }
-  points.push({pt,links});
+  const offset=shoulder?.isVector3?shoulder.clone().sub(rest):null;
+  points.push({pt,links,surface,offset});
   return pt
  }
  const used=new Set();
@@ -148,7 +150,17 @@ function tailor(T,man,group) {
  function update(){
   if(shape&&version!==shape.version){
    version=shape.version;
-   for(const {links} of points)for(const l of links)shape.map(l.p.copy(l.rest))
+   // Re-sample each corner before interpolation. Mapping just the
+   // triangle centre can push straps inside a rounded shoulder.
+   for(const {links,surface,offset} of points){
+    const live=shape.surface(surface);
+    for(const l of links){
+     if(!live){shape.map(l.p.copy(l.rest));continue}
+     l.p.set(0,0,0);
+     for(const [i,w] of l.samples)l.p.addScaledVector(A.fromBufferAttribute(live,i),w/l.weight);
+     if(offset)l.p.add(offset)
+    }
+   }
   }
   inv.copy(group.matrixWorld).invert();
   for(const i of used){

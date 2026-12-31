@@ -11,10 +11,9 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
  const src=man.geometry,g=garmentBase(src,[]);
  g.morphTargetsRelative=src.morphTargetsRelative;g.morphAttributes=src.morphAttributes;
  const p=g.attributes.position,I=g.index.array,ids=[];
- const trim=jacket?new Set(far?[1957, 1958, 1994, 1995, 2220, 2221, 2259, 3157, 3229, 5336]:[8411, 8412, 8696, 8754, 8757, 8778, 8892, 8947, 8992, 8997, 9130, 9316, 9348, 9410, 9602, 9603, 9806, 9807, 9831, 9856, 9857, 9866, 9964, 9965, 10067, 10082, 10094, 14025, 14061, 14129, 14196, 14197, 14198, 14229, 14368, 14369, 14389, 14402, 14538, 14544, 14545, 14584, 14585, 14736, 15156, 15157, 15160, 15216, 15489, 15849, 23108, 24147, 24382, 25111, 25112, 25113, 25468, 25469, 25470, 25471, 27858, 28772, 28773, 29813]):null;
  const data=Uint8Array.from(atob(bits[far?1:0]),c=>c.charCodeAt(0)),mask=i=>{
   if(i>=(far?6454:30727))return true;
-  return ((data[i>>3]>>(i%8))&1)&&(!trim||!trim.has(i))
+  return ((data[i>>3]>>(i%8))&1)
  };
  for(let j=0;j<I.length;j+=3)if(mask(I[j])&&mask(I[j+1])&&mask(I[j+2]))ids.push(I[j],I[j+1],I[j+2]);
  g.setIndex(ids);man.geometry=g;
@@ -80,10 +79,13 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
  man.parent.add(portrait);
  function refresh(){
   const {position:pos,normal,tangent}=mirror.attributes;
+  const lowerOnly=state?.drag&&!state.face;
   for(let j=0;j<count;j++){
    const [l,r,t]=samples[j];
+   if(lowerOnly&&bind.getY(j)>1.55)continue;
    const x=l===r?p.getX(l):0,y=p.getY(l)*(1-t)+p.getY(r)*t,z=p.getZ(l)*(1-t)+p.getZ(r)*t;
    pos.setXYZ(j,x,y,z);pos.setXYZ(j+count,-x,y,z);
+   if(state?.drag)continue;
    for(const name of ['normal','tangent']){
     const a=g.attributes[name],b=mirror.attributes[name];if(!a)continue;
     for(let k=0;k<a.itemSize;k++){
@@ -290,6 +292,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
   refresh();
   const attr=geo.attributes.position;
   for(let i=0;i<coords.length;i+=3){
+   if(state?.drag&&!state.face&&coords[i+1]>1.55)continue;
    q.fromArray(coords,i);state?.map(q);
    // Fade positive forehead projection back into the swept crown.
    // Keep the neutral profile and the lower brow fully editable.
@@ -303,7 +306,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
    const pt=mirror.attributes.position,j=face[i];
    attr.setXYZ(stitchIDs[i],pt.getX(j),pt.getY(j),pt.getZ(j))
   }
-  attr.needsUpdate=true;geo.computeVertexNormals();
+  attr.needsUpdate=true;if(state?.drag)return;geo.computeVertexNormals();
   const n=geo.attributes.normal;
   for(let i=border;i<coords.length/3;i++){
    const id=collar[Math.floor((i-border)/7)];

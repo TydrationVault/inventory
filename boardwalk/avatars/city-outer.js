@@ -83,30 +83,6 @@ function mountZip(p,rest,first,quarter){
  }
 }
 
-// The stock body contains a rolled sweater seam on the flank of
-// the neck. Continue it under the shoulder instead of exposing the edge.
-function tuckNeck(g,female,knit){
- const {position:p,cuffPigment:dye}=g.attributes;
- for(let i=0;i<p.count;i++){
-  const y=p.getY(i),x=p.getX(i),a=Math.abs(x),z=p.getZ(i);
-  if(female){
-   if(y<1.31||y>1.407||a>.096||z<-.012)continue;
-   const tuck=ease((a-.033)/.024)*ease((1.407-y)/.017);
-   if(tuck)p.setXYZ(i,x*(1-.32*tuck),y-.035*tuck,z-.012*tuck);
-   continue
-  }
-  if(y<1.32||y>1.526||Math.abs(x)>.126)continue;
-  if(knit&&a<.081&&z>-.005){
-   // The original neck roll shares UVs with the torso. Match its
-   // upper row to the selected skin at the open top of the zipper.
-   const blend=ease((1.500-y)/.03);
-   if(blend>dye.getX(i))dye.setX(i,blend)
-  }
-  const tuck=ease((Math.abs(x)-.043)/.021)*ease((1.526-y)/.031);
-  if(tuck)p.setXYZ(i,x*(1-.44*tuck),y-.044*tuck,p.getZ(i)-.016*tuck)
- }
-}
-
 function quiltedShoulder(g,female,first){
  const {position:p,cutYard:rest}=g.attributes;
  // Extend the yoke over the shoulder before sewing the facing into
@@ -252,7 +228,6 @@ export async function addOuter({THREE:T,man,body,bones,far,signal,avatar},row){
   shirt.updateMorphTargets()
  }
  const lining=underlay(T,source,female,arms,separate,!outer,sk,far,outer,short,!female);
- if(!female||!outer)tuckNeck(lining,female,!outer);
  man.geometry=lining;man.add(shirt);
  const join=turnedEdges(T,man,female,avatar.island70,!female&&!separate,!female);
  const skin=anchor?bindSkin(T,anchor,man,female,avatar.island70):null;

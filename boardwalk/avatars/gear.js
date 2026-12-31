@@ -178,7 +178,7 @@ export function createGear(actor){
  function update(step){
   head.updateWorldMatrix(true,false);
   local.copy(group.matrixWorld).invert().multiply(head.matrixWorld);
-  rigidSocket(placement.copy(local)).multiply(inverseBind);
+  rigidSocket(placement.copy(local),group.userData.headFit||1).multiply(inverseBind);
   anchor.matrix.copy(local).invert().multiply(placement);
   anchor.matrixWorldNeedsUpdate=true;
   anchor.updateMatrixWorld(true);

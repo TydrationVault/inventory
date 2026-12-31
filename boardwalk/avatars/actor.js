@@ -15,7 +15,7 @@ import {GLTFLoader} from '../gltf34.js';
 import {entry as clothing728} from '../store-layout6817.js';
 import {capeName737,fitCape737} from './cape737.js';
 import {gearStock,shoe70,garmentSlot703,savedShorts728,savedHoodie734,savedSneakers} from './fits.js';
-import {decodeMotion,levelTransition,levelGait,followPet} from './pace.js';
+import {decodeMotion,standingPose,levelTransition,levelGait,followPet} from './pace.js';
 import {emotes} from '../social.js?v=95408f1d';
 
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x)),V=()=>new T.Vector3();
@@ -511,7 +511,7 @@ export async function createAvatar(avatar,signal){
     signal?.throwIfAborted?.();
     if(!jacket)throw Error('Unable to fit '+jacketRow.sku)
    }
-   if(garment)shape.dress([man,...shorts?.layers||[],...jacket?.layers||[]],jacket?.shell);
+   if(garment)shape.dress([man,...shorts?.layers||[],...jacket?.layers||[]],jacket?.shell,shorts?.layers,clothing728[shortsRow?.sku]||shortsRow);
    await gear.setLook({hair,items,wear:avatar.wear||{},shoulders,profile:avatar,signal});
    signal?.throwIfAborted?.();
   }
@@ -529,7 +529,14 @@ export async function createAvatar(avatar,signal){
   tint=await applyColors({THREE:T,man,group,body,far,signal,edit705:!!avatar.edit705,texture},spec);
   signal?.throwIfAborted?.()
  }catch(err){dispose();throw err}
- group.scale.setScalar(shape.scale);
+ const restHead=bones.Head.scale.clone(),stand=standingPose(T,bones,body==='female');
+ function sizeRig(){
+  const factor=group.userData.headFit=clamp(Math.pow(shape.scale,-.42),.94,1.148);
+  bones.Head.scale.copy(restHead).multiplyScalar(factor);
+  // Reserve the extra crown height at the root so stature stays in inches.
+  group.scale.setScalar(shape.scale*height/(height+.19*(factor-1)))
+ }
+ sizeRig();
  group.userData.dispose70=dispose;
  group.userData.avatar70=body;
  group.userData.stature716=spec.stature;
@@ -566,6 +573,7 @@ export async function createAvatar(avatar,signal){
    else if(out.isQuaternion)out.slerp(q.fromArray(x),w);
    else out.lerp(v.fromArray(x),w)
   }
+  if(action==='idle'&&w===1)stand()
  }
  const bridgeWater=waterBridge(group,bones);
  let medium='';
@@ -958,19 +966,19 @@ export async function createAvatar(avatar,signal){
  }
  function mount(name){
   const b=bones[{Spine2:'Spine',Spine1:'Spine01',Neck:'neck'}[name]||name]||bones.Spine;
-  rigidSocket(seat.copy(group.matrixWorld).invert().multiply(b.matrixWorld));
+  rigidSocket(seat.copy(group.matrixWorld).invert().multiply(b.matrixWorld),b===bones.Head?data.headFit:1);
   if(name==='Head'||name==='Hips'||name==='Spine2'||name==='LeftFoot'||name==='RightFoot')
    seat.multiply(sockets709.get(b)||socket709(name,b));
   return seat.toArray()
  }
  setMastery(avatar.wear?.back);
- const actor={group,bones,man,dispose,setMastery,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
-  setBody(next){
-   if(!shape.set(next))return false;
+ const actor={group,bones,man,dispose,setMastery,get height(){return height*shape.scale},get clearance(){return height*shape.scale+.095*group.scale.x*data.headFit},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
+  setBody(next,drag=false){
+   if(!shape.set(next,drag))return false;
    sockets709.clear();tint?.set(next);underhair?.set(next);gear?.tintCut(next);pinna?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);pair?.setSkin?.(next);
    shoulders=clamp(Number(next.shoulders)||0,-100,100)/100;
    group.userData.stature716=next.stature;
-   group.scale.setScalar(shape.scale);update(0,0);
+   sizeRig();update(0,0);
    return true
   },
   setShoulders(n){shoulders=clamp(n,-100,100)/100;update(0,0)},

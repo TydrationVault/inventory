@@ -196,6 +196,37 @@ function attach(T,man,bones,female,row,side,src){
  mesh.name=row.sku;mesh.userData.sku=row.sku;
  mesh.matrixAutoUpdate=false;
  const pose=new T.Matrix4(),relative=new T.Matrix4(),rigid=new T.Matrix4();
+ // Intersect the actual exposed wrist triangles with the band plane.
+ // Keep just nearby edge references. The arm, sleeve opening and skin
+ // share a bind frame even when a top supplies its own bare forearm.
+ const ring=[],tmp=new T.Vector3(),pt=new T.Vector3();
+ const surface=man.parent.getObjectByName('SleeveSkin')||man;
+ const attr=surface.geometry.attributes.position,I=surface.geometry.index?.array;
+ const height=i=>tmp.fromBufferAttribute(attr,i).sub(base).dot(y)-.025;
+ if(I)for(let i=0;i<I.length;i+=3){
+  if(Math.abs(attr.getX(I[i])-base.x)>.125)continue;
+  for(let k=0;k<3;k++){
+   const a=I[i+k],b=I[i+(k+1)%3];
+   if(Math.min(Math.abs(height(a)),Math.abs(height(b)))<.045)ring.push(a,b)
+  }
+ }
+ function measure(center,rx,rz){
+  let left=0,right=0,front=0,back=0,n=0;
+  for(let i=0;i<ring.length;i+=2){
+   const a=ring[i],b=ring[i+1],da=height(a),db=height(b);
+   if(da*db>0||Math.abs(db-da)<1e-7)continue;
+   pt.fromBufferAttribute(attr,a).lerp(tmp.fromBufferAttribute(attr,b),da/(da-db)).sub(center);
+   if(pt.lengthSq()>.0026)continue;
+   const u=pt.dot(x),v=pt.dot(z);
+   left=Math.min(left,u);right=Math.max(right,u);
+   back=Math.min(back,v);front=Math.max(front,v);n++
+  }
+  if(n<5)return [rx,rz];
+  const limit=(v,r)=>Math.min(r*1.14,Math.max(r*.92,v));
+  center.addScaledVector(x,T.MathUtils.clamp((left+right)*.5,-.003,.003));
+  center.addScaledVector(z,T.MathUtils.clamp((front+back)*.5,-.003,.003));
+  return [limit((right-left)*.51,rx),limit((front-back)*.51,rz)]
+ }
  let version=-1;
  function size(){
   const v=bind?.version||0;if(v===version)return;version=v;
@@ -205,7 +236,8 @@ function attach(T,man,bones,female,row,side,src){
   const cz=center.clone().addScaledVector(z,female?.019:.0215);
   bind?.map(cx);bind?.map(cz);bind?.map(center);
   const beads=row.sku==='bracelet/beads';
-  const rx=cx.distanceTo(center)+(beads?.0006:.00165),rz=cz.distanceTo(center)+(beads?.0006:.00155);
+  const [width,depth]=measure(center,cx.distanceTo(center),cz.distanceTo(center));
+  const rx=width+(beads?.0006:.00165),rz=depth+(beads?.0006:.00155);
   pose.makeBasis(x,y,z).setPosition(center).premultiply(sk.boneInverses[sk.bones.indexOf(parent)]);
   links(p,raw,row,rx,rz,female?.60:.676);
   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()

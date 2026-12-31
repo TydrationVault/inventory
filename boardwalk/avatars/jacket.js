@@ -515,23 +515,46 @@ function takeUp(T,arm,p,ids,fore,seam){
   v.add(w).addScaledVector(axis,-raised).toArray(p,i)
  }
 }
-// The back of the original sweater sits above the front. At the front,
-// leave the entire chin and jaw in the unchanged head frame. Use the
-// bind surface so the boundary follows even an edited jaw or neck.
-function throat111(y,z){
- const rear=edgeBlend736((-.006-z)/.029);
- return edgeBlend736((1.532+.060*rear-y)/.021)
-}
-function collar736(P,k,x,y,z){
- const tuck=edgeBlend736((1.552-y)/.031)*edgeBlend736((.012-z)/.076);
- const cheek=edgeBlend736((1.565-y)/.075)*edgeBlend736((Math.abs(x)-.016)/.030);
- if(!(tuck>=0&&tuck<=1&&cheek>=0&&cheek<=1))return;
- P[k]=x*(1-.25*tuck-.23*cheek);P[k+1]=y-.021*tuck-.021*cheek;P[k+2]=z+.015*tuck-.002*cheek
+// The original collar, neck and chest are a single skinned surface.
+// Retain that bridge and ease the baked-in knit into an anatomical slope.
+// Use the original UV split only for shading, never for clipping faces.
+function bridgeNormals(T,g,rest,f){
+ const P=g.attributes.position,N=g.attributes.normal,I=g.index.array;
+ const keys=new Map(),rows=[],at=[],v=new T.Vector3(),w=v.clone(),u=v.clone();
+ const top=f?1.426:1.597,low=f?1.16:1.265;
+ for(let i=0;i<P.count;i++){
+  const y=P.getY(i);
+  if(y<low||y>top||Math.abs(P.getX(i))>.229)continue;
+  const key=[rest.getX(i),rest.getY(i),rest.getZ(i)].map(t=>Math.round(t*1e5)).join('/');
+  let row=keys.get(key);
+  if(!row){
+   row={i,n:new T.Vector3()};keys.set(key,row)
+  }else P.setXYZ(i,P.getX(row.i),P.getY(row.i),P.getZ(row.i));
+  at[i]=row.n;rows.push(i)
+ }
+ for(let j=0;j<I.length;j+=3){
+  const i=I[j],b=I[j+1],c=I[j+2];if(!at[i]&&!at[b]&&!at[c])continue;
+  v.fromBufferAttribute(P,i);
+  w.fromBufferAttribute(P,b).sub(v).cross(u.fromBufferAttribute(P,c).sub(v));
+  at[i]?.add(w);at[b]?.add(w);at[c]?.add(w)
+ }
+ for(const i of rows){
+  if(at[i].lengthSq()<1e-16)continue;
+  const t=edgeBlend736((top-P.getY(i))/.038);
+  v.fromBufferAttribute(N,i).lerp(at[i].normalize(),t).normalize();
+  const back=edgeBlend736((-.006-P.getZ(i))/.03);
+  const flank=edgeBlend736((Math.abs(P.getX(i))-.021)/.025);
+  const rear=Math.max(back,flank*edgeBlend736((.018-P.getZ(i))/.029));
+  const amount=rear*edgeBlend736((top-P.getY(i))/.021)*edgeBlend736((P.getY(i)-(f?1.33:1.477))/.035);
+  if(amount)v.lerp(u.set(P.getX(i),.008,P.getZ(i)+(f?.016:.026)).normalize(),amount).normalize();
+  N.setXYZ(i,v.x,v.y,v.z)
+ }
 }
 function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=false){
  const originalPants=female&&!shorts;
- const g=garmentBase(source,!originalPants?hooded&&!female?['position','normal']:['position']:far?['position','normal','skinIndex','skinWeight','uv']:['position','normal','skinIndex','skinWeight']),p=g.attributes.position,P=p.array;
+ const g=garmentBase(source,!originalPants?['position','normal','skinIndex','skinWeight']:far?['position','normal','skinIndex','skinWeight','uv']:['position','normal','skinIndex','skinWeight']),p=g.attributes.position,P=p.array;
  const ids=g.attributes.skinIndex,wts=g.attributes.skinWeight,normals=g.attributes.normal;
+ const [rib,throat,skull]=['Spine','neck','Head'].map(k=>sk.bones.findIndex(b=>b.name===k));
  const pelvis=originalPants?sk.bones.findIndex(b=>b.name==='Hips'):-1;
  const legs=originalPants&&['Left','Right'].map(k=>sk.bones.findIndex(b=>b.name===k+'UpLeg'));
  const keep=new Uint8Array(p.count),idx=[];
@@ -606,54 +629,53 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=
     const tuck=edgeBlend736((y-.824+.009*side)/.088)*taper;
     P[k]=x*(1-.265*tuck);P[k+1]=y+.018*tuck+.068*edgeBlend736((y-.909)/.073);P[k+2]=z*(1-.335*tuck)
    }
-  }else if(y>(female?1.397:1.534)||a<(female?.059:.077)&&z>(female?-.064:-.084)&&y>(female?1.324:1.434)){
-   const free=!female&&y>1.505&&y<1.593?throat111(rest.getY(i),rest.getZ(i)):1;
-   if(!female&&y<1.564)collar736(P,k,x,y,z);
-   if((bomber||hooded)&&!female&&y<1.572){
-    const tuck=edgeBlend736((1.572-y)/.030)*edgeBlend736((a-.031)/.043);
-    P[k]*=1-.36*tuck;
-    P[k+1]-=.028*tuck;
-    P[k+2]-=.35*tuck*(z+.041)
+  }else if(y>(female?1.155:1.263)){
+   // Retain an extra ring below and outside the clavicles, then turn
+   // it in under the lining. Do not fold the nape down through itself.
+   const rear=edgeBlend736((-.005-z)/.057);
+   const high=female?1.410:1.531+.061*rear;
+   const depth=high-y;
+   if(depth<0){keep[i]=1;continue}
+   const shoulder=edgeBlend736((y-(female?1.207:1.329))/.095);
+   const span=(female?.095:.123)+(female?.039:.05)*shoulder;
+   if(a<span&&y>(female?1.197:1.302)||y>(female?1.397:1.534))keep[i]=1;
+   const sideBlend=edgeBlend736((a-.022)/.025)*edgeBlend736((.028-z)/.03);
+   const shade=edgeBlend736((depth+.020*sideBlend)/(female?.028:.019));
+   const rim= female?edgeBlend736((a-.046)/.044):0;
+   const blend=edgeBlend736(depth/(female?.055-.035*rim:.026));
+   const slope=edgeBlend736(((female?1.355:1.488+.035*rear)-y)/.124);
+   const mid=female?-.016:-.025;
+   const rx=(female?.047:.056)+(female?.103:.119)*slope;
+   const rz=(female?.035:.049)+(female?.031:.038)*slope;
+   const r=Math.hypot(x/rx,(z-mid)/rz);
+   const draw=blend*(1-.989/Math.max(.84,r));
+   // Roll the hidden sides inwards below the shoulder join. The
+   // collar itself retains the full original ring of triangles.
+   const side=edgeBlend736((a-(female?.059:.076))/.074)*blend;
+   P[k]=x*(1-draw)*(1-.22*side);
+   P[k+1]=y-.028*side-.014*rim*blend;
+   P[k+2]=mid+(z-mid)*(1-draw)*(1-.27*side);
+   // Remove the old sleeve influences on the folded neckline. A smooth
+   // axial partition is shared by both sides of every UV seam. It also
+   // keeps the lower neck independent of the compensated cranium.
+   const neckY=female?1.40:1.49;
+   const mask=blend*(1-edgeBlend736((a-(female?.069:.077))/.042));
+   if(mask>0&&Math.min(rib,throat,skull)>=0){
+    const neck=edgeBlend736((y-neckY+.093)/.14);
+    const head=edgeBlend736((y-neckY-.063)/.105);
+    const shares=new Map([[rib,mask*(1-neck)],[throat,mask*neck*(1-head)],[skull,mask*neck*head]]);
+    for(let j=0;j<4;j++){
+     const id=ids.getComponent(i,j),w=wts.getComponent(i,j)*(1-mask);
+     if(w>0)shares.set(id,(shares.get(id)||0)+w)
+    }
+    const take=Array.from(shares).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    const total=take.reduce((sum,a)=>sum+a[1],0);
+    for(let j=0;j<4;j++){
+     ids.setComponent(i,j,take[j]?.[0]||0);wts.setComponent(i,j,(take[j]?.[1]||0)/total)
+    }
    }
-   if((bomber||hooded)&&!female&&y<1.596&&z<-.035){
-    // Roll the fused ribbing under the back collar when the head
-    // tilts forward. Blend only across the rear neckline.
-    const nape=edgeBlend736((1.596-y)/.037)*edgeBlend736((-.035-z)/.040);
-    P[k+1]-=.035*nape;
-    P[k+2]+=.008*nape
-   }
-   if(free<1){
-    P[k]=x+(P[k]-x)*free;P[k+1]=y+(P[k+1]-y)*free;P[k+2]=z+(P[k+2]-z)*free
-   }
-   keep[i]=1
+   crease[i]=Math.round(255*shade)
   }
-  // The ribbing on the original pullover straddles the old neck mask.
-  // Roll the adjoining row under the collar too. Otherwise triangles
-  // shared with a masked vertex form a thin ledge above the nape.
-  if(hooded&&!female&&y>1.421&&y<1.591&&z<-.011&&a<.122){
-   const fold=edgeBlend736((1.591-y)/.032)*edgeBlend736((-.011-z)/.025)*throat111(rest.getY(i),rest.getZ(i));
-   const norm=Math.hypot(x,z+.025)||1;
-   const r=.049+.005*edgeBlend736((1.56-y)/.03);
-   P[k]+=(x*r/norm-P[k])*fold;
-   P[k+1]+=(y-.032-.079*edgeBlend736((1.568-y)/.044)-P[k+1])*fold;
-   P[k+2]+=((z+.025)*r/norm-.025-P[k+2])*fold;
-   const n=new T.Vector3().fromBufferAttribute(normals,i);
-   n.lerp(new T.Vector3(x,.005,z+.025).normalize(),fold).normalize();
-   normals.setXYZ(i,n.x,n.y,n.z);
-   crease[i]=Math.round(255*edgeBlend736((1.584-y)/.017))
-  }
- }
- if(short&&!female)for(let i=0,k=0;i<p.count;i++,k+=3){
-  const x=P[k],y=P[k+1],z=P[k+2],a=Math.abs(x);
-  if(y<1.27||y>1.586||a>.24)continue;
-  const rear=edgeBlend736((-.019-z)/.032);
-  if(y<1.519+.030*rear){keep[i]=2;continue}
-  const collar=throat111(rest.getY(i),rest.getZ(i));
-  const fall=edgeBlend736((1.549+.035*rear-y)/(.030+.009*rear))*collar;
-  P[k]*=1-(.19-.12*rear)*fall;
-  P[k+1]-=(.012+.069*rear)*fall;
-  P[k+2]-=(.35-.24*rear)*fall*(z+.041);
-  crease[i]=Math.round(255*collar*edgeBlend736((1.552+.015*rear-y)/.026))
  }
  if(short==='croptop'&&!shorts){
   for(let i=0;i<p.count;i++){
@@ -736,7 +758,7 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=
   // players, where a single triangle can span several centimetres.
   if((keep[a]|keep[b]|keep[c])===1)idx.push(a,b,c)
  }
- g.setIndex(idx);g.setAttribute('cuffPigment',new T.BufferAttribute(crease,1,true));
+ g.setIndex(idx);bridgeNormals(T,g,rest,female);g.setAttribute('cuffPigment',new T.BufferAttribute(crease,1,true));
  if(panel){
   // Copy every channel including the rig. Matching positions and
   // weights keep the seam closed through all body and pose changes.
@@ -836,18 +858,6 @@ function turnedEdges(T,man,female,spec,originalJeans,nape=false){
    #include <map_fragment>
    {
     float a=abs(opening706.x),y=opening706.y;
-    // Warm beard pigment can match the olive-removal key. Restrict
-    // that key to the actual collar and keep it off the lower face.
-    float collarLimit=1.516+.058*smoothstep(.0,.034,-opening706.z);
-    bool neck=a<.119&&y>1.35&&y<collarLimit&&opening706.z<.103;
-    if(${female?'false':'neck'}){
-     vec3 sample706=sRGBTransferOETF(vec4(texture2D(map,vMapUv).rgb,1.)).rgb;
-     float cloth=smoothstep(.695,.751,sample706.g/max(.001,sample706.r))*
-      (1.-smoothstep(.78,.861,sample706.b/max(.001,sample706.g)))*
-      (1.-smoothstep(.71,.85,sample706.r));
-     float recess=clamp(.4+.91*sample706.r,.48,.92);
-     diffuseColor.rgb=mix(diffuseColor.rgb,edge706*recess,cloth);
-    }
     if(${originalJeans?'true':'false'}&&wristEdge>0.&&a<.265&&y<1.2){
      float texel=smoothstep(.10,.40,diffuseColor.g);
      // Borrow weave from the unprinted denim on each native atlas.
@@ -859,7 +869,7 @@ function turnedEdges(T,man,female,spec,originalJeans,nape=false){
      vec3 denim=textureLod(map,center+.025*(tile-.5),farRise?0.:.75).rgb;
      denim*=.88+.14*clamp(diffuseColor.g,0.,1.);
      diffuseColor.rgb=mix(diffuseColor.rgb,denim,max(texel,smoothstep(.952,.976,y))*wristEdge);
-    }else if(wristEdge>0.${nape?'&&a>.12':''}){
+    }else if(wristEdge>0.&&y<1.15){
      vec3 raw=texture2D(map,vMapUv).rgb;
      float shade=${female?'clamp(.92+.08*raw.r,.90,1.02)':'clamp(.852+.17*raw.r,.866,1.02)'};
      diffuseColor.rgb=mix(diffuseColor.rgb,edge706*shade,wristEdge);
@@ -876,15 +886,15 @@ function turnedEdges(T,man,female,spec,originalJeans,nape=false){
   // At the back of the neck, blend from the scanned skin to the
   // selected tone *after* the native tint pass. The original collar
   // has its own albedo and disconnected UV islands on both meshes.
-  if(nape)shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
-   if(wristEdge>0.&&abs(opening706.x)<.12&&opening706.y>1.25){
-    vec3 nape=edge706*vec3(.827,.96,.92)*(.78+.22*smoothstep(1.421,1.553,opening706.y));
+   if(wristEdge>0.&&abs(opening706.x)<.245&&opening706.y>1.15){
+    vec3 nape=edge706*vec3(.827,.96,.92)*(.78+.22*smoothstep(${female?'1.255,1.405':'1.385,1.548'},opening706.y));
     diffuseColor.rgb=mix(diffuseColor.rgb,nape,wristEdge);
    }`).replace('#include <normal_fragment_maps>',`
    vec3 neckNormal706=normal;
    #include <normal_fragment_maps>
-   if(wristEdge>0.&&abs(opening706.x)<.12&&opening706.y>1.25){
+   if(wristEdge>0.&&abs(opening706.x)<.245&&opening706.y>1.15){
     normal=normalize(mix(normal,neckNormal706,wristEdge));
     metalnessFactor*=1.-wristEdge;
     roughnessFactor=mix(roughnessFactor,.83,wristEdge);

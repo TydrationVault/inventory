@@ -237,16 +237,17 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   // Rotate around the more visible ear while close, easing back to a
   // centred view when the camera turns away or the player zooms out.
   if(tab!=='ears'||active==='classic')return;
-  const yaw=earSpin(),f=active==='female',unit=actor.height/(f?1.70:1.80);
+  const factor=manual?1:(actor.active703||actor).group.userData.headFit||1;
+  const yaw=earSpin(),f=active==='female',unit=actor.height*factor/(f?1.70:1.80);
   const w=Math.min(1,Math.max(0,(.28-span)/.15))*Math.max(0,Math.cos(spin-yaw));
   const x=f?.084:.076,z=f?.002:-.018;
   cam.position.x=w*unit*(x*Math.cos(spin)+z*Math.sin(spin));
-  cam.position.z=actor.height*span/(2*Math.tan(cam.fov*Math.PI/360))+w*unit*(z*Math.cos(spin)-x*Math.sin(spin))
+  cam.position.z=actor.height*factor*span/(2*Math.tan(cam.fov*Math.PI/360))+w*unit*(z*Math.cos(spin)-x*Math.sin(spin))
  }
  current=new Promise(done=>resolve=done);
  const end=result=>{
   if(finished)return;
-  finished=true;seq++;pair?.close();pending?.abort();clearTimeout(watch);clearTimeout(restart);cancelAnimationFrame(dirty);cancel.abort();cancelAnimationFrame(frame);clearTimeout(settle);observer.disconnect();featureObserver.disconnect();
+  finished=true;seq++;pair?.close();pending?.abort();clearTimeout(watch);clearTimeout(restart);cancelAnimationFrame(dirty);clearTimeout(settleShape);cancel.abort();cancelAnimationFrame(frame);clearTimeout(settle);observer.disconnect();featureObserver.disconnect();
   if(actor)dispose(actor.group);
   if(renderer){renderer.dispose();renderer.forceContextLoss()}
   dlg.close();dlg.remove();current=null;resolve(result)
@@ -258,7 +259,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   renderer.render(scene,cam);
   // WebKit may present the previous buffer after an isolated static draw.
   // With reduced motion, present the same pose again once the compositor has settled.
-  if(!frame){
+  if(!frame&&!editing){
    clearTimeout(settle);
    settle=setTimeout(()=>{if(!finished&&actor&&renderer)renderer.render(scene,cam)},100)
   }
@@ -308,11 +309,17 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
      centre=tab==='eyes'?.921:tab==='mouth'?.892:tab==='nose'?.904:.912
     }
    }
-   // A fixed reference while measuring reveals the change without losing the shoes.
-   const reference=rule.hidden?height:Math.max(height,77*.0254);
-   extent=reference*span;focus=reference*centre;
+   const headScale=(actor.active703||actor).group.userData.headFit||1;
+   if(!manual&&(tab==='build'||tab==='gear')){
+    const top=Math.max(height,actor.clearance||0);
+    focus=top*.50;
+    extent=Math.max(top*1.116,height*.67/cam.aspect);
+   }else{
+    const zoom=manual?1:headScale;
+    extent=height*span*zoom;focus=height*(1-(1-centre)*zoom)
+   }
    if(!rule.hidden){
-    rule.style.bottom=(50-100*centre/span)+'%';
+    rule.style.bottom=(50-100*focus/extent)+'%';
     rule.style.height=(100*77*.0254/extent)+'%';
     rule.lastElementChild.style.bottom=(100*height/(77*.0254))+'%'
    }
@@ -334,7 +341,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  function animate(t){
   if(finished)return;
   frame=requestAnimationFrame(animate);
-  if(actor&&!document.hidden&&t-last>(light?66:33)){
+  if(actor&&!dirty&&!document.hidden&&t-last>(light?66:33)){
    const step=Math.min(.09,(t-last)/1000);
    actor.update(step,0);pair?.update(step);draw();last=t
   }
@@ -449,13 +456,29 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   }
   $('.e70-help').textContent=signup?'Choose “Use this look” to return to signup. Create your account to save it.':islandOnly?'Save to update this look. Your items and outfits stay with you.':classic?'Your saved Classic outfit is safe. Change it in My Character.':'Your saved outfit stays available on Classic.';
  }
+ let settleShape=0,dragging=false;
+ function finishShape(){
+  clearTimeout(settleShape);settleShape=0;
+  if(finished||active==='classic'||!actor)return;
+  sync();actor.setBody?.(looks[active]);view()
+ }
  function refresh(){
-  sync();
   if(dirty)return;
   dirty=requestAnimationFrame(()=>{
    dirty=0;
    if(finished||active==='classic'||!actor)return;
-   actor.setBody?.(looks[active]);view()
+   const fast=editing?.type==='range';
+   if(fast){
+    const k=editing.dataset.key,value=title(k,+editing.value);
+    editing.parentNode.querySelector('output').textContent=value;
+    if(k==='height')editing.setAttribute('aria-valuetext',value)
+   }else sync();
+   clearTimeout(settleShape);
+   actor.setBody?.(looks[active],fast);view();
+   // Native pointer drags have an explicit end. A timer would run
+   // the expensive finish pass mid-drag on a slow frame.
+   settleShape=fast?(dragging?-1:setTimeout(finishShape,180)):0
+
   })
  }
  // Only draft values enter this per-body stack. Never retain renderers, gear or account objects.
@@ -477,10 +500,17 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   if(input&&sameLook(next,stack[stack.length-1])){stack.pop();editing=null}
   display(next)
  }
- function finishGesture(){editing=null}
+ function finishGesture(){
+  dragging=false;editing=null;
+  if(settleShape&&!dirty)finishShape()
+ }
  dlg.addEventListener('change',finishGesture);
  dlg.addEventListener('focusout',finishGesture);
- dlg.addEventListener('pointerdown',finishGesture,true);
+ dlg.addEventListener('pointerdown',e=>{
+  finishGesture();dragging=e.target.type==='range'
+ },true);
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])
+  dlg.addEventListener(event,()=>{if(dragging)finishGesture()},true);
  undo.onclick=()=>{
   const stack=history[active];if(!stack?.length||saving)return;
   finishGesture();display(stack.pop())
@@ -526,7 +556,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    const sheet=new URL('./'+active+'/ears733.webp',import.meta.url);
    for(const icon of all('[data-ear] .e70-picture'))icon.style.backgroundImage='url("'+sheet.href+'")'
   }
-  clearTimeout(watch);clearTimeout(restart);pending?.abort();pending=new AbortController();
+  clearTimeout(settleShape);settleShape=0;clearTimeout(watch);clearTimeout(restart);pending?.abort();pending=new AbortController();
   if(actor){dispose(actor.group);actor=null}
 
   if(renderer)renderer.domElement.hidden=true;
