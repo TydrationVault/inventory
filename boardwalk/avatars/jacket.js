@@ -264,12 +264,17 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie){
      *(1-smooth((Math.abs(x)-.052)/.061))*(1-smooth((z-.073)/.041));
    q.z-=.035*inner
   }
-  // Keep the rear casing over the shorts waistband when the lower back
+  // Keep the rear casing over the waistband when the lower back
   // bends away from the pelvis. Preserve the free drape above the waist.
-  if(female&&shorts&&!amount&&q.y<1.118&&q.z<0){
+  if(female&&!amount&&q.y<1.118&&q.z<0){
    const tuck=smooth((1.118-q.y)/.168)*smooth(-q.z/.054);
    for(let k=j;k<j+3;k++)weights[k]*=1-tuck;
    joints[j+3]=pelvis;weights[j+3]=tuck
+  }
+  if(female&&!shorts&&!amount&&q.y<1.068){
+   const fold=smooth((1.068-q.y)/.206);
+   q.x*=1-.049*fold;
+   q.z-=(q.z+.011)*.025*fold
   }
   q.toArray(positions,i*3)
  }
@@ -328,15 +333,19 @@ function collar736(P,k,x,y,z){
  if(!(tuck>=0&&tuck<=1&&cheek>=0&&cheek<=1))return;
  P[k]=x*(1-.25*tuck-.23*cheek);P[k+1]=y-.021*tuck-.021*cheek;P[k+2]=z+.015*tuck-.002*cheek
 }
-function underlay(T,source,female,arms,shorts,hoodie){
- const g=garmentBase(source,['position']),p=g.attributes.position,P=p.array;
+function underlay(T,source,female,arms,shorts,hoodie,sk,far){
+ const originalPants=female&&!shorts;
+ const g=garmentBase(source,!originalPants?['position']:far?['position','normal','skinIndex','skinWeight','uv']:['position','normal','skinIndex','skinWeight']),p=g.attributes.position,P=p.array;
+ const ids=g.attributes.skinIndex,wts=g.attributes.skinWeight,normals=g.attributes.normal;
+ const pelvis=originalPants?sk.bones.findIndex(b=>b.name==='Hips'):-1;
+ const legs=originalPants&&['Left','Right'].map(k=>sk.bones.findIndex(b=>b.name===k+'UpLeg'));
  const keep=new Uint8Array(p.count),idx=[];
  // The original diffuse map bakes the old cuff into the wrist crease.
  // Measure along each forearm before sculpting. This continuous field
  // is independent of UV splits, the new skin color and wrist flexion.
  const crease=new Uint8Array(p.count);
  const originalJeans=!female&&!shorts;
- const h=shorts?.680:female?.808:.985;
+ const h=shorts?.680:.985;
  for(let i=0,k=0;i<p.count;i++,k+=3){
   const x=P[k],y=P[k+1],z=P[k+2],a=Math.abs(x);
   if(a>(female?.259:.333)&&y>.675){
@@ -344,7 +353,46 @@ function underlay(T,source,female,arms,shorts,hoodie){
    const along=(x-w.x)*d.x+(y-w.y)*d.y+(z-w.z)*d.z;
    crease[i]=Math.round(255*edgeBlend736(female?(.032-along)/.026:(.034-along)/.015));
    keep[i]=+cuff736(P,k,x,y,z,arm,female,hoodie)
-  }else if(y<h+.065){
+  }else if(originalPants&&y<1.02){
+   // The stock blazer and trousers share an atlas and skeleton. Finish
+   // the rise using only the navy island. The distant cut has a coarser
+   // transition into the old blazer, so stop one row earlier on that mesh.
+   keep[i]=+(y<(far?.801:.832));
+   if(y>.632&&y<.89){
+    const rise=edgeBlend736((y-.681)/.127);
+    const back=1-edgeBlend736((z+.060)/.088);
+    const middle=1-edgeBlend736((a-.021)/.067);
+    const join=edgeBlend736((y-.657)/.092);
+    const belt=edgeBlend736((y-.691)/.104);
+
+    // Weight the two halves of the centre seam into the pelvis before
+    // the wider sides. Otherwise the legs stretch the seam open on sit.
+    const lateral=(x<0?-1:1);
+    P[k]=x*(1-.14*belt)-lateral*middle*join*Math.min(.046,a+.006);
+    P[k+1]=y+rise*.108;
+    const A=z+.011;
+    P[k+2]=-.011+A*(1-.228*belt)+.024*back*(.2+.8*middle)*edgeBlend736((y-.718)/.069)+middle*join*(-.051*back+.031*(1-back));
+    if(y>.65){
+     const thigh=legs[+(x<0)];
+     const weight=edgeBlend736((y-.686+.045*middle)/.135);
+     ids.setXYZW(i,pelvis,thigh,0,0);
+     wts.setXYZW(i,weight,1-weight,0,0)
+    }
+    if(middle*join>.001){
+     const r=middle*join*(.44+.52*Math.min(1,Math.abs(A)/.04));
+     const n=new T.Vector3().fromBufferAttribute(normals,i);
+     n.lerp(new T.Vector3(x*.54,.09,back>.5?-1:1).normalize(),r).normalize();
+     normals.setXYZ(i,n.x,n.y,n.z)
+    }
+   }
+   // Taper the original trouser waistband beneath the side panels
+   // of a fitted top. Leave the thigh loose below the seam.
+   if(y>.697&&y<.890){
+    const band=edgeBlend736((y-.697)/.093)*edgeBlend736((a-.069)/.074);
+    P[k]*=1-0.16*band;
+    P[k+2]-=(P[k+2]+.011)*.088*band
+   }
+  }else if(!originalPants&&y<h+.065){
    keep[i]=+(y<h);
    if(originalJeans){
     // The default trousers share vertices with the original knit. Fold
@@ -359,29 +407,105 @@ function underlay(T,source,female,arms,shorts,hoodie){
     const taper=1+.18*edgeBlend736((a-.141)/.024)*edgeBlend736((.089-Math.abs(z))/.049);
     const tuck=edgeBlend736((y-.824+.009*side)/.088)*taper;
     P[k]=x*(1-.265*tuck);P[k+1]=y+.018*tuck+.068*edgeBlend736((y-.909)/.073);P[k+2]=z*(1-.335*tuck)
-   }else if(!shorts){
-    const tuck=edgeBlend736((y-h+(female?.082:.037))/(female?.085:.034));
-    if(tuck>0&&tuck<=1){P[k]=x*(1-.186*tuck);P[k+1]=y+(female?.125:.021)*tuck;P[k+2]=z*(1-.21*tuck)}
    }
   }else if(y>(female?1.397:1.534)||a<(female?.059:.077)&&z>(female?-.064:-.084)&&y>(female?1.324:1.434)){
    if(!female&&y<1.564)collar736(P,k,x,y,z);
    keep[i]=1
   }
  }
+ const panel=originalPants&&far&&p.count===6454&&pelvis>=0&&legs.every(b=>b>=0)&&
+  Math.abs(source.attributes.uv.getX(6152)-.594)<.001&&Math.abs(source.attributes.uv.getX(6123)-.452)<.001;
+ // The far mesh originally leaves both leg tubes open under the
+ // jacket. Use the original leg boundaries, moving the hidden seam
+ // allowance to a single row that follows the pelvis when sitting.
+ const inside=panel&&new Uint8Array(p.count),rim=panel&&[];
+ if(panel){
+  // Keep both sides of each atlas cut on identical joints. The
+  // underside borrows the unprinted navy weave from the trouser lining.
+  const edges={2448:2447,6152:6151,5412:5411,6123:6122,6147:6146,2611:2610,5579:5578,6129:6128,6131:6130,6121:6120};
+  const uv=g.attributes.uv;
+  function setSeam(i,x,y,z,wx,ny,nz,wt){
+   p.setXYZ(i,x,y,z);
+   const n=new T.Vector3(wx,ny,nz).normalize();
+   normals.setXYZ(i,n.x,n.y,n.z);
+   ids.setXYZW(i,pelvis,legs[0],legs[1],0);
+   wts.setXYZW(i,wt,(1-wt)/2,(1-wt)/2,0);
+   uv.setXY(i,.484-.42*x,.549+.077*(y-.74)-.065*z)
+  }
+  for(const [i,y,z,ny,nz,wt] of [
+   [2644,.946,-.076,.15,-1,1],[5603,.868,-.096,.10,-1,1],
+   [5440,.805,-0.084,-.25,-1,0.77],[5602,.768,-.076,-.59,-1,0.42],
+   [5439,.750,-.019,-1,-.16,.29],[5600,.776,.034,-.77,.58,.31],
+   [6127,0.811,.070,-.12,1,0.52],[5599,.889,.070,.07,1,.88],[2784,.932,.059,.1,1,1]
+  ])setSeam(i,0,y,z,0,ny,nz,wt);
+  const left=[2448,6152,5975,6153,6147,2611,5579];
+  const right=[2834,5412,6123,6136,5438,6129,6131,6121];
+  for(const [ids0,dir]of [[left,-1],[right,1]]){
+   const pairs=[[.031,.927,-.081],[.047,.820,-.095],[.041,0.746,-.076],[.033,.712,-.027],[.035,.734,.023],[.042,.807,.056],[.036,.919,.069]];
+   if(dir>0)pairs.splice(1,0,[.034,.881,-.097]);
+   for(let j=0;j<ids0.length;j++){
+    const i=ids0[j],[width,h,z]=pairs[j];
+    const back=z<-.05;
+    for(const id of [i,edges[i]]){
+     if(id===undefined)continue;
+     p.setXYZ(id,dir*width,h,z);
+     const n=new T.Vector3(dir*.10,h<.74?-.75:h<.785?-.62:-.04,back?-1:z>.01?.73:-.4).normalize();
+     normals.setXYZ(id,n.x,n.y,n.z);
+     // Share the high hip fold with the thigh as it turns up. A rigid
+     // back corner otherwise forms a point that the close model lacks.
+     const wt=z<-.060&&h<.85?(h<.79?.61:.807):z>.04&&h<.84?.42:edgeBlend736((h-.66)/.202);
+     ids.setXYZW(id,pelvis,legs[+(dir<0)],0,0);
+     wts.setXYZW(id,wt,1-wt,0,0)
+    }
+    // These vertices also belong to the outer legs. Give only the
+    // panel its own side of the UV seam, keeping the leg atlas intact.
+    ids0[j]=p.count+rim.length;
+    rim.push([i,.484-.42*dir*width,.549+.077*(h-.74)-.065*z])
+   }
+  }
+  // Oriented paths go down the seat, under the seat, and up toward the fly.
+  const m=[2644,5603,5440,5602,5439,5600,6127,5599,2784];
+  for(const i of m)inside[i]=1;
+  function connect(edge,steps,flip){
+   let a=0,b=0;
+   for(const next of steps){
+    const q=edge[a],t=m[b],u=next?edge[++a]:m[++b];
+    if(flip)idx.push(t,q,u);else idx.push(q,t,u)
+   }
+  }
+  connect(left,[0,1,0,1,0,1,0,1,0,1,0,0,1,0],false);
+  connect(right,[1,0,1,0,1,0,1,0,0,1,0,1,0,1,0],true);
+ }
  const old=source.index.array;
  for(let i=0;i<old.length;i+=3){
   const a=old[i],b=old[i+1],c=old[i+2];
+  if(panel&&(inside[a]||inside[b]||inside[c]))continue;
   // Keep the old pullover out of the free edge, including on distant
   // players, where a single triangle can span several centimetres.
   if((keep[a]|keep[b]|keep[c])===1)idx.push(a,b,c)
  }
  g.setIndex(idx);g.setAttribute('cuffPigment',new T.BufferAttribute(crease,1,true));
+ if(panel){
+  // Copy every channel including the rig. Matching positions and
+  // weights keep the seam closed through all body and pose changes.
+  for(const [name,attr] of Object.entries(g.attributes)){
+   const n=attr.itemSize,src=attr.array;
+   const dst=new src.constructor(src.length+rim.length*n);
+   dst.set(src);
+   rim.forEach(([i,u,v],j)=>{
+    const offset=src.length+n*j;
+    if(name==='uv'){dst[offset]=u;dst[offset+1]=v}
+    else dst.set(src.subarray(i*n,i*n+n),offset)
+   });
+   g.setAttribute(name,new T.BufferAttribute(dst,n,attr.normalized))
+  }
+ }
  return g
 }
 // Lift the front panel on the side where the thigh rises. The original
 // skirt of the shell is below the leg pivot on this skeleton, so this
 // localised fold keeps seated and running poses out of the stitched hem.
-function hem(T,g,female,hoodie){
+function hem(T,g,female,hoodie,stock){
  const sleeve=collarRows744+(hoodie?0:430);
  const p=g.attributes.position,low=female?.868:.907;
  const lifts=[];
@@ -407,6 +531,14 @@ function hem(T,g,female,hoodie){
     offsets[i*3]=sign*flank*fold*(female?-.010+.029*rear-.007*roll:-.014+.022*rear-.003*roll);
     offsets[i*3+1]=fold*(female?.040+.016*rear+.055*flank:.041-.018*rear+.062*flank);
     offsets[i*3+2]=fold*(.013+rear*(female?-.014+.048*roll:.004+.040*roll))
+    if(stock){
+     // The wide-leg trousers sit lower than the independent bottoms.
+     // Leave a little more depth at the seat and follow the new yoke.
+     const side=flank*fold;
+     offsets[i*3]+=sign*.002*side;
+     offsets[i*3+1]-=(.013+.026*rear)*side+.016*fold*rear;
+     offsets[i*3+2]+=fold*(.012-.039*rear)
+    }
    }
   }
   lifts.push(new T.BufferAttribute(offsets,3))
@@ -581,7 +713,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const A=hoodie&&item.source!=='classic'?(await import('../wardrobe.js')).hoodiePrint734(cut,item.name,!far):cut;
  signal?.throwIfAborted?.();
  const shorts=man.parent.children.some(o=>o.userData.shorts728);
- const lined=!female&&!shorts&&['N080','N135','moon-jelly-hoodie'].includes(item.sku);
+ const lined=!shorts&&['N080','N135','moon-jelly-hoodie'].includes(item.sku);
  const sample=hoodie?pullover(T,A,item,far,female,lined):displayCity19(sku,color).getObjectByProperty('isMesh',true);
  const g=sample.geometry;
  fit(T,g,A,sk,female,arms,shorts,hoodie);
@@ -594,7 +726,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
   outer.fill(1,start+256,start+296); // centre seam
   g.setAttribute('outerHood',new T.BufferAttribute(outer,1))
  }
- hem(T,g,female,hoodie);tailor?.(g,body,hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
+ hem(T,g,female,hoodie,female&&!shorts);tailor?.(g,body,hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
  const shirt=new T.SkinnedMesh(g,sample.material);
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;
@@ -619,7 +751,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
    }
   };
  }
- const lining=underlay(T,source,female,arms,shorts,hoodie);man.geometry=lining;man.add(shirt);
+ const lining=underlay(T,source,female,arms,shorts,hoodie,sk,far);man.geometry=lining;man.add(shirt);
  const legPairs=['Left','Right'].map(s=>[bones[s+'UpLeg'],bones[s+'Leg']]);
  const axis=new T.Vector3(),hip=axis.clone(),up=axis.clone(),inv=new T.Matrix4();
  function update(step){
