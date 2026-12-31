@@ -21,8 +21,20 @@ const label=k=>k[0].toUpperCase()+k.slice(1);
 const heightInches=(body,o)=>o.stature??(body==='female'?1.70:1.80)*(1+(o.height||0)*.0015)/.0254;
 const title=(key,n)=>key==='height'?`${Math.floor(n/12)}'${n%12}"`:String(n);
 const skinTones=['#ffe3cf','#f8d2b0','#efc095','#e2aa7d','#cf9366','#b97a4e','#9c623b','#7d4a2b','#5e3520','#46271a'];
-const hairTones=['#231914','#492b1c','#785132','#996537','#be804c','#dcb470','#a8341f','#969390','#323335'];
+const hairTones=['#141010','#2b1d16','#4a2e1d','#6e4426','#9a6532','#c79a5b','#e5c98e','#f3e6c3','#a8341f','#d8d8de','#8f8f99','#ff6fb5','#3e8bff','#2fbf8a','#9b5cff','#ff8a1e'];
 const eyeTones=['#4a3020','#7b5a2a','#2b6cb0','#62b6ff','#2f855a','#8e9aa8','#1a1a1a','#9b5cff'];
+// The thumbnails come from the actual game meshes, including the two hair fits.
+const tabs=[
+ ['build','Body',1],['face','Face',7],['eyes','Eyes',8],['nose','Nose',9],
+ ['mouth','Mouth',10],['ears','Ears',11],['hair','Hair',12],['beard','Facial Hair',14],
+ ['skin','Skin',15],['colors','Colors',19]
+];
+const feature={faceShape:7,jaw:16,cheeks:17,eyes:8,eyebrows:18,nose:9,lips:10,ears:11};
+const sections={face:['faceShape','jaw','cheeks'],eyes:['eyes','eyebrows'],nose:['nose'],mouth:['lips'],ears:['ears']};
+const colorsIn={eyes:['eyeColor','browColor'],hair:['hairColor'],beard:['beardColor'],skin:['skinColor']};
+const picture=i=>`<span class="e70-picture" aria-hidden="true" style="background-position:${(i%5)*25}% ${Math.floor(i/5)*100/3}%"></span>`;
+const chips=key=>(key==='skinColor'?skinTones:key==='eyeColor'?eyeTones:hairTones).map(hex=>
+ `<button data-tone="${hex}" style="--tone:${hex}" aria-label="${hex}" title="${hex}"></button>`).join('');
 const pick=values=>values[Math.floor(Math.random()*values.length)];
 function randomLook(body,look){
  // Preserve each player's chosen stature, including pre-7.0.25 percentage heights.
@@ -31,7 +43,7 @@ function randomLook(body,look){
  for(const [k] of face)next[k]=Math.round((Math.random()+Math.random()-1)*85);
  next.hair=pick([0,1]);
  next.skinColor=pick(skinTones);next.eyeColor=pick(eyeTones);
- next.browColor=next.hairColor=pick(hairTones);
+ next.browColor=next.hairColor=pick(hairTones.slice(0,11));
  if(body==='male')next.beardColor=next.hairColor;
  return next
 }
@@ -75,18 +87,27 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
    </div>
   </div>
   <div class="e70-line" data-body aria-label="Avatar"><button value="male">Male</button><button value="female">Female</button><button value="classic">Classic</button></div>
-  <div class="e70-line" data-tabs role="group" aria-label="Appearance"><button data-tab="build">Build</button><button data-tab="face">Face</button><button data-tab="hair">Hair</button><button data-tab="colors">Colors</button></div>
+  <div class="e70-nav">
+   <button data-step="-1" aria-label="Previous feature">‹</button>
+   <div data-tabs role="group" aria-label="Appearance">
+    ${tabs.map(([key,name,n])=>`<button data-tab="${key}">${picture(n)}<span>${name}</span></button>`).join('')}
+   </div>
+   <button data-step="1" aria-label="Next feature">›</button>
+  </div>
   <div class="e70-options">
    <div data-panel="build">
-    <div class="e70-presets">${builds.map((b,i)=>`<button data-build="${i}">${b.name}</button>`).join('')}</div>
+    <div class="e70-presets">${builds.map((b,i)=>`<button data-build="${i}">${picture(i)}${b.name}</button>`).join('')}</div>
     ${dimensions.map((key,i)=>(i===3?'<h2>Fine-tune</h2>':'')+slider(key,label(key),limits[key])).join('')}
    </div>
-   <div data-panel="face" hidden>
-    ${face.map(([key,name,low,high])=>slider(key,name,[low,high])).join('')}
-   </div>
-   <div data-panel="hair" hidden><h2>Hairstyle</h2><div class="e70-line" data-hair><button value="0">Original</button><button value="1">Longer</button></div></div>
+   ${Object.entries(sections).map(([panel,keys])=>`<div data-panel="${panel}" hidden>${keys.map(key=>{
+    const [,name,low,high]=face.find(([k])=>key===k);
+    return `<div class="e70-feature">${picture(feature[key])}${slider(key,name,[low,high])}</div>`
+   }).join('')}</div>`).join('')}
+   <div data-panel="hair" hidden><div class="e70-line" data-hair><button value="0">${picture(12)}Original</button><button value="1">${picture(13)}Longer</button></div></div>
+   <div data-panel="beard" hidden></div>
+   <div data-panel="skin" hidden></div>
    <div data-panel="colors" hidden>
-    ${colors.map(([k,name])=>`<div data-color="${k}"><label>${name}<input type="color" aria-label="${name} color"></label><button>Original</button></div>`).join('')}
+    ${colors.map(([k,name])=>`<div data-color="${k}"><label>${name}<input type="color" aria-label="${name} color"></label><button data-original>Original</button><div class="e70-shades" role="group" aria-label="${name} swatches">${chips(k)}</div></div>`).join('')}
    </div>
    <p class="e70-help"></p>
   </div>
@@ -179,17 +200,44 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
   if(actor&&!document.hidden&&t-last>(light?66:33)){actor.update(Math.min(.09,(t-last)/1000),0);draw();last=t}
  }
  const observer=new ResizeObserver(size);
+ function reveal(b){
+  const bar=$('[data-tabs]'),box=bar.getBoundingClientRect(),r=b.getBoundingClientRect();
+  if(!box.width||!r.width)return;
+  if(r.left<box.left)bar.scrollLeft+=r.left-box.left-3;
+  if(r.right>box.right)bar.scrollLeft+=r.right-box.right+3
+ }
  function selectTab(key){
-  tab=key;manual=false;measuring=false;
-  for(const b of all('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+  tab=key==='beard'&&active!=='male'?'hair':key;manual=false;measuring=false;
+  for(const b of all('[data-tab]')){
+   b.hidden=b.dataset.tab==='beard'&&active!=='male';
+   b.setAttribute('aria-pressed',String(b.dataset.tab===tab))
+  }
+  // Share one control for each saved field across Colors and the individual feature.
+  for(const [k] of colors){
+   const panel=colorsIn[tab]?.includes(k)?tab:'colors';
+   $('[data-panel="'+panel+'"]').append($('[data-color="'+k+'"]'))
+  }
   for(const panel of all('[data-panel]'))panel.hidden=panel.dataset.panel!==tab||active==='classic';
+  reveal($('[data-tab="'+tab+'"]'));
   $('.e70-options').scrollTop=0;view()
+ }
+ function stepTab(dir,focus=false){
+  const list=all('[data-tab]').filter(x=>!x.hidden);
+  const i=list.findIndex(x=>x.dataset.tab===tab);
+  const next=list[(i+dir+list.length)%list.length];
+  selectTab(next.dataset.tab);if(focus)next.focus({preventScroll:true})
+ }
+ function stepShade(b,dir){
+  const list=[...b.parentElement.children],i=list.indexOf(b);
+  b.tabIndex=-1;
+  const next=list[(i+dir+list.length)%list.length];
+  next.tabIndex=0;next.focus()
  }
  function sync(){
   const o=looks[active],classic=active==='classic';
   for(const b of all('[data-body] button'))b.setAttribute('aria-pressed',String(b.value===active));
   for(const b of all('[data-hair] button'))b.setAttribute('aria-pressed',String(+b.value===o.hair));
-  zoomBar.hidden=$('[data-tabs]').hidden=$('[data-reset]').hidden=$('[data-tools]').hidden=classic;
+  zoomBar.hidden=$('.e70-nav').hidden=$('[data-reset]').hidden=$('[data-tools]').hidden=classic;
   undo.disabled=classic||!history[active].length;
   for(const b of all('[data-build]')){
    const preset=builds[b.dataset.build];
@@ -206,7 +254,12 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
   for(const [key,,base] of colors){
    const row=$('[data-color="'+key+'"]');row.hidden=key==='beardColor'&&active==='female';
    row.querySelector('input').value=o[key]||base;
-   row.querySelector('button').disabled=!o[key]
+   row.querySelector('[data-original]').disabled=!o[key];
+   const tones=[...row.querySelectorAll('[data-tone]')],selected=tones.find(b=>b.dataset.tone===o[key]);
+   for(const b of tones){
+    b.setAttribute('aria-pressed',String(b===selected));
+    b.tabIndex=b===(selected||tones[0])?0:-1
+   }
   }
   $('.e70-help').textContent=classic?'Your saved Classic outfit is safe. Change it in My Character.':'Your saved outfit stays available on Classic.';
  }
@@ -254,6 +307,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
  }
  async function load(again=false){
   const token=++seq,classic=active==='classic',o=looks[active];
+  dlg.dataset.model=active;
   clearTimeout(watch);clearTimeout(restart);pending?.abort();pending=new AbortController();
   if(actor){dispose(actor.group);actor=null}
   if(renderer)renderer.domElement.hidden=true;
@@ -313,7 +367,11 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
  for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{if(b.value!==active){finishGesture();active=b.value;load()}};
  for(const b of dlg.querySelectorAll('[data-hair] button'))b.onclick=()=>revise({...looks[active],hair:+b.value});
  retry.onclick=()=>load();
- for(const b of all('[data-tab]'))b.onclick=()=>selectTab(b.dataset.tab);
+ for(const b of all('[data-tab]')){
+  b.onclick=()=>selectTab(b.dataset.tab);
+  b.onfocus=()=>reveal(b)
+ }
+ for(const b of all('[data-step]'))b.onclick=()=>stepTab(+b.dataset.step);
  for(const b of all('[data-build]'))b.onclick=()=>{
   const o={...looks[active]},preset=builds[b.dataset.build];
   for(const key of dimensions)if(key!=='height')o[key]=preset[key];
@@ -334,7 +392,8 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
  for(const row of all('[data-color]')){
   const inp=row.querySelector('input'),k=row.dataset.color;
   inp.oninput=()=>revise({...looks[active],[k]:inp.value},inp);
-  row.querySelector('button').onclick=()=>{const next={...looks[active]};delete next[k];revise(next)}
+  row.querySelector('[data-original]').onclick=()=>{const next={...looks[active]};delete next[k];revise(next)};
+  for(const b of row.querySelectorAll('[data-tone]'))b.onclick=()=>revise({...looks[active],[k]:b.dataset.tone})
  }
  $('[data-reset]').onclick=()=>{spin=0;manual=false;revise(fresh());selectTab(tab)};
  const turnButtons=dlg.querySelectorAll('.e70-turn button');
@@ -350,6 +409,12 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
   e.preventDefault();e.stopPropagation();if(!e.repeat)undo.click()
  },{signal:cancel.signal,capture:true});
  dlg.onkeydown=e=>{
+  if(e.target.matches('[data-tab]')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();e.stopPropagation();stepTab(e.key==='ArrowRight'?1:-1,true);return
+  }
+  if(e.target.matches('[data-tone]')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();e.stopPropagation();stepShade(e.target,e.key==='ArrowRight'?1:-1);return
+  }
   if(active==='classic'||e.altKey||e.metaKey||e.ctrlKey||!['+','=','-'].includes(e.key))return;
   e.preventDefault();e.stopPropagation();adjust(e.key==='-'?1/1.3:1.3)
  };
@@ -404,13 +469,15 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
   if(index===0)return document.activeElement?.click();
   const dir=index===13||index===15?1:-1;
   const slider=document.activeElement;
+  if(slider?.matches('[data-tab]')&&index>=14)return stepTab(dir,true);
+  if(slider?.matches('[data-tone]')&&index>=14)return stepShade(slider,dir);
   if(slider?.type==='range'&&index>=14){
    const before=slider.value;
    slider.value=+before+dir*(slider===heightInput?1:5);
    if(slider.value!==before)slider.oninput();
    return
   }
-  const opts=[...dlg.querySelectorAll('button,input')].filter(x=>x.offsetHeight&&!x.disabled);
+  const opts=[...dlg.querySelectorAll('button,input')].filter(x=>x.offsetHeight&&!x.disabled&&x.tabIndex>=0);
   opts[(opts.indexOf(document.activeElement)+opts.length+dir)%opts.length]?.focus()
  }
  load();$('[data-body] [aria-pressed=true]')?.focus();requestAnimationFrame(gamepad);
