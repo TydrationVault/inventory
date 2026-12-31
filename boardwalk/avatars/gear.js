@@ -8,6 +8,7 @@ import {styleHair} from './hair.js';
 import {createFlow} from './flow.js';
 import {distantItem,distantLoom,fixedPack} from './distant.js';
 import {grips} from './grips.js';
+import {savedFrames,fitFrames} from './optics.js';
 
 const id=p=>p?p.sku+'@'+p.color:'';
 export function createGear(actor){
@@ -24,6 +25,10 @@ export function createGear(actor){
  const sockets={head:anchor,clips};
  let hair=0,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='';
  function headItem(item){
+  if(item.basic){
+   const piece=fitFrames(T,item,female,far);
+   anchor.add(piece);return piece
+  }
   const b=far?distantLoom():loom(),hat=item.slot==='hat',d=palette(item.sku,item.color);
   if(hat)hat36(b,item,d,millinery);
   else eyewear36(b,item,d);
@@ -56,7 +61,7 @@ export function createGear(actor){
    sockets.pack=load?.sockets||null
   }
  }
- function setLook({items=[],hair:cut=0}={}){
+ function setLook({items=[],hair:cut=0,wear,profile}={}){
   hair=cut===1?1:0;
   const look={},blocked=[];
   for(const row of items){
@@ -65,6 +70,7 @@ export function createGear(actor){
    const item=gearStock(row);
    if(item)look[item.slot]={...item,color:row.color||item.color}
   }
+  if(!look.glasses&&!wear?.glasses&&!items.some(i=>i?.slot==='glasses'||i?.slot==='set'))look.glasses=savedFrames(profile);
   back=look.back;keychain=look.keychain;
   if(keychain&&!back)blocked.push({...gearStatus(keychain,body,hair),fits:false,reason:'Equip a backpack first'});
   if(id(look.hat)!==priorHead){
