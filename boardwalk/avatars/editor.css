@@ -80,7 +80,7 @@
 #bwEditor70 [data-tabs] button{padding-inline:3px;border:none;background:transparent;box-shadow:none;color:#bed4df;border-radius:11px}
 #bwEditor70 [data-tabs] button[aria-pressed=true]{background:#70f6df;color:#04283b}
 #bwEditor70 .e70-slider{margin:0 0 15px;font-size:16px}
-#bwEditor70 [data-key]{height:42px}
+#bwEditor70 [data-key]{height:44px}
 #bwEditor70 .e70-bounds{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#b1c8d3}
 #bwEditor70 .e70-help{font-size:14px;padding:4px 0 12px}
 #bwEditor70 .e70-actions{position:static;flex-shrink:0;background:none;box-shadow:none}
