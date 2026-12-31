@@ -438,7 +438,7 @@ function waist(source,tag,female){
  // Dye just the remaining dark-blue cloth between the jacket fronts.
  const mat=source.clone(),dye=new T.Color(tag.color);
  const key=source.customProgramCacheKey();
- mat.customProgramCacheKey=()=>key+(female?'/belt703f':'/belt703m');
+ mat.customProgramCacheKey=()=>key+(female?'/belt703f':'/belt758m');
  mat.onBeforeCompile=(shader,renderer)=>{
   source.onBeforeCompile.call(mat,shader,renderer);
   shader.uniforms.tint703={value:dye};
@@ -451,7 +451,17 @@ function waist(source,tag,female){
     float relief=clamp(.68+tex.b*7.3,.66,1.28);
     ${female?`relief=mix(.96,relief,smoothstep(.853,.94,seam703.y));`:''}
     diffuseColor.rgb=mix(tex,tint703*relief,navy);
-   }`)
+   }${female?'':`
+   // With other pants on, the torn hem of his first jeans is all that shows
+   // inside the white shoe. Finish it as the shoe's own padded lining. The
+   // olive heel and sole keep their color, and the full jeans never use this.
+   if(seam703.y>.070 && seam703.y<.150){
+    vec3 tex=diffuseColor.rgb;
+    float light=dot(tex,vec3(.333));
+    float olive=smoothstep(.012,.024,tex.g-tex.b)*step(tex.b,tex.r);
+    float torn=(1.-smoothstep(.20,.34,light))*(1.-olive)*smoothstep(.070,.078,seam703.y);
+    diffuseColor.rgb=mix(tex,vec3(.46,.445,.415)*(.93+.5*light),torn);
+   }`}`)
  };
  return mat
 }

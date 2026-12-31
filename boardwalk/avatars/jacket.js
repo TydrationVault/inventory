@@ -113,6 +113,40 @@ function cap744(P,W,female,hoodie){
   }
  }
 }
+// Fit the stripe artwork after sculpting the folds. A row in the cut
+// can rise or fall several centimetres between adjacent vertices. Its
+// row number therefore cannot tell us how far the cloth runs down the
+// arm. Lay the ink perpendicular to the dressed forearm in bind space.
+function forearmInk(g,uv,side,lunar){
+ const p=g.attributes.position,base=collarRows744+side*sleeveCount744;
+ function center(row){
+  const out=[0,0,0];
+  for(let k=base+row*32;k<base+(row+1)*32;k++){
+   out[0]+=p.getX(k)/32;out[1]+=p.getY(k)/32;out[2]+=p.getZ(k)/32
+  }
+  return out
+ }
+ const start=center(17),end=center(26);
+ const x=end[0]-start[0],y=end[1]-start[1],z=end[2]-start[2];
+ const range=x*x+y*y+z*z;
+ if(range<1e-8)return;
+ for(let row=9;row<32;row++){
+  const blend=smooth((row-9)/4);
+  for(let j=0;j<32;j++){
+   const k=base+row*32+j,t=((p.getX(k)-start[0])*x+(p.getY(k)-start[1])*y+(p.getZ(k)-start[2])*z)/range;
+   const d=uv.getY(k)*256;
+   // Below the wrist the cuff turns inward. Finish the fifth chevron
+   // above the fold and leave the underside in the unprinted fabric.
+   const target=lunar?(row>=27?204+Math.min(2,row-27):157+34*t):Math.min(200,157+31*t);
+   const v=d+(target-d)*blend;
+   // Use two half-circumferences so the V keeps its straight sides
+   // across the folded sleeve. The smock uses solid bands here.
+   const wave=Math.abs((j+4)%32-16)/8-1;
+   const u=lunar?(side?224:32)+24*wave:uv.getX(k)*256;
+   uv.setXY(k,u/256,v/256)
+  }
+ }
+}
 // The front graphic and both sleeve prints share a texture atlas. Flat
 // projection in X assigned the inner arm to the torso, cutting the cuff
 // stripes when the arm turned. Wrap each print around its own sleeve.
@@ -158,6 +192,7 @@ function sleeves744(g,item){
    uv.setXY(i,u/256,v+(level-v)*wrap*.95)
   }
  }
+ if(lunar||smock)for(let side=0;side<2;side++)forearmInk(g,uv,side,lunar);
  g.setAttribute('uv',uv)
 }
 
@@ -418,12 +453,29 @@ function bentPanel745(shader,rest){
   }
  `)
 }
+const lunarInks=new WeakMap();
+function lunarInk(image){
+ const cached=lunarInks.get(image);
+ if(cached)return cached;
+ // The torso hem was printed across the final two sleeve chevrons.
+ // Recover those strips from the identical earlier repeat of the
+ // original ink. Keep the shared shop atlas and torso untouched.
+ const tile=document.createElement('canvas'),scale=image.width/256;
+ tile.width=image.width;tile.height=image.height;
+ const ctx=tile.getContext('2d');
+ ctx.drawImage(image,0,0);
+ for(const x of [0,192])for(const y of [188,196]){
+  ctx.drawImage(image,x*scale,(y-26)*scale,64*scale,4*scale,x*scale,y*scale,64*scale,4*scale)
+ }
+ lunarInks.set(image,tile);
+ return tile
+}
 function pullover(T,A,item,far){
  const geometry=new T.BufferGeometry();
  geometry.setAttribute('position',new T.BufferAttribute(A.pos,3));
  geometry.setAttribute('uv',new T.BufferAttribute(A.uv,2));
  geometry.setIndex(new T.BufferAttribute(A.idx,1));
- const texture=new T.Texture(A.img);
+ const texture=new T.Texture(item.sku==='moon-jelly-hoodie'?lunarInk(A.img):A.img);
  texture.flipY=false;texture.anisotropy=4;texture.needsUpdate=true;
  const V=(x=1,y=1,z=1)=>new T.Vector3(x,y,z);
  const pigment=hex=>item.source==='classic'?V(...hex.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255)):V();
