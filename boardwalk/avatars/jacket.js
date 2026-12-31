@@ -79,7 +79,8 @@ function drape(p,sleeve){
  return 1+Math.min(.078,.026*(crease+depth))-shoulderShade-(1-sleeve)*(placket+collar+hood)-seam
 }
 
-function fit(T,g,A,sk,female,arms){
+function fit(T,g,A,sk,female,arms,shorts){
+ const pelvis=sk.bones.findIndex(b=>b.name==='Hips');
  const old=A.pos,n=old.length/3;
  const names=A.joints.map(i=>A.names[i]),map={Spine:'Spine02',Spine1:'Spine01',Spine2:'Spine'};
  const id=names.map(name=>sk.bones.findIndex(b=>b.name===(map[name]||name)));
@@ -142,6 +143,13 @@ function fit(T,g,A,sk,female,arms){
    const inner=smooth((y-1.369)/.060)*(1-smooth((y-1.492)/.044))
      *(1-smooth((Math.abs(x)-.052)/.061))*(1-smooth((z-.073)/.041));
    q.z-=.035*inner
+  }
+  // Keep the rear casing over the shorts waistband when the lower back
+  // bends away from the pelvis. Preserve the free drape above the waist.
+  if(female&&shorts&&!amount&&q.y<1.118&&q.z<0){
+   const tuck=smooth((1.118-q.y)/.168)*smooth(-q.z/.054);
+   for(let k=j;k<j+3;k++)weights[k]*=1-tuck;
+   joints[j+3]=pelvis;weights[j+3]=tuck
   }
   q.toArray(positions,i*3)
  }
@@ -258,7 +266,8 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const A=catalogCut35('top',row.cut,row),display=displayCity19(sku,color);
  const sample=display.getObjectByProperty('isMesh',true);
  const g=sample.geometry;
- fit(T,g,A,sk,female,arms);hem(T,g,female);tailor?.(g,body,sku);
+ const shorts=man.parent.children.some(o=>o.userData.shorts728);
+ fit(T,g,A,sk,female,arms,shorts);hem(T,g,female);tailor?.(g,body,sku);
  const shirt=new T.SkinnedMesh(g,sample.material);
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;
@@ -280,7 +289,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
    textileRelief(shader,true)
   }
  };
- const lining=underlay(T,source,female,arms,man.parent.children.some(o=>o.userData.shorts728));man.geometry=lining;man.add(shirt);
+ const lining=underlay(T,source,female,arms,shorts);man.geometry=lining;man.add(shirt);
  const legPairs=['Left','Right'].map(s=>[bones[s+'UpLeg'],bones[s+'Leg']]);
  const axis=new T.Vector3(),hip=axis.clone(),inv=new T.Matrix4();
  function update(){

@@ -85,9 +85,13 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
    const img=node("img");img.alt="";img.draggable=false;img.onerror=()=>img.remove();
    img.src="boardwalk/avatars/"+body+"/portrait.webp";b.prepend(img);return b
   });
-  options.append(...choices);form.append(options);
-  return ()=>({body:selected,hair:prior?.body===selected&&prior.hair===1?1:0,
-   shoulders:prior?.body===selected&&Number.isFinite(prior.shoulders)?prior.shoulders:0})
+  const draft=window.bw70.signupDraft();
+  const customize=button("Customize my avatar",()=>draft.customize(customize,selected,body=>{
+   choices[body==="female"?1:0].click()
+  }));
+  customize.style.gridColumn="1/-1";customize.style.minHeight="44px";
+  options.append(...choices,customize);form.append(options);
+  return ()=>draft.get(selected)
  }
  function account(mode="auto",after){
   if(busy)return;

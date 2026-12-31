@@ -2,7 +2,7 @@ import { sculptEyes731 } from './eyes731.js';
 // Body shapes for both authored skins. All dimensions are in metres in the
 // supplied GLB bind space. Shape state is private to the rendered actor.
 const preset=(name,build,muscle,chest=0,arms=0,waist=0,hips=0,legs=0,shoulders=0,height=0)=>
- Object.freeze({name,build,muscle,height,shoulders,chest,arms,waist,hips,legs});
+ Object.freeze({name,build,muscle,height,shoulders,chest,arms,waist,hips,legs,glutes:0});
 export const builds=Object.freeze([
  preset('Slim',-100,-12,-14,-8,-8,-10,-13,-21),
  preset('Average',0,0),
@@ -33,7 +33,7 @@ function statureScale(body,spec,legacy){
 }
 function fields(body,spec){
  const female=body==='female',n=k=>clamp(Math.round(+spec[k]||0)/100);
- const b=n('build'),m=n('muscle'),s=n('shoulders'),w=n('waist'),h=n('hips'),c=n('chest'),l=n('legs'),a=n('arms');
+ const b=n('build'),m=n('muscle'),s=n('shoulders'),w=n('waist'),h=n('hips'),glutes=n('glutes'),c=n('chest'),l=n('legs'),a=n('arms');
  const strong=Math.max(0,m),soft=Math.max(0,-m),full=Math.max(0,b),lean=Math.max(0,-b),bulk=full-.74*lean;
  const waist=clamp(.26*bulk-.043*strong+.027*soft+.162*w,-.294,.365);
  const chest=clamp(.154*bulk+.061*m+.13*c,-.252,.235);
@@ -56,9 +56,9 @@ function fields(body,spec){
  const eyeShape=n('eyeShape'),eyeSize=n('eyeSize'),eyeAngle=n('eyeAngle'),eyelids=n('eyelids'),browShape=n('browShape'),browThickness=n('browThickness');
  const orbit=!!(eyeShape||eyeSize||eyeAngle||eyelids||browShape||browThickness);
  const faceActive=!!(orbit||detail730||faceShape||jaw||cheeks||nose||eyes||eyebrows||lips||ears);
- const key=[b,m,c,a,w,h,l,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness].join(',');
- return {female,orbit,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness,detail730,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,faceActive,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
-  scale:statureScale(body,spec,1+n('height')*.15),armOffset:outward-stride,key,neutral:!faceActive&&!b&&!m&&!c&&!a&&!w&&!h&&!l}
+ const key=[b,m,c,a,w,h,l,glutes,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness].join(',');
+ return {female,glutes,orbit,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness,detail730,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,faceActive,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
+  scale:statureScale(body,spec,1+n('height')*.15),armOffset:outward-stride,key,neutral:!glutes&&!faceActive&&!b&&!m&&!c&&!a&&!w&&!h&&!l}
 }
 
 // The sleeves follow the rest rig from the deltoid through the bent elbow
@@ -321,6 +321,20 @@ function project(q,p,x,y,z){
   const trunkZ=(torsoZ+front*center*(belly*stomach+pec*chest)-back*pec*.006*p.strong)*(1-neck);
   const t=ramp(y,.848,.973);
   dx=mix(dx,trunkX,t);dy=trunkY;dz=mix(dz,trunkZ,t)
+ }
+ // A local change in projection through the back of the seat. Taper into
+ // the upper thigh and the waist, keeping the centre seam and outer hips.
+ // The fitted layers use this same bind-space field and normal derivative.
+ if(p.glutes&&y>.675&&y<1.080&&z<-.022&&ax<.23){
+  const arc=hill(y,.695,f?.886:.889,f?1.067:1.069);
+  const outer=1-ramp(ax,f?.108:.096,f?.224:.211);
+  const rear=ramp(-z,.022,.133);
+  const rise=.75+.25*hill(ax,.002,f?.074:.068,.154);
+  const g=p.glutes*arc*outer*rear;
+  const fullness=1+.13*p.hip+.06*p.leg;
+  dz-=g*rise*fullness*(g>0?(f?.041:.039):.021);
+  dy+=g*.006*hill(y,.695,.824,1.003);
+  dx+=g*.006*hill(ax,.014,.114,.222)
  }
  // Face and neck. Keep the brow, eyes, mouth and hairlines invariant.
  const jaw=f?1.468:1.574;

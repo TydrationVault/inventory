@@ -3,7 +3,7 @@ import * as T from '../three.js?v=18a1fb25';
 import {person,dispose} from './scene703.js';
 import {builds} from './builds.js';
 import {detailKeys} from './skin-detail.js';
-const dimensions=['build','muscle','height','shoulders','chest','arms','waist','hips','legs'];
+const dimensions=['build','muscle','height','shoulders','chest','arms','waist','hips','glutes','legs'];
 const face=[
  ['faceShape','Face shape','Rounder','Longer'],
  ['forehead','Forehead','Sloped','Upright'],
@@ -34,8 +34,8 @@ const colors=[
  ['skinColor','Skin','#db9c78'],['hairColor','Hair','#51332a'],['browColor','Eyebrows','#4d3028'],
  ['beardColor','Beard','#4a3129'],['eyeColor','Eyes','#574337']
 ];
-const limits={build:['Slim','Full'],muscle:['Soft','Strong'],height:["4'0\"","6'5\""]};
-const label=k=>k[0].toUpperCase()+k.slice(1);
+const limits={glutes:['Less round','More round'],build:['Slim','Full'],muscle:['Soft','Strong'],height:["4'0\"","6'5\""]};
+const label=k=>k==='glutes'?'Glute size':k[0].toUpperCase()+k.slice(1);
 const heightInches=(body,o)=>o.stature??(body==='female'?1.70:1.80)*(1+(o.height||0)*.0015)/.0254;
 const title=(key,n)=>key==='height'?`${Math.floor(n/12)}'${n%12}"`:String(n);
 const skinTones=['#ffe3cf','#f8d2b0','#efc095','#e2aa7d','#cf9366','#b97a4e','#9c623b','#7d4a2b','#5e3520','#46271a'];
@@ -89,7 +89,7 @@ function slider(key,name,[low,high]=[]){
  return `<label class="e70-slider">${name} <output></output><input data-key="${key}" type="range" min="${key==='height'?48:detailKeys.includes(key)?0:-100}" step="1" max="${key==='height'?77:100}" aria-label="${name}"${low?' aria-describedby="bounds70-'+key+'"':''}>${ends}</label>`
 }
 let current;
-export function edit({body,avatar,city17,wear,save,light,deadzone}){
+export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false}){
  if(current)return current;
  const dlg=document.createElement('dialog'),cancel=new AbortController();
  dlg.id='bwEditor70';dlg.setAttribute('aria-labelledby','editTitle70');dlg.setAttribute('aria-modal','true');
@@ -151,6 +151,10 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
  const stage=$('.e70-stage'),img=$('img'),status=$('[role=status]'),retry=$('[data-retry]'),apply=$('[data-save]');
  // A zero here explicitly clears this detail. Older editors omit these fields.
  const fresh=()=>({hair:0,...Object.fromEntries([...dimensions,...face.map(([key])=>key),...detailKeys].map(k=>[k,0]))});
+ if(signup){
+  $('[data-body] [value=classic]').remove();
+  apply.textContent='Use this look'
+ }
  const spec=avatar.island70,looks={male:fresh(),female:fresh(),classic:{}};
  const history={male:[],female:[]},undo=$('[data-undo]');
  let editing=null;
@@ -243,7 +247,19 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
   if(r.left<box.left)bar.scrollLeft+=r.left-box.left-3;
   if(r.right>box.right)bar.scrollLeft+=r.right-box.right+3
  }
+ // Present the contour from just behind profile only when the default front view is still in use.
+ let autoProfile=false;
+ function profileView(){
+  if(!manual&&Math.abs(Math.cos(spin)-1)<.01){
+   spin=1.98;autoProfile=true;draw()
+  }
+ }
+ $('[data-key=glutes]').onfocus=profileView;
  function selectTab(key){
+  if(autoProfile&&key!=='build'){
+   if(spin===1.98)spin=0;
+   autoProfile=false
+  }
   tab=key==='beard'&&active!=='male'?'hair':key;manual=false;measuring=false;
   for(const b of all('[data-tab]')){
    b.hidden=b.dataset.tab==='beard'&&active!=='male';
@@ -417,6 +433,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
  };
  for(const s of all('[data-key]'))s.oninput=e=>{
   const o={...looks[active]},k=s.dataset.key;
+  if(k==='glutes'&&e)profileView();
   measuring=k==='height';
   if(measuring){manual=false;o.stature=+s.value;delete o.height}
   else o[k]=+s.value;
