@@ -553,7 +553,7 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber){
 // leaving invalid offsets for every vertex. Read the coefficients
 // from a typed table and keep the original double precision.
 const liftTable64=new Float64Array([.041,.018,.062,.040,.016,.055]);
-function hem(T,g,female,hoodie,stock,bomber){
+function hem(T,g,female,hoodie,stock,bomber,boardPanel){
  const sleeve=collarRows744+(hoodie?0:430);
  const p=g.attributes.position,low=female?.868:.907;
  const lifts=[];
@@ -595,6 +595,19 @@ function hem(T,g,female,hoodie,stock,bomber){
      offsets[i*3+2]-=.030*seat
     }
    }
+  }
+  lifts.push(new T.BufferAttribute(offsets,3))
+ }
+ if(boardPanel){
+  // Free the lower front from the folded leg and settle the back
+  // ribbing outside the printed waistband. Keep this a separate fold
+  // so that high steps and jumps use their original hem.
+  const offsets=new Float32Array(p.count*3);
+  for(let i=0;i<sleeve;i++){
+   const y=p.getY(i),z=p.getZ(i),arc=smooth((1.15-y)/.234);
+   const front=smooth((z+.032)/.105),back=smooth((-.025-z)/.084);
+   offsets[i*3+1]=arc*(.023*front-.006*back);
+   offsets[i*3+2]=arc*(.004*front-.018*back)
   }
   lifts.push(new T.BufferAttribute(offsets,3))
  }
@@ -815,7 +828,8 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
   outer.fill(1,start+256,start+296); // centre seam
   g.setAttribute('outerHood',new T.BufferAttribute(outer,1))
  }
- hem(T,g,female,hoodie,female&&!shorts,bomber);tailor?.(g,body,hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
+ const boardPanel=female&&hoodie&&man.parent.children.some(o=>o.userData.shorts728&&['N083','N087','N010'].includes(o.name));
+ hem(T,g,female,hoodie,female&&!shorts,bomber,boardPanel);tailor?.(g,body,hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
  const shirt=new T.SkinnedMesh(g,sample.material);
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;
@@ -855,6 +869,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const axis=new T.Vector3(),hip=axis.clone(),up=axis.clone(),inv=new T.Matrix4();
  function update(step){
   sample.glow?.(step);
+  if(boardPanel)shirt.morphTargetInfluences[4]=step.action==='sit'?smooth((step.progress-.23)/.63):Math.max(0,shirt.morphTargetInfluences[4]-step.dt/.155);
   inv.copy(man.matrixWorld).invert();
   up.setFromMatrixPosition(bones.Spine01.matrixWorld).sub(hip.setFromMatrixPosition(bones.Hips.matrixWorld)).normalize();
   for(let i=0;i<2;i++){

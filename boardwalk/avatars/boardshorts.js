@@ -358,7 +358,21 @@ function sharedFit(man,source,female,shod,data,tailor,item,A){
 // relative to the waistband. Preserve the cloth volume around each
 // hinge after linear blend skinning. Reuse the current bone transforms,
 // never move the limb, feet or registered pose.
-function bend745(shader,long,female){
+function bend745(shader,long,female,printedSeat){
+ // The 534-vertex shorts expose more of the waistband when folded.
+ // Ease the artwork up to the woven trim as the panel opens.
+ if(printedSeat)shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
+  #include <uv_vertex>
+  #ifdef USE_MAP
+  if(gathering>0.){
+   float y=cut703.y;
+   float opened=${printedSeat==='N010'?'max(24.,vMapUv.y*256.)':'(y<.851?64.+(.765-y)*283.:39.662+(.851-y)*47.)'};
+   if(gl_VertexID>=506)opened=${printedSeat==='N010'?'(gl_VertexID<520?21.:19.)':'(gl_VertexID<520?28.:26.)'};
+   vMapUv.y=mix(vMapUv.y,opened/256.,gathering);
+  }
+  #endif`);
+
+ if(printedSeat)shader.vertexShader='uniform float gathering;\n'+shader.vertexShader;
  shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',`
   #include <skinning_vertex>
   #ifdef USE_SKINNING
@@ -375,11 +389,32 @@ function bend745(shader,long,female){
     float dz=position.z+${female?'.016':'.031'};
     float dy=position.y-${female?'.896':'.871'};
     vec3 front=X[2];
+    ${printedSeat?'vec3 seatBase=transformed;':''}
     transformed+=arc*(front*mix(.043-.27*dy,.040,outer)+a*(.056+.38*dz+.060*outer*(1.-smoothstep(.01,.102,abs(dz)))));
     // Place the recovered leg in front of the side seam and tuck
     // the rear edge under the waistband rather than a hanging loop.
     float seat=(1.-smoothstep(.50,.94,t))*smoothstep(.08,.29,t);
     transformed+=fold*outer*seat*(-.020*X[0]*sign(cut703.x)+front*.028);
+    ${printedSeat?`
+    if(gathering>0.){
+     // Open the folded side panel through the hip. The rows move along
+     // a curved path from waistband to thigh instead of turning inside out.
+     float tail=1.-smoothstep(-.115,-.009,dz);
+     float lift=mix(.056+.38*dz,.049+.36*max(0.,dz),outer);
+     float mid=smoothstep(.020,.110,abs(cut703.x))*(1.-smoothstep(-.025,.083,dz));
+     vec3 side=X[0]*sign(cut703.x);
+     vec3 liftSeat=arc*(front*(mix(.043-.27*dy,.020,outer)-.035*tail)+a*(lift+.050*tail)-side*.008*outer);
+     liftSeat+=mid*arc*(a*(.49*dz+.010*smoothstep(.42,.89,t))-front*.49*dy);
+     // Compress the waistband underneath the top. Keep the edge of
+     // the tucked leg clear where the other knee crosses it.
+     float high=1.-smoothstep(.941,1.06,h);
+     float rise=(.23+.77*smoothstep(-.103,-.003,dz))*(1.-.82*smoothstep(.037,.119,dz));
+     float band=fold*smoothstep(.841,.977,h);
+     liftSeat+=band*(a*(.025+.058*high)*rise-front*dz*.11-X[0]*position.x*.079);
+     float press=smoothstep(-.35,.19,dot(front,b))*(1.-smoothstep(.005,.097,dz))*smoothstep(.02,.174,abs(cut703.x));
+     liftSeat+=arc*press*(side*.013-a*.012+front*.018);
+     transformed=mix(transformed,seatBase+liftSeat,gathering);
+    }`:''}
     float saddle=smoothstep(.734,.806,h)*(1.-smoothstep(.006,.126,abs(cut703.x)))*(1.-smoothstep(.808,.997,h));
     transformed+=fold*saddle*(a*.074+front*.049*(1.-smoothstep(-.117,-.022,cut703.z)));
     // Deep flexion pulls the shared crotch seam inward. Its midpoint
@@ -480,7 +515,7 @@ function textile(shared,item,female,far){
      diffuseColor.rgb+=vec3(.13,.084,.045)*stitches*seen*.64;
     }`)
   }
-  bend745(shader,!!item.cut,female);
+  bend745(shader,!!item.cut,female,mat.uniforms.gathering&&item.sku);
   if(!far)textileRelief(shader,false,item)
  };
  mat.customProgramCacheKey=()=> 'island-tide703/'+Number(far)+'/'+Number(female)+'/'+Number(city)+'/'+(item.cut||'shorts')+'/'+item.sku+'/'+Number(!!item.dye);
@@ -570,6 +605,7 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
   // Compress the soft rear surface toward the shin only in that pose.
   // Keep both joints, the exposed shin and the ankle in their original places.
   if(!item.cut){
+   if(shared.cloth.attributes.position.count===534&&['N010','N083','N087'].includes(item.sku))mat.uniforms.gathering={value:0};
    const seat=mat.uniforms.seated62={value:0};
    const program=()=>female?'short-seated63/f':'short-seated63/m';
    const shapeCalf=shader=>{
@@ -611,7 +647,9 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
   shirt=waist(material,item.dye?{color:item.dye}:tag,female);
   man.material=shirt;man.geometry=shared.mask;
   const calm=item.glow&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  function update({time=0,speed=0,action,dt=0}={}){
+  function update({time=0,speed=0,action,progress=0,dt=0}={}){
+   const ink=mat.uniforms.gathering;
+   if(ink)ink.value=action==='sit'?smooth(progress,.23,.86):Math.max(0,ink.value-dt/.155);
    const seat=mat.uniforms.seated62;
    // Fade out across the pose transition, even on an interrupted sit.
    if(seat)seat.value=action==='sit'?1:Math.max(0,seat.value-dt/.155);
