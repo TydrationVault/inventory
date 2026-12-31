@@ -2228,7 +2228,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     notice173(back?'Race interrupted. Back at pickup with the same rental.':'Race interrupted. Try again at the start.')
    },onRaceSync:(error,phase='resync')=>reportFault713('atv',error,phase)});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena,discover22:newBadges20.indoor,viewport22:()=>[width,height]});
-  vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});
+  vaultStation=vaultStage({scene,cam,m,prefs,signal,onFault:reportFault713,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});
   watch518=watchPlayers({root,cam,others,signal,owner:showOwner518,authorize:owner173,freeze:freeze518,notice:notice173,
    arena:facade516,publicActor:a=>!room&&present(a)&&(!window.hall516?.inside||facade516.hasVisitor(a.id)),
    available:ringside=>!dead&&(window.hall516?.inside?ringside:!hostPaused)&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&

@@ -141,6 +141,10 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
    <div data-panel="build">
     <div class="e70-presets">${builds.map((b,i)=>`<button data-build="${i}">${picture(i)}${b.name}</button>`).join('')}</div>
     ${dimensions.map((key,i)=>(i===3?'<h2>Fine-tune</h2>':'')+slider(key,label(key),limits[key])).join('')}
+    <h2 id="voiceTitle70" style="line-height:1.2;margin-bottom:3px">Character voice</h2>
+    <div class="e70-line" role="group" aria-labelledby="voiceTitle70">
+     <button data-voice="auto">Match body</button><button data-voice="male">Male</button><button data-voice="female">Female</button>
+    </div>
    </div>
    ${Object.entries(sections).map(([panel,keys])=>`<div data-panel="${panel}" hidden>${panel==='ears'?`<div class="e70-presets" role="group" aria-label="Ear type" style="grid-template-columns:repeat(auto-fit,minmax(min(86px,100%),1fr))">
     ${earTypes.map((type,i)=>`<button data-ear="${type}"><span class="e70-picture" aria-hidden="true" style="background-size:500% 100%;background-position:${25*i}% 50%"></span>${label(type)}</button>`).join('')}
@@ -169,12 +173,14 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  const $=s=>dlg.querySelector(s),all=s=>[...dlg.querySelectorAll(s)];
  const stage=$('.e70-stage'),img=$('img'),status=$('[role=status]'),retry=$('[data-retry]'),apply=$('[data-save]');
  // A zero here explicitly clears this detail. Older editors omit these fields.
- const fresh=()=>({hair:0,earType:'default',...Object.fromEntries([...dimensions,...face.map(([key])=>key),...detailKeys].map(k=>[k,0]))});
+ const fresh=()=>({hair:0,earType:'default',voice22:'auto',...Object.fromEntries([...dimensions,...face.map(([key])=>key),...detailKeys].map(k=>[k,0]))});
  if(signup){
   $('[data-body] [value=classic]').remove();
   apply.textContent='Use this look'
  }
- const spec=avatar.island70,looks={male:{...fresh(),facial:'beard'},female:fresh(),classic:{}};
+ // The voice is shared with Classic and stored on the profile avatar, outside island70.
+ const voice22=['male','female'].includes(avatar.voice22)?avatar.voice22:'auto';
+ const spec=avatar.island70,looks={male:{...fresh(),facial:'beard',voice22},female:{...fresh(),voice22},classic:{}};
  const history={male:[],female:[]},undo=$('[data-undo]');
  let editing=null;
  let tab='build',pending,watch,restart,dirty=0;
@@ -333,6 +339,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  function sync(){
   const o=looks[active],classic=active==='classic';
   for(const b of all('[data-body] button'))b.setAttribute('aria-pressed',String(b.value===active));
+  for(const b of all('[data-voice]'))b.setAttribute('aria-pressed',String(b.dataset.voice===o.voice22));
   for(const b of all('[data-ear]'))b.setAttribute('aria-pressed',String(b.dataset.ear===o.earType));
   for(const b of all('[data-facial]'))b.setAttribute('aria-pressed',String(b.dataset.facial===o.facial));
   for(const b of all('[data-hair] button'))b.setAttribute('aria-pressed',String(+b.value===o.hair));
@@ -424,7 +431,10 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
   const same=()=>!finished&&token===seq;
   const look={...avatar,wear,city17,edit705:true,light70:light};
   delete look.island70;
-  if(!classic)look.island70={...o,body:active};
+  if(!classic){
+   const {voice22,...appearance}=o;
+   look.voice22=voice22;look.island70={...appearance,body:active}
+  }
   watch=setTimeout(()=>{
    if(!same()||actor)return;
    retry.hidden=false;status.textContent='Still loading. Retrying automatically.';
@@ -469,11 +479,15 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  apply.onclick=async()=>{
   if(saving)return;
   saving=true;dlg.inert=true;status.textContent='Saving…';
-  try{await save({...looks[active],body:active});end(true)}
+  const choice={...looks[active],body:active};
+  // Avoid writing a stale preference when only the appearance changed.
+  if(choice.voice22===voice22)delete choice.voice22;
+  try{await save(choice);end(true)}
   catch{saving=false;dlg.inert=false;status.textContent='Couldn’t save. Check your connection and try again.'}
  };
  for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{if(b.value!==active){finishGesture();active=b.value;load()}};
  for(const b of dlg.querySelectorAll('[data-hair] button'))b.onclick=()=>revise({...looks[active],hair:+b.value});
+ for(const b of all('[data-voice]'))b.onclick=()=>revise({...looks[active],voice22:b.dataset.voice});
  for(const b of all('[data-ear]'))b.onclick=()=>revise({...looks[active],earType:b.dataset.ear});
  for(const b of all('[data-facial]'))b.onclick=()=>revise({...looks[active],facial:b.dataset.facial});
  retry.onclick=()=>load();

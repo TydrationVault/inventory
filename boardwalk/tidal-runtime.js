@@ -163,7 +163,7 @@ export function tidalRush(o){
  const preview={},previewEvents=[],previewTarget={},slope={};
  let heading=0,face=0,height=0,expire=0,near=false,lastWarm=0,airAge=0,fallAge=0;
  let boardAt39=0,ascent=0,climb=0,fallCarry=0;
- const board=records(scene,signal),ladder={mix:0,step:0};
+ const board=records(scene,signal,o.onFault),ladder={mix:0,step:0};
  let show=null,rankTier=0,hints='',toCloset=false,veil=null;
  signal.addEventListener('abort',()=>{show?.dispose();veil?.remove()},{once:true});
  function bindings(){
@@ -450,7 +450,10 @@ export function tidalRush(o){
    r=createRunner(tier);seed=msg.seed;limit=LIMITS[tier];
    ascent=msg.ascent;start=performance.now()+ascent;
    tick=0;batch=[];expire=0;airAge=0;fallCarry=0;pressed=false;
-   if(entry38==='rush')safely(()=>window.BWPass38?.refresh?.());
+   if(entry38==='rush'){
+    const failed=error=>{if(!signal.aborted)safely(()=>o.onFault?.('rush',error,'pass'))};
+    try{Promise.resolve(window.BWPass38?.refresh?.()).catch(failed)}catch(error){failed(error)}
+   }
    steer=tilt=lastTurn=0;heading=face=Math.PI/2;climb=0;
    if(retry721){
     retry721='';ladder.mix=0;climb=1;heading=face=START.yaw;height=r.y;

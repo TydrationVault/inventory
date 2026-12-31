@@ -725,7 +725,7 @@ export async function createAvatar(avatar,signal){
    seat.multiply(sockets709.get(b)||socket709(name,b));
   return seat.toArray()
  }
- const actor={group,bones,man,dispose,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:avatar.voice22||body,update,far70:far,
+ const actor={group,bones,man,dispose,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
   setBody(next){
    if(!shape.set(next))return false;
    sockets709.clear();tint?.set(next);pinna?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);

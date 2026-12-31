@@ -10,7 +10,10 @@ export function raceTime(ticks){
  const c=Math.round(ticks*100/HZ);
  return Math.floor(c/6000)+':'+String(Math.floor(c/100)%60).padStart(2,'0')+'.'+String(c%100).padStart(2,'0')
 }
-export function records(scene,signal){
+export function records(scene,signal,onFault){
+ function report(error){
+  if(!signal.aborted)try{onFault?.('rush',error,'ranks')}catch{}
+ }
  // The ranking feed updates one mipmapped canvas only on a change.
  const {x,y,z,w,h}=raceBoard;
  const c=document.createElement('canvas');c.width=2048;c.height=1200;
@@ -76,13 +79,21 @@ export function records(scene,signal){
   if(busy){if(fresh)again=true;return busy}
   if(signal.aborted||!globalThis.bwRushRanks6816||!fresh&&performance.now()<next)return;
   next=performance.now()+60000;
-  busy=(async()=>{
-   try{
-    const data=await globalThis.bwRushRanks6816();
-    if(!signal.aborted&&(JSON.stringify(data)!==JSON.stringify(rows)||failed)){rows=data;failed=false;paint()}
-   }catch{if(!signal.aborted&&!failed){failed=true;paint()}}
-   finally{busy=null;if(again&&!signal.aborted){again=false;load(true)}}
-  })();return busy
+  // Keep the last usable board. A damaged row or a lost 2D canvas
+  // must not abort a run, its ceremony or a later run on the same page.
+  busy=Promise.resolve().then(async()=>{
+   if(signal.aborted)return;
+   const data=await globalThis.bwRushRanks6816();
+   if(signal.aborted)return;
+   if(!Array.isArray(data)||data.some(row=>!Number.isInteger(row?.tier)||typeof row.name!=='string'||!Number.isFinite(Number(row.ticks))))
+    throw new TypeError('Invalid time entry');
+   if(JSON.stringify(data)!==JSON.stringify(rows)||failed){rows=data;failed=false;paint()}
+  }).catch(error=>{
+   if(signal.aborted)return;
+   report(error);
+   if(!failed){failed=true;try{paint()}catch(e){report(e)}}
+  }).finally(()=>{busy=null;if(again&&!signal.aborted){again=false;load(true)}});
+  return busy
  }
  function fill(el,tier){
   const rank=el.querySelector('.ranks16');
@@ -97,7 +108,10 @@ export function records(scene,signal){
   }
   if(!rank.children.length)rank.textContent=failed?'Couldn’t load times. Try again shortly.':rows?'Be the first to finish on '+modes[tier]+'.':'Loading times…'
  }
- return {load,fill}
+ return {load,fill(el,tier){
+  if(signal.aborted)return;
+  try{fill(el,tier)}catch(error){report(error)}
+ }}
 }
 function cupGeometry(){
  const vertices=[],index=[],colors=[];

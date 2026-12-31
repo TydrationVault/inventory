@@ -208,7 +208,19 @@ function fireworks(parent,n){
  }
 }
 
-export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
+export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
+ // Only the preview lives here. The room owns the prize independently.
+ const guard737=(phase,fn)=>function(...args){
+  if(signal.aborted)return;
+  try{return fn.apply(this,args)}
+  catch(error){
+   try{onFault?.('mission',error,'vault_'+phase)}catch{}
+   if(phase==='camera'){
+    focused=menu=offset=false;blend=side=0;
+    try{cam.clearViewOffset()}catch{}
+   }
+  }
+ };
  const root=group(scene);root.name='Vault Station';
  const kit=scene[Symbol.for('boardwalk.shoreKit')]||coastalKit(scene,signal);
  const api=globalThis.TyVaultFullscreen;
@@ -299,13 +311,13 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
    const url=new URL(src,document.baseURI);
    if(url.origin!==location.origin&&!['blob:','data:'].includes(url.protocol))return;
    const image=new Image();image.decoding='async';
-   image.onload=()=>{
+   image.onload=guard737('art',()=>{
     if(!current()||!image.naturalWidth)return;
     const crop=showcase?.bounds?.(image,url.href);
     const art={image,crop},score=quality(art);
     if(score<=best)return;
     best=score;paintPrize(row.card,event.item,tier,art,event.look==='premium',event.wardrobe,event.name)
-   };
+   });
    image.src=url.href
   }).catch(()=>{})
  }
@@ -445,8 +457,11 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  function frame(){
   root.visible=outdoors();
   if(!root.visible)return;
-  render(main);if(own?.event)render(own)
+  draw737(main);if(own?.event)draw737(own)
  }
+ const draw737=guard737('draw',render);
  signal.addEventListener('abort',()=>{endDemo();over=true;showcase=null;main.event=null;if(own)own.event=null},{once:true});
- return {coords,near,demo,get viewing22(){return focused},setDemoMedia(v){showcase=v},focus(b=true,view=''){focused=!!b;menu=view==='menu'||view==='review'},setHost,play,clear,begin,camera,frame,dance,party,legendaryNear}
+ return {coords,near,demo:guard737('demo',demo),get viewing22(){return focused},setDemoMedia(v){showcase=v},focus(b=true,view=''){focused=!!b;menu=view==='menu'||view==='review'},
+  setHost:guard737('host',setHost),play:guard737('reveal',play),clear:guard737('clear',clear),
+  begin:guard737('begin',begin),camera:guard737('camera',camera),frame:guard737('frame',frame),dance,party,legendaryNear}
 }
