@@ -74,7 +74,12 @@ export function coach(root,s){
   if(overlay){
    if(overlay.classList.contains('nav43')){
     const key=m.window==='inbox'?'private':({controls:'settings',leave:'settings',activities:'activities18',dogs:'pets',map:'map516'})[ui]||ui;
-    return find('[data-feature="'+key+'"]',overlay)
+    const direct=find('[data-feature="'+key+'"]',overlay)
+    if(direct)return direct
+    // More is built on first use. Keep the same route as the text hint.
+    if(key==='activities18'||key==='map516'&&!s.town.room&&!window.hall516?.inside)
+     return find('button.next730:not(.nav148-cancel)',overlay)
+    return
    }
    if(overlay.classList.contains('hcard')){
     if(event==='fighter_owned'||m.window==='fighters'){
@@ -150,6 +155,7 @@ export function coach(root,s){
   }
   if(event==='statue')return find('[data-station="armor"]')
   if(m.window==='petbed')return find('[data-station="bed"]')
+  if(window.BWPad?.active?.()&&(ui==='map'||ui==='activities'))return find('.toggle18')
   if(selectors[ui])return find(selectors[ui])
   const row=find('[data-feature="'+ui+'"]')
   if(row)return row

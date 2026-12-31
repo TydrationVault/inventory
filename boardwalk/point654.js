@@ -24,7 +24,7 @@ export function tutorialPointer(root) {
     arrow.remove();
   }
 
-  function place(cue) {
+  function place(cue, outlineOnly = false) {
     const target = cue.target;
     if (!target?.isConnected || target.disabled || target.closest('[inert],[hidden]')) return false;
     const rect = target.getBoundingClientRect();
@@ -32,6 +32,7 @@ export function tutorialPointer(root) {
     const cx = (rect.left + rect.right) / 2;
     const cy = (rect.top + rect.bottom) / 2;
     if (!target.contains(document.elementFromPoint(cx, cy))) return false;
+    if (outlineOnly) return true;
 
     const modal = target.closest('dialog[open]') || target.closest('#vaultmodal.open');
     const host = modal || (root.isConnected ? root : document.body);
@@ -89,8 +90,12 @@ export function tutorialPointer(root) {
       }
     }
     if (!next) {
-      clearArrow();
-      return;
+      // Keep the existing button outline when a phone has no room for
+      // the arrow. Never highlight a hidden or covered control.
+      if (innerWidth < 620) next = list.find(cue => place(cue, true));
+      if (!next) return clearArrow();
+      arrow.hidden = true;
+      arrow.remove();
     }
     if (active?.target !== next.target) active?.target.classList.remove('tutorialTarget654');
     active = next;

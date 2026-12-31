@@ -629,7 +629,9 @@ export function quests517(kit,first){
   const how=s.how,way=s.ways?.[0],match=way?.match||{},event=s.event||way?.event;
   const menu=(row,shortcut)=>pad&&shortcut?shortcut:(touch?'Tap ':'Choose ')+row;
   const bag=menu('Backpack','Press {bag}'),book=menu('Menu → Quests','Press {menu} → Quests');
-  const wallet=menu('the Ticket or Pearl balance','Press {menu} → Wallet');
+  const wallet=menu('the Ticket or Pearl balance','Press {menu} → More → Wallet');
+  const map=pad?'Press {menu} → More → Map':touch?'Tap Map':'Press M or choose Map';
+  const first=by.get('kai-01')?.steps.includes(s);
   const raw=typeof how==='string'?how:how?.[pad?'pad':touch?'touch':'kb']||how?.kb||how?.touch||'';
   const more=event==='shown'?(list(s.ways).length>5?' Themes: sea, beach, food, sports, toys, animals, garden or yellow.':'')+' Already on display? Put it up once more and it counts.':s.tip||'';
   if(s.lesson){
@@ -640,7 +642,9 @@ export function quests517(kit,first){
   const move=pose26(s),both=move&&list(s.ways).some(w=>!['emote','sit'].includes(w.event));
   if(move&&!both)return text26(move)+'.';
   let line=raw;
-  if(s.discover){
+  if(first&&event==='looked'){
+   line=(pad?'Move the right stick sideways':touch?'Swipe sideways on the right':'Drag sideways or use the left or right arrow key')+' for about a third of a turn.'
+  }else if(s.discover){
    line='Walk to the first slip at the marina or visit the rental counter. No rental needed.'
   }else if(s.either){
    line='Visit the marina for a jet ski or ATV Rentals for an ATV. Ride, then choose End Ride.'
@@ -652,14 +656,14 @@ export function quests517(kit,first){
    line='Rent an ATV, then follow the arrow to the marked quad by the garage.'
   }else if(event==='open'){
    switch(match.window){
-    case 'bag': line=bag+(mode==='kb'?' or press Tab.':'.');break;
+    case 'bag': line=pad||touch?bag+'.':'Press B or choose Backpack.';break;
     case 'myvault': line=bag+', then Collectibles & Boosters.';break;
     case 'cooler': line=bag+', then Fish.';break;
-    case 'map': line=menu('Map','Press {menu} → Map')+'. Pick a pin to follow it.';break;
+    case 'map': line=map+(first?'. Find Beach Rentals, then close Map.':'. Pick a pin to follow it.');break;
     case 'howto': line=book+', then How to Play.';break;
     case 'book': line=book+'.';break;
     case 'players': line=menu('Menu → Players','Press {menu} → Players')+'.';break;
-    case 'chat': line=touch?'Tap Chat at the bottom left.':pad?'Press {chat}.':'Press Enter or click Chat at the bottom left.';break;
+    case 'chat': line=touch?'Tap Chat at the bottom left.':pad?'Press {menu} → Lobby chat.':'Press Enter or click Chat at the bottom left.';break;
     case 'inbox': line=touch?'Tap Chat at the bottom left, then Inbox.':pad?'Press {menu} → Inbox.':'Press Enter, then click Inbox.';break;
     case 'controls': line=menu('Menu → Settings → Controls','Press {menu} → Settings → Controls')+'.';break;
     case 'voice': line=menu('Menu → Settings → Sound','Press {menu} → Settings → Sound')+'. Read Proximity voice.';break;
@@ -684,7 +688,7 @@ export function quests517(kit,first){
    .replace(/^Tap Guide to/,'Tap Tutorials to')
    .replace(/^Tap your dog or the paw/,'Tap your dog or Animal')
    .replace(/^Select your dog or the paw/,'Choose your dog or Animal')
-   .replace(/^Open Map,/,menu('Map','Press {menu} → Map')+',')
+   .replace(/^Open Map,/,map+',')
    .replace(/on the Map\./g,'in Map.')
    .replace(/a booth on the round pier/g,'a game booth along the pier')
    .replace(/Tap the speech bubble/g,'Tap Chat at the bottom left');
@@ -927,7 +931,7 @@ export function quests517(kit,first){
    for(const [icon,title,detail] of [
     ['compass','Move and explore',controls],
     ['flag','Follow a story','Choose Active, then Show Me the Way. Turn Tutorials on for gold arrows, or off for a yellow check above your quest giver. Return to collect your reward.'],
-    ['shelf','Find your tools',mode==='pad'?'Open Menu for Quests and Map. Use the Bag and Emotes controls for items and gestures.':'Use Map, Backpack and Animal on the HUD. Open Menu for Emotes and Quests. Find Controls in Settings. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
+    ['shelf','Find your tools',mode==='pad'?'Open Menu for Quests. Choose More for Map and Wallet. Use Backpack for items and Emotes for gestures.':'Use Map, Backpack and Animal on the HUD. Open Menu for Emotes and Quests. Find Controls in Settings. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
     ['vault','Tickets and Pearls','Spend Tickets on rides and prizes. Sell fish for Pearls and spend them at Bait & Tackle.'],
     ['game','On the pier','Play carnival games, go fishing or try a ticket wheel. Find the Vault on the right of the compass and the fishing pier straight ahead.'],
     ['guests','Beyond the pier','Rent a ride on the beach, train at the Arena or decorate your home. The Characters tab shows who can help.']
