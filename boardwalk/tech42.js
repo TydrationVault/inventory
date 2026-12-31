@@ -1,6 +1,7 @@
 import * as T from './three.js';
 import {BWPad} from './pad.js';
 import {gadget42} from './tech-art42.js';
+import {peerTech722,placeHand722,gadgetFX722,span722} from './peer-tech722.js';
 import {techItems42,techItem42,techIcon42} from './tech-items42.js';
 import {nearTech42,techFixtures42} from './tech-layout42.js';
 
@@ -13,10 +14,11 @@ function button(c,text,action){
 const money=n=>Number(n).toLocaleString('en-US')+' Tickets';
 const board='tydal-sovereign',rc='rc-car',bike='volt-bike',sub='sea-scooter';
 const now=()=>performance.now()/1000;
-// One account, one visit. Tech tools never publish projectiles, sounds,
-// collision shapes or input commands to the room.
-export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,openWin,notice,valid,fraction,water,blocked,paused,stop}){
- const hand=new T.Vector3(),target=new T.Vector3(),dir=new T.Vector3();
+// Tech ownership, controls and gameplay stay local to this authenticated
+// visit. Peers get cosmetic state. The room decides all blade contacts.
+export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,openWin,notice,valid,fraction,water,blocked,paused,stop,emit722}){
+ const target=new T.Vector3(),origin=new T.Vector3(),localFX=gadgetFX722(scene);
+ const peers=peerTech722({scene,player,signal,audio});
  const hint=button('browse42','',ask),hud=el('div','hand42'),use=button('fire42','',activate),stowBtn=button('pack42','Pack',()=>pack());
  const title=el('span'),glyph=el('kbd'),keyHint=el('small'),bar=el('i');
  const promptKey=el('kbd'),promptName=el('span');
@@ -33,12 +35,20 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   for(const row of rows)if(techItem42(row.key)&&row.qty>0)inventory.add(row.key);
   if(item&&!inventory.has(item.key))pack()
  }
- let pointer=null,padHeld=false,fan=0,power=0,nozzle=0,nextBubble=0,heldByKey=false;
+ let motorOn722=false,motorCue722=0;
+ let pointer=null,padHeld=false,fan=0,power=0,heldByKey=false;
  const release=()=>{pointer=null;padHeld=heldByKey=false};
  function motor(dt){
   if(!canUse())release();
   if(padHeld&&!BWPad.current()?.buttons?.[BWPad.button('zoomout')]?.pressed)padHeld=false;
   const thrust=water()&&(pointer!==null||padHeld||heldByKey);
+  // A start cue follows the same action limit as the catalogue. It never
+  // gates towing, coasting, the propellers, or a fresh press of the button.
+  if(thrust&&!motorOn722&&now()>=motorCue722){
+   motorCue722=now()+item.cool;
+   use722(sub)
+  }
+  motorOn722=thrust;
   power+=((thrust?1:0)-power)*(1-Math.exp(-dt*(thrust?4.5:7.8)));
   if(power<.002)power=0;
   fan=(fan+power*dt*33)%(Math.PI*2);held.turnFan42(fan)
@@ -174,8 +184,9 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  function pack(message){
   if(!item)return false;
   const drove=!!car||item.key===bike;
-  release();fan=power=0;clearRig();held?.dispose42();vehicle?.dispose42();held=vehicle=car=item=null;
-  expires=started=readyAt=0;state.kind='';hud.hidden=true;resetFx();
+  send722({key:item.key,op:'pack'});light722=null;previous722='';
+  release();motorOn722=false;fan=power=0;clearRig();held?.dispose42();vehicle?.dispose42();held=vehicle=car=item=null;
+  expires=started=readyAt=0;state.kind='';hud.hidden=true;localFX.resetFx();town.dogs?.laser42?.(null);
   if(drove)stop();
   if(message)notice(message);return true
  }
@@ -199,6 +210,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(key===rc||key===bike){stop();vehicle=gadget42(key);scene.add(vehicle);roll=0}
   if(key===rc)car={x,z,y:f[0],heading:m.yaw,jump:0,speed:0,homeX:m.x,homeZ:m.z};
   if(key!==bike){held=gadget42(key===rc?'remote':key);scene.add(held);held.visible=false}
+  due722=0;send722(snapshot722());
   title.textContent=item.action;use.setAttribute('aria-label',item.name+' · '+item.action);
   stowBtn.title='Pack '+item.name;bar.style.transform='scaleX(0)';updateHud()
  }
@@ -217,9 +229,9 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(key===sub){if(source==='pad')padHeld=true;return true}
   if(t<readyAt)return true;
   readyAt=t+item.cool;cooling.set(key,readyAt);started=t;
-  expires=t+({'pulse-saber':.55,'laser-pointer':3.5,'glow-wand':2.2,'volt-bike':1.28,'rc-car':.5,'bubble-jet':.55}[key]||1.08);
-  if(key==='pulse-saber'||key==='bubble-jet')audio.launch674?.(key,m,true);
-  if(key==='bubble-jet')spray();
+  expires=t+span722(key);
+  use722(key);
+  if(key==='bubble-jet')localFX.spray(held);
   if(car)car.jump=.46;
   return true
  }
@@ -247,85 +259,70 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   }
   vehicle.position.set(c.x,c.y+.008+.43*Math.sin(Math.PI*c.jump/.46),c.z);vehicle.rotation.y=Math.PI-c.heading
  }
- const pool=[],origin=new T.Vector3();let dot,trail=0,fx;
- // One transparent call for the entire bounded pool. The falloff at
- // the centre of each bubble leaves the world visible through it.
- function flakes(){
-  const geom=new T.SphereGeometry(1,14,9);
-  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,
-   vertexShader:`varying vec3 n;varying vec3 shade;
-    void main(){n=normalMatrix*normal;shade=instanceColor;
-     gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
-   fragmentShader:`varying vec3 n;varying vec3 shade;
-    void main(){vec3 N=normalize(n);float rim=pow(1.-max(0.,N.z),2.);
-     float spec=pow(max(0.,dot(N,normalize(vec3(-.43,.5,.76)))),42.);
-     gl_FragColor=vec4(mix(shade,vec3(1.),spec),.21+rim*.71+spec*.55);
-     #include <colorspace_fragment>
-    }`});
-  fx=new T.InstancedMesh(geom,mat,18);fx.count=0;fx.frustumCulled=false;fx.name='Tyde Tech • local bubbles';scene.add(fx)
- }
- function bead(i){
-  if(!pool[i]){
-   if(!fx)flakes();
-   const p=new T.Object3D();p.tint=new T.Color();
-   pool.push({p,v:new T.Vector3(),life:0})
-  }return pool[i]
- }
- function spray(){
-  if(!held)return;
-  held.localToWorld(origin.set(0,.086,.18));held.getWorldDirection(dir);
-  for(let i=0;i<8;i++){
-   const a=bead(i);a.p.position.copy(origin);a.v.copy(dir).multiplyScalar(1.9+Math.random()*1.7);
-   a.v.y+=Math.random()*.75;a.v.x+=Math.random()-.5;a.v.z+=Math.random()-.5;
-   a.life=1.24+Math.random()*.66;a.p.scale.setScalar(.033+.047*Math.random());
-   a.p.tint.set([0x91dbff,0xd8bfff,0xa8ffee][i%3])
+ // One edge per accepted action. Continuous packets only carry the part
+ // that cannot be derived from the peer's normal position and hand pose.
+ let due722=0,previous722='',n722=0,light722=null,reported722=false;
+ const base722=new T.Vector3(),tip722=new T.Vector3(),mm722=v=>Math.round(1000*v)/1000;
+ function send722(payload){
+  if(!emit722||!payload||signal.aborted)return false;
+  try{return emit722(payload)!==false}catch(error){
+   if(!reported722){reported722=true;console.warn('Tech appearance update',error)}
+   return false
   }
  }
- function resetFx(){
-  if(dot)dot.visible=false;town.dogs?.laser42?.(null);
-  for(const a of pool)a.life=0;
-  if(fx)fx.visible=false
+ function use722(key){
+  audio.launch674?.(key,m,true);
+  n722=n722%0x3fffffff+1;due722=0;
+  send722({key,op:'use',n:n722})
+ }
+ function axes722(key){
+  if(key===rc&&car){
+   const {x,y,z,jump,heading}=car;
+   return {x:mm722(x),y:mm722(y+.008+.43*Math.sin(Math.PI*jump/.46)),z:mm722(z),r:mm722(Math.atan2(Math.sin(heading),Math.cos(heading)))}
+  }
+  if(key===sub)return {p:mm722(power)};
+  if(key==='laser-pointer')return light722&&now()<expires?
+   {x:mm722(light722.x),y:mm722(light722.y),z:mm722(light722.z)}:{off:true}
+ }
+ function snapshot722(){
+  if(!item)return null;
+  const t=now(),key=item.key,info={key,op:'equip',...axes722(key)};
+  if(n722&&t<expires){info.n=n722;info.age=Math.max(0,Math.floor((t-started)*1000))}
+  return info
+ }
+ function aim722(key,t,on){
+  if(!emit722||t<due722)return;
+  if(key==='pulse-saber'){
+   // A close camera can hide the local mesh, but the solved hand
+   // and the blade other players see are still moving normally.
+   if(!on||!n722)return;
+   // Same transformed cylinder as beam43 in tech-art42. Only the room
+   // can intersect this 92 cm segment with an eligible player's body.
+   held.updateWorldMatrix(true,false);
+   const a=base722.set(0,.133,0).applyMatrix4(held.matrixWorld),b=tip722.set(0,1.053,0).applyMatrix4(held.matrixWorld);
+   due722=t+.0499;
+   send722({key,op:'aim',n:n722,blade:[a.x,a.y,a.z,b.x,b.y,b.z]});return
+  }
+  if(key!==sub&&key!==rc&&key!=='laser-pointer')return;
+  due722=t+.0999;
+  const axes=axes722(key),stamp=JSON.stringify(axes);
+  if(stamp!==previous722&&send722({key,op:'aim',...axes}))previous722=stamp
  }
  function effects(dt,yaw,pitch){
-  const key=item?.key,t=now(),on=t<expires&&canUse();
+  const key=item.key,t=now(),on=t<expires&&canUse();
   if(key==='laser-pointer'&&on){
-   if(!dot){dot=new T.Mesh(new T.SphereGeometry(1,15,9),new T.MeshBasicMaterial({color:0xff4265}));dot.scale.set(.082,.021,.082);scene.add(dot)}
    const d=Math.max(1.2,Math.min(6,1.46/Math.tan(Math.max(.18,pitch+.18))));
    target.set(m.x+Math.sin(yaw)*d,m.y,m.z-Math.cos(yaw)*d);
-   const f=valid(target.x,target.z,m.y);dot.visible=!!f&&!f[2]&&Math.abs(f[0]-m.y)<.86;
-   if(dot.visible){
-    target.y=f[0]+.025;dot.position.copy(target);held.lookAt(target);town.dogs?.laser42(target)
-   }else town.dogs?.laser42(null)
-  }else if(dot?.visible){dot.visible=false;town.dogs?.laser42(null)}
-  if(key===sub&&power>.15&&water()&&t>nextBubble){
-   nextBubble=t+.042;
-   held.getWorldDirection(dir);
-   for(const sign of [-1,1]){
-    const a=bead(nozzle++%16);
-    held.localToWorld(a.p.position.set(.348*sign+(Math.random()-.5)*.074,-.021+(Math.random()-.5)*.094,-.147));
-    a.p.scale.setScalar(.006+Math.random()*.013);a.life=.26+Math.random()*.17;
-    a.v.copy(dir).multiplyScalar(-.56*power);a.v.y+=.27;a.p.tint.set(0xcdfbff)
-   }
-  }
-  if(key==='glow-wand'&&on&&t>trail){
-   trail=t+.117;const a=bead(0);pool.push(pool.shift());if(pool.length<18)bead(pool.length);
-   held.localToWorld(a.p.position.set(0,.52,0));a.p.scale.setScalar(.044);a.life=2;a.v.set(0,.028,0);a.p.tint.set(0xff81de)
-  }
-  if(!fx)return;
-  fx.count=0;
-  for(const a of pool){
-   if(a.life<=0)continue;
-   a.life-=dt;
-   if(a.life<=0)continue;
-   a.p.position.addScaledVector(a.v,dt);
-   if(key==='bubble-jet')a.v.y+=dt*.34;
-   a.p.updateMatrix();a.p.matrix.scale(dir.setScalar(Math.min(1,a.life*(key===sub?8:2.5))));
-   fx.setMatrixAt(fx.count,a.p.matrix);fx.setColorAt(fx.count++,a.p.tint)
-  }
-  fx.visible=fx.count>0;
-  if(fx.visible){fx.instanceMatrix.needsUpdate=true;fx.instanceColor.needsUpdate=true}
+   const f=valid(target.x,target.z,m.y);
+   light722=null;
+   if(f&&!f[2]&&Math.abs(f[0]-m.y)<.86){target.y=f[0]+.025;light722=target}
+   town.dogs?.laser42?.(light722)
+  }else if(light722){light722=null;town.dogs?.laser42?.(null)}
+  localFX.effects(dt,key,held,on,key===sub&&water()?power:0,light722);
+  aim722(key,t,on)
  }
  function prepare(){
+  peers.pre722(player,0);
   const group=player.model?.group;
   if(group!==rig)clearRig();
   if(!item||!group)return;
@@ -335,25 +332,16 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   state.swing=t<expires?(t-started)/(expires-started):0;rig.userData.tech42=state
  }
  function pose(dt,yaw,pitch){
+  peers.pose722(player,dt);
   if(!item||!rig||!player.model?.hand25)return;
   if(item.key===bike){
    roll+=player.speed*dt/.342;chassis.crank=roll*.46;
    vehicle.position.copy(player.position);vehicle.rotation.y=Math.PI-player.face;
    vehicle.animate42({x:0,y:0,z:0,yaw:Math.PI,roll,crank:chassis.crank});return
   }
-  player.model.hand25('Right',hand);held.visible=player.pivot.visible;
-  held.quaternion.copy(player.pivot.getWorldQuaternion(rigQuat));held.position.copy(hand);
-  const k=item.key;
-  if(k===sub){held.translateX(.202);held.rotateX(rig.userData.dive517||0)}else if(k===rc)held.translateX(.078);
-  else if(k==='slate-tablet')held.translateX(.103);else if(k==='pocket-phone')held.translateX(.026);
-  if(k==='pulse-saber'||k==='glow-wand'){
-   const phase=Math.PI*state.swing;
-   held.rotateX(.25+Math.sin(phase)*1.31);held.rotateZ(.14+Math.sin(phase*2)*.79)
-  }
-  held.light43?.(dt);
+  placeHand722(player,held,item.key,state,dt);
   effects(dt,yaw,pitch)
  }
- const rigQuat=new T.Quaternion();
  function syncHint691(free=!paused()&&!blocked()){
   const near=free&&!car&&nearTech42(m.x,m.z);
   hint.hidden=!near;
@@ -365,6 +353,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   }
  }
  function tick(dt,x,z,jump,yaw){
+  peers.tick722();
   const t=now(),free=!paused()&&!blocked();
   if(t>=restoreAt&&free&&!busy&&!recovering&&active())recover();
   syncHint691(free);
@@ -402,14 +391,15 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
    e.preventDefault();e.stopImmediatePropagation();pack()
   }
  },{capture:true,signal});
- const api={ask,sync,syncHint691,tick,towing,place,prepare,pose,equip,pack,activate,speed,receipt,item:techItem42,icon:techIcon42,
+ const api={snapshot722,peer722:peers.peer722,pre722:peers.pre722,pose722:peers.pose722,drop722:peers.drop722,impact722:peers.impact722,
+  ask,sync,syncHint691,tick,towing,place,prepare,pose,equip,pack,activate,speed,receipt,item:techItem42,icon:techIcon42,
   get key(){return getKey()},get driving(){return !!car},get car(){return car&&{...car}},
   sold:k=>{inventory.delete(k);if(k===getKey())pack()},reserved:b=>!!item&&b===BWPad.button('zoomout')};
  globalThis.BWTech42=api;
  signal.addEventListener('abort',()=>{
   if(globalThis.BWTech42===api)delete globalThis.BWTech42;
   pack();hint.remove();hud.remove();
-  for(const a of [fx,dot])if(a){a.removeFromParent();a.dispose?.();a.geometry.dispose();a.material.dispose()}
+  localFX.dispose()
  },{once:true});
  return api
 }

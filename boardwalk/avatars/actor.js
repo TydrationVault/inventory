@@ -332,7 +332,7 @@ export async function createAvatar(avatar,signal){
   rig709?.dispose();tint?.dispose();pair?.dispose();gear?.dispose();shape.dispose();man.skeleton.dispose();release()
  }
  try{
-  if(!avatar.welcome70&&(!far||items.length||hair||Object.keys(avatar.wear||{}).length)){
+  if(!avatar.welcome70){
    const {createGear}=await part('gear',()=>import('./gear.js'));
    signal?.throwIfAborted?.();
    gear=createGear({THREE:T,group,bones,man,body,far,handSocket});

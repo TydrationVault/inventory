@@ -147,7 +147,7 @@ function integrateJump(air,dt,floor,ceiling){
  if(air.lift>0||dt===0||air.v>0&&floor-air.y<.09)return false;
  air.y=floor;air.v=0;air.flying=false;air.land=.055;return true
 }
-export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:100,music:10,ocean:20,effects:65,footsteps:50,muted:false,light:false,showFps:false});
+export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:100,music:10,ocean:20,effects:65,footsteps:50,muted:false,light:false,showFps:false,saberHits722:true});
 const approach=(a,b,k)=>a+(b-a)*k;
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // The orbit belongs to this camera, never the networked rider or throttle.
@@ -388,7 +388,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  outside?.throwIfAborted();
  mounts23.get(container)?.();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
- let watch518,chatOnly44=false,hostPaused=false,tools173,refreshQuality,applyMeter,fitting517,previewFrames,recovering517;
+ let sent722="",retry722=0,retryWait722=750,watch518,chatOnly44=false,hostPaused=false,tools173,refreshQuality,applyMeter,fitting517,previewFrames,recovering517;
  function configure(patch){
   const wasLight=prefs.light,wasMeter=prefs.showFps;
   for(const k of Object.keys(defaults)){
@@ -787,7 +787,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  function remove(id){
   peerRods.delete(String(id));const a=others.get(String(id));if(!a)return;
   if(watch518?.target===a)watch518.end('That player left the Boardwalk.');
-  deck.remove(a);surf?.remove(a);clearSpeech(a);a.removed=true;a.lookJob702?.stop();a.tag.remove();dispose(a.pivot);others.delete(String(id))
+  tools42?.drop722(a);deck.remove(a);surf?.remove(a);clearSpeech(a);a.removed=true;a.lookJob702?.stop();a.tag.remove();dispose(a.pivot);others.delete(String(id))
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
@@ -812,6 +812,34 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   return !!(!dead&&a&&present(a)&&speak(root,a,text))
  }
  const isFishing=kind=>has(fishing,kind);
+ // Keep room equipment outside the movement stream. A failed ownership
+ // lookup never changes the local bag, settings or current activity.
+ function emit722(d){return send518({...d,t:'tech722'})}
+ function prefs722(){
+  const h=Number.isFinite(player?.model?.height)?Math.round(100*player.model.height)/100:1.76;
+  const code=prefs.saberHits722?h:-h;
+  if(sent722!==code&&emit722({op:'prefs',hits:prefs.saberHits722,height:h}))sent722=code
+ }
+ function syncTech722(){
+  clearTimeout(retry722);retry722=0;sent722='';prefs722();
+  const s=tools42?.snapshot722();if(s&&!room)emit722(s)
+ }
+ function tech722(d){
+  if(dead||!tools42||!d)return;
+  if(d.op==='retry'){
+   if(!retry722&&tools42.key===d.key){
+    retry722=setTimeout(()=>{retry722=0;if(!dead&&tools42?.key===d.key)syncTech722()},retryWait722);
+    retryWait722=Math.min(10000,retryWait722*2)
+   }
+   return
+  }
+  const a=d.id===meId?player:others.get(String(d.id));
+  if(!a||a.removed)return;
+  if(d.op==='hit'){
+   if(a!==player||prefs.saberHits722)tools42.impact722(a,d)
+  }else if(a!==player)tools42.peer722(a,d)
+ }
+ signal.addEventListener('abort',()=>clearTimeout(retry722),{once:true});
  function nearby(){return room||surf?.wet||player?.air?.flying?{spot:-1}:fishingAccess(m,meId,others,spots,shop,isFishing,course?.id)}
  function act(id,kind,elapsed=0){
   const a=actorFor(id);
@@ -1168,7 +1196,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   water673?.pose(a);
   const runner6812=tidal?.pre(a);
   const flight674=runner6812||mobility682?.pre(a)||launch674?.pose(a);
-  if(self)tools42?.prepare();
+  if(self)tools42?.prepare();else tools42?.pre722(a,dt);
   const contact=a.model?.update(dt,flight674?flight674.walk*dt:a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,flight674?flight674.walk:pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,runner6812?.air||a.air,a.low);
   tools173.visual(a);
   if(a.model){
@@ -1178,7 +1206,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     a.line(a.kind,a.elapsed,a.model,a.striped?-rank:rank)
    }
   }
-  if(self)tools42?.pose(dt,yaw,pitch);
+  if(self)tools42?.pose(dt,yaw,pitch);else tools42?.pose722(a,dt);
   deck.pose(a,self,a.h29,dt,!room&&!current&&!tour&&!arcade&&a.pivot.visible);
   a.spot.visible=!motion29&&!wet&&(!!room||floor[0]===0||floor[0]===3.15||charterDeck(p.x,p.z));
   a.spot.rotation.x=-Math.PI/2;a.spot.position.set(0,.019-a.air.lift+(a.tide14?.ground||0),0);
@@ -1429,6 +1457,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    let [x,z,dx,dy,jog,jump]=input.poll(dt,mobility682?.driving()?'road682':surf.patrol.vehicle,surf.patrol.state?.boardStep,free721);
 
    tidal?.update(dt,x,z,jump,dx,dy);
+   prefs722();
    if(tools42?.tick(dt,x,z,jump,yaw)){x=z=jump=jog=drive=0;input.cancelSprint();input.stand()}
    if(tidal?.busy())x=z=dx=dy=jump=jog=drive=0;
    if(mobility682)yaw=mobility682.step(dt,x,z,jump,yaw);
@@ -2085,7 +2114,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   report(.03);await yieldBuild39(signal);
   streetShop17=shops17({...sports674,town,attach,canvas,cam,beforeCity691:previewFrames.discardPrepared,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   report(.03);await yieldBuild39(signal);
-  tools42=buildTech42({...sports674,town,canvas,cam,valid,fraction,stop:()=>{stop();input.stand();input.cancelRun?.()},
+  tools42=buildTech42({...sports674,emit722,town,canvas,cam,valid,fraction,stop:()=>{stop();input.stand();input.cancelRun?.()},
    water:(x,z)=>x==null?!!(surf.sea.swim()||surf.sea.diving):z>59.9+coastRise689(x),
    paused:()=>paused||hostPaused||document.hidden||typeof BWK!=="undefined"&&!!(BWK._?.S?.win||BWK._?.S?.menu||BWK._?.S?.hold?.size),
    blocked:()=>!!(dead||room||current||arcade||tour||spin||job||board.active||board.coasting||race?.competing||tidal?.busy()||mobility682?.busy()||water673?.busy()||launch674?.busy()||
@@ -2110,7 +2139,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   await yieldBuild39(signal);
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   tools42,streetShop17,tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
+   tech722,syncTech722,tools42,streetShop17,tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;

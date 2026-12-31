@@ -656,6 +656,7 @@ export async function person(avatar,signal,visitor=false){
   if(avatar?.guard517){
    group.scale.set(scale*1.095,scale*1.07,scale*1.08)
   }
+  if(group.userData.flinch722&&r.i.Spine>=0)turn(v.W,r.kids[r.i.Spine],at(v.W,r.i.Spine),X,group.userData.flinch722);
   group.userData.tidalDoll?.apply(v.W,r,v.body,dt);
   // Keep a short cloth follow-through on touchdown, with no physics offset.
   const flare=air?.tidalFlare;

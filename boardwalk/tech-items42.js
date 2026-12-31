@@ -5,7 +5,7 @@ export const techItems42=[
  ['pocket-phone','Pocket Phone',2500,'Devices','Take selfie',1.4,'Raise your phone for a selfie pose.'],
  ['glow-wand','Afterglow Wand',3500,'Play','Paint light',1,'Trace a pink ribbon as you move. Each spark fades in two seconds.'],
  ['slate-tablet','Seaglass Tablet',4500,'Devices','Read',1.1,'Lift your tablet to browse a glowing sea chart.'],
- ['pulse-saber','Pulse Lightsaber',7500,'Play','Swing',.62,'Sweep a blade of light. A visual emote with a quiet local hum.'],
+ ['pulse-saber','Pulse Lightsaber',7500,'Play','Swing',.62,'Swing a glowing blade. Friends can turn off harmless hits in Settings.'],
  ['sea-scooter','Underwater Scooter',12000,'Rides','Hold to tow',2.4,'Walk into the sea. Hold the action button to spin both propellers and tow yourself forward. Release to coast.'],
  ['rc-car','Jetty RC Car',12500,'Play','Boost + hop',1.25,'Drive with movement controls. Your avatar stays put. Packs up at 16 m or in deep water.'],
  ['volt-bike','Volt Electric Bike',18000,'Rides','Boost',3.8,'Cruise on dry paths. Press for a short burst of speed.'],

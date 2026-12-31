@@ -423,6 +423,14 @@ export function soundscape(signal,settings,ctx,places=null){
   }
   if(cue==='pulse-saber'){tone('triangle',103,73,.59,.042);tone('sine',198,89,.39,.034)}
   if(cue==='bubble-jet'){tone('sine',510,1120,.064,.029,.29);tone('sine',427,810,.083,.026,.52)}
+  // Very short tactile sounds share the existing listener, volume and mute path.
+  if(cue==='laser-pointer')tone('triangle',1420,480,.026,.027);
+  if(cue==='pocket-phone'){tone('triangle',1720,230,.036,.035);tone('triangle',1340,160,.031,.029,.074)}
+  if(cue==='slate-tablet')tone('sine',765,355,.072,.025);
+  if(cue==='glow-wand'){tone('sine',497,1049,.28,.021);tone('sine',1038,662,.31,.013,.14)}
+  if(cue==='rc-car'){tone('triangle',264,982,.3,.026);tone('sine',115,57,.1,.034,.44)}
+  if(cue==='volt-bike'){tone('sine',112,264,.49,.033);tone('triangle',232,505,.39,.012,.11)}
+  if(cue==='sea-scooter'){tone('sine',81,191,.42,.037);tone('triangle',162,375,.36,.011)}
   if(cue==='charge'){tone('triangle',142,813,.95,.073);tone('sine',55,186,.95,.19)}
   if(cue==='boom')tone('sine',119,41,.69,.246);
   if(cue==='snap'){tone('sine',218,81,.18,.29);tone('triangle',136,47,.28,.087,.065)}
