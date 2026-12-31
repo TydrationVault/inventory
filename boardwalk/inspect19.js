@@ -375,7 +375,7 @@ export function cards19(kit,pics){
   request39(spec[0],box).then(src=>{
    if(!box.isConnected||dot.parentNode!==box)return;
    if(!src){dot.remove();enqueue39(kit,[pair]);return}
-   if(row.shop==='city'&&box.closest('.catalog33')){
+   if(row.shop==='city'&&box.closest('.catalog33,.closet111')){
     box.replaceChildren(photo692(src,spec,row));return
    }
    const img=make('canvas','');img.width=256;img.height=232;

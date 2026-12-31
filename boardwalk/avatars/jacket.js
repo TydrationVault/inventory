@@ -515,6 +515,13 @@ function takeUp(T,arm,p,ids,fore,seam){
   v.add(w).addScaledVector(axis,-raised).toArray(p,i)
  }
 }
+// The back of the original sweater sits above the front. At the front,
+// leave the entire chin and jaw in the unchanged head frame. Use the
+// bind surface so the boundary follows even an edited jaw or neck.
+function throat111(y,z){
+ const rear=edgeBlend736((-.006-z)/.029);
+ return edgeBlend736((1.532+.060*rear-y)/.021)
+}
 function collar736(P,k,x,y,z){
  const tuck=edgeBlend736((1.552-y)/.031)*edgeBlend736((.012-z)/.076);
  const cheek=edgeBlend736((1.565-y)/.075)*edgeBlend736((Math.abs(x)-.016)/.030);
@@ -528,6 +535,7 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=
  const pelvis=originalPants?sk.bones.findIndex(b=>b.name==='Hips'):-1;
  const legs=originalPants&&['Left','Right'].map(k=>sk.bones.findIndex(b=>b.name===k+'UpLeg'));
  const keep=new Uint8Array(p.count),idx=[];
+ const rest=source.attributes.groomRest737||source.attributes.position;
  // The original diffuse map bakes the old cuff into the wrist crease.
  // Measure along each forearm before sculpting. This continuous field
  // is independent of UV splits, the new skin color and wrist flexion.
@@ -599,6 +607,7 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=
     P[k]=x*(1-.265*tuck);P[k+1]=y+.018*tuck+.068*edgeBlend736((y-.909)/.073);P[k+2]=z*(1-.335*tuck)
    }
   }else if(y>(female?1.397:1.534)||a<(female?.059:.077)&&z>(female?-.064:-.084)&&y>(female?1.324:1.434)){
+   const free=!female&&y>1.505&&y<1.593?throat111(rest.getY(i),rest.getZ(i)):1;
    if(!female&&y<1.564)collar736(P,k,x,y,z);
    if((bomber||hooded)&&!female&&y<1.572){
     const tuck=edgeBlend736((1.572-y)/.030)*edgeBlend736((a-.031)/.043);
@@ -613,13 +622,16 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=
     P[k+1]-=.035*nape;
     P[k+2]+=.008*nape
    }
+   if(free<1){
+    P[k]=x+(P[k]-x)*free;P[k+1]=y+(P[k+1]-y)*free;P[k+2]=z+(P[k+2]-z)*free
+   }
    keep[i]=1
   }
   // The ribbing on the original pullover straddles the old neck mask.
   // Roll the adjoining row under the collar too. Otherwise triangles
   // shared with a masked vertex form a thin ledge above the nape.
   if(hooded&&!female&&y>1.421&&y<1.591&&z<-.011&&a<.122){
-   const fold=edgeBlend736((1.591-y)/.032)*edgeBlend736((-.011-z)/.025);
+   const fold=edgeBlend736((1.591-y)/.032)*edgeBlend736((-.011-z)/.025)*throat111(rest.getY(i),rest.getZ(i));
    const norm=Math.hypot(x,z+.025)||1;
    const r=.049+.005*edgeBlend736((1.56-y)/.03);
    P[k]+=(x*r/norm-P[k])*fold;
@@ -636,11 +648,12 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=
   if(y<1.27||y>1.586||a>.24)continue;
   const rear=edgeBlend736((-.019-z)/.032);
   if(y<1.519+.030*rear){keep[i]=2;continue}
-  const fall=edgeBlend736((1.549+.035*rear-y)/(.030+.009*rear));
+  const collar=throat111(rest.getY(i),rest.getZ(i));
+  const fall=edgeBlend736((1.549+.035*rear-y)/(.030+.009*rear))*collar;
   P[k]*=1-(.19-.12*rear)*fall;
   P[k+1]-=(.012+.069*rear)*fall;
   P[k+2]-=(.35-.24*rear)*fall*(z+.041);
-  crease[i]=Math.round(255*edgeBlend736((1.552+.015*rear-y)/.026))
+  crease[i]=Math.round(255*collar*edgeBlend736((1.552+.015*rear-y)/.026))
  }
  if(short==='croptop'&&!shorts){
   for(let i=0;i<p.count;i++){
@@ -823,7 +836,10 @@ function turnedEdges(T,man,female,spec,originalJeans,nape=false){
    #include <map_fragment>
    {
     float a=abs(opening706.x),y=opening706.y;
-    bool neck=a<.119&&y>1.35&&y<1.574&&opening706.z<.103;
+    // Warm beard pigment can match the olive-removal key. Restrict
+    // that key to the actual collar and keep it off the lower face.
+    float collarLimit=1.516+.058*smoothstep(.0,.034,-opening706.z);
+    bool neck=a<.119&&y>1.35&&y<collarLimit&&opening706.z<.103;
     if(${female?'false':'neck'}){
      vec3 sample706=sRGBTransferOETF(vec4(texture2D(map,vMapUv).rgb,1.)).rgb;
      float cloth=smoothstep(.695,.751,sample706.g/max(.001,sample706.r))*

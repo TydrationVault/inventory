@@ -52,8 +52,20 @@ export function lettering19(scene,signal,X,paw,sheetHeight=2048){
   commands.push([a,b,text,w,h,bg,fg]);
   add(x,y,z,w,h,a,b,512,72,angle,false)
  }
+ // Transparent rack decals. Every title uses the same letter height and
+ // baseline, chosen once from the tightest bay on either side of the shop.
+ // The atlas crops 3px per edge. Undo that crop and the plane aspect ratio
+ // before drawing so each glyph keeps its native proportions.
+ const wallFont='900 48px sans-serif';
+ let wallUnit;
  function paint(a,b,text,w,h,bg,fg){
   ctx.save();ctx.translate(a,b);
+  if(bg===null){
+   ctx.font=wallFont;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=fg;
+   wallUnit??=Math.min(.0028,...commands.filter(c=>c[5]===null).map(c=>(c[3]-.078)/ctx.measureText(c[2]).width));
+   ctx.translate(256,36);ctx.scale(506*wallUnit/w,66*wallUnit/h);
+   ctx.fillText(text,0,17);ctx.restore();return
+  }
   ctx.fillStyle=bg;ctx.fillRect(0,0,512,72);
   const scale=512*h/(72*w);
   ctx.translate(256,36);ctx.scale(scale,1);
@@ -97,7 +109,8 @@ export function lettering19(scene,signal,X,paw,sheetHeight=2048){
   const map=new T.CanvasTexture(atlas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const labels=new T.BufferGeometry();labels.setAttribute('position',new T.BufferAttribute(new Float32Array(v),3));
   labels.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));labels.setIndex(ix);
-  const type=new T.Mesh(labels,new T.MeshBasicMaterial({map}));scene.add(type);
+  const decals=commands.some(c=>c[5]===null);
+  const type=new T.Mesh(labels,new T.MeshBasicMaterial({map,transparent:decals,alphaTest:decals?.01:0}));scene.add(type);
   // Keep the drawing instructions while the room is out of view. Never
   // resample the signs or change the original UVs or mip chain.
   let picture,drawn=false;
@@ -187,9 +200,10 @@ function palm(b,x,z,k=1){
 function cabinet(b,s,z,d,city=false){
  const {box}=b;
  const panel=city?'paint:#9fbdcb':'paint:#277676',shell=city?'paint:#dbe6ef':'paint:#fff6dd',led=city?'glow:#4cefff':'glow:#71ffde';
- box(4.91*s,1.64,z,.151,3.231,d,panel);
+ // End the backing at the top shelf so the wall above stays uninterrupted.
+ box(4.91*s,city?1.25:1.64,z,.151,city?2.451:3.231,d,panel);
  for(let k=0;k<Math.floor(d/.17);k++)
-  box(4.82*s,1.644,z-d*.5+.109+k*.17,.054,3.175,.14,city?'paint:#c9dae4':'paint:#b7dbc8');
+  box(4.82*s,city?1.251:1.644,z-d*.5+.109+k*.17,.054,city?2.389:3.175,.14,city?'paint:#c9dae4':'paint:#b7dbc8');
  for(const j of [-1,1]){
   box(s*4.474,1.245,z+j*(d-.038)*.5,.88,2.478,.05,iron);
   box(s*4.027,1.269,z+j*(d-.038)*.5,.03,2.232,.03,led)
@@ -295,15 +309,8 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
  const size=stock36.length;
  box(0,2.037,-44.12,4.263,.438,.058,trim);
  sign(size+' STYLES   •   CUSTOM COLORS',0,2.04,-44.084,4.22,.421,'#13283e','#8bffff');
- // The two full outfits have dedicated display plinths and individual
- // nameplates. The suspended header is clear of the walkable centre lane.
- for(const s of [-1,1])tube(1.68*s,3.38,-34.63,1.68*s,4.79,-34.63,.018,.018,gold);
- box(0,3.162,-34.63,3.97,.713,.101,trim);
- for(const h of [2.806,3.516])box(0,h,-34.63,4.002,.026,.121,lamp);
- for(const s of [-1,1]){
-  sign('FEATURED SETS',0,3.276,-34.63+s*.058,3.91,.404,'#112939','#fff4c3',s>0?0:PI);
-  sign('COMPLETE BUNDLES ONLY',0,2.956,-34.63+s*.058,3.91,.218,'#112939',theme,s>0?0:PI)
- }
+ // The outfits keep their individual plinths and interaction bounds.
+ const wallTitle=(s,z,text,w)=>sign(text,s*4.994,3.35,z,w,.146,null,'#114c89',-s*PI/2);
  for(const p of list){
   const dx=p.x-X,z=p.z;
   if(p.slot==='set'){
@@ -315,9 +322,6 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
    const glow=p.bundle36==='eva'?'glow:#ffdb98':'glow:#72edff';
    torus(dx,.215,z,.57,.014,glow,PI/2,0,0,48);
    for(const side of [-1,1])tube(dx+side*.51,.2,z-.34,dx+side*.51,2.21,z-.34,.013,.013,glow,8);
-   for(const t of [-1,1])tube(dx+t*.473,.099,z+.366,dx+t*.473,.348,z+.623,.012,.011,gold,7);
-   box(dx,.283,z+.616,1.214,.249,.071,ink);
-   sign(p.bundle36==='eva'?'EVA  •  16,000':'GALAXY  •  17,500',dx,.285,z+.655,1.204,.233,'#10273b','#feffff');
   }
  }
  const shelves={
@@ -330,9 +334,8 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   if(q.shop!=='city'||q.department==='featured')continue;
   const {department:key,z,yaw}=q,s=Math.sign(q.x-X),w=q.hit19[2]*2;
   const range=stock36.filter(p=>cityDepartment33(p)===key),sect=section36[key];
-  cabinet(b,s,z,w-.024,true);banner(s,z,sect.banner,w-.174);
-  const label=sect.group==='Accessories'?'GEAR':sect.group==='Men’s'?'MEN':'WOMEN';
-  tag(s,z,label+'  /  '+range.length,w*.81,2.755,4.286);
+  cabinet(b,s,z,w-.024,true);
+  wallTitle(s,z,sect.banner,w-.02);
   if(shelves[key]){
    const ids=shelves[key],rows=ids.length/2;
    for(let i=0;i<rows;i++){
@@ -367,7 +370,7 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
    scene.add(f);models.push(f)
   }
  }
- banner(-1,-40.385,'FITTING  ROOMS',4.03);
+ wallTitle(-1,-40.385,'FITTING ROOMS',1.25);
  for(const q of mirrors){
   const z=q.z;
   for(const s of [-1,1]){
@@ -386,7 +389,6 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   box(-4.591,.014,z,.73,.021,2.151,oak);
   const sheen=new T.Mesh(new T.PlaneGeometry(1.903,2.214),new T.MeshBasicMaterial({transparent:true,opacity:.166,color:0x8eccff,depthWrite:false}));
   sheen.position.set(q.x,1.249,z);sheen.rotation.y=PI/2;scene.add(sheen);models.push(sheen);
-  tag(-1,z,'TRY IT ON',1.528,2.684,3.37)
  }
 }
 function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,shelf,place}){

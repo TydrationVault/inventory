@@ -1,3 +1,4 @@
+import {windowView111} from './window-views111.js';
 import * as T from './three.js?v=18a1fb25';
 import {signTexture,printLayer} from './sign-resolution.js';
 import {tech42,techFixtures42} from './tech-layout42.js';
@@ -124,7 +125,8 @@ function floor42(parent,signal){
   #include <colorspace_fragment>
  }`});
  const floor=new T.Mesh(geometry,mat);floor.rotation.x=-pi/2;floor.position.set(X,.011,-36.5);
- parent.add(floor);signal.addEventListener('abort',()=>{geometry.dispose();mat.dispose()},{once:true})
+ parent.add(floor);signal.addEventListener('abort',()=>{floor.removeFromParent();geometry.dispose();mat.dispose()},{once:true});
+ return floor
 }
 // Shaped anodized pedestal and precision milled worktop. Rings have a
 // chamfer at both rims and a softened corner radius in plan view.
@@ -376,13 +378,12 @@ function fit43(group,item){
  item.pivot=pivot;item.model=group;
  return pivot
 }
-function merchandise(parent,mounts,cam,m,signal){
+function merchandise(parent,mounts,cam,m,signal,view){
  const c=new T.Vector3(),card=priceCard43(parent,cam),staff=counter43(parent,cam,m,signal);
  const bike={x:0,y:0,z:0,yaw:pi,roll:0,crank:0};
- const mobile=matchMedia('(pointer:coarse)').matches;
  let t=0;
  function update(dt,eye){
-  t+=Math.min(.1,dt);
+  if(view.full)t+=Math.min(.1,dt);
   const P=cam?.projectionMatrix.elements;
   let nearest=null,distance=2.65,best=Infinity,build=null;
   // Amortize first construction across rendered frames. Prioritize the
@@ -393,9 +394,11 @@ function merchandise(parent,mounts,cam,m,signal){
   for(const item of mounts){
    const {x,z,max,base,key,pivot,model}=item;
    c.set(x,item.y??base+.86,z);
-   const range=(mobile?11:15)+max*2.7+(pivot?.visible?1:0);
-   let shown=c.distanceToSquared(eye)<range*range;
-   if(shown&&P){
+   // The window already controls distance. Do not independently empty
+   // the back half of a visible shop while standing at its front door.
+   if(pivot&&!view.full)continue;
+   let shown=true;
+   if(P){
     c.applyMatrix4(cam.matrixWorldInverse);
     const extent=max*.65+.36;
     shown=c.z<extent&&Math.abs(c.x)<extent+(extent-c.z)/P[0]&&Math.abs(c.y)<extent+(extent-c.z)/P[5]
@@ -423,8 +426,11 @@ function merchandise(parent,mounts,cam,m,signal){
    }
   }
   card.update(dt,nearest,nearest?Math.min(1,(2.65-distance)*1.7):0);
-  if(build)parent.add(fit43(gadget42(build.key),build));
-  staff.tick(dt,eye)
+  if(build){
+   const root=fit43(gadget42(build.key),build);
+   view.dress(root);parent.add(root)
+  }
+  if(view.full)staff.tick(dt,eye)
  }
  return {update,dispose(){card.dispose();staff.dispose();for(const f of mounts)f.model?.dispose42()}}
 }
@@ -432,10 +438,12 @@ export function techStore42({scene,signal,others,m,cam},glaze){
  const kit=scene[Symbol.for('boardwalk.shoreKit')];
  const shell=exterior(kit),interior=new T.Group(),leaves=[];
  interior.name='Tyde Tech • interior';scene.add(interior);
- displayLight26(shell,signal,false,tech42.name);marquee(scene,signal,interior);floor42(interior,signal);
+ displayLight26(shell,signal,false,tech42.name);marquee(scene,signal,interior);
+ const floor=floor42(scene,signal),view=windowView111({scene,signal,cam,m},'tech',X,a);
  const c=kit.build('Tyde Tech • displays',X),{sign,finish}=lettering19(interior,signal,X,false,512);
- const mounts=fixtures42(c,sign),racks=c.finish();interior.add(racks);finish();
+ const mounts=fixtures42(c,sign),racks=c.finish(),labels=finish();
  displayLight26(racks,signal,false,tech42.name);
+ view.dress(racks);view.dress(labels);
  for(const s of sides){
   glaze(scene,X+s*3.997,1.965,-28.52,4.138,3.144);
   const b=kit.build('Tyde Tech • sliding door',X+s*.887,0,-28.426);
@@ -447,13 +455,14 @@ export function techStore42({scene,signal,others,m,cam},glaze){
  }
  const close=p=>p&&Math.abs(p.x-X)<2.37&&Math.abs(p.z+28.5)<2.16&&(p.y??0)<3.4;
  let opened=0;
- const samples=merchandise(interior,mounts,cam,m,signal);
- signal.addEventListener('abort',()=>{samples.dispose();interior.removeFromParent();shell.removeFromParent();for(const leaf of leaves)leaf.removeFromParent()},{once:true});
+ const samples=merchandise(interior,mounts,cam,m,signal,view);
+ signal.addEventListener('abort',()=>{samples.dispose();racks.removeFromParent();interior.removeFromParent();shell.removeFromParent();for(const leaf of leaves)leaf.removeFromParent()},{once:true});
  return dt=>{
-  const eye=cam?.position||m,gap=Math.abs(eye.x-X);
-  const near=(eye.z> -28.63||gap<a)&&Math.hypot(gap,eye.z+28.5)<(interior.visible?35:30);
-  interior.visible=near||Math.abs(m.x-X)<a&&m.z< -27.2&&m.z> -44.5||!!cam?.userData.telescope518&&eye.z> -28.63;
-  if(interior.visible)samples.update(dt,eye);
+  view.update();
+  floor.visible=view.visible;
+  interior.visible=view.full;
+  racks.visible=view.full||view.fallback;
+  if(view.full||view.warm)samples.update(dt,cam?.position||m);
   let open=close(m);
   if(!open)for(const actor of others.values())if(close(actor.position)){open=true;break}
   if(!open&&!opened)return;

@@ -1,3 +1,4 @@
+import {windowView111} from './window-views111.js';
 import {trimOutside691} from './retail-memory691.js';
 import {mobile} from './coast-performance.js';
 import {techStore42} from './tech-store42.js';
@@ -155,6 +156,8 @@ export function storesArt(o){
   const id=f.userData.display19||(f.position.x< -22.5?'paws':'city');
   roomById[id].items.push(f)
  }
+ const cityWindow=windowView111(o,'city',roomById.city.X,5.1);
+ for(const object of [roomById.city.fixtures,roomById.city.labels,...roomById.city.items])cityWindow.dress(object);
  function inside(p,X){
   return Math.abs(p.x-X)<5.1&&p.z< -28.5&&p.z> -44.5&&p.y<4.94
  }
@@ -205,14 +208,17 @@ export function storesArt(o){
   const now=performance.now();
   const city=roomById.city,near=Math.abs(m.x-city.X)<6.6&&m.z< -23.5&&m.z> -45&&m.y<5;
   markVisit(near&&now>=blockedUntil);
+  cityWindow.update(now<blockedUntil);
   // Deactivate occluded rooms before making any other inventory visible.
   for(const r of rooms){
-   r.show=(r!==city||now>=blockedUntil)&&inView(r);
+   r.show=r===city?cityWindow.full:inView(r);
    if(!r.show){
     if(r.visible!==false){r.leftAt=now;r.visible=r.labels.visible=r.fixtures.visible=false;for(const f of r.items)f.visible=false}
     if(r.resident&&(now-r.leftAt>1800||inside(m,r===city?roomById.paws.X:city.X)||near&&!approached))hide(r)
    }
   }
+  // During an image retry retain real joinery and lights behind the glass.
+  if(!city.show)city.fixtures.visible=cityWindow.fallback;
   if(phone&&((near&&!approached)||(city.show&&!city.resident))&&now-lastTrim>1800){
    lastTrim=now;o.beforeCity691?.();trimOutside691(scene,cam)
   }

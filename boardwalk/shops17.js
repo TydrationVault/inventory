@@ -84,6 +84,7 @@ const style=`
 #bw .receipt19 .dyeFallback19{height:45px;width:45px;border-radius:50%;box-shadow:inset 0 -8px 8px #00142644}
 #bw .s17 .try19{position:absolute;left:8px;right:auto;bottom:9px;max-width:58%;z-index:2;font-size:14px;color:#082a3b;background:#95f0dc}
 #bw .s17 .try19[aria-pressed=true]{background:#ffd87b}
+#bw .s17.inspect19.city .turntable .try19{right:auto;width:max-content;max-width:calc(40% - 8px);padding-inline:8px}
 #bw .s17 .cartNote19{font-size:13px;color:#aceedc;display:flex;align-items:center;gap:5px}
 #bw .s17 .cartNote19 button{margin-left:auto;min-height:34px;padding:5px 12px}
 #bw .s17 .card17 .strip{max-width:154px;gap:5px}
@@ -523,7 +524,7 @@ export function shops17(o){
   render()
  }
  function item(p,previous,back){
-  const shop=p.shop,items=carts[shop],node=make('div',null,'s17 inspect19'),info=make('p'),stage=make('figure',null,'turntable');
+  const shop=p.shop,items=carts[shop],node=make('div',null,'s17 inspect19'+(shop==='city'?' city':'')),info=make('p'),stage=make('figure',null,'turntable');
   const choice=make('div',null,'choice19');
   const copies=previous?[]:rows(meId).filter(r=>r.sku===p.sku&&eligible44(r));
   let owned=copies.find(r=>r.worn)||copies[0];
@@ -637,6 +638,11 @@ export function shops17(o){
   document.exitPointerLock?.();
   if(p.desk)cart(p.shop);
   else if(p.mirror)fittingRoom();
+  else if(p.shop==='city'&&p.department==='featured'){
+   // Both a ray hit and a proximity action identify exactly one mannequin.
+   const target=p.view691||entry[p.sku];
+   item(target,null,{shop:p.shop,department:'all',section:p.department,sku:target.sku})
+  }
   else if(p.shop==='city'){
    // Every shelf opens the whole head-to-toe catalog at its own department.
    catalog({shop:p.shop,department:'all',section:p.department})
@@ -781,7 +787,7 @@ export function shops17(o){
   const rack=!open&&p?.department&&!p.view691?p:null;
   if(rack!==rack39){rack39=rack;warmAt39=clock+.16}
   if(rack&&clock>=warmAt39){warmAt39=Infinity;warmDepartment39(rack.shop,rack.department)}
-  const label=!p||open?'':p.desk?'Checkout • '+carts[p.shop].length+' in cart':p.mirror?'Fitting room':p.shop==='city'?'View clothes':p.view691?'View '+p.view691.name:'Browse '+p.name;
+  const label=!p||open?'':p.desk?'Checkout • '+carts[p.shop].length+' in cart':p.mirror?'Fitting room':p.shop==='city'&&p.department==='featured'?'View '+(p.view691||p).name:p.shop==='city'?'View clothes':p.view691?'View '+p.view691.name:'Browse '+p.name;
   if(label!==lastHint){hint.hidden=!label;hintName.textContent=label;lastHint=label}
   if(label&&hintKey.textContent!==key)hintKey.textContent=key
  }

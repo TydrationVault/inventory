@@ -40,7 +40,6 @@ const beardId737=key=>Math.max(0,beardTypes737.indexOf(key));
 // Sample the unedited mesh so a jaw or mouth adjustment never moves the
 // beard line off the lips, even when a saved shape is reopened.
 const beard737=`
- varying vec3 groomPoint737;
  uniform int groom737;
  float shave737=0.;
  float hill737(float v,float a,float b,float c,float d){
@@ -54,7 +53,7 @@ const beard737=`
  // Work in scan millimetres. The original pigment and its own brushwork
  // remain in every area of the selected cut. Feather at individual edges.
  vec3 style737(vec3 stock,vec3 beardDye,inout vec4 m){
-  vec3 p=groomPoint737*1000.;
+  vec3 p=temple111*1000.;
   float x=abs(p.x),y=p.y,z=p.z;
   if(groom737==0||tintRest705.y>1.655)return stock+beardDye;
   if(x>74.||y<1523.||y>1646.||z< -25.)return stock;
@@ -120,6 +119,55 @@ const beard737=`
  }
 `;
 
+// A lock is visible twice in the scan, once on the hanging curl and
+// again on the skin below it. Restore only the projection on the skin.
+// Work before tint, from the shared bind surface, so the real curl and
+// the wearer's own skin, brow and hair colours remain independent.
+function forehead111(far){
+ return `
+ varying vec3 temple111;
+ float restored111=0.;
+ vec3 portrait111(vec3 c,inout vec4 m){
+  vec3 p=temple111*1000.;
+  if(p.y<1689.||p.y>1736.||p.z<13.||p.z>70.)return c;
+  // The opposite side has two light slivers crossing the darker
+  // temple strands. Match the neighbouring fibre before hair tint.
+  if(p.x>42.&&p.z<32.){
+   float fibre=smoothstep(1697.,1704.,p.y)*(1.-smoothstep(1731.,1736.,p.y))*
+    smoothstep(42.,48.,p.x)*(1.-smoothstep(63.,68.,p.x))*
+    smoothstep(13.,19.,p.z)*(1.-smoothstep(25.,32.,p.z))*smoothstep(.09,.31,c.r);
+   m=mix(m,vec4(0.,1.,0.,1.),fibre);
+   return mix(c,vec3(.049,.020,.010)*(.91+.17*sin(p.y*2.+p.x)),fibre);
+  }
+  if(p.y>1726.&&p.x< -11.&&p.x> -29.&&p.z<60.){
+   float curl=smoothstep(1726.,1729.,p.y)*(1.-smoothstep(1732.,1736.,p.y))*
+    (1.-smoothstep(5.,9.,abs(p.x+20.)))*smoothstep(46.,50.,p.z)*
+    (1.-smoothstep(55.,60.,p.z))*smoothstep(.05,.24,c.r);
+   m=mix(m,vec4(0.,1.,0.,1.),curl);
+   c=mix(c,vec3(.038,.014,.007),curl);
+  }
+  if(p.x< -52.||p.x>0.||p.z<40.)return c;
+  vec2 q=vMapUv*2048.;
+  vec2 mask=abs((q-${far?'vec2(2009.,42.)':'vec2(1777.,26.)'})/${far?'vec2(16.,16.)':'vec2(17.,15.)'});
+  float lock=1.-smoothstep(.81,1.,max(mask.x,mask.y));
+  float edge=smoothstep(1715.,1720.,p.y)*(1.-smoothstep(1726.,1728.,p.y))*
+   (1.-smoothstep(5.,12.,abs(p.x+20.)))*smoothstep(43.,47.,p.z)*(1.-smoothstep(53.,57.,p.z));
+  float line=p.y-.54*(p.x+42.);
+  float tip=smoothstep(1702.,1707.,line)*(1.-smoothstep(1710.,1714.,line))*
+   (1.-smoothstep(5.,10.,abs(p.x+41.)))*smoothstep(40.,45.,p.z)*(1.-smoothstep(51.,55.,p.z));
+  restored111=max(tip,max(lock,edge));
+  if(restored111<=0.)return c;
+  vec2 donor=${far?'vec2(2006.,19.)+vec2(.51,.52)*(q-vec2(2009.,42.))':
+   'vec2(1797.,28.)+vec2(.29,.75)*(q-vec2(1777.,26.))'};
+  if(edge>lock)donor=${far?'vec2(2014.,18.)':'vec2(1762.,13.)'}+vec2(p.y-1722.,p.x+20.)*.47;
+  if(tip>lock)donor=${far?'vec2(2018.,15.)':'vec2(1767.,42.)'}+vec2(line-1707.,p.x+41.)*.5;
+  vec3 clear=textureLod(map,donor/2048.,0.).rgb;
+  m=mix(m,vec4(1.,0.,0.,1.),restored111);
+  return mix(c,clear*(1.-.21*edge-.12*tip),restored111);
+ }
+ `
+}
+
 function shader(female,extension,detail,groom){
  const hair=extension?'.039':female?'.070':'.037';
  const skin=female?'vec3(.900,.445,.300)':'vec3(.866,.384,.249)';
@@ -138,13 +186,14 @@ function shader(female,extension,detail,groom){
   return (min(vec3(1.),dye.rgb*factor)-c)*(dye.a*amount);
  }
  vec3 color705(vec3 c){
+  ${extension?'':`vec4 m=texture2D(tintMask705,vMapUv);
+  ${female?'':'c=portrait111(c,m);'}`}
   float value=dot(c,vec3(.30,.60,.10));
   float sheen=clamp(sqrt(value/${hair}),.17,2.4);
   ${extension?`
   return c+pigment705(c,tintHair705,sheen,1.);`:`
   // Skin, scalp hair, facial hair, inverse iris. Region boundaries are
   // baked in UV space from the original bind surface, before animation.
-  vec4 m=texture2D(tintMask705,vMapUv);
   // Coarser mip levels can join unrelated islands on the same atlas.
   // Restrict each channel to its anatomical range in bind space too.
   float x=abs(tintRest705.x),y=tintRest705.y,z=tintRest705.z;
@@ -181,12 +230,13 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
  const female=body==='female';
  const detail=edit705||detailKeys.some(k=>strength(spec[k])>0);
  const groomed=!female&&(edit705||beardId737(spec.facial)>0);
- if(!detail&&!groomed&&!fields.some(k=>valid(spec[k])&&(!female||k!=='beardColor')))return null;
+ const neutral=!detail&&!groomed&&!fields.some(k=>valid(spec[k])&&(!female||k!=='beardColor'));
+ if(neutral&&female)return null;
  signal?.throwIfAborted?.();
- const mask=await acquire(T,female?'female':'male',far,signal,texture);
+ const mask=neutral?null:await acquire(T,female?'female':'male',far,signal,texture);
  const colors=fields.map(()=>new Float32Array(4));
  const [skin,hair,brow,beard,eye]=colors;
- const uniforms={tintMask705:{value:mask.texture},tintHair705:{value:hair},tintSkin705:{value:skin},
+ const uniforms={tintMask705:{value:mask?.texture},tintHair705:{value:hair},tintSkin705:{value:skin},
   tintBrow705:{value:brow},tintBeard705:{value:beard},tintEye705:{value:eye}};
  if(groomed)uniforms.groom737={value:0};
  const patches=[];
@@ -199,15 +249,21 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
  function patch(mesh,extension){
   const src=mesh.material,mat=src.clone(),key=src.customProgramCacheKey();
   const groom=groomed&&!extension;
-  const before=src.onBeforeCompile,code=shader(female,extension,detail,groom);
-  mat.customProgramCacheKey=()=>key+'/pigment705/'+Number(female)+'/'+Number(extension)+(detail?'/details1':'')+(groom?'/groom737':'');
+  const portrait=!female&&!extension;
+  const code=(portrait?forehead111(far):'')+(neutral?
+   'vec3 color705(vec3 c){vec4 m=vec4(0.);return portrait111(c,m);}':shader(female,extension,detail,groom));
+  const before=src.onBeforeCompile;
+  mat.customProgramCacheKey=()=>key+'/pigment705/'+Number(female)+'/'+Number(extension)+(detail?'/details1':'')+(groom?'/groom737':'')+(portrait?'/temple111/'+Number(far)+'/'+Number(neutral):'');
   mat.onBeforeCompile=function(s,r){
    before.call(this,s,r);
-   Object.assign(s.uniforms,uniforms);
+   if(!neutral)Object.assign(s.uniforms,uniforms);
+   if(portrait){
+    s.vertexShader='attribute vec3 groomRest737;varying vec3 temple111;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n temple111=groomRest737;');
+    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','vec3 natural111=normal;\n #include <normal_fragment_maps>\n if(restored111>0.)normal=normalize(mix(normal,natural111,restored111));')
+   }
    if(!extension)s.vertexShader='varying vec3 tintRest705;\n'+s.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\n tintRest705=position;');
    if(groom){
-    s.vertexShader='attribute vec3 groomRest737;varying vec3 groomPoint737;\n'+s.vertexShader.replace('tintRest705=position;','tintRest705=position;groomPoint737=groomRest737;');
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>', 'vec3 soft737=normal;\n #include <normal_fragment_maps>\n if(shave737>0.){normal=normalize(mix(normal,soft737,.72*shave737));roughnessFactor=mix(roughnessFactor,.68,shave737);}');
    }
    s.fragmentShader=s.fragmentShader.replace(/void\s+main\s*\(\s*\)\s*\{/,code+'\nvoid main() {')
@@ -242,11 +298,11 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
    if(mesh.material===mat)mesh.material=src;
    mat.dispose()
   }
-  stamp?.release();mask.release()
+  stamp?.release();mask?.release()
  }
  try{
   patch(man,false);
-  if(!female){
+  if(!female&&!neutral){
    const extension=group.getObjectByName('Brushed waves');
    if(extension)patch(extension,true)
   }

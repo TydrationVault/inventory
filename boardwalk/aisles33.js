@@ -17,7 +17,7 @@ const wall36=(group,width)=>group.map(r=>[r.key,r.title,width]);
 wall('city',-4.333,-29.68,[...wall36(sections36.slice(0,6),1.10),...wall36(sections36.slice(12,13),1.50)]);
 wall('city',4.333,-29.68,[...wall36(sections36.slice(6,12),1.29),...wall36(sections36.slice(13),1.55)]);
 for(const p of products)if(p.shop==='city'&&p.slot==='set'){
- aisles33.push({...p,department:'featured',name:'Featured Sets',y:.09,hit19:[2.19,.581,.653]})
+ aisles33.push({...p,department:'featured',y:.09,hit19:[2.19,.581,.653]})
 }
 import {sections37} from './trail37.js';
 const title37=Object.fromEntries(sections37);
