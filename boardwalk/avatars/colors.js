@@ -1,5 +1,6 @@
 // Per-wearer pigment controls. The same mask serves everyone using a given
 // body and mesh density. A neutral non-editor actor needs no extra resources.
+import {acquireDetails,detailKeys,skinDetails,strength} from './skin-detail.js';
 const masks=new Map();
 const fields=['skinColor','hairColor','browColor','beardColor','eyeColor'];
 const valid=x=>typeof x==='string'&&/^#[a-fA-F0-9]{6}$/.test(x);
@@ -34,7 +35,7 @@ async function acquire(T,body,far,signal,texture){
 
 // All lighting stays in linear space. Per-area luminance and the fine
 // grain of the scan are retained, including the brush marks on each lock.
-function shader(female,extension){
+function shader(female,extension,detail){
  const hair=extension?'.039':female?'.070':'.037';
  const skin=female?'vec3(.900,.445,.300)':'vec3(.866,.384,.249)';
  return `
@@ -45,6 +46,7 @@ function shader(female,extension){
  uniform vec4 tintBrow705;
  uniform vec4 tintBeard705;
  uniform vec4 tintEye705;
+ ${detail?'uniform sampler2D detailMap; uniform vec3 tintDetails;':''}
  varying vec3 tintRest705;`}
  vec3 pigment705(vec3 c,vec4 dye,float factor,float amount){
   return (min(vec3(1.),dye.rgb*factor)-c)*(dye.a*amount);
@@ -82,6 +84,7 @@ function shader(female,extension){
   result+=pigment705(c,tintHair705,sheen,m.g);
   result+=pigment705(c,face,clamp(sqrt(value/.064),.20,1.60),m.b);
   result+=pigment705(c,tintEye705,clamp(sqrt(value/${female?'.085':'.043'}),.23,.92),iris);
+  ${detail?skinDetails(female):''}
   return max(vec3(0.),result);`}
  }
  `
@@ -89,7 +92,8 @@ function shader(female,extension){
 
 export async function applyColors({THREE:T,man,group,body,far=false,signal,edit705=false,texture},spec={}){
  const female=body==='female';
- if(!edit705&&!fields.some(k=>valid(spec[k])&&(!female||k!=='beardColor')))return null;
+ const detail=edit705||detailKeys.some(k=>strength(spec[k])>0);
+ if(!detail&&!fields.some(k=>valid(spec[k])&&(!female||k!=='beardColor')))return null;
  signal?.throwIfAborted?.();
  const mask=await acquire(T,female?'female':'male',far,signal,texture);
  const colors=fields.map(()=>new Float32Array(4));
@@ -97,11 +101,16 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
  const uniforms={tintMask705:{value:mask.texture},tintHair705:{value:hair},tintSkin705:{value:skin},
   tintBrow705:{value:brow},tintBeard705:{value:beard},tintEye705:{value:eye}};
  const patches=[];
+ let stamp;
+ if(detail){
+  uniforms.tintDetails={value:new Float32Array(3)};
+  uniforms.detailMap={value:null}
+ }
  let done=false;
  function patch(mesh,extension){
   const src=mesh.material,mat=src.clone(),key=src.customProgramCacheKey();
-  const before=src.onBeforeCompile,code=shader(female,extension);
-  mat.customProgramCacheKey=()=>key+'/pigment705/'+Number(female)+'/'+Number(extension);
+  const before=src.onBeforeCompile,code=shader(female,extension,detail);
+  mat.customProgramCacheKey=()=>key+'/pigment705/'+Number(female)+'/'+Number(extension)+(detail?'/details1':'');
   mat.onBeforeCompile=function(s,r){
    before.call(this,s,r);
    Object.assign(s.uniforms,uniforms);
@@ -115,6 +124,14 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
  const color=new T.Color();
  function set(next={}){
   if(done)return;
+  if(detail){
+   const d=uniforms.tintDetails.value;
+   for(let i=0;i<detailKeys.length;i++)d[i]=strength(next[detailKeys[i]]);
+   if(!stamp&&(d[0]||d[1]||d[2])){
+    stamp=acquireDetails(T);
+    uniforms.detailMap.value=stamp.texture
+   }
+  }
   for(let i=0;i<fields.length;i++){
    const v=next[fields[i]];
    if(valid(v)){
@@ -130,7 +147,7 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
    if(mesh.material===mat)mesh.material=src;
    mat.dispose()
   }
-  mask.release()
+  stamp?.release();mask.release()
  }
  try{
   patch(man,false);

@@ -125,7 +125,7 @@ html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3
 #bwEditor70 [data-panel=face] .e70-slider:last-child{margin-bottom:6px}
 #bwEditor70 [data-key]{scroll-margin-block:30px}
 #bwEditor70 [data-key]:focus-visible{outline-offset:-1px;border-radius:9px}
-#bwEditor70 [data-panel=face] [data-key]{height:44px}
+#bwEditor70 .e70-feature [data-key]{height:44px}
 @media(max-height:660px){
  #bwEditor70 [data-panel=face] .e70-slider{margin-bottom:12px}
 }
@@ -244,3 +244,11 @@ html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3
 @container feature-nav (min-width:355px){#bwEditor70 [data-tabs]{--shown:4}}
 @container feature-nav (min-width:440px){#bwEditor70 [data-tabs]{--shown:5}}
 @container feature-nav (min-width:565px){#bwEditor70 [data-tabs]{--shown:7}}
+
+/* Skin samples are crops of the three actual pigment controls at 100. */
+#bwEditor70[data-model=male] .e70-detail .e70-picture{background-image:url('./male/details.webp')}
+#bwEditor70[data-model=female] .e70-detail .e70-picture{background-image:url('./female/details.webp')}
+#bwEditor70 .e70-detail .e70-picture{background-size:300% 100%;margin:0;width:54px;height:54px}
+#bwEditor70 .e70-detail{padding:0 0 2px}
+#bwEditor70 .e70-detail .e70-slider{margin:0}
+#bwEditor70 .e70-detail input{height:44px}

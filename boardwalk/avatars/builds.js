@@ -1,3 +1,4 @@
+import { sculptEyes731 } from './eyes731.js';
 // Body shapes for both authored skins. All dimensions are in metres in the
 // supplied GLB bind space. Shape state is private to the rendered actor.
 const preset=(name,build,muscle,chest=0,arms=0,waist=0,hips=0,legs=0,shoulders=0,height=0)=>
@@ -50,9 +51,13 @@ function fields(body,spec){
  const spread=occlusion*(female?.88:occlusion>0?.694:.83);
  const outward=clamp(spread+stride*(1-clamp((female?7.9:5.5)*occlusion,0,.50)),female?-.035:-.042,female?.080:.081);
  const faceShape=n('faceShape'),jaw=n('jaw'),cheeks=n('cheeks'),nose=n('nose'),eyes=n('eyes'),eyebrows=n('eyebrows'),lips=n('lips'),ears=n('ears');
- const faceActive=!!(faceShape||jaw||cheeks||nose||eyes||eyebrows||lips||ears);
- const key=[b,m,c,a,w,h,l,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears].join(',');
- return {female,faceActive,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
+ const forehead=n('forehead'),jawAngle=n('jawAngle'),chin=n('chin'),cheekbones=n('cheekbones'),noseTip=n('noseTip'),noseWidth=n('noseWidth'),noseLength=n('noseLength'),noseBridge=n('noseBridge'),lipShape=n('lipShape'),lipSize=n('lipSize');
+ const detail730=!!(forehead||jawAngle||chin||cheekbones||noseTip||noseWidth||noseLength||noseBridge||lipShape||lipSize);
+ const eyeShape=n('eyeShape'),eyeSize=n('eyeSize'),eyeAngle=n('eyeAngle'),eyelids=n('eyelids'),browShape=n('browShape'),browThickness=n('browThickness');
+ const orbit=!!(eyeShape||eyeSize||eyeAngle||eyelids||browShape||browThickness);
+ const faceActive=!!(orbit||detail730||faceShape||jaw||cheeks||nose||eyes||eyebrows||lips||ears);
+ const key=[b,m,c,a,w,h,l,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness].join(',');
+ return {female,orbit,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness,detail730,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,faceActive,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
   scale:statureScale(body,spec,1+n('height')*.15),armOffset:outward-stride,key,neutral:!faceActive&&!b&&!m&&!c&&!a&&!w&&!h&&!l}
 }
 
@@ -88,12 +93,108 @@ function sleeve(o,p,x,y,z){
  o.y=mix(lift,spread*(f?-.361:-.413),hand);
  o.z=mix(depth,p.hand*Math.min(.003,wz-(f?.018:0)),hand)
 }
+// Shape the face in bind space. Measurements are millimetres from the
+// original eye line. Apply only smooth displacements to preserve the
+// mesh's skin weights, the painted expressions and both sets of UVs.
+function sculpt730(q,p,side,x,d,z){
+ const f=p.female;
+ if(d< -90||d>144||x>92||z< -24)return;
+ if(p.forehead&&d< -17){
+  // Change the slope above the brow. Roll back to the forehead/hair seam
+  // so the original temples and framing locks stay continuous.
+  const cap=hill(d,f?-88:-80,f?-57:-51,f?-27:-18);
+  const skin=ramp(z,f?42:8,f?83:49)*(1-ramp(x,24,f?59:63));
+  const s=p.forehead*cap*skin;
+  q.z+=.0073*s;
+  q.x+=side*.0016*ramp(x,0,43)*s
+ }
+ if(x<36&&d> -18&&d<62&&(p.noseTip||p.noseWidth||p.noseLength||p.noseBridge)){
+  // The bridge and tip have separate axes. Rotate the cartilage around
+  // the alar crease, and lengthen the entire lower nose from the root.
+  const edge=1-ramp(x,5,24),skin=ramp(z,f?76:48,f?98:75);
+  const tip=ramp(z,f?93:73,f?116:96)*edge*hill(d,10,36,54);
+  const wing=hill(d,8,39,59)*skin;
+  const mix=1-.13*Math.abs(p.nose)-
+   .19*ramp(Math.abs(p.noseTip)+Math.abs(p.noseWidth)+Math.abs(p.noseLength)+Math.abs(p.noseBridge),1,4);
+  if(p.noseTip){
+   const s=p.noseTip*tip*mix;
+   q.y+=.0042*s;
+   q.z+=(d-31)*.000148*s
+  }
+  if(p.noseWidth){
+   const s=p.noseWidth*wing*ramp(x,0,15)*(1-ramp(x,16,35))*mix;
+   q.x+=side*.0036*s
+  }
+  if(p.noseLength){
+   const s=p.noseLength*skin*(1-ramp(x,10,30))*hill(d,0,38,62)*mix;
+   q.y-=.0046*s;
+   q.z+=.0008*s
+  }
+  if(p.noseBridge){
+   const s=p.noseBridge*skin*hill(d,-17,13,37)*(1-ramp(x,3,18))*mix;
+   q.z+=.0048*s;
+   q.x+=side*.0013*s*ramp(x,0,12)
+  }
+ }
+ if(x<36&&d>37&&d<94&&(p.lipShape||p.lipSize)){
+  // Work about the painted lip seam. The outer corners, smile line and
+  // moustache follow the existing mouth width independently.
+  const edge=1-ramp(x,12,f?34:31),line=(f?66.6:64.4)-(f?6.6:3)*ramp(x,5,31);
+  const offset=d-line;
+  const pad=ramp(z,f?70:52,f?97:76)*edge*(1-ramp(Math.abs(offset),5,22));
+  if(p.lipSize){
+   const s=p.lipSize*pad;
+   q.y-=.00032*offset*s;
+   q.z+=.0019*s
+  }
+  if(p.lipShape){
+   const cupid=hill(x,1,9,21)-.57*(1-ramp(x,0,7));
+   const s=p.lipShape*pad*(1-.15*Math.abs(p.lipSize));
+   q.y+=.0021*cupid*hill(offset,-18,-6,5)*s;
+   q.z+=.0012*hill(offset,-8,4,17)*(1-ramp(x,4,15))*s
+  }
+ }
+ if(d<11)return;
+ // Mandibular angle, distinct from the lateral width of the jaw. Move
+ // the rear underside more than the chin, away from the hoop and neck.
+ if(p.jawAngle){
+  const angle=hill(d,f?38:40,f?81:86,f?134:139);
+  const ridge=ramp(x,f?16:14,f?49:47)*(1-ramp(x,f?56:62,f?76:78));
+  const s=p.jawAngle*angle*ridge*ramp(z,f?19:-22,f?54:12)*
+   (1-.20*Math.abs(p.jaw)-.14*p.full);
+  q.y-=(f?.0068:.0083)*(s<0?.76:1)*s;
+  q.x+=side*.0021*s;
+  q.z-=.0011*s
+ }
+ if(p.chin){
+  // The chin pad follows the lower jaw while the lower lip is fixed.
+  const pad=hill(d,f?73:70,f?101:108,143)*(1-ramp(x,5,f?43:46));
+  const s=p.chin*pad*ramp(z,f?23:14,f?78:63)*
+   (1-.17*Math.abs(p.faceShape)-.10*p.full);
+  q.z+=(f?.0077:.0090)*s;
+  q.y-=.0032*s;
+  q.x-=side*.0016*s*ramp(x,0,18)
+ }
+ if(p.cheekbones&&d<78){
+  // Accentuate the zygomatic arch and ease into the hollow under it.
+  // Keep the lid and the mouth corner stable.
+  const band=hill(x,12,f?49:43,f?84:76)*ramp(z,f?38:2,f?76:44);
+  const arch=hill(d,f?13:11,f?36:33,f?68:67);
+  const inset=hill(d,41,62,77)*ramp(x,29,52)*Math.max(0,p.cheekbones);
+  const s=p.cheekbones*band*(1-.22*Math.abs(p.cheeks)-.12*p.full)*(p.cheekbones<0?.76:1);
+  q.y+=.0021*arch*s;
+  q.x+=side*(.0039*arch-.0009*inset)*s;
+  q.z+=(.0043*arch-.0008*inset)*s
+ }
+}
 // Face is one surface with the original beard, ear accessories and hair.
 // Shape the lower face using the eye line and nose tip of each bind pose.
 // Keep the brow, eyes, lip corners and temple attachments in place.
 function lowerFace(q,p,x,y,z){
  const f=p.female,side=x<0?-1:1,ax=Math.abs(x)*1000,depth=z*1000;
  const d=(f?1551:1660)-1000*y;
+ if(p.detail730)sculpt730(q,p,side,ax,d,depth);
+ if(p.orbit)sculptEyes731(q,p,side,ax,d,depth);
  if(d< -52||d>148||ax>113||depth< -54)return;
  // Preserve the painted features as complete patches. Spacing translates
  // each eye with its lid, and brow height stops below the hairline.
@@ -253,7 +354,7 @@ function resculpt(src,g,p,wear){
  Y.set(X);if(M)M.set(N);if(U)U.set(T);
  if(!p.neutral)for(let i=0,j=0;i<X.length;i+=3,j+=4){
   const x=X[i],y=X[i+1],z=X[i+2];
-  if(p.inseam?y<=.153||y>=.807:y<=.238||y>=(p.faceActive?1.720:1.65))continue;
+  if(p.inseam?y<=.153||y>=.807:y<=.238||y>=(p.forehead?1.756:p.faceActive?1.720:1.65))continue;
   project(v,p,x,y,z);
   if(v.x===x&&v.y===y&&v.z===z)continue;
   Y[i]=v.x;Y[i+1]=v.y;Y[i+2]=v.z;
@@ -279,7 +380,7 @@ function resculpt(src,g,p,wear){
   const dst=wear.attributes[k],n=B[k].itemSize;
   if(!dst||dst.count<B[k].count)continue;
   for(let i=0,j=0;i<X.length;i+=3,j+=n){
-   if(X[i+1]<=.238||X[i+1]>=1.720)continue;
+   if(X[i+1]<=.238||X[i+1]>=1.756)continue;
    for(let s=0;s<n;s++)dst.array[j+s]=B[k].array[j+s]
   }
   dst.needsUpdate=true

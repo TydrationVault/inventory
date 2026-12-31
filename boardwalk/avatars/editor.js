@@ -2,15 +2,32 @@ import {colorSource,dropper} from '../dropper.js';
 import * as T from '../three.js?v=18a1fb25';
 import {person,dispose} from './scene703.js';
 import {builds} from './builds.js';
+import {detailKeys} from './skin-detail.js';
 const dimensions=['build','muscle','height','shoulders','chest','arms','waist','hips','legs'];
 const face=[
  ['faceShape','Face shape','Rounder','Longer'],
+ ['forehead','Forehead','Sloped','Upright'],
  ['jaw','Jaw width','Narrower','Wider'],
+ ['jawAngle','Jaw angle','Tapered','Square'],
+ ['chin','Chin','Receding','Prominent'],
  ['cheeks','Cheek fullness','Slimmer','Fuller'],
- ['nose','Nose projection','Closer to face','Farther out'],
+ ['cheekbones','Cheekbones','Soft','Defined'],
+ ['eyeShape','Eye shape','Almond','Round'],
+ ['eyeSize','Eye size','Smaller','Larger'],
  ['eyes','Eye spacing','Closer together','Farther apart'],
+ ['eyeAngle','Eye angle','Lower corners','Higher corners'],
+ ['eyelids','Eyelids','Lower','Raised'],
  ['eyebrows','Eyebrow height','Lower','Higher'],
+ ['browShape','Brow shape','Straight','Arched'],
+ ['browThickness','Brow thickness','Fine','Thick'],
+ ['nose','Nose projection','Closer to face','Farther out'],
+ ['noseTip','Nose tip','Downturned','Upturned'],
+ ['noseWidth','Nose width','Narrower','Wider'],
+ ['noseLength','Nose length','Shorter','Longer'],
+ ['noseBridge','Nose bridge','Lower','Higher'],
  ['lips','Mouth width','Narrower','Wider'],
+ ['lipShape','Lip shape','Rounded','Defined bow'],
+ ['lipSize','Lip size','Thinner','Fuller'],
  ['ears','Ear position','Closer to head','Farther out']
 ];
 const colors=[
@@ -30,8 +47,20 @@ const tabs=[
  ['mouth','Mouth',10],['ears','Ears',11],['hair','Hair',12],['beard','Facial Hair',14],
  ['skin','Skin',15],['colors','Colors',19]
 ];
-const feature={faceShape:7,jaw:16,cheeks:17,eyes:8,eyebrows:18,nose:9,lips:10,ears:11};
-const sections={face:['faceShape','jaw','cheeks'],eyes:['eyes','eyebrows'],nose:['nose'],mouth:['lips'],ears:['ears']};
+const feature={
+ faceShape:7,forehead:7,jaw:16,jawAngle:16,chin:16,cheeks:17,cheekbones:17,
+ eyeShape:8,eyeSize:8,eyes:8,eyeAngle:8,eyelids:8,eyebrows:18,browShape:18,browThickness:18,
+ nose:9,noseTip:9,noseWidth:9,noseLength:9,noseBridge:9,
+ lips:10,lipShape:10,lipSize:10,
+ ears:11
+};
+const sections={
+ face:['faceShape','forehead','jaw','jawAngle','chin','cheeks','cheekbones'],
+ eyes:['eyeShape','eyeSize','eyes','eyeAngle','eyelids','eyebrows','browShape','browThickness'],
+ nose:['nose','noseTip','noseWidth','noseLength','noseBridge'],
+ mouth:['lips','lipShape','lipSize'],
+ ears:['ears']
+};
 const colorsIn={eyes:['eyeColor','browColor'],hair:['hairColor'],beard:['beardColor'],skin:['skinColor']};
 const picture=i=>`<span class="e70-picture" aria-hidden="true" style="background-position:${(i%5)*25}% ${Math.floor(i/5)*100/3}%"></span>`;
 const chips=key=>(key==='skinColor'?skinTones:key==='eyeColor'?eyeTones:hairTones).map(hex=>
@@ -57,7 +86,7 @@ function cameraStick(axes,setting){
 }
 function slider(key,name,[low,high]=[]){
  const ends=low?`<span class="e70-bounds" id="bounds70-${key}"><span>${low}</span><span>${high}</span></span>`:'';
- return `<label class="e70-slider">${name} <output></output><input data-key="${key}" type="range" min="${key==='height'?48:-100}" step="1" max="${key==='height'?77:100}" aria-label="${name}"${low?' aria-describedby="bounds70-'+key+'"':''}>${ends}</label>`
+ return `<label class="e70-slider">${name} <output></output><input data-key="${key}" type="range" min="${key==='height'?48:detailKeys.includes(key)?0:-100}" step="1" max="${key==='height'?77:100}" aria-label="${name}"${low?' aria-describedby="bounds70-'+key+'"':''}>${ends}</label>`
 }
 let current;
 export function edit({body,avatar,city17,wear,save,light,deadzone}){
@@ -106,7 +135,9 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
    }).join('')}</div>`).join('')}
    <div data-panel="hair" hidden><div class="e70-line" data-hair><button value="0">${picture(12)}Original</button><button value="1">${picture(13)}Longer</button></div></div>
    <div data-panel="beard" hidden></div>
-   <div data-panel="skin" hidden></div>
+   <div data-panel="skin" hidden>
+    ${detailKeys.map((key,i)=>`<div class="e70-feature e70-detail"><span class="e70-picture" aria-hidden="true" style="background-position:${i*50}% 50%"></span>${slider(key,label(key))}</div>`).join('')}
+   </div>
    <div data-panel="colors" hidden>
     ${colors.map(([k,name])=>`<div data-color="${k}"><label>${name}<input type="color" aria-label="${name} color"></label><button data-picker aria-label="Pick ${name} color from screen">Pick</button><button data-original>Original</button><div class="e70-shades" role="group" aria-label="${name} swatches">${chips(k)}</div></div>`).join('')}
    </div>
@@ -118,7 +149,8 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
  </section></div>`;
  const $=s=>dlg.querySelector(s),all=s=>[...dlg.querySelectorAll(s)];
  const stage=$('.e70-stage'),img=$('img'),status=$('[role=status]'),retry=$('[data-retry]'),apply=$('[data-save]');
- const fresh=()=>({hair:0,...Object.fromEntries([...dimensions,...face.map(([key])=>key)].map(k=>[k,0]))});
+ // A zero here explicitly clears this detail. Older editors omit these fields.
+ const fresh=()=>({hair:0,...Object.fromEntries([...dimensions,...face.map(([key])=>key),...detailKeys].map(k=>[k,0]))});
  const spec=avatar.island70,looks={male:fresh(),female:fresh(),classic:{}};
  const history={male:[],female:[]},undo=$('[data-undo]');
  let editing=null;
@@ -171,6 +203,10 @@ export function edit({body,avatar,city17,wear,save,light,deadzone}){
     // The woman's wider curls need room even on a narrow desktop stage.
     span=head?Math.max(.235,(active==='female'?.258:.183)/cam.aspect):full();
     centre=head?.914:.505
+    if(tab==='skin'||tab==='face'||tab==='eyes'||tab==='nose'||tab==='mouth'){
+     span=Math.max(.155,.138/cam.aspect);
+     centre=tab==='eyes'?.921:tab==='mouth'?.892:tab==='nose'?.904:.912
+    }
    }
    // A fixed reference while measuring reveals the change without losing the shoes.
    const reference=rule.hidden?height:Math.max(height,77*.0254);
