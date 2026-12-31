@@ -1,6 +1,6 @@
 // Stitched panel relief remains pinned to the fabric, including after
 // gait deformation. Coordinates are the original designer's millimetres.
-const jacketRelief=`
+const jacketRelief=zipper=>`
  float tuft706(float d,float r){
   float h=clamp(1.-abs(d/r),0.,1.);
   return h*h*(3.-2.*h);
@@ -43,12 +43,12 @@ const jacketRelief=`
   float back=tuft706(a,2.8)*hood;
   float rib=1.-smoothstep(.7,2.8,abs(y-981.+.003*a));
   float shoulder=tuft706(y-1400.-.16*z,3.)*tuft706(a-158.,41.)*smoothstep(23.,81.,abs(z));
-  float seam=zip+band+cuff+back+.46*rib*panel+.87*shoulder;
+  float seam=${zipper?'zip+':''}band+cuff+back+.46*rib*panel+.87*shoulder;
   float armhole=tuft706(a-175.+.13*(y-1370.),5.)*tuft706(y-1370.,113.);
   return arm*sleeve+fall*panel+roll*hood-.76*seam-.46*armhole;
  }
 `;
-const tideRelief=`
+const tideRelief=long=>`
  float tuck706(float d,float r){
   float q=clamp(abs(d/r),0.,1.);
   return q*q*(3.-2.*q)-1.+.71*(1.-smoothstep(.06,.92,abs(d/r-.80)));
@@ -62,18 +62,99 @@ const tideRelief=`
             +.64*tuck706(a-132.-.18*(y-763.)+8.*s,15.)*(1.-smoothstep(20.,120.,abs(y-744.)))
             +.79*tuck706(y-729.-.09*a+6.*s,17.)*smoothstep(114.,183.,a);
   float bend=tuck706(y-802.+.25*a+6.*s,18.)+.87*tuck706(y-764.-.22*a-7.*s,15.);
-  float tape=(1.-smoothstep(1.,4.,abs(abs(z-9.)-18.)))*smoothstep(151.,186.,a);
+  ${long?pants745:`float tape=(1.-smoothstep(1.,4.,abs(abs(z-9.)-18.)))*smoothstep(151.,186.,a);
   float hem=1.-smoothstep(1.,4.,abs(y-674.));
-  return side*mix(bend,pull,front)-.98*tape-.79*hem;
+  return side*mix(bend,pull,front)-.98*tape-.79*hem;`}
  }
 `;
-export function textileRelief(shader,top){
+// No shorts hem or boardshort tape on trousers. Wrinkles radiate from
+// each knee and from the inner crotch, then ease into the outside seam.
+const pants745=`
+  float dx=a-91., leg=1.-smoothstep(53.,110.,abs(dx));
+  float knee=y-485.+s*7.+.19*z;
+  float ankle=y-208.+s*8.-.15*z;
+  float cuff=(.87*tuck706(ankle-.29*dx,10.)+.71*tuck706(ankle-29.+.38*dx,11.)
+           +.43*tuck706(ankle-54.+.8*dx,14.))*smoothstep(179.,208.,y);
+  float flex=(.68*tuck706(knee+.32*dx+5.*s,14.)+.50*tuck706(knee-23.-.37*dx,11.)
+           +.59*tuck706(knee+30.-.27*dx,10.)+.46*tuck706(knee+49.+.28*dx,13.))*(1.-front*.78);
+  float edge=.59*tuck706(knee-7.+.51*dx,16.)+.44*tuck706(knee-42.-.40*dx,13.);
+  float crease=tuck706(y-821.+.12*dx+4.*s,9.)+.65*tuck706(y-840.+.28*dx-3.*s,7.);
+  return .82*side*mix(bend,pull,front)+leg*(flex+cuff+edge*front*smoothstep(8.,61.,abs(dx)))
+        +front*crease*(1.-smoothstep(46.,154.,a));
+`;
+// Textile grain is sampled in the undeformed pattern. Attenuate each
+// frequency before the thread spacing falls below the pixel footprint.
+function finish745(item,top,panels){
+ const sku=item.sku,denim=item.cut==='jeans'||sku==='N010',woven=item.cut==='chinos'||sku==='N080'||sku==='cvyard';
+ const knit=sku==='moon-jelly-hoodie',fleece=sku==='N135'||sku==='top/hoodie',shell=sku==='cvtide'||sku==='N087';
+ const surface=denim?.82:knit?.89:fleece?.94:shell?.56:woven?.80:.87;
+ return `
+  {
+   vec3 p=original706;
+   float bias=sign(p.x);
+   float u=${panels?'panel745.x':'abs(p.x)+.65*p.z'},v=p.y;
+   float footprint=max(fwidth(u),fwidth(v));
+   float closeUp=1.-smoothstep(.30,1.42,footprint);
+   float mid=1.-smoothstep(1.,4.9,footprint);
+   float dust=fract(52.982*fract(dot(floor(vec2(u,v)*vec2(.81,.96)),vec2(.06711,.00584))))-.5;
+   float thread=0.;
+   ${denim?`
+   float warp=sin(2.86*u+2.12*v+.44*sin(v*.22)+.23*sin(.52*u));
+   float slub=sin(1.29*u-.016*v+.33*sin(v*.082)+sin(.089*u)+.39*sin(1.2*v));
+   thread=.24*warp*closeUp+(.07*slub+.23*dust)*mid;
+   float t=abs(p.x)-95.;
+   float front=smoothstep(-17.,64.,p.z);
+   float thigh=(1.-smoothstep(3.,84.,abs(t+7.*sin(.030*v))))*(1.-smoothstep(6.,225.,abs(v-662.)));
+   float seat=(1.-smoothstep(58.,105.,abs(t)))*(1.-smoothstep(33.,189.,abs(v-821.)));
+   float crease=1.-smoothstep(1.,12.,abs(v-838.+.27*t+3.*bias));
+   crease+=.63*(1.-smoothstep(.5,9.,abs(v-816.+.12*t-6.*bias)));
+   float knee=1.-smoothstep(10.,105.,abs(v-473.+5.*bias));
+   float wear=front*(.85*thigh+.33*knee+.58*crease*(1.-smoothstep(3.,78.,abs(t))))+.28*seat*(1.-front);
+   wear*=.93+.04*sin(.131*u+.043*v)+.03*sin(.166*v-.031*u);
+   float pick=min(1.,max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b)*7.);
+   // Lighter dyed yarn along folds, preserving the selected hue and the printed art.
+   vec3 yarn=mix(diffuseColor.rgb,sqrt(max(diffuseColor.rgb,vec3(0.))),.62);
+   diffuseColor.rgb=mix(diffuseColor.rgb,yarn,clamp(wear*pick*${sku==='bottom/jeans'?'.58':'.16'},0.,.65));
+   diffuseColor.rgb*=1.+.085*wear+.05*mid*slub*wear;
+   ${sku==='bottom/jeans'?`
+   // The original curved pocket piece occupies x 44..136 mm. Follow its
+   // sloped mouth and the V in the turned edge with a double lockstitch.
+   vec2 q=vec2(abs(p.x)-90.,v);
+   float topEdge=936.-.065*(46.-q.x)-v;
+   float toe=v-866.-.40*abs(q.x);
+   float edge=min(min(toe,topEdge),42.-abs(q.x));
+   float opening=1.-smoothstep(.25,1.4,abs(abs(edge-2.65)-2.05));
+   float period=42.-abs(q.x)<min(toe,topEdge)?v:q.x;
+   float dash=.76+.24*mid*sin(1.28*period);
+   float stitch=opening*dash*(1.-smoothstep(-.5,1.5,edge-5.))*(1.-front);
+   float slash=abs(q.x-5.-.79*(964.-v));
+   float rim=1.-smoothstep(.37,1.61,abs(abs(slash-2.4)-2.4));
+   stitch+=rim*front*smoothstep(876.,888.,v)*(1.-smoothstep(957.,965.,v))*(.77+.23*mid*sin(1.69*v));
+   diffuseColor.rgb+=vec3(.127,.078,.038)*stitch*(1.-smoothstep(2.,7.,footprint));
+   `:''}
+   `:knit?`
+   thread=.12*closeUp*sin(2.64*v+1.8*abs(sin(1.57*u)))+.08*mid*sin(1.57*u)+.08*dust*mid;
+   `:fleece?`
+   float rib=(1.-smoothstep(996.,1005.,v))+(1.-smoothstep(1011.,1027.,v))*smoothstep(213.,235.,abs(p.x));
+   thread=.10*dust*mid+.062*closeUp*sin(2.9*v+.6*sin(2.8*u))+.085*mid*sin(u*1.53)*min(1.,rib);
+   `:shell?`
+   thread=.045*closeUp*(sin(3.2*v)+sin(u*3.21))+.035*mid*dust;
+   `:`
+   thread=.07*closeUp*(sin(2.91*v)+sin(2.62*u+.35*sin(v*2.81)))+.09*mid*dust;
+   `}
+   roughnessFactor=mix(roughnessFactor,${surface}-.21*thread,.88*(1.-metalnessFactor));
+   diffuseColor.rgb*=1.+thread;
+  }`
+}
+export function textileRelief(shader,top,item={}){
  const cut=top?'lay26':'tailorRest';
- const detail=top?jacketRelief:tideRelief;
+ const detail=top?jacketRelief(item.sku==='cvyard'):tideRelief(!!item.cut);
+ const finish=finish745(item,top,!top&&shader.fragmentShader.includes('panel745'));
  const flag='#include <normal_fragment_begin>';
  shader.fragmentShader=detail+shader.fragmentShader.replace(flag,`
   ${flag}
   vec3 original706=${cut}*1000.;
+  ${finish}
   float res706=1.-smoothstep(3.8,14.,fwidth(original706.y));
   float gatherF706=tailoring706(original706)*res706;
   diffuseColor.rgb*=clamp(1.+.21*gatherF706,.64,1.15);

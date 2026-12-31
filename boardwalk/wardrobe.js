@@ -451,12 +451,16 @@ for(const [name,slot,key,palette,theme,id] of [["Neon Loop Cap","hat","snapback"
  piers515.set(name,{name,slot,key,palette,theme,id})
 }
 const pierMeshes515=new WeakMap();
-function thread515(a,d){
+function thread515(a,d,near=false){
  let cache=pierMeshes515.get(a);
  if(!cache)pierMeshes515.set(a,cache=new Map());
- if(cache.has(d.id))return cache.get(d.id);
+ const key=near?d.id+'/near':d.id;
+ if(cache.has(key))return cache.get(key);
  const hat=d.slot==='hat',legs=d.slot==='bottom',shoe=d.slot==='shoes',top=d.slot==='top',glass=d.slot==='glasses';
- const img=document.createElement('canvas');img.width=img.height=top||legs?256:128;
+ const img=document.createElement('canvas');// Redraw the vector ink at the close garment's native aspect. Distant
+ // avatars and Classic still use the existing small atlas.
+ img.width=near?(legs?512:768):top||legs?256:128;
+ img.height=near?(legs?1024:768):img.width;
  const g=img.getContext('2d'),C=d.palette.split(' ').map(x=>'#'+x); C.push('#fff5d4','#160f23','#ffffff');
  g.scale(img.width/256,img.height/256);g.lineCap='round';g.lineJoin='round';
  const tone=k=>typeof k==='number'?C[k]:k;
@@ -746,7 +750,7 @@ function thread515(a,d){
  }
  if(hat)crown515(d,pos,nrm,idx,uv);
  const out={...a,url:''+(a.url||'pier')+'#'+d.id,pos:new Float32Array(pos),nrm:new Float32Array(nrm),idx:new Uint16Array(idx),uv:new Float32Array(uv),img,mask:null,area:null,g:null};
- cache.set(d.id,out);
+ cache.set(key,out);
  return out
 }
 
@@ -1058,13 +1062,14 @@ function style516(v,av){
   }
  }
 }
-function sew516(a,d){
+function sew516(a,d,near=false){
  const {id,slot,premium}=d,{PI,cos,sin,hypot}=Math,TAU=2*PI;
  const hat=slot==='hat'||slot==='head',legs=slot==='bottom',shoe=slot==='shoes',top=slot==='top',glass=slot==='glasses',skin=!!a?.skin;
  const pos=Array.from(a?.pos||[]),nrm=Array.from(a?.nrm||[]),idx=Array.from(a?.idx||[]),uv=[];
  const jidx=Array.from(a?.jidx||[]),wts=Array.from(a?.wts||[]);
  const velvet=id==='P059';
- const img=document.createElement('canvas');img.width=img.height=velvet?512:top||legs||shoe?256:a?128:64;
+ const img=document.createElement('canvas');img.width=near?(legs?512:768):velvet?512:top||legs||shoe?256:a?128:64;
+ img.height=near?(legs?1024:768):img.width;
  const ctx=img.getContext('2d'),C=d.colors.map(x=>'#'+x).concat(['#131430','#fff7e7','#e93e47','#48ceb7','#f5be56','#4c80cc','#a37650','#d386fb','#ff99a6','#c5d7e6','#487253','#683445','#000018']);
  ctx.scale(img.width/256,img.height/256);ctx.lineCap='round';ctx.lineJoin='round';
  const color=k=>typeof k==='number'?C[k]:k;
@@ -2068,7 +2073,7 @@ export {aim,dress, joints, pose, rig, turn, seat, at, visibleIndices, LAYER}
 export {parse as parseSkinGLB,mul,trs,sample};
 
 // Fitted versions use the same names, UVs and original Vault art.
-export async function shortsPattern728(name,signal){
+export async function shortsPattern728(name,signal,near=false){
  const design=atelier516.get(name);
  if(!design||design.slot!=='bottom')throw Error('Unknown shorts design');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
@@ -2076,9 +2081,9 @@ export async function shortsPattern728(name,signal){
  try{source=await file('bottom/shorts.glb',true,1,controller.signal)}
  finally{clearTimeout(timer)}
  signal?.throwIfAborted?.();
- if(design.id==='N010')return sew516(source,design);
+ if(design.id==='N010')return sew516(source,design,near);
  const pier=piers515.get(name);
- if(pier?.key==='shorts')return thread515(source,pier);
+ if(pier?.key==='shorts')return thread515(source,pier,near);
  throw Error('Unsupported shorts design')
 }
 
@@ -2087,14 +2092,15 @@ export async function shortsPattern728(name,signal){
 // This design ships with its own small spade, atlas and gold pocket lip.
 // Fit the ink to the raised kangaroo pocket, clear the mirrored projection
 // behind it and tuck the tip of the tool inside the sewn opening.
-function pocket737(source,design){
- const A=sew516(source,design),n=source.pos.length/3;
+function pocket737(source,design,near){
+ const A=sew516(source,design,near),n=source.pos.length/3;
  const p=A.pos,uv=A.uv,ctx=A.img.getContext('2d');
  const panel=n-(7*29+4*(6+28));
  if(Math.abs(p[panel*3+1]-1.154)>.0001||Math.abs(p[(panel+174)*3+1]-1.015)>.0001)
   throw Error('Smock needs the sewn hoodie pocket');
  // Reuse the original pocket ink inside an unused area of the trim bank.
- ctx.drawImage(A.img,93,134,70,46,224,232,32,24);
+ const pixels=A.img.width/256;
+ ctx.drawImage(A.img,93*pixels,134*pixels,70*pixels,46*pixels,224,232,32,24);
  ctx.fillStyle='#'+design.colors[0];ctx.fillRect(90,132,76,50);
  for(let i=panel;i<n;i++){
   const t=Math.max(0,Math.min(1,(1.154-p[3*i+1])/.139));
@@ -2111,19 +2117,19 @@ function pocket737(source,design){
  }
  return A
 }
-export function hoodiePrint734(source,name){
+export function hoodiePrint734(source,name,near=false){
  const design=atelier516.get(name);
- if(design?.id==='N080'&&design.key==='top/hoodie')return pocket737(source,design);
+ if(design?.id==='N080'&&design.key==='top/hoodie')return pocket737(source,design,near);
  const row=piers515.get(name);
  if(row?.slot!=='top'||row.key!=='hoodie')throw Error('Unsupported hoodie design');
- return thread515(source,row)
+ return thread515(source,row,near)
 }
 
 // Long-leg cuts use the same original prints as the wardrobe thumbnails.
-export function pantsPrint736(source,name){
+export function pantsPrint736(source,name,near=false){
  const design=atelier516.get(name);
- if(design?.slot==='bottom'&&design.id==='P006')return sew516(source,design);
+ if(design?.slot==='bottom'&&design.id==='P006')return sew516(source,design,near);
  const pier=piers515.get(name);
- if(pier?.slot==='bottom'&&['jeans','chinos'].includes(pier.key))return thread515(source,pier);
+ if(pier?.slot==='bottom'&&['jeans','chinos'].includes(pier.key))return thread515(source,pier,near);
  throw Error('Unsupported trouser design')
 }

@@ -161,10 +161,10 @@ function crease703(x,y,z){
 function trouserLeg(i,f,x,h,z,p,ids,w,shade){
  const {ankle,knee}=f,k=i*3,sign=x<0?-1:1;
  const up=smooth(h,.535,.704),down=1-smooth(h,.155,.541);
- const y=h>.548?knee.y+(h-.548)*.994:ankle.y+.001+(knee.y-ankle.y-.001)*(h-.152)/.396;
+ const y=h>.548?knee.y+(h-.548)*.994:ankle.y+.001+(knee.y-ankle.y-.001)*(h-.152)/.396-.023*(1-smooth(h,.152,.255));
  const centerX=.110+.008*down-.007*up,centerZ=.014-.017*down;
  const a=(Math.abs(x)-centerX),b=z-centerZ;
- const width=.864-.079*down+.04*up,depth=.866-.029*down;
+ const width=.945+.034*down+.021*up,depth=.929+.035*down;
  const gather=Math.exp(-(((h-.239)/.084)**2)),roll=Math.exp(-(((h-.539)/.086)**2));
  const crease=.0026*gather*Math.sin(h*127+sign*.4+37*a)+.0033*roll*Math.sin(h*91+sign*.81+35*a);
  const cx=knee.x+(ankle.x-knee.x)*(1-smooth(h,.154,.548))-(knee.x-sign*.123)*up;
@@ -173,18 +173,84 @@ function trouserLeg(i,f,x,h,z,p,ids,w,shade){
  p[k]+=mix*(cx+sign*a*(width+crease*5)-p[k]);
  p[k+1]+=mix*(y+crease*.42-p[k+1]);
  p[k+2]+=mix*(cz+b*(depth+crease*9)-p[k+2]);
- const kneeW=smooth(h,.468,.627),footW=.225*(1-smooth(h,.150,.217));
+ const kneeW=smooth(h,.468,.627),footW=.37*(1-smooth(h,.150,.217));
  ids[i*4]=f.up;ids[i*4+1]=f.leg;ids[i*4+2]=f.foot;
  w[i*4]=kneeW;w[i*4+1]=1-kneeW-footW;w[i*4+2]=footW;
  shade[i]*=1+crease*30-.062*gather
 }
 
-function garment(A,man,feet,female,long){
+// Unroll the front and back from the outseam, following the actual cut.
+// The centre rise belongs to the waist. Below the rise both halves close
+// on the inseam. Preserve the fitted vertex order used by the distant LOD.
+function panels745(A,long,print){
+ const p=A.pos,n=p.length/3,arc=new Float32Array(n),uv=print?A.uv.slice():A.uv;
+ const rows=long?46:28,span=new Float32Array(n);
+ // Earlier Vault shorts have their own triangulated 534-point cut
+ // and painted UVs. Only the physical weave needs a side coordinate.
+ if(n<2*rows*32){
+  for(let i=0;i<n;i++){
+   const x=Math.abs(p[i*3]),h=p[i*3+1],z=p[i*3+2];
+   arc[i]=Math.atan2(z-.007,x-.101)*91;
+   span[i]=h
+  }
+  return {arc,uv,span}
+ }
+ let split=rows*32;
+ while(split<n-rows*32&&!(p[3*(split+7)]>.001&&p[3*(split+7)+1]>1.03))split++;
+ for(const side of [-1,1]){
+  const start=side<0?0:split;
+  for(let r=0;r<rows;r++){
+   const k=start+32*r,h=p[3*(k+16)+1];
+   const rise=6*smooth(h,.78,.906);
+   for(const sign of [1,-1]){
+    const run=[0];
+    for(let j=1;j<=16;j++){
+     const i=k+((16-j*sign)%32),a=3*i,b=3*(i+sign===k+32?k:i+sign<k?k+31:i+sign);
+     run[j]=run[j-1]+1000*Math.hypot(p[a]-p[b],p[a+2]-p[b+2]);
+     if(j<16||sign>0)arc[i]=sign*run[j]
+    }
+    const at=16-rise,whole=Math.floor(at);
+    const length=run[whole]+(at-whole)*(run[Math.min(16,whole+1)]-run[whole]);
+    for(let j=0;j<=16;j++){
+     const i=k+((16-j*sign)%32);
+     span[i]=h;
+     if(print){
+      uv[2*i]=(128+side*108*Math.max(0,1-run[j]/length))/256;
+      uv[2*i+1]=(1.065-p[3*i+1])*240/256
+     }
+    }
+   }
+  }
+  // Stitching and pockets follow the same arc as the underlying panel.
+  for(let i=start+rows*32;i<(side<0?split:n);i++){
+   const x=Math.abs(p[3*i]),h=p[3*i+1],front=p[3*i+2]>0;
+   span[i]=h;
+   let r=1;
+   while(r<rows-1&&span[start+32*r]>h)r++;
+   const j=start+32*r,t=T.MathUtils.clamp((span[j-32]-h)/Math.max(.001,span[j-32]-span[j]),0,1);
+   for(const k of [j-32,j]){
+    const step=front?1:-1;
+    let a=k+(front?6:26);
+    while(a+step!==k+16&&Math.abs(p[3*(a+step)])<x)a+=step;
+    const b=a+step,left=Math.abs(p[3*a]),u=T.MathUtils.clamp((x-left)/Math.max(.00001,Math.abs(p[3*b])-left),0,1);
+    const f=k===j?t:1-t;
+    arc[i]+=f*(arc[a]+(arc[b]-arc[a])*u);
+    if(print){
+     uv[2*i]=(k===j?uv[2*i]:0)+f*(uv[2*a]+(uv[2*b]-uv[2*a])*u);
+     uv[2*i+1]=(1.065-h)*240/256
+    }
+   }
+  }
+ }
+ return {uv,arc,span}
+}
+function garment(A,man,feet,female,item){
+ const long=item.cut,{uv,arc,span}=panels745(A,long,long&&item.source==='vault');
  const n=A.pos.length/3,shade=new Float32Array(n),p=new Float32Array(n*3),ids=new Uint16Array(n*4),w=new Float32Array(n*4);
  const hips=man.skeleton.bones.findIndex(b=>b.name==='Hips');
  for(let i=0;i<n;i++){
   const x=A.pos[3*i],h=A.pos[3*i+1],z=A.pos[3*i+2];
-  const f=feet[+(x<0)],hip=smooth(h,.782,.962),turn=1-smooth(h,.712,.866);
+  const f=feet[+(x<-.00001)],hip=smooth(h,.731,.979),turn=1-smooth(h,.712,.866);
   const y=(female?.624:.596)+(h-.656)*(female?.881:.942);
   const belt=smooth(h,.94,1.042),s=(x<0?-1:1);
   p[3*i]=x*((female?.950:.968)-.157*belt)+s*.023*turn*smooth(Math.abs(x),0,.055);
@@ -194,12 +260,15 @@ function garment(A,man,feet,female,long){
   const tuck=female?front*(.059*smooth(h,.885,.956)*(1-smooth(Math.abs(x),0,.102))):0;
   p[3*i+2]=(female?-.016:-.033)+(female?.017:.005)*turn+z*((female?.98:.95)-.19*belt)-tuck;
   const [dz,dx,shadeValue]=crease703(x,h,z);p[3*i]+=dx;p[3*i+2]+=dz;shade[i]=shadeValue;
-  const pelvis=hip+(1-hip)*(1-smooth(Math.abs(x),.012,.072))*smooth(h,.786,.877);
+  // Rise vertices below the waistband have lower physical heights than
+  // the edge of the same row. Weight both copies of the centre seam
+  // to the pelvis, then ease gradually onto the inside of each thigh.
+  const pelvis=hip+(1-hip)*(1-smooth(Math.abs(x),0,.105))*smooth(span[i],.712,.905);
   ids[4*i]=hips;ids[4*i+1]=f.up;w[4*i]=pelvis;w[4*i+1]=1-pelvis;
   if(long&&h<.728)trouserLeg(i,f,x,h,z,p,ids,w,shade)
  }
  const g=new T.BufferGeometry();
- for(const [name,a,k] of [['position',p,3],['cut703',A.pos,3],['shade706',shade,1],['uv',A.uv,2],['skinIndex',ids,4],['skinWeight',w,4],['dye34',A.dye34||new Uint8Array(n),1]])g.setAttribute(name,new T.BufferAttribute(a,k));
+ for(const [name,a,k] of [['position',p,3],['cut703',A.pos,3],['shade706',shade,1],['uv',uv,2],['arc745',arc,1],['skinIndex',ids,4],['skinWeight',w,4],['dye34',A.dye34||new Uint8Array(n),1]])g.setAttribute(name,new T.BufferAttribute(a,k));
  g.setIndex(new T.BufferAttribute(A.idx,1));g.computeVertexNormals();
  if(female)waistNormals(g);
  return g
@@ -207,13 +276,13 @@ function garment(A,man,feet,female,long){
 function sharedFit(man,source,female,shod,data,tailor,item,A){
  let group=cache.get(source);
  if(!group)cache.set(source,group=new Map());
- const key=item.sku+'/'+Number(shod)+'/'+Number(!!tailor);
+ const key=item.sku+'/'+Number(shod)+'/'+Number(!!tailor)+'/'+A.img.width;
  const saved=group.get(key);
  if(saved){saved.users++;return saved}
  const feet=['Left','Right'].map(s=>anchor(man,s));
 
  const tex=new T.Texture(A.img);tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
- const savedFit={mask:bodyCut(source,feet,female,shod),legs:lower(data,feet,female,shod),cloth:garment(A,man,feet,female,item.cut),tex,users:1};
+ const savedFit={mask:bodyCut(source,feet,female,shod),legs:lower(data,feet,female,shod),cloth:garment(A,man,feet,female,item),tex,users:1};
  tailor?.(savedFit.legs,female?'female':'male','Calves703');
  if(item.cut){
   // Retain the actual ankle inside the turned cuff, clipping only calf
@@ -232,7 +301,67 @@ function sharedFit(man,source,female,shod,data,tailor,item,A){
  tailor?.(savedFit.cloth,female?'female':'male',item.cut||'cvtide');
  savedFit.forget=()=>group.delete(key);group.set(key,savedFit);return savedFit
 }
-function textile(shared,item,female){
+// A tucked knee folds 140 degrees and the raised thigh almost reverses
+// relative to the waistband. Preserve the cloth volume around each
+// hinge after linear blend skinning. Reuse the current bone transforms,
+// never move the limb, feet or registered pose.
+function bend745(shader,long,female){
+ shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',`
+  #include <skinning_vertex>
+  #ifdef USE_SKINNING
+  {
+   float h=cut703.y;
+   mat3 X=mat3(bindMatrixInverse)*mat3(boneMatX)*mat3(bindMatrix);
+   mat3 Y=mat3(bindMatrixInverse)*mat3(boneMatY)*mat3(bindMatrix);
+   vec3 a=X[1],b=Y[1];
+   float fold=smoothstep(.10,.94,-dot(a,b));
+   if(h>=.728&&fold>.001){
+    float t=skinWeight.y;
+    float arc=4.*t*(1.-t)*fold;
+    float outer=smoothstep(.105,.174,abs(cut703.x));
+    float dz=position.z+${female?'.016':'.031'};
+    float dy=position.y-${female?'.896':'.871'};
+    vec3 front=X[2];
+    transformed+=arc*(front*mix(.043-.27*dy,.040,outer)+a*(.056+.38*dz+.060*outer*(1.-smoothstep(.01,.102,abs(dz)))));
+    // Place the recovered leg in front of the side seam and tuck
+    // the rear edge under the waistband rather than a hanging loop.
+    float seat=(1.-smoothstep(.50,.94,t))*smoothstep(.08,.29,t);
+    transformed+=fold*outer*seat*(-.020*X[0]*sign(cut703.x)+front*.028);
+    float saddle=smoothstep(.734,.806,h)*(1.-smoothstep(.006,.126,abs(cut703.x)))*(1.-smoothstep(.808,.997,h));
+    transformed+=fold*saddle*(a*.074+front*.049*(1.-smoothstep(-.117,-.022,cut703.z)));
+    // Deep flexion pulls the shared crotch seam inward. Its midpoint
+    // has almost no thigh weight and otherwise hangs below the seat.
+    float join=smoothstep(.763,.814,h)*(1.-smoothstep(.832,.91,h));
+    join*=(1.-smoothstep(.006,.045,abs(cut703.x)))*(1.-smoothstep(.008,.126,abs(cut703.z)));
+    transformed+=a*.052*join*smoothstep(.10,.70,fold);
+   }
+   ${long?`
+   if(h>.38&&h<.713&&fold>.001){
+    float k=skinWeight.x;
+    vec3 outDir=normalize(b-a);
+    float depth=position.z+${female?'.005':'.025'};
+    float arc=4.*k*(1.-k)*fold;
+    vec3 tangent=(a+b)/max(.001,length(a+b));
+    float dy=h-.548;
+    float rear=1.-smoothstep(-.057,.053,depth);
+    float bound=1.-smoothstep(.055,.165,abs(dy));
+    transformed+=outDir*(arc*(.025+.37*depth));
+    transformed+=tangent*fold*bound*(.20+.19*rear)*dy;
+   }`:`
+   // Tuck the inside of the opening clear of the bent calf. The cut
+   // rolls against the thigh at the knee instead of flaring straight out.
+   if(h<.782&&fold>.001){
+    float d=sign(cut703.x);
+    float rear=1.-smoothstep(-.074,.047,cut703.z);
+    float hem=fold*(1.-smoothstep(.66,.782,h));
+    float dx=${female?'.004':'.014'}*d-.15*(position.x-.121*d);
+    float dz=-.14*(position.z+${female?'.0':'.017'});
+    transformed+=hem*(Y[0]*dx+b*(.008+.032*rear)+Y[2]*dz);
+   }`}
+  }
+  #endif`)
+}
+function textile(shared,item,female,far){
  const city=item.sku==='cvtide',row={sku:'cvtide',color:item.color||entry.cvtide.color};
  const x={slot:'bottom',t:[[],[]],e:{}};
  if(city)fit17({parts:[x]},plan17({city17:[row]}));
@@ -250,9 +379,9 @@ function textile(shared,item,female){
  const setup=mat.onBeforeCompile;
  mat.onBeforeCompile=function(shader,r){
   setup.call(this,shader,r);
-  shader.vertexShader=shader.vertexShader.replace('tailorRest=position;','tailorRest=cut703;cloth706=shade706;');
-  shader.vertexShader='attribute float shade706;varying float cloth706;\n'+shader.vertexShader;
-  shader.fragmentShader='varying float cloth706;\n'+shader.fragmentShader;
+  shader.vertexShader=shader.vertexShader.replace('tailorRest=position;','tailorRest=cut703;cloth706=shade706;panel745=vec2(arc745,1000.*cut703.y);');
+  shader.vertexShader='attribute float shade706;attribute float arc745;varying vec2 panel745;varying float cloth706;\n'+shader.vertexShader;
+  shader.fragmentShader='varying vec2 panel745;varying float cloth706;\n'+shader.fragmentShader;
   // The side tape and stitched edge keep the original City coordinates.
   shader.fragmentShader=shader.fragmentShader.replace('#include <metalnessmap_fragment>',`
    #include <metalnessmap_fragment>
@@ -277,22 +406,31 @@ function textile(shared,item,female){
     ?textureLod(map,coord,0.):textureGrad(map,coord,dx710,dy710);
   `);
   if(item.cut){
-   shader.fragmentShader=shader.fragmentShader.replace('float under703=1.-smoothstep(.002,.008,abs(y-.677));','float under703=1.-smoothstep(.001,.003,abs(y-.179));');
-   shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+   shader.fragmentShader=shader.fragmentShader
+    .replace('float under703=1.-smoothstep(.002,.008,abs(y-.677));','float under703=0.;')
+    .replace('float stitch703=band703*smoothstep(.142,.177,x);','float stitch703=0.;')
+    .replace('float seam=stitch*side*step(.48,tailorRest.y)*step(tailorRest.y,1.33);','float seam=0.;')
+    .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
     {
-     vec2 q736=vec2(abs(tailorRest.x),tailorRest.y);
-     float seam736=1.-smoothstep(.0008,.003,abs(abs(tailorRest.z)-.007));
-     float end736=1.-smoothstep(.001,.0027,abs(tailorRest.y-.176));
-     float side736=smoothstep(.149,.174,q736.x)*(1.-smoothstep(.75,.85,q736.y));
-     float line736=step(.35,sin(q736.y*1428.));
-     float grain736=sin(dot(q736,vec2(2738.,2904.)));
-     float edge736=1.-smoothstep(.0004,.002,fwidth(q736.y));
-     diffuseColor.rgb*=1.-.19*seam736*side736-.19*end736+edge736*(.059*grain736+.28*line736*seam736*side736);
+     float u=panel745.x,v=panel745.y;
+     float outseam=smoothstep(.108,.139,abs(tailorRest.x));
+     float px=max(fwidth(u),fwidth(v));
+     float seen=1.-smoothstep(2.5,10.,px);
+     float thread=1.-smoothstep(.4,2.6,px);
+     float row=outseam*(1.-smoothstep(.66,1.93,abs(abs(u-3.)-2.)));
+     float turned=1.-smoothstep(.35,1.84,abs(v-178.));
+     float crease=outseam*(1.-smoothstep(.57,2.93,abs(u+1.)));
+     float edge=outseam*(1.-smoothstep(.63,4.1,abs(u-3.)));
+     float stitches=row*mix(.76,1.,thread*sin(1.49*v));
+     stitches+=turned*mix(.76,1.,thread*sin(1.49*u));
+     diffuseColor.rgb*=1.+seen*(.13*edge-.26*crease-.12*turned);
+     diffuseColor.rgb+=vec3(.13,.084,.045)*stitches*seen*.64;
     }`)
   }
-  textileRelief(shader,false)
+  bend745(shader,!!item.cut,female);
+  if(!far)textileRelief(shader,false,item)
  };
- mat.customProgramCacheKey=()=> 'island-tide703/'+Number(female)+'/'+Number(city)+'/'+Number(!!item.cut)+'/'+Number(!!item.dye);
+ mat.customProgramCacheKey=()=> 'island-tide703/'+Number(far)+'/'+Number(female)+'/'+Number(city)+'/'+(item.cut||'shorts')+'/'+item.sku+'/'+Number(!!item.dye);
  return {mat,tag:x.item34}
 }
 function waist(source,tag,female){
@@ -317,7 +455,7 @@ function waist(source,tag,female){
  };
  return mat
 }
-export async function addShorts({man,group,body,signal,avatar,tailor,shod},item){
+export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=false},item){
  if(!['female','male'].includes(body)||!item)return null;
  // A full City catalog row also has a cut for shorts. Only actual
  // trouser cuts may hide the calves. Leave shared item rows intact.
@@ -329,13 +467,13 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod},item)
   if(item.source==='vault'){
    const {pantsPrint736}=await import('../wardrobe.js');
    signal?.throwIfAborted?.();
-   A=pantsPrint736(A,item.name)
+   A=pantsPrint736(A,item.name,!far)
   }
  }else if(city||item.source==='classic')A=catalogCut35('bottom','shorts',city?entry.cvtide:undefined);
  else if(item.source==='vault'){
   const {shortsPattern728}=await import('../wardrobe.js');
   signal?.throwIfAborted?.();
-  A=await shortsPattern728(item.name,signal)
+  A=await shortsPattern728(item.name,signal,!far)
  }else return null;
  const female=body==='female',data=(await anatomy())[+female];
  signal?.throwIfAborted?.();
@@ -360,7 +498,7 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod},item)
   man.parent.add(o);return o
  }
  try{
-  const {mat,tag}=textile(shared,item,female);
+  const {mat,tag}=textile(shared,item,female,far);
   const shorts=fit(item.sku,shared.cloth,mat);shorts.userData.shorts728=true;
   shorts.userData.item34=tag;shorts.userData.sku=tag.sku;
   if(city)finish34(mat,tag,'fabric',shorts);
