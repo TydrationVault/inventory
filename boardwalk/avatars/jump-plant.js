@@ -8,7 +8,7 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
  const inv=new T.Matrix4(),heading=Q(),local=Q(),point=V(),hip=V(),q=Q();
  let kind='',motion='',launch=0,travel=0,landing=0,touch=0,weight=0,lead=1,reachZ=.255,contact=false,aim=.29;
  const output={apply,phase:null,clearLeft:0,clearRight:0};
- let stopping=-1,first=0,groundMove=false;
+ let stopping=-1,first=0,groundMove=false,arrive721='';
  function capture(name){
   group.updateWorldMatrix(true,true);
   inv.copy(group.matrixWorld).invert();local.copy(group.getWorldQuaternion(heading)).invert();
@@ -21,7 +21,7 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
  }
  function guide(action,p,phase,time,dt,distance,speed,air,begin,landed){
   if(begin||!kind||action.startsWith('jump')&&action!==kind){
-   kind=action;launch=phase;travel=landing=touch=0;stopping=-1;groundMove=false;
+   arrive721='';kind=action;launch=phase;travel=landing=touch=0;stopping=-1;groundMove=false;
    capture('from');lead=+(shoes[1].from.point.z>shoes[0].from.point.z);
    if(kind==='jumpRun'){
     // Test the actual sole. A loaded forefoot can leave the ankle
@@ -51,6 +51,15 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
   if(gap>.175)return null;
   weight=1-smooth(gap,0,.175);
   motion=kind==='jumpRun'?'run':kind==='jumpWalk'?'walk':'idle';
+  // Keep the approved takeoff and flight capture. During the usual
+  // landing blend, meet the ground in the gait the player has steered
+  // into, even if the jump began from a complete stop.
+  if(!taking&&dt>0&&action!=='idle'){
+   if(air?.flying||landed||!arrive721){
+    arrive721=distance/dt>2.92?'run':distance/dt>.14?'walk':distance>.00001?'idle':motion
+   }
+   motion=arrive721
+  }
   output.phase=null;
   const stride=motion==='idle'?0:speeds[motion]*actions[motion].duration;
   const step=distance/scale;
@@ -84,10 +93,15 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
    sample(motion,output.phase,1)
   }
   if(motion!=='idle'&&(!taking||motion==='walk'))capture('goal');
+  // Keep the soles on their shared landing marks during the few
+  // centimetres before a very light input hands off to short steps.
+  const short721=!taking&&!air?.flying&&arrive721==='idle'&&distance>.00001&&distance<=.14*dt;
+  if(short721)touch=landed?0:touch+step;
   for(const s of shoes){
    const dst=motion==='idle'?s.rest:s.goal;
    s.point.copy(dst.point);
    s.angle.copy(dst.angle);s.toe.copy(dst.toe);
+   if(short721)s.point.z-=touch;
    s.amount=weight
   }
   // If movement is released during recovery, lower the lifted shoe
@@ -152,7 +166,7 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
    // Keep it clear until the new foothold is reached.
    if(!anchored)output[lead?'clearRight':'clearLeft']=.016*(1-smooth(reach,.94,1));
    output[lead?'clearLeft':'clearRight']=.034*smooth(clock,0,.042);
-  }else if(motion==='run'){
+  }else if(motion==='run'&&kind==='jumpRun'){
    // The running landing is right-first. Carry that contact up to the
    // next left strike, then hand the right leg to the captured swing.
    const s=shoes[1];
@@ -192,5 +206,5 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
   }
   for(const s of shoes)if(s.amount)solve(bones,s.side,0,s)
  }
- return {guide,get closing(){return stopping>=0},clear(){stopping=-1;groundMove=false}}
+ return {guide,get arrival721(){return arrive721},get closing(){return stopping>=0},clear(){stopping=-1;groundMove=false}}
 }

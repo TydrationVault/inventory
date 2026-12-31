@@ -6,6 +6,8 @@ import {impactDoll} from './tidal-ragdoll.js';
 
 const modes=['Easy','Medium','Hard','Extreme'];
 const dtStep=1/HZ;
+// Integer wire axes keep each 1% stick increment distinct even diagonally.
+const axis721=v=>Math.round(10000*clamp(v,-1,1));
 const turnGain=1-Math.pow(1-.11,60/HZ),faceGain=1-Math.pow(1-.23,60/HZ);
 const smooth=x=>x*x*(3-2*x);
 const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
@@ -290,7 +292,7 @@ export function tidalRush(o){
   if(globalThis.BWActivities?.deny('tidal',notice))return back();
   const method=entry38==='rush'?'pass':entry38==='trial'?'trial':'tickets';
   id=crypto.randomUUID();
-  const packet={t:'tidal6812',op:'start',v:721,id,tier,course:6828,fee:fares714[tier],method};
+  const packet={t:'tidal6812',op:'start',v:721,id,tier,course:7210,fee:fares714[tier],method};
   if(retry721)packet.retry=retry721;
   expire=performance.now()+16500;presses721=1;
   set('pending','<section><b>TYDAL RUSH · '+modes[tier]+'</b><p role="status">Start registered · Starting your run…</p></section>',true);
@@ -501,20 +503,20 @@ export function tidalRush(o){
    Object.assign(preview,r,{target:previewTarget,events:previewEvents});
    for(;jumpTick<next;jumpTick++){
     const c=Math.cos(yaw+steer),s=Math.sin(yaw+steer);
-    stepRunner(preview,{x:Math.round(100*clamp(c*x-s*z,-1,1))/100,z:Math.round(100*clamp(s*x+c*z,-1,1))/100,jump:false},dtStep,(seed+jumpTick*r.rate)/HZ);
+    stepRunner(preview,{x:axis721(c*x-s*z)/10000,z:axis721(s*x+c*z)/10000,jump:false},dtStep,(seed+jumpTick*r.rate)/HZ);
     if(preview.grounded||preview.hit||preview.wet||preview.finished||preview.events.includes('spring')||preview.events.includes('bounce'))break;
     yaw+=angle(courseYaw(preview),yaw)*turnGain
    }
   }
   while(tick<next&&state==='run'){
    const c=Math.cos(heading+steer),s=Math.sin(heading+steer);
-   const ax=Math.round(100*clamp(c*x-s*z,-1,1)),az=Math.round(100*clamp(s*x+c*z,-1,1));
+   const ax=axis721(c*x-s*z),az=axis721(s*x+c*z);
    const launch=pressed&&tick+1===jumpTick;
    batch.push(ax,az,+launch);
-   stepRunner(r,{x:ax/100,z:az/100,jump:launch},dtStep,(seed+(++tick)*r.rate)/HZ);
+   stepRunner(r,{x:ax/10000,z:az/10000,jump:launch},dtStep,(seed+(++tick)*r.rate)/HZ);
    if(launch)pressed=false;
    heading+=angle(courseYaw(r),heading)*turnGain;
-   if(!r.hit)face+=angle(r.yaw,face)*faceGain;
+   if(!r.hit)face+=angle(ax||az?Math.atan2(ax,-az):r.yaw,face)*faceGain;
    // Reopen the cloth on each rebound, even with no grounded frame between balls.
    if(r.events.includes('bounce')||r.events.includes('spring')||r.events.includes('jump'))airAge=0;
    airAge=r.grounded?0:airAge+dtStep;
@@ -539,7 +541,7 @@ export function tidalRush(o){
    if(fraction>.001){
     const c=Math.cos(heading+steer),s=Math.sin(heading+steer);
     Object.assign(preview,r,{target:previewTarget,events:previewEvents});
-    stepRunner(preview,{x:Math.round(100*clamp(c*x-s*z,-1,1))/100,z:Math.round(100*clamp(s*x+c*z,-1,1))/100,jump:pressed},fraction/HZ,(seed+exact*r.rate)/HZ);
+    stepRunner(preview,{x:axis721(c*x-s*z)/10000,z:axis721(s*x+c*z)/10000,jump:pressed},fraction/HZ,(seed+exact*r.rate)/HZ);
     if(!preview.hit&&!preview.wet&&!preview.finished)renderRunner=preview
    }
    draw()

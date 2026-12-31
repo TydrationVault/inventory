@@ -6,16 +6,22 @@ export function radial(x,y,d){
   const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d)return [0,0];
   const a=Math.min(1,(n-d)/(1-d))/n;return [x*a,y*a]
  }
-// Recover physical stick travel only for ordinary walking. Ease out of
-// the centre without moving the quarter, half and full speed landmarks.
-// Vehicles, camera and TYDAL RUSH still use their original radial axes.
+// Walking and TYDAL RUSH share a small neutral area. Suppress tiny
+// centre noise and reproduce 1–100 percent physical travel unchanged.
+const neutral721=.005;
 function walkingPressure(x,y,d){
  const n=Math.min(1,Math.hypot(x,y));
  if(!(n>d))return 0;
- const edge=Math.max(.25,d+.09);
+ const edge=d===neutral721?.01:Math.max(.25,d+.09);
  if(n>=edge)return n;
  const t=(n-d)/(edge-d);
  return n*t*(2-t)
+}
+function rushAxes721(x,y){
+ const pressure=walkingPressure(x,y,neutral721);
+ if(!pressure)return [0,0];
+ const scale=pressure/Math.hypot(x,y);
+ return [x*scale,y*scale]
 }
 // Both exploration controllers call this once per frame on dead-zoned axes.
 // The original push may still be held during the click. Its release is part
@@ -512,7 +518,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   },3)
  }
  signal.addEventListener('abort',stopRushPad,{once:true});
- function poll(dt,vehicle=null,boardStep=''){
+ function poll(dt,vehicle=null,boardStep='',onFoot=false){
   const atv=vehicle==='atv',road=vehicle==='road682',ski=vehicle==='ski'||road;
   syncAtvPrefs();
   if(onAtv!==atv){resetAtv();pressed.clear();zoomReady=false}
@@ -559,14 +565,19 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    menu=b;padHeld=south;jogHeld=j;crouchHeld=low
   }
   if(blocked||paused){if(thumb||autoRun||holdStart!==null)cancelRun();jump=boostTap=boostPad=false;return [0,0,0,0,0,0]}
-  let [x,y]=radial(dx,dy,.08);
+  const fine=onFoot&&!vehicle&&!racing&&!crouch;
+  const rush=racing&&!vehicle;
+  const touchDead=fine?neutral721:.08;
+  let [x,y]=rush?rushAxes721(dx,dy):radial(dx,dy,touchDead);
   const key=k=>+pressed.has(k);
   let mx=key('KeyD')-key('KeyA'),my=key('KeyS')-key('KeyW');
   rx+=dt*1.85*(key('ArrowRight')-key('ArrowLeft'));if(ski&&!road)weightAxis=trimValue||key('ArrowUp')-key('ArrowDown');
   else ry+=dt*(key('ArrowDown')-key('ArrowUp'));
   if(pad){
    const a=BWPad.movementAxes(pad),d=s.deadzone/100;
-   const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
+   // Keep the configured dead zone for look, vehicles, and menu axes.
+   const moveDead=fine&&!thumb&&!mx&&!my?neutral721:d;
+   const [j,k]=rush?rushAxes721(a[0],a[1]):radial(a[0],a[1],moveDead),[u,v]=radial(a[2],a[3],d);
    const centred=!j&&!k,wasRunning=padRun.active;
    const running=padRun.update(j,k,jogClick,(wasRunning||jogClick)&&!racing&&!vehicle&&!mx&&!my&&
     !pressed.has('ShiftLeft')&&!pressed.has('ShiftRight')&&canAutoPad());
@@ -578,7 +589,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    else if(!running){
     if(wasRunning||!centred||jogHeld)disarm();
     analog=!vehicle&&!thumb&&!mx&&!my&&!centred;
-    if(analog&&!racing)walkPressure=walkingPressure(a[0],a[1],d);
+    if(analog&&!racing)walkPressure=walkingPressure(a[0],a[1],moveDead);
     if(ski){
      // The horizontal axis only steers. Analog triggers leave the full
      // throttle range available even while the rider holds a tight turn.
@@ -608,7 +619,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if((mx||my)&&thumb&&dy<-.85){cancelRun();x=y=0}
   if(road||racing)disarm();else checkHold();
   const sprinting=autoRun||!!thumb&&dy<-.85;
-  if(!racing&&!vehicle&&thumb&&!mx&&!my)walkPressure=walkingPressure(dx,dy,.08);
+  if(!racing&&!vehicle&&thumb&&!mx&&!my)walkPressure=walkingPressure(dx,dy,touchDead);
   // The latch takes over only when the finger lifts. Keep the exact
   // stick vector during a long hold, including near-forward diagonals.
   if(autoRun&&!thumb){x=0;y=-1}else{x+=mx;y+=my}

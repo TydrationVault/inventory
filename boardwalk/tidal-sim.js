@@ -180,7 +180,7 @@ export const SWING_LENGTH=4.08;
 export function createRunner(tier=1){
  return {...START,rate:RATES[tier]??1,vx:0,vy:0,vz:0,grounded:true,stage:0,finished:false,wet:false,hit:null,pad:0,
   total:pads.length-1,support:0,timeOn:0,coyote:0,takeoff:-1,jumpHeld:false,lane:0,events:[],
-  kick:0,target:{x:pads[1].x,y:pads[1].y,z:pads[1].z}}
+  kick:0,pushX:0,pushZ:0,target:{x:pads[1].x,y:pads[1].y,z:pads[1].z}}
 }
 // The sole is tested at the pad edge itself. A separate upright hull keeps
 // the runner's body away from skirts, shafts and blockers during a miss.
@@ -487,16 +487,22 @@ function motion(r,base,dt,t){
  now.carryX=dx;now.carryZ=dz;
  return now
 }
-function takeoff(r,dt,carryX,carryZ){
+function takeoff(r,dt,carryX,carryZ,driveX,driveZ){
  const blade=pads[r.support]?.kind==='blade';
  r.takeoff=r.support;r.coyote=0;r.support=-1;r.grounded=false;
  const inherit=blade ? .4+.48*strength(r.rate) : .24;
  if(blade)r.kick=.07+.135*strength(r.rate);
  r.vy=6.91;r.vx+=carryX/dt*inherit;r.vz+=carryZ/dt*inherit;
- boundSpeed(r);r.events.push('jump')
+ boundSpeed(r);
+ r.pushX=r.vx-driveX;r.pushZ=r.vz-driveZ;
+ r.events.push('jump')
 }
 function advance(r,dt,t,x,z,jump){
  const oldX=r.x,oldZ=r.z,oldY=r.y,base=pads[r.support],landed=!!base;
+ // Keep ordinary acceleration, braking and changes of direction identical
+ // on foot and in flight. Track only motion added by a platform separately.
+ const gain=1-Math.exp(-19*dt);
+ const driveX=r.vx+(speed*x-r.vx)*gain,driveZ=r.vz+(speed*z-r.vz)*gain;
  let carryX=0,carryZ=0;
  if(landed){
   r.timeOn+=dt;r.coyote=.04;
@@ -508,15 +514,25 @@ function advance(r,dt,t,x,z,jump){
   r.vz=min(8.7,r.vz+dt*(7.35+4*z));
   const d=strength(r.rate),wind=gust(base,r.z,t)*(4.5+6.65*d);
   r.vx=clamp(r.vx+(x*14.5+wind-poseA.sx*9)*dt,-4.5,4.5)*Math.exp(-dt*(.91-.66*d))
+ }else if(blade){
+  const slip=1-Math.exp(-8*dt);
+  r.vx+=(speed*x-r.vx)*slip;r.vz+=(speed*z-r.vz)*slip
  }else{
-  const gain=1-Math.exp(-(landed?(blade?8:19):r.kick>0?1.05:7.6)*dt);
-  r.kick=max(0,r.kick-dt);
-  r.vx+=(speed*x-r.vx)*gain;r.vz+=(speed*z-r.vz)*gain
+  r.vx=driveX;r.vz=driveZ;
+  if(!landed&&(r.pushX||r.pushZ)){
+   // driveX/Z already damped all velocity by 1-gain. Restore the original
+   // decay for the prop's impulse only, including the strong spring throw.
+   const drag=Math.exp(-(r.kick>0?1.05:7.6)*dt),keep=drag-(1-gain);
+   r.vx+=r.pushX*keep;r.vz+=r.pushZ*keep;
+   r.pushX*=drag;r.pushZ*=drag
+  }
+  r.kick=max(0,r.kick-dt)
  }
  if(jump&&r.coyote>0){
-  takeoff(r,dt,carryX,carryZ);
+  takeoff(r,dt,carryX,carryZ,driveX,driveZ);
   jump=false
  }else boundSpeed(r);
+ const freeX=r.vx,freeZ=r.vz;
  r.x+=r.vx*dt+carryX;r.z+=r.vz*dt+carryZ;
  // Keep the entry landing behind the start line out of timed play.
  // The two open sides still let missed jumps fall clear into water.
@@ -526,6 +542,9 @@ function advance(r,dt,t,x,z,jump){
  r.vy-=gravity*dt;r.y+=r.vy*dt;
  const impactSpeed=r.vy;
  resolve(r,oldX,oldY,oldZ,r.grounded?base:null,t,dt);
+ // A wall which removed velocity must also stop the inherited push.
+ if(r.grounded||r.vx!==freeX)r.pushX=0;
+ if(r.grounded||r.vz!==freeZ)r.pushZ=0;
  if(r.grounded){
   const chosen=r.support,p=pads[chosen];
   if(base!==p){
@@ -543,12 +562,12 @@ function advance(r,dt,t,x,z,jump){
   }
   if(p.yaw!=null&&p.i<=r.pad)r.lane=p.yaw;
   if(p.kind==='ball'||p.kind==='spring'){
-   const spring=p.kind==='spring';
+   const spring=p.kind==='spring',beforeX=r.vx,beforeZ=r.vz;
    r.grounded=false;r.support=-1;r.coyote=0;
    if(spring){
     // The spring's load and lateral throw depend on platform angle,
-    // where the foot lands and how fast the runner arrives. Resist
-    // steering for the initial impulse, then restore normal air control.
+    // where the foot lands and how fast the runner arrives. Its initial
+    // impulse lasts longer than an ordinary moving platform's drift.
     const k=padPose(p,t,poseA,r.rate),d=strength(r.rate),load=k.sx-.5;
     // Keep the intended jump across the gap inside its landing lane.
     r.vx=clamp(6.81+.11*r.vx-load*(3.35+7*d),4.05,8.39);
@@ -560,12 +579,13 @@ function advance(r,dt,t,x,z,jump){
     r.vx+=(r.x-p.x)*(.8+.39*power);r.vz+=(r.z-p.z)*(1.51+1.18*power);r.vy=7.29
    }
    boundSpeed(r);
+   r.pushX=r.vx-beforeX;r.pushZ=r.vz-beforeZ;
    r.events.push(spring?'spring':'bounce')
   }else if(jump&&!r.finished){
    // The edge and the landing happened in this same physics step.
    // Credit the landing first, then launch once. Never queue a midair tap.
    const m=motion(r,p,dt,t);
-   takeoff(r,dt,m.carryX,m.carryZ)
+   takeoff(r,dt,m.carryX,m.carryZ,r.vx,r.vz)
   }
  }else r.timeOn=0;
  if(!r.hit)contacts(r,t);

@@ -386,7 +386,10 @@ export async function createAvatar(avatar,signal){
    !land&&toss<0&&!data.pet70&&!emote&&mode==='idle';
   const settling711=plant711?.closing&&!air?.flying&&ordinary&&distance<.00001;
   if(plant711?.closing&&!settling711&&!land)plant711.clear();
-  const tap=steps710(dt,distance,ordinary,current,paceSpeed.walk*actions.walk.duration,previous);
+  // A feather-light landing is already in motion. Let the short-step
+  // solver take the very next tick instead of inserting one idle frame.
+  const soft721=ordinary&&current.startsWith('jump')&&previous===1&&distance>.00001&&speed<=.14;
+  const tap=steps710(dt,distance,ordinary,soft721?'idle':current,paceSpeed.walk*actions.walk.duration,previous);
   // Input release ends ground travel before the velocity filter reaches
   // zero. Recover the last running step immediately, even in suspension.
   const stopped711=ordinary&&dt>0&&distance<.00001&&(current==='run'||(current==='idle'&&settle708));
@@ -452,7 +455,8 @@ export async function createAvatar(avatar,signal){
   if(action!==current||airborne&&!wasFlying){
    // The baked recovery ends exactly on the incoming stride. A second
    // grounded crossfade here would pull a suspended running foot down.
-   const joined=previous===1&&((current==='jumpWalk'&&action==='walk')||(current==='jumpRun'&&action==='run'));
+   const joined=previous===1&&((current==='jumpWalk'&&action==='walk')||(current==='jumpRun'&&action==='run')||
+    current.startsWith('jump')&&air?.tidalFlare==null&&plant711?.arrival721===action&&(action==='walk'||action==='run'));
    outgoing=current&&!joined?{key:current==='jumpRun'&&previous===1?'run':current,p:current==='jumpRun'&&previous===1?.56:previous}:null;
    // The jump can start on either support leg. Carry the displayed pose
    // through push-off and into the first part of flight before committing
@@ -497,6 +501,16 @@ export async function createAvatar(avatar,signal){
    origin.copy(bones.Hips.position)
   }
   sample(action,p,1);
+  // If steering changed the destination gait, its foot solver already
+  // tracks the new stride. Ease the torso into the same phase during
+  // recovery only. The original launch and airborne pose stay intact.
+  if(!airborne&&action.startsWith('jump')&&feet711&&plant711.arrival721==='idle'&&distance>.00001)
+   sample('idle',time/actions.idle.duration%1,T.MathUtils.smoothstep(p,1.3/1.6,1));
+  if(!airborne&&feet711?.phase!=null&&action.startsWith('jump')){
+   const gait=plant711.arrival721;
+   if((gait==='run'&&action!=='jumpRun')||(gait==='walk'&&action!=='jumpWalk'))
+    sample(gait,feet711.phase,T.MathUtils.smoothstep(p,1.3/1.6,1))
+  }
   if(align708&&mix<1)for(const s of soles708)s.foot.getWorldQuaternion(s.to);
   if(mix<1&&settle708)settle708.destination();
   if(start708){if(p>.441)start708=null;else start708.destination()}

@@ -104,6 +104,21 @@ const GLIDE=1.524,GLIDE_TIME=2*TAKEOFF/GRAVITY;
 const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Tidal Sovereign Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(name)?name:false;
 function hasCape(wear){return !!cloth152(wear?.back)||wear?.back==='Cape of Stars'}
 function jumpState(y){return {y,v:0,lift:0,age:0,flying:false,land:0}}
+// A single differentiable response in metres per second. Keep exact
+// quarter, half and three-quarter travel speeds and match the two outer
+// slopes through the walk/run blend. No change of curve at takeoff.
+function footSpeed721(p){
+ const walk=2*WALK_SPEED,run=2*(JOG_SPEED-WALK_SPEED);
+ if(p<=.25)return walk*p;
+ if(p>=.75)return WALK_SPEED+run*(p-.5);
+ const middle=2*walk*run/(walk+run);
+ if(p<=.5){
+  const t=4*p-1;
+  return walk*p+.25*(middle-walk)*t*t*(t-1)
+ }
+ const t=4*p-2;
+ return WALK_SPEED+run*(p-.5)+.25*(middle-run)*t*(1-t)*(1-t)
+}
 const prepTime715=speed=>speed>2.92?.10:speed>.14?.125:.16;
 function beginJump(air,up=false,actor){
  if(air.flying)return false;
@@ -1408,7 +1423,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
    syncSafety676(now);water673?.update(dt);launch674?.update(dt);
-   let [x,z,dx,dy,jog,jump]=input.poll(dt,mobility682?.driving()?'road682':surf.patrol.vehicle,surf.patrol.state?.boardStep);
+   const free721=!paused&&!surf.wet&&!surf.sea.wading&&!surf.voyage?.riding&&!surf.patrol.riding&&
+    !board.active&&!board.coasting&&!tools173.scanning&&!tools173.flying&&!tools42?.towing()&&
+    !room?.deck20?.wet(m)&&!mobility682?.busy()&&!tidal?.busy()&&surf.stage!=='saved';
+   let [x,z,dx,dy,jog,jump]=input.poll(dt,mobility682?.driving()?'road682':surf.patrol.vehicle,surf.patrol.state?.boardStep,free721);
 
    tidal?.update(dt,x,z,jump,dx,dy);
    if(tools42?.tick(dt,x,z,jump,yaw)){x=z=jump=jog=drive=0;input.cancelSprint();input.stand()}
@@ -1472,7 +1490,6 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     if(car21.exiting){ax=az=jump=drive=0;input.cancelRun?.()}
    }
    const oldX=m.x,oldZ=m.z;
-   let keyStride715=0;
    const pool=room?.deck20,swimming=!!pool?.wet(m),climbing=!!pool?.climbing,poolY=m.y;
    const tookOff=!hover29&&!swimming&&!climbing&&!surf.wet&&surf.pose==='idle'&&!paused&&jump&&!player.air.land&&headroom(m.x,m.z,m.y)+(surface(m.x,m.z,m.y)?.[0]??m.y)>m.y+player.model.clearance+.08&&beginJump(player.air,town?.bar?.active()==='sunset',player);
    // A normal street hop needs enough clearance for the high shuttle
@@ -1489,11 +1506,6 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     air.glide=ready
    }
    if(!air.flying||!ready)air.glide=false;
-   // A carried platform and a cape contribute their own displacement.
-   // A teleport replaces air. Interrupt scripted motion without stale input.
-   if(!air.flying||tookOff||held||hover29||car21?.exiting||job?.palm||
-      tools173.flying||tools173.scanning||watch518.active||swimming||climbing||
-      surf.wet||surf.patrol.riding)air.stride715=null;
    const boost=air.glide?GLIDE*Math.min(Math.max(0,dt-(air.prep704||0)),Math.max(0,GLIDE_TIME-air.age))/GLIDE_TIME:0;
    const beforeDepth=surf.sea.depth;
    let strokeSpeed65=0;
@@ -1534,7 +1546,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }else if(pool?.climbing)pool.ascend(m,air,paused?0:dt);
    else if(surf.sea.climbing)surf.sea.ascend(dt);
    else if(surf.sea.diving)surf.sea.fly(dt,paused?0:ax,paused?0:az,jog);
-   else if(!paused&&(ax||az||boost||air.stride715||tookOff)){
+   else if(!paused&&(ax||az||boost||tookOff)){
     const perk=town?.bar.active(),scale=perk==='lime'?1.20:1;
     const stick=Math.hypot(ax,az);
     const onFoot=!swimming&&!m.crouching&&!surf.wet&&!surf.sea.wading&&
@@ -1549,30 +1561,16 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     const direct=input.padMove&&(!surf.wet||surf.sea.wading)&&!swimming&&!surf.voyage?.riding;
     if(stick){ax/=stick;az/=stick}else{ax=Math.sin(m.yaw);az=-Math.cos(m.yaw)}
     let speed;
-    if(air.stride715){
-     // World-space velocity survives a camera turn or thumb release. Drop
-     // the lock on touchdown so the next step reads the live controls.
-     ({x:ax,z:az,speed}=air.stride715);
-     drive=speed
-    }else if(pressure!=null&&stick){
-     // No turn penalty or second input filter. Exact half travel walks
-     // and full travel runs on either stick, regardless of heading.
-     speed=drive=scale*(pressure<=.5?2*pressure*WALK_SPEED:
-      WALK_SPEED+(2*pressure-1)*(JOG_SPEED-WALK_SPEED))
-    }else if(tookOff&&ordinary&&stick&&!direct){
-     // Keep the actual preceding step when jumping during a keyboard
-     // turn or acceleration. A fresh key + Jump has no step to inherit.
-     const held=air.keys715;
-     const same=drive&&held?.target===target&&held.x===x&&held.z===z;
-     speed=drive=same?held.speed:target*stick;
-     if(air.ready704)air.ready704=air.prep704=prepTime715(speed)
+    // Read the current camera-relative vector throughout flight. Carry
+    // from moving surfaces and cape boosts remain separate from steering.
+    if(pressure!=null&&stick){
+     speed=drive=scale*footSpeed721(pressure)
     }else{
-     if(ordinary&&stick&&!direct&&!air.flying)keyStride715=target;
      const turn=Math.cos(delta(player.face,Math.atan2(ax,-az)));
      drive=stick?(direct?target:approach(drive,target,1-Math.exp(-dt*17))):0;
-     speed=drive*stick*(direct||air.flying?1:.24+.76*clamp((turn+.2)/1.2,0,1))
+     speed=drive*stick*(direct||(!ordinary&&air.flying)?1:.24+.76*clamp((turn+.2)/1.2,0,1))
     }
-    if(tookOff&&ordinary)air.stride715={x:ax,z:az,speed};
+    if(tookOff&&ordinary&&air.ready704)air.ready704=air.prep704=prepTime715(pressure==null&&stick&&drive?target:speed);
     const distance=dt*speed+boost;
     if(pool)pool.move(room,m,ax*distance,az*distance,air);
     else if(surf.wet)surf.advance(m,ax*distance,az*distance);
@@ -1593,12 +1591,6 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(tools173.flying||watch518.active){player.position.x=oldX;player.position.z=oldZ}
    m.x=player.position.x;m.z=player.position.z;
    const displaced=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
-   // oldX / oldZ already include any displacement of the moving support.
-   if(keyStride715&&displaced&&dt>0){
-    const step=air.keys715??={};
-    step.x=x;step.z=z;step.target=keyStride715;
-    step.speed=Math.min(keyStride715,Math.hypot(m.x-oldX,m.z-oldZ)/dt)
-   }else air.keys715=null;
    const moved=walking&&displaced;
    const aiming22=!hover29&&town?.dogs?.aiming22&&!paused&&!held&&!player.air.flying&&!surf.patrol.riding&&!tools173.scanning&&!tools173.flying;
    if(aiming22){m.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));town.dogs.aimView22(pitch)}
