@@ -91,6 +91,9 @@ export function savedHoodie734(look){
 // An equipped Vault or prize pair takes priority. Keep the original
 // character shoes when the player has never chosen a starter pair.
 export function savedSneakers(look){
+ if(!look.wear?.shoes&&['runners','skate'].includes(look.shoes))
+  return {sku:'shoes/'+look.shoes,name:look.shoes==='runners'?'Running shoes':'Skate slip-ons',slot:'shoes',source:'classic',
+   color:/^#[0-9a-f]{6}$/i.test(look.shoeColor)?look.shoeColor:'#ffffff'};
  if(!look.wear?.shoes&&(look.shoes==='sandals'||look.shoes==='slides'))
   return {sku:'shoes/'+look.shoes,name:look.shoes==='sandals'?'Sandals':'Slides',slot:'shoes',source:'classic',open:true,
    color:/^#[0-9a-f]{6}$/i.test(look.shoeColor)?look.shoeColor:'#ffffff'};
@@ -103,7 +106,7 @@ export function savedSneakers(look){
 // Restrict UI exceptions to these exact saved layers and City products.
 export function unisex731(kind,key){
  if(kind==='prize')return key===joggers.sku||key==='striped-jacket'||key==='laserline-jacket';
- return kind==='shoes'?['sneakers','sandals','slides'].includes(key):kind==='city'?!!garmentSlot703(key):
+ return kind==='shoes'?['sneakers','sandals','slides','runners','skate'].includes(key):kind==='city'?!!garmentSlot703(key):
   kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='tank'||key==='tee'||key==='croptop'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
 }
 export function fittedBottom731(row){

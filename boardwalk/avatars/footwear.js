@@ -104,13 +104,13 @@ function tailor(A,female,pine,starter){
 // that meets the ankle, a padded tongue, tied laces with aglets and a heel
 // pull. They share the pair's buffers, dye swatches and single draw call.
 const RIM746=20;
-function dress746(g,female){
+function dress746(g,female,slip=false,runner=false){
  const {position:p,uv,dye34}=g.attributes,n=p.count/2,I=g.index.array;
  // Measure on the foot stored first, in its own toe-out frame.
  const side=p.getX(0)<0?-1:1;
  const at=i=>{const z=p.getZ(i);return V(side*p.getX(i)-.12-.04*z,p.getY(i),z)};
  const swatch=i=>[uv.getX(i),uv.getY(i),dye34.getX(i)];
- const cloth=swatch(400),tape=swatch(1696+150),metal=swatch(1696);
+ const cloth=swatch(400),tape=slip?swatch(240):swatch(1696+150),metal=swatch(1696);
  const pos=[],map=[],tag=[],tris=[];
  function vertex(v,[a,b,c]){pos.push(v.x,v.y,v.z);map.push(a,b);tag.push(c);return pos.length/3-1}
  // Sweep an elliptical section. frame() returns centre, two radii vectors.
@@ -191,6 +191,7 @@ function dress746(g,female){
  }
  const z0=lipZ+(female?.0125:.0115),y0=surface(0,z0)+.0022;
  const drape=(x,z,lift)=>V(x,Math.max(surface(x,z)+.0014,y0-.62*Math.abs(x))+lift,z);
+ if(!slip){
  for(const s of [-1,1]){
   // Loops spread sideways and fall over the quarter panels.
   const loop=[];
@@ -207,9 +208,10 @@ function dress746(g,female){
   cord([last.clone().addScaledVector(step,-.0008),last.clone().addScaledVector(step,.0052)],metal,.00108,.00108)
  }
  cord([V(-.0034,y0+.0013,z0+.0004),V(-.0012,y0+.0026,z0),V(.0012,y0+.0026,z0),V(.0034,y0+.0013,z0-.0004)],tape,.0042,.0027,10);
+ }
  // Webbing pull stitched to the back seam.
  const heel=ring.reduce((a,b)=>b.z<a.z?b:a),hy=heel.y,hz=heel.z;
- cord([V(0,hy-.017,hz-.0088),V(0,hy-.008,hz-.0072),V(0,hy+.001,hz-.0054),V(0,hy+.0072,hz-.0030),V(0,hy+.0080,hz-.0004),V(0,hy+.0048,hz+.0016),V(0,hy-.001,hz+.0022)],tape,.0044,.0009);
+ if(!runner&&!slip)cord([V(0,hy-.017,hz-.0088),V(0,hy-.008,hz-.0072),V(0,hy+.001,hz-.0054),V(0,hy+.0072,hz-.0030),V(0,hy+.0080,hz-.0004),V(0,hy+.0048,hz+.0016),V(0,hy-.001,hz+.0022)],tape,.0044,.0009);
  // Copy each new part to both feet. Mirroring reverses the winding.
  const extra=pos.length/3,size=2*(n+extra),dst=new T.BufferGeometry();
  const add=(k,itemSize,fill)=>{
@@ -238,21 +240,22 @@ function dress746(g,female){
 }
 
 function build(sku,female,far){
- const starter=sku==='shoes/sneakers';
+ const starter=['shoes/sneakers','shoes/runners','shoes/skate'].includes(sku);
  if(!starter&&!['coveglow','pineslip'].includes(sku))throw Error('Not a verified SKU');
  // fit17 replaces the entire shoe surface for closed shoes. Its only inherited datum is the name of each foot.
  const x={slot:'shoes',t:[[],[]],e:{},A:{skin:true,joints:[0,1],names:['LeftFoot','RightFoot']}};
  if(starter){
   // Use the exact untinted Classic court last and its own non-luminous
   // piping, laces, metal eyelets and rubber. Only the upper is dyed.
-  fitShoes36(loom,x,{sku:'basic-sneakers',cut:'sneakers',price:0},[.91,.7,.52]);
-  x.item34={sku,slot:'shoes',cut:'sneakers',name:'Sneakers',price:0,color:'#ffffff'}
+  const cut=sku.slice(6);
+  fitShoes36(loom,x,{sku:'basic-'+cut,cut,price:0},[.91,.7,.52]);
+  x.item34={sku,slot:'shoes',cut,name:cut==='skate'?'Skate slip-ons':cut==='runners'?'Running shoes':'Sneakers',price:0,color:'#ffffff'}
  }else fit17({parts:[x],skin:[.91,.7,.52]},plan17({city17:[{sku,color:entry[sku].color}]}));
  const {A,item34}=x;
  if(!A.low41||!item34)throw Error('Missing store item');
  // The distance model keeps its original silhouette and sole contacts.
  const last=tailor(A,female,sku==='pineslip',starter);
- const g=far?last:dress746(last,female);
+ const g=far?last:dress746(last,female,sku==='shoes/skate',sku==='shoes/runners');
  // A tiny lookup table of discrete dye swatches. Sampling its mips with
  // anisotropic filtering can return black on WebKit or bleed into other
  // swatches. Keep the full palette. The detail maps are independent.
@@ -313,7 +316,7 @@ function panels(mat){
 function instance(shared,row){
  const {sku}=row,{g,tex}=shared;
  const color=row.color||shared.item34.color;
- const look=row.open||sku==='shoes/sneakers'?null:plan17({city17:[{sku,color}]});
+ const look=row.open||row.source==='classic'?null:plan17({city17:[{sku,color}]});
  const item34={...shared.item34,color:look?.shoeColor||color};
  const dye=look?look.cityPieces17.shoes.dye.main:parseInt(color.slice(1),16);
  const mat=coastOutfit('shoes',tex,row.open?{FLEX:1}:{FLEX:1,WEAVE:1},T.DoubleSide,{
@@ -477,7 +480,7 @@ export function fitFootwear(actor,items,starter){
  const {body,group,man}=actor;
  if((body!=='male'&&body!=='female')||!Array.isArray(items))return null;
  const row=items.find(p=>p?.sku==='coveglow'||p?.sku==='pineslip')||
-  (starter?.sku==='shoes/sneakers'||starter?.open&&actor.open?starter:null);
+  (['shoes/sneakers','shoes/runners','shoes/skate'].includes(starter?.sku)||starter?.open&&actor.open?starter:null);
  if(!row)return null;
  const sku=row.sku,female=body==='female',base=man.geometry;
  const far=!!actor.far,key=body+sku+(far?'/far':'');
