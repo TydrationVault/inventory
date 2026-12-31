@@ -1,0 +1,246 @@
+// Use the existing CC0 hm08 surface for limb and clavicle skin.
+// Source, credits and licensing are recorded in boardwalk/human5167.txt.
+import {anatomy5165} from '../anatomy5165.js';
+const soft=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+const bell=(x,s)=>Math.exp(-(x*x)/(s*s));
+// Keep one index per nearby point on a distant arm. Protect tight folds,
+// bind-space wrist and throat joins with a finer physical tolerance.
+function distant(g,cut){
+ const p=g.attributes.position,src=g.index.array;
+ const set=new Map(),index=[],from=[];
+ function slot(i){
+  if(!cut){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+   const scale=y<1.018?102:Math.abs(x)<.082&&y>1.383?99:56;
+   return (scale===102?1:scale===99?2:3)*8388608+Math.round(x*scale)+128*(Math.round(z*scale)+128*Math.round(y*scale))
+  }
+  // Fold alternate body rows into their neighbours. Keep the original
+  // neck, pocket and armhole pitch and both edges of the turned hem.
+  if(i<1872){
+   const ring=i/48|0,column=i%48;
+   const row=[0,0,2,3,4,5,5,7,7,9,9,11,11,13,13,15,15,17,17,19,19,21,21,23,23,25,25,27,27,27,30,30,32,32,34,35,35,37,37][ring];
+   return 48*row+column-(column%2&&column!==7&&column!==17&&column!==31&&column!==41?1:0)
+  }
+  const count=cut==='tank'?38:32,rows=count===38?7:17;
+  const j=i-1872,side=Math.floor(j/(count*rows));
+  if(side>1)return i;
+  const layer=(j/count|0)%rows;
+  const r=count===38?[0,0,2,2,2,5,6][layer]:[0,0,2,2,4,4,6,6,8,8,10,10,12,12,14,14,16][layer];
+  return 1872+(side*rows+r)*count+j%count-j%2
+ }
+ const remap=new Int32Array(p.count).fill(-1);
+ function map(i){
+  if(remap[i]>=0)return remap[i];
+  const id=slot(i);
+  if(!set.has(id)){set.set(id,from.length);from.push(cut?id:i)}
+  return remap[i]=set.get(id)
+ }
+ for(let i=0;i<src.length;i+=3){
+  const a=map(src[i]),b=map(src[i+1]),c=map(src[i+2]);
+  if(a!==b&&a!==c&&b!==c)index.push(a,b,c)
+ }
+ function clone(a){
+  const n=a.itemSize,arr=new a.array.constructor(from.length*n);
+  for(let i=0;i<from.length;i++)for(let j=0;j<n;j++)arr[i*n+j]=a.array[from[i]*n+j];
+  return new a.constructor(arr,n,a.normalized)
+ }
+ for(const [name,a]of Object.entries(g.attributes))g.setAttribute(name,clone(a));
+ for(const [name,attrs]of Object.entries(g.morphAttributes))g.morphAttributes[name]=attrs.map(clone);
+ g.setIndex(index)
+}
+export async function anchorSkin(T,body,sk,arms,short,far,signal){
+ const f=body==='female',tank=short==='tank';
+ const a=await anatomy5165.body({body:f?'fem':'masc'});
+ signal?.throwIfAborted?.();
+ const pos=[],color=[],weights=[],joints=[],idx=[],used=new Map();
+ const jid=n=>sk.bones.findIndex(b=>b.name===n);
+ const join=['Left','Right'].map(side=>[jid(side+'Shoulder'),jid(side+'Arm'),jid(side+'ForeArm'),jid(side+'Hand')]);
+ const rib=jid('Spine'),neck=jid('neck');
+ const p=new T.Vector3(),u=p.clone(),l=p.clone(),q=p.clone();
+ function vertex(i){
+  if(used.has(i))return used.get(i);
+  const n=pos.length/3;
+  used.set(i,n);
+  p.fromArray(a.pos,i*3);
+  const {x,y,z}=p,ax=Math.abs(x),s=x<0?-1:1;
+  const {arm,lower}=arms[x<0?1:0];
+  const [shoulder,upper,elbow,hand]=join[x<0?1:0];
+  let armWeight=0;
+  for(let r=4*i;r<4*i+4;r++)if(a.jidx[r]>=8&&a.jidx[r]<18)armWeight+=a.wts[r];
+  const amount=soft((ax-.087)/.087+(1.424-y)*1.46)*Math.min(1,armWeight*1.2);
+  const shoulderW=amount;
+  const bicep=soft((ax-.118)*7.4+(1.454-y)*5.0);
+  const bend=amount*soft((1.243-y+.10*z)/.136);
+  const palm=soft((.995-y)/.058);
+  const throat=soft((y-1.464)/.075)*(1-soft((ax-.045)/.038));
+  const r=(f?.803:.954)*(tank?1:1-.43*soft((y-1.235)/.084));
+  arm(p,u,r);lower(p,l,r+.03);
+  const spine=f?.848+1.036*(y-.970):.886+1.177*(y-.970);
+  const fold=soft((1.396-y)/.146);
+  q.set(x*(f?.799:1.050)*(1-.19*fold),spine-.017*soft((y-1.410)/.093),
+   z*(f?.777:.904)*(1-.35*fold)-(f?.019:.036));
+  q.lerp(u.lerp(l,bend),amount);
+  const socket=soft((y-1.407)/.102)*(1-soft((ax-.051)/.053));
+  q.x*=1-(f?.22:.145)*socket;
+  q.z+=((f?.011:.01)-z*(f?.1:.17))*socket;
+  q.y-=.018*socket;
+  if(!f&&y>1.505){
+   const rear=soft((-z-.008)/.048);
+   const limit=soft((y-1.532)/.056);
+   q.x*=1-.51*limit;
+   q.z-=.52*limit*(q.z+.038);
+   q.z+=.019*rear*soft((y-1.486)/.045)
+  }
+  if(y>1.343&&y<1.494&&!f){
+   const chest=soft((.111-ax)/.05)*soft((z+.031)/.048)*soft((1.486-y)/.062);
+   q.z-=chest*(tank?.006:.046)
+  }
+  if(tank&&y>1.253&&y<1.429){
+   const armhole=soft((ax-.060)/.047)*(1-soft((ax-.150)/.055))*soft((y-1.253)/.058)*(1-soft((y-1.34)/.066));
+   q.x*=1-.029*armhole;
+   q.z-=(q.z+(f?.020:.037))*.30*armhole;
+  }
+  if(tank){
+   const cap=soft((y-1.386)/.054)*soft((ax-.041)/.06)*(1-soft((ax-.135)/.058));
+   q.y+=cap*(f?.020:.001);
+   q.z-=cap*(q.z+(f?.020:.037))*.092
+  }
+  if(y<1.062){
+   const {wrist,fore}=arms[x<0?1:0];
+   const along=q.clone().sub(wrist).dot(fore);
+   const center=wrist.clone().addScaledVector(fore,along);
+   const fade=soft((along+.086)/.068);
+   q.lerp(center,fade*(f?.18:.21)+.48*soft((along+.001)/.028));
+   q.x-=s*(f?.010:.005)*fade;
+   q.z-=(f?.001:.003)*fade;
+   if(!f){
+    const radius=q.distanceTo(center);
+    if(radius>.001)q.lerp(center,.80*fade*(1-.0195/radius))
+   }
+  }
+  if(y<1.074){
+   joints.push(elbow,hand,0,0);
+   weights.push(1-palm,palm,0,0)
+  }else if(amount>.999&&bend>0){
+   joints.push(upper,elbow,0,0);weights.push(1-bend,bend,0,0)
+  }else{
+   joints.push(rib,shoulder,upper,neck);
+   weights.push((1-shoulderW)*(1-throat),shoulderW*(1-bicep),shoulderW*bicep,throat*(1-shoulderW))
+  }
+  pos.push(q.x,q.y,q.z);
+  const shade=Math.min(.995,.61+.39*a.uv[2*i]);
+  const warmth=bell(y-1.17,.04)*soft((-z+.018)/.05);
+  color.push(shade,shade*(1-.09*warmth),shade*(1-.12*warmth));
+  return n
+ }
+ for(let i=0;i<a.idx.length;i+=3){
+  const A=a.idx[i],B=a.idx[i+1],C=a.idx[i+2],region=a.area[i/3];
+  const y=(a.pos[A*3+1]+a.pos[B*3+1]+a.pos[C*3+1])/3;
+  if(region==='hands'&&y>.930||region==='arms'||region==='upperArm'&&(tank||y<1.309)||
+     region==='neck'&&y<(f?1.509:1.596)||tank&&region==='torso'&&y>1.252)idx.push(vertex(A),vertex(B),vertex(C))
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(color,3));
+ g.setAttribute('skinIndex',new T.BufferAttribute(new Uint16Array(joints),4));
+ g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+ g.setIndex(idx);g.computeVertexNormals();
+ if(far)distant(g,null);
+ return g
+}
+export function bindSkin(T,g,man,female,spec){
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.81,side:T.DoubleSide});
+ const mesh=new T.SkinnedMesh(g,mat);
+ mesh.bind(man.skeleton,man.bindMatrix);mesh.frustumCulled=false;
+ mesh.castShadow=man.castShadow;mesh.receiveShadow=man.receiveShadow;
+ mesh.name='SleeveSkin';man.add(mesh);
+ function setSkin(s={}){
+  mat.color.set(typeof s.skinColor==='string'&&/^#[a-f0-9]{6}$/i.test(s.skinColor)?s.skinColor:female?0xfab794:0xef9d7f)
+ }
+ setSkin(spec);
+ return {mesh,setSkin,dispose(){mesh.removeFromParent();mat.dispose();g.dispose()}}
+}
+export function farShell(g,short){distant(g,short)}
+export function dress(T,g,short,female,mat,far){
+ const p=g.attributes.position,cut=g.attributes.cutYard,shade=g.attributes.shade706;
+ const seam=new Float32Array(p.count);
+ for(let i=0;i<p.count;i++){
+  const y=cut.getY(i),x=p.getX(i),z=p.getZ(i),a=Math.abs(x);
+  const band=soft((1.14-y)/.143);
+  const cuff=soft((y-1.33)/.135);
+  const back=soft((-z-.02)/.054);
+  p.setX(i,x*(1+(female?.023:.038)*band));p.setZ(i,z+.065*band*(z+(female?.011:.039)));
+  const needle=i<1872?Math.floor(i/48):-1;
+  shade.setX(i,.987-.11*bell(y-.999,.005)-.12*bell(y-1.317,.066)*bell(a-(female?.122:.159),.042));
+  if(needle>=0&&needle<4)seam[i]=[.97,.8,.33,0][needle];
+  if(needle>=35)seam[i]=1;
+  if(needle>=29&&needle<33)seam[i]=.25;
+  if(needle<0){
+   if(short==='tank')seam[i]=1;
+   else if(i<2960&&Math.floor((i-1872)%544/32)>9)seam[i]=.69
+  }
+  if(i<1872){
+   const center=1-soft((a-.052)/.065);
+   const turn=soft((y-1.370)/.102)*center;
+   if(!female){
+    p.setY(i,p.getY(i)-.036*turn*back);
+    p.setZ(i,p.getZ(i)+turn*(.039*back+.026*(1-back)))
+   }
+   if(short==='tank'){
+    const angle=soft((a-.037)/.050);
+    const shape=angle*cuff;
+    const socket=bell(y-1.363,.073)*soft((a-.046)/.047);
+    p.setX(i,p.getX(i)*(1+(female?.290:.220)*shape)+(x<0?-1:1)*socket*(female?.010:.008));
+    p.setY(i,p.getY(i)+(female?.022:-.003)*shape-.002*cuff);
+    p.setZ(i,p.getZ(i)+shape*(back?-.005:.009))
+   }
+  }
+ }
+ if(short==='tank'){
+  for(let i=1872;i<p.count;i++){
+   const side=p.getX(i)<0?-1:1,k=(i-1872)%266,row=Math.floor(k/38);
+   const j=k%38;
+   const layer=j<10?4:j<19?j-6:j<29?13:42-j;
+   const col=j<10?7+j:j<19?17:j<29?36-j:7;
+   const start=layer*48+(48+side*col)%48;
+   const w=g.attributes.skinWeight,I=g.attributes.skinIndex;
+   const x=p.getX(start),y=p.getY(start),z=p.getZ(start);
+   const floor=soft((j-11)/5)*soft((36-j)/6);
+   const t=[.005,.043,.083,.095,.112,.64,1][row];
+   const turn=[.0006,.0021,.0011,-.0004,-.003,-.013,-.022][row];
+   const pull=Math.PI/4+2*Math.PI*j/38;
+   const ax=side*((female?.136:.182)-.013*floor);
+   const ay=(female?1.312:1.383)+Math.sin(pull)*(female?.037:.046);
+   const az=(female?-.021:-.028)+Math.cos(pull)*(female?.025:.029);
+   p.setX(i,x+(ax-x)*t+side*turn);
+   p.setY(i,y+(ay-y)*t+turn*Math.sin(pull));
+   p.setZ(i,z+(az-z)*t+turn*Math.cos(pull));
+   I.setXYZW(i,I.getX(start),I.getY(start),I.getZ(start),I.getW(start));
+   w.setXYZW(i,w.getX(start),w.getY(start),w.getZ(start),w.getW(start));
+   shade.setX(i,[.76,.96,.92,.76,.95,.68,.53][row])
+  }
+ }
+ g.computeVertexNormals();
+ if(far)return;
+ g.setAttribute('binding',new T.BufferAttribute(seam,1));
+ const setup=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+ mat.customProgramCacheKey=()=>key+'/cotton/'+short;
+ mat.onBeforeCompile=function(shader,r){
+  setup.call(this,shader,r);
+  shader.vertexShader='attribute float binding;varying float borderKnit;\n'+shader.vertexShader.replace('cloth706=shade706;','cloth706=shade706;borderKnit=binding;');
+  shader.fragmentShader='varying float borderKnit;\n'+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+   {
+    vec3 mm=tailorRest*1000.;
+    float k=mm.x+.49*mm.z;
+    float detail=1.-smoothstep(.75,2.6,fwidth(k));
+    float cuff=clamp(borderKnit,0.,1.);
+    float rib=sin(2.56*k+.11*mm.y);
+    float weave=sin(2.86*k+.92*abs(sin(2.5*mm.y)));
+    float tack=1.-smoothstep(.09,.32,abs(cuff-.47));
+    diffuseColor.rgb*=1.-.13*cuff-.16*tack+detail*(.12*mix(.36*weave,rib,cuff)+tack*(.08+.09*sin(1.77*k)));
+    roughnessFactor=mix(roughnessFactor,.88+.025*cuff,.7);
+   }
+   #include <normal_fragment_maps>
+  `)
+ }
+}

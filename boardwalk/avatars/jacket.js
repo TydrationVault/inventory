@@ -85,10 +85,10 @@ function drape(p,sleeve){
 // two 32-point sleeves, joined at the armscye. Keep the original seam
 // vertices so front, back and both sleeve faces remain a single surface.
 const collarRows744=(35+4)*48,sleeveCount744=32*32;
-function cap744(P,W,female,hoodie){
+function cap744(P,W,female,hoodie,short){
  const start=collarRows744+(hoodie?0:430);
  for(let side=0;side<2;side++){
-  const sign=side?1:-1,base=start+side*sleeveCount744;
+  const sign=side?1:-1,base=start+side*(short?17*32:sleeveCount744);
   for(let j=0;j<32;j++){
    const column=j<8?8+j:j<16?16:j<24?32-j:8;
    const ring=j<8?5:j<16?j-3:j<24?13:37-j;
@@ -196,7 +196,7 @@ function sleeves744(g,item){
  g.setAttribute('uv',uv)
 }
 
-function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false){
+function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false,short){
  const pelvis=sk.bones.findIndex(b=>b.name==='Hips');
  const old=A.pos,n=old.length/3;
  const names=A.joints.map(i=>A.names[i]),map={Spine:'Spine02',Spine1:'Spine01',Spine2:'Spine'};
@@ -376,7 +376,7 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false){
   q.toArray(positions,i*3)
  }
  if(suit)seatFittings(positions,A.idx,A.velvet);
- cap744(positions,weights,female,hoodie);
+ if(short!=='tank')cap744(positions,weights,female,hoodie,short);
  g.setAttribute('shade706',new T.BufferAttribute(shade,1));
  g.setAttribute('cutYard',g.attributes.position);
  g.setAttribute('position',new T.BufferAttribute(positions,3));
@@ -473,7 +473,7 @@ function collar736(P,k,x,y,z){
  if(!(tuck>=0&&tuck<=1&&cheek>=0&&cheek<=1))return;
  P[k]=x*(1-.25*tuck-.23*cheek);P[k+1]=y-.021*tuck-.021*cheek;P[k+2]=z+.015*tuck-.002*cheek
 }
-function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber){
+function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short){
  const originalPants=female&&!shorts;
  const g=garmentBase(source,!originalPants?['position']:far?['position','normal','skinIndex','skinWeight','uv']:['position','normal','skinIndex','skinWeight']),p=g.attributes.position,P=p.array;
  const ids=g.attributes.skinIndex,wts=g.attributes.skinWeight,normals=g.attributes.normal;
@@ -565,6 +565,17 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber){
    }
    keep[i]=1
   }
+ }
+ if(short&&!female)for(let i=0,k=0;i<p.count;i++,k+=3){
+  const x=P[k],y=P[k+1],z=P[k+2],a=Math.abs(x);
+  if(y<1.27||y>1.586||a>.24)continue;
+  const rear=edgeBlend736((-.019-z)/.032);
+  if(y<1.519+.030*rear){keep[i]=2;continue}
+  const fall=edgeBlend736((1.549+.035*rear-y)/(.030+.009*rear));
+  P[k]*=1-(.19-.12*rear)*fall;
+  P[k+1]-=(.012+.069*rear)*fall;
+  P[k+2]-=(.35-.24*rear)*fall*(z+.041);
+  crease[i]=Math.round(255*edgeBlend736((1.552+.015*rear-y)/.026))
  }
  const panel=originalPants&&far&&p.count===6454&&pelvis>=0&&legs.every(b=>b>=0)&&
   Math.abs(source.attributes.uv.getX(6152)-.594)<.001&&Math.abs(source.attributes.uv.getX(6123)-.452)<.001;
@@ -1171,12 +1182,16 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const puffer=item?.sku==='N111';
  const leather=item?.sku==='top/leather'||item?.sku==='N107'||item?.sku==='P116',bomber=puffer||suit||leather||item?.sku==='top/jacket'||item?.sku==='N137'||item?.sku==='N114'||item?.sku==='striped-jacket',hoodie=!bomber&&item?.sku!=='cvyard';
  const zip=item?.cut==='zipup'&&['N112','laserline-jacket','N079'].includes(item.sku);
- if(hoodie&&!zip&&!['top/hoodie','N080','N135','moon-jelly-hoodie'].includes(item?.sku))return null;
+ const short=item?.sku==='top/tank'?'tank':item?.sku==='top/tee'?'tee':null;
+ if(hoodie&&!zip&&!short&&!['top/hoodie','N080','N135','moon-jelly-hoodie'].includes(item?.sku))return null;
  signal?.throwIfAborted?.();
  const row=hoodie||bomber?item:entry[item.sku],color=item.color||row.color,sku=row.sku,meta={...row,color};
  const source=man.geometry,sk=man.skeleton,female=body==='female';
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
- const cut=puffer?stormPattern():suit?catalogCut35('top','suit'):zip?catalogCut35('top','zipup'):leather?leatherPattern():bomber?catalogCut35('top','jacket'):hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
+ const sleeves=short?await import('./short-sleeves.js'):null;
+ const anchor=short?await sleeves.anchorSkin(T,body,sk,arms,short,far,signal):null;
+ signal?.throwIfAborted?.();
+ const cut=short?catalogCut35('top',short):puffer?stormPattern():suit?catalogCut35('top','suit'):zip?catalogCut35('top','zipup'):leather?leatherPattern():bomber?catalogCut35('top','jacket'):hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
  const team=item.sku==='N114'||item.sku==='striped-jacket';
  const A=suit?(sku==='P059'?(await import('../wardrobe.js')).velvetPrint(cut,!far):cut):
   team?racingPanels(teamPrint(cut,item.sku,!far),cut,'',true):
@@ -1190,7 +1205,8 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const sample=hoodie||bomber?pullover(T,A,item,far,female,lined):displayCity19(sku,color).getObjectByProperty('isMesh',true);
  const g=sample.geometry;
  if(A.face)g.setAttribute('patchFace',new T.BufferAttribute(A.face,2));
- fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit);
+ fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit,short);
+ if(short)sleeves.dress(T,g,short,female,sample.material,far);
  if(zip)zipSleeves(g,item.sku);else if(hoodie)sleeves744(g,item);
  if(item.sku==='N135'){
   // Keep a single outer panel across the distant cut's index remap.
@@ -1205,7 +1221,8 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  if(suit)tailor?.(g,body,sku==='P059'?sku:'suit');
  else if(leather){
   if(cut===orderedLeather)tailor?.(g,body,'top/jacket',catalogCut35('top','jacket'))
- }else tailor?.(g,body,zip?'zipup':bomber?'top/jacket':hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
+ }else if(short){if(far)sleeves.farShell(g,short)}
+ else tailor?.(g,body,zip?'zipup':bomber?'top/jacket':hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
  const shirt=new T.SkinnedMesh(g,sample.material);
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;
@@ -1240,7 +1257,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
    }
   };
  }
- const lining=underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber);man.geometry=lining;man.add(shirt);
+ const lining=underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short);man.geometry=lining;man.add(shirt);
  const legPairs=['Left','Right'].map(s=>[bones[s+'UpLeg'],bones[s+'Leg']]);
  const axis=new T.Vector3(),hip=axis.clone(),up=axis.clone(),inv=new T.Matrix4();
  function update(step){
@@ -1258,7 +1275,9 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
   }
  }
  const join=turnedEdges(T,man,female,avatar?.island70,!female&&!shorts);
- return {layers:[shirt],shell:g,update,setSkin:join.setSkin,dispose(){
+ const skin=short?sleeves.bindSkin(T,anchor,man,female,avatar.island70):null;
+ return {layers:skin?[shirt,skin.mesh]:[shirt],shell:g,update,setSkin(look){join.setSkin(look);skin?.setSkin(look)},dispose(){
+  skin?.dispose();
   join.dispose?.();
   man.geometry=source;
   shirt.removeFromParent();g.dispose();sample.release?.();mat.dispose();releaseGarment(source,lining)

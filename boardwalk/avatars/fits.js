@@ -79,6 +79,9 @@ export function savedHoodie734(look){
   color:/^#[0-9a-f]{6}$/i.test(look.topColor)?look.topColor:'#2f6fdb',
   accent:/^#[0-9a-f]{6}$/i.test(look.accent)?look.accent:'#ffffff',
   lining:/^#[0-9a-f]{6}$/i.test(look.shirtColor)?look.shirtColor:'#ffffff'};
+ if(look.top==='tank'||look.top==='tee')return {sku:'top/'+look.top,name:look.top==='tank'?'Tank top':'T-shirt',slot:'top',source:'classic',
+  color:/^#[0-9a-f]{6}$/i.test(look.topColor)?look.topColor:'#6297bd',
+  accent:/^#[0-9a-f]{6}$/i.test(look.accent)?look.accent:'#ffffff'};
  if(look.top!=='hoodie')return null;
  return {sku:'top/hoodie',name:'Hoodie',slot:'top',source:'classic',
   color:/^#[0-9a-f]{6}$/i.test(look.topColor)?look.topColor:'#2f6fdb',
@@ -101,7 +104,7 @@ export function savedSneakers(look){
 export function unisex731(kind,key){
  if(kind==='prize')return key===joggers.sku||key==='striped-jacket'||key==='laserline-jacket';
  return kind==='shoes'?['sneakers','sandals','slides'].includes(key):kind==='city'?!!garmentSlot703(key):
-  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
+  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='tank'||key==='tee'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
 }
 export function fittedBottom731(row){
  if(row.shop==='city')return false;
