@@ -196,15 +196,51 @@ function trouserLeg(i,f,x,h,z,p,ids,w,shade){
  shade[i]*=1+crease*30-.062*gather
 }
 
+// The three printed Vault shorts share a 12-column cut, with two
+// separate raised strips over each hem. Map matching columns of those
+// strips and the pocket seam to the same panel as the underlying leg.
+// The round badges sit at 54 on either side of the 256-wide atlas.
+function shortPanels(p,uv,sku){
+ const denim=sku==='N010',tape=denim?96:102;
+ const flank=denim?81:86;
+ const lower=[54,70,flank,tape,flank,70,54,37,18,0,18,37];
+ const waist=[0,43,69,flank,tape,flank,69,43,0];
+ for(const base of [0,253]){
+  const side=base===0?-1:1;
+  for(let i=0;i<253;i++){
+   const k=base+i,y=p[k*3+1],x=Math.abs(p[k*3]);
+   let u;
+   if(i<84){
+    const j=i%12;
+    u=lower[j];
+    // Both panels open out at the rise where they join their mirrors.
+    // Follow this widening edge so the vertical threads land on the
+    // same lines either side of the pocket and waistband.
+    if(j>6||j===0||j===6)u+=(x*522-u)*smooth(y,.762,.849);
+   }else if(i<111)u=waist[(i-84)%9];
+   else if(i<123)u=lower[i-111];
+   else if(i<151)u=x*500;
+   else if(i<165)u=tape-1.25;
+   else if(i<205)u=x<.097?x*522:50.634+366*(x-.097);
+   else u=lower[(i-205)%12];
+   uv[2*k]=(128+side*u)/256;
+   // End the diagonal pattern above the raised cuff. Preserve the
+   // original vertical spacing at the waist of the cutoffs.
+   if(denim)uv[2*k+1]+=Math.max(0,.778-y)*89/256;
+   else uv[2*k+1]=Math.max(1,y<.84?64+(.775-y)*299:44.565+(.84-y)*176)/256
+  }
+ }
+}
+
 // Unroll the front and back from the outseam, following the actual cut.
 // The centre rise belongs to the waist. Below the rise both halves close
 // on the inseam. Preserve the fitted vertex order used by the distant LOD.
-function panels745(A,long,print){
+function panels745(A,long,print,sku){
  const p=A.pos,n=p.length/3,arc=new Float32Array(n),uv=print?A.uv.slice():A.uv;
  const rows=long?46:28,span=new Float32Array(n);
- // Earlier Vault shorts have their own triangulated 534-point cut
- // and painted UVs. Only the physical weave needs a side coordinate.
+ // Keep the shared Classic print and the shop preview untouched.
  if(n<2*rows*32){
+  if(print&&!long&&n===534&&['N010','N083','N087'].includes(sku))shortPanels(p,uv,sku);
   for(let i=0;i<n;i++){
    const x=Math.abs(p[i*3]),h=p[i*3+1],z=p[i*3+2];
    arc[i]=Math.atan2(z-.007,x-.101)*91;
@@ -262,7 +298,7 @@ function panels745(A,long,print){
  return {uv,arc,span}
 }
 function garment(A,man,feet,female,item){
- const long=item.cut,{uv,arc,span}=panels745(A,long,long&&item.source==='vault');
+ const long=item.cut,{uv,arc,span}=panels745(A,long,item.source==='vault',item.sku);
  const n=A.pos.length/3,shade=new Float32Array(n),p=new Float32Array(n*3),ids=new Uint16Array(n*4),w=new Float32Array(n*4);
  const hips=man.skeleton.bones.findIndex(b=>b.name==='Hips');
  for(let i=0;i<n;i++){
