@@ -163,10 +163,10 @@ html body #bw.tidy18 button.mic5164::before{width:1.35em;height:1.35em}
  #bw.tidy18 .hand42 small,#bw.tidy18 .hand42 kbd{font-size:calc(13px * var(--ui63))}
  #bw.tidy18 .chat515,#bw.tidy18 .crew20 button.owner20{width:max(44px,calc(44px / var(--ui63)))!important;padding:2px!important}
  #bw.tidy18 .crew20 button.owner20 span{display:none}
- #bw.tidy18:has(.shell18) button.chat515{flex-direction:column;gap:1px;font-size:12px}
+ #bw.tidy18:has(.shell18) button.bw-b.chat515{flex-direction:column;gap:1px;font-size:12px;white-space:nowrap;min-height:max(45px,calc(44px / var(--footScale65)))}
  #bw.tidy18:has(.shell18) button.chat515:has(kbd:not([hidden])) svg{display:none}
- #bw.tidy18:has(.shell18) button.chat515 kbd:not([hidden]){display:block;padding:1px 0;line-height:1.12;font-size:11px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
- #bw.tidy18:has(.shell18) button.chat515:has(.bws-unread:not([hidden])) svg{display:none}
+ #bw.tidy18:has(.shell18) button.chat515 kbd:not([hidden]){display:block;padding:1px 0;line-height:1.12;font-size:10px;letter-spacing:-.2px;max-width:100%;white-space:nowrap}
+ #bw.tidy18:has(.shell18) button.chat515:has(.bws-unread:not([hidden])) :is(svg,kbd){display:none}
  #bw.tidy18 .bw-world [data-bw-stick]{--floor:var(--floor691)!important;--size:calc(.8 * var(--joyDia691))!important}
  #bw.tidy18 [data-bw-sprint]:not([hidden]){font-size:calc(13px * var(--ui63))}
  #bw.tidy18 .bw-world :is([data-bw-jump]:not([data-context690]),[data-dive517]){

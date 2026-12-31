@@ -102,7 +102,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  roster.classList.add('online20');roster.setAttribute('aria-haspopup','dialog');roster.append(online)
  add('arena','Arena activities',()=>hall()?.hallMenu(),'Arena')
  add('book','Quests',book,'Quests',secondary)
- add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'),'Emotes',secondary)
+ add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'),'Emotes',tools)
  // The first inventory snapshot already includes the pass. Only fetch separately if needed.
  const passTimer39=setTimeout(()=>{
   if(!signal.aborted&&!window.BWPass38?.value?.())window.BWPass38?.refresh?.()
