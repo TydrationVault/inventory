@@ -187,13 +187,13 @@ export function actions(v,r,group){
    reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,local(bend,.31*(1-u)+.05,front?.42+.56*smooth((u-.1)/.35):-.23-.21*u));
    direct(side+'Foot',side+'ToeBase',local(-.8*plant,.13-.59*plant,-1+plant*(front?1.56:1.06)))
   }
-  function arm(s,target,hand,curl=0,thumbAxis=null,towLift=null){
+  function arm(s,target,hand,curl=0,thumbAxis=null,towLift=null,elbowPole=null){
    const g=s==='Right'?-1:1,n=s+'Hand';
    // Keep the elbow clear of the raised rod or bar before constraining the wrist.
    const grip709=v.body.island709&&curl>.73&&(fishing||mount||group.userData.ride518?.rear6812||sized716&&(scooter||group.userData.cycle682||surfStage==='atv'||surfStage==='ski'));
    const pole=towLift!=null?[(.45-.60*towLift-.16*(1-towLift)*smooth((.92-group.scale.x)/.2))*g,-1,-.55]:
     grip709&&group.userData.stature716&&(group.userData.ride518?.rear6812||group.userData.cycle682?.passenger)?[1.25*g,-.28,-.44]:grip709&&fishing&&s==='Right'?[1.12*g,-1,-.55]:grip709&&mount?[.82*g,-1,-.93]:[.62*g,-1,-.55];
-   reach(s+'Arm',s+'ForeArm',n,target,pole);
+   reach(s+'Arm',s+'ForeArm',n,target,elbowPole||pole);
    if(kind==='train'||v.visitor&&group.userData.beachPose&&!group.userData.beachPose.motion?.ready){
     // The elbow solver changes the forearm angle for each build, cue and
     // paw height. Follow the solved arm, with at most ~16° of wrist flex.
@@ -870,26 +870,87 @@ export function actions(v,r,group){
    const ride=group.userData.ride518,scale=group.scale;
    const local=(x,y,z)=>[(x-group.position.x)/scale.x,(y-group.position.y)/scale.y,(z-group.position.z)/scale.z];
    const hull=q=>[q[0]*scale.x+group.position.x,q[1]*scale.y+group.position.y,q[2]*scale.z+group.position.z];
-   const shift=sub(local(0,.398,-.191),pos('Hips'));
-   for(let i=0;i<v.body.n;i++){
-    W[16*i+12]+=shift[0];W[16*i+13]+=shift[1];W[16*i+14]+=shift[2]
+   const island=v.body.island709,girl=v.body.url==='board-fem';
+   const ankleY=.2795+(girl?.058:.097)*scale.y+(girl?0:.008*smooth((scale.y-.908)/.17));
+   const ankleZ=Math.min(girl?.502:.476,Math.max(.359,-.167+.694*scale.z));
+   // Slide up on the sling until a shorter rider can brace both feet.
+   const seatZ=-.191+Math.max(0,ankleZ+.191-.704*scale.z);
+   const legFrame=()=>{
+    for(const [s,g]of both){
+     reach(s+'UpLeg',s+'Leg',s+'Foot',local(g*.129,ankleY,ankleZ),[g*.119,1,.12]);
+     direct(s+'Foot',s+'ToeBase',[.054*g,.723,.61])
+    }
+   };
+   const place=height=>{
+    const shift=sub(local(0,height,island?seatZ:-.191),pos('Hips'));
+    for(let i=0;i<v.body.n;i++){
+     W[16*i+12]+=shift[0];W[16*i+13]+=shift[1];W[16*i+14]+=shift[2]
+    }
+    if(island)legFrame()
+   };
+   if(island&&v.bench){
+    const prior=v.sling,version=v.bench.p.version;
+    if(!prior||scale.y!==prior.scale||version!==prior.version){
+     let height=.27+.195*scale.y;
+     const before=W.slice();
+     for(let pass=0;pass<2;pass++){
+      place(height);
+      height+=v.bench.measure((.27-group.position.y)/scale.y,(-.193-group.position.z)/scale.z,.17/scale.z)*scale.y;
+      W.set(before)
+     }
+     v.sling={height,scale:scale.y,version}
+    }
    }
+   place(island&&v.sling?v.sling.height:.398);
    const speed23=ride?.speed??speed,pace=Math.min(1,Math.abs(speed23)/3.7);
    const phase=(ride?.cycle23||0)+dt*(2.65+pace*2.72)*(speed23<0?-1:1);
    const raw=ride?.pull23||0,drive=raw+(smooth(4*pace)-raw)*(1-Math.exp(-dt*9));
    if(ride){ride.pull23=drive;ride.cycle23=phase}
    const dip=sin(phase)*drive,pull=cos(phase)*drive;
    body(.125+.063*drive-.031*drive*cos(phase*2),-.28*pull,-.1*dip,-.032);
-   const center=[.137*dip,.793+.046*drive*cos(phase*2),.241+.034*drive];
-   const dy=-.735*dip,dz=.469*pull;
+   // Keep the touring stroke shallow enough to avoid an extreme wrist
+   // angle. Let the shoulder span follow the body, within the grips.
+   const width=island?Math.max(girl?.242:.244,(girl?.27:.289)*scale.y):.309;
+   const center=island?[
+    (.059+.087*smooth((scale.y-.65)/.46)-(girl?.014:0))*dip,
+    .786+(girl?.022:0)+(girl?.345:.24)*(scale.y-1)+.035*drive*cos(phase*2),
+    .177-(girl?.018:0)+.206*(scale.y-1)+.027*drive
+   ]:[.137*dip,.793+.046*drive*cos(phase*2),.241+.034*drive];
+   const dy=-.735*dip,dz=(island?(girl?.275:.293):.469)*pull;
    const axis=[Math.sqrt(1-dy*dy-dz*dz),dy,dz],grips=[];
    for(const [s,g] of both){
-    reach(s+'UpLeg',s+'Leg',s+'Foot',local(g*.129,.356,.515),[g*.119,1,.12]);
-    direct(s+'Foot',s+'ToeBase',[.054*g,.723,.61]);
-    const goal=local(...plus(center,mul(axis,g*.309)));
+    if(!island){
+     reach(s+'UpLeg',s+'Leg',s+'Foot',local(g*.129,.356,.515),[g*.119,1,.12]);
+     direct(s+'Foot',s+'ToeBase',[.054*g,.723,.61])
+    }
+    const goal=local(...plus(center,mul(axis,g*width)));
     // Overhand paddling grip. Keep both thumbs pointing inward along
     // the same moving shaft and avoid a sideways bend at either wrist.
-    const thumb=mul(axis,-g),fore=[-.12*g,-.182-.14*g*dip,1];
+    const thumb=mul(axis,-g);
+    if(island){
+     // Aim for a neutral wrist. Bias the elbow around the reach axis
+     // toward the plane normal to the shaft, keeping both arms relaxed.
+     const shoulder=pos(s+'Arm'),elbow=pos(s+'ForeArm'),wrist=pos(s+'Hand');
+     const chainLen=norm(sub(wrist,elbow)),tip=sub(goal,mul(thumb,girl?.02:.021));
+     const delta=sub(tip,shoulder),dir=unit(delta);
+     const u=norm(sub(elbow,shoulder)),h=chainLen+(girl?.077:.085);
+     const palmOffset=(girl?.0135:.0145)+.019/scale.x;
+     const length=Math.hypot(h,palmOffset);
+     const d=Math.max(Math.abs(u-length)+.001,Math.min(u+length-.001,norm(delta)));
+     const along=(u*u-length*length+d*d)/(2*d),side=Math.sqrt(Math.max(0,u*u-along*along));
+     const normal=sub(axis,mul(dir,dot(dir,axis))),span=norm(normal),n=unit(normal),b=cross(dir,n);
+     const demand=dot(dir,axis)*(d-along)/Math.max(.0001,side*span);
+     const turn=Math.max(-.92,Math.min(.92,demand));
+     const pole=unit(plus(mul(n,turn),mul(b,-Math.sqrt(1-turn*turn))));
+     const bend=plus(mul(dir,d-along),mul(pole,-side));
+     const fore=unit(sub(bend,mul(axis,dot(axis,bend))));
+     const aim=unit(sub(mul(fore,h),mul(cross(axis,fore),palmOffset)));
+     const goalWrist=sub(tip,plus(mul(aim,girl?.077:.085),mul(cross(axis,aim),palmOffset)));
+     arm(s,goalWrist,aim,1.59,thumb,null,pole);
+     grips.push(hull(palm(s)));
+     continue
+    }
+    const fore=[-.12*g,-.182-.14*g*dip,1];
     const forward=unit(sub(fore,mul(axis,dot(fore,axis))));
     const wrist=sub(goal,mul(forward,.077/scale.x));
     arm(s,wrist,forward,1.59,thumb);

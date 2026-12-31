@@ -234,7 +234,7 @@ export function activityRig(group,bones,body,base){
   // The proximity seat supplies both entry and exit progress. A seat
   // without this field (Arena) retains its own placement.
   const bench=data.bench;
-  if(bench&&Number.isFinite(bench.amount)&&!bench.recline)v.bench??=benchProbe(group,links,W);
+  if(stage==='kayak'||bench&&Number.isFinite(bench.amount)&&!bench.recline)v.bench??=benchProbe(group,links,W);
   if(!bench)v.contact=null;
   clearBench=hadBench&&!bench&&!busy;
   hadBench=!!bench;
@@ -260,6 +260,17 @@ export function activityRig(group,bones,body,base){
   if(data.tidalDoll)(doll??=makeDoll(T,group,bones,links,i,kids,W))(dt);
   wristLimit();
   if(!commit())return false;
+  // The wrist limit can shift either palm by several centimetres. Pose
+  // the shaft from the final sockets, in the waterline frame.
+  const paddle=stage==='kayak'&&data.ride518?.paddle23;
+  if(paddle){
+   const right=gestures.hand25('Right',fore),left=gestures.hand25('Left',fingers);
+   if(group.parent){
+    group.parent.worldToLocal(right);group.parent.worldToLocal(left)
+   }
+   center.copy(right).lerp(left,.5).toArray(paddle);
+   left.sub(right).toArray(paddle,3)
+  }
   if(v.fingers[0]||v.fingers[1])for(const f of curls){
    let amount=v.fingers[f.side];
    if(!f.side&&f.mask)amount*=1-v.fingers[f.mask];
