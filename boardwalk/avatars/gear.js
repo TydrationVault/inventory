@@ -8,6 +8,7 @@ import {styleHair} from './hair.js';
 import {createFlow} from './flow.js';
 import {distantItem,distantLoom,fixedPack} from './distant.js';
 import {grips} from './grips.js';
+import {wristwear} from './wristwear.js';
 import {createEarrings} from './earrings.js';
 import {savedFrames,fitFrames} from './optics.js';
 import {sovereign} from './crown.js';
@@ -25,7 +26,7 @@ export function createGear(actor){
   s.name=side+' lower strap';group.add(s)
  }
  const sockets={head:anchor,clips};
- let hair=0,earrings,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='';
+ let hair=0,wrist,earrings,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='';
  function headItem(item){
   if(item.sku==='tidal-crown'){
    const piece=sovereign(T,female,far);
@@ -95,13 +96,14 @@ export function createGear(actor){
    }else if(!hair&&flow){flow.dispose();flow=null}
   }
   style.set({hair,hat,glasses,back});
+  wrist?.dispose();wrist=wristwear(T,man,bones,female,profile,wear,items);
   earrings?.dispose();
   earrings=createEarrings(T,man,anchor,female,profile,wear,items);
   syncStraps42();
   return blocked
  }
  function update(step){
-  earrings?.update();
+  wrist?.update();earrings?.update();
   if(female&&hair&&!far)style.update(step);
   if(flow&&!far)flow.update({...step,hair});
   hat?.userData.glow?.(step);
@@ -110,7 +112,7 @@ export function createGear(actor){
   if(load)load.update({...step,pack:visible})
  }
  function dispose(){
-  earrings?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
+  wrist?.dispose();earrings?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
   for(const c of Object.values(clips))release(c)
  }
  return {sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
