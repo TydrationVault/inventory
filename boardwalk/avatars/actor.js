@@ -8,7 +8,8 @@ import {buildState,fitBody,poseBuild,drape708} from './builds.js';
 import * as T from '../three.js?v=18a1fb25';
 import {GLTFLoader} from '../gltf34.js';
 import {entry as clothing728} from '../store-layout6817.js';
-import {shoe70,garmentSlot703,savedShorts728,savedHoodie734} from './fits.js';
+import {capeName737,fitCape737} from './cape737.js';
+import {gearStock,shoe70,garmentSlot703,savedShorts728,savedHoodie734} from './fits.js';
 import {decodeMotion,levelTransition,followPet} from './pace.js';
 import {emotes} from '../social.js?v=95408f1d';
 
@@ -370,13 +371,20 @@ export async function createAvatar(avatar,signal){
  }
  let gear,pair,shorts,jacket,tint,pinna,closed=false;
  const hair=spec.hair===1?1:0,items=avatar.city17||[];
+ const packed737=items.some(i=>gearStock(i)?.slot==='back'||clothing728[i?.sku]?.slot==='back'||i?.sku==='spacewalk');
+ let award737,cloth737;
+ function setMastery(name){
+  if(closed)return;
+  const next=packed737||avatar.welcome70?null:capeName737(name);
+  if(next!==award737){cloth737?.dispose();cloth737=null;award737=next}
+ }
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
  let rig709,pad709,seat728;
  const measure711=()=>(probe707??=groundProbe707(man,soleGeometry707))(runway711,group.matrixWorld.elements[13]);
  const steps710=shortSteps(T,group,bones);
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
-  rig709?.dispose();pinna?.dispose();tint?.dispose();gear?.dispose();shape.undress();jacket?.dispose();shorts?.dispose();pair?.dispose();shape.dispose();man.skeleton.dispose();release()
+  cloth737?.dispose();rig709?.dispose();pinna?.dispose();tint?.dispose();gear?.dispose();shape.undress();jacket?.dispose();shorts?.dispose();pair?.dispose();shape.dispose();man.skeleton.dispose();release()
  }
  try{
   if(!avatar.welcome70){
@@ -703,6 +711,15 @@ export async function createAvatar(avatar,signal){
   pair?.update();
   shorts?.update?.(step);
   jacket?.update?.(step);
+  if(award737){
+   try{
+    cloth737??=fitCape737({man,group,body,name:award737,far});
+    const hidden=data.diveKit||mode==='atv'||mode==='ski'||mode==='rescue'||mode==='kayak'||onBoard;
+    cloth737.update(step,air,low,hidden)
+   }catch(error){
+    setMastery(null);console.warn('[Boardwalk] Award garment unavailable',error)
+   }
+  }
   const foot=phase<.5?0:1,contact=moving&&foot!==lastStep;lastStep=foot;
   return tap?!!tap.contact:contact
  }
@@ -725,7 +742,8 @@ export async function createAvatar(avatar,signal){
    seat.multiply(sockets709.get(b)||socket709(name,b));
   return seat.toArray()
  }
- const actor={group,bones,man,dispose,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
+ setMastery(avatar.wear?.back);
+ const actor={group,bones,man,dispose,setMastery,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
   setBody(next){
    if(!shape.set(next))return false;
    sockets709.clear();tint?.set(next);pinna?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);

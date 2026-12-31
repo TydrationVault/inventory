@@ -14,6 +14,7 @@ export function person(look,signal,valid){
  const ready=new Promise((ok,fail)=>{first={ok,fail}});
  const full=new Promise(resolve=>{finish=resolve});
  const body=look.island70.body;
+ let award737=look.wear?.back;
  group.userData.avatar70=body;
  group.userData.dispose70=close;
  const instance={
@@ -21,6 +22,13 @@ export function person(look,signal,valid){
   get far70(){return current?.far70},
   get height(){return current.height},get clearance(){return current.clearance},
   get active703(){return current},
+  setMastery(name){
+   award737=name;
+   if(current&&group.userData.capeSource20){
+    current.group.userData.capeSource20=group.userData.capeSource20;delete group.userData.capeSource20
+   }
+   current?.setMastery?.(name)
+  },
   setBody(value){
    spec={...value};shoulders=spec.shoulders;
    return current?.setBody?.(spec)
@@ -57,7 +65,7 @@ export function person(look,signal,valid){
   if(previous)next.resume702?.(previous.state702?.());
   if(spec)next.setBody?.(spec);
   else if(shoulders!=null&&shoulders!==look.island70.shoulders)next.setShoulders(shoulders);
-  group.add(next.group);current=next;previous?.dispose();
+  group.add(next.group);current=next;instance.setMastery(award737);previous?.dispose();
   clearInterval(watch);
   first?.ok(instance);first=null;
   if(!next.far70||look.far70)finish(true)
