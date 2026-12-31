@@ -26,7 +26,7 @@ export const marquee={width:7.68,height:2.198,y:4.66,post:3.255};
 export const dais={radius:2.01,top:1.235,offset:1.963,width:3.19};
 // Paired bents under the two outer girders, with an extra-wide beach
 // crossing for the rescue run near z=55. Shared by geometry and collision.
-export const pierPiles=[15,21,25,32,38,45,53,59].flatMap(z=>[[-pierPlan.pile,z],[pierPlan.pile,z]]);
+export const pierPiles=[15,21,25,32,38,45,53,59].flatMap(z=>[[-pierPlan.pile,z],[pierPlan.pile,z]]).concat([[7.90,60.70]]);
 // Display stands carry different live sculptures. Use the model's actual
 // height for bike takeoffs without moving any pedestrian or quest obstacles.
 export const sandTops684=sandDisplays.map((_,i)=>({y:i%2?.705:.619}));

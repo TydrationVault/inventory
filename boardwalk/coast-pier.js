@@ -1,6 +1,6 @@
 import {bearingRadius} from './layout.js';
 import {hangLights,railingStrand} from './coast-strings.js';
-import {pierPlan,arcadeSeats,redemption,arcadeRails,arcadePiles,trainerDeck} from './layout.js?v=0728212e06';
+import {pierPlan,arcadeSeats,redemption,arcadeRails,arcadePiles,trainerDeck,popDeck} from './layout.js?v=0728212e06';
 // Replacement piers. Keep the collision and interaction coordinates in
 // land, dock and fishing-route as the source of all walking heights.
 import {pierY,rampHeight as deck,rampEnd,underpassStart,stairPairs} from './promenade-layout.js';
@@ -181,6 +181,7 @@ function approach(kit){
  // The paired edge bents leave the full middle of the underpass clear.
  // Their feet, including the wide ATV crossing, match the collision list.
  for(const [x,z] of pierPiles){
+  if(Math.abs(x)>3){pile(b,x,z,pierY);continue}
   b.caster(true);
   b.box(x,1.347,z,.36,2.994,.36,cedar);
   b.caster(false);
@@ -218,7 +219,7 @@ function approach(kit){
    start=stair.z+stair.half-.09;
   }
   rail(b,x,start,x,pierGate.z-.41,pierY);
-  rail(b,x,pierGate.z+.41,x,66,pierY);
+  rail(b,x,pierGate.z+.41,x,s>0?popDeck.rail:66,pierY);
   for(const sign of sides)for(const h of [.332,.61,.984]){
    const reach=h<.5?.25:.195;
    b.box(x,pierY+h,pierGate.z+sign*(.41+reach)/2,h>.9?.172:.087,.09,.41-reach,gold)
@@ -237,6 +238,7 @@ function arcade(kit){
  decking(b,-edge,edge,66,96);
  decking(b,-laserEdge,-edge,90.6,95.6);
  decking(b,edge,trainerDeck.edge,trainerDeck.start,trainerDeck.end);
+ decking(b,pierPlan.stem,edge,popDeck.start,popDeck.end);
  for(const section of arcadeRails)rail(b,...section);
  for(const [x,z] of arcadePiles)pile(b,x,z);
  for(const s of sides){

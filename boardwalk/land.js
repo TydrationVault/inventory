@@ -7,7 +7,7 @@ import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
 import {coastRise689,onTrack62,terrain,bridgeClear,bridgeUV,bermEdge} from './terrain518.js';
 import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,stairPairs,stepsAt,stepHeight} from './promenade-layout.js';
-import {pierPlan,trainerDeck} from './layout.js?v=0728212e06';
+import {pierPlan,trainerDeck,popDeck} from './layout.js?v=0728212e06';
 import {ramps518,swimLadders,courses,beside} from "./courses518.js";
 import {marinaDeck,marinaFloors,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius,hubStringSolids} from './dock.js?v=7f56554600';
@@ -27,7 +27,7 @@ export const lift517=z=>rampHeight(z)-2;
 // by the deck mesh, the guarded walking edge and the sand passage.
 export {entranceWidth,pierGate};
 export const walkEdge=z=>entranceWidth(z)-.51;
-const arcadeFloor=(x,z)=>z>=66&&z<=96&&(
+const arcadeFloor=(x,z)=>x>0&&x<=pierPlan.edge&&z>=popDeck.start&&z<66||z>=66&&z<=96&&(
  Math.abs(x)<=pierPlan.edge||
  z>=90.6&&z<=95.6&&x<0&&x>=-pierPlan.laserEdge||
  z>=trainerDeck.start&&z<=trainerDeck.end&&x>0&&x<=trainerDeck.edge);
@@ -324,6 +324,7 @@ const cameraBoxes=[...boxes.filter(cameraSolid),
  ...roofs,wheelhouse,[moor.x+moor.stern,moor.x+moor.bow,moor.z-1.98,moor.z+1.98,-.45,moor.height],
  [-124,90,-8.2,-1,.005,promenadeY-.009],...crossing516,
  [-pierPlan.edge,pierPlan.edge,66,96,pierY-.44,pierY-.01],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,pierY-.44,pierY-.01],
+ [pierPlan.stem,pierPlan.edge,popDeck.start,popDeck.end,pierY-.44,pierY-.01],
  [pierPlan.edge,trainerDeck.edge,trainerDeck.start,trainerDeck.end,pierY-.44,pierY-.01],
  [-pierPlan.stem,pierPlan.stem,96,100,pierY-.44,pierY-.01],[-2,2,118.69,fishingT.back,pierY-.44,pierY-.01],
  [-fishingT.half,fishingT.half,fishingT.back,fishingT.front,pierY-.44,pierY-.01],

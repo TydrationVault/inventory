@@ -25,7 +25,7 @@ const pages=[
   ['rings','Ring Toss',18,10],['prizes','Prize Shop',75,9],['dotGuide','Dot',86,19],
   ['cans','Can Knockdown',18,24],['market','Pier Supply',78,32],
   ['hoops','Hoop Shot',18,38],['bait','Bait & Tackle',19,84],
-  ['laser','Laser Challenger',18,52],
+  ['laser','Laser Challenger',18,52],['dunk','Dunk Tank',76,46],
   ['wheel516','Ticket Wheel',79,66],['itemwheel517','Prize Wheel',79,80],['vaultlive','The Vault',18,66],['bay1','Fishing pier',79,93]
  ]],
  ['Beach',[-98,-9,285,121],[
@@ -49,12 +49,13 @@ const pages=[
  ]]
 ]
 const directory=[
- ['Pier & games',['rings','cans','hoops','laser','prizes','market','dotGuide','wheel516','itemwheel517','vaultlive','bait','compassRose','jumpSpot','pierMiddle',...bayPoints.flatMap(({retired},i)=>retired?[]:['bay'+(i+1)])]],
+ ['Pier & games',['rings','cans','hoops','dunk','laser','prizes','market','dotGuide','wheel516','itemwheel517','vaultlive','bait','compassRose','jumpSpot','pierMiddle',...bayPoints.flatMap(({retired},i)=>retired?[]:['bay'+(i+1)])]],
  ['Beach & ocean',['rentals','marina','atvShop','surfSchool','kaiGuide','mackGuide','tidal','sand','tiki','coconut64','volley64','quad','skiLaunch','surfWest','surfLaunch','kayakLaunch','mooredBoat','sailboat','beachEast','beachWest','beachFarWest','buoy1','redBoat','beacon','pierBack','westMark','gearEast','gearMid','gearFar']],
  ['Shore Street & promenade',['welcome','trainer','ebike','tydeTech','arena','saltyPaws','citySurf','beach_house','cottage','starter','juniperGuide','snacks64','souvenirs64','telescope64']],
  ['Rides & tours',['tidal','ebike','atvTrack64','rentals','light64','atvShop','marina','quad','skiLaunch','redBoat']]
 ]
 const names={
+ dunk:'Dunk Tank',
  tydeTech:'Tyde Tech',saltyPaws:'Salty Paws',citySurf:'City N Surf',
  tidal:'TYDAL RUSH',beachEast:'East beach',beachWest:'Mack’s beach',beachFarWest:'Far west beach',bait:'Bait & Tackle · Marlow',market:'Pier Supply · Pip',
  trainer:'Salty Paws · Pet Trainer',tiki:'Tiki Bar · Coco',arena:'The Arena · Coach Rook',ebike:'E-Bike Rentals · Shore Street',marina:'Marina · Jet skis & boats',
@@ -100,7 +101,7 @@ function atlas(box){
  sloops.map(([,x,z,yaw])=>boat(x,z,'#2782ac',yaw)).join('')+
  flags.map(([x,z])=>'<path transform="translate('+x+' '+z+')" fill="#e63732" stroke="#fff3cc" stroke-width=".53" d="M0 0V-5H4L3-3.5 4-2H0Z"/>').join('')+
  '<circle cx="0" cy="109" r="4" fill="#f3d78c" stroke="#765331" stroke-width=".65"/>'+
- [[-8.1,69,2.5,4.8,'#ba504b'],[-8.1,77,2.5,4.8,'#168e86'],[-8.1,85,2.5,4.8,'#31528e'],[-12.6,93,7,4.4,'#654983'],
+ [[-8.1,69,2.5,4.8,'#ba504b'],[-8.1,77,2.5,4.8,'#168e86'],[-8.1,85,2.5,4.8,'#31528e'],[-12.6,93,7,4.4,'#654983'],[5.6,93,2.6,3.5,'#c8453c'],
   [redemption.x,redemption.z,redemption.depth,redemption.width,'#ab4770'],[market149.x,market149.z,market149.depth,market149.width,'#196566'],
   [counter.x-2.5,counter.z,2.5,2.85,'#9f6745']].map(([x,z,w,h,c])=>'<rect x="'+x+'" y="'+(z-h/2)+'" width="'+w+'" height="'+h+'" rx=".55" fill="'+c+'" stroke="#fff4c7" stroke-width=".4"/>').join('')+
  [[garage.x,garage.z],[-49.1,58.65],[post689.x,post689.z-2.2],[rentals.x,rentals.z],[22,11],[schoolSpot.x,schoolSpot.z]].map(([x,z])=>house(x,z)).join('')+

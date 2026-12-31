@@ -61,17 +61,17 @@ export function protectMove(box,label){
 // World-space envelopes include displayed trim, overhangs and signs. Each
 // instance is tested separately, never the huge empty span of a whole row.
 export function measuredParts(group,yaw=0){
- const parts=[],x=group.position.x,y=group.position.y,z=group.position.z,c=Math.cos(yaw),s=Math.sin(yaw);
+ const parts=[],x=group.position.x,y=group.position.y,z=group.position.z,fit=group.scale?.x??1,c=Math.cos(yaw),s=Math.sin(yaw);
  for(const o of group.children){
   const g=o.geometry;if(!g)continue;
   if(!g.boundingBox)g.computeBoundingBox();
   const {min:a,max:b}=g.boundingBox;
-  const dx=(b.x-a.x)/2,dy=(b.y-a.y)/2,dz=(b.z-a.z)/2;
-  const X=a.x+dx,Y=a.y+dy,Z=a.z+dz;
+  const dx=fit*(b.x-a.x)/2,dy=(b.y-a.y)/2,dz=(b.z-a.z)/2;
+  const X=fit*a.x+dx,Y=a.y+dy,Z=a.z+dz;
   if(!o.isInstancedMesh){parts.push(footprint(x+c*X+s*Z,z+c*Z-s*X,y+a.y,dx,dz,2*dy,yaw));continue}
   const v=o.instanceMatrix.array;
   for(let i=0;i<o.count*16;i+=16){
-   const center=k=>v[i+k]*X+v[i+k+4]*Y+v[i+k+8]*Z+v[i+k+12];
+   const center=k=>(k?1:fit)*(v[i+k]*X/fit+v[i+k+4]*Y+v[i+k+8]*Z+v[i+k+12]);
    const size=(u,w)=>Math.abs(u*v[i]+w*v[i+2])*dx+Math.abs(u*v[i+4]+w*v[i+6])*dy+Math.abs(u*v[i+8]+w*v[i+10])*dz;
    const h=Math.abs(v[i+1])*dx+Math.abs(v[i+5])*dy+Math.abs(v[i+9])*dz;
    parts.push(footprint(x+c*center(0)+s*center(2),z+c*center(2)-s*center(0),y+center(1)-h,size(c,s),size(-s,c),2*h))
@@ -90,7 +90,7 @@ export function guardScene(scene,signal){
  scene[key]=Object.assign(plan,{install(group){
   const {name,position:{x,z}}=group;
   const yaw=/^(Fishing launch · Starling|StarlingToolbox|StarlingLid|Ring Toss|Hoop Shot|Can Knockdown|Laser Challenger|Bait & Tackle)/.test(name)?Math.PI/2:
-   /^(Prize Shop|Pier Supply|Pet Trainer)/.test(name)?-Math.PI/2:
+   /^(Prize Shop|Pier Supply|Dunk Tank|Pet Trainer)/.test(name)?-Math.PI/2:
    name==='Lifeguard Shack'?post689.yaw:name==='ATV Rentals'?garage.yaw:waterYaw.get(name)||0;
   // Multi-site infrastructure uses independent fixture bounds generated
   // with the collision plan, never an AABB of an entire beach or deck.

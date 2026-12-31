@@ -1228,10 +1228,12 @@ export function actions(v,r,group){
    // the other blade enters. Turning banks the boat, never the hips.
    k=1;
    const ride=group.userData.ride518,scale=group.scale;
+   // In the double both paddlers sit down inside the shell, not on it.
+   const sink=ride?.tandem?.085:0,sling=.27-sink;
    const local=(x,y,z)=>[(x-group.position.x)/scale.x,(y-group.position.y)/scale.y,(z-group.position.z)/scale.z];
    const hull=q=>[q[0]*scale.x+group.position.x,q[1]*scale.y+group.position.y,q[2]*scale.z+group.position.z];
    const island=v.body.island709,girl=v.body.url==='board-fem';
-   const ankleY=.2795+(girl?.058:.097)*scale.y+(girl?0:.008*smooth((scale.y-.908)/.17));
+   const ankleY=.2795-sink+(girl?.058:.097)*scale.y+(girl?0:.008*smooth((scale.y-.908)/.17));
    const ankleZ=Math.min(girl?.502:.476,Math.max(.359,-.167+.694*scale.z));
    // Slide up on the sling until a shorter rider can brace both feet.
    const seatZ=-.191+Math.max(0,ankleZ+.191-.704*scale.z);
@@ -1250,21 +1252,23 @@ export function actions(v,r,group){
    };
    if(island&&v.bench){
     const prior=v.sling,version=v.bench.p.version;
-    if(!prior||scale.y!==prior.scale||version!==prior.version){
-     let height=.27+.195*scale.y;
+    if(!prior||scale.y!==prior.scale||version!==prior.version||sink!==prior.sink){
+     let height=sling+.195*scale.y;
      const before=W.slice();
      for(let pass=0;pass<2;pass++){
       place(height);
-      height+=v.bench.measure((.27-group.position.y)/scale.y,(-.193-group.position.z)/scale.z,.17/scale.z)*scale.y;
+      height+=v.bench.measure((sling-group.position.y)/scale.y,(-.193-group.position.z)/scale.z,.17/scale.z)*scale.y;
       W.set(before)
      }
-     v.sling={height,scale:scale.y,version}
+     v.sling={height,scale:scale.y,version,sink}
     }
    }
-   place(island&&v.sling?v.sling.height:.398);
+   place(island&&v.sling?v.sling.height:.398-sink);
    const speed23=ride?.speed??speed,pace=Math.min(1,Math.abs(speed23)/3.7);
-   const phase=(ride?.cycle23||0)+dt*(2.65+pace*2.72)*(speed23<0?-1:1);
-   const raw=ride?.pull23||0,drive=raw+(smooth(4*pace)-raw)*(1-Math.exp(-dt*9));
+   // The bow paddler of a double is handed the stroke of the pair.
+   const paired=ride?.tandem==='bow';
+   const phase=paired?ride.cycle23:(ride?.cycle23||0)+dt*(2.65+pace*2.72)*(speed23<0?-1:1);
+   const raw=ride?.pull23||0,drive=paired?raw:raw+(smooth(4*pace)-raw)*(1-Math.exp(-dt*9));
    if(ride){ride.pull23=drive;ride.cycle23=phase}
    const dip=sin(phase)*drive,pull=cos(phase)*drive;
    body(.125+.063*drive-.031*drive*cos(phase*2),-.28*pull,-.1*dip,-.032);
@@ -1273,14 +1277,14 @@ export function actions(v,r,group){
    const width=island?Math.max(girl?.242:.244,(girl?.27:.289)*scale.y):.309;
    const center=island?[
     (.059+.087*smooth((scale.y-.65)/.46)-(girl?.014:0))*dip,
-    .786+(girl?.022:0)+(girl?.345:.24)*(scale.y-1)+.035*drive*cos(phase*2),
+    .786-sink*.5+(girl?.022:0)+(girl?.345:.24)*(scale.y-1)+.035*drive*cos(phase*2),
     .177-(girl?.018:0)+.206*(scale.y-1)+.027*drive
-   ]:[.137*dip,.793+.046*drive*cos(phase*2),.241+.034*drive];
+   ]:[.137*dip,.793-sink*.5+.046*drive*cos(phase*2),.241+.034*drive];
    const dy=-.735*dip,dz=(island?(girl?.275:.293):.469)*pull;
    const axis=[Math.sqrt(1-dy*dy-dz*dz),dy,dz],grips=[];
    for(const [s,g] of both){
     if(!island){
-     reach(s+'UpLeg',s+'Leg',s+'Foot',local(g*.129,.356,.515),[g*.119,1,.12]);
+     reach(s+'UpLeg',s+'Leg',s+'Foot',local(g*.129,.356-sink,.515),[g*.119,1,.12]);
      direct(s+'Foot',s+'ToeBase',[.054*g,.723,.61])
     }
     const goal=local(...plus(center,mul(axis,g*width)));

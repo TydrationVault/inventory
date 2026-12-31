@@ -4,7 +4,7 @@ import {coastRise689,inAtvPark,onTrack62} from './terrain518.js';
 import {onPierStairs} from './promenade-layout.js';
 import {shoreDepth,swimDepth,waterline as shore} from './shore-depth20.js';
 import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
-import {pierPlan,arcadePiles,trainerDeck} from './layout.js?v=0728212e06';
+import {pierPlan,arcadePiles,trainerDeck,popDeck} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
 import {swimLadders,courses,beside} from './courses518.js';
 import {charterHulls,charterDeck,marinaDeck,marinaFloors,marinaHulls} from './fishing-route5166.js?v=18cdd21ccb';
@@ -28,6 +28,7 @@ const hullFree=(x,z,pad)=>!hulls.some(([a,b,c,d,r])=>{
 export function rideWater(x,z,kind){
  if(!onSea(x,z)||x< -122.9||x>109||z<60.44||z>far-1||distance(x,z)<radius+1.55)return false;
  if(z<100&&Math.abs(x)<(z<64.5||z>97.5?pierPlan.stem+1.49:pierPlan.edge+1.49)||
+  x>0&&x<pierPlan.edge+1.49&&z>popDeck.start-1.49&&z<popDeck.end+1.49||
   x>0&&x<trainerDeck.edge+1.49&&z>trainerDeck.start-1.49&&z<trainerDeck.end+1.49||
   z>89.1&&z<97.1&&x<0&&x>-pierPlan.laserEdge-1.49||
   (Math.abs(x)<3.45&&z>117.3&&z<fishingT.back+1.46)||(Math.abs(x)<fishingT.half+1.45&&z>fishingT.back-1.45&&z<fishingT.front+1.45))return false;
@@ -128,7 +129,7 @@ export function swimLane24(x,z){
   x> -54.4&&x< -44.3&&z<63.3||
   !hullFree(x,z,.1)||ladderContact(x,z))return false;
  if(pierPiles.some(([u,v])=>(u-x)**2+(v-z)**2<.34))return false;
- if(z>=65.7&&z<fishingT.front+.66&&arcadePiles.some(([a,b])=>(a-x)**2+(b-z)**2<.34))return false;
+ if(z>=63.6&&z<fishingT.front+.66&&arcadePiles.some(([a,b])=>(a-x)**2+(b-z)**2<.34))return false;
  return !(z>98.9&&Math.abs(distance(x,z)-pileR)<.7&&piles.some(([a,b])=>(a-x)**2+(b-z)**2<.36))
 }
 export function clearWater(x,z){
@@ -440,7 +441,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if(!surface||!lowDock(m.x,m.z+dz))m.z=Math.min(far,m.z+dz);
    if(depth>=1.7&&(m.x-lightBase[0])**2+(m.z-lightBase[1])**2<16)slide(m,lightBase[0],lightBase[1],lightBase[4],dx,dz);
    if(m.z<66)for(const [x,z] of pierPiles)slide(m,x,z,.49,dx,dz);
-   if(m.z>=65.9&&m.z<fishingT.front+.66)for(const [x,z] of arcadePiles)if(Math.abs(m.z-z)<.51)slide(m,x,z,.49,dx,dz);
+   if(m.z>=63.6&&m.z<fishingT.front+.66)for(const [x,z] of arcadePiles)if(Math.abs(m.z-z)<.51)slide(m,x,z,.49,dx,dz);
    if(m.z>98.9&&Math.abs(distance(m.x,m.z)-pileR)<.65)
     for(const [px,pz] of piles)slide(m,px,pz,.51,dx,dz);
    if(depth<1.7)

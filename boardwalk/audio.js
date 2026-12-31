@@ -434,6 +434,14 @@ export function soundscape(signal,settings,ctx,places=null){
   if(cue==='rc-car'){tone('triangle',264,982,.3,.026);tone('sine',115,57,.1,.034,.44)}
   if(cue==='volt-bike'){tone('sine',112,264,.49,.033);tone('triangle',232,505,.39,.012,.11)}
   if(cue==='sea-scooter'){tone('sine',81,191,.42,.037);tone('triangle',162,375,.36,.011)}
+  // Dunk tank. Bulb horn, slide whistle, bell, splash body and a wet pop.
+  if(cue==='dunk-honk'){tone('sawtooth',233,196,.15,.045);tone('square',311,262,.15,.018);tone('sawtooth',247,185,.25,.050,.21);tone('square',330,247,.25,.018,.21)}
+  if(cue==='dunk-laugh')for(let i=0;i<5;i++)tone('triangle',520-34*i,430-34*i,.085,.042,i*.115);
+  if(cue==='dunk-ping'){tone('sine',1240,1190,.34,.055);tone('triangle',2510,2400,.12,.020)}
+  if(cue==='dunk-bell'){for(const d of [0,.13,.26]){tone('sine',1568,1560,.42,.075,d);tone('sine',3140,3110,.20,.022,d)}tone('triangle',190,70,.12,.12)}
+  if(cue==='dunk-slide')tone('sine',1320,235,.50,.060,.03);
+  if(cue==='dunk-splash'){tone('sine',150,43,.42,.23);tone('triangle',330,88,.24,.06,.03);for(let i=0;i<7;i++)tone('sine',360+130*(i%4),760+190*(i%3),.075,.022,.42+i*.115)}
+  if(cue==='dunk-pop'){tone('sine',260,820,.10,.06);tone('sawtooth',150,92,.26,.022,.16)}
   if(cue==='charge'){tone('triangle',142,813,.95,.073);tone('sine',55,186,.95,.19)}
   if(cue==='boom')tone('sine',119,41,.69,.246);
   if(cue==='snap'){tone('sine',218,81,.18,.29);tone('triangle',136,47,.28,.087,.065)}
@@ -465,6 +473,31 @@ export function soundscape(signal,settings,ctx,places=null){
    if(!target&&t>=l.until){loops.delete(id);l.src.stop()}
   }
   return key?volume:0
+ }
+ // New Year's Eve (newyear27). One recording runs from the first second of the
+ // countdown to the last chord and a second carries the thuds. Both follow the
+ // shared clock, so a late arrival drops in at the right bar.
+ const party27={on:false,song:null,booms:null,asked:false,bus:null,hits:null};
+ function newyear27(t,inside=false){
+  const live=t!==null&&t>-60&&t<66;
+  if(t!==null&&t>-240&&!party27.asked){party27.asked=true;load('newyear27').catch(()=>party27.asked=false);load('newyear27-booms').catch(()=>{})}
+  party27.on=live&&!!clips.newyear27;
+  if(dead||!live){for(const k of ['song','booms'])if(party27[k]){try{party27[k].stop(ac.currentTime+.4)}catch{}party27[k]=null}return}
+  if(ac.state!=='running')return;
+  party27.bus??=gain(master,0);party27.hits??=gain(master,0);
+  const now=ac.currentTime,near=inside?.42:1;
+  party27.bus.gain.setTargetAtTime(settings.muted?0:settings.music*.0105*near,now,.15);
+  party27.hits.gain.setTargetAtTime(settings.muted?0:settings.effects*.0085*(inside?.2:1),now,.15);
+  const begin=(k,key,at,bus)=>{
+   const clip=clips[key];if(!clip||at<-.05||at>=clip.duration)return;
+   const old=party27[k];
+   // A paused tab or a stalled phone falls behind. Cut back to the bar.
+   if(old){if(Math.abs(now-old.zero27-at)<.18)return;try{old.stop()}catch{}}
+   const src=ac.createBufferSource();src.buffer=clip;src.connect(bus);src.zero27=now-at;playing.add(src);
+   src.onended=()=>{playing.delete(src);src.disconnect();if(party27[k]===src)party27[k]=null};
+   src.start(now,Math.max(0,at));party27[k]=src
+  };
+  begin('song','newyear27',t+60,party27.bus);begin('booms','newyear27-booms',t,party27.hits)
  }
  // A regulator exhale built from short, rising resonances and filtered
  // air. Keep one mono buffer and one active exhale per visit at most.
@@ -658,7 +691,7 @@ export function soundscape(signal,settings,ctx,places=null){
   depthMix(depth,gear,t,power);
   if(arenaMode){
    reefMix(t,0);
-   const level=arenaMode==='hall'&&!settings.muted&&t>=resumeHall?baseTrim63*settings.music/100:0;
+   const level=arenaMode==='hall'&&!party27.on&&!settings.muted&&t>=resumeHall?baseTrim63*settings.music/100:0;
    mix(level?hallTheme:null,1,t);
    set(arcade,level);set(feet,settings.effects*.007);
    return
@@ -674,8 +707,8 @@ export function soundscape(signal,settings,ctx,places=null){
   const distance=rush?0:outside&&!active&&!activity&&!game?Math.hypot(x-GATE.x,z-GATE.z):Infinity;
   const u=Math.max(0,Math.min(1,(23-distance)/12)),angle=u*u*(3-2*u)*Math.PI/2;
   const full=u===1;
-  tidal.music(radio147?0:Math.sin(angle),!radio147&&distance<32);
-  const level=!full&&settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100*Math.cos(angle):0;
+  tidal.music(radio147||party27.on?0:Math.sin(angle),!radio147&&distance<32);
+  const level=!full&&!party27.on&&settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100*Math.cos(angle):0;
   focusKey=rush?'tidal':active;
   const zone=settle(near,t,active);
   const theme=mix(level?zone:null,active?1:amount,t);
@@ -1079,7 +1112,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {questGreeting,thanks26,preparePraise22,tidal,cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {newyear27,questGreeting,thanks26,preparePraise22,tidal,cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

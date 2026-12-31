@@ -17,7 +17,7 @@ import {buildCounters} from './coast-counters.js';
 import {InstancedMesh as TorchInstances688} from './coast-instances.js';
 import {pathLamps,pathStuds} from './hub-layout.js';
 import {marinaX,fingers} from './fishing-route5166.js?v=18cdd21ccb';
-import {pierPlan,trainerDeck,wheelStand,itemWheelStand,vaultCenter} from './layout.js?v=0728212e06';
+import {pierPlan,trainerDeck,wheelStand,itemWheelStand,vaultCenter,popStand} from './layout.js?v=0728212e06';
 import {buildLighthouse} from './coast-lighthouse.js';
 import {buildPier} from './coast-pier.js';
 import {mobile} from './coast-performance.js';
@@ -255,6 +255,7 @@ function harborLights(scene,night,legacy,signal,torches){
  for(const [x,z] of pathLamps)pool(x,z,3.02,.87);
  for(const [x,z] of pathStuds)pool(x,z,1.76,.15);
  for(const {at} of [wheelStand,itemWheelStand,vaultCenter])pool(...at(0,1.82),4.72,.84);
+ pool(...popStand.at(0,.7),4.3,.62);
  for(const [z,e,w] of fingers){
   for(const x of [e,w,marinaX])pool(x,z,5,.82)
  }
@@ -288,7 +289,7 @@ function harborLights(scene,night,legacy,signal,torches){
     if(amber>.001&&harborPoint.y>=-.02&&harborPoint.y<6.){
      vec2 pierUV=(harborPoint.xz+vec2(132.,8.))/vec2(240.,160.);
      float glow=texture2D(harborMap,pierUV).r;
-     float deckHeight=(.32+2.83*clamp((harborPoint.z+1.)/16.,0.,1.))*(1.-smoothstep(3.1,5.,abs(harborPoint.x))*(1.-smoothstep(65.,66.,harborPoint.z)))* (1.-smoothstep(13.,14.,abs(harborPoint.x)));
+     float deckHeight=(.32+2.83*clamp((harborPoint.z+1.)/16.,0.,1.))*(1.-smoothstep(3.1,5.,abs(harborPoint.x))*(1.-smoothstep(65.,66.,harborPoint.z+(harborPoint.x>0.?5.2:0.))))* (1.-smoothstep(13.,14.,abs(harborPoint.x)));
      glow*=1.-smoothstep(1.36,3.6,harborPoint.y-deckHeight);
      outgoingLight+=diffuseColor.rgb*vec3(.82,.43,.16)*glow*amber;
     }

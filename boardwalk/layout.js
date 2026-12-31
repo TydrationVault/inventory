@@ -17,30 +17,35 @@ export const pierPlan=Object.freeze({
  stem:3.10,front:5.60,depth:2.50,edge:8.35,laserEdge:12.85,
  lamp:2.65,pile:2.62,bench:7.48,rail:3,railEdge:8.23,railLaser:12.73,railTrainer:trainerDeck.edge-.12
 });
+// Balloon Pop: a bay on the water side of the gateway, before the Prize Shop.
+export const popDeck=Object.freeze({start:60.2,end:66,rail:60.32});
 const {front,rail,railEdge:e,railLaser:l,railTrainer:t}=pierPlan;
 // Continuous outer rail, broken only for the neck.
 // At its third facet the smaller circular deck meets the same neck.
 export const arcadeRails=[
- [-rail,66.1,-e,66.1],[rail,66.1,e,66.1],
+ [-rail,66.1,-e,66.1],[rail,popDeck.rail,e,popDeck.rail],
  [-e,66.1,-e,90.7],[-e,90.7,-l,90.7],[-l,90.7,-l,95.5],
  [-l,95.5,-e,95.5],[-e,95.5,-e,95.9],
- [e,66.1,e,trainerDeck.start],[e,trainerDeck.start,t,trainerDeck.start],[t,trainerDeck.start,t,95.9],[t,95.9,e,95.9],
+ [e,popDeck.rail,e,trainerDeck.start],[e,trainerDeck.start,t,trainerDeck.start],[t,trainerDeck.start,t,95.9],[t,95.9,e,95.9],
  ...[-1,1].flatMap(s=>[[s*e,95.9,s*rail,95.9],[s*rail,95.9,s*rail,99.50],
   [s*rail,99.50,s*3.611,99.879]])
 ];
 export const arcadePiles=[
  ...[66.45,73.5,80.5,87.5,95.5].flatMap(z=>[-1,1].map(side=>[side*(pierPlan.edge-.45),z])),
- [-12.40,91.05],[-12.40,95.15],[9.05,90.46],[9.05,95.48],
+ [7.90,64.20],[-12.40,91.05],[-12.40,95.15],[9.05,90.46],[9.05,95.48],
  ...[121.04,126.14,131.34,136.34].flatMap(z=>[[-1.6,z],[1.6,z]]),
  ...[-10.57,-5,-1.28,1.28,5,10.57].flatMap(x=>[[x,fishingT.back+.42],[x,fishingT.center],[x,fishingT.front-.42]])
 ];
 export const approachLamps=[11.02,19.02,27.02,37.02,43.12,48.32,62.02];
 const west=Math.PI/2,east=-west;
-// Shared dimensions also define the public interaction strip. The extra
-// seat is in the small lookout beyond Pip, away from both counters.
-const counterBay=z=>({...service(4.45,z,east),width:12.6,depth:3.55,reach:6.16});
-export const arcadeSeats=[[-pierPlan.bench,73,west],[-pierPlan.bench,81,west],[8.63,94.42,east]];
-export const market149=counterBay(86.5),trainer149={
+// Shared dimensions also define the public interaction strip. The third
+// seat is between Hoop Shot and the laser deck, away from both counters.
+// Both shops are built 12.6 m long and fitted to this length, which leaves
+// the end of the row to the dunk tank, opposite the laser gallery.
+export const shopBuilt=12.6;
+const counterBay=z=>({...service(4.45,z,east),width:11.5,depth:3.55,reach:5.63});
+export const arcadeSeats=[[-pierPlan.bench,73,west],[-pierPlan.bench,81,west],[-pierPlan.bench,89,west]];
+export const market149=counterBay(84.85),trainer149={
  ...service(-30.65,-39.9,0),
  near(m,width,range){
   return Math.abs(m.y)<.7&&Math.abs(m.x+30.65)<Math.min(width,1.26)&&m.z> -40.6&&m.z< -39.9+Math.min(2.45,range)
@@ -65,25 +70,28 @@ function attraction(id,name,label,x,z,yaw,width,depth){
  return Object.freeze({id,name,label,width,depth,...service(x,z,yaw)})
 }
 export const laserStand=attraction('laser','Laser Challenger','Play Laser Challenger',-front,93,west,3.95,7);
+// At the end of the shop row, straight across from the laser gallery.
+export const dunkStand=attraction('dunk','Dunk Tank','Dunk the Clown',front,93,east,3.54,2.60);
+export const popStand=attraction('balloons','Balloon Pop','Play Balloon Pop',front,63.1,east,4.5,2.5);
 export const wheelStand=attraction('wheel516','Ticket Wheel','Free Ticket Wheel',...wheelDatum(-1),3.68,1.64);
 export const itemWheelStand=attraction('itemwheel517','Prize Wheel','Spin the Prize Wheel',...wheelDatum(1),3.68,1.64);
 export const kiosks=[
  ['rings','Ring Toss',69,0xb2453e,0xef7154],
  ['cans','Can Knockdown',77,0x106762,0x27b6a4],
  ['hoops','Hoop Shot',85,0x2c5388,0x4b91ce],
- ['prizes','Prize Shop',73.15,0x753953,0xce6075]
+ ['prizes','Prize Shop',72.6,0x753953,0xce6075]
 ].map(([id,name,z,paint,trim])=>({id,name,paint,trim,...(id==='prizes'?counterBay(z):service(-front,z,west))}));
 export const redemption=kiosks.find(k=>k.id==='prizes');
 export const dotStand=redemption.at(0,-1.16);
 export const dotApproach=redemption.at(0,1.33);
-const attractions=[laserStand,wheelStand,...kiosks,itemWheelStand];
+const attractions=[popStand,laserStand,dunkStand,wheelStand,...kiosks,itemWheelStand];
 export function nearestGame(pos){
- if(!pos||Math.abs(pos.y-pierY)>=1.35||!Number.isFinite(pos.x+pos.z)||pos.z<65)return null;
+ if(!pos||Math.abs(pos.y-pierY)>=1.35||!Number.isFinite(pos.x+pos.z)||pos.z<popDeck.start)return null;
  let best=null,cost=Infinity;
  for(const k of attractions){
   const dx=pos.x-k.x,dz=pos.z-k.z,f=k.s*dx+k.c*dz;
   const d=dx*dx+dz*dz;
-  if(f>0 && f<3.05 && Math.abs(k.c*dx-k.s*dz)<(k.reach??(k===laserStand?1.59:k.width?1.82:2.48)) && d<cost){best=k;cost=d}
+  if(f>0 && f<3.05 && Math.abs(k.c*dx-k.s*dz)<(k.reach??(k===laserStand?1.59:k===dunkStand?1.70:k.width?1.82:2.48)) && d<cost){best=k;cost=d}
  }
  return best;
 }
