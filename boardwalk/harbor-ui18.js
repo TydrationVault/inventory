@@ -181,12 +181,13 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  window.addEventListener('blur',()=>steering.clear(),{signal:quickLife.signal})
  let hudPercent
  function scaleHud(){
-  const value=s.v.set.hudSize??100
+  const value=s.v.set.hud730?.scale??s.v.set.hudSize??100
   if(hudPercent!==value){
    hudPercent=value
    // Dialogs are mounted on body and minigames host their own shadow roots.
    // One inherited preference reaches them without scaling the world canvas.
-   document.documentElement.style.setProperty('--hud63',String(value/100))
+   document.documentElement.toggleAttribute('data-hud-plus730',value>150)
+   document.documentElement.style.setProperty('--hud63',String(Math.round(value*10)/1000))
   }
  }
  scaleHud()
@@ -367,6 +368,7 @@ if(s.town.questPath27===routeControl)delete s.town.questPath27
   if(window.BWTutorial===routeControl)delete window.BWTutorial
   s.town.minimized65=false;s.town.tourGuide=s.town.questPerson=null
   const store=tools.querySelector('button.bw6-shop');if(store)root.append(store)
+  document.documentElement.removeAttribute('data-hud-plus730')
   document.documentElement.style.removeProperty('--hud63')
   additions691.disconnect();boxes691.clear()
   quickLife.abort();quick.remove();tools.remove();resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')

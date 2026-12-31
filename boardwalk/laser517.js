@@ -318,6 +318,11 @@ main[data-free] #buttons button{width:min(27cqw,calc(90px * var(--panel691,1)))}
  main #sheet{max-height:calc(100% - var(--margin) - 124px - env(safe-area-inset-top))}
 }
 
+/* Inside laser517.js's existing styles template. */
+@media (pointer:fine) and (min-width:761px) {
+ main #sheet{width:min(92%,calc(490px * var(--panel691,1)));padding:16px}
+}
+
 `;
 const arrow=(d)=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const html=`<style>${styles}</style>

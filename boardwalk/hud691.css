@@ -314,3 +314,55 @@ dialog.bw6-store .featureVaults43 .wv-hanger svg{width:80%;height:80%}
  dialog.bw6-store .bw6-kinds button{grid-template-columns:1fr;grid-template-rows:var(--safe-height) auto;justify-items:center;text-align:center}
  dialog.bw6-store .bw6-kinds .wv-art{width:min(100%,64px)}
 }
+
+
+#bw.tidy18 .nav43 .menuGrid43>.next730{
+ display:flex;width:max-content;min-width:8em;max-width:100%;padding:.4em 1.25em;
+ margin:14px auto 2px;min-height:var(--row691)
+}
+@media(min-width:761px) and (pointer:fine){
+ #bw.tidy18:has(.hand42:not([hidden])) .mob682:not(.prompt):has(>[data-action=ask]){width:var(--promptW691);max-width:var(--promptW691);box-sizing:border-box}
+}
+@media(min-width:761px) and (max-height:680px) and (pointer:fine){
+:root[data-hud-plus730] #bw.tidy18 .hand42:not([hidden]){bottom:calc(var(--footY65) + var(--hit691) + 2px)}
+:root[data-hud-plus730] #bw.tidy18:has(.shell18) button.bw-b.chat515{gap:5px;padding-inline:6px}
+}
+@media(max-width:380px) and (max-height:650px){
+ #bw.tidy18 .mob682:not(.prompt)>[data-action=ask]{
+  top:calc(var(--base691) - var(--top18) + var(--micH691,0px) + var(--walletH691,0px) + var(--questH691,0px) - 5px)
+ }
+}
+@media(max-width:760px),(pointer:coarse){#bw.tidy18 .s17 .add19{position:static}}
+
+
+/* TYDAL RUSH. Leave phone sheets and the retry panel intact. */
+@media (pointer:fine) and (min-width:920px) and (max-height:940px){
+ #bw.tidy18 .tr6812.dialog section:has(.tier){
+   width:min(992px,100%);display:grid;grid-template-columns:1.2fr 1fr;column-gap:20px;align-items:center;
+   padding-block:12px;grid-template-rows:auto auto auto repeat(4,auto)
+ }
+ #bw.tidy18 .tr6812 .title{grid-column:1/-1;margin:0 0 5px}
+ #bw.tidy18 .tr6812 section:has(.tier)>p:not(.reward,.daily31,.signal721){grid-row:2;grid-column:1;margin:2px 0 5px}
+ #bw.tidy18 .tr6812 :is(.tier,.columns){grid-column:1;margin:3px 0;min-width:0}
+ #bw.tidy18 .tr6812 section:has(.tier)>:is(.reward,.daily31,.signal721,.row){grid-column:2;margin:3px 0}
+ #bw.tidy18 .tr6812 .reward{grid-row:2/4}
+ #bw.tidy18 .tr6812 section:has(.tier) .fare38{grid-row:4}
+ #bw.tidy18 .tr6812 section:has(.tier) .daily31{grid-row:5}
+ #bw.tidy18 .tr6812 section:has(.tier) .signal721{grid-row:6}
+ #bw.tidy18 .tr6812 section:has(.tier) .row:not(.fare38){grid-row:7;display:grid;grid-template-columns: .7fr 1.3fr}
+ #bw.tidy18 .tr6812 section:has(.tier) .row .hot{grid-column:1/-1}
+ #bw.tidy18 .tr6812 section:has(.tier) .row button{padding-inline:6px}
+}
+
+
+/* Keep the item visible beside its controls on short desktop windows. */
+@media (pointer:fine) and (min-width:980px) and (max-height:880px){
+ #bw.tidy18 .boutique17:has(.inspect19) .bw-card{width:min(96vw,1130px);max-width:1130px}
+ #bw.tidy18 .s17.inspect19{grid-template-columns:minmax(0,1fr) minmax(548px,1.45fr);gap:7px 16px}
+ #bw.tidy18 .s17.inspect19 .turntable{grid-row:1/6;min-height:280px}
+ #bw.tidy18 .s17.inspect19 .cartNote19{grid-area:6/1}
+ #bw.tidy18 .s17.inspect19 .add19{grid-area:6/2}
+ #bw.tidy18 .s17.inspect19 .swatches{grid-template-columns:repeat(12,1fr);gap:5px}
+ #bw.tidy18 .s17.inspect19 .swatches button{min-height:max(42px,calc(32px * var(--panel691)))}
+ #bw.tidy18 .s17.inspect19 .choice19{gap:7px}
+}
