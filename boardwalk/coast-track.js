@@ -184,10 +184,57 @@ function road(kit,rows){
  for(const [key,values,n] of [['position',positions,3],['color',colors,4],['uv',uv,2],['pool',shine,1]])
   geometry.setAttribute(key,new T.BufferAttribute(new Float32Array(values),n));
  geometry.setIndex(indices);geometry.computeVertexNormals();
- const mesh=new T.Mesh(geometry,dirtMaterial(kit)),atlas=avatarFinish().material;
- mesh.onBeforeRender=()=>{mesh.material.userData.trackNight.value=saturate((atlas.emissiveIntensity-.19)/1.32)};
- mesh.name='Rutted sand • figure-eight circuit';mesh.castShadow=false;mesh.receiveShadow=true;
- return mesh
+ return sections751(geometry,rows,n,start,dirtMaterial(kit),avatarFinish().material)
+}
+// Lay the circuit in a few long lengths. Lengths behind the camera are
+// skipped, and distant ones join every fourth row. The full rows at each end
+// always stay, so neighbours meet exactly at any distance.
+function sections751(full,rows,n,start,material,atlas){
+ const group=new T.Group(),length=300,step=4,far=44,point=new T.Vector3();
+ group.name='Rutted sand • figure-eight circuit';
+ const cut=index=>{
+  const g=new T.BufferGeometry();
+  for(const k in full.attributes)g.setAttribute(k,full.attributes[k]);
+  g.setIndex(index);
+  const box=new T.Box3();
+  for(const i of index)box.expandByPoint(point.fromBufferAttribute(full.attributes.position,i));
+  g.boundingBox=box;g.boundingSphere=box.getBoundingSphere(new T.Sphere());
+  return g
+ };
+ const add=(near,light)=>{
+  if(!near.length)return;
+  const detail=cut(near),distant=light&&light.length<near.length?cut(light):null,mesh=new T.Mesh(detail,material);
+  mesh.name='Rutted sand';mesh.userData.near751=detail;mesh.castShadow=false;mesh.receiveShadow=true;
+  const {center,radius}=detail.boundingSphere;
+  mesh.onBeforeRender=(renderer,scene,camera)=>{
+   material.userData.trackNight.value=saturate((atlas.emissiveIntensity-.19)/1.32);
+   if(!distant)return;
+   if(!camera.isPerspectiveCamera){mesh.geometry=detail;return}
+   const gap=(point.setFromMatrixPosition(camera.matrixWorld).distanceTo(center)-radius)/Math.max(1,camera.zoom||1);
+   mesh.geometry=gap>far-(mesh.geometry===distant?4:0)?distant:detail
+  };
+  if(distant)detail.addEventListener('dispose',()=>distant.dispose());
+  group.add(mesh)
+ };
+ const quad=(out,a,b)=>{for(let j=0;j<n-1;j++)out.push(a*n+j,a*n+j+1,b*n+j,a*n+j+1,b*n+j+1,b*n+j)};
+ for(let from=0;from<rows.length-1;from+=length){
+  const to=Math.min(rows.length-1,from+length),near=[],light=[];
+  let held=from;
+  for(let i=from+1;i<=to;i++){
+   // A gap in the route stays open at every distance.
+   if(rows[i].skip){if(held<i-1)quad(light,held,i-1);held=i;continue}
+   quad(near,i-1,i);
+   // Follow the bridge ends and the crossing row by row.
+   const bridge=rows[i].high!==rows[i-1].high;
+   if(bridge&&held<i-1){quad(light,held,i-1);held=i-1}
+   if(bridge||i-held>=step||i===to){quad(light,held,i);held=i}
+  }
+  add(near,light)
+ }
+ const spur=[];for(const i of full.index.array)if(i>=start)spur.push(i);
+ add(spur);
+ full.dispose();
+ return group
 }
 function upright(b){
  b.box(0,.081,0,.497,.189,.495,'stone:#dccaa1');
@@ -488,8 +535,9 @@ export function buildTrack(kit){
   kit.signal?.addEventListener('abort',()=>material.dispose(),{once:true})
  }
  kit.signal?.addEventListener('abort',()=>{
-  dirt.geometry.dispose();dirt.material.map.dispose();
-  dirt.material.bumpMap.dispose();dirt.material.dispose()
+  const {material}=dirt.children[0];
+  for(const part of dirt.children)part.userData.near751.dispose();
+  material.map.dispose();material.bumpMap.dispose();material.dispose()
  },{once:true});
  return group
 }

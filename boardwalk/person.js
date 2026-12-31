@@ -7,6 +7,7 @@ import {coastProfile,coastOutfit,castOutfit,groundContact} from './coast-avatars
 import {mastery} from './mastery.js?v=c4d75a3f08';
 import {sprintStride671} from './visitor-launch667.js';
 import {actions} from './poses.js?v=c4d75a3f08';
+import {crowd746} from './crowd-lod746.js';
 import * as T from './three.js?v=18a1fb25';
 import {dress,pose,joints,seat,visibleIndices,visibleBody659,rig,at,turn,aim,LAYER} from './wardrobe.js?v=c4d75a3f08';
 
@@ -467,7 +468,7 @@ export async function person(avatar,signal,visitor=false){
    finish34(mat,item,'fabric',mesh);
    if(x.item34)swap34(mesh,item,{signal})
   }
-  mesh.userData.design516=x.design516;group.add(mesh);pieces.push({mesh,x})
+  crowd746(mesh);mesh.userData.design516=x.design516;group.add(mesh);pieces.push({mesh,x})
  }
  // An opaque matching lining under the moving hem joins the two
  // thigh openings without drawing bare hip geometry through the waist.
