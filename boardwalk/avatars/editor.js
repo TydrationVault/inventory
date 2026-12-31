@@ -102,7 +102,7 @@ function slider(key,name,[low,high]=[]){
  return `<label class="e70-slider">${name} <output></output><input data-key="${key}" type="range" min="${key==='height'?48:detailKeys.includes(key)?0:-100}" step="1" max="${key==='height'?77:100}" aria-label="${name}"${low?' aria-describedby="bounds70-'+key+'"':''}>${ends}</label>`
 }
 let current;
-export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false}){
+export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,signupOther}){
  if(current)return current;
  const dlg=document.createElement('dialog'),cancel=new AbortController();
  dlg.id='bwEditor70';dlg.setAttribute('aria-labelledby','editTitle70');dlg.setAttribute('aria-modal','true');
@@ -184,6 +184,9 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  const history={male:[],female:[]},undo=$('[data-undo]');
  let editing=null;
  let tab='build',pending,watch,restart,dirty=0;
+ if(signup&&signupOther&&['male','female'].includes(signupOther.body)&&signupOther.body!==spec?.body){
+  Object.assign(looks[signupOther.body],signupOther)
+ }
  if(spec&&looks[spec.body])Object.assign(looks[spec.body],spec);
  let active=body||spec?.body||'classic',actor,renderer,cam,scene,spin=0,seq=0,frame,settle,last=0,resolve,saving=false,finished=false;
  const pointers=new Map(),zoomBar=$('.e70-zoom'),shadow=$('.e70-shadow');
@@ -367,7 +370,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
     b.tabIndex=b===(selected||tones[0])?0:-1
    }
   }
-  $('.e70-help').textContent=classic?'Your saved Classic outfit is safe. Change it in My Character.':'Your saved outfit stays available on Classic.';
+  $('.e70-help').textContent=signup?'Choose “Use this look” to return to signup. Create your account to save it.':classic?'Your saved Classic outfit is safe. Change it in My Character.':'Your saved outfit stays available on Classic.';
  }
  function refresh(){
   sync();
@@ -576,7 +579,12 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
   if(finished)return;
   requestAnimationFrame(gamepad);
   const dt=Math.min(.05,(t-padTime)/1000);padTime=t;
-  const pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);if(!pad||saving)return;
+  if(saving)return;
+  let pad;
+  try{
+   pad=window.BWPad?.current?window.BWPad.current():Array.from(navigator.getGamepads?.()||[]).find(g=>g&&g.connected!==false)
+  }catch{return}
+  if(!pad)return;
   const picker=document.getElementById('bwDrop729');
   if(picker){
    const press=[0,1].find(i=>pad.buttons[i]?.pressed)??-1;
