@@ -495,7 +495,7 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
  let closed=false,shirt;
  function dispose(){
   if(closed)return;closed=true;
-  for(const mesh of objects){mesh.removeFromParent();mesh.material.dispose()}
+  for(const mesh of objects){mesh.removeFromParent();mesh.material.dispose();mesh.customDepthMaterial?.dispose()}
   if(man.geometry===shared.mask)man.geometry=source;
   if(man.material===shirt)man.material=material;
   shirt?.dispose();
@@ -513,6 +513,38 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
   shorts.userData.item34=tag;shorts.userData.sku=tag.sku;
   if(city)finish34(mat,tag,'fabric',shorts);
   const legs=fit('Calves703',shared.legs,new T.MeshStandardMaterial({vertexColors:true,roughness:.82}));
+  // The folded calf meets the underside of the shorts in a deep seat.
+  // Compress the soft rear surface toward the shin only in that pose.
+  // Keep both joints, the exposed shin and the ankle in their original places.
+  if(!item.cut){
+   const seat=mat.uniforms.seated62={value:0};
+   const program=()=>female?'short-seated63/f':'short-seated63/m';
+   const shapeCalf=shader=>{
+    shader.uniforms.seated62=seat;
+    shader.vertexShader='uniform float seated62;\n'+shader.vertexShader.replace('#include <skinning_vertex>',`
+     #include <skinning_vertex>
+     #ifdef USE_SKINNING
+     if(seated62>0.){
+      float h=position.y-${female?'.035':'0.'};
+      float depth=-position.z-${female?'.023':'.045'};
+      float calf=smoothstep(.130,.250,h)*(1.-smoothstep(.364,.485,h));
+      mat3 thigh=mat3(bindMatrixInverse)*mat3(boneMatX)*mat3(bindMatrix);
+      mat3 shin=mat3(bindMatrixInverse)*mat3(boneMatY)*mat3(bindMatrix);
+      float bend=smoothstep(.45,.76,-dot(thigh[1],shin[1]));
+      float contact=calf*bend*smoothstep(0.,1.,seated62);
+      transformed+=shin[2]*(.034*contact*smoothstep(-.044,.037,depth));
+     }
+     #endif`);
+   };
+   legs.material.onBeforeCompile=shapeCalf;
+   legs.material.customProgramCacheKey=program;
+   // The directional sun must see the same surface as the player.
+   if(legs.castShadow){
+    const depth=legs.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
+    depth.onBeforeCompile=shapeCalf;
+    depth.customProgramCacheKey=program;
+   }
+  }
   // Preserve the baked ambient occlusion and knee coloration. Each wearer
   // owns the uniform. All users share the neutral leg geometry.
   const reference=new T.Color(female?0xf4a483:0xef9d7f);
@@ -526,11 +558,15 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
   shirt=waist(material,item.dye?{color:item.dye}:tag,female);
   man.material=shirt;man.geometry=shared.mask;
   const calm=item.glow&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  function update({time=0,speed=0,action}={}){
+  function update({time=0,speed=0,action,dt=0}={}){
+   const seat=mat.uniforms.seated62;
+   // Fade out across the pose transition, even on an interrupted sit.
+   if(seat)seat.value=action==='sit'?1:Math.max(0,seat.value-dt/.155);
+   if(!item.glow)return;
    const weight=Math.min(1,speed/5.3125),u=mat.uniforms.glow516.value;
    u[0]=item.glow;u[1]=calm?0:time+Number(item.sku.slice(1))*.041;
    u[2]=calm?0:weight*.62;u[3]=calm?0:action?.startsWith('jump')?1:weight*.4
   }
-  return {dispose,layers:objects,setSkin,update:item.glow?update:null}
+  return {dispose,layers:objects,setSkin,update:(!item.cut||item.glow)?update:null}
  }catch(e){dispose();throw e}
 }
