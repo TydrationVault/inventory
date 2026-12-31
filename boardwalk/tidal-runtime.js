@@ -59,7 +59,10 @@ function panel(root,signal){
  .tr6812 .lost{width:min(398px,100%);padding:16px}
  .tr6812 .lost .hot{font-size:17px;min-height:52px}
  .tr6812 .retryOptions721{display:grid;grid-template-columns:1.65fr 1fr;gap:8px;margin-top:10px}
- .tr6812 .retryOptions721 button{font-size:13px;padding:6px}
+ .tr6812 .retryOptions721 button{font-size:14px;padding:6px}
+ .tr6812 .lost button.hot:not(.rushChoice726){color:#fff;background:#143b60;border-color:#97defc70}
+ .tr6812 .lost button.rushChoice726{color:#06223d;background:linear-gradient(#ffe59c,#ffbc3e);border-color:#fff0b8;outline:3px solid #77f6ff;outline-offset:2px;box-shadow:0 0 15px #21daff60}
+ .tr6812 .lost .fare38{margin-block-start:12px}
  .tr6812 .signal721{color:#ffdc90}
  .tr6812 .signal721:empty,.tr6812 .fare38 button[hidden]{display:none!important}
  .tr6812 .won16 .cap721{margin:0;flex:1 0 100%;color:#ffdf88;font-size:15px}
@@ -267,13 +270,29 @@ export function tidalRush(o){
   fee31(message);
   el.querySelector('[data-do=buy]').focus({preventScroll:true})
  }
+ // Canvas focus can move on pointer unlock. Store the actual action independently.
+ const choices726=['retry','change','close'];
+ let choice726=0;
+ function select726(i,focus=true){
+  choice726=(i+choices726.length)%choices726.length;
+  for(const [n,key] of choices726.entries()){
+   const button=el.querySelector('[data-do='+key+']');
+   button.classList.toggle('rushChoice726',n===choice726);
+   if(n===choice726&&focus&&document.activeElement!==button)button.focus({preventScroll:true})
+  }
+ }
+ el.addEventListener('focusin',e=>{
+  if(state!=='submerged')return;
+  const n=choices726.indexOf(e.target.dataset.do);
+  if(n>=0&&n!==choice726)select726(n,false)
+ },{signal});
  function retryPanel721(message){
   lock(true);expire=0;pressed=false;
   set('submerged','<section class="lost" role="dialog" aria-label="Try again"><b>TYDAL RUSH · '+modes[tier]+'</b>'+
    status721+'<button class="hot" data-do="retry"></button>'+payment721()+
    '<div class="retryOptions721"><button data-do="change">Change Difficulty</button><button data-do="close">Leave</button></div></section>',true);
   fee31(message);
-  el.querySelector('[data-do=retry]').focus({preventScroll:true})
+  select726(0)
  }
  function ask(){
   if(busy()||!valid())return false;
@@ -308,7 +327,7 @@ export function tidalRush(o){
   if(state==='won')return endScene(k==='closet'&&!!el.querySelector('[data-do=closet]'));
   if(state==='submerged'||state==='select'){
    if(k==='close')return back();
-   if(modes38.includes(k)){entry38=k;return fee31()}
+   if(modes38.includes(k)){entry38=k;fee31();if(state==='submerged')select726(0);return}
    if(state==='submerged'){
     if(k==='retry')return start721();
     if(k==='change'){
@@ -344,11 +363,10 @@ export function tidalRush(o){
   const focused=el.contains(document.activeElement)&&document.activeElement?.dataset?.do;
   if(state==='submerged'){
    if(code==='exit')return action('close');
-   if(code==='go')return action(focused==='change'||focused==='close'?focused:'retry');
-   const opts=['retry',...methods721(),'change','close'];
-   const next=opts[(Math.max(0,opts.indexOf(focused))+(code==='left'||code==='up'?-1:1)+opts.length)%opts.length];
-   if(modes38.includes(next))action(next);
-   el.querySelector('[data-do='+next+']').focus();return
+   if(code==='go')return action(choices726[choice726]);
+   if(code==='left'||code==='up')return select726(choice726-1);
+   if(code==='right'||code==='down')return select726(choice726+1);
+   return
   }
   if(state==='select'&&(code==='left'||code==='right')){
    const options=['buy',...methods721(),'times','close'];
