@@ -43,29 +43,88 @@ export function lettering19(scene,signal,X,paw,sheetHeight=2048){
   }
   ctx.restore()
  }
+ // Illuminated lettering, bevelled aluminium surrounds and open chain links
+ // share the existing shop atlas. The chains run to the ceiling track.
+ const edge112=paw?'#ffb047':'#46d9ff',hot112=paw?'#fff1ad':'#f5fdff';
+ const trim112=paw?['#392919','#925638','#e0a372','#ffe6be','#b06135',edge112]:['#132638','#344b62','#8ba6bc','#e0f4ff','#2073a5',edge112];
+ function face112(a,b,text,w,h){
+  ctx.save();ctx.translate(a+3,b+3);ctx.scale(506/w,116/h);
+  // All coordinates from here are physical metres on the diffuser.
+  const shade=ctx.createLinearGradient(0,0,0,h);
+  shade.addColorStop(0,paw?'#5e3023':'#0b425f');shade.addColorStop(.52,paw?'#34201f':'#08263c');shade.addColorStop(1,paw?'#46251d':'#0d3658');
+  ctx.fillStyle=shade;ctx.fillRect(-.01,-.015,w+.02,h+.03);
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.font='900 100px "Arial",sans-serif';
+  const m=ctx.measureText(text),width=m.width,k=Math.min((w-.096)/width,(h-.089)/75,.00267);
+  const y=(m.actualBoundingBoxAscent||70)*.5;
+  ctx.translate(w/2,h/2);ctx.scale(k,k);
+  ctx.shadowColor=edge112;ctx.shadowBlur=12;ctx.fillStyle=edge112;ctx.fillText(text,0,y);
+  ctx.shadowBlur=4;ctx.fillStyle=hot112;ctx.fillText(text,0,y);ctx.restore()
+ }
+ function led112(text,x,y,z,w,h,angle,hung){
+  const col=count%2*512,row=Math.floor(count++/2)*122;
+  if(row+122>1296)throw Error('Check display atlas');
+  commands.push([col,row,text,w,h,'led112']);
+  const c=cos(angle),s=sin(angle);
+  function point(u,v0,d,tint){
+   const k=v.length/3;
+   v.push(X+x+c*u+s*d,y+v0,z-s*u+c*d);
+   if(tint<0)uv.push((col+256+506*u/w)/1024,1-(row+61-116*v0/h)/sheetHeight);
+   else uv.push((10+18*tint)/1024,1-1255/sheetHeight);
+   return k
+  }
+  // A shallow rounded extrusion with a rolled lip and a separate light guide.
+  const ring=(inset,d,tint)=>{
+   const run=[],r=.054-inset;
+   for(let i=0;i<4;i++)for(let j=0;j<=5;j++){
+    const t=(i+j/5)*PI*.5;
+    run.push(point((i===0||i===3?1:-1)*(w*.5-.054)+r*cos(t),(i<2?1:-1)*(h*.5-.054)+r*sin(t),d,tint))
+   }
+   return run
+  };
+  const seam=(a,b)=>{for(let i=0;i<a.length;i++){const j=(i+1)%a.length;ix.push(a[i],a[j],b[j],a[i],b[j],b[i])}};
+  const cap=(a,k,rev)=>{for(let i=0;i<a.length;i++){const j=(i+1)%a.length;ix.push(k,a[rev?j:i],a[rev?i:j])}};
+  let outer=ring(.009,-.033,1);cap(outer,point(0,0,-.033,0),true);
+  for(const args of [[0,-.024,3],[0,.012,1],[.004,.022,3],[.008,.024,4],[.011,.025,5],[.017,.025,5],[.021,.021,0]]){
+   const next=ring(...args);seam(outer,next);outer=next
+  }
+  cap(ring(.021,.021,-1),point(0,0,.021,-1),false);
+  if(!hung)return;
+  for(const side of [-1,1]){
+   const u=side*w*.342,lo=h*.5,hi=4.669-y;
+   // Turned fasteners with a flared foot at each suspension point.
+   for(const end of [0,1]){
+    let a;
+    for(const [rise,r,tint] of [[-.003,.031,1],[.009,.031,3],[.013,.025,2],[.027,.015,1],[.042,.011,3],[.043,0,1]]){
+     const b=Array.from({length:10},(_,i)=>point(u+r*cos(tau*i/10),end?hi-rise:lo+rise,r*sin(tau*i/10),tint));
+     if(a)end?seam(a,b):seam(b,a);a=b
+    }
+   }
+   const n=Math.ceil((hi-lo-.084)/.055),pitch=(hi-lo-.084)/n;
+   for(let j=0;j<n;j++){
+    const mid=lo+.042+pitch*(j+.5),turn=(j%2?1:-1)*PI*.25;
+    const link=(r,shade)=>Array.from({length:10},(_,i)=>{
+     const t=tau*i/10,du=cos(t)*r,dh=sin(t)*r+Math.sign(sin(t)||1)*(pitch*.5-.006);
+     return point(u+du*cos(turn),mid+dh,du*sin(turn),i<5?shade:1)
+    });
+    const a=link(.0148,3),b=link(.0084,1);
+    seam(a,b);seam(b,a)
+   }
+  }
+ }
  function sign(text,x,y,z,w,h,bg,fg,angle=0){
+  if(bg==='chain112'||bg==='mount112')return led112(text,x,y,z,w,h,angle,bg==='chain112');
   if(paw&&text==='SALTY PAWS'&&sheetHeight>=2048){
    groupSign=true;add(x,y,z,w,h,0,1300,1024,220,angle,false);return
   }
-  const n=count++,a=n%2*512,b=Math.floor(n/2)*72;
+  const n=count++,a=n%2*512,b=Math.floor(n/2)*(sheetHeight===2048?122:72);
   if(n>=Math.min(paw&&sheetHeight>=2048?36:paw?42:56,2*Math.floor(sheetHeight/72)))throw Error('Retail lettering overflow');
   commands.push([a,b,text,w,h,bg,fg]);
   add(x,y,z,w,h,a,b,512,72,angle,false)
  }
- // Transparent rack decals. Every title uses the same letter height and
- // baseline, chosen once from the tightest bay on either side of the shop.
- // The atlas crops 3px per edge. Undo that crop and the plane aspect ratio
- // before drawing so each glyph keeps its native proportions.
- const wallFont='900 48px sans-serif';
- let wallUnit;
  function paint(a,b,text,w,h,bg,fg){
+  if(bg==='led112')return face112(a,b,text,w,h);
   ctx.save();ctx.translate(a,b);
-  if(bg===null){
-   ctx.font=wallFont;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=fg;
-   wallUnit??=Math.min(.0028,...commands.filter(c=>c[5]===null).map(c=>(c[3]-.078)/ctx.measureText(c[2]).width));
-   ctx.translate(256,36);ctx.scale(506*wallUnit/w,66*wallUnit/h);
-   ctx.fillText(text,0,17);ctx.restore();return
-  }
   ctx.fillStyle=bg;ctx.fillRect(0,0,512,72);
   const scale=512*h/(72*w);
   ctx.translate(256,36);ctx.scale(scale,1);
@@ -120,6 +179,7 @@ export function lettering19(scene,signal,X,paw,sheetHeight=2048){
    if(!ctx)throw Error('Shop canvas unavailable');
    if(lazy){atlas.width=1024;atlas.height=sheetHeight}
    if(paw){cloth(0);cloth(1)}
+   if(sheetHeight===2048)for(const [i,ink] of trim112.entries()){ctx.fillStyle=ink;ctx.fillRect(1+i*18,1246,18,18)}
    for(const args of commands)paint(...args);
    if(groupSign)shopMark(picture?.naturalWidth?picture:null);
    map.needsUpdate=true;drawn=true
@@ -201,9 +261,9 @@ function cabinet(b,s,z,d,city=false){
  const {box}=b;
  const panel=city?'paint:#9fbdcb':'paint:#277676',shell=city?'paint:#dbe6ef':'paint:#fff6dd',led=city?'glow:#4cefff':'glow:#71ffde';
  // End the backing at the top shelf so the wall above stays uninterrupted.
- box(4.91*s,city?1.25:1.64,z,.151,city?2.451:3.231,d,panel);
+ box(4.91*s,1.25,z,.151,2.451,d,panel);
  for(let k=0;k<Math.floor(d/.17);k++)
-  box(4.82*s,city?1.251:1.644,z-d*.5+.109+k*.17,.054,city?2.389:3.175,.14,city?'paint:#c9dae4':'paint:#b7dbc8');
+  box(4.82*s,1.251,z-d*.5+.109+k*.17,.054,2.389,.14,city?'paint:#c9dae4':'paint:#b7dbc8');
  for(const j of [-1,1]){
   box(s*4.474,1.245,z+j*(d-.038)*.5,.88,2.478,.05,iron);
   box(s*4.027,1.269,z+j*(d-.038)*.5,.03,2.232,.03,led)
@@ -235,16 +295,7 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   if(q&&entry[sku]&&!entry[sku].retired36)displayPoints691.get(q).push({sku,x,y,z})
  }
  const list=products.filter(p=>p.shop===id),theme=paw?'#8fffd0':'#76f7ff',trim=paw?'paint:#125463':'paint:#1b2a41',lamp='glow:'+theme;
- const banner=(s,z,label,w=3.59)=>{
-  box(s*4.638,3.375,z,.508,.622,w+.16,trim);
-  box(s*4.369,3.092,z,.046,.029,w+.02,lamp);
-  sign(label,s*4.371,3.393,z,w,Math.min(.494,w*2.8/label.length),'#112939',theme,-s*PI/2)
- };
- const tag=(s,z,name,d,h=2.714,w=4.481)=>{
-  box(w*s,h,z,.063,.294,d,trim);
-  if(w>4)for(const j of [-1,1])tube(w*s,h+.125,z+j*d*.404,s*4.426,3.135,z+j*d*.404,.011,.011,gold,7);
-  sign(name,(w-.039)*s,h,z,d-.018,.266,'#142c3c','#fff6e5',-s*PI/2)
- };
+ const hanging=(s,z,label,w,offset=3.98)=>sign(label,s*offset,offset===3.98?2.765:2.91,z,w,.328,'chain112',null,-s*PI/2);
  // Warm uplights in fluted ash along the register wall.
  for(let j=0;j<51;j++)box(-4.825+.193*j,2.34,-44.245,.125,4.65,.149,paw?walnut:'paint:#254559');
  for(const h of [2.337,3.832])box(0,h,-44.096,5.994,.05,.053,lamp);
@@ -304,13 +355,13 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
  };
  b.caster(false);
  if(paw){
-  petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,shelf,place});return
+  petStore({b,list,hanging,pet,sign,X,trim,lamp,theme,scene,models,shelf,place});return
  }
  const size=stock36.length;
  box(0,2.037,-44.12,4.263,.438,.058,trim);
  sign(size+' STYLES   •   CUSTOM COLORS',0,2.04,-44.084,4.22,.421,'#13283e','#8bffff');
  // The outfits keep their individual plinths and interaction bounds.
- const wallTitle=(s,z,text,w)=>sign(text,s*4.994,3.35,z,w,.146,null,'#114c89',-s*PI/2);
+ const short={mshorts:'SHORTS',mtees:'TEES',mshirts:'SHIRTS',mknit:'HOODIES',wknit:'HOODIES',wtees:'TOPS',wdresses:'DRESSES',wswim:'SWIM',head:'HATS',glasses:'SUNGLASSES',bags:'BAGS',shoes:'SHOES'};
  for(const p of list){
   const dx=p.x-X,z=p.z;
   if(p.slot==='set'){
@@ -335,7 +386,8 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   const {department:key,z,yaw}=q,s=Math.sign(q.x-X),w=q.hit19[2]*2;
   const range=stock36.filter(p=>cityDepartment33(p)===key),sect=section36[key];
   cabinet(b,s,z,w-.024,true);
-  wallTitle(s,z,sect.banner,w-.02);
+  const label=short[key]||sect.banner;
+  hanging(s,z,label,Math.min(w-.072,Math.max(.89,.157*label.length+.21)));
   if(shelves[key]){
    const ids=shelves[key],rows=ids.length/2;
    for(let i=0;i<rows;i++){
@@ -370,7 +422,7 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
    scene.add(f);models.push(f)
   }
  }
- wallTitle(-1,-40.385,'FITTING ROOMS',1.25);
+ hanging(-1,-40.385,'FITTING ROOMS',1.88,3.29);
  for(const q of mirrors){
   const z=q.z;
   for(const s of [-1,1]){
@@ -391,7 +443,7 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   sheen.position.set(q.x,1.249,z);sheen.rotation.y=PI/2;scene.add(sheen);models.push(sheen);
  }
 }
-function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,shelf,place}){
+function petStore({b,list,hanging,pet,sign,X,trim,lamp,theme,scene,models,shelf,place}){
  const {box,tube,ball,torus}=b;
  const by=k=>list.find(p=>p.department===k);
  const departments=aisles33.filter(p=>p.shop==='paws');
@@ -401,19 +453,12 @@ function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,she
   const s=Math.sign(q.x-X),w=q.hit19[2]*2;
   if(abs(q.x-X)<3)continue;
   cabinet(b,s,q.z,w-.025);
-  banner(s,q.z,q.name.toUpperCase(),w-.182)
+  const title=({travel:'TRAVEL GEAR',apparel:'OUTERWEAR',life:'LIFE JACKETS'})[q.department]||q.name.toUpperCase();
+  hanging(s,q.z,title,Math.min(w-.16,Math.max(1.24,.16*title.length+.21)))
  }
- banner(-1,-39.804,'ROSIE    /    TRAINING',4.391);
- // Each bay has an illuminated ash shelf and brass edge. The upper
- // rail leaves the compartment in front of Rosie's practice mat open.
- const ranges={
-  travel:['FETCH   /   FEED   /   CLIP',3,3],boots:['ALL TERRAIN',3,2],
-  life:['RESCUE   /   FLOAT',3,2],apparel:['WIND   /   RAIN   /   COLD',4,2],
-  beds:['CAMP ROLLS',2,2],tents:['BEACH   /   TRAIL',2,2]
- };
- for(const [key,[label,n,rows]] of Object.entries(ranges)){
+ const ranges={travel:[3,3],boots:[3,2],life:[3,2],apparel:[4,2],beds:[2,2],tents:[2,2]};
+ for(const [key,[n,rows]] of Object.entries(ranges)){
   const q=bay(key),s=Math.sign(q.x-X),w=q.hit19[2]*2,items=stock(key);
-  tag(s,q.z,label,w*.8);
   for(let i=0;i<rows;i++){
    const h=2.17/rows,y=.29+i*h,u=(w-.23)/n;
    shelf(s,y,q.z,w-.151);
@@ -441,8 +486,6 @@ function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,she
   box(cx,.567,-34.97+v*2.624,.59,.742,.013,trim);
   ball(cx,.511,-34.97+v*2.641,.163,.114,.017,lamp);
   for(let i=0;i<4;i++){const a=.311+i*.837;ball(cx+.206*cos(a),.578+.19*sin(a),-34.97+v*2.639,.042,.06,.021,lamp)}
-  for(const [i,txt] of ['WALK','IN','STYLE'].entries())sign(txt,cx,2.157-i*.307,face+v*.065,.638,.272,'#132c3e',i===1?'#ffdd90':theme,v===1?0:PI);
-  for(const y of [1.241,2.415])box(cx,y,face+v*.067,.485,.015,.031,lamp);
   box(cx+.35*v,2.599,-34.97,.049,.034,4.984,lamp);
   box(cx+.448*v,.076,-34.97,.024,.027,5.188,gold);
   for(const k of ['collar','harness','leash']){
@@ -460,8 +503,7 @@ function petStore({b,list,banner,pet,tag,sign,X,trim,lamp,theme,scene,models,she
     place(f,cx+v*.265,y+.029,z,.373,.635,.432,true)
    }
    box(cx+.069*v,1.059,p.z,.044,.027,1.494,lamp);
-   box(cx+.053*v,2.281,p.z,.019,.424,1.502,trim);
-   sign(bay(k).name.toUpperCase(),cx+.065*v,2.287,p.z,1.366,.352,'#132c3e',theme,PI*v/2)
+   sign(bay(k).name.toUpperCase(),cx+.367*v,2.428,p.z,1.50,.316,'mount112',null,PI*v/2)
   }
  }
  // Rosie's agility mat stays clear all the way to the trainer. Practice

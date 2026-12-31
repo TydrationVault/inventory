@@ -1,17 +1,18 @@
+import {trailBoot112} from './boot-last112.js';
 // Fit four independent articulated shoes in one indexed draw. The packed
 // rigs share forefoot indices but have two different hind-leg hierarchies.
 // Measure the footprint and the narrow part of each pastern in bind space.
 import * as T from './three.js?v=18a1fb25';
 import {clock34,surfaces34,tier34} from './pbr34.js';
-const cuts=new Map(),tau=2*Math.PI;
+const cuts=new Map();
 function last37(mesh,id){
  const packed=!!mesh.material.uniforms.bones,key=(packed?'live/':'local/')+id;
  if(cuts.has(key))return cuts.get(key);
  const {position:P,ids}=mesh.geometry.attributes;
  const back=id==='rottweiler'||id==='frenchie'?42:45;
- const pos=[],bones=[],weights=[],fabric=[],uv=[],idx=[];
+ const pos=[],bones=[],weights=[],fabric=[],uv=[],idx=[],seams=[];
  const jobs=packed?[28,34,back,back+6]:[10,14,18,22];
- const sides=18;
+ const sides=24;let cover112=Infinity;
  for(const [foot,joint] of jobs.entries()){
   const sign=packed?(foot%2?-1:1):foot<2?-1:1;
   const toe=new T.Box3(),ankle=new T.Box3(),p=new T.Vector3();
@@ -19,59 +20,81 @@ function last37(mesh,id){
    for(let i=0;i<P.count;i++){
     const part=ids.getX(i);
     if(part===joint||part===joint+1)toe.expandByPoint(p.fromBufferAttribute(P,i));
-    if(part===joint-1&&P.getY(i)<(id==='frenchie'?.049:.085))ankle.expandByPoint(p.fromBufferAttribute(P,i))
    }
-  }else{
-   toe.set(new T.Vector3(-.05,0,-.041),new T.Vector3(.05,.083,.109));
-   ankle.set(new T.Vector3(-.034,.015,-.058),new T.Vector3(.034,.121,.036))
-  }
-  const span=toe.getSize(new T.Vector3()),mid=toe.getCenter(new T.Vector3()),top=ankle.getCenter(new T.Vector3());
-  const R=span.x*.604,D=(toe.max.z-Math.min(ankle.min.z,toe.min.z))*.555;
-  const H=Math.max(span.y*1.95,R*2.42),Z=toe.max.z+.135*D-D;
-  const collarRadius=Math.max(R*.86,(ankle.max.x-ankle.min.x)*.62);
-  function vertex(x,y,z,kind,u,v){
-   const i=pos.length/3;
-   pos.push(x,y,z);fabric.push(kind);uv.push(u,v);
-   const shin=packed?T.MathUtils.smoothstep(y/H,.33,.85):0;
-   const curl=packed?T.MathUtils.smoothstep((z-mid.z)/D,-.12,.8)*.93:0;
-   bones.push(joint,joint+1,joint-1,0);
-   weights.push((1-shin)*(1-curl),(1-shin)*curl,shin,0);
-   return i
-  }
-  // Height, side and toe clearance, forward shift toward the ankle.
-  function loft(kind,rows){
-   for(const [row,[h,r,d,slide]] of rows.entries()){
-    const x=mid.x+(top.x-mid.x)*slide,z=Z+(top.z-Z)*slide;
-    for(let n=0;n<=sides;n++){
-     const a=tau*n/sides,round=b=>Math.sign(b)*Math.pow(Math.abs(b),.79);
-     const i=vertex(x+round(Math.sin(a))*r*R,h*H,z+round(Math.cos(a))*d*D,kind,n/sides,h);
-     if(row&&n)idx.push(i-sides-2,i-sides-1,i,i-sides-2,i,i-1)
-    }
+  }else toe.set(new T.Vector3(-.05,0,-.046),new T.Vector3(.05,.086,.108));
+  const span=toe.getSize(new T.Vector3()),mid=toe.getCenter(new T.Vector3());
+  const H=Math.max(span.y*1.86,span.x*1.28);
+  cover112=Math.min(cover112,H*.66);
+  const heel=new T.Box3();
+  if(packed){
+   for(let i=0;i<P.count;i++){
+    const jointId=ids.getX(i),y=P.getY(i);
+    if(jointId!==joint-1&&jointId!==joint-2)continue;
+    if(y<.54*H)heel.expandByPoint(p.fromBufferAttribute(P,i));
+    if(y>.59*H&&y<1.03*H)ankle.expandByPoint(p.fromBufferAttribute(P,i))
    }
-  }
-  const w=collarRadius/R,l=collarRadius/D;
-  loft(0,[[-.017,.01,.01,0],[-.014,.94,.97,0],[.034,1.06,1.03,0],[.154,1.06,1.03,0],[.214,1,1,0]]);
-  loft(1,[[.14,1,1,0],[.3,1,1,0],[.40,.986,.937,.055],[.55,.935,.78,.46],[.68,w,l,1],[.96,w,l,1],[1,w*.94,l*.93,1],[.985,w*.75,l*.77,1],[.91,w*.72,l*.72,1]]);
-  loft(2,[[.178,1.044,1.02,0],[.227,1.045,1.013,0]]);
-  loft(3,[[.688,w*1.01,l*1.01,1],[.701,w*1.068,l*1.068,1],[.862,w*1.068,l*1.068,1],[.87,w*1.01,l*1.01,1]]);
-  function block(x,y,z,a,b,c,kind){
-   const i=pos.length/3;
-   for(let j=0;j<8;j++)vertex(x+a*(j&1?.5:-.5),y+b*(j&2?.5:-.5),z+c*(j&4?.5:-.5),kind,0,0);
-   for(const f of ['0231','4576','0462','1375','0154','2673']){
-    const [a,b,c,d]=[...f].map(n=>i+Number(n));idx.push(a,b,c,a,c,d)
+  }else ankle.set(new T.Vector3(-.034,.06,-.054),new T.Vector3(.034,.13,.021));
+  if(ankle.isEmpty())ankle.copy(heel.isEmpty()?toe:heel);
+  const top=ankle.getCenter(new T.Vector3()),footprint=ankle.getSize(new T.Vector3());
+  const rear=Math.min(heel.min.z,ankle.min.z,toe.min.z);
+  const R=span.x*.579,D=(toe.max.z-rear)*.562,Z=(toe.max.z+rear)*.5;
+  const A=Math.max(R*.69,footprint.x*.596),B=Math.max(A*.962,footprint.z*.577);
+  const sx=top.x-mid.x,sz=top.z-Z;
+  trailBoot112((kind,rows,cols,point,loop)=>{
+   const start=pos.length/3;
+   for(let row=0;row<=rows;row++)for(let j=0;j<=cols;j++){
+    const u=j/cols,t=row/rows,[x,y,z]=point(t,u),i=pos.length/3;
+    pos.push(mid.x+x,y,Z+z);fabric.push(kind);uv.push(u,t);
+    const shin=packed?T.MathUtils.smoothstep(y/H,.27,.705):0;
+    const curl=packed?T.MathUtils.smoothstep(z/D,.055,.897)*.87:0;
+    bones.push(joint,joint+1,joint-1,0);
+    weights.push((1-shin)*(1-curl),(1-shin)*curl,shin,0);
+    if(row&&j)idx.push(i-cols-2,i-cols-1,i,i-cols-2,i,i-1)
    }
-  }
-  for(const side of [-1,1])for(let i=-2;i<=2;i++)
-   block(mid.x+side*R*(.9-.058*i*i),.048*H,Z+i*.35*D,.33*R,.136*H,.188*D,0);
-  const x=top.x+sign*collarRadius*1.069;
-  block(x,.777*H,top.z,.19*R,.196*H,.54*D,4);
-  block(x+sign*.104*R,.777*H,top.z,.1*R,.139*H,.405*D,3)
+   if(loop)for(let i=0;i<=rows;i++)seams.push(start+i*(cols+1),start+i*(cols+1)+cols)
+  },{R,D,H,A,B,sx,sz,side:sign,n:sides})
  }
  const g=new T.BufferGeometry();
  for(const [k,a,s] of [['position',pos,3],['ids',bones,4],['weights',weights,4],['fabric37',fabric,1],['uv',uv,2]])
   g.setAttribute(k,new T.BufferAttribute(new Float32Array(a),s));
- g.setIndex(idx);g.computeVertexNormals();g.userData.shared34=true;
+ g.setIndex(idx);g.computeVertexNormals();g.userData.shared34=true;g.userData.cover112=cover112;g.userData.joints112=jobs;
+ const N=g.attributes.normal,a=new T.Vector3(),b=new T.Vector3();
+ for(let i=0;i<seams.length;i+=2){
+  const j=seams[i],k=seams[i+1];
+  a.fromBufferAttribute(N,j).add(b.fromBufferAttribute(N,k)).normalize();
+  N.setXYZ(j,a.x,a.y,a.z);N.setXYZ(k,a.x,a.y,a.z)
+ }
  cuts.set(key,g);return g
+}
+// Keep the paw inside the flexible boot when toe bones flex away from
+// the outsole. Only the individual dog's draw range changes. Do not edit
+// the shared breed index data, the animations or the separate nail pass.
+function enclose112(mesh,boots){
+ const g=mesh.geometry,I=g.index,{position,ids,part}=g.attributes;
+ if(!I||(!ids&&!part))return;
+ const packed=!!ids,src=I.array,ordered=new src.constructor(src.length);
+ let front=0,back=src.length;
+ const inside=i=>{
+  if(!packed)return [10,14,18,22].includes(part.getX(i));
+  // Measured in bind space. Stop below the folded top, inside the strap.
+  const bone=ids.getX(i);
+  return position.getY(i)<boots.geometry.userData.cover112&&boots.geometry.userData.joints112.some(j=>bone>=j-2&&bone<=j+1)
+ };
+ for(let i=0;i<src.length;i+=3){
+  const cover=inside(src[i])&&inside(src[i+1])&&inside(src[i+2]);
+  const at=cover?(back-=3):front;
+  ordered[at]=src[i];ordered[at+1]=src[i+1];ordered[at+2]=src[i+2];
+  if(!cover)front+=3
+ }
+ const {start,count}=g.drawRange;
+ I.array=ordered;I.needsUpdate=true;g.setDrawRange(0,front);
+ function restore(){
+  boots.removeEventListener('removed',restore);
+  if(g.index===I&&I.array===ordered){
+   I.array=src;I.needsUpdate=true;g.setDrawRange(start,count)
+  }
+ }
+ boots.addEventListener('removed',restore)
 }
 export function boots37(mesh,id,item){
  const {bones,rig}=mesh.material.uniforms,pattern=surfaces34(item.fabric34||'mesh');
@@ -82,33 +105,34 @@ export function boots37(mesh,id,item){
  vertexShader:'attribute float fabric37;varying float piece;\n'+source.replace('void main(){','void main(){piece=fabric37;'),
  fragmentShader:`varying vec3 N;varying vec2 tex;varying float piece;uniform sampler2D weave;uniform vec3 dye;uniform float now,lux,design;
  void main(){
-  vec3 n=normalize(N),rubber=vec3(.086,.103,.127),pearl=vec3(.83,.88,.91);
-  float light=.77+.28*abs(dot(n,normalize(vec3(-.5,1.,.87))))+.08*n.y;
-  float gleam=pow(abs(dot(normalize(mat3(viewMatrix)*n),normalize(vec3(-.35,.42,1.)))),15.);
-  vec3 color=rubber;
-  if(piece>3.5)color=pearl*.65+gleam;
-  else if(piece>2.5)color=mix(rubber,pearl,.79*step(abs(tex.y-.78),.019));
-  else if(piece>1.5)color=mix(dye,pearl,.74);
+  vec3 n=normalize(N),rubber=vec3(.135,.151,.171),pearl=vec3(.93,.95,.927);
+  float light=.763+.305*abs(dot(n,normalize(vec3(-.5,1.,.87))))+.072*n.y;
+  float gleam=pow(abs(dot(normalize(mat3(viewMatrix)*n),normalize(vec3(-.35,.42,1.)))),18.);
+  float cloth=texture2D(weave,tex*vec2(4.,1.4)).r;
+  vec3 color=rubber*(.89+.1*cloth+.083*cos(42.*tex.y));
+  if(piece<.5)color+=vec3(.055)*smoothstep(.35,.67,tex.y);
+  if(piece>6.5)color=rubber*.49;
+  else if(piece>5.5)color=mix(rubber,dye,.091)*(.81+.19*cloth);
+  else if(piece>4.5)color=mix(dye,pearl,.32);
+  else if(piece>3.5){
+   float rib=sin(tex.x*263.89);
+   color=mix(dye,pearl,.45)*(.76+.28*cloth+.031*rib);
+  }else if(piece>2.5){
+   float hem=smoothstep(.019,.033,min(abs(tex.y-.225),abs(tex.y-.723)));
+   color=mix(rubber,dye,.192)*(.715+.38*cloth)+.08*(1.-hem)*step(.28,fract(tex.x*52.));
+  }else if(piece>1.5)color=pearl*(.86+.08*cloth+.24*gleam);
   else if(piece>.5){
-   color=dye*(.63+.41*texture2D(weave,tex*vec2(4.,1.4)).r);
-   float seam=abs(tex.y-.379-.14*cos(6.283*tex.x));
-   color=mix(color,rubber,1.-smoothstep(.007,.027,seam));
+   color=dye*(.61+.43*cloth);
    if(design==0.){
-    vec2 eye=fract(tex*vec2(37.,17.))-.5;
-    color*=.56+.44*smoothstep(.12,.34,length(eye));
+    vec2 eye=fract(tex*vec2(77.,28.))-.5;
+    color*=.79+.21*smoothstep(.12,.36,length(eye));
    }
-   if(design==2.)color=mix(color,rubber,smoothstep(.57,.65,tex.y+.41*cos(tex.x*6.283)));
-   if(design>=3.){
-    float arc=abs(tex.y-.512-.074*sin(18.85*tex.x));
-    color+=dye*(1.-smoothstep(.009,.033,arc))*(1.03+.56*sin(12.56*tex.x-now*3.));
-   }
-   if(tex.y>.928)color*=.49;
   }
-  float led=piece>1.5&&piece<2.5?1.:piece>2.5&&piece<3.5?step(abs(tex.y-.78),.024):0.;
+  float led=piece>1.5&&piece<2.5||piece>4.5&&piece<5.5?1.:0.;
   vec3 neon=dye/max(.024,max(dye.r,max(dye.g,dye.b)));
-  gl_FragColor=vec4(color*light+.087*gleam+lux*led*(.65+.44*sin(tex.x*12.566-now*3.))*neon,1.);
+  gl_FragColor=vec4(color*light+.069*gleam+lux*led*((.87+.28*sin(tex.x*12.566-now*3.))*neon-.46*color),1.);
  }`});
  if(lux)mat.onBeforeRender=()=>clock34.value=(performance.now()%6283185.307)/1000;
  const boots=new T.Mesh(last37(mesh,id),mat);
- boots.name='Four trail boots';boots.frustumCulled=false;mesh.add(boots);return boots
+ boots.name='Four trail boots';boots.frustumCulled=false;mesh.add(boots);enclose112(mesh,boots);return boots
 }

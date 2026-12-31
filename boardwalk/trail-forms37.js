@@ -1,3 +1,4 @@
+import {trailBoot112} from './boot-last112.js';
 const {sin,cos,PI,abs,min,max,pow}=Math,tau=2*PI,sides=[-1,1];
 const wave=(v,e)=>Math.sign(v)*pow(abs(v),e);
 export function outdoor37(p,kit){
@@ -81,34 +82,14 @@ export function outdoor37(p,kit){
  }
  const i=p.variant37||0;
  function boots(){
-  for(const s of sides){
-   const F=(x,y,z)=>[.164*s+x+.073*z*s,y,z];
-   const h=.325+i*.02;
-   const sole=[[0,0],[0,.115,.153,0,.041],[.012,.129,.169,0,.045],[.036,.129,.172,0,.044],[.057,.126,.171,0,.043],[.059,.118,.165,0,.042]];
-   lathe(sole,j=>j===5?trim:black,N,.75,F);
-   const toe=[[.051,.123,.168,0,.042],[.072,.125,.165,0,.044],[.099,.122,.154,0,.036],[.131,.113,.128,0,.019],[.17,.111,.101],[.22,.105,.097],[h-.04,.109,.101],[h-.03,.118,.115],[h,.116,.115],[h+.007,.108,.108],[h,.092,.092],[.18,.09,.081],[.156,0]];
-   lathe(toe,j=>j>9?black:j>6?deep:j<2?web:dye,N,.83,F);
-   const rim=(y,w,r,c)=>pipe(t=>F(w*sin(tau*t),y,w*cos(tau*t)),r,c,N,M);
-   rim(h,.109,.006,trim);
-   const strap=(t,w,d)=>F((.117+d)*sin(t*tau),.225+w*.03,(.109+d)*cos(t*tau));
-   binding(strap,N,trim,.009,web,deep);
-   if(i>1)rim(h-.062,.115,.011,web);
-   if(i===0&&!wall)for(let a=-2;a<=2;a++)for(let j=0;j<3;j++){
-    const t=a*.246+j*.06;
-    cap(...F(.115*sin(t),.132+.017*j,.141*cos(t)-j*.015),.005,.005,.004,deep,6)
-   }
-   if(i>=2)for(const side of sides){
-    const base=(t,h)=>F(side*(.105-.038*t),.119+.076*t,.076+.021*t+h);
-    pipe(t=>base(t,0),.009,web,8,5);
-    pipe(t=>base(t,.006),.003,trim,8,5)
-   }
-   badge((x,y,z)=>F(x,.221+y,z+.11),.91);
-   if(!wall)for(let j=0;j<4;j++)plate((x,y,z)=>F(x,z,.123-.058*j+y),.097,.016,-.006,.018,gum,.008);
-   for(const side of sides){
-    const toeCurve=t=>F(side*.116*sin(t*1.6),.094+.031*t,.182*cos(t*1.6)+.014);
-    pipe(toeCurve,.008,trim,12,M);
-    for(let j=0;j<5;j++)plate((x,y,z)=>F(side*.122+z,.036+y,.133-.048*j+x),.016,.024,-.004,.022,web)
-   }
+  const tape=blend(gum,dye,.16),colors=[black,dye,trim,tape,blend(dye,mark,.44),lit?led:accent,blend(gum,dye,.082,2),liner];
+  for(const side of sides){
+   trailBoot112((kind,rows,cols,point,closed)=>{
+    grid(rows,cols,(t,u)=>{
+     const [x,y,z]=point(t,u);
+     return [.158*side+x+.073*side*z,y,z];
+    },colors[kind],false,!!closed)
+   },{R:.126,D:.165,H:.308,A:.094,B:.1,sx:0,sz:-.081,side,n:wall?18:40,store:true})
   }
  }
  function bed(tent){
