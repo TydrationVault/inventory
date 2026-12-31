@@ -89,7 +89,7 @@ export function createGear(actor){
   if(female&&hair&&!far)style.update(step);
   if(flow&&!far)flow.update({...step,hair});
   const visible=!group.userData.diveKit;
-  clips.Left.visible=clips.Right.visible=visible;
+  anchor.visible=clips.Left.visible=clips.Right.visible=visible;
   if(load)load.update({...step,pack:visible})
  }
  function dispose(){

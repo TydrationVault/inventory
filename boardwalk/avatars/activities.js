@@ -1,0 +1,223 @@
+import {turn,at} from '../wardrobe.js?v=c4d75a3f08';
+import {makeDoll} from './doll.js';
+import {clearMission} from '../mission-poses.js';
+import * as T from '../three.js?v=18a1fb25';
+import {actions} from '../poses.js?v=c4d75a3f08';
+
+const ease=x=>T.MathUtils.smoothstep(x,0,1),mix=T.MathUtils.lerp;
+const task=new Set(['equip','cast','wait','bite','reel','catch','miss','unequip','train']);
+const flags=['tidalDoll','missionPose','work517','pull517','climbProgress','recoil669','nudge25','beachPose',
+ 'mount673','cycle682','lead22','fetch17','rushPose6816','sail25','scan173','rescuePose','cup149','tasting','bench','guestSwim667'];
+export function needsPose(data,mode,low,emote){
+ return !!(low||task.has(emote)||emote?.phase||data.divePrep!=null||data.tide14?.weight||
+  mode&&mode!=='idle'&&mode!=='wade'||flags.some(key=>data[key]))
+}
+// The activity solver works in avatar coordinates. Keep the native bind
+// transforms, lengths and skin weights. Only the wrist axes differ.
+export function activityRig(group,bones,body,base){
+ const links=Object.values(bones),n=links.length+2;
+ const i=Object.fromEntries(links.map((b,index)=>[b.name,index]));
+ Object.assign(i,{Spine:i.Spine02,Spine1:i.Spine01,Spine2:i.Spine,Neck:i.neck,
+  HeadTop_End:i.head_end,RightHandMiddle4:n-2,LeftHandMiddle4:n-1});
+ const kids=links.map(b=>{
+  const list=[];b.traverse(j=>{if(j.isBone)list.push(links.indexOf(j))});return list
+ });
+ const hands=['Right','Left'].map((side,index)=>{
+  const key=side+'Hand',hand=i[key],marker=n-2+index;
+  const y=bones[key+'Middle1'].position.clone().normalize().negate();
+  const z=bones[key+'Index1'].position.clone().sub(bones[key+'Pinky1'].position);
+  const x=new T.Vector3().crossVectors(y,z).normalize();z.crossVectors(x,y);
+  const basis=new T.Matrix4().makeBasis(x,y,z);
+  for(const list of kids)if(list.includes(hand))list.push(marker);
+  return {hand,marker,elbow:i[side+"ForeArm"],basis,undo:basis.clone().transpose()}
+ });
+ const W=new Float32Array(n*16),v={W,fingers:new Float32Array(4),life:0,cfg:{h:1},
+  body:{n,island709:true,url:body==='female'?'board-fem':'board'},deckFloor651:.105,boardUpright651:0};
+ let doll;
+ const gestures=actions(v,{i,kids},group),data=group.userData;
+ const local=new T.Matrix4(),toLocal=new T.Matrix4(),root=new T.Matrix4(),mat=new T.Matrix4();
+ const finger=links.map(b=>/Hand(Index|Thumb|Ring|Middle|Pinky)/.test(b.name));
+ const parent=links.map(b=>links.indexOf(b.parent)),rotations=links.map(()=>new T.Quaternion());
+ const baseQ=new T.Quaternion(),helper=new T.Quaternion(),hipPoint=new T.Vector3();
+ function capture(){
+  toLocal.copy(group.matrixWorld).invert();
+  for(let j=0;j<links.length;j++){
+   local.multiplyMatrices(toLocal,links[j].matrixWorld);
+   mat.extractRotation(local).copyPosition(local).toArray(W,j*16)
+  }
+  for(const {hand,marker,basis} of hands){
+   mat.fromArray(W,hand*16).multiply(basis).toArray(W,hand*16);
+   mat.elements[12]-=.09*mat.elements[4];mat.elements[13]-=.09*mat.elements[5];mat.elements[14]-=.09*mat.elements[6];
+   mat.toArray(W,marker*16)
+  }
+ }
+ // Direction targets for a legacy hand sometimes point back along the
+ // forearm on a shorter rig. Keep wrist twist but cap that bend. The
+ // resolved axes drive both the skin and the hand socket.
+ const fore=new T.Vector3(),fingers=new T.Vector3(),hinge=new T.Vector3();
+ const center=new T.Vector3(),swing=new T.Matrix4();
+ function wristLimit(){
+  for(const {hand,marker,elbow} of hands){
+   mat.fromArray(W,hand*16);center.setFromMatrixPosition(mat);
+   fore.fromArray(W,elbow*16+12).sub(center).normalize().negate();
+   fingers.setFromMatrixColumn(mat,1).negate();
+   const dot=T.MathUtils.clamp(fingers.dot(fore),-1,1);
+   if(dot>=.375)continue;
+   hinge.crossVectors(fingers,fore);
+   if(hinge.lengthSq()<1e-8)hinge.setFromMatrixColumn(mat,0);
+   swing.makeRotationAxis(hinge.normalize(),Math.acos(dot)-1.1868);
+   mat.premultiply(swing).setPosition(center).toArray(W,hand*16);
+   for(let j=0;j<3;j++)W[16*marker+12+j]=W[16*hand+12+j]-.09*W[16*hand+4+j]
+  }
+ }
+ function commit(){
+  for(let j=0;j<links.length;j++){
+   mat.fromArray(W,j*16);
+   if(j===hands[0].hand)mat.multiply(hands[0].undo);
+   else if(j===hands[1].hand)mat.multiply(hands[1].undo);
+   rotations[j].setFromRotationMatrix(mat).normalize()
+  }
+  root.multiplyMatrices(toLocal,bones.Hips.parent.matrixWorld);
+  baseQ.setFromRotationMatrix(mat.extractRotation(root));
+  hipPoint.fromArray(W,i.Hips*16+12).applyMatrix4(root.invert());
+  if(!Number.isFinite(hipPoint.lengthSq())||rotations.some(q=>!Number.isFinite(q.w)))return false;
+  bones.Hips.position.copy(hipPoint);
+  for(let j=0;j<links.length;j++){
+   // Fingers keep their sampled rotation relative to the solved wrist.
+   if(finger[j])continue;
+   const p=parent[j]<0?baseQ:rotations[parent[j]];
+   links[j].quaternion.copy(helper.copy(p).invert()).multiply(rotations[j])
+  }
+  group.updateWorldMatrix(false,true);
+  return true
+ }
+
+ // Match the rider's pelvis to the waterline while the collision pivot
+ // and camera stay in world space. Both local and network actors take
+ // the same path from a shore step through a dive or board transfer.
+ let prone=false,standing173=false,seated=0,settling=false,boardStance=0;
+ const hipHeight=body==='female'?.899:.954,floorY=0;
+ const curls=[];
+ for(const [b,,bind] of base){
+  const part=/^(Right|Left)Hand(Index|Thumb|Ring|Middle|Pinky)([123])$/.exec(b.name);
+  if(!part)continue;
+  const angle=part[2]==='Thumb'?[0,.14,.31,.42][part[3]]:[0,.64,.97,.55][part[3]];
+  const close=bind.clone().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-angle));
+  curls.push({b,close,side:part[1]==='Left'?1:0,mask:part[2]==='Index'?2:part[2]==='Thumb'?3:0})
+ }
+ let timer=0,stage='idle',live=false;
+ function prepare(dt,stageInput,surfTime,speed,time,low,emote,age){
+  const active=needsPose(data,stageInput,low,emote);
+  const busy=task.has(emote)||!!emote?.phase||!!data.bench;
+  if(busy)timer=.42;
+  else timer=Math.max(0,timer-dt);
+  if(!active&&!live&&!timer)return false;
+  const scale=group.scale.y;
+  v.cfg.h=scale;v.life=time;
+  if(!Number.isFinite(surfTime))surfTime=time;
+  // Compass and rescue lessons transmit a paddle action, not a rental.
+  // Animate both peers from the same shallow-water crossing, keeping
+  // equipment out of the mission ledger and the rental pose packet.
+  const z=group.parent?.position.z;
+  let surfStage=stageInput;
+  if(surfStage==='paddle'&&z>=59&&z<66){
+   const lesson=data.lessonTransfer??={hand61:z<63.5?1:0,boardStep:'lesson',speed:0};
+   if(z>64.35)lesson.pickup=false;
+   else if(z<63.5)lesson.pickup=true;
+   const h=lesson.hand61=Math.min(1,Math.max(0,lesson.hand61+(lesson.pickup?1:-1)*dt/1.32));
+   lesson.z=z;lesson.stance=0;
+   if(h>0)surfStage='surfboard'
+  }else if(data.lessonTransfer)delete data.lessonTransfer;
+  const hand61=surfStage==='surfboard'?(data.lessonTransfer||data.ride518)?.hand61||0:0;
+
+
+  const water=surfStage==='paddle'||surfStage==='swim';
+  // A moving ocean can lift a stationary surfer. Use stroke intent and
+  // through-water speed, not vertical motion or camera movement, to sit.
+  const onBoard=surfStage==='surfboard',lesson=surfStage==='paddle';
+  const ride=onBoard?data.lessonTransfer||data.ride518:data.missionStroke65;
+  if((onBoard||lesson)&&!hand61&&!ride?.mode&&!ride?.wipe&&!ride?.boardStep){
+   const drift=Math.abs(ride?.speed??speed);
+   if((ride?.effort65||0)>.055||drift>.29)settling=false;
+   else if(drift<.16)settling=true;
+  }else settling=false;
+  seated=onBoard||lesson?Math.min(1,Math.max(0,seated+dt*(settling?1.58:-2.08))):0;
+  const sit=group.userData.straddle651=ease(seated);
+  if(surfStage==='surfboard'){
+   // The board and rider share the waterline pivot. Rotate about the
+   // pelvis when popping up, then keep the soles planted on the deck.
+   // A wave can arrive on the first stroke. Let both knees clear the
+   // rails, then play the full push-off instead of skipping straight to
+   // the current stance. The board and its input stay fully responsive.
+   const stance=ride?.stance??1;
+   if(!standing173||hand61||ride?.wipe)boardStance=stance;
+   else boardStance=sit>.11?0:Math.min(stance,boardStance+dt*1.82);
+   v.boardUpright651=Math.max(ease(boardStance),ease(hand61/.29));
+   const lowBoard=1-v.boardUpright651,spill=Math.min(1,Math.max(0,Math.min((ride?.wipe||0)*3,(1.57-(ride?.wipe||0))*5)));
+   const rock=lowBoard*(1-sit)*Math.PI*.5;
+   const hip=hipHeight*scale,seat=.105+.155*scale+.06*Math.sin(Math.PI*sit);
+   const off=ease((hand61-.31)/.33);
+   const floor=floorY+.105*(1-off)+.037*Math.sin(Math.PI*off);
+   group.rotation.set(rock,0,spill*.66);
+   group.position.set(.93*spill,mix(floor+hip,seat,lowBoard)-hip*Math.cos(rock)-.29*spill,.045*(1-off)-.15*lowBoard*sit-hip*Math.sin(rock));
+   standing173=true
+  }else if(standing173){
+   standing173=false;group.rotation.set(0,0,0);group.position.set(0,floorY,0);group.userData.boardBank173=0
+  }
+  const tide=group.userData.tide14;
+  const immersion=tide?.active&&(surfStage==='swim'||surfStage==='wade')?tide.weight:0;
+  if(immersion>0){
+   // Pivot at the hips from the first wading steps to the horizontal
+   // crawl. The feet sink and scull when the swimmer stops to tread.
+   const hip=hipHeight*scale,drive=tide.drive||0;
+   group.rotation.x=immersion*(.38+1.19*drive+(group.userData.dive517||0));
+   const afloat=(tide.bed||0)+(tide.wave||0)-.245*(1-drive)+.036-.106*drive+.02*Math.sin(surfTime*2.6);
+   group.position.y=mix(floorY+hip,afloat,immersion)-hip*Math.cos(group.rotation.x);
+   group.position.z=-hip*Math.sin(group.rotation.x);
+
+  }else if(water){
+
+   group.rotation.x=(1-sit)*Math.PI/2+(group.userData.dive517||0);
+   // Rider and deck share one sampled ocean transform. Only the
+   // unmounted swimmer breathes independently of the water surface.
+   const hip=hipHeight*scale;
+   group.position.y=lesson?.11+.155*scale+.06*Math.sin(Math.PI*sit):-.096+.016*Math.sin(surfTime*2.6);
+   group.position.y-=hip*Math.cos(group.rotation.x);group.position.z=-hip*Math.sin(group.rotation.x)-.15*sit;
+  }else if(prone&&surfStage!=='surfboard'){
+   group.rotation.x=0;group.position.y=floorY;group.position.z=0
+  }
+  prone=water||immersion>0;
+
+  if(!prone&&!standing173)group.position.y=tide?.ground||0;
+  stage=surfStage;
+  live=active||timer>0;
+  const kind=data.bench?'sit':busy?emote:null;
+  gestures.act(kind,data.bench?Math.max(age||0,.76):age);
+  if(!live){clearMission(group);data.showCup149=false}
+  return live
+ }
+ function apply(dt,moving,low,surfTime,speed){
+  capture();
+  gestures.apply(dt,moving,low,stage,surfTime,speed);
+  if((stage==='swim'||stage==='wade')&&!data.climbProgress&&!data.missionPose){
+   const tide=data.tide14;
+   const stroke=tide?.active?tide.drive*tide.weight:stage==='swim'?1:0;
+   if(stroke>0)for(const side of ['Left','Right']){
+    const thigh=i[side+'UpLeg'],shin=i[side+'Leg'];
+    turn(W,kids[thigh],at(W,thigh),[1,0,0],-.124*stroke);
+    turn(W,kids[shin],at(W,shin),[1,0,0],-.047*stroke)
+   }
+  }
+  if(data.tidalDoll)(doll??=makeDoll(T,group,bones,links,i,kids,W))(dt);
+  wristLimit();
+  if(!commit())return false;
+  if(v.fingers[0]||v.fingers[1])for(const f of curls){
+   let amount=v.fingers[f.side];
+   if(!f.side&&f.mask)amount*=1-v.fingers[f.mask];
+   if(amount>0)f.b.quaternion.slerp(f.close,Math.min(1,amount))
+  }
+  if(data.tidalDoll)doll.ground?.();
+  return true
+ }
+ return {prepare,apply,gestures,dispose:()=>clearMission(group)}
+}

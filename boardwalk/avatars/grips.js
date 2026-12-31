@@ -47,6 +47,7 @@ export function grips({THREE:T,bones,handSocket,body,group}){
   parent.setFromRotationMatrix(m.extractRotation(inv.multiply(base.parent.matrixWorld)));
   const use=T.MathUtils.smoothstep(tech.use||0,0,1);
   const h=female?.92:1;
+  let arc=0;
   forward.set(-s*.12,0,1);thumb.set(0,1,0);
   goal.set(Math.min(female?-.237:-.28,a.x-.085),a.y-.39*h,.335*h);
   if(rc||sea){
@@ -61,10 +62,13 @@ export function grips({THREE:T,bones,handSocket,body,group}){
    goal.set(-.17+.05*use,a.y+(-.192+.153*use)*h,(.42+.03*use)*h)
   }else if(kind==='pulse-saber'||kind==='glow-wand'){
    const phase=Math.PI*(tech.swing||0),sweep=Math.sin(phase);
+   // Let the elbow lift and shorten the reach near the middle of a sweep.
+   // The shaft axis and palm socket still follow the equipped prop.
+   arc=sweep;
    const pitch=.25+sweep*1.31,roll=.14+Math.sin(phase*2)*.79;
    goal.x+=sweep*(.17-.201*Math.cos(phase))*h;
    goal.y+=(.091+sweep*(.216+.108*Math.cos(phase)))*h;
-   goal.z+=sweep*.149*h;
+   goal.z+=sweep*(.149-.074*sweep*sweep)*h;
    forward.set(0,-Math.sin(pitch),Math.cos(pitch));
    thumb.set(-Math.sin(roll),Math.cos(roll)*Math.cos(pitch),Math.cos(roll)*Math.sin(pitch))
   }else{
@@ -76,7 +80,7 @@ export function grips({THREE:T,bones,handSocket,body,group}){
   const upper=elbow.position.length(),lower=hand.position.length();
   const d=Math.max(.04,Math.min(upper+lower-.003,reach.length()));
   reach.normalize();
-  pole.set(s*.66,-1,-.55);
+  pole.set(s*(.66+.15*arc),-1+2.35*arc,-.55+.06*arc);
   pole.addScaledVector(reach,-pole.dot(reach)).normalize();
   const along=(upper*upper+d*d-lower*lower)/(2*d);
   pole.multiplyScalar(Math.sqrt(Math.max(0,upper*upper-along*along))).addScaledVector(reach,along);

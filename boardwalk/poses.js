@@ -174,7 +174,10 @@ export function actions(v,r,group){
   }
   function arm(s,target,hand,curl=0,thumbAxis=null){
    const g=s==='Right'?-1:1,n=s+'Hand';
-   reach(s+'Arm',s+'ForeArm',n,target,[.62*g,-1,-.55]);
+   // Keep the elbow clear of the raised rod or bar before constraining the wrist.
+   const grip709=v.body.island709&&curl>.73&&(fishing||mount||group.userData.ride518?.rear6812);
+   const pole=grip709&&fishing&&s==='Right'?[1.12*g,-1,-.55]:grip709&&mount?[.82*g,-1,-.93]:[.62*g,-1,-.55];
+   reach(s+'Arm',s+'ForeArm',n,target,pole);
    if(kind==='train'||v.visitor&&group.userData.beachPose&&!group.userData.beachPose.motion?.ready){
     // The elbow solver changes the forearm angle for each build, cue and
     // paw height. Follow the solved arm, with at most ~16° of wrist flex.
@@ -191,7 +194,16 @@ export function actions(v,r,group){
     else if(dot(from,axis)<0)rot(n,[W[i],W[i+1],W[i+2]],Math.PI);
     const forward=[-W[i+4],-W[i+5],-W[i+6]];
     const c=dot(axis,cross(forward,hand)),d=dot(forward,hand);
-    if(Math.abs(c)+Math.abs(d)>.00001)rot(n,axis,Math.atan2(c,d))
+    if(Math.abs(c)+Math.abs(d)>.00001)rot(n,axis,Math.atan2(c,d));
+    if(grip709&&k>.999){
+     // Keep the handle axis fixed as the forearm approaches the wrist limit.
+     const forearm=unit(sub(pos(n),pos(s+'ForeArm'))),facing=[-W[i+4],-W[i+5],-W[i+6]];
+     const along=dot(facing,forearm),around=dot(axis,cross(facing,forearm));
+     if(along<.39){
+      const angle=Math.atan2(around,along),room=Math.acos(Math.min(1,.39/Math.max(1e-6,Math.hypot(along,around))));
+      rot(n,axis,Math.sign(angle)*Math.min(.94,Math.max(0,Math.abs(angle)-room)))
+     }
+    }
    }else{
     direct(n,n+'Middle4',hand);
     if(oriented){
@@ -562,8 +574,9 @@ export function actions(v,r,group){
    // then use the measured palm offset to wrap the fingers around the bar.
    function grasp684(side,target,axis,thumb,curl){
     const wrist=sub(target,mul(unit(axis),.092/sc.y));
-    arm(side,wrist,axis,0,thumb);
-    arm(side,plus(wrist,sub(target,palm(side))),axis,curl,thumb)
+    arm(side,wrist,axis,v.body.island709?curl:0,thumb);
+    arm(side,plus(wrist,sub(target,palm(side))),axis,curl,thumb);
+    if(v.body.island709&&curl>.73)arm(side,plus(pos(side+'Hand'),sub(target,palm(side))),axis,curl,thumb)
    }
    // Set the leading foot on the outer sponson, bring the far leg
    // over the tube and move both palms onto their actual handles.
@@ -1018,7 +1031,7 @@ export function actions(v,r,group){
     // the joint depends on the build, hand direction and grip.
     let wrist=sub(target,[0,0,.07]);
     if(k===1){
-     arm('Right',wrist,direction,0,Y);
+     arm('Right',wrist,direction,v.body.island709?1.31:0,Y);
      wrist=plus(pos('RightHand'),sub(target,palm('Right')))
     }
     arm('Right',wrist,direction,1.31,Y);
@@ -1127,7 +1140,8 @@ export function actions(v,r,group){
      arm(side,wrist,forward,1.33,thumb);
      // Correct the hand centre for different finger and palm sizes.
      const offset=sub(grip,palm(side));
-     if(norm(offset)>.001)arm(side,plus(wrist,offset),forward,1.33,thumb)
+     if(norm(offset)>.001)arm(side,plus(wrist,offset),forward,1.33,thumb);
+    if(v.body.island709&&rear)arm(side,plus(pos(side+'Hand'),sub(grip,palm(side))),forward,1.33,thumb)
     }
     // Keep the throttle hand planted. Lift only the free hand over the
     // lever, turn the palm toward the pickup and return to the solved grip.
@@ -1316,12 +1330,13 @@ export function actions(v,r,group){
    body(.066+.13*flick-.14*wind-.1*pull+.13*miss,.15-.37*wind+.09*flick,.035,.095-.17*wind-.1*pull+.23*miss);
    const y=1.225+.3*wind+.11*pull-.082*miss+tug+.005*sin(t*2.3);
    const shaft=rodAngle23(kind,t,group.userData.rodBeat23||0);
-   arm('Right',[-.103-.16*wind,y,.283-.107*wind+.119*flick-.019*pull],[.6,-.32,1],1.54,[0,sin(shaft),cos(shaft)]);
+   arm('Right',[-.103-.16*wind,y,.283-.107*wind+(v.body.island709?.093:.119)*flick-.019*pull],[.6,-.32,1],1.54,[0,sin(shaft),cos(shaft)]);
    const p=palm('Right'),m=1/group.scale.x;
    const offset=[.116*m,(-.108+.04*cos(angle))*m,(.08+.04*sin(angle))*m];
    const goal=plus(p,offset),wrist=sub(goal,[0,0,.09]);
    arm('Left',wrist,[0,-.16,1],1.32,[-1,0,0]);
    arm('Left',plus(wrist,sub(goal,palm('Left'))),[0,-.16,1],1.32,[-1,0,0]);
+   if(v.body.island709&&k>.999)arm('Left',plus(pos('LeftHand'),sub(goal,palm('Left'))),[0,-.16,1],1.32,[-1,0,0]);
    return
   }
   switch(kind){

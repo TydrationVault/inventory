@@ -28,9 +28,14 @@ export function person(look,signal,valid){
   setShoulders(value){shoulders=value;current.setShoulders(value)},
   update(...args){
    if(!current)return false;
-   current.group.userData.bench=group.userData.bench;
-   return current.update(...args)
+   const src=group.userData,dst=current.group.userData;
+   dst.bench=src.bench;dst.recoil669=src.recoil669;
+   dst.cup149=src.cup149;dst.sip150=src.sip150;
+   const contact=current.update(...args);
+   src.showCup149=!!dst.showCup149;
+   return contact
   },
+  grip(...args){return current.grip(...args)},
   act(...args){return current.act(...args)},
   crown(...args){return current.crown(...args)}
  };

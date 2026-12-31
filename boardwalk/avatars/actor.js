@@ -1,5 +1,7 @@
+import {tiltedPad} from './doll.js';
+import {activityRig,needsPose} from './activities.js';
 import {applyColors} from './colors.js';
-import {fitBody,poseBuild,drape708} from './builds.js';
+import {buildState,fitBody,poseBuild,drape708} from './builds.js';
 import * as T from '../three.js?v=18a1fb25';
 import {GLTFLoader} from '../gltf34.js';
 import {shoe70} from './fits.js';
@@ -291,13 +293,38 @@ export async function createAvatar(avatar,signal){
   actions[clip.name]={tracks,duration:clip.duration}
  }
  const q=new T.Quaternion(),v=V(),probe=V(),palm=V().fromArray(handSocket);
- const seat=new T.Matrix4();
+ const seat=new T.Matrix4(),sockets709=new Map();
+ // The waist lead, dive mask, tanks and fins are authored in anatomical
+ // axes. A GLB bone matrix includes its native bind rotation as well.
+ function socket709(name,b){
+  const sk=man.skeleton;
+  const mount=new T.Matrix4().extractRotation(sk.boneInverses[sk.bones.indexOf(b)]);
+  if(name.endsWith('Foot')){
+   const side=name.startsWith('Left')?'Left':'Right';
+   const toe=bones[side+'ToeBase'].position.clone().applyMatrix4(mount.clone().invert());
+   mount.multiply(new T.Matrix4().makeRotationY(Math.atan2(toe.x,toe.z)));
+   mount.multiply(new T.Matrix4().makeTranslation(side==='Left'?.008:-.008,-.007,.002));
+   mount.scale(new T.Vector3(.94,1.13,1.14));
+  }else if(name==='Spine2'){
+   const fit=buildState(man),front=V().set(.132,1.307,.153),back=V().set(.107,1.309,-.161);
+   fit?.map(front);fit?.map(back);
+   mount.multiply(new T.Matrix4().makeTranslation(0,body==='female'?-.039:-.064,(front.z+back.z)*.5+.006));
+   mount.scale(new T.Vector3(front.x/.132,.96,(front.z-back.z)/.314*(body==='female'?.932:.898)))
+  }else if(name==='Head'){
+   const f=body==='female';
+   mount.multiply(new T.Matrix4().makeTranslation(0,f?-.009:-.021,f?.028:.014));
+   mount.scale(new T.Vector3(f?1.12:1.03,f?1.04:1,1.04))
+  }
+  sockets709.set(b,mount);
+  return mount
+ }
  let gear,pair,tint,closed=false;
  const hair=spec.hair===1?1:0,items=avatar.city17||[];
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
+ let rig709,pad709;
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
-  tint?.dispose();pair?.dispose();gear?.dispose();shape.dispose();man.skeleton.dispose();release()
+  rig709?.dispose();tint?.dispose();pair?.dispose();gear?.dispose();shape.dispose();man.skeleton.dispose();release()
  }
  try{
   if(!avatar.welcome70&&(!far||items.length||hair||Object.keys(avatar.wear||{}).length)){
@@ -324,6 +351,7 @@ export async function createAvatar(avatar,signal){
  let cross=.14,leap='jump',arc=0;
  // Capture the actually displayed pose, including interrupted blends.
  const frozen=base.map(([b])=>[b,b.quaternion.clone()]),origin=V();
+ let posed709=false,surfTime709;
  let emote,age=0,airborne=false,land=0,mode='idle',toss=-1,lastStep=0;
  function sample(action,p,w){
   const a=actions[action],at=a.duration*clamp(p);
@@ -339,6 +367,16 @@ export async function createAvatar(avatar,signal){
   dt=clamp(dt||0,0,.2);time+=dt;
   const releaseFrame=toss>=0&&toss<1.6&&toss+dt>=1.6;
   if(toss>=0){toss+=dt;if(toss>=actions.throw.duration)toss=-1}
+  const stamp=Number.isFinite(surfTime709)?surfTime709:time,travel=speed;
+  const rigTask=needsPose(data,mode,low,emote);
+  const onBoard=mode==='surfboard'&&((data.lessonTransfer||data.ride518)?.hand61||0)<.96;
+  const riding=onBoard||mode==='atv'||mode==='ski'||mode==='rescue'||mode==='kayak'||
+   mode==='paddle'||mode==='swim'||data.mount673||data.cycle682||data.climbProgress||data.bench;
+  if(riding){speed=distance=0;air=null}
+  else if(mode==='wade'&&data.tide14?.weight){
+   const contact=1-data.tide14.weight;
+   speed*=contact;distance*=contact
+  }
   const moving=speed>.14,run=speed>2.92;
   let action=moving?(run?'run':'walk'):'idle',p;
   const wasFlying=airborne;
@@ -369,10 +407,10 @@ export async function createAvatar(avatar,signal){
    if(!land)phase=run?.56:.5
   }else if(toss>=0){action='throw';p=(releaseFrame?1.6:toss)/actions.throw.duration}
   else if(data.pet70&&actions.pet){action='pet';p=clamp(data.pet70.age/2.1)}
-  else if(typeof emote==='string'&&Object.hasOwn(emotes,emote)&&actions[emote]){
+  else if(!data.bench&&typeof emote==='string'&&Object.hasOwn(emotes,emote)&&actions[emote]){
    action=emote;
    p=emote==='sit'?clamp(age/actions.sit.duration):clamp(age/emotes[emote])
-  }else if(data.bench&&actions.sit){action='sit';p=1}
+  }
   if(p==null){
    if(action==='idle')p=(time/actions.idle.duration)%1;
    else {
@@ -448,7 +486,10 @@ export async function createAvatar(avatar,signal){
    group.position.y=Number.isFinite(tide?.ground)?tide.ground:0;
    ground707=!!tide
   }
-  gear?.pose?.(step);
+  if(!rig709&&rigTask)rig709=activityRig(group,bones,body,base);
+  const active=rig709?.prepare(dt,mode,stamp,travel,time,low,emote,age);
+  const solving=active&&action!=='pet'&&action!=='throw';
+  if(!solving)gear?.pose?.(step);
   group.updateWorldMatrix(true,true);
   // Preserve the planted heading through a change of gait. Blending
   // each link independently can add a momentary twist at the shoe.
@@ -459,7 +500,7 @@ export async function createAvatar(avatar,signal){
   if(start708)start708.place(p,flex??=flex707(),(p-.012)*paceSpeed.walk*actions.walk.duration);
   if(mix<1&&settle708)settle708.place(1-fade/cross,flex??=flex707());
   if(mix<1&&(!airborne||air?.prep704>0))levelTransition(group,man,bones.Hips,outgoing,action,p,mix);
-  if(tide?.sole707&&(action==='idle'||action==='walk'||action==='run'||action.startsWith('jump'))){
+  if(!riding&&!data.tidalDoll&&air?.tidalFlare==null&&tide?.sole707&&(action==='idle'||action==='walk'||action==='run'||action.startsWith('jump'))){
    const contact=1-T.MathUtils.smoothstep(air?.lift||0,.005,.32);
    if(contact>0){
     probe707??=groundProbe707(man,soleGeometry707);
@@ -504,35 +545,45 @@ export async function createAvatar(avatar,signal){
   if(action==='pet'&&data.pet70){
    followPet(group,bones,group.worldToLocal(probe.copy(data.pet70.target)),p)
   }
+  posed709=!!solving&&rig709.apply(dt,moving||airborne,low,stamp,travel);
+  if(!riding&&!data.tidalDoll&&air?.tidalFlare!=null){
+   (pad709??=tiltedPad(T,group,man,soleGeometry707,bones,flex??=flex707()))(air,dt);
+   ground707=true
+  }else if(pad709)pad709.reset();
   if(gear)gear.update(step);
   pair?.update();
   const foot=phase<.5?0:1,contact=moving&&foot!==lastStep;lastStep=foot;
   return contact
  }
  function gripAxis23(side,out,axis){
+  if(posed709)return rig709.gestures.gripAxis23(side,out,axis);
   const hand=bones[side+'Hand'];
   if(axis)axis.set(0,0,1).transformDirection(hand.matrixWorld);
   if(gear?.hand25)return gear.hand25(side,out);
   return out.copy(palm).applyMatrix4(hand.matrixWorld)
  }
  function toyGrip20(out,sku,axis){
+  if(posed709&&data.fetch17)return rig709.gestures.toyGrip20(out,sku,axis);
   if(axis)axis.set(0,1,0);
   return out.copy(palm).applyMatrix4(bones.RightHand.matrixWorld)
  }
  function mount(name){
   const b=bones[{Spine2:'Spine',Spine1:'Spine01',Neck:'neck'}[name]||name]||bones.Spine;
-  return seat.copy(group.matrixWorld).invert().multiply(b.matrixWorld).toArray()
+  seat.copy(group.matrixWorld).invert().multiply(b.matrixWorld);
+  if(name==='Head'||name==='Hips'||name==='Spine2'||name==='LeftFoot'||name==='RightFoot')
+   seat.multiply(sockets709.get(b)||socket709(name,b));
+  return seat.toArray()
  }
  const actor={group,bones,man,dispose,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:avatar.voice22||body,update,far70:far,
   setBody(next){
    if(!shape.set(next))return false;
-   tint?.set(next);
+   sockets709.clear();tint?.set(next);
    shoulders=clamp(Number(next.shoulders)||0,-100,100)/100;
    group.scale.setScalar(shape.scale);update(0,0);
    return true
   },
   setShoulders(n){shoulders=clamp(n,-100,100)/100;update(0,0)},
-  act(kind,t){emote=kind;age=Number(t)||0},surf(kind){mode=kind},
+  act(kind,t){emote=kind;age=Number(t)||0},surf(kind,t){mode=kind||'idle';surfTime709=t},
   state702:()=>({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc}),
   resume702(s){
    if(!s)return;
@@ -545,8 +596,8 @@ export async function createAvatar(avatar,signal){
   },
   startThrow70(at=0){toss=at},get throwing70(){return toss>=0},
   crown:out=>out.set(0,height-1.61+(body==='female'?.1:0),0).applyMatrix4(bones.Head.matrixWorld),
-  mount,grip:out=>gripAxis23('Right',out),toyGrip20,gripAxis23,techGrip42:(out,axis)=>gripAxis23('Right',out,axis),
-  hand25:(side,out,wrist)=>wrist?out.setFromMatrixPosition(bones[side+'Hand'].matrixWorld):gripAxis23(side,out),
+  mount,grip:(out,radius)=>posed709?rig709.gestures.grip(out,radius):gripAxis23('Right',out),toyGrip20,gripAxis23,techGrip42:(out,axis)=>gripAxis23('Right',out,axis),
+  hand25:(side,out,wrist)=>posed709?rig709.gestures.hand25(side,out,wrist):wrist?out.setFromMatrixPosition(bones[side+'Hand'].matrixWorld):gripAxis23(side,out),
   strap42:side=>gear?.strap42?.(side)||null,syncStraps42:()=>gear?.syncStraps42?.(),
   get action70(){return current},get progress70(){return previous}
  };
