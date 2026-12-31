@@ -48,14 +48,20 @@ function distant(g,cut){
  for(const [name,attrs]of Object.entries(g.morphAttributes))g.morphAttributes[name]=attrs.map(clone);
  g.setIndex(index)
 }
-export async function anchorSkin(T,body,sk,arms,short,far,signal){
- const f=body==='female',tank=short==='tank';
+export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
+ const f=body==='female',tank=short==='tank',crop=short==='croptop';
+ const waist=crop&&['Hips','Spine02','Spine01','Spine'].map(n=>sk.bones.findIndex(b=>b.name===n));
  const a=await anatomy5165.body({body:f?'fem':'masc'});
  signal?.throwIfAborted?.();
  const pos=[],color=[],weights=[],joints=[],idx=[],used=new Map();
  const jid=n=>sk.bones.findIndex(b=>b.name===n);
  const join=['Left','Right'].map(side=>[jid(side+'Shoulder'),jid(side+'Arm'),jid(side+'ForeArm'),jid(side+'Hand')]);
  const rib=jid('Spine'),neck=jid('neck');
+ const torso=crop&&new Set();
+ if(crop)for(let i=0;i<a.idx.length;i+=3){
+  const zone=a.area[i/3];
+  if(zone==='hips'||zone==='torso')for(let j=0;j<3;j++)torso.add(a.idx[i+j])
+ }
  const p=new T.Vector3(),u=p.clone(),l=p.clone(),q=p.clone();
  function vertex(i){
   if(used.has(i))return used.get(i);
@@ -63,6 +69,23 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal){
   used.set(i,n);
   p.fromArray(a.pos,i*3);
   const {x,y,z}=p,ax=Math.abs(x),s=x<0?-1:1;
+  if(crop&&torso.has(i)){
+   // Continue the original body surface through the hip line. Match
+   // crotch and rib weights to the lower edge of the cotton pattern.
+   const h=f?.862+1.046*(y-.970):.903+1.166*(y-.970);
+   const u=soft((h-.944)/.206),edge=soft((h-(f?1.011:1.035))/.105);
+   const span=f?.765+.109*u-.058*edge:.821+.189*u-.035*edge;
+   const depth=f?.675+.176*u-.103*edge:.747+.152*u-.056*edge;
+   const front=soft((z+.018)/.100);
+   const tuck=f&&separate?.045*(1-soft((h-.955)/.116))*front*(1-soft(ax/.090)):0;
+   pos.push(x*span,h,z*depth-tuck-(f?.022:.042));
+   const k=y<1.087?0:y<1.210?1:2;
+   const w=soft((y-[1,1.087,1.210][k])/[.088,.123,.135][k]);
+   joints.push(waist[k],waist[k+1],0,0);weights.push(1-w,w,0,0);
+   const shade=(.6+.39*a.uv[2*i])*(1-.13*soft((y-1.113)/.058)-.045*(1-u));
+   color.push(shade,shade,shade);
+   return n
+  }
   const {arm,lower}=arms[x<0?1:0];
   const [shoulder,upper,elbow,hand]=join[x<0?1:0];
   let armWeight=0;
@@ -136,7 +159,8 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal){
  for(let i=0;i<a.idx.length;i+=3){
   const A=a.idx[i],B=a.idx[i+1],C=a.idx[i+2],region=a.area[i/3];
   const y=(a.pos[A*3+1]+a.pos[B*3+1]+a.pos[C*3+1])/3;
-  if(region==='hands'&&y>.930||region==='arms'||region==='upperArm'&&(tank||y<1.309)||
+  if(crop&&region==='torso'&&y>(separate?.964:.944)&&y<1.228||
+     region==='hands'&&y>.930||region==='arms'||region==='upperArm'&&(tank||y<1.309)||
      region==='neck'&&y<(f?1.509:1.596)||tank&&region==='torso'&&y>1.252)idx.push(vertex(A),vertex(B),vertex(C))
  }
  const g=new T.BufferGeometry();
@@ -161,6 +185,81 @@ export function bindSkin(T,g,man,female,spec){
  return {mesh,setSkin,dispose(){mesh.removeFromParent();mat.dispose();g.dispose()}}
 }
 export function farShell(g,short){distant(g,short)}
+// Stitch together the two upper jeans panels, including a turned edge
+// and two rows of topstitching where the cropped hem uncovers the rise.
+export function hipPanel(T,man,female,far,jeans){
+ const p=[],c=[],id=[],wt=[],idx=[];
+ const hips=man.skeleton.bones.findIndex(b=>b.name==='Hips');
+ const cols=far?20:40;
+ const rows=female?
+ [[8,.795,.695,.625,.41],[7,.826,.801,.733,.90],[6,.853,.788,.733,.91],[5,.876,.779,.754,.91],[4,.893,.764,.765,.89],[3,.897,.758,.760,.65],[3,.899,.774,.770,.96],[2,.915,.777,.772,.92],[1,.926,.788,.792,.94],[0,.929,.813,.812,1],[0,.931,.798,.794,.74],[0,.895,.603,.491,.36]]:
+ [[8,.813,.743,.649,.41],[7,.833,.867,.744,.87],[6,.858,.868,.798,.96],[5,.878,.853,.781,.94],[4,.906,.805,.782,.97],[3,.924,.777,.749,.58],[3,.927,.792,.774,.93],[2,.941,.792,.768,.91],[1,.955,.803,.772,.97],[0,.959,.828,.795,1],[0,.96,.813,.76,.59],[0,.926,.62,.516,.38]];
+ for(const [r,[k,h,width,depth,shade]] of rows.entries()){
+  for(let j=0;j<cols;j++){
+   const sign=j*2<cols?1:-1,n=6+Math.min(j,cols-j)*(40/cols);
+   const offset=3*(k*32+n);
+   const x=-sign*jeans.pos[offset],z=jeans.pos[offset+2];
+   const seam=soft((z-.052)/.031)*bell(x-.027,.009);
+   const crease=female?.0023*bell(Math.abs(x)-.071,.008):0;
+   const fold=bell(h-.857,.043)*(.002*Math.cos(42*x+114*z)+crease);
+   const ease=female?1-.078*soft((.857-h)/.048):1;
+   p.push(width*ease*x,h-.045*z+.0027*Math.cos(48*x),z*depth*ease+.003*seam+fold-(female?.016:.032));
+   const v=shade*(1-.15*seam);
+   c.push(v,v,v);id.push(hips,0,0,0);wt.push(1,0,0,0);
+   if(r){
+    const a=(r-1)*cols+j,b=(r-1)*cols+(j+1)%cols;
+    idx.push(a,b,a+cols,a+cols,b,b+cols)
+   }
+  }
+ }
+ const g=new T.BufferGeometry();
+ for(const [key,data,n] of [['position',p,3],['color',c,3],['skinWeight',wt,4]])g.setAttribute(key,new T.Float32BufferAttribute(data,n));
+ g.setAttribute('skinIndex',new T.BufferAttribute(new Uint16Array(id),4));
+ g.setIndex(idx);g.computeVertexNormals();
+ const mat=new T.MeshStandardMaterial({color:female?0x141f42:0xffffff,vertexColors:true,roughness:.87,side:T.DoubleSide});
+ const denim=!female&&man.material.map;
+ const projection=denim?'denim':'twill';
+ mat.customProgramCacheKey=()=>'cropRise/'+projection;
+ mat.onBeforeCompile=shader=>{
+  if(denim)shader.uniforms.stockDenim={value:denim};
+  shader.vertexShader='varying vec3 rise;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrise=position;');
+  shader.fragmentShader='varying vec3 rise;\n'+(denim?'uniform sampler2D stockDenim;\n':'')+shader.fragmentShader.replace('#include <color_fragment>',[
+   '#include <color_fragment>',
+   'float u=rise.x+.47*rise.z,h=rise.y+.045*rise.z-.0027*cos(48.*rise.x);',
+   'float grain=sin(1947.*u+1775.*h)*sin(1520.*h-642.*u);',
+   'float maskRise=1.-smoothstep(.0005,.0026,fwidth(h));',
+   denim?'vec2 tileRise=1.-abs(2.*fract(vec2(u,h)*vec2(7.,5.))-1.);':'',
+   denim?'vec2 centerRise=textureSize(stockDenim,0).x<1000?vec2(.39233,.80609):vec2(.10854,.65456);':'',
+   denim?'diffuseColor.rgb*=textureLod(stockDenim,centerRise+.022*(tileRise-.5),.4).rgb*1.09;':'',
+   'float highRise='+(female?'.93':'.96')+'-h;',
+   'float thread=1.-smoothstep(.0007,.0017,min(abs(highRise-.004),abs(highRise-.027)));',
+   'float stitch=thread*(.60+.40*sin(u*1160.));',
+   'float fly=(1.-smoothstep(.0007,.0028,abs(rise.x-.026)))*smoothstep(.014,.04,rise.z);',
+   'diffuseColor.rgb*=1.-.26*thread-.41*fly+maskRise*(.12*grain+.54*stitch);'
+  ].join('\n'))
+ };
+ const mesh=new T.SkinnedMesh(g,mat);
+ mesh.bind(man.skeleton,man.bindMatrix);mesh.frustumCulled=false;
+ mesh.name='Trouser rise';man.add(mesh);
+ return {mesh,dispose(){mesh.removeFromParent();g.dispose();mat.dispose()}}
+}
+// Keep the armcaps, collar and cuffs. Regrade only panel rows below
+// the chest and move their weight into the corresponding spine joints.
+export function cropPattern(tee,female){
+ const pos=tee.pos.slice(),jidx=tee.jidx.slice(),wts=tee.wts.slice();
+ for(let i=0;i<35*48;i++){
+  const y=pos[3*i+1],b=Math.min(1,(1.248-y)/.261);
+  if(y>=1.248)continue;
+  const h=y+b*(female?.182:.151);
+  pos[3*i]*=1-b*(female?.131:.146);
+  pos[3*i+1]=h;
+  pos[3*i+2]*=1-b*(female?.188:.174);
+  const k=h<1.087?0:h<1.210?1:2;
+  const w=soft((h-[1,1.087,1.210][k])/[.088,.123,.135][k]);
+  jidx.set([k,k+1,0,0],4*i);wts.set([1-w,w,0,0],4*i)
+ }
+ return {...tee,pos,jidx,wts}
+}
 export function dress(T,g,short,female,mat,far){
  const p=g.attributes.position,cut=g.attributes.cutYard,shade=g.attributes.shade706;
  const seam=new Float32Array(p.count);

@@ -577,6 +577,16 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short){
   P[k+2]-=(.35-.24*rear)*fall*(z+.041);
   crease[i]=Math.round(255*edgeBlend736((1.552+.015*rear-y)/.026))
  }
+ if(short==='croptop'&&!shorts){
+  for(let i=0;i<p.count;i++){
+   const h=p.getY(i),x=p.getX(i),z=p.getZ(i);
+   if(h<(female?.786:.858)||h>1.137||Math.abs(x)>.20)continue;
+   const ease=smooth((h-(female?.813:.878))/.089);
+   p.setX(i,x*(1-.16*ease));
+   p.setY(i,h-(female?.080:.151)*ease);
+   p.setZ(i,(z+(female?.018:.035))*(1-.23*ease)-(female?.018:.035));
+  }
+ }
  const panel=originalPants&&far&&p.count===6454&&pelvis>=0&&legs.every(b=>b>=0)&&
   Math.abs(source.attributes.uv.getX(6152)-.594)<.001&&Math.abs(source.attributes.uv.getX(6123)-.452)<.001;
  // The far mesh originally leaves both leg tubes open under the
@@ -589,7 +599,7 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short){
   const edges={2448:2447,6152:6151,5412:5411,6123:6122,6147:6146,2611:2610,5579:5578,6129:6128,6131:6130,6121:6120};
   const uv=g.attributes.uv;
   function setSeam(i,x,y,z,wx,ny,nz,wt){
-   p.setXYZ(i,x,y,z);
+   p.setXYZ(i,x,short==='croptop'&&y>.86?.86+(y-.86)*.29:y,z);
    const n=new T.Vector3(wx,ny,nz).normalize();
    normals.setXYZ(i,n.x,n.y,n.z);
    ids.setXYZW(i,pelvis,legs[0],legs[1],0);
@@ -1182,16 +1192,16 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const puffer=item?.sku==='N111';
  const leather=item?.sku==='top/leather'||item?.sku==='N107'||item?.sku==='P116',bomber=puffer||suit||leather||item?.sku==='top/jacket'||item?.sku==='N137'||item?.sku==='N114'||item?.sku==='striped-jacket',hoodie=!bomber&&item?.sku!=='cvyard';
  const zip=item?.cut==='zipup'&&['N112','laserline-jacket','N079'].includes(item.sku);
- const short=item?.sku==='top/tank'?'tank':item?.sku==='top/tee'?'tee':null;
+ const short=item?.sku==='top/tank'?'tank':item?.sku==='top/tee'?'tee':item?.sku==='top/croptop'?'croptop':null;
  if(hoodie&&!zip&&!short&&!['top/hoodie','N080','N135','moon-jelly-hoodie'].includes(item?.sku))return null;
  signal?.throwIfAborted?.();
  const row=hoodie||bomber?item:entry[item.sku],color=item.color||row.color,sku=row.sku,meta={...row,color};
  const source=man.geometry,sk=man.skeleton,female=body==='female';
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
  const sleeves=short?await import('./short-sleeves.js'):null;
- const anchor=short?await sleeves.anchorSkin(T,body,sk,arms,short,far,signal):null;
+ const anchor=short?await sleeves.anchorSkin(T,body,sk,arms,short,far,signal,man.parent.children.some(o=>o.userData.shorts728)):null;
  signal?.throwIfAborted?.();
- const cut=short?catalogCut35('top',short):puffer?stormPattern():suit?catalogCut35('top','suit'):zip?catalogCut35('top','zipup'):leather?leatherPattern():bomber?catalogCut35('top','jacket'):hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
+ const cut=short==='croptop'?sleeves.cropPattern(catalogCut35('top','tee'),female):short?catalogCut35('top',short):puffer?stormPattern():suit?catalogCut35('top','suit'):zip?catalogCut35('top','zipup'):leather?leatherPattern():bomber?catalogCut35('top','jacket'):hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
  const team=item.sku==='N114'||item.sku==='striped-jacket';
  const A=suit?(sku==='P059'?(await import('../wardrobe.js')).velvetPrint(cut,!far):cut):
   team?racingPanels(teamPrint(cut,item.sku,!far),cut,'',true):
@@ -1276,8 +1286,9 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  }
  const join=turnedEdges(T,man,female,avatar?.island70,!female&&!shorts);
  const skin=short?sleeves.bindSkin(T,anchor,man,female,avatar.island70):null;
- return {layers:skin?[shirt,skin.mesh]:[shirt],shell:g,update,setSkin(look){join.setSkin(look);skin?.setSkin(look)},dispose(){
-  skin?.dispose();
+ const band=short==='croptop'&&!shorts?sleeves.hipPanel(T,man,female,far,catalogCut35('bottom','jeans')):null;
+ return {layers:band?[shirt,skin.mesh,band.mesh]:skin?[shirt,skin.mesh]:[shirt],shell:g,update,setSkin(look){join.setSkin(look);skin?.setSkin(look)},dispose(){
+  skin?.dispose();band?.dispose();
   join.dispose?.();
   man.geometry=source;
   shirt.removeFromParent();g.dispose();sample.release?.();mat.dispose();releaseGarment(source,lining)
