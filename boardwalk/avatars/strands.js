@@ -61,7 +61,29 @@ const taperShader=`
   vec3 under=mix(skin,dye*broken,blend*mix(1.,smoothstep(1584.,1613.,y),back));
   float feather=1.-smoothstep(y0+31.,y0+68.,y);
   fadeBlend=clamp(feather*overlap*pigment,0.,1.);
-  return mix(c,under,fadeBlend);
+  // The fused body stores dark baked occlusion beneath the original
+  // sideburn. Feather its edge only where the new clip exposes skin.
+  float brow = smoothstep(1615.,1628.,y)*(1.-smoothstep(1667.,1692.,y));
+  float rim = 15.8 + .005*pow(max(0.,y-1653.),2.) + .020*pow(max(0.,1638.-y),2.);
+  float contour = (1.-smoothstep(2.6,9.7,abs(z-rim))) * smoothstep(55.,63.,x);
+  float bridge = brow*contour*(1.-smoothstep(.12,.74,cut));
+  vec3 edgeSkin = mix(vec3(.795,.367,.22),clipSkin.rgb*.925,clipSkin.a);
+  vec3 corrected=mix(c,under,fadeBlend);
+  // Fade at the scan's original top-of-ear junction blends from hair
+  // to scalp to skin. The stock face otherwise leaks color from an
+  // unrelated part of the UV atlas under bright dye and darker skin.
+  float high=smoothstep(1619.,1636.,y)*(1.-smoothstep(1684.,1697.,y));
+  float frontEdge=16.1+.017*pow(max(0.,1636.-y),2.)+.005*pow(max(0.,y-1652.),2.);
+  float margin=high*smoothstep(52.,61.,x)*(1.-smoothstep(3.,11.,abs(z-frontEdge)));
+  float ink=1.-smoothstep(-2.,6.,z-frontEdge);
+  vec3 seam=mix(edgeSkin,under,ink);
+  corrected=mix(corrected,seam,margin*clipSkin.a*.95);
+  float cap=smoothstep(1643.,1652.,y)*(1.-smoothstep(1660.,1669.,y));
+  cap*=smoothstep(67.,74.,x)*(1.-smoothstep(77.,84.,x))*(1.-smoothstep(13.,24.,abs(z+21.)));
+  corrected=mix(corrected,skin,.67*cap*clipSkin.a);
+  vec3 shadow=mix(under,edgeSkin,.5);
+  corrected=mix(corrected,shadow,bridge*.33*clipSkin.a);
+  return mix(corrected,edgeSkin*(.971+.044*fibre),bridge*(.91-.78*clipSkin.a));
  }
 `;
 function hairline(man,cut){
@@ -138,7 +160,15 @@ function sculpt(T,far,{guides,seed=43243,length=0,amplitude=1}){
    }
   }
  }
- guides({T,far,rand,curl,V});
+ function surface(points,faces){
+  const start=coords.length/3;
+  for(const [x,y,z,u,v,l] of points){
+   coords.push(x*.001,y*.001,z*.001);uv.push(u,v);color.push(l,l,l);
+   if(!far){swing.push(0,0,0);if(length){lift.push(0,0,0);trail.push(0,0,0)}}
+  }
+  for(const face of faces)idx.push(face+start)
+ }
+ guides({T,far,rand,curl,V,surface});
  const g=new T.BufferGeometry(),attr=a=>new T.Float32BufferAttribute(a,3);
  g.setAttribute('position',attr(coords));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',attr(color));
  g.setIndex(idx);g.computeVertexNormals();g.morphTargetsRelative=true;

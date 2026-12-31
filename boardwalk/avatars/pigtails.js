@@ -49,8 +49,8 @@ function twin({ribbon,far,covered,knit,shift,pack,spectacles}){
    const w=i===0?1:i===1?.37:.16;
    const stray=covered?
     [[76,tied+43,45],[83,tied+30,59],[89,tied+6,68],[86,tied-14,61],[82,tied-29,60],[92,tied-42,66]]:
-    [[50,1610,82],[70,1596,84],[85,1569,67],[91,1544,56],[87,1520,51],[83,1498,54],[88,1480,63],[97,1471,54]];
-   ribbon(stray.map(([x,y,z],j)=>[(x+i*3*sin(j)+offset)*s,y+i*5,z+3*i]),[6,8,7,6,4,2,1,.1].map(v=>v*w),.53,s*.17+i,{face:true,twist:.53,tint:1.2-i*.12,sides:6,rows:17})
+    [[49,1610,70],[72,1593,82],[85,1569,67],[91,1544,56],[87,1520,51],[83,1498,54],[88,1480,63],[97,1471,54]];
+   ribbon(stray.map(([x,y,z],j)=>[(x+i*3*sin(j)+offset)*s,y+i*5,z+3*i]),[.35,5.5,6.5,5,3.5,2,1,.09].map(v=>v*w),.53,s*.17+i,{face:true,twist:.53,tint:1.2-i*.12,sides:6,rows:17})
   }
  }
 }

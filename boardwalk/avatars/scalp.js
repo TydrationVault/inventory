@@ -1,5 +1,5 @@
 import {buildState,garmentBase,releaseGarment} from './builds.js';
-const bits=['/4CPBwCEwB4AfyD4H/D//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////xn/f/Cwv/w8/A//55+/P87/n5/dn0ccj/8Mn48Z/j2PQz4c/3v8Z/R+/tyD+RTA+X5OCD/wh4b+l/+DiAOMAfgHn78wEvjY4pl53ufhRHguDh0gtucfSE8BAHA4B4bAED4AAh84eACa9xAQBnMwz4N/2McPGIQBwGPIEAQAA1pwGAAAzvhpwAZA0AAANE8/hgDHZwfDGXAAYCbEA/sDABAGwIAG/nAAwBoB8COAGQ4g8BE4IuIAAPz5AxhyEjgjyICBAMEYwLNATCJwkAcQEANgAAAICAAABATCDowDgBPAAPAgEAEMEcAPcILAPASAAwIAIAAAIPIBHMCRocBAMACGB3yeIRAGjB0nAAADBABABDAAHUAACR7BIAeMIjhMfkhPyPEQEBAERgBQAAngAGBSCwgAAAQABwAABwFiBPAAMAAAAxAAAGAA0ICBAAAARs8AQgDJ8AcAAAEAGnJgADpZAAA4QAAQ4AAGACHHsAFi2IBjCBgxEJgOQEATAAQIJMAYQABuQBRAYAAAAAAAACAAAAdoRkjMEHkH0IaYCSA6IhxgABDDwKAgCAcAGACCLKAcACDAgQAADyiAGQOM6cADJigTGM7BAACfNcCADcAy4AjmOAh3MIwDG204fOHgDwAAwA3AwAGwQRQ5HHA3kGHAAfAwPiAAAIIpAAZmGDyAAYAhBAAAA3gACDwAgGAmMCwAwaQBdgCeYwggHIQFwAgIAGAwQAZDQMBHCAAAwwCADQ8DBgCA4HCQAAA4MAJEvn6jACBQCAFwAEAIIODgCTg6AAjBCYTNQALxgNMcCCAAAMASAAIA4QMAYAAAAABOIABgASYLFgwU4OAUAAIcBHCAYYAEdAAATADIXwC7MDikIPh+AGByQCCQEQ8WAAKcfIEBAACABIAABhgBgANjJwAcGBDggEAAABnAAAB4gAeAAAAIAAQABACAgAEUBAwEDhzBBwADEAIAAAAAn3kBAgAITAg80gCEAAgAuIEcAGAIECAEBh4A4CYBQoAPQICNAcB5IgDCGOYAQTBMDI3hA3AObAR4COAB4YeMADDAswzhH4w98FtA/CM+c5jJAxYwNKMOA3yq5yObEI7gAQIAAPgAz4zuMzzCBgiI3/BArgMXcDyAxU/gAOBPAU4Qoz4COZghdASABsBMGLmYA9QHBXIYIzeAD2A8Dgh4PhDwAFAwwPT2j4kGDQhkFlDAMRogn9ngEGLkrDHzk7DHADCR3IUeABcaABgAAgYIAAMAAIgEAwDGXAwyAgAbYAgGQwAEAEIASABGADrMIQgDPMAghgBEGAcsAAh4AIQNCAJBDBhgKrCwCgAADLDAEnxwAAGAgILhCGCOn0HAAGAQEAAgB2j4GWwfDgCIZxB2AWQAAEYB4AkHAAQwuyhPAMSZFQBaH8yEExYsIoC0HhiMk+KJi/0A6BhY+MTABNhy+ABVyIFgwHMAwIP7ESIggEBTB+ji8VkwToSBcGZNBoJ2AQYQD/lINAh849gfubJrB3D+M0TOT4MTFmE9D0GTM0bwGAH8H5yzOv9+ruD75x8bLf4fb+XgSQB0aD+KsDh67hlO8OMYHJcMYITYho9j2IAGQYABXgOKwwFJpjFlMWwIGhgYxGAfCHqA4A0MgGgSMcI4D3AoADgEXwQRACAAIC8ZBIIEgDuIJXCCBQogQgAAYACRA4QJEOEBYBDIgYEAIAUUpAgUgAQAAMaAA2SECASSkD1AAEKlAYQdQUGCEMAAyCAwAHwE0AQBYAIMjwGAIQ+YHwBzDAiAA3iEeQCAEM8AcUNAIAABCGQwYISIBDCBBajBeQEOKWAB2LgOkGH/A5ERAEAgZACoSSQGuAkQwTISBAA4CHk4OGACzoMDC3AwQeGFQAAnkYAiAzhAAAhCXPA5AAU8BgAECIyLWeMDgI14FhB5B5/TgS+HBxhzBDsA5GE+AHEQHzA+cCaHAwd+8OfjYCABN4ABA+AZQ5oCGDCA7IP53w7+ATsgHYGDw2LgAOKj90H4eQEIYwAAgRFwDgD4BwMCkCGnEGACAAA4oRcWBRwIgJgDCDwBCAAFEw7aAQQvAAgEAODBgAMADACAHwPBAAN8AjgAMAABAwDgIQwABIIBACA8AUDgQYAPHMAZACgAAMBgFgA4AAgAAOAAADgAQAAMAAMBADTAA0AwEAIBOAA5AABiAACB0xAAAvSAAASABwAgGBgAMgvgBABARRACQCIeCAIOyQEGCAaAA8LBANAwIAIAAmSAGBwIAAiAcwAMTMDmwABOAA//ATADYwAoCDgaAIABAcFwCAAZXAAgABFggAMwAEECGABvwCMGAgeSoQFgMwx4ADIAQAD2NMbhAAxgeEAA0AAWAAYFVoMAAADkAXGGBQAzcQDAAADY8HhwcAAAwm9GMABn8Ag8AeDgAAAQBgxAeGkmEgZggMADFQaAAROcEAIE3mHAD46OpzxwBJCEHggAcIgBAEAg4AR8gAMcAQgyxEQUPpBYAAMOAICCBIAI4iEMxxCgA2AIhAAPHsAQAAIDIGAA8AweoADNPDAA2ARTExjAMBA8IAFAALTAFBQIQAIBgABk4DEDAIGBQHAgIw9hAgIMCgAAGAAOYKIAA+GAGEbAAEAwQCD3aIwHEAAAAAAIAAcAOx4DEQAAwBAAnxpoBAMCPGCACIYDHAQPADwQTOEMkH8RXg6kMACQC2iAQ3gBJoAZIQI2Rgw/4PsBGJ4RAAcMAWKAw4AeAAhg4GEPDgACACMIgAGYAh+PEAeAMHhIwniAwBj4fQYWNvITIwDHAW6c+MDgOQBlGCDAg4/hBxlPO8Y3onv8kDH/584TNp49/vy/NH/z8fue9Xz/O+//Pz/78eT/359/zv+P9P9///7/f8/+3/9/fv79/z/4////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////P/w/APiRv+f////////////////////////////////////////////////////////////////////////////////////////////////+/////59//x8AwOX////////z////////P//f///x/cD/////AYD/////////////H/z///8f/P//////////z////4D//wf+//////z///f//x/g/4///QEAAPj///////////////////////////////////////////////////////+L//////f/////////////////////9/9/AABwwB/4A/4DAMBP/+8GgPv/+/8fAAAAAPD/HwA+/v/7AwAAAP+z/wHA////////7/////////j/x/////8PAOD///x//Qfg9/+/p///////v///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8fv//////////////////////////////+//////////WBv+///9/3/wg0vwB//v/////3/4/3/A/4M/8P93gEcA/wWA////////////////f/////8vB4RwAAcAIG6Aew7gAACPA/DzAfj/+yF+8J+xA2T/GP/8////////h/////////////////////////////////////////////////////////////////////3//////////////////////////////////////////////////////////////////////////////////////////////////0P/7z/M////f/7///////////////////////////////////////////////////////////////////////////////////////////+v//85AB+8A8cfnweDxxD+////AezgcQAACDlw+Qc/CT7Y/////////////////////f////7//3Hu////////////////z//+////////////////////wQf0OmJY/PO/wAAQJnke/////////////////3/+/+3////////////h////////fw==','fwD4////////////////////////////////////////////////////////////////////////////////P3nAPwHw/x8+HPzAjwEAA/zAE3gAsBkCBDAAAADweIDBEAgCAARMGAAAAAAAAEDA4AEAAQKAAQAGAgMAAAAAkAEAA8BgGAAABAAAMgAwBiDQYQAgAAAEwAxAAAYQAAEAABAPABDMAAAFRgAAiEEAAMAzABAAAEAgAAwAeACAAQAAAEAAAIAGDwAAgAfAAQTAcAAIYAAAAAAAAQAAAAAYQAAEAA4DgBEAAAMAAAAAAAAAAAwGDGAAAAAADAAAAIEAQCAABgAAAEAkABzOADggwPAgsIEPBPTDIM5JKCAEALieIABgwgAAXEgAEAEEFwIAAACEgflAAADIHwAABIgxIRgDnEVI8AC/wPXQFISAwRnbhw3Bj6AAkf8B50DAEWD0GzbORE4gQA1BBgABwd8gOgBYAABQAgwCBhygDAAcSDiAA8APAkCCwDAKDiggAJIPoAeAPyA8IQgoAABAcgCNBwAMIAD8OWD+AQAANgDIg2EIYCAABAAEAMAAAIBBAMAAAAwAAAACACAABAAw4ABgAAAAAAAB2BMAAgAGAAAAAIDgAeDAAPAAgAACgAEAMAAAOAYAAwjH4IAAACAwAAAE+AAAAQACAAAAnAEeAIAAAAhCAEMgAAAADwDgAACIQQAAI0QIADA8PWAOgDsAAQCAAAd4AgQAA+gBMAz82Tl+/uH35//Px/////////////////////////////////////////////////////////////////////////////////////////8f6///////////vx/4/5nvA/4/Dz/H/xdMAAD8///////3///AyRAcwAMKwOG//wH4//3/////////////////////////////8P///////wf/Zhj+fwjH/48BcEAIAPA3BYT/5//////////////////////////n/////////////wPgB3f/xwAAAP7/fX/g//////8XyAEAgfz/3/8/'];
+const bits=['/4CPBwCEwB4AfyD4H/D//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////xn/f/Cwv/w8/A//55+/P87/n5/dn0ccj/8Mn48Z/j2PQz4c/3v8Z/R+/tyD+RTA+X5OCD/wh4b+l/+DiAOMAfgHn78wEvjY4pl53ufhRHguDh0gtucfSE8BAHA4B4bAED4AAh84eACa9xAQBnMwz4N/2McPGIQBwGPIEAQAA1pwGAAAzvhpwAZA0AAANE8/hgDHZwfDGXAAYCbEA/sDABAGwIAG/nAAwBoB8COAGQ4g8BE4IuIAAPz5AxhyEjgjyICBAMEYwLNATCJwkAcQEANgAAAICAAABATCDowDgBPAAPAgEAEMEcAPcILAPASAAwIAIAAAIPIBHMCRocBAMACGB3yeIRAGjB0nAAADBABABDAAHUAACR7BIAeMIjhMfkhPyPEQEBAERgBQAAngAGBSCwgAAAQABwAABwFiBPAAMAAAAxAAAGAA0ICBAAAARs8AQgDJ8AcAAAEAGnJgADpZAAA4QAAQ4AAGACHHsAFi2IBjCBgxEJgOQEATAAQIJMAYQABuQBRAYAAAAAAAACAAAAdoRkjMEHkH0IaYCSA6IhxgABDDwKAgCAcAGACCLKAcACDAgQAADyiAGQOM6cADJigTGM7BAACfNcCADcAy4AjmOAh3MIwDG204fOHgDwAAwA3AwAGwQRQ5HHA3kGHAAfAwPiAAAIIpAAZmGDyAAYAhBAAAA3gACDwAgGAmMCwAwaQBdgCeYwggHIQFwAgIAGAwQAZDQMBHCAAAwwCADQ8DBgCA4HCQAAA4MAJEvn6jACBQCAFwAEAIIODgCTg6AAjBCYTNQALxgNMcCCAAAMASAAIA4QMAYAAAAABOIABgASYLFgwU4OAUAAIcBHCAYYAEdAAATADIXwC7MDikIPh+AGByQCCQEQ8WAAKcfIEBAACABIAABhgBgANjJwAcGBDggEAAABnAAAB4gAeAAAAIAAQABACAgAEUBAwEDhzBBwADEAIAAAAAn3kBAgAITAg8wgCEAAAAuIEcAGAIEAAEBh4A4CYBQIAPQICFAcBpIgCCGOQAQAAMDIXgA3AObAR4COAB4IeEAADAMQzhD4w98FlA/AA+cZjJAxYQNIMCA1yq5yObEIjgAQIAAEgAj4ziMRzABgiIXzBArAMXcDyAxU/gAOBPAQ4QoD4CCZghRAQABsBMCIkIAxQHBXIYIzQADGAwDgB4MBAAAAAQwPQWjokGDQhkFFBAMAIgH1kAAGLkrAHzEbBHACCBnIUeABcYAAgAAAYIAAIAAIgEAwDGQAgSAgAbYAgAQwAAAEIASAAEADjMIQgDPMAghgAEGAcsAAA4AIQMAAJBDABAAqCwCgAACCDAEnxwAAGAAICACGCOngEAAGAQAAAABEj4EWgeDgCIBwB0AUQAAEQB4AEEAAAwiyBNAESBFQBaF8CEAxQEAgAkHBiMAuCIgHwAaBhY+MTABNBy+AAUyIEAAFMAAANrASIAAEACAGjgMVgQAIQBcCRJBoAGAQYQD9kAAABA4xAfmbBJB3D6MQQMRQATFAEBCEERAgAgAAF8HxwjKsdwjuD7Rx8aDXgQC+VAQAB0aCEKMCBybhkMgOMQAJAIYIDABgxhGIACAYABWAACQAFAphEFACwAGgAQAGABAGCAYAwMgCgAMYAACGAoADgESQQAAAAAIAAYAAAEgDqAJGAABQgAQgAAQAARAAQAEOEBYBDIgQEAIAUQhAAEgAQAAEaAA2AEAACSkC1AAEKFAQQAQQCCEAAAyCAwAFwEUAQBQAIEjAEAIA+YHwAwDAAAAGiESQCAAE8AcANAIAAAAGQwYISIBBCBAYhBeAEOKGAB2LgOkGDBAxEQAAAAZACoSSQEqAkQgRIQBAA4CAEYKGACzoMACQAwQQEAQAABkYACADhAAAhCXPAJAAUwBgAEAAwKSGMDgIV4EBB5AYfTgSuHBQhzBDsA4GEeAAEAHxAOUCaHAwcC8OfjYCABN4ABAeAZQ5gCADCA5IP53w4SADsgBACCwwJgAOCj80H4OQEAYwAAgBFwDgDoAgMAkCCnECACAAA4oRcGBRwAABgDADwBAAAFAw7CAQQPAAgEAODBgAMADACAHwPBAAN8AjgAMAABAwDgIQwABIIBACA8AUDgQYAPHMAZACgAAMBgFgA4AAgAAOAAADgAQAAMAAMBADTAA0AwEAIBOAA5AABiAACB0xAAAvSAAASABwAgGBgAMgvgBABARRACQCIeCAIOyQEGCAaAA8LBANAwIAIAAmSAGBwIAAiAcwAMTMDmwABOAA//ATADYwAoCDgaAIABAcFwCAAZXAAgABFggAMwAEECGABvwCMGAgeSoQFgMwx4ADIAQAD2NMbhAAxgeEAA0AAWAAYFVoMAAADkAXGGBQAzcQDAAADY8HhwcAAAwm9GMABn8Ag8AeDgAAAQBgxAeGkmEgZggMADFQaAAROcEAIE3mHAD46OpzxwBJCEHggAcIgBAEAg4AR8gAMcAQgyxEQUPpBYAAMOAICCBIAI4iEMxxCgA2AIhAAPHsAQAAIDIGAA8AweoADNPDAA2ARTExjAMBA8IAFAALTAFBQIQAIBgABk4DEDAIGBQHAgIw9hAgIMCgAAGAAOYKIAA+GAGEbAAEAwQCD3aIwHEAAAAAAIAAcAOx4DEQAAwBAAnxpoBAMCPGCACIYDHAQPADwQTOEMkH8RXg6kMACQC2iAQ3gBJoAZIQI2Rgw/4PsBGJ4RAAcMAWKAw4AeAAhg4GEPDgACACMIgAGYAh+PEAeAMHhIwniAwBj4fQYWNvITIwDHAW6c+MDgOQBlGCDAg4/hBxlPO8Y3onv8kDH/584TNp49/vy/NH/z8fue9Xz/O+//Pz/78eT/359/zv+P9P9///7/f8/+3/9/fv79/z/4////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////P/w/APiRv+f////////////////////////////////////////////////////////////////////////////////////////////////+/////59//x8AwOX////////z////////P//f///x/cD/////AYD/////////////D/z///8f/P//////////z////4D//wf+//////z///f//x/g/4///QEAAPj///////////////////////////////////////////////////////+L//////f/////////////////////x/9/AAAAAAD4A/4DAMAP/+8GgPv/+/8fAAAAAPD/HwA+/v/7AwAAAP+z/wHA////////7/////////j/x/////8PAOD///x//Qfg9/+/p///////v///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8fv//////////////////////////////+//////////WBv+///9/3/wg0vwB//v/////3/4/3/A/4M/8P9ngEcA/wWA////////////////f/////8PBgQAAAcAIG4AeA7gAACPA/DzAfj/+yF+8J+xA2T/GP/8////////h/////////////////////////////////////////////////////////////////////3//////////////////////////////////////////////////////////////////////////////////////////////////wP/7z/M////f/7///////////////////////////////////////////////////////////////////////////////////////////+v//85AB+8A8cfnweCxxD+3///AcAgYQAACDlw+Qc/CT7Y/////////////////////f////7//3Hu////////////////z//+////////////////////wQf0OmJYPPA/gAAQJnke/////////////////3/+/+z////////////h////////fw==', 'fwD4////////////////////////////////////////////////////////////////////////////////P3nAPwHw/x8+HPzAjwEAA/zAE3gAsBkCBDAAAADweIDBEAgCAARMGAAAAAAAAEDA4AEAAQKAAQAGAgMAAAAAkAEAA8BgGAAABAAAMgAwBiDQYQAgAAAEwAxAAAYQAAEAABAPABDMAAAFRgAAiEEAAMAzABAAAEAgAAwAeACAAQAAAEAAAIAGDwAAgAfAAQTAcAAIYAAAAAAAAQAAAAAYQAAEAA4DgBEAAAMAAAAAAAAAAAwGDGAAAAAADAAAAIAAAAAABgAAAAAAABwOADgAAPAAsIEDAHDDAA5ICCAAABgOAABgwAAAXAAAEAEEFwIAAACAARgAAACAHgAAAAAxARABiEBIAAAMAADAEACAAQDYBwHAAQAAgAEAwADAAQAEAzAABAAAAAABAAAAABgACAAAAAAQAAwCAByAAAAMCAAAAAAPAECCgAAKACAAABIPgAOAHyAwAQAoAAAAYACAAQAAAAA8OGBoAAAABgCIgAEIYAAAAAAAAMAAAIBBAMAAAAwAAAACACAABAAw4ABgAAAAAAAB2BMAAgAGAAAAAIDgAeDAAPAAgAACgAEAMAAAOAYAAwjH4IAAACAwAAAE+AAAAQACAAAAnAEeAIAAAAhCAEMgAAAADwDgAACIQQAAI0QIADA8PWAOgDsAAQCAAAd4AgQAA+gBMAz82Tl+/uH35//Px/////////////////////////////////////////////////////////////////////////////////////////8f6///////////vx/4/5nvA/4/Dz/H/xdMAAD8///////3/78AyAAcwAMKwOG//wH4//3/////////////////////////////8P///////wf/Zhj+fwjH/w8AcEAAAPA3BYT/5//////////////////////////n/////////////wPgB3f/hQAAAP7/fX/g//////8XyAEAgPz/3/8/'];
 import {anatomy5165} from '../anatomy5165.js';
 // Rear skull and neck from Boardwalk's hm08 surface (CC0).
 export async function scalp(T,man,far,spec,signal,hat,jacket){
@@ -17,10 +17,87 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
  g.setIndex(ids);man.geometry=g;
 
  const skull=Uint8Array.from(atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPzz/////wMAAAAAADwA////////////P/M7/8//////P///DwA4AAD///8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAnAAAAAAAAAAAAAMADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAwAAAAAAAAAAAAAAAAAAAAANHwAAAABAAPAAMAA8PwAAAAAAAM7///8AAAAAAAAA/P///z8AAAAAAAgAAMD/AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/8/////wAAAAAAAA/A////////////z/zN//P/////z///A0ADAPD///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAALABAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMAAAAAAAAAAAAAAAAAAAAADi8AAAAAAACwAPAAPD8AAAAAABA8///PwAAAAAAAMD/////AwAAAAAQAAAA/w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAA'),c=>c.charCodeAt(0));
- const face=far?[3498, 3445, 3412, 3313, 3377, 3482, 3359, 3469, 3358, 3341, 5462, 5895, 2878, 2843, 2695, 2631, 2470, 2578, 2462, 2363, 2210, 2248, 2247, 2166, 2157, 2053, 2024, 2102, 2109, 2046, 2135, 2202, 2295, 5484, 2613, 2650, 2736, 2948, 3021, 3165, 3413, 3430]:[15212, 15211, 15038, 14978, 14754, 15092, 14759, 14928, 15196, 15171, 15115, 14800, 14784, 14509, 14259, 14271, 14041, 24964, 13456, 27672, 12674, 12571, 12356, 12014, 11905, 11685, 11512, 11343, 10967, 27693, 11056, 10654, 10223, 10151, 9839, 9749, 9998, 9836, 10135, 9829, 9441, 9297, 9088, 9022, 9070, 9060, 8996, 8795, 8971, 8869, 8764, 9048, 9033, 9357, 9379, 9710, 9897, 10156, 10506, 25078, 11177, 11596, 11758, 12047, 12251, 29006, 25014, 25015, 13351, 30584, 13838, 14080, 29728, 14525, 14899, 14972, 15147, 15135, 15237, 24100];
+ // The source cut goes through a fused lock on one brow. Reconstruct the
+ // missing half using the intact scan across the nose meridian, carrying
+ // the original UVs, weights and tangents to every crossing of the plane.
+ const [pairs,panel,face,join]=(far?['dg12Dc4UzhRUDVQNAw0DDZoNmg0gDSANMg0yDfEM8QwxDTEN1gzWDI4Njg2eDZ4N8gzyDJgNmA1oDWgNdQ11DYIMggzqDOoMaQ1pDesM6ww0DTQN3AzcDD0MPQxeFV4VZg1mDaoNqg04DTgNVQ1VDUELQQuGC4YLZgtmCzYMNgyVDJUM0wvTC3QLdAsCDQINSwxLDB8NHw2NDY0NswyzDEkMSQxWFVYV5AvkC1ALUAsWCxYL5ArkChYLpQrkCqUKyArICnkYeRhvDG8MGQwZDK0MrQzoDOgMngueC1MMUwwBDAEMXgteC1gLWAvZDNkMyAqlCj4LPgsHFwcXFgt0ChsLGwsNDQ0NFguHChsLhwptC20LDwwPDAAMAAwKCwoLZwtnCxkLGQvNC80LXQxdDPQL9AtfFV8V9Qv1CwsLCwsaCxoLpwqnCrQKtAqEC4QLYBVgFfsK+wr8CvwK1grWCrQKkAqnCpAKpwqfCrQKzQqwCloKsAqwCrAKRQq7CrsKgwuDC7wKvArWCp8KuwpFCr0KvQrtCu0K/ApMCtYKTAq7Cj8KvgpACr4KvgruCu4K7gpACu4KTAqhC6ELPAw8DA4MDgzzC/MLowyjDH0MfQw3DTcNSgxKDO4L7gsyCzIL9gr2CsgKeArICm8KiwqLCosKQgqLCs0KDwvNCg8LDwuKCooKDgsOCx4LHgslCyULcQtxC/8L/wuiDKIMYQthC2ILYgt1C3ULQgtCCwELAQu6C7oLuQu5C9IL0gszCzML9wr3CrkKuQrJCskKygrKCsoKeQrKCpsKAQuZCooKmQowCzALYAtgC18LXwsuCy4Lugq6CroKmwqLCpoK9Ar0CgkLCQu/Cr8KAgsCCwILbgoCC5oKwArACsAKmwrACnMK9Qr1CvUKbgr1CnMKHg0eDQ==', 'AAABAAIAAAACAAMABAAFAAYABwAIAAkABgAKAAQAAgALAAoADAACAAoACgAGAAwAAgABAAsABQAEAA0ADgAPABAADgAQABEAEgATABQAFQAWABcAFAAYABkAEgAZAAAAFAATABoAGgAVABsAFAAZABIAGgAYABQAGgAbABgAHAAdAB4AHwAgAB0AIQAdACIAIwAfACQAJAAQAA8AJAAPACMADAADAAIAJQAmACcAKAApACoAKwAsAC0ALQAsAC4ALQAuAC8ALQAwADEAMgAzADQAJQA0ADUAJQA1AAgAHQA2AB4ANwAgADUACAA1AAkANQA0ADcANwA0ADMANwAzADYAOAAoACoAOAAqACsAOQArAC0ALQAxADkAMQAeADoAOgAeADYAOAA6ADMAMgA0ACcAJwA0ACUAJwA7ACgAKAAyACcAMgAoADgAOQA4ACsAOQAxADoAMwAyADgAOgA4ADkAHwAhACQAIAAJADUAIQAfAB0ACQAjAAcAHwAJACAAIwAJAB8APAAwAC0APAAtAC8ALAArAD0APQArACoAPgAqACkAKQAoADsALgAsAD8AQAAsAD0APQAqAD4AOwBBACkALABCAD8AQABDAEIAQABCACwARABFAEYARwBIAEkAFwBKAEsASgBMAE0ARQBEAE4ASABHAEQATwBQAFEAUQBQAFIAUwBKAE0AVABOAEQAVQBEAEcAVgBPAFcAVwBPAFEAUgBYAFkAUgBZAFEAUQBZAFoAWABSAFsAXABdAF4AXwBdAGAAYQBTAE0AVQBUAEQAYgBXAFEAYgBRAFoAXwBjAF4AXwBeAF0AZABUAGUAZgBWAFcAZgBXAGcAZwBXAGIAXwBoAGMAaQBqAGsAaQBrAGwAbABrAG0AbQBrAFYAbQBWAGYASABEAG4AbgBEAEYAbwBwAHEAGgAWABUAcgAWABoAcwB0ABEAdQAQACQAdQAkACEAdgB1ACEAdwAcAB4AdwAeAHgAMAB4ADEAeQAwAHoAewB8AH0AfgB/AHsAfgB7AH0AgACBAIIAgQCDAIIAgwCBAEkAgwBJAEgAgwBIAIQAhABIAG4AhQBvAIYAhgB0AHMAcwARABAAcwAQAHUAhwB2ACIAIgB2ACEAiACJAIoAiwCAAIIAjACEAG4AhQBwAG8AjQCFAIYAjQCGAHMAcwB1AI4AjgB1AHYAiACKAI8AjwCQAJEAkACSAJEAkwCUAJUAiwCWAJcAiwCXAIAAggCDAJgAmACDAIQAmQCEAIwAbgBGAIwAjQBzAI4AjgB2AJoAmgB2AIcAmQCIAJsAiACPAJsAmwCPAJEAnACTAJUAnACVAJ0AfAB7AJ4AnwCLAIIAnwCCAKAAoACCAJgAmACEAJkAoQCbAJEAogCjAKQAmwCgAJgAmACZAJsApQCmAKcAowCiAKgAowCoAKkAnwCgAKEAoACbAKEApQCcAJ0ApQCdAKYAqAClAKcAqACnAKoAjgCaAI0AHAAiAB0AGQABAAAAFgBMABcAFwBMAEoAFQAXAEsAqwBBADsAUAB/AFIAZQBUAFUAfwB+AFsAfwBbAFIAMAA8AHoAFQBLABsAJgCrACcAMQB4AB4AqACqAKkANgAdACAANwA2ACAAJwCrADsAMwA6ADYA', 'AQALAAoABAANACUAJgCrAEEAKQA+AD0AQADvAOwA6QDqANUA7QBXAdIA0QC5ALAAtgC3AK0AxQDEAMcA9wD2AP8ACQEIAV0AUwBKAEsAGwAYABkA', 'ACkqKWsqKWprKShqKGlqKGhpKCdoJ2doJ2ZnJyZmJmVmJmRlJmNkJiVjJWJjJWFiJSRhJGBhJF9gJCNfI15fIyJeIl1eIlxdIiFcIVtcISBbIFpbIFlaIB9ZH1hZH1dYHx5XHlZXHlVWHlRVHh1UHVNUHVJTHRxSHFFSHFBRHBtQG09QG05PGxpOGk1OGhlNGUxNGUtMGRhLGBdLF0pLFxZKFklKFkhJFkdIFhVHFRRHFEZHFEVGFERFFBNEExJEEkNEEkJDEkFCEkBBEj9AEhE/ERA/ED4/EA8+Dw4+Dj0+Djw9Dg08DQw8DDs8DDo7DAs6Cwo6Cjk6Cgk5CQg5CDg5CDc4CDY3CDU2CDQ1CAc0BwY0BjM0BjIzBjEyBgUxBQQxBDAxBC8wBC4vBAMuAy0uAwItAgEtASwtASssAQArACor']:['yDfINwc3BzeTN5M3kTqROiReJF4mOiY6wznDOZQ4lDhDO0M7CzsLO885zznIOcg5tDi0OFA6UDpcO1w7pTmlOaM5ozmmOaY58zrzOh47HjtqO2o7DzsPOxA7EDu+Or46aztrO4I6gjrvOe85ojmiOfQ69DoxOTE5MjgyOIU4hTgXOxc7bDtsO+U55TnmOeY5xDnEOXI4cjgcOBw4GzgbOHs5ezlBOEE46zfrN9E20TbMN8w3pTalNlRrVGsANwA3IHQgdKA6oDorOys7HzsfO4U7hTuAOoA6UTlROf82/zacOJw4qDmoOZY4lji9OL04+Tn5OTM6Mzp8Onw6CjoKOvox+jGYMpgySTJJMmMzYzM/Mz8zwDHAMQY1BjW2drZ2uDO4M5U4lTgCNwI3wDfAN+Q25Db5N/k3xzfHN5I3kjcROBE4YzljObU4tThkOWQ5pzmnObh2uHbmOOY4uXa5dn03fTfkOOQ41zfXN3E2cTYVNhU22DXYNYRhhGEVNBU0PzI/MpY0ljQZMRkxzy/PL5kwmTDpLuku1y/XL9wv3C/VMNUwDjEOMdYw1jAiMCIwRXRFdCkxKTHEMcQxVTJVMvg0+DRRNFE05DTkNEw2TDZBNkE2GjcaN0w4TDjnM+cz3zLfMgszCzPmM+YzKzUrNXI1cjX3Nfc1EjgSODU3NTf4Nfg1UDRQNPoy+jK7M7szsjGyMRoxGjGAMYAxjDGMMdUx1TG6M7ozOTc5Nzg3ODcZNxk35TjlOOox6jGxMbExDzEPMYExgTHpMekx6DHoMaw2rDaHNYc14zXjNX01fTX6N/o33C/0Ltcv9C7ZLtkukTCRMJIwkjBkMWQxGGwYbJA0kDSFYYVhwDnAOekuFS7pLlku6S70LtkuWS4VbBVsqDCoMKkwqTCCMYIxvze/N8Mvwy9DMEMwQzDuLsMv7i7DL4Euwy/qLtku6i4VbOouGzEbMUQwRDDEL8QvDjYONqxhrGGxNLE05TXlNZsymzLIM8gzhDOEMxgyGDIHMgcyPzE/MTQyNDJnMGcwtDG0MU8wTzCnMKcwLC8sLyQvJC+lM6UzJzQnNHh3eHdfM18zvGG8YWg0aDTNNM00ZzRnNMw0zDRSM1IzHDEcMfww/DAbMBswLC+gLiQvoC4sL+Quei96L3ov5C7bL9sv5jDmMGJ0YnRhMWExtmG2YYkyiTKIMogyt2G3YbphumGHMocyu2G7YfAx8DETMBMwGjAaMCcvJy8kL/sueS/lLnkveS95L2UuHy/uLR8vHy8fL8ouHy8PL9svDy+KL4ov6zDrMFEwUTB9MX0xfDF8Md0w3TDcMNwwuWG5YV4xXjErMSsxJy/fLicv+y4bMPsuOy87Lzsvly47L8ouii/KLlAwUDB7MXsxWTBZMCxsLGyfL58vny/fLu8v7y8sbL0uny+9LqAvvi6gL6AvoC+bLqAv4C46LzovOi80Ljovli6jL6MvHDAcMF8vMi5fL18vXy9dLzkvMi45Lzkvoy9dL6MvsS4cMLEuHDC9LnkvmS4gMCAwfjB+MBQzFDORNJE0sDSwNCA1IDXkNeQ10DbQNqA1oDXlNuU25jbmNps2mzb9Nv02/jb+Nh03HTe8NLw0bTZtNuE14TWjNKM0zjPOMwUzBTO8M7wzIzIjMjkyOTJxMXExozCjMCEwITDcL1Uu3C81Lnkvji6BL4EvgS/3Lnov9y6dL50vnS/3LgQwBDDjL+MvcjByMEAxQDHNMM0wKDIoMq80rzTiNeI1nTadNp42njZmNmY2nDacNog1iDU9ND00lzKXMiMxIzEGMAYweS/2Lvkv+S86MDow2DDYMAEyATJqM2ozZTVlNbcztzPtMe0xAzEDMSwxLDHCL8IvdS91LwUwBTA1LzUvdS9VLnUvei6dL8MugC+AL4Avwy40LzQvKjAqMK8wrzAKMQoxdjF2MXUydTLvNO80SzRLNOsx6zH7MPswuDC4MMEvwS81L3ouNS/ILn8vwi5/L38vfy+RLjMvMy8zL5EuxS7FLv4v/i9mMGYwgy+DL5gwmDBFL0Uvgi+CL8QuxC7ELqcuxC6RLlcwVzC7MLswRS/ILkUvZXRoL2gvaC+nLo0vjS+OL44vaC9ldK04rTizN7M3TnFOcbhhuGHZNtk24zjjOLd2t3biOOI4fDd8N9A50Dk=', 'AAABAAIAAwAEAAUAAwAFAAYABgAFAAcACAAJAAoACwAMAA0ACwANAA4ADQAMAA8AEAARAAAADwASABMAEwASABQAEwAUABUAEwAVABYAEwAWAA0AFwAYABYAFwAWABUAGQAXABUAFwAZABoAGwAZABQAFAAZABUAGwAUABIAHAARABAAHQAbAB4AGwAdABkAGgAZAB0ABQAdAB8ABQAEACAAIAAEACEACwAOAAgAFgAOAA0AIQAXACAAGgAgABcAGgAdAAUAGgAFACAAFwAhABgADwATAA0ACgALAAgAIgADAAYAIwAkACUAIwAlACYAIgAnACgAKAAnACkAKgArACwALAArAC0ALAAtAC4ALgAvADAAMQAyADMAMwA0ADUANQA0AAMANQADACIANQAiACgAKAApADYANgApADcANgA3ADgAOQA4ACoAOQAqADoAOgAqACwAOgAsAC4AOgAuADsAOgA7ADwAPAA7AD0APgAyADEAMQAzADUAMQA1ACgAPwAoADYAMQAoAD8ANgA4ADkAOQA6ADwAPAA9AD4AOQA+AD8AOQA8AD4APwA+ADEAOQA/ADYAQABBAEIAQwBBAEQARQBBAEAARgBHAEMASABDAEQASQBKAEsATAAlAEsASwAlACQASwAkAEkABwAFAB8ABwAfAE0ATQAfAB4AHgAfAB0AHgAbAE4ATwAeAE4AUAABAAAAUQAAABEAUgBTAFQADAALAFUAVgBSAFcACwAKAFUAWABZAFoAWABaAFsAXABbAF0AXQBeAF8AXwBgAGEAYgBjAGQAZABjAGUAZgBnAGgAZgBoAGkAagBrAGwAbQBAAG4AbgBAAG8AbwBAAEIAcABxAHIAcAByAHMAcwByAHQAdAByAHUAVgB1AHYAUgB2AFMAdwByAHEAeAB5AHoAeQB4AG8AQQB5AEIAQgB5AG8AeQBBAEMAewB8AH0AfQB8AAEAfQABAFAAUQBQAAAAdgB+AFMAdgB1AH8AfwB1AHIAfgB/AIAAgAB/AHIAgAByAHcAfQB6AHsAegCBAHgAfwB+AHYAdgBSAFYAYQBcAF0AYQBdAF8AYQCCAIMAgwCCAIQAhACCAIUAhgBiAGQAZABmAGkAZABpAIYAbABuAIcAhwBuAHgAhwB4AIgAiQCIAIEAcwB0AHUAcwB1AIoAiwCMAI0AigBYAFsAXABzAIoAcABcAGEAcABhAIMAjgCDAIQAjwBiAIYAhwCQAGwAbACQAGoAkQCQAIcAkQCHAIgAkQCIAJIAhgCTAI8AXACKAFsAcwBcAHAAcQBwAIMAiACJAJIAAQB8AJQAfAB7AEcAlAB8AEYAlQBIAJYATACWAJcASgCWAEwASgBMAEsAlAACAAEASABGAEMARgBIAJUAlQCWAEoATwBNAB4AmAACAJQAlQCUAEYAmACVAEoAmACUAJUASQCYAEoAbwB4AG4AmQBnAGYAmQBmAJoAZQBjAJsAnABjAGIAnQCFAJ4AngCFAIIAngCCAGAAYABfAJ8AnwBfAKAAoABfAF4AoQBeAF0AoQBdAFsAoQBbAFoAogBaAFkAowBlAKQAZQCjAKUApABlAJsApACbAKYApwCcAKgAqQCdAJ4AqgCeAGAAqQCeAKoAqgBgAJ8AWgCrAKEArACtAK4ArACuAK8ArACvALAArACwALEAmwCyAKYAsgCbAKcAsgCnALMAswCnAKwAswCsALEAqQCqALQAtAC1AKkAqQC1ALYAqACsAKcAtwAvALgAuQC4ALoAuwC8AL0AuwC9AL4AvwDAAMEAvgC/AMEAvwDCAMAAwgC/AMMAwgDDAMQAxADDAMUAxgDHAMUAxQDHAMQAyADJAMoAywDIALkAuADKALcAywC5AMwAuQC6AM0AzQC6AM4AzwDQANEAvAC7ANEAuwC+AMEAwQDAANIA0gDAANMA0wDAAMIA0wDCANQAwgDEANQA1ADEAMcAxgDVANYAxgDWAMcA1wDGANgA1wDYANkA2gDbANwA3QDeAN8A4ADhAMgA4ADIAMsA4ADLAOIAzQDMALkA4wDkANEA4wDRAOUA5QDRALsAuwDBANIA5gDSANMA5gDTAOcA5wDTANQA5wDUAOgAxwDWAOkA1QDGANcA6gDrAOwA7QDuAO8A7gDwAPEA7gDxANoA7gDaANwA7gDcAPIA8gDcAPMA8gDzAPQA9QDzAN0A3QDfAPUA9gDgAOIA9gDiAPcA+AD5APoA+gD5AOMA+gDjAPsA+wDjAOUA5QC7ANIA/ADoAP0A/QDoANQA/QDUAP4A/gDUAMcA/gDHAOkA/wAAAQEB8gACAe8A8gDvAO4A9ADzAPUAAwEEAfgA+AD6AAUB0gD7AOUA+wDSAOYABgHnAAcBBwHnAOgABwHoAPwABwH8AAgB8gD/AAEB8gABAQIB/wDyAPQACQEDAfgACQH4AAUBCgEGAQcBCgEHAQsBDAENAQ4BDgENAQ8BEAERARIBCQEFARMBEwEFARQBFAH7AOYAFAHmAAYBFQEWARcBFgEVARgBFgEYARkBGQEDARYBFgEDAQkBFgEJARMBFwEWARMBFwETARoBGgETARsBGwETARQBGwEUARwBHAEUAR0BvADRANAA7ADrAB4BHwHYACABvwC+ACEBIQG+AL0AIgG8ACMBIwG8ANAAIwHQACQBJAHQACUBJAElASYBJAEmAScBJwEmASgBKQErACoAKQEqADgAKQE4ADcAKgE3ACkAKgEpACsBKwEpACcALAEmAC0BLQEmACUALgEtAS8BLwEtASUALwElAEwALwFMAJcAMAEvAZcAMAGXADEBMgEwATEBMQGXAJYAMQGWAEgARAAzAUgANAFIADMBMwFEADUBMwE1ATQBNAE1ATYBNwE2AUUAOAFFAG0AOAFtAGsAZwA5AWgAOgFnADsBHgHrADwB2AAfAT0B2AA9AT4B2AA+AT8BPgE9AUABPgFAAUEBQAE9AUIBQAFCAUMBQgE9AR8BQgEfAUQBHwFFAUQBRQEfAUYBRgEgAcUARgHFAMMARgHDAEcBRwHDACEBIQHDAL8ASAEhAb0ASAG9ACIBSQEiASMBIwEkAScBSQEnAUoBSgEnASgBSwEpATcASwE3ACoBTAFNASwBTgEsAS0BTgEtAS4BMAEuAS8BTwEuATABUAEyATQBNAEyATEBNAExAUgAUQE2ATcBOAE3AUUAUgE4AWsAPAHrAFMBVAFAAUMBQwFCAUQBVQFDAUQBVgFEAUUBVwFFAUcBRwFFAUYBVwFHAVgBWAFHASEBSAEiAUkBSQEjAScBWQFJAUoBWQFKAU0BWQFNAUwBTAEsAU4BTgEuAVoBWgEuAU8BWwFPATIBWwEyAVABUAE0ATYBUAE2AVEBUAFRAVwBUQE3AV0BXQE3ATgBXQE4AVIBXQFSAV4BXwFgATkBYAFfAWEBXwFiAWMBQQFAAWQBZAFAAWUBZAFlAWYBZwFlAVQBZwFUAWgBVAFlAUABaQFoAVUBVQFUAUMBVAFVAWgBVgFpAVUBVgFVAUQBVgFFAWoBawFFAVcBbAFXAVgBWAEhAUgBWAFIAW0BSAFJAW0BWQFMAW4BTAFOAW4BbgFOAVoBbgFaAWwBWgFPAW8BbwFPAVsBbwFbAXABWwFQAVwBUQFdAXEBcQFdAV4BYQFyAWABYQFfAWMBYQFjAXMBYQFzAXQBdQF2AXcBeAF5AXcBeAF3AXYBegFnAWgBewF6AWgBewFoAWkBewFpAXwBfAFpAWoBagFpAVYBawFqAUUBawFXAWwBWQFtAUkBbQFZAW4BbAFaAW8BXAFwAVsBXAFRAXEBfQF+AV4BYQF/AYABgQGCAYMBhAF7AXwBhAF8AYUBhQF8AWoBawFsAW8BawFvAXABcAFcAXEBcAFxAX4BfgFxAV4BYQGAAXIBfwGGAYcBgQGDAXkBgQF5AXgBggGBAYgBggGIAYkBiAGBAYoBiwF6AXsBiwF7AYQBiwGEAX0BhQFqAWsBhQFrAXABhQFwAX4BhQF+AYQBhAF+AX0BfwFhAXQBfwF0AYYBfwGIAYABgAGIAYoBiAF/AYcBiAGHAYwBbgFsAVgBbgFYAW0BNQFFADYBRQA1AUEAQQA1AUQANAAEAAMAZABlAGYAmgBmAGUAmgBlAKUAjQGOAasAuAAvAC0AuAAtALoAKwC6AC0AvAAiAb0AuAC5AMoA8ADuAO0A2gCPAdsA3gDbAI8B3QDcANsA8wDcAN0A3gCQAd8A4QDJAMgAzADiAMsA+QDkAOMA5ADPANEAMgFPATABLgAtAC8AQABtAEUApwBjAJwAkQFeAKEApwCbAGMAogCNAasAogCrAFoAxQAgAcYABQH6APsAFAEFAfsABgHmAOcAFAEGAQoBFAEKAR0BIAHYAMYAZwCZADsB2wDeAN0ALgAwADsACgCSAVUAbABrAG0AbABtAG4AXwE5AWcAXwFnADoBXwE6AWIBiAGMAYkBeQBDAHsAegB5AHsARwB7AEMAkwGUAZUBYACCAGEAjQCTAYsAgQCIAHgAkwGVAYsAfABHAEYAogBZAJYBHwEgAUYBoQCrAJEByADKALkA', 'IQAYABYADgAIAAkAlgGiAI0BjgGrAJEBXgCgAJ8AqgC0ALUARQJMAksCQQI2AjcC9QEoA0ICJQMkAzkCLQOgAZ8BpQGtAa8BuAGbAcsBygHJAdUB1AHSAccBxgFOAmECYAJ4AnUCJgNxAogC2gCPAd4A4QDJAMoAtwAvADAAOwA9AD4AMgAzADQABAA=', 'AEdIAEVHRUZHRURGRIdGREOHQ4aHQ0KGQoWGQkGFQUCFQISFQD+EP4OEP4KDPz6CPoGCPoCBPj2APTyAPDuAOzqAOn+AOn5/Ojl+OX1+OTh9OHx9ODd8N3t8NzZ7Nnp7Nnl6NjV5NTR5NHh5NHd4NDN3M3Z3MzJ2MnV2MjF1MXR1MTB0MHN0MHJzMC9yLy5yLi1yLSxyLHFyLHBxLCtwK29wK25vKypuKm1uKiltKShtKGxtKCdsJ2tsJyZrJmprJiVqJWlqJSRpJGhpJCNoI2doIyJnIiFnIWZnISBmIGVmIGRlIGNkIB9jHx5jHh1jHWJjHWFiHWBhHRxgHBtgG19gG15fG11eG1xdGxpcGhlcGVtcGRhbGBdbFxZbFlpbFhVaFRRaFFlaFFhZFBNYExJYEhFYERBYEFdYEFZXEA9WDw5WDlVWDg1VDQxVDAtVC1RVCwpUCglUCVNUCVJTCVFSCVBRCQhQCAdQB09QB05PB01OBwZNBgVNBQRNBExNBEtMBEpLBANKA0lKAwJJAgFJAUhJAQBI']).map((s,i)=>{
+  const bytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  return i===3?bytes:new Uint16Array(bytes.buffer)
+ });
+ const count=pairs.length/2;
+ const mirror=new T.BufferGeometry();
+ const samples=[];
+ const state=buildState(man),q=new T.Vector3();
+ const srcPos=state?.src.attributes.position||p;
+ const bind=new T.BufferAttribute(new Float32Array(count*6),3);
+ for(let j=0;j<count;j++){
+  const l=pairs[j*2],r=pairs[j*2+1],x=srcPos.getX(l);
+  const t=l===r?0:x/(x-srcPos.getX(r));
+  samples.push([l,r,t]);
+  const y=srcPos.getY(l)*(1-t)+srcPos.getY(r)*t;
+  const z=srcPos.getZ(l)*(1-t)+srcPos.getZ(r)*t;
+  bind.setXYZ(j,l===r?x:0,y,z);bind.setXYZ(j+count,l===r?-x:0,y,z)
+ }
+ // Shoulder and upper-arm influence in the scan reached both eyes.
+ // Bind this face and its seam to the head, retaining the authored neck
+ // contribution along the jaw. Centerline weights match on both sides.
+ const neck=id=>{
+  const a=g.attributes.skinIndex,b=g.attributes.skinWeight;
+  for(let k=0;k<4;k++)if(a.getComponent(id,k)===31)return b.getComponent(id,k);
+  return 0
+ };
+ for(const [name,a] of Object.entries(g.attributes)){
+  const {itemSize:n,normalized}=a;
+  const out=new T.BufferAttribute(new a.array.constructor(count*2*n),n,normalized);
+  mirror.setAttribute(name,out);
+  for(let j=0;j<count;j++){
+   const [l,r,t]=samples[j];
+   if(name==='skinIndex'||name==='skinWeight'){
+    const w=neck(l)*(1-t)+neck(r)*t;
+    const x=name==='skinIndex'?32:1-w,y=name==='skinIndex'?31:w;
+    out.setXYZW(j,x,y,0,0);out.setXYZW(j+count,x,y,0,0);
+    continue
+   }
+   for(let d=0;d<n;d++){
+    const direction=name==='tangent'&&(d===0||d===3)||name==='position'&&d===0||name==='normal'&&d===0;
+    const v=a.getComponent(l,d)*(1-t)+a.getComponent(r,d)*t;
+    out.setComponent(j,d,v);out.setComponent(j+count,d,direction?-v:v)
+   }
+  }
+ }
+ const ids2=[];
+ for(let j=0;j<panel.length;j+=3)ids2.push(panel[j],panel[j+1],panel[j+2],count+panel[j+2],count+panel[j+1],count+panel[j]);
+ mirror.setIndex(ids2);
+ const portrait=new T.SkinnedMesh(mirror,man.material);
+ portrait.name='Repaired portrait';portrait.frustumCulled=false;
+ portrait.bind(man.skeleton,man.bindMatrix);
+ // Share the per-wearer material through dye and detail changes.
+ let override;
+ Object.defineProperty(portrait,'material',{configurable:true,get:()=>override??man.material,set:m=>{override=m===man.material?null:m}});
+ man.parent.add(portrait);
+ function refresh(){
+  const {position:pos,normal,tangent}=mirror.attributes;
+  for(let j=0;j<count;j++){
+   const [l,r,t]=samples[j];
+   const x=l===r?p.getX(l):0,y=p.getY(l)*(1-t)+p.getY(r)*t,z=p.getZ(l)*(1-t)+p.getZ(r)*t;
+   pos.setXYZ(j,x,y,z);pos.setXYZ(j+count,-x,y,z);
+   for(const name of ['normal','tangent']){
+    const a=g.attributes[name],b=mirror.attributes[name];if(!a)continue;
+    for(let k=0;k<a.itemSize;k++){
+     let v=a.getComponent(l,k)*(1-t)+a.getComponent(r,k)*t;
+     if(name==='normal'&&k===0&&l!==r)v=0;
+     if(name==='tangent'&&k===3)v=a.getComponent(l,k);
+     b.setComponent(j,k,v);b.setComponent(j+count,k,k===0||k===3?-v:v)
+    }
+   }
+  }
+  pos.needsUpdate=normal.needsUpdate=true;
+  if(tangent)tangent.needsUpdate=true
+ }
+
  const rim=[3468, 3471, 3276, 3277, 2743, 3481, 2335, 2336, 3514, 2342, 2320, 2869, 2872, 2876, 2317, 3512, 3524, 3523, 251, 1530, 1531, 1518, 246, 868, 864, 861, 249, 272, 1520, 266, 265, 1485, 719, 1273, 1272, 1474, 1471, 1469, 1466, 1491, 1492, 736, 735, 737, 812, 1229, 743, 817, 810, 878, 877, 879, 2884, 2885, 2824, 2831, 2764, 3233, 2826, 2758, 2756, 2757, 3488, 3487, 3463, 3466];
  const collar=far?[2221, 1994, 1428, 1059, 1314, 1350, 5534, 5533, 5918, 2712, 2972, 5859, 6093, 4578, 4354, 5268, 3862, 5336, 3229]:[9857, 9807, 9831, 9348, 8997, 8412, 7968, 7303, 7106, 6831, 6707, 7053, 7187, 6754, 25373, 6180, 25589, 25595, 25591, 25593, 27812, 6543, 7477, 30090, 8543, 25326, 25097, 25095, 29013, 25098, 11553, 12032, 12438, 12720, 28823, 24408, 27514, 24405, 24140, 27398, 23951, 23952, 28693, 17400, 17705, 18470, 27244, 18427, 19124, 18918, 18555, 18672, 18196, 23769, 23768, 16805, 16918, 16877, 16697, 16458, 16233, 15489, 14584, 14197];
- const stitch=atob(far?'AClqKWlqKWhpKShoKGdoKGZnKCdmJ2VmJ2RlJ2NkJyZjJmJjJmFiJiVhJWBhJV9gJSRfJF5fJF1eJCNdI1xdI1tcIyJbIlpbIllaIiFZIVhZIVdYIVZXISBWIFVWIB9VH1RVH1NUH1JTHx5SHlFSHh1RHVBRHRxQHE9QHE5PHBtOGxpOGk1OGkxNGhlMGUtMGRhLGBdLF0pLF0lKF0hJF0dIFxZHFhVHFRRHFEZHFEVGFERFFBNEE0NEE0JDE0FCE0BBEz9AExI/EhE/ERA/ED4/EA8+Dz0+Dzw9Dw48Dg08DTs8DTo7DQw6DAs6Czk6Cwo5Cgk5CTg5CTc4CTY3CTU2CTQ1CQg0CAc0BzM0BzIzBzEyBzAxBy8wBwYvBgUvBS4vBS0uBQQtBAMtAwItAiwtAissAiorAgEqAQAqAGsqAGpr':'AFFSAE9RT1BRT05QTpFQTk2RTZCRTUyQTI+QTEuPS0qPSo6PSkmOSY2OSYyNSUiMSIuMSIqLSEeKR0aKRkWKRUSKRImKRIiJREOIQ4eIQ0KHQoaHQkGGQYWGQUCFQISFQIOEQD+DP4KDPz6CPoGCPj2BPYCBPTyAPH+APDt/O35/O31+Ozp9Onx9Ojl8OTh8OHt8OHp7ODd6NzZ6Nnl6Nnh5NjV4NTR4NHd4NHZ3NDN2MzJ2MnV2MnR1MjF0MTB0MHN0MC9zL3JzLy5yLnFyLi1xLSxxLCtxKypxKnBxKilwKShwKCdwJyZwJiVwJSRwJCNwI29wI25vI21uI2xtI2tsI2prIyJqIiFqISBqIGlqIGhpIGdoIGZnIGVmIB9lHx5lHh1lHRxlHBtlG2RlGxpkGmNkGmJjGhliGRhiGBdiFxZiFhViFWFiFWBhFRRgFBNgE19gExJfEhFfERBfEF5fEA9eDw5eDl1eDlxdDltcDlpbDg1aDQxaDFlaDFhZDFdYDAtXCwpXCglXCVZXCVVWCVRVCQhUCFNUCAdTBwZTBgVTBQRTBANTAwJTAgFTAVJTAQBS');
+
  const geo=new T.BufferGeometry(),coords=[],colors=[],bones=[],weights=[],index=[];
  const sm=T.MathUtils.smoothstep;
  const donor=new Map(),stitchIDs=[],seam=new Map();
@@ -80,9 +157,8 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
   }
  }
 
- const state=buildState(man),q=new T.Vector3();
  const cnt=coords.length/3;
- const skin=g.attributes.skinIndex,weight=g.attributes.skinWeight;
+ const skin=mirror.attributes.skinIndex,weight=mirror.attributes.skinWeight;
  const original=state?.src.attributes.position||p;
  const links=new Map();
  function link(a,b){
@@ -92,7 +168,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
  for(const id of face){
   const cid=coords.length/3;
   stitchIDs.push(cid);
-  q.fromBufferAttribute(original,id);coords.push(q.x,q.y,q.z);
+  q.fromBufferAttribute(bind,id);coords.push(q.x,q.y,q.z);
   const cheek=sm(Math.abs(q.x),.038,.068)*(1-sm(Math.abs(q.y-1.52),.007,.045));
   const brow=sm(q.y,1.568,1.598);
   const tone=.965+.071*brow;
@@ -103,7 +179,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
   }
  }
  for(const id of rim)stitchIDs.push(donor.get(id));
- for(let i=0;i<stitch.length;i++)index.push(stitchIDs[stitch.charCodeAt(i)]);
+ for(let i=0;i<join.length;i++)index.push(stitchIDs[join[i]]);
 
  for(let i=0;i<index.length;i+=3)for(let k=0;k<3;k++){
   const a=index[i+k],b=index[i+(k+1)%3];
@@ -128,7 +204,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
     const neck=sm(z,-.008,.009)*(1-sm(a,.057,.074));
     coords.push(x+(insideX-x)*k+soft*neck*.009*s,h+soft*neck*.001,z+(insideZ-z)*k-.008*soft*neck);
     for(let i=0;i<4;i++){
-     bones.push(skin.getComponent(id,i));weights.push(weight.getComponent(id,i));
+     bones.push(g.attributes.skinIndex.getComponent(id,i));weights.push(g.attributes.skinWeight.getComponent(id,i));
     }
     colors.push(.391*line,.071*line,.030*line);
    }
@@ -146,21 +222,48 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
  const head=new T.SkinnedMesh(geo,[mat,wool]);
  head.name='Occipital';head.frustumCulled=false;
  head.bind(man.skeleton,man.bindMatrix);man.parent.add(head);
- // Hide the baked shadow where the swept lock met the left brow.
+ // Feather the painted complexion into the scanned side of the cheek.
+ // In bind space the narrow transition stays registered through sculpting.
+ const soft=new T.BufferAttribute(new Uint8Array(2*count),1,true);
+ const limit=far?.019:.014;
+ for(let i=0;i<count;i++){
+  const x=Math.abs(bind.getX(i)),y=bind.getY(i),z=bind.getZ(i);
+  if(x<.032||y<1.460||y>1.595)continue;
+  let best=limit*limit;
+  for(const j of face){
+   const dx=x-Math.abs(bind.getX(j)),dy=y-bind.getY(j),dz=z-bind.getZ(j);
+   best=Math.min(best,dx*dx+dy*dy+dz*dz)
+  }
+  const guard=sm(x,.032,.057)*sm(y,1.46,1.493)*(1-sm(y,1.546,1.555));
+  const value=guard*(1-sm(Math.sqrt(best),0,limit));
+  soft.setX(i,value);soft.setX(i+count,value)
+ }
+ mirror.setAttribute('joinAlpha',soft);
+ g.setAttribute('joinAlpha',new T.BufferAttribute(new Uint8Array(p.count),1,true));
  const originalMaterial=man.material,skinMat=man.material=originalMaterial.clone();
  const basePatch=originalMaterial.onBeforeCompile;
- const skinTone=new T.Color();
- skinMat.customProgramCacheKey=()=>originalMaterial.customProgramCacheKey()+'/cleanTemple';
+ const skinTone=new T.Color(),browTone=new T.Color();
+ skinMat.customProgramCacheKey=()=>originalMaterial.customProgramCacheKey()+'/contour91';
  skinMat.onBeforeCompile=function(s,r){
   basePatch.call(this,s,r);
-  s.uniforms.browSkin={value:skinTone};
-  s.vertexShader='varying vec3 temple;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n temple=position;');
-  s.fragmentShader='varying vec3 temple;uniform vec3 browSkin;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-  float h=temple.y-1.590;
-  float patch0=smoothstep(.018,.026,-temple.x)*(1.-smoothstep(.067,.074,-temple.x))*smoothstep(.075,.088,temple.z)*smoothstep(.000,.006,h);
-  diffuseColor.rgb=mix(diffuseColor.rgb,browSkin*vec3(1.,1.06,1.06),patch0);
-  float transition=smoothstep(.050,.058,-temple.x)*smoothstep(1.565,1.570,temple.y)*(1.-smoothstep(1.572,1.581,temple.y))*smoothstep(.070,.081,temple.z);
-  diffuseColor.rgb=mix(diffuseColor.rgb,browSkin,transition);
+  s.uniforms.browSkin={value:skinTone};s.uniforms.browFibre={value:browTone};
+  s.vertexShader='attribute float joinAlpha; varying float blendRim; varying vec3 temple;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n blendRim=joinAlpha; temple=position;');
+  s.fragmentShader='varying float blendRim; varying vec3 temple;uniform vec3 browSkin,browFibre;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  float cheek=smoothstep(.038,.068,abs(temple.x))*(1.-smoothstep(.007,.045,abs(temple.y-1.52)));
+  diffuseColor.rgb=mix(diffuseColor.rgb,browSkin*(vec3(.965)-vec3(0.,.255,.255)*cheek),blendRim);
+  // The UV border includes the old face colour in the fine brow hairs.
+  // Recompose that fringe on the wearer's complexion, preserving its grain.
+  float tx=abs(temple.x);
+  if(temple.y>1.565&&temple.y<1.607&&temple.z>.055&&tx>.006&&tx<.071) {
+   vec3 sampleColor=texture2D(map,vMapUv).rgb;
+   float grey=dot(sampleColor,vec3(.28,.62,.10));
+   float coverage=1.-smoothstep(.04,.28,grey);
+   float windowBrow=smoothstep(1.565,1.576,temple.y)*(1.-smoothstep(1.594,1.607,temple.y))
+     *smoothstep(.006,.014,tx)*(1.-smoothstep(.061,.071,tx));
+   float dark=1.-smoothstep(.15,.53,dot(browSkin,vec3(.28,.62,.10)));
+   vec3 blended=mix(browSkin*clamp(grey/.43,.75,1.08),browFibre*clamp(sqrt(grey/.041),.37,1.47),coverage);
+   diffuseColor.rgb=mix(diffuseColor.rgb,blended,windowBrow*dark);
+  }
   float neckPatch=smoothstep(1.365,1.389,temple.y)*(1.-smoothstep(.030,.049,abs(temple.x)))*(1.-smoothstep(1.414,1.442,temple.y));
   diffuseColor.rgb=mix(diffuseColor.rgb,browSkin*vec3(1.035,1.027,1.022),neckPatch*.87);
   if(temple.y>1.390&&temple.y<1.411&&abs(temple.x)<.045&&temple.z>-.004)diffuseColor.rgb=browSkin*vec3(1.02,1.04,1.02);
@@ -169,13 +272,19 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
  function set(spec){
   mat.color.set(/^#[a-f0-9]{6}$/i.test(spec.skinColor)?spec.skinColor:'#F6B691');
   skinTone.copy(mat.color);
+  browTone.set(/^#[a-f0-9]{6}$/i.test(spec.browColor)?spec.browColor:'#522b1e');
   const stamp=state?.version||0;
   if(stamp===head.userData.version)return;
   head.userData.version=stamp;
+  refresh();
   const attr=geo.attributes.position;
   for(let i=0;i<coords.length;i+=3){
    q.fromArray(coords,i);state?.map(q);
    attr.setXYZ(i/3,q.x,q.y,q.z)
+  }
+  for(let i=0;i<face.length;i++){
+   const pt=mirror.attributes.position,j=face[i];
+   attr.setXYZ(stitchIDs[i],pt.getX(j),pt.getY(j),pt.getZ(j))
   }
   attr.needsUpdate=true;geo.computeVertexNormals();
   const n=geo.attributes.normal;
@@ -188,10 +297,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
    n.setXYZ(i,qn.x,qn.y,qn.z)
   }
   for(let i=0;i<face.length;i++){
-   const id=face[i];q.fromBufferAttribute(g.attributes.normal,id);
-   if(original.getX(id)<-.025&&original.getY(id)>1.558){
-    q.set(original.getX(id)*10,(original.getY(id)-1.555)*6,original.getZ(id)*8).normalize()
-   }
+   const id=face[i];q.fromBufferAttribute(mirror.attributes.normal,id);
    n.setXYZ(stitchIDs[i],q.x,q.y,q.z);
   }
   const R=new T.Vector3();
@@ -199,7 +305,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
    const buf=n.clone();
    for(const [id,set]of links){
     const x=coords[3*id],y=coords[3*id+1],z=coords[3*id+2];
-    if(y<1.395||y>1.653||z<.030||id>=cnt&&!(x<-.025&&y>=1.559))continue;
+    if(y<1.395||y>1.653||z<.030||id>=cnt)continue;
     R.fromBufferAttribute(buf,id);
     q.set(0,0,0);
     for(const other of set){
@@ -219,5 +325,5 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
   n.needsUpdate=true
  }
  set(spec);
- return {set,head,dispose(){head.removeFromParent();geo.dispose();mat.dispose();wool.dispose();if(man.material===skinMat)man.material=originalMaterial;skinMat.dispose();if(man.geometry===g)man.geometry=src;releaseGarment(src,g)}}
+ return {set,head,dispose(){portrait.removeFromParent();mirror.dispose();head.removeFromParent();geo.dispose();mat.dispose();wool.dispose();if(man.material===skinMat)man.material=originalMaterial;skinMat.dispose();if(man.geometry===g)man.geometry=src;releaseGarment(src,g)}}
 }

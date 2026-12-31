@@ -447,7 +447,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    for(const button of all('[data-hair] button')){
     const i=+button.value;
     if(i<2)continue;
-    const tied=new URL('./'+active+'/head703-'+i+'.webp',import.meta.url);
+    const tied=new URL('./'+active+'/head703-'+i+'.webp'+(i>=2?'?cut=91':''),import.meta.url);
     button.querySelector('[data-cut]').textContent=labels[i-2];
     button.querySelector('.e70-picture').style.backgroundImage='url("'+tied.href+'")'
    }

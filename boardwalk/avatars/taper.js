@@ -22,8 +22,8 @@ const clippers=`
   float front=smoothstep(37.,75.,z)*smoothstep(1687.,1723.,y);
   p.z-=front*24.;
   p.x-=.12*front*p.x;
-  float hook=smoothstep(1689.,1698.,y)*(1.-smoothstep(1704.,1716.,y));
-  p.y+=hook*(1.-smoothstep(6.,21.,abs(p.x+22.)))*smoothstep(54.,64.,z)*15.;
+  float hook=smoothstep(1689.,1698.,y)*(1.-smoothstep(1706.,1719.,y));
+  p.y+=hook*(1.-smoothstep(6.,21.,abs(p.x+22.)))*smoothstep(54.,64.,z)*19.;
   p.y-=smoothstep(1703.,1795.,y)*(22.+smoothstep(-112.,-55.,z)*10.);
   point=p*.001;
  }
@@ -42,8 +42,9 @@ const taperShader=`
   float back=(1.-smoothstep(-45.,-23.,z))*smoothstep(1550.,1584.,y);
   float overlap=max(ear,back);
   if(overlap<.001)return c;
-  float y0=1658.-48.*smoothstep(32.,88.,-z)-.011*pow(max(0.,z+11.),2.);
-  float cut=clamp((y-y0)*.020+.04,0.,1.);
+  float y0=1647.-46.*smoothstep(32.,88.,-z)-.028*pow(max(0.,z+9.),2.);
+  y0-=3.*smoothstep(9.,47.,-z);
+  float cut=clamp((y-y0)*.027+.04,0.,1.);
   vec3 stock=texture2D(map,vMapUv).rgb;
   float pigment=max(1.-smoothstep(.125,.39,dot(stock,vec3(.3,.6,.1))),back);
   float collar=(1.-smoothstep(1600.,1620.,y))*smoothstep(1575.,1590.,y)*(1.-smoothstep(-31.,-18.,z));
@@ -59,9 +60,31 @@ const taperShader=`
   float broken=.78+.042*sin(1.7*z+.26*y)+.06*cos(1.5*x-.37*y)+.51*fibre;
   float blend=smoothstep(.0,.97,lengthAt)*.90+.10+.069*fibre;
   vec3 under=mix(skin,dye*broken,blend*mix(1.,smoothstep(1584.,1613.,y),back));
-  float feather=1.-smoothstep(y0+31.,y0+68.,y);
+  float feather=1.-smoothstep(y0+24.,y0+58.,y);
   fadeBlend=clamp(feather*overlap*pigment,0.,1.);
-  return mix(c,under,fadeBlend);
+  // The fused body stores dark baked occlusion beneath the original
+  // sideburn. Feather its edge only where the new clip exposes skin.
+  float brow = smoothstep(1615.,1628.,y)*(1.-smoothstep(1667.,1692.,y));
+  float rim = 15.8 + .005*pow(max(0.,y-1653.),2.) + .020*pow(max(0.,1638.-y),2.);
+  float contour = (1.-smoothstep(2.6,9.7,abs(z-rim))) * smoothstep(55.,63.,x);
+  float bridge = brow*contour*(1.-smoothstep(.12,.74,cut));
+  vec3 edgeSkin = mix(vec3(.795,.367,.22),clipSkin.rgb*.925,clipSkin.a);
+  vec3 corrected=mix(c,under,fadeBlend);
+  // Fade at the scan's original top-of-ear junction blends from hair
+  // to scalp to skin. The stock face otherwise leaks color from an
+  // unrelated part of the UV atlas under bright dye and darker skin.
+  float high=smoothstep(1619.,1636.,y)*(1.-smoothstep(1684.,1697.,y));
+  float frontEdge=16.1+.017*pow(max(0.,1636.-y),2.)+.005*pow(max(0.,y-1652.),2.);
+  float margin=high*smoothstep(52.,61.,x)*(1.-smoothstep(3.,11.,abs(z-frontEdge)));
+  float ink=1.-smoothstep(-2.,6.,z-frontEdge);
+  vec3 seam=mix(edgeSkin,under,ink);
+  corrected=mix(corrected,seam,margin*clipSkin.a*.95);
+  float cap=smoothstep(1643.,1652.,y)*(1.-smoothstep(1660.,1669.,y));
+  cap*=smoothstep(67.,74.,x)*(1.-smoothstep(77.,84.,x))*(1.-smoothstep(13.,24.,abs(z+21.)));
+  corrected=mix(corrected,skin,.67*cap*clipSkin.a);
+  vec3 shadow=mix(under,edgeSkin,.5);
+  corrected=mix(corrected,shadow,bridge*.33*clipSkin.a);
+  return mix(corrected,edgeSkin*(.971+.044*fibre),bridge*(.91-.78*clipSkin.a));
  }
 `;
 function hairline(man){
@@ -134,19 +157,19 @@ function sculpt(T,far){
  }
  // A broken, diagonally lifted fringe ending above the brows.
  for(let j=0;j<11;j++){
-  const s=(j-5)/5,x=s*57,z=60-30*s*s,y=1745-14*s*s;
-  const offset=sin(2.2*j)*10,volume=rand()*12,lower=rand()*13;
-  const path=[[x-12,y-11,z-35],[x-12,y+volume,z-11],[x+offset*.68,y+volume-4,z+6],
-   [x+offset*.65+4,y-14,z+12],[x+9+sin(j)*5-7*s,y-24-lower,z+10+rand()*8],[x+8+sin(2*j)*7-9*s,y-29-lower+cos(j*3)*7,z+14+cos(j)*3]];
-  curl(path,10+rand()*3,8+rand()*2,false,.97+rand()*.33);
+  const s=(j-5)/5,x=s*53.5,z=59-33*s*s,y=1744-14*s*s;
+  const offset=sin(2.2*j)*11,volume=rand()*12,lower=rand()*13;
+  const path=[[x-8+5*s,y-13,z-30],[x-7+5*s,y+volume-6*s*s,z-13],[x+offset*.68-4*s,y+volume-4-7*s*s,z+6],
+   [x+offset*.61+4-2*s,y-14,z+12-4*s*s],[x+9+sin(j)*5-7*s,y-24-lower,z+10+rand()*8],[x+8+sin(2*j)*7-6*s,y-22-lower+cos(j*3)*5-5*s*s,z+14+cos(j)*3]];
+  curl(path,10+rand()*3-3*s*s,8+rand()*2-s*s,false,.97+rand()*.33);
   curl(path.map(([x,y,z],i)=>[x+6*sin(.7*i+j),y+6-i*.8,z+5]),3,1.9,false,1.31,true)
  }
  // Feathered bands run forward over the upper sides and crown.
  for(const side of [-1,1])for(let j=0;j<8;j++){
-  const z=28-j*16,k=j/7,y=1735+sin(5*k)*8-21*k**3,a=rand()*9;
-  const x=side*(69-15*k*k);
+  const z=18-j*14,k=j/7,y=1736+sin(5*k)*9-18*k**3,a=rand()*9;
+  const x=side*(61.4-13*k*k);
   const path=[[x*.74,y-9,z-18],[x*.92,y+a,z-6],[x*1.03,y+a*.62,z+16],
-   [x*1.05,y-13,z+19],[x*1.12,y-18-a,z+24]];
+   [x*1.05,y-13,z+19],[x*(.96+.042*sin(j)),y-24-a,z+19]];
   curl(path,11+rand()*3,7+rand()*3,true,1.08+rand()*.35);
   curl(path.slice(1).map(([x,y,z],i)=>[x+3*side,y+3*cos(i),z+3]),2.1,1.7,true,1.37,true)
  }
@@ -166,6 +189,23 @@ function sculpt(T,far){
    [x+7,y-21,z-9],[x+4+sin(j*.61)*13,y-27-11*rand(),z-11]];
   curl(path,11+rand()*4,7.8+rand()*3,true,1.02+rand()*.3);
   curl(path.slice(1).map(([x,y,z],i)=>[x+4*cos(j+i),y-1,z-6]),2.8,1.7,true,1.3,true)
+ }
+ // Shorter sections extend the fade down toward the rim of the ear.
+ for(const side of [-1,1])for(let i=0;i<12;i++){
+  const j=i/11,z=8-94*j,x=side*(60+10*Math.sin(j*4.2)-8*j**3),y=1695-21*j**2;
+  const path=[[x*.73,y-7,z-7],[x*.94,y-8,z+4],[x*1.02,y+1,z+11],
+   [x*1.07,y+14,z+14],[x*(.984+.06*Math.sin(1.79*i)),y+7+Math.sin(i*3.4)*8,z+14]];
+  curl(path,8+rand()*2,5.9+rand(),true,.85+rand()*.27)
+ }
+ for(const side of [-1,1])for(let i=0;i<5;i++){
+  const x=side*(45+4.2*i),y=1744-i*5,z=19-i*5,t=side*2;
+  const path=[[x*.69,y+2,z],[x*.75,y+1,z+13],[x*.87,y-5,z+26],
+   [x*.95,y-17,z+28],[x+t,y-26,z+25],[x+t*1.3,y-40,z+14]];
+  curl(path,9+rand()*2,7+rand()*2,true,1.01+rand()*.22)
+ }
+ for(let i=0;i<6;i++){
+  const x=-24-i*4,trail=6-i*2;
+  curl([[x-4,1735,24],[x-7,1741,49],[x,1735,61],[x+7,1712,68],[x+trail,1700+i*.6,66-i*.6]],10,7,true,1.01+rand()*.12)
  }
  const g=new T.BufferGeometry(),attr=a=>new T.Float32BufferAttribute(a,3);
  g.setAttribute('position',attr(coords));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',attr(color));

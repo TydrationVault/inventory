@@ -6,18 +6,19 @@ const sat=x=>min(1,max(0,x)),ease=x=>(x=sat(x),x*x*(3-2*x)),mix=(a,b,u)=>a+(b-a)
 let fibreMap,uses=0;
 function grain(T){
  if(fibreMap)return fibreMap;
- const w=768,h=256,texels=new Uint8Array(w*h*4);
+ const w=1024,h=256,texels=new Uint8Array(w*h*4);
  let state=23457;
  const rand=()=>(state=Math.imul(1664525,state)+1013904223>>>0,state/4294967296);
- const base=Array.from({length:w},(_,i)=>.59+.41*rand()+.09*sin(i*tau/16)+.067*sin(i*tau/8));
+ // Seeded fibres, grouped into fine locks with independent glints and shadows.
+ const lane=Array.from({length:w},(_,i)=>.39+.62*rand()+.09*cos(93*tau*i/w)+.079*sin(41*tau*i/w)+.035*sin(119*tau*i/w));
  for(let j=0;j<h;j++){
   const t=j/h,a=tau*t;
   for(let i=0;i<w;i++){
    const u=i*tau/w;
-   const x=i+2.6*sin(a+7*u)+1.23*cos(2*a+11*u)+.68*cos(3*a-18*u),k=Math.floor(x);
-   const ridge=sin(25*u+.51*sin(2*a+u));
-   const b=mix(base[(k+w)%w],base[(k+1+w)%w],x-k);
-   const v=b*(.92+.108*sin(11*u+1.6*cos(a+u))+.063*cos(3*a+u*12)+.085*ridge)+(rand()-.5)*.079;
+   const x=i+4.1*sin(a+7*u)+1.8*cos(2*a+11*u)+.75*cos(3*a-19*u);
+   const k=Math.floor(x),d=x-k;
+   const b=mix(lane[(k+w)%w],lane[(k+1+w)%w],d*.62);
+   const v=b*(.975+.145*sin(30*u+.63*cos(a+6*u)+2*a)+.085*cos(51*u-2*a)+.089*sin(21*u+3*a))+(rand()-.5)*.16;
    const p=(j*w+i)*4;
    texels[p]=min(255,255*v);texels[p+1]=min(255,245*v+11*v*v);texels[p+2]=min(255,240*v+16*v*v);texels[p+3]=255
   }
@@ -52,9 +53,13 @@ function groom(T,far,hat,spectacles,pack,variation){
  function knot(v,u,t,shine,swing=0,lag=0,face=0,trail=0){
   const x=v.x,y=v.y;
   const side=1-ease((abs(x)-(variation?130:77))/44);
-  const backLine=pack?272:157;
+  // The loose waves and longer layers need clearance over the
+  // cargo pocket and zip pulls on the widest torsos.
+  const longPack=pack&&variation?.label==='Butterfly cut';
+  const backLine=pack?(longPack?184+122*ease((1392-y)/172):variation?272:306):157;
   const drape=trail*side*ease((1447-y)/89);
-  const z=v.z-drape*max(0,v.z+backLine+5*sin(x*.071)-1.8*cos(y*.08));
+  const start=v.z+(longPack?Math.min(.93,side)*trail*44*ease((1477-y)/103)*(1-ease((1342-y)/130)):0);
+  const z=start-drape*max(0,start+backLine+5*sin(x*.071)-1.8*cos(y*.08));
   po.push(x*.001,y*.001,z*.001);
   pigment.push(shine,shine*(.93+.055*shine),shine*(.91+.082*shine));
   uv.push(u,t);
@@ -77,13 +82,13 @@ function groom(T,far,hat,spectacles,pack,variation){
  }
  const curve=ps=>new T.CatmullRomCurve3(ps.map(p=>V(...p)),false,'catmullrom',.47);
  const roots=seams.map(curve);
- const n=far?42:104,count=far?8:17;
+ const n=far?56:132,count=far?9:18;
  for(let r=0;r<=count;r++){
-  const t=r/count,route=new T.CatmullRomCurve3(roots.map(c=>c.getPoint(t)),false,'catmullrom',.47);
+  const t=.58*r/count+.42*pow(r/count,1.71),route=new T.CatmullRomCurve3(roots.map(c=>c.getPoint(t)),false,'catmullrom',.47);
   for(let j=0;j<=n;j++){
    const a=j/n,side=a>.5?-1:1,b=1-abs(1-2*a);
    const v=route.getPoint(b),h=v.y;
-   v.x=v.x*side+4.7*pow(1-b,3)*(1-t);
+   v.x=v.x*side+2.9*pow(1-b,3)*(1-t);
    const root=ease(t/.076),step=sin(18*tau*a+1.8*sin(8*tau*a)+1.1*t);
    const soft=sin(10*tau*a+sin(t*5)+.4*cos(20*tau*a));
    const tip=1-ease((t-.84)/.16);
@@ -96,9 +101,9 @@ function groom(T,far,hat,spectacles,pack,variation){
    v.z+=frontEdge*(5+1.8*cos(18*a));
    v.y-=frontEdge*(16+2.20*sin(17*a));
    v.x+=2.3*(1-ease(t/.38))*pow(1-b,6);
-   const part=1-ease(b/.083);
+   const part=1-ease(b/.118);
    v.z-=1.35*part*frontEdge;
-   v.y-=3.65*part*(1-ease(t/.5));
+   v.y-=2.4*part*(1-ease(t/.5));
    v.y+=1.42*cos(18*a)*(1-ease(t/.27));
    if(v.y<1490&&v.z<-17)v.z+=19*ease((1490-v.y)/37);
    v.y+=1.4*sin(7*tau*a+3*t)+.82*sin(23*tau*a+1.7*t);
@@ -117,8 +122,14 @@ function groom(T,far,hat,spectacles,pack,variation){
     v.y=mix(v.y,tieY+(v.y-(knit?1581:1600))*.68,rear*.52)
    }
    if(variation?.comb)variation.comb(v,a,t,covered,knit);
-   const shade=(.80+.27*root)*(.83+.38*tip)*(.975+.087*step+.10*soft);
-   knot(v,1.63*a+.006*sin(6*t+8*tau*a),.97*t,shade)
+   if(!covered){
+    const edge=1-ease(t/.125),brow=1-ease((b-.16)/.174);
+    v.z+=edge*brow*(2.4+1.7*part);
+    v.y+=edge*brow*(4.7+.45*sin(tau*a*9));
+    v.y-=(1-ease(t/.048))*brow*1.1;
+   }
+   const shade=(.87+.28*root)*(.87+.31*tip)*(.99+.083*step+.106*soft);
+   knot(v,2*a+.006*sin(6*t+8*tau*a),.97*t,shade)
   }
   strip(0,r,n)
  }
@@ -192,54 +203,58 @@ function groom(T,far,hat,spectacles,pack,variation){
   }
  }
  const shift=tieY-1621;
- // The narrow locks around the temples end in separate, wispy tips.
+ // Loose, asymmetric tendrils take root at the temples. The central
+ // forehead stays open. Taper each hair from inside the swept crown.
  if(!variation?.parted)for(const s of [-1,1]){
-  const side=s===1?1:0,sideways=spectacles?17:0;
-  const strand=[
-   [1,1613,91],[16,1618,105],[44,1604,107],[66,1577,97],[78+sideways,1551,88],
-   [88+sideways,1518,76],[90+sideways,1492,68],[84+sideways,1468,74],[77+sideways,1449,81],
-   [72+sideways,1419,80],[85+sideways,1404,71]
-  ].map(([x,y,z],i)=>[s*(x+2.7*sin(i*.68+s)),y-(side?0:1.54*i),z+side*2.6]);
-  if(covered){
-   const top=knit?1583:1613;
-   const line=[[63,top+6,56],[75,top-3,73],[80,top-19,83],[84,top-31,84],[86,1537,83],[89,1516,75]];
-   for(let i=0;i<6;i++){
-    const [x,y,z]=line[i],q=ease(i/3);
-    strand[i]=[s*(x+sideways*q),y-(1-q)*10,z]
-   }
-  }
-  ribbon(strand,covered?[4,13,12,11,9,6,5,4,3,1.5,.11]:[11,20,16,12,9,6,5,4,3,1.5,.11],.47,.52+s,{face:true,twist:.53,tint:1.16,rows:30});
-  if(!far){
-   const wisp=strand.map(([x,y,z],i)=>[x+s*(6*sin(.89*i)+2.5),y+(i>7?12:-3),z+sin(i*.7)*3+3]);
-   ribbon(wisp,[3,9,6,5,4,3,1.4,1.2,.8,.35,.08],.42,.33+s,{face:true,tint:1.29,sides:7});
-   const lock=[[23,1621,86],[50,1619,90],[79,1592,83],[94,1567,62],[96,1532,47],[88,1504,46],[91,1485,58]];
-   if(covered)lock.splice(0,3,[74,lift+42,49],[84,lift+21,58],[91,lift+7,60]);
-   ribbon(lock.map(([x,y,z])=>[x*s,y,z]),[3,15,11,9,6,3,.14],.64,1.2-s,{face:true,twist:1.1,tint:1.14,sides:8});
-   // Soft perimeter pieces leave a few strands clear of the tied section.
-   const stray=strand.map(([x,y,z],i)=>[x+s*(5*sin(i*.73)-10*ease((i-4)/5)),y-4,z+8*cos(i*.72)]);
-   ribbon(stray,[1,2.1,1.7,1.5,1.4,.99,.91,.6,.5,.25,.05],.61,.09*s,{face:true,sides:5,rows:18,tint:1.27});
-   if(!covered){
-    const crown=[[2,1612,90],[20,1618,100],[43,1622,88],[68,1612,69],[95,1601,21],[99,1615,-26],[81,1625,-77],[50,1627,-115],[22,1625,-128]];
-    ribbon(crown.map(([x,y,z],i)=>[x*s,y+side*sin(i*.6)*4,z]),[1,8,12,12,10,10,8,7,.5],.3,.12*s,{axis:[0,1,0],twist:.42,sides:8,tint:1.07})
+  const outer=s>0,space=spectacles?14:0;
+  const guides=[
+   [[42,1621,77],[52,1613,92],[67,1592,89],[77,1572,75],
+    [85,1551,65],[85,1533,64],[74,1517,72],[76,1498,79],
+    [88,1478,75],[88,1458,65],[79,1441,61],[82,1424,66]],
+   [[61,1600,66],[78,1589,70],[84,1576,64],[89,1553,51],
+    [87,1534,46],[83,1519,52],[89,1501,54],[94,1494,46]],
+   [[79,1573,37],[91,1558,38],[94,1545,32],[91,1532,30],
+    [94,1518,36],[92,1509,39]]
+  ];
+  for(let j=0;j<(far?1:guides.length);j++){
+   const pts=guides[j].map(([x,y,z],k)=>{
+    if(covered&&k<4){
+     const a=ease(k/3);
+     y=mix(knit?1571:1598,y,a);z=mix(j?33:52,z,a);
+     x=mix(65+j*7,x,a)
+    }
+    const t=k/(guides[j].length-1);
+    return [s*(x+space*ease(k/3)+s*sin(k*.78)*2.3),y+(outer?9:-16)*t,z+(outer?-2:4)*sin(k*.56)+s*1.2]
+   });
+   const w=[.14,3,5,4.6,3.7,3.2,2.6,2.4,1.9,1.2,.61,.04];
+   ribbon(pts,w.map(x=>x*(far?1.56:j===1?.82:j===2?.61:1)),.58,.51*s+j,{face:true,sides:6,twist:.84,tint:1.06+.13*j,rows:27-j*6});
+   if(far)continue;
+   for(let i=0;i<(j===0?3:1);i++){
+    const a=i*2.32+j+s*.41;
+    const path=pts.map(([x,y,z],k)=>{
+     const t=k/(pts.length-1),wave=sin(a+6.9*t);
+     return [x+s*(5.5*wave-1.6*i),y+t*11*cos(1.13*a)+sin(.77*k)*3,z+5*cos(a+8.4*t)+t*4]
+    });
+    ribbon(path,[.1,1.4,1.21,.89,.73,.62,.4,.05],.55,.73*i-s*.18,{face:true,tint:1.1+.17*sin(a),sides:4,rows:22-j*5})
    }
   }
  }
  if(variation){variation({ribbon,far,covered,knit,tieY,shift,pack,spectacles})}else{
  const main=[
-  [0,1615,-107],[0,1644,-150],[2,1674,-179],[4,1674,-204],[-1,1643,-233],[-4,1587,-234],
-  [2,1538,-204],[8,1484,-188],[2,1434,-205],[-6,1391,-205],[2,1352,-180],[6,1315,-155],[3,1278,-168],[-8,1242,-178],[-7,1212,-159]
+  [0,1615,-107],[0,1644,-150],[2,1665,-164],[4,1659,-186],[-1,1630,-201],[-4,1587,-204],
+  [2,1538,-198],[8,1484,-179],[2,1434,-205],[-6,1391,-205],[2,1352,-180],[6,1315,-155],[3,1278,-168],[-8,1242,-178],[-7,1212,-159]
  ];
- const total=far?6:11;
+ const total=far?8:19;
  for(let i=0;i<total;i++){
   const seed=i*2.399+.32,loose=i/total,spread=Math.sqrt((i+.8)/total);
   const turn=sin(7.7*seed);
   const points=main.map(([x,y,z],j)=>{
-   const t=j/(main.length-1),free=ease(t*4);
-   const phase=seed+.43*sin(t*7-.45)+1.12*t;
-   const radius=(17+24*free+5*sin(16*t+.7))*spread*(1-.27*t);
-   x+=radius*sin(phase)+15*free*sin(13*t+seed)+turn*18*t;
-   y+=radius*cos(phase)*cos(1.38*free)+free*(7*sin(13*t+.65*seed)+pow(t,1.62)*40*(1+turn));
-   z-=radius*cos(phase)*sin(1.66*free)+14*free*sin(16*t+seed)-9*t;
+   const t=j/(main.length-1),free=ease((t-.045)*4.26);
+   const phase=seed+.56*sin(t*7-.45)+1.64*t;
+   const radius=(13+50*free+8*sin(16*t+.7))*spread*(1-.22*t);
+   x+=radius*sin(phase)+free*mix(9,17,t)*sin(17*t+seed)+turn*21*t;
+   y+=radius*cos(phase)*cos(1.38*free)+free*(5*sin(13*t+.65*seed)+t*t*(27+47*turn));
+   z-=radius*cos(phase)*sin(1.66*free)+free*mix(8,18,t)*sin(16*t+seed)-8*t;
    y+=shift*(1-.46*t);
    z-=pack?103*ease((t-.22)/.35):0;
    if(covered){
@@ -247,26 +262,29 @@ function groom(T,far,hat,spectacles,pack,variation){
     if(j<lowY.length)y=mix(y,lowY[j]+(y-main[j][1]-shift*(1-.46*t))*.33,1-ease((t-.23)/.27));
     const lowZ=[-100,-125,-153,-182,-201,-198,-190,-182];
     if(j<lowZ.length)z=mix(z,lowZ[j]+(z-main[j][2])*.58,1-ease((t-.25)/.28));
-    z+=ease((t-.12)/.38)*13;
+    // Let the lower waves fold outward at a low tie. Keep the tips
+    // clear of the shoulder blades even when the beanie is pulled low.
+    y+=(knit?57:15)*ease((t-.43)/.57);
+    z+=ease((t-.12)/.38)*5;
    }
    return [x,y,z]
   });
   const heft=far?1.38:1;
-  ribbon(points,[15,20,23,26,26,25,25,26,25,23,22,19,14,7,.2].map(w=>w*heft*(1+.09*turn)),.66,seed,
-   {fly:true,twist:1.09,tint:.91+.34*loose+.17*turn,sides:8,rows:33})
+  ribbon(points,[12,16,24,25,25,22,23,24,22,21,20,16,11,5,.13].map(w=>w*heft*(1+.09*turn)),.66,seed,
+   {fly:true,twist:1.09,tint:.91+.34*loose+.17*turn,sides:7,rows:47})
  }
- if(!far&&!covered)for(let l=0;l<6;l++){
+ if(!far&&!covered)for(let l=0;l<10;l++){
   const phase=l*2.39996,sign=l%2?1:-1;
   const knots=main.map(([x,y,z],j)=>{
    const t=j/(main.length-1),free=ease(t/.25);
-   x+=sign*cos(phase+t*6)*mix(16,52,free)*(1-.32*t)+sign*12*sin(15*t+phase);
+   x+=sign*cos(phase+t*6)*mix(14,65,free)*(1-.32*t)+sign*9*sin(15*t+phase);
    y+=shift*(1-.52*t)+12*cos(phase)*(1-free)+t*t*(40+27*cos(phase));
-   z+=-free*(37*sin(t*6+phase)+14*sin(t*13+phase))+9*t;
+   z+=-free*(51*sin(t*6+phase)+14*sin(t*13+phase))+9*t;
    if(pack)z-=102*ease((t-.23)/.38);
 
    return [x,y,z]
   });
-  ribbon(knots,[1,2,1,1.5,2.4,2.0,2.2,1.8,1.7,1.5,1.2,1,.8,.48,.08],.47,phase,{fly:true,twist:1.32,tint:1.28,sides:5,rows:31})
+  ribbon(knots,[1,2,1,1.5,2.4,2.0,2.2,1.8,1.7,1.5,1.2,1,.8,.48,.08],.47,phase,{fly:true,twist:1.32,tint:1.28,sides:4,rows:45})
  }
  for(let l=0;l<(far?1:3);l++){
   const knots=[];
@@ -277,7 +295,39 @@ function groom(T,far,hat,spectacles,pack,variation){
   ribbon(knots,[6,8,7,6,6,8,7],1.08,.29*l,{tint:.69+.18*l,rows:24,sides:7,axis:[0,0,1]})
  }
  }
+ // Rooted wisps follow local comb lines. Each one begins just below
+ // the denser roots and tapers as it meets the swept lengths.
+ if(!far&&!covered){
+  let seed=18731;
+  const rand=()=>(seed=Math.imul(seed,1664525)+1013904223>>>0,seed/4294967296);
+  function across(row,a){
+   const t=(a+n)%n,i=Math.floor(t);
+   const at=j=>V().fromArray(po,3*(row*(n+1)+j)).multiplyScalar(1000);
+   return at(i).lerp(at(i+1),t-i)
+  }
+  for(let i=0;i<136;i++){
+   const s=i%2?1:-1,at=s*rand()*n*.219;
+   const k=rand(),drift=.47+2.45*rand(),lean=rand()-.5;
+   const points=[];
+   for(let j=0;j<6;j++){
+    const t=j/5;
+    const q=across(j,at+s*(drift*sin(PI*t)+lean*t));
+    const outward=V(q.x,q.y-1568,q.z+8).normalize();
+    q.addScaledVector(outward,.21+(1+3*k)*sin(PI*t)-2*t*t);
+    if(j===0){q.y-=1.55+3.3*k;q.x+=s*(2.7*lean-.59);q.z+=1.6}
+    points.push(q.toArray())
+   }
+   const d=.145+.28*rand();
+   ribbon(points,[.032,d,d*1.07,d*.85,d*.42,.02],.55,11*k,{rows:7,sides:3,axis:[1,.32,.06],tint:.82+.68*rand()})
+  }
+ }
  const g=new T.BufferGeometry();
+ const veil=new Float32Array(po.length/3);
+ if(!covered)for(let r=0;r<=3;r++)for(let j=0;j<=n;j++){
+  const a=j/n,b=1-abs(1-2*a);
+  veil[r*(n+1)+j]=max(0,1-r*(far?1:.91))*(1-ease((b-.196)/.069));
+ }
+ g.setAttribute('vellus',new T.BufferAttribute(veil,1));
  for(const [name,a,n] of [['position',po,3],['uv',uv,2],['color',pigment,3]])g.setAttribute(name,new T.Float32BufferAttribute(a,n));
  g.setIndex(idx);g.computeVertexNormals();
  const normal=g.attributes.normal,a=V(),b=V();
@@ -299,26 +349,31 @@ export function ponytail(T,anchor,group,far,{hat,glasses,back,profile}={},variat
   entry={geometry:groom(T,far,hat,!!glasses,!!back,variation),users:0};cache.set(key,entry)
  }
  entry.users++;
- const g=entry.geometry,mat=new T.MeshStandardMaterial({map:grain(T),side:T.DoubleSide,vertexColors:true,roughness:.51});
+ const map=grain(T);
+ const g=entry.geometry,mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,vertexColors:true,roughness:.79,bumpMap:far?null:map,bumpScale:.00031});
  uses++;
+ const skin=new T.Color();
  mat.onBeforeCompile=s=>{
-  if(far)return;
-  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-   float line=vMapUv.x*6.283185*124.;
-   float strand=sin(line+1.7*sin(8.*vMapUv.y+line*.03));
-   float thread=sin(line*2.3+1.2*cos(6.*vMapUv.y-line*.14));
-   float band=sin(line*.232+.71*sin(vMapUv.y*8.));
-   diffuseColor.rgb*=1.+(.18*strand+.13*thread)*(1.-smoothstep(.7,3.2,fwidth(line)))+.16*band*(1.-smoothstep(2.,7.,fwidth(line)));
+  s.uniforms.hairlineTone={value:skin};
+  s.vertexShader='attribute float vellus;varying float hairRoots;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n hairRoots=vellus;');
+  s.fragmentShader='uniform vec3 hairlineTone; varying float hairRoots;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   if(hairRoots>.01){
+    float fibre=texture2D(map,vMapUv).r;
+    float grain=texture2D(map,vMapUv*vec2(.53,.41)).g;
+    float edge=smoothstep(.21,1.,hairRoots+(fibre-.65)*.49+(grain-.62)*.24);
+    diffuseColor.rgb=mix(diffuseColor.rgb,hairlineTone,edge*.86);
+   }
   `)
  };
- mat.customProgramCacheKey=()=>'ponytail/'+Number(far);
+ mat.customProgramCacheKey=()=>'swept91/'+Number(far);
  const mesh=new T.Mesh(g,mat);
  mesh.name=variation?.label||'High ponytail';mesh.castShadow=!far;mesh.receiveShadow=true;mesh.frustumCulled=false;
  anchor.add(mesh);
- function setColor(color){
+ function setColor(color,skinColor){
+  skin.set(/^#[\da-f]{6}$/i.test(skinColor)?skinColor:'#F6B691');
   mat.color.set(/^#[\da-f]{6}$/i.test(color)?color:'#713821')
  }
- setColor(profile?.island70?.hairColor);
+ setColor(profile?.island70?.hairColor,profile?.island70?.skinColor);
  const inv=new T.Matrix4(),p=new T.Vector3(),last=p.clone(),velocity=p.clone(),prior=p.clone();
  const wave=mesh.morphTargetInfluences,v=[0,0,0],target=[0,0,0];
  const hips=group.getObjectByName('Hips'),point=new T.Vector3();

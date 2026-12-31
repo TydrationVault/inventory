@@ -150,5 +150,5 @@ export function createGear(actor){
   neck?.dispose();wrist?.dispose();earrings?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
   for(const c of Object.values(clips))release(c)
  }
- return {get scalpHat(){return hat},tintCut:s=>flow?.setColor?.(s.hairColor),sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
+ return {get scalpHat(){return hat},tintCut:s=>flow?.setColor?.(s.hairColor,s.skinColor),sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
 }
