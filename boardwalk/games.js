@@ -1,3 +1,4 @@
+import {court737} from './activity-recovery737.js';
 // Ring Toss ends on the second miss or ninth throw. Other games last five throws. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
 import {makeStage,stack} from './fair-stage.js?v=0728212e06';
@@ -549,20 +550,28 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   $('#round').textContent='1 / '+shotsPerRound;paintLines();again.focus({preventScroll:true})
  }
  const keys=new Set();
+ const guard737=court737(court,()=>dead);
  const play=k=>{try{cue?.(k)}catch{}};
- const on=(el,name,f,capture=false)=>el.addEventListener(name,f,{signal:ac.signal,capture});
+ const on=(el,name,f,capture=false)=>el.addEventListener(name,guard737(f),{signal:ac.signal,capture});
  const dock=$('#readout');
  if(typeof ResizeObserver==='function'){
-  const fit=new ResizeObserver(()=>{
+  let resizeFrame737=0;
+  const fit=new ResizeObserver(guard737(()=>{
    if(dead||mode!=='touch'||skill.hidden)return;
    const rect=view.getBoundingClientRect();
    // Read projections only on layout changes, never in the timing loop.
    const high=rings?V(-.79,.69,-.6):cans?V(-.3,1.37,-.19):V(-1.72,2.58,-.5);
    const limit=rect.top+(1-stage.screen(high).y)*rect.height/2;
-   if(!main.classList.contains('tight')&&skill.getBoundingClientRect().bottom+5>limit)main.classList.add('tight')
-  });
+   // Defer layout writes until after ResizeObserver delivers all records.
+   if(!resizeFrame737&&!main.classList.contains('tight')&&skill.getBoundingClientRect().bottom+5>limit){
+    resizeFrame737=requestAnimationFrame(guard737(()=>{
+     resizeFrame737=0;
+     if(!dead&&mode==='touch'&&!skill.hidden)main.classList.add('tight')
+    }))
+   }
+  }));
   fit.observe(dock);fit.observe(view);
-  ac.signal.addEventListener('abort',()=>fit.disconnect(),{once:true});
+  ac.signal.addEventListener('abort',()=>{cancelAnimationFrame(resizeFrame737);fit.disconnect()},{once:true});
   on(window,'resize',()=>main.classList.remove('tight'))
  }
  function cleanup(){
@@ -605,7 +614,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   standing=stack.map(()=>true);
   cans3d.forEach(({m,shade},i)=>{m.visible=true;m.position.set(stack[i][0]+offset,stack[i][1],0);m.rotation.set(0,0,0);shade.position.set(m.position.x,.005,0);shade.material.opacity=1;shade.visible=i<3})
  }
- async function start(){
+ const start=guard737(start737);
+ async function start737(){
   if(dead)return;
   resetGoal();resetHands();skill.hidden=true;landed=0;replayDeadline=0;again.textContent='Play again';roundTag.textContent='Round complete';
   const turn=++epoch;keys.clear();ended=false;projectile.visible=false;stage.ballShadow.visible=false;score=0;shots=[];flight=null;charge=null;pitch=rings?0:hoops?1.65:.66;position=0;
@@ -670,7 +680,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   cycle=performance.now();shown=null;
   aim.hidden=rings
  }
- async function finish(){
+ const finish=guard737(finish737);
+ async function finish737(){
   resetHands();resultDir=false;resultReady=false;over.classList.toggle('pad',mode==='pad');
   const turn=epoch;ended=true;over.hidden=false;aim.hidden=true;projectile.visible=false;tip.hidden=true;
   banner.hidden=true;main.classList.remove('quest26');

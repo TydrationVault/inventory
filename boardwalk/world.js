@@ -1,3 +1,4 @@
+import {guardRide737} from './activity-recovery737.js';
 import {colorSource} from './dropper.js';
 import {loadAppearance} from './avatars/load702.js';
 import {flyover46,speak46} from './flyover46.js';
@@ -1253,7 +1254,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   a.model?.surf?.(on29?'surfboard':(self&&job?.dive)||wet&&a.air.flying?'idle':pose==='sail'?'ski':pose,time);
   // A tiny interpolation correction should not reset the dance rig.
   tools173.pose(a);wheelActor(a,dt);town?.amenities?.pose(a,dt);
-  surf?.voyage?.pose25?.(a,pose,time,dt);
+  try{surf?.voyage?.pose25?.(a,pose,time,dt)}catch(e){reportFault713('mission',e,'voyage_pose')}
   water673?.pose(a);
   const runner6812=tidal?.pre(a);
   const flight674=runner6812||mobility682?.pre(a)||launch674?.pose(a);
@@ -1470,13 +1471,14 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    try{notice173('Activity interrupted. Please try again.')}catch(e){reportFault713(activity,e,'notice')}
   }
  }
+ let nextPickup737=0;
  function restoreFrame712(){
   try{tidal?.restore()}catch(e){reportFault713('rush',e,'restore')}
-  try{mobility682?.restore()}catch(e){reportFault713('mobility',e,'restore')}
-  try{launch674?.restore()}catch(e){reportFault713('launch',e,'restore')}
-  try{water673?.restore()}catch(e){reportFault713('water',e,'restore')}
+  try{mobility682?.restore()}catch(e){reportFault713('mission',e,'mobility_restore')}
+  try{launch674?.restore()}catch(e){reportFault713('mission',e,'launch_restore')}
+  try{water673?.restore()}catch(e){reportFault713('mission',e,'water_restore')}
   const undo=restore517;restore517=null;
-  try{undo?.()}catch(e){reportFault713('activity',e,'restore')}
+  try{undo?.()}catch(e){reportFault713('mission',e,'activity_restore')}
  }
  function tick(now){
   frame=null;
@@ -1636,6 +1638,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      if(board.landed)settleBoard30()
     }
    }else if(surf.patrol.riding){
+    try{
     if((race.holding19||held)&&surf.patrol.state){
      const v=surf.patrol.state;
      v.speed=v.vx=v.vz=v.rate=v.slip=v.throttle=0;
@@ -1643,6 +1646,20 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      if(!held||v.mode===2)surf.patrol.drive(dt,0,0)
     }else surf.patrol.drive(dt,paused?0:x,paused?0:-z,input.padCarve,paused?0:ax,paused?0:az,paused?0:input.weightAxis);
     drive=surf.patrol.velocity
+    }catch(error){
+     drive=0;
+     const category=surf.patrol.vehicle==='atv'?'atv':'mission';
+     reportFault713(category,error,'patrol_drive');
+     const at=performance.now();
+     if(at>=nextPickup737){
+      nextPickup737=at+5500;
+      try{if(race.competing)race.leave()}catch(e){reportFault713(category,e,'patrol_release')}
+      try{
+       if(surf.patrol.rented&&surf.patrol.timeLeft()>0&&surf.patrol.respawn())
+        notice173('Ride interrupted. Back at pickup.')
+      }catch(e){reportFault713(category,e,'patrol_pickup')}
+     }
+    }
    }else if(pool?.climbing)pool.ascend(m,air,paused?0:dt);
    else if(surf.sea.climbing)surf.sea.ascend(dt);
    else if(surf.sea.diving)surf.sea.fly(dt,paused?0:ax,paused?0:az,jog);
@@ -1696,10 +1713,12 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const aiming22=!hover29&&town?.dogs?.aiming22&&!paused&&!held&&!player.air.flying&&!surf.patrol.riding&&!tools173.scanning&&!tools173.flying;
    if(aiming22){m.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));town.dogs.aimView22(pitch)}
    else if(moved&&!surf.patrol.riding&&!surf.sea.climbing&&!climbing)m.yaw=Math.atan2(m.x-oldX,oldZ-m.z);
-   const landed=body(player,dt,true);for(const a of crowd)if(a!==player){body(a,dt,false);surf.peer(a,a.sea||'idle',time)}
+   const landed=body(player,dt,true);for(const a of crowd)if(a!==player){body(a,dt,false);try{surf.peer(a,a.sea||'idle',time)}catch(e){reportFault713('mission',e,'surf_peer')}}
    if(!room&&mobility682)for(const a of crowd)mobility682.pose(a);
    projectLaser661(dt);
-   shoreline.step(dt);surf.tick(time,dt);if(!room)mobility682?.seatFrame();if(!pool)town.publicDeck20.tick(time);
+   shoreline.step(dt);
+   try{surf.tick(time,dt)}catch(e){reportFault713('mission',e,'surf_tick')}
+   if(!room)mobility682?.seatFrame();if(!pool)town.publicDeck20.tick(time);
    delay-=dt;
    if(changedPose||tookOff||hover29&&(board.tookOff||board.landed||board.boostStarted)||landed||swimming!==!!pool?.wet(m)||climbing!==!!pool?.climbing||displaced&&!walking||moved!==m.moving||((moved||hover29||aiming22||car21?.carrier||pool&&poolY!==m.y||surf.patrol.riding||surf.sea.climbing||beforeDepth!==surf.sea.depth||player.air.flying)&&delay<=0)){
     m.moving=moved;delay=.10;broadcast()
@@ -2157,7 +2176,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    ready:()=>!board.active&&!board.coasting&&!dead&&!paused&&(!room||room.deck20)&&!tour&&!job&&!current&&!arcade&&!player.air.flying&&
     !tools173.flying&&!tools173.scanning&&!town.entering&&!window.hall516?.inside&&
     surf.pose==='idle'&&!surf.wet&&!window.bwActionPose});
-  const sports674={scene,root,signal,m,meId,player,others,ambient,cancelAction,audio,send:send518,openWin:openWater673,notice:notice173,prefs,
+  const sports674={onFault:reportFault713,scene,root,signal,m,meId,player,others,ambient,cancelAction,audio,send:send518,openWin:openWater673,notice:notice173,prefs,
    relocate:at=>{if(relocate(at))broadcast()},
    lock:b=>{stop();input.cancelRun?.();input.stand();input.pause(b||paused);boom=0;
     if(!b){player.pivot.rotation.set(0,Math.PI-player.face,0,'XYZ');player.lastX=m.x;player.lastZ=m.z;player.speed=0}
@@ -2166,8 +2185,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     !window.hall516?.inside&&!town.entering&&!town.amenities?.observing&&!player.air.flying&&!player.punchCatch672&&!player.punchRecoil669&&
     !surf.wet&&!surf.patrol.riding&&!surf.voyage?.riding&&(mounted||!m.crouching&&!player.kind&&!window.bwActionPose&&!player.model?.group?.userData?.missionPose)
   };
-  water673=waterSports673({...sports674,safe676:()=>!!protected676(),ready:mounted=>!launch674?.busy()&&sports674.ready(mounted)});
-  launch674=launcher674({...sports674,blocked22:()=>paused,ready:()=>!water673.busy()&&sports674.ready(false),land:landRide682});
+  water673=guardRide737(waterSports673({...sports674,safe676:()=>!!protected676(),ready:mounted=>!launch674?.busy()&&sports674.ready(mounted)}),'water',sports674);
+  launch674=guardRide737(launcher674({...sports674,blocked22:()=>paused,ready:()=>!water673.busy()&&sports674.ready(false),land:landRide682}),'launch',sports674);
   function landRide682(at){
    if(at.wet){
     Object.assign(m,{x:at.x,y:0,z:at.z,yaw:at.yaw,moving:false});
@@ -2184,7 +2203,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    transition:()=>{input.cancelRun();input.stand();drive=0;boom=0;cancelAction()}
   };
   await yieldBuild39(signal);
-  mobility682=quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812));
+  mobility682=guardRide737(quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812)),'mobility',sports674);
   tidal=tidalRush({...sports674,onFault:reportFault713,rushInput:input.rushInput,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   town.petBike22=id=>!room&&mobility682?.petBike22?.(id);
   town.petStow22=()=>!!(board.active||board.coasting||current||tour||arcade||job||race?.competing||spin?.a===player||itemStage517?.packet()||
@@ -2219,6 +2238,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   await yieldBuild39(signal);
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
+   displayFault737:error=>reportFault713('mission',error,'receipt_display'),
    tech722,syncTech722,tools42,streetShop17,tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    checkpoint737,

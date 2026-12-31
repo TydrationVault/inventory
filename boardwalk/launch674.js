@@ -1,3 +1,4 @@
+import {attempt737,protect737,report737,unwind737,refresh737} from './activity-recovery737.js';
 import {atLaunchPost} from './layout.js?v=0728212e06';
 import {compassArt674} from './compass-art674.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
@@ -23,7 +24,7 @@ export function launcher674(opts){
  root.append(div);
  const get=s=>div.querySelector(s),go=get('.open'),live=get('.live'),stick=get('.steer');
  const events=(e,k,fn)=>e.addEventListener(k,fn,{signal});
- let seq=null,pending=0,synced=false,joy=null,px=0,py=0,rx=0,ry=0,lastUI='',lastStick=false;
+ let seq=null,pending=0,synced=false,retryAt737=0,joy=null,px=0,py=0,rx=0,ry=0,lastUI='',lastStick=false;
  const mine=()=>flights.get(meId),busy=()=>!!(mine()||pending),active=()=>!!mine();
  const packet=(op,more)=>send({t:'launch674',op,...more});
  const near=()=>!busy()&&ready()&&atLaunchPost(m);
@@ -35,7 +36,7 @@ export function launcher674(opts){
   node.innerHTML='<div class="price">Compass catapult · 50 · Day pass first</div><div>Walk to the compass automatically, launch above the pier and steer your glider back down. The glider opens and lands for you.</div><button class="gold" data-primary654>Pay 50 Tickets · Launch</button><button>Cancel</button>';
   const win=openWin({node,title:'Pier catapult'});if(!win)return false;
   const [yes,no]=node.querySelectorAll('button');
-  yes.onclick=async()=>{
+  yes.onclick=protect737(async()=>{
    if(!node.isConnected||yes.disabled)return;
    if(globalThis.BWActivities?.deny('launch',notice))return;
    const valid=()=>node.isConnected&&!signal.aborted&&!seq&&!busy()&&atLaunchPost(m);
@@ -44,7 +45,12 @@ export function launcher674(opts){
    if(!near())return notice('Return to the red switch when the compass is clear.');
    pending=Date.now();lock(true);
    if(!packet('buy')){pending=0;lock(false);notice('Reconnect to use the catapult.')}
-  };
+  },error=>{
+   report737(opts,'launch','request',error);
+   if(signal.aborted||active())return;
+   if(pending)recover737();
+   yes.disabled=false;notice('Could not start the launch. Please try again.')
+  });
   no.onclick=()=>win.close();return true
  }
  events(go,'click',ask);
@@ -82,6 +88,7 @@ export function launcher674(opts){
   if(!id||!Number.isFinite(age))return;
   const old=flights.get(id);
   if(op==='land'){if(id!==meId)flights.delete(id);return}
+  if(op==='pose'&&![msg.x,msg.y,msg.z,msg.yaw,msg.bank,msg.pitch??0].every(Number.isFinite))throw new TypeError('Invalid glider pose');
   if(op==='pose'&&old){
    if(id!==meId)old.to=msg;
    return
@@ -95,7 +102,7 @@ export function launcher674(opts){
   if(id===meId){
    pending=0;lock(true);live.hidden=false;go.hidden=true;lastUI='';keys.clear();resetStick();
    document.activeElement?.blur?.();lastStick=true;
-   if(Number.isInteger(msg.tickets)){window.BWPass38?.refresh?.();window.BWBag?.refresh?.();notice(msg.tickets.toLocaleString()+' tickets left')}
+   if(Number.isInteger(msg.tickets)){refresh737(opts,'launch');notice(msg.tickets.toLocaleString()+' tickets left')}
   }
  }
  function control(){
@@ -127,7 +134,7 @@ export function launcher674(opts){
  }
  function update(dt){
   const now=Date.now();
-  if(!synced&&packet('sync'))synced=true;
+  if(!synced&&now>=retryAt737&&packet('sync'))synced=true;
   if(pending&&now-pending>15000){pending=0;lock(false);synced=false;notice('Rechecking your launch.')}
   seq=null;let wind=0,pan=0,wing=0,bank=0;
   for(const r of flights.values()){
@@ -217,9 +224,25 @@ export function launcher674(opts){
   }
   return active()
  }
- const restore=()=>{while(undo.length)undo.pop()()};
+ const restore=()=>unwind737(undo,opts,'launch');
+ function recover737(){
+  if(!busy())return;
+  // The pedestrian capsule is still at the switch. Only the temporary
+  // flight pose belongs to this client. Sync to resume a paid flight.
+  flights.delete(meId);pending=0;synced=false;retryAt737=Date.now()+2000;
+  if(seq?.id===meId)seq=null;
+  live.hidden=go.hidden=true;keys.clear();rx=ry=0;
+  const fail=e=>report737(opts,'launch','recover',e);
+  attempt737(()=>lock(false),fail);
+  attempt737(resetStick,fail);
+  attempt737(()=>{delete player.model?.group?.userData?.mount673},fail);
+  attempt737(()=>BWPad.finishWheel((prefs.deadzone||0)/100),fail);
+  attempt737(()=>audio.wind674?.(0,0),fail);
+  attempt737(()=>audio.wing684?.(0,0),fail);
+  notice('Launch interrupted. Checking your flight.')
+ }
  events(signal,'abort',()=>{restore();keys.clear();div.remove();style.remove()});
- return {receive,pose,guard,guardCrowd,update,place,restore,active,busy,ask,riding:a=>flights.has(a.id),reset:()=>{synced=false},
+ return {recover737,receive,pose,guard,guardCrowd,update,place,restore,active,busy,ask,riding:a=>flights.has(a.id),reset:()=>{synced=false},
   get opening(){return !active()&&seq?smooth(1.6,2.8,seq.age)*(1-smooth(6.12,6.68,seq.age)):0}
  }
 }

@@ -1,3 +1,4 @@
+import {protect737,report737,unwind737,refresh737} from './activity-recovery737.js';
 import {cycleFall21} from './cycle-fall21.js';
 import {bikeNear682,createCycle682,installCycleStand682,driveCycle22,cycleView22,poseCycle682,dismount683} from './cycle682.js';
 import {berths682,cruiser682,drive682,carryHull6812,deck682,deckMove682,seat682,poseBoat682,board682,swimExit682} from './cruiser682.js';
@@ -101,7 +102,13 @@ export function mobility682(o){
  `;
  hud.className='mob682';hud.hidden=true;root.append(style,hud);
  const packet=(op,extra={})=>send({t:'mobility682',op,...extra});
- async function request(op,extra,fare){
+ const request=protect737(request737,error=>{
+  report737(o,'mobility','request',error);
+  if(signal.aborted)return;
+  pending='';sync=0;
+  notice('Ride interrupted. Checking your rental.')
+ });
+ async function request737(op,extra,fare){
   if(pending)return;
   const kind=op==='start'?extra.kind:op==='extend'?own()?.kind:
    op==='board'&&extra.owner!==meId?rides.get(extra.owner)?.kind:
@@ -310,6 +317,13 @@ export function mobility682(o){
   rides.delete(id);art.get(id)?.dispose();art.delete(id);lastTag=''
  }
  function receive(msg){
+  // Validate a snapshot before removing the previous good seats. Malformed
+  // data must not poison aboard(), which is also read by the world HUD.
+  if((msg.op==='sync'||msg.states!=null)&&!Array.isArray(msg.states))throw new TypeError('Invalid ride snapshot');
+  for(const state of msg.states||(msg.s?[msg.s]:[])){
+   if(!state?.owner||!Array.isArray(state.riders)||state.riders.some(r=>!r?.id)||
+      state.kind==='boat'&&!berths682[state.berth])throw new TypeError('Invalid ride seats')
+  }
   const now=Date.now(),was=on(),role=seat();
   if(msg.op==='crash21'){
    const bike=msg.s;
@@ -320,7 +334,7 @@ export function mobility682(o){
   }
   if(msg.op==='error'){notice(msg.message);pending='';sync=now+1800}
   if(msg.op==='paid'){
-   window.BWPass38?.refresh?.();
+   refresh737(o,'mobility',false);
    if(msg.kind==='bike'&&['start','extend'].includes(msg.action)){
     receiptUntil=now+4200;receiptText='E-bike · '+(msg.action==='extend'?'+5 min':'5 min ride')
    }
@@ -527,7 +541,21 @@ export function mobility682(o){
   else if(r.seat>=0)poseBoat682(a,b,r.seat);
   else{const p=deck682(b,r.u,r.v);a.position.set(p.x,p.y,p.z);a.pivot.rotation.set(0,Math.PI-r.yaw,0,'YXZ')}
  }
- function restore(){while(restoreList.length)restoreList.pop()()}
+ function restore(){unwind737(restoreList,o,'mobility')}
+ function recover737(){
+  // Drop only the temporary rider pose. Keep the rental and ask the
+  // authoritative room for its current state, never a fresh purchase.
+  if(!busy())return;
+  const s=on();
+  if(s)s.riders=s.riders.filter(r=>r.id!==meId);
+  transfers.delete(meId);falls.delete(meId);rearHeading=null;
+  pending='';stopping=snap=false;prev=lastTag='';sync=Date.now()+2000;hud.hidden=true;
+  o.transition();
+  if(s?.kind==='bike')poseCycle682(player,null);
+  player.pivot.rotation.set(0,Math.PI-player.face,0,'XYZ');
+  player.speed=0;player.lastX=m.x;player.lastZ=m.z;
+  notice('Ride interrupted. Checking your rental.')
+ }
  function place(cam,yaw,pitch,radius){
   const s=cycleView22(on()),j=transfers.get(meId),f=falls.get(meId);
   if(!s&&!j&&!f){
@@ -575,6 +603,6 @@ export function mobility682(o){
   const b=aboard(id);
   return b?.kind==='bike'&&!b.deep&&!falls.has(id)?cycleView22(b):null
  }
- return {step,pre,pose,place,restore,busy,parked,ask,primary,command,receive,petBike22,cycling22:()=>on()?.kind==='bike',driving:()=>seat()===0,
+ return {recover737,step,pre,pose,place,restore,busy,parked,ask,primary,command,receive,petBike22,cycling22:()=>on()?.kind==='bike',driving:()=>seat()===0,
   riding:a=>!!aboard(a.id)||falls.has(a.id)||transfers.has(a.id),reset:()=>{rearHeading=null;stopping=false;transfers.clear();falls.clear();sync=0;pending='';prev=''},rentBoat:()=>rent('boat'),interacting:()=>!!near||busy()}
 }

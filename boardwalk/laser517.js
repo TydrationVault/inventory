@@ -1,3 +1,4 @@
+import {court737} from './activity-recovery737.js';
 import {pierY} from './promenade-layout.js';
 // Laser Challenger. All distances are metres in the host pier's coordinate
 // system. Network receipts are derived from the input log by the account service.
@@ -380,7 +381,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
  const controls={J:$('#J'),C:$('#C'),L:$('#L'),R:$('#R')};
  let sample=0;
  const held=new Map();
- const listen=(target,type,fn,extra={})=>target.addEventListener(type,fn,{...extra,signal:ac.signal});
+ const listen=(target,type,fn,extra={})=>target.addEventListener(type,guard737(fn),{...extra,signal:ac.signal});
  const sound=k=>{try{cue?.(k)}catch{}};
  const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
  let state=runner5172(),mode='intro',seed=0,pace=1,wave=null,log=[],go=0,frame=0,pause=null,best=0,pad=null,practice=false;
@@ -388,6 +389,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
  const directions=new Set();
  const dead=()=>ac.signal.aborted;
  const cleanup=()=>{if(!dead()){ac.abort();cancelAnimationFrame(frame);host.remove()}};
+ const guard737=court737(court,dead);
  const leave=()=>{if(!dead()){cleanup();close?.()}};
  const status=s=>{if(!dead())put(note,String(s))};
  const receipt=s=>{if(!dead())put(result,String(s))};
@@ -426,7 +428,8 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
   if(count.textContent!==s){put(count,s);sound(s==='GO'?'point':'ring')}
   count.hidden=false
  }
- async function start(){
+ const start=guard737(start737);
+ async function start737(){
   if(dead()||!board.hidden||!['intro','over'].includes(mode)||button.disabled)return;
   mode='loading';button.disabled=true;status('Getting the deck ready…');
   let d;
@@ -450,7 +453,8 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
   if(document.hidden)pause=performance.now();
   showCount('3')
  }
- async function finish(w,hit,t){
+ const finish=guard737(finish737);
+ async function finish737(w,hit,t){
   mode='saving';footer.hidden=count.hidden=true;
   event('E',t);court.pose(state,w,t);clearHeld();
   sound(hit?'miss':'finish');

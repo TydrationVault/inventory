@@ -5,17 +5,17 @@ const sources=new WeakMap();
 export function colorSource(renderer,scene,camera,label){
  sources.set(renderer.domElement,{renderer,scene,camera,label})
 }
-const empty=0x010203;
 const dom=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
-function paint(m){
+function paint(m,blank,ink){
  let p;
  if(m.isShaderMaterial){
   // Pet rigs supply their exact saved sRGB dye directly to the fabric shader.
   // Retain the rig's vertex shader so animated cloth is picked at its true position.
   const dye=m.uniforms.dye?.value?.isColor;
   const fragmentShader=dye?'uniform vec3 dye;void main(){gl_FragColor=vec4(dye,1.0);}':
-    'void main(){gl_FragColor=vec4(1./255.,2./255.,3./255.,1.);}';
-  p=new T.ShaderMaterial({vertexShader:m.vertexShader,fragmentShader,uniforms:m.uniforms,defines:{...m.defines},side:m.side})
+    'uniform vec4 blank729;void main(){gl_FragColor=blank729;}';
+  const uniforms=dye?m.uniforms:{...m.uniforms,blank729:{value:ink}};
+  p=new T.ShaderMaterial({vertexShader:m.vertexShader,fragmentShader,uniforms,defines:{...m.defines},side:m.side})
  }else if(m.uniforms?.bones||m.uniforms?.rig||m.customProgramCacheKey().includes('/pigment705/')){
   // Preserve clothing skinning and the facial pigment mask, skipping final shading.
   p=m.clone();p.uniforms=m.uniforms;p.fog=false;
@@ -26,27 +26,61 @@ function paint(m){
   }
  }else{
   const dyed=m.userData.role34==='fabric';
-  p=new T.MeshBasicMaterial({side:m.side,color:m.color||new T.Color(empty),map:dyed?null:m.map||null,
-    vertexColors:!!m.vertexColors,alphaTest:m.alphaTest||0,alphaMap:m.alphaMap||null,fog:false})
+  p=new T.MeshBasicMaterial({side:m.side,color:m.color??0xffffff,map:dyed?null:m.map||null,
+    vertexColors:!!m.vertexColors,alphaTest:m.alphaTest||0,alphaMap:m.alphaMap||null,fog:false});
+  if(!m.color&&!m.map){p.color=blank;p.opacity=ink[3];p.transparent=true;p.blending=0} // NoBlending
  }
  p.toneMapped=false;p.visible=m.visible&&m.opacity>.04;p.depthTest=m.depthTest;
  return p
 }
+// Alpha-capable views can distinguish a blank from every RGB value directly.
+// In the opaque world, repeat the frozen draw only if the blank color occurs.
+// A real texture pixel remains unchanged. Only blanks follow the second color.
+// Reuse the spare alpha bytes for the blank mask and readback strips.
+function colors(gl,w,h,alpha,repaint){
+ const size=w*h,bytes=new Uint8Array(size*4);
+ gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+ if(alpha)return i=>bytes[4*i+3]?rgb(bytes,4*i):null;
+ let check=false;
+ for(let i=0;i<size;i++){
+  if(rgb(bytes,4*i)===0x010203)check=true;
+  bytes[3*i]=bytes[4*i];bytes[3*i+1]=bytes[4*i+1];bytes[3*i+2]=bytes[4*i+2]
+ }
+ if(!check)return i=>rgb(bytes,3*i);
+ const mask=bytes.subarray(3*size,3*size+Math.ceil(size/8)).fill(0);
+ const scratch=bytes.subarray(3*size+mask.length);
+ const rows=Math.max(1,Math.floor(scratch.length/(4*w)));
+ const strip=scratch.length>=4*w?scratch:new Uint8Array(4*w);
+ repaint();
+ for(let y=0;y<h;y+=rows){
+  const n=Math.min(rows,h-y),start=w*y,end=start+w*n;
+  let i=start;
+  while(i<end&&rgb(bytes,3*i)!==0x010203)i++;
+  if(i===end)continue;
+  gl.readPixels(0,y,w,n,gl.RGBA,gl.UNSIGNED_BYTE,strip);
+  for(;i<end;i++)if(rgb(bytes,3*i)===0x010203&&rgb(strip,4*(i-start))===0)mask[i>>3]|=1<<(i&7)
+ }
+ return i=>mask[i>>3]&(1<<(i&7))?null:rgb(bytes,3*i)
+}
+function rgb(data,i){return data[i]*65536+data[i+1]*256+data[i+2]}
 function capture({renderer:r,scene,camera}){
  const source=r.domElement;
  if(!source.width||!source.height||r.getContext().isContextLost())throw Error('View not ready');
- const image=dom('canvas'),data=dom('canvas');
- image.width=data.width=source.width;image.height=data.height=source.height;
- const pixel=data.getContext('2d',{willReadFrequently:true});
+ const gl=r.getContext(),alpha=gl.getContextAttributes()?.alpha;
+ const image=dom('canvas'),w=image.width=source.width,h=image.height=source.height;
+ const blank=new T.Color(0x010203),ink=alpha?new Float32Array(4):new Float32Array([1/255,2/255,3/255,1]);
+ const clear=r.getClearColor(new T.Color()),opacity=r.getClearAlpha();
+ let read;
  const changed=[],map=new Map(),bg=scene.background,shadow=r.shadowMap,auto=shadow.autoUpdate,refresh=shadow.needsUpdate;
- const tint=m=>{if(!map.has(m))map.set(m,paint(m));return map.get(m)};
- const dispose=()=>{image.width=data.width=1};
- // Two frozen frames, one lighting-independent read. No new WebGL context.
+ const tint=m=>{if(!map.has(m))map.set(m,paint(m,blank,ink));return map.get(m)};
+ const dispose=()=>{image.width=1;read=null};
+ // Keep the frozen image and one RGBA readback. No new WebGL context.
  // Put all original materials back even if the device loses its context.
  try{
   shadow.autoUpdate=shadow.needsUpdate=false;
   r.render(scene,camera);image.getContext('2d').drawImage(source,0,0);
-  scene.background=new T.Color(empty);
+  scene.background=alpha?null:blank;
+  if(alpha)r.setClearColor(0,0);
   scene.traverseVisible(o=>{
    const m=o.material;
    if(!m)return;
@@ -54,16 +88,19 @@ function capture({renderer:r,scene,camera}){
    if(!o.isMesh||m.transparent&&m.depthWrite===false){o.visible=false;return}
    o.material=Array.isArray(m)?m.map(tint):tint(m)
   });
-  r.render(scene,camera);pixel.drawImage(source,0,0)
+  r.render(scene,camera);
+  read=colors(gl,w,h,alpha,()=>{blank.setHex(0);ink.fill(0,0,3);r.render(scene,camera)});
+  if(gl.isContextLost())throw Error('View not ready')
  }finally{
   for(const [o,m,v] of changed){o.material=m;o.visible=v}
+  if(alpha)r.setClearColor(clear,opacity);
   scene.background=bg;shadow.autoUpdate=auto;shadow.needsUpdate=refresh;
   for(const m of map.values())m.dispose();
   if(!r.getContext().isContextLost())r.render(scene,camera)
  }
  return {image,dispose,read(x,y){
-  const [a,b,c,d]=pixel.getImageData(x,y,1,1).data,n=a*65536+b*256+c;
-  return !d||n===empty?null:'#'+n.toString(16).padStart(6,'0')
+  const n=read((h-1-y)*w+x);
+  return n===null?null:'#'+n.toString(16).padStart(6,'0')
  }}
 }
 let active;

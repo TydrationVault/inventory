@@ -1,3 +1,4 @@
+import {unwind737} from './activity-recovery737.js';
 // ATV guests inherit the driver's already-interpolated suspension transform.
 // Their own pedestrian simulation stays separate from the rental and lap clock.
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
@@ -62,7 +63,10 @@ export function quadSeats6812(o,base){
   const before=guest(),driver=seats.get(meId);
   if(msg.op==='error'){pending='';notice(msg.message);return}
   const store=s=>seats.set(s.owner,{...s,until:Date.now()+s.ms});
-  if(msg.op==='sync'){seats.clear();for(const s of msg.all)store(s)}
+  if(msg.op==='sync'){
+   if(!Array.isArray(msg.all)||msg.all.some(s=>!s?.owner))throw new TypeError('Invalid ATV seats');
+   seats.clear();for(const s of msg.all)store(s)
+  }
   if(msg.op==='state')store(msg);
   if(msg.op==='remove')seats.delete(msg.owner);
   if(msg.op==='land'){
@@ -126,7 +130,14 @@ export function quadSeats6812(o,base){
    a.pivot.rotation.copy(d.pivot.rotation);a.face=d.face;a.spot.visible=false
   }
  }
- function restore(){while(undo.length)undo.pop()();base.restore()}
+ function restore(){unwind737(undo,o,'quad');base.restore()}
+ function recover737(){
+  if(!occupied())return base.recover737();
+  const s=guest();
+  if(s)seats.delete(s.owner);
+  pending='';sync=Date.now()+2000;snap=false;heading=near=null;prompt.hidden=true;
+  o.transition();notice('Ride interrupted. Checking your seat.')
+ }
  function place(cam,yaw,pitch,radius){
   if(!guest())return base.place(cam,yaw,pitch,radius);
   const focus=player.position.clone();focus.y+=1.03;
@@ -136,7 +147,7 @@ export function quadSeats6812(o,base){
   cam.position.copy(eye);cam.lookAt(focus);cam.updateMatrixWorld();return true
  }
  signal.addEventListener('abort',()=>{restore();prompt.remove();style.remove()},{once:true});
- return {...base,step,pre,seatFrame,place,restore,receive,driverButton,toggle,
+ return {...base,recover737,step,pre,seatFrame,place,restore,receive,driverButton,toggle,
   extendQuad:()=>{if(seats.has(meId))packet('extend')},
   busy:()=>occupied()||base.busy(),riding:a=>!!rear(a.id)||base.riding(a),
   interacting:()=>!!near||occupied()||base.interacting(),ask:()=>board()||base.ask(),

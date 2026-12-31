@@ -1,3 +1,4 @@
+import {attempt737,protect737,report737,unwind737,refresh737} from './activity-recovery737.js';
 import {Group as MarineGroup688} from './three.js?v=18a1fb25';
 import {batch as boatBatch688} from './tackle.js?v=2612271115';
 import {vehicleBody as vehicleBody688} from './coast-vehicles.js';
@@ -335,10 +336,13 @@ export function waterSports673(opts){
  const on=(el,ev,fn)=>el.addEventListener(ev,fn,{signal});
  control('left',-1);control('right',1);
  const active=()=>local!=null;
- const close=(manual=false)=>{
+ const close=(manual=false,interrupted=false)=>{
   if(!active())return;
   const side=local;local=null;
-  if(manual)packet('leave',side);
+  const fail=e=>report737(opts,'water','close',e);
+  if(manual)attempt737(()=>packet('leave',side),fail);
+  // Finish the input release even if the ride audio or renderer is gone.
+  try{
   if(side===3){
    const s=states[3],slot=s?.guest?(s.id===meId?-1:1):0;
    relocate({...tubeBeach,x:tubeBeach.x+slot*.77,yaw:0});
@@ -352,10 +356,12 @@ export function waterSports673(opts){
    audio.tour674?.(false,0);
    ambientAfter=roomTime518()+8;
   }
+  }catch(error){fail(error)}
   // A held stick or radial selection must return to centre before walking.
-  BWPad.finishWheel((prefs.deadzone||0)/100);
-  delete states[side];live.hidden=true;releaseControls();lock(false);
-  notice(isTour(side)?'Back on the beach':manual?'Cannon released':'Turn complete')
+  attempt737(()=>BWPad.finishWheel((prefs.deadzone||0)/100),fail);
+  delete states[side];live.hidden=true;
+  attempt737(releaseControls,fail);attempt737(()=>lock(false),fail);
+  notice(interrupted?'Activity interrupted. Please try again.':isTour(side)?'Back on the beach':manual?'Cannon released':'Turn complete')
  };
  function near(){
   if(!ready()||pending!=null||active())return null;
@@ -441,7 +447,7 @@ export function waterSports673(opts){
    if(closed(side))return clearOffer(true);
    clearOffer();packet('decline',side,{token:req.token,requestGift:true})
   };
-  yes.onclick=async()=>{
+  yes.onclick=protect737(async()=>{
    if(invitation!==req||performance.now()<safeAt||host||yes.disabled)return;
    if(split){
     const valid=()=>invitation===req&&!signal.aborted&&Date.now()<req.until;
@@ -454,11 +460,17 @@ export function waterSports673(opts){
    pending=side;pendingAt=Date.now();
    if(!packet('accept',side,{token,pay,fee})){pending=null;notice('Reconnect to join your friend.');return}
    notice('Getting the boat ready…')
-  };
+  },failedRequest737);
   req.win=openWin({title:side===3?'InnerTube for two':'Tandem parasailing',node:panel,onClose:()=>{if(invitation===req)clearOffer(true)}});
   if(!req.win)clearOffer(true)
  }
- async function start(side,guest=null,pay=null,trial46=false,fare=null){
+ function failedRequest737(error){
+  report737(opts,'water','request',error);
+  if(signal.aborted||active())return;
+  clearOffer();notice('Could not start this ride. Please try again.')
+ }
+ const start=protect737(start737,failedRequest737);
+ async function start737(side,guest=null,pay=null,trial46=false,fare=null){
   if(guest&&pay!=='split'&&pay!=='gift')return;
   if(pending!=null||active())return;
   // A synced turn may already be paid. Rejoin it even after closing.
@@ -575,13 +587,13 @@ export function waterSports673(opts){
    clearOffer();enter(s);
    if(op==='start'){
     if(Number.isInteger(msg.tickets))notice(msg.tickets.toLocaleString()+' tickets left');
-    window.BWPass38?.refresh?.();window.BWBag?.refresh?.()
+    refresh737(opts,'water')
    }
   }
   if(op==='burst'){
    const q=sprayPoint673(x,z),ear=(a,b)=>Math.max(0,1-Math.hypot(m.x-a,m.z-b)/30);
    art.burst(side,q);audio.water673?.(false,Math.max(ear(2.4*side,29),ear(x,z)*.56));
-   setTimeout(()=>{
+   setTimeout(protect737(()=>{
     if(signal.aborted)return;
     let struck=false;
     for(const h of msg.hits||[]){
@@ -595,7 +607,7 @@ export function waterSports673(opts){
      audio.water673?.(true,mine?.80:ear(x,z));
      if(mine)hitUntil=Date.now()+640
     }
-   },140)
+   },e=>report737(opts,'water','burst',e)),140)
   }
  }
  function jumpDelay(s,now){
@@ -828,7 +840,11 @@ export function waterSports673(opts){
   }
   art.view?.(cam,isTour(local)?null:local);return active()
  }
- function restore(){while(undo.length)undo.pop()()}
+ function restore(){unwind737(undo,opts,'water')}
+ function recover737(){
+  if(active())close(true,true);
+  else if(invitation||pending!=null){clearOffer();notice('Activity interrupted. Please try again.')}
+ }
  on(signal,'abort',()=>{if(local===0)audio.tour674?.(false,0);if(local===3)audio.tube675?.(false,0);restore();div.remove();style.remove()});
- return {update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay,fare)=>isTour(side)&&start(side,guest,pay,false,fare),parasailing:()=>local===0,bookTour:(side=0,trial46=false,fare)=>isTour(side)&&start(side,null,null,trial46,fare),busy:()=>pending!=null||active()}
+ return {recover737,update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay,fare)=>isTour(side)&&start(side,guest,pay,false,fare),parasailing:()=>local===0,bookTour:(side=0,trial46=false,fare)=>isTour(side)&&start(side,null,null,trial46,fare),busy:()=>pending!=null||active()}
 }
