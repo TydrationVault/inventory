@@ -86,6 +86,13 @@ function tailor(T,man,group) {
    }
   }
   if(!found&&!broad)return onCloth(start,dir,shoulder,true);
+  // A sleeveless dress can end inside the strap edge. Fit a missed
+  // edge farther along the same row of its garment. Preserve the
+  // shoulder anchor above the seam and keep the waist on the fabric.
+  if(!found&&shape?.shell&&shoulder&&dir.x===0&&Math.abs(start.x)>.060){
+   const inset=start.clone();inset.x-=Math.sign(start.x)*.006;
+   return onCloth(inset,dir,shoulder)
+  }
   if(!found)throw Error('No jacket surface at '+start.toArray());
   const rest=start.clone().addScaledVector(dir,best),pt=rest.clone();
   // Collect contributions to the anchor per joint. Weighted homogeneous
