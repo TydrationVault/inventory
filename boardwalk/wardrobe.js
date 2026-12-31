@@ -451,18 +451,19 @@ for(const [name,slot,key,palette,theme,id] of [["Neon Loop Cap","hat","snapback"
  piers515.set(name,{name,slot,key,palette,theme,id})
 }
 const pierMeshes515=new WeakMap();
-function thread515(a,d,near=false){
+function thread515(a,d,near=false,jacket=false){
  let cache=pierMeshes515.get(a);
  if(!cache)pierMeshes515.set(a,cache=new Map());
- const key=near?d.id+'/near':d.id;
+ const key=jacket?d.id+'/jacket/'+Number(near):near?d.id+'/near':d.id;
  if(cache.has(key))return cache.get(key);
  const hat=d.slot==='hat',legs=d.slot==='bottom',shoe=d.slot==='shoes',top=d.slot==='top',glass=d.slot==='glasses';
  const img=document.createElement('canvas');// Redraw the vector ink at the close garment's native aspect. Distant
  // avatars and Classic still use the existing small atlas.
  img.width=near?(legs?512:768):top||legs?256:128;
  img.height=near?(legs?1024:768):img.width;
+ if(jacket)img.height*=2;
  const g=img.getContext('2d'),C=d.palette.split(' ').map(x=>'#'+x); C.push('#fff5d4','#160f23','#ffffff');
- g.scale(img.width/256,img.height/256);g.lineCap='round';g.lineJoin='round';
+ g.scale(img.width/256,img.height/(jacket?512:256));g.lineCap='round';g.lineJoin='round';
  const tone=k=>typeof k==='number'?C[k]:k;
  function plate(x,y,w,h,k){g.fillStyle=tone(k);g.fillRect(x,y,w,h)}
  function dot(x,y,r,k,ry=r){g.beginPath();g.ellipse(x,y,r,ry,0,0,Math.PI*2);g.fillStyle=tone(k);g.fill()}
@@ -707,12 +708,19 @@ function thread515(a,d,near=false){
   for(const x of [74,180])plate(x,30,2,168,1);
   for(const y of [197,205,211])plate(0,y,256,y===205?5:2,y===205?1:2);
   plate(0,10,256,14,1);
+  if(jacket){
+   // Use the unfastened artwork for the rear and the two inner
+   // sleeves. A separate atlas row keeps the buttons on the front.
+   g.drawImage(img,0,0,img.width,img.width,0,256,256,256);
+   dot(128,346,24,3);dot(128,346,22,1);dot(128,346,20,3);
+   g.save();g.translate(256,0);g.scale(-1,1);draw(128,346,22/29);g.restore()
+  }
   const zipper=['suit','puffer','jacket','zipup','leather','denim','flannel'].includes(d.key);
   if(zipper){plate(124,17,8,185,3);plate(127,17,2,185,1);for(let i=0;i<7;i++)dot(122,37+24*i,2.2,2)}
-  const x=zipper?153:128,r=zipper?21:36;
+  const x=jacket?161:zipper?153:128,r=jacket?15:zipper?21:36;
   dot(x,90,r+2,3);dot(x,90,r,1);dot(x,90,r-2,3);draw(x,90,r/29);
   if(zipper){plate(88,84,19,7,2);plate(88,94,19,3,1)}
-  for(const x of [38,218])draw(x,108,.7);
+  for(const x of [38,218])draw(x,jacket?103:108,jacket?.625:.7);
  }else if(legs){
   plate(0,148,256,107,gradient(0,3,218));
   for(const i of [-1,1]){
@@ -2124,12 +2132,18 @@ export function hoodiePrint734(source,name,near=false){
  if(row?.slot!=='top'||row.key!=='hoodie')throw Error('Unsupported hoodie design');
  return thread515(source,row,near)
 }
+export function jacketPrint(source,name,near=false){
+ const row=piers515.get(name);
+ if(row?.slot!=='top'||!['jacket','leather'].includes(row.key))throw Error('Unsupported jacket design');
+ return thread515(source,row,near,true)
+}
 
 // Long-leg cuts use the same original prints as the wardrobe thumbnails.
 export function pantsPrint736(source,name,near=false){
  const design=atelier516.get(name);
  if(design?.slot==='bottom'&&design.id==='P006')return sew516(source,design,near);
  const pier=piers515.get(name);
+ if(pier?.id===103&&pier.slot==='bottom'&&pier.key==='joggers')return thread515(source,pier,near);
  if(pier?.slot==='bottom'&&['jeans','chinos'].includes(pier.key))return thread515(source,pier,near);
  throw Error('Unsupported trouser design')
 }

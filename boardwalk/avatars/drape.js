@@ -87,7 +87,8 @@ const pants745=`
 function finish745(item,top,panels){
  const sku=item.sku,denim=item.cut==='jeans'||sku==='N010',woven=item.cut==='chinos'||sku==='N080'||sku==='cvyard';
  const knit=sku==='moon-jelly-hoodie',fleece=sku==='N135'||sku==='top/hoodie',shell=sku==='cvtide'||sku==='N087'||sku==='top/jacket';
- const surface=denim?.82:knit?.89:fleece?.94:shell?.56:woven?.80:.87;
+ const leather=sku==='top/leather'||sku==='N107'||sku==='P116';
+ const surface=leather?.475:denim?.82:knit?.89:fleece?.94:shell?.56:woven?.80:.87;
  return `
   {
    vec3 p=original706;
@@ -178,6 +179,12 @@ function finish745(item,top,panels){
    `:fleece?`
    float rib=(1.-smoothstep(996.,1005.,v))+(1.-smoothstep(1011.,1027.,v))*smoothstep(213.,235.,abs(p.x));
    thread=.10*dust*mid+.062*closeUp*sin(2.9*v+.6*sin(2.8*u))+.085*mid*sin(u*1.53)*min(1.,rib);
+   `:leather?`
+   // A low relief pebble catches light on soft leather. Taper
+   // both grain scales out before a texel spans several fibres.
+   float grain=sin(2.75*u+.56*sin(1.68*v))*sin(2.39*v+.39*sin(2.17*u));
+   float breaks=sin(.49*u+.39*sin(.16*v))*sin(.55*v+.56*sin(.20*u));
+   thread=.046*grain*closeUp+.070*dust*mid+.023*breaks*mid;
    `:shell?`
    thread=.045*closeUp*(sin(3.2*v)+sin(u*3.21))+.035*mid*dust;
    `:`
@@ -189,7 +196,7 @@ function finish745(item,top,panels){
 }
 export function textileRelief(shader,top,item={}){
  const cut=top?'lay26':'tailorRest';
- const detail=top?jacketRelief(item.sku==='cvyard'||item.sku==='top/jacket'):tideRelief(!!item.cut);
+ const detail=top?jacketRelief(item.sku==='cvyard'||item.sku==='top/jacket'||item.sku==='top/leather'||item.cut==='leather'):tideRelief(!!item.cut);
  const finish=finish745(item,top,!top&&shader.fragmentShader.includes('panel745'));
  const flag='#include <normal_fragment_begin>';
  shader.fragmentShader=detail+shader.fragmentShader.replace(flag,`

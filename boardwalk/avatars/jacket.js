@@ -708,6 +708,81 @@ function lunarInk(image){
  lunarInks.set(image,tile);
  return tile
 }
+// The leather pattern has its own lapped collar, pockets and proportions.
+// Its two separate lapel panels interrupt the same base topology that
+// the reduced distant jacket uses. Put those panels after the shell.
+let orderedLeather;
+function leatherPattern(){
+ if(orderedLeather)return orderedLeather;
+ const src=catalogCut35('top','leather'),shell=catalogCut35('top','jacket');
+ if(src.pos.length!==7762*3||shell.pos.length!==7446*3)return src;
+ const remap=i=>i<6453?i:i<6611?i+993:i<7507?i-158:i<7665?i+97:i-316;
+ const layer={...src};
+ for(const [name,n] of [['pos',3],['nrm',3],['dye34',1],['jidx',4],['wts',4],['uv',2]]){
+  const input=src[name],output=new input.constructor(input.length);
+  for(let i=0;i<input.length/n;i++){
+   const target=remap(i)*n;
+   for(let k=0;k<n;k++)output[target+k]=input[i*n+k]
+  }
+  layer[name]=output
+ }
+ let base=0,end=shell.idx.length;
+ const idx=new Uint16Array(src.idx.length);
+ for(const v of src.idx){
+  const k=remap(v);
+  if(k<7446){
+   if(shell.idx[base]!==k)return src;
+   idx[base++]=k
+  }else idx[end++]=k
+ }
+ if(base!==shell.idx.length||end!==idx.length)return src;
+ layer.idx=idx;
+ return orderedLeather=layer
+}
+function racingPanels(A,cut){
+ const uv=A.uv.slice(),p=cut.pos;
+ const start=collarRows744+430;
+ const bands=[42,44,46,49,52,56,61,67,74,83,96,108,114,119,127,134,143,152,160,167,174,180,185,190,192,194,196,204,207,209,212,214];
+ const face=new Uint8Array(p.length/3);
+ for(let i=0;i<p.length/3;i++){
+  const y=p[i*3+1];
+  let u,v=351*(1.57-y);
+  if(cut.dye34[i]===1){
+   // Keep the raised metal edges unprinted. Borrow the light thread
+   // tile in the original trim bank for highlights on the teeth.
+   u=208;v=249
+  }else if(cut.uv[i*2]>1.5){
+   u=720;v=249
+  }else if(i<35*48){
+   const j=i%48,k=Math.min(j,48-j),sign=j<24?1:-1;
+   // The 48 columns run from the front around the entire body.
+   // Spread the artwork along each quarter, with a little extra
+   // ease across the shoulder blades. Both meet at the same selvedge.
+   const t=Math.min(k,24-k)/12;
+   const across=60*t+Math.sin(Math.PI*t)*(k>12?10:11.75);
+   u=128+sign*across;
+  }else if(i<start){
+   u=16;v=249
+  }else if(i<start+2*sleeveCount744){
+   const n=i-start,l=Math.floor(n/32)%32,j=n%32;
+   const side=n>=sleeveCount744?1:-1;
+   // The two faces share the same braid along the arm, but only
+   // the outward-facing half carries an embroidered patch.
+   const offset=(j+12)%32-16;
+   const crest=side>0?218:38;
+   u=crest+Math.max(-21,Math.min(21,offset*5.1));
+   face[i]=Math.abs(offset)>8?1:2;
+   const arc=Math.cos((j-4)*Math.PI/16);
+   // A sleeve cap is deeper outside than inside. Rotate the bands
+   // toward the elbow on the inside so the braid wraps the bicep.
+   v=bands[l]-(1-arc)*smooth((l-2)/5)*(1-smooth((l-10)/4))*7.2;
+  }else{
+   u=102;v=249
+  }
+  uv[i*2]=u/256;uv[i*2+1]=v/512
+ }
+ return {...A,uv,face}
+}
 function pullover(T,A,item,far,female,lined){
  const geometry=new T.BufferGeometry();
  geometry.setAttribute('position',new T.BufferAttribute(A.pos,3));
@@ -716,13 +791,14 @@ function pullover(T,A,item,far,female,lined){
  const texture=new T.Texture(item.sku==='moon-jelly-hoodie'?lunarInk(A.img):A.img);
  texture.flipY=false;texture.anisotropy=4;texture.needsUpdate=true;
  const V=(x=1,y=1,z=1)=>new T.Vector3(x,y,z);
- const pigment=hex=>item.source==='classic'?V(...hex.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255)):V();
+ const pigment=hex=>hex&&(item.source==='classic'||item.cut)?V(...hex.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255)):V();
  const shimmer=new Float32Array(4);
- const material=coastOutfit('top',texture,{WEAVE:1},T.DoubleSide,{
-  lining516:{value:item.lining?pigment(item.lining):V()},glow516:{value:shimmer},base:{value:pigment(item.color)},accent:{value:pigment(item.accent)},
+ const material=coastOutfit('top',texture,item.dye?{WEAVE:1,VAULT_DYE21:1}:{WEAVE:1},T.DoubleSide,{
+  lining516:{value:item.lining?pigment(item.lining):V()},glow516:{value:shimmer},base:{value:item.cut?V():pigment(item.color)},accent:{value:pigment(item.accent)},
   bias:{value:0}
  },'uniform float bias; attribute vec3 cutYard; void coastalPose(out vec3 p,out vec3 n){p=position;n=normal;}',fs);
- const bomber=item.sku==='top/jacket';
+ if(item.dye)material.uniforms.vaultDye21={value:pigment(item.dye)};
+ const leather=item.sku==='top/leather'||item.cut==='leather',bomber=leather||item.sku==='top/jacket';
  if(bomber){
   const trim=new Uint8Array(A.dye34.length);
   for(let i=0;i<trim.length;i++)trim[i]=+(A.dye34[i]===1);
@@ -738,6 +814,19 @@ function pullover(T,A,item,far,female,lined){
    vec4 dye=dot(dx734,dx734)+dot(dy734,dy734)<1.e-10
     ?textureLod(map,coord,0.):textureGrad(map,coord,dx734,dy734);
   `);
+  if(A.face){
+   shader.vertexShader='attribute float patchFace; varying float sleeveFace;\n'+shader.vertexShader.replace('cloth706=shade706;','cloth706=shade706;sleeveFace=patchFace;');
+   shader.fragmentShader='varying float sleeveFace;\n'+shader.fragmentShader.replace('vec2 dx734=dFdx(coord),dy734=dFdy(coord);',`
+    vec2 dx734=dFdx(coord),dy734=dFdy(coord);
+    // The first ring of the cap shares its vertices with the torso.
+    // Read the actual binding swatch here instead of interpolating
+    // from chest artwork through to the sleeve's part of the atlas.
+    if(sleeveFace>.0001&&sleeveFace<.9999){
+     coord=vec2(28.,46.)/vec2(256.,512.);
+     dx734=dy734=vec2(0.);
+    }else if(sleeveFace<1.5&&(sleeveFace>.5||tailorRest.z<0.)&&coord.y<.445)coord.y+=.5;
+   `).replace('if(vMapUv.x<=1.5)pigment=vaultFabric21(', 'if(vMapUv.x<=1.5&&hardware<.5)pigment=vaultFabric21(')
+  }
   if(item.sku==='N135'){
    // The hood is a separate panel. The projected medallion split as
    // soon as the hood and back moved apart. Restore the uninterrupted
@@ -787,37 +876,48 @@ function pullover(T,A,item,far,female,lined){
     float knitB=vMapUv.x>1.5?0.:max(max(cuffB,bandB),collarB);
     float ribB=(widthB>215.?mm.z-.135*mm.y:mm.x+.69*mm.z);
     float ribFade=1.-smoothstep(.8,2.8,fwidth(ribB));
+    ${leather?`
+    if(vMapUv.x>1.5)roughnessFactor=.87;
+    if(hardware<.5&&vMapUv.x<=1.5){
+     float fold=sin(.24*mm.y+.08*mm.x)*sin(.27*mm.z+.09*mm.y);
+     roughnessFactor=mix(roughnessFactor,.458+.06*fold,.7);
+     diffuseColor.rgb*=1.+.028*fold*knitB;
+    }
+    `:`
     diffuseColor.rgb*=1.+knitB*(-.14+.132*sin(2.*ribB)*ribFade);
-    roughnessFactor=mix(roughnessFactor,.9,knitB);
+    roughnessFactor=mix(roughnessFactor,.9,knitB);`}
     if(hardware>.5){metalnessFactor=.77;roughnessFactor=.33;}
    `)
   }
  };
- material.customProgramCacheKey=()=> 'island-hood734/'+Number(far)+'/'+item.sku+(lined?'/hem':'')+(item.sku==='N135'?'/'+Number(female):'');
- const calm=item.source==='wheel'&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ material.customProgramCacheKey=()=> 'island-hood734/'+Number(far)+'/'+item.sku+(item.dye?'/dye':'')+(lined?'/hem':'')+(item.sku==='N135'?'/'+Number(female):'');
+ const glowing=item.source==='wheel'||item.glow;
+ const calm=glowing&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  function glow({time=0,speed=0,action}={}){
   const weight=Math.min(1,speed/5.3125);
-  shimmer[0]=.65;shimmer[1]=calm?0:time+106*.041;
+  shimmer[0]=item.glow||.65;shimmer[1]=calm?0:time+(item.glow?Number(item.sku.slice(1)):106)*.041;
   shimmer[2]=calm?0:weight*.62;
   shimmer[3]=calm?0:action?.startsWith('jump')?1:weight*.4
  }
- return {geometry,material,glow:item.source==='wheel'?glow:null,release(){texture.dispose()}}
+ return {geometry,material,glow:glowing?glow:null,release(){texture.dispose()}}
 }
 
 export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar},item){
- const bomber=item?.sku==='top/jacket',hoodie=!bomber&&item?.sku!=='cvyard';
+ const leather=item?.sku==='top/leather'||item?.sku==='N107'||item?.sku==='P116',bomber=leather||item?.sku==='top/jacket',hoodie=!bomber&&item?.sku!=='cvyard';
  if(hoodie&&!['top/hoodie','N080','N135','moon-jelly-hoodie'].includes(item?.sku))return null;
  signal?.throwIfAborted?.();
  const row=hoodie||bomber?item:entry[item.sku],color=item.color||row.color,sku=row.sku,meta={...row,color};
  const source=man.geometry,sk=man.skeleton,female=body==='female';
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
- const cut=bomber?catalogCut35('top','jacket'):hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
- const A=hoodie&&item.source!=='classic'?(await import('../wardrobe.js')).hoodiePrint734(cut,item.name,!far):cut;
+ const cut=leather?leatherPattern():bomber?catalogCut35('top','jacket'):hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
+ const A=bomber&&item.cut?racingPanels((await import('../wardrobe.js')).jacketPrint(cut,item.name,!far),cut):
+  hoodie&&item.source!=='classic'?(await import('../wardrobe.js')).hoodiePrint734(cut,item.name,!far):cut;
  signal?.throwIfAborted?.();
  const shorts=man.parent.children.some(o=>o.userData.shorts728);
  const lined=!shorts&&['N080','N135','moon-jelly-hoodie'].includes(item.sku);
  const sample=hoodie||bomber?pullover(T,A,item,far,female,lined):displayCity19(sku,color).getObjectByProperty('isMesh',true);
  const g=sample.geometry;
+ if(A.face)g.setAttribute('patchFace',new T.BufferAttribute(A.face,1));
  fit(T,g,A,sk,female,arms,shorts,hoodie,bomber);
  if(hoodie)sleeves744(g,item);
  if(item.sku==='N135'){
@@ -829,7 +929,10 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
   g.setAttribute('outerHood',new T.BufferAttribute(outer,1))
  }
  const boardPanel=female&&hoodie&&man.parent.children.some(o=>o.userData.shorts728&&['N083','N087','N010'].includes(o.name));
- hem(T,g,female,hoodie,female&&!shorts,bomber,boardPanel);tailor?.(g,body,hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
+ hem(T,g,female,hoodie,female&&!shorts,bomber,boardPanel);
+ if(leather){
+  if(cut===orderedLeather)tailor?.(g,body,'top/jacket',catalogCut35('top','jacket'))
+ }else tailor?.(g,body,bomber?'top/jacket':hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
  const shirt=new T.SkinnedMesh(g,sample.material);
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;

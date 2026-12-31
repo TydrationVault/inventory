@@ -235,7 +235,7 @@ function shortPanels(p,uv,sku){
 // Unroll the front and back from the outseam, following the actual cut.
 // The centre rise belongs to the waist. Below the rise both halves close
 // on the inseam. Preserve the fitted vertex order used by the distant LOD.
-function panels745(A,long,print,sku){
+function panels745(A,long,print,sku,female){
  const p=A.pos,n=p.length/3,arc=new Float32Array(n),uv=print?A.uv.slice():A.uv;
  const rows=long?46:28,span=new Float32Array(n);
  // Keep the shared Classic print and the shop preview untouched.
@@ -269,7 +269,12 @@ function panels745(A,long,print,sku){
      span[i]=h;
      if(print){
       uv[2*i]=(128+side*108*Math.max(0,1-run[j]/length))/256;
-      uv[2*i+1]=(1.065-p[3*i+1])*240/256
+      // Keep the wheel's two waistband lines below the sewn-in upper
+      // torso and level across the centre rise.
+      if(sku==='laserline-joggers'){
+       const y=p[3*i+1];
+       uv[2*i+1]=Math.max(.004,(1.065-(female?.103:.060)*smooth(y,.70,.84)-y)*240/256)
+      }else uv[2*i+1]=(1.065-p[3*i+1])*240/256
      }
     }
    }
@@ -298,7 +303,7 @@ function panels745(A,long,print,sku){
  return {uv,arc,span}
 }
 function garment(A,man,feet,female,item){
- const long=item.cut,{uv,arc,span}=panels745(A,long,item.source==='vault',item.sku);
+ const long=item.cut,{uv,arc,span}=panels745(A,long,item.source==='vault'||item.sku==='laserline-joggers',item.sku,female);
  const n=A.pos.length/3,shade=new Float32Array(n),p=new Float32Array(n*3),ids=new Uint16Array(n*4),w=new Float32Array(n*4);
  const hips=man.skeleton.bones.findIndex(b=>b.name==='Hips');
  for(let i=0;i<n;i++){
@@ -318,7 +323,26 @@ function garment(A,man,feet,female,item){
   // to the pelvis, then ease gradually onto the inside of each thigh.
   const pelvis=hip+(1-hip)*(1-smooth(Math.abs(x),0,.105))*smooth(span[i],.712,.905);
   ids[4*i]=hips;ids[4*i+1]=f.up;w[4*i]=pelvis;w[4*i+1]=1-pelvis;
-  if(long&&h<.728)trouserLeg(i,f,x,h,z,p,ids,w,shade)
+  if(long&&h<.728){
+   trouserLeg(i,f,x,h,z,p,ids,w,shade);
+   if(long==='joggers'){
+    // Rest-space ribbing gathers the shell onto the elastic instead of
+    // wrapping the shell down the shoe. Keep both turned edges intact.
+    const pleat=.0041*Math.sin(arc[i]*.19+23*h)*smooth(h,.175,.203)*(1-smooth(h,.206,.284));
+    p[3*i]+=pleat*(x-s*.118)*17;
+    p[3*i+2]+=pleat*z*16;
+    shade[i]*=1+pleat*29
+   }else if(long==='baggy'){
+    // Let loose denim break over the top of the shoe. Keep the ankle
+    // opening clear of the opposite foot, even on the narrower stride.
+    const side=smooth(Math.abs(x),.068,.147),v=h+.086*z;
+    const fold=.0081*Math.sin(119*v+s*.57)*Math.exp(-(((h-.233)/.061)**2));
+    p[3*i]+=s*fold*(side-.24);
+    p[3*i+2]+=fold*(z-.012)*14;
+    p[3*i+1]-=.016*(1-smooth(h,.176,.302))*side;
+    shade[i]*=1+25*fold
+   }
+  }
  }
  const g=new T.BufferGeometry();
  for(const [name,a,k] of [['position',p,3],['cut703',A.pos,3],['shade706',shade,1],['uv',uv,2],['arc745',arc,1],['skinIndex',ids,4],['skinWeight',w,4],['dye34',A.dye34||new Uint8Array(n),1]])g.setAttribute(name,new T.BufferAttribute(a,k));
@@ -449,6 +473,49 @@ function bend745(shader,long,female,printedSeat){
   }
   #endif`)
 }
+// Three short distressed openings on each leg, matching the original
+// starter design. The pale cross threads bridge the recess between
+// rolled edges. Use the wearer's skin dye underneath, never a fixed swatch.
+// Dimensions and every thread follow the bent surface in rest-space.
+function denimOpenings(shader,far){
+ shader.fragmentShader='uniform vec3 underDenim;\n'+shader.fragmentShader.replace('#include <metalnessmap_fragment>',`
+  #include <metalnessmap_fragment>
+  {
+   vec3 panel=tailorRest*1000.;
+   float zone=panel.y>545.?1.:panel.y>428.?2.:3.;
+   float side=sign(panel.x);
+   float x=abs(panel.x)-112.+side*(zone>2.5?11.:-6.)+6.*cos(zone*2.8);
+   float line=zone==1.?588.:zone==2.?486.:362.;
+   float size=zone==1.?47.:zone==2.?32.:38.;
+   float t=x/size;
+   float y=panel.y-line+side*(4.+3.9*zone)+4.1*(1.-t*t)+side*x*(zone==2.?-.08:.039);
+   float px=clamp(fwidth(panel.y)+fwidth(panel.x),.4,11.);
+   float crosswise=smoothstep(24.,47.,panel.z)*(1.-smoothstep(.83,1.05,abs(t)));
+   float fringe=(1.-smoothstep(.6,1.06,abs(t)))*(zone==1.?9.:zone==2.?7.:5.4);
+   float phase=side*2.44+zone*7.35;
+   float edge=abs(y)-fringe+.97*sin(.32*x+phase)+.73*sin(.74*x+phase);
+   float wear=1.-smoothstep(-.3,9.4,edge);
+   float recess=1.-smoothstep(-px,px,edge);
+   float fiber=.43;
+   ${far?'':`
+   float closeUp=1.-smoothstep(1.,6.,px);
+   float tufts=sin(3.73*x+phase)*cos(.79*x+1.57*phase);
+   edge+=tufts*2.8*closeUp;
+   recess=1.-smoothstep(-px,px,edge);
+   float strands=sin((y+.65*sin(.13*x+phase)+1.8*t*t)*1.77+phase);
+   float fold=sin(y*8.+.32*x)*.08+sin(.84*y+phase)*.26;
+   fiber=mix(.43,smoothstep(-.25,.44,strands+fold),closeUp);
+   fiber*=1.-.65*closeUp*smoothstep(.45,.97,sin(.37*y+.1*phase));
+   wear=clamp(wear-.29*tufts*closeUp,0.,1.)*(1.-smoothstep(5.,14.,edge));
+   `}
+   vec3 weft=mix(vec3(.75,.72,.65),diffuseColor.rgb,.19);
+   vec3 inner=mix(.54*underDenim,weft,fiber)*(.73+.27*smoothstep(-1.,5.,-edge));
+   float selvage=1.-smoothstep(.6,2.6+px,abs(edge-1.));
+   vec3 faded=mix(diffuseColor.rgb,weft,.34*wear+.4*selvage);
+   diffuseColor.rgb=mix(diffuseColor.rgb,mix(faded,inner,recess),crosswise);
+  }`)
+}
+
 function textile(shared,item,female,far){
  const city=item.sku==='cvtide',row={sku:'cvtide',color:item.color||entry.cvtide.color};
  const x={slot:'bottom',t:[[],[]],e:{}};
@@ -465,6 +532,7 @@ function textile(shared,item,female,far){
  },'uniform float bias; attribute vec3 cut703; void coastalPose(out vec3 p,out vec3 n){p=position;n=normal;}',fs);
  if(item.dye)mat.uniforms.vaultDye21={value:V(...item.dye.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255))};
  const setup=mat.onBeforeCompile;
+ if(item.sku==='bottom/ripped')mat.uniforms.underDenim={value:new T.Color(female?0xf4a483:0xef9d7f)};
  mat.onBeforeCompile=function(shader,r){
   setup.call(this,shader,r);
   shader.vertexShader=shader.vertexShader.replace('tailorRest=position;','tailorRest=cut703;cloth706=shade706;panel745=vec2(arc745,1000.*cut703.y);');
@@ -513,10 +581,19 @@ function textile(shared,item,female,far){
      stitches+=turned*mix(.76,1.,thread*sin(1.49*u));
      diffuseColor.rgb*=1.+seen*(.13*edge-.26*crease-.12*turned);
      diffuseColor.rgb+=vec3(.13,.084,.045)*stitches*seen*.64;
+     ${item.cut==='joggers'&&!far?`
+     // The folded cuff is rib-knit, with a softer sheen than the
+     // nylon outer fabric. Ease the fine knit out below pixel size.
+     float rib=1.-smoothstep(176.,183.,v);
+     float ribbing=.13*cos(1.90*u)*rib*(1.-smoothstep(.7,1.8,px));
+     float lockstitch=(1.-smoothstep(.42,1.21,abs(v-174.)))*thread;
+     diffuseColor.rgb*=1.+ribbing-.12*rib+.23*lockstitch*(.65+.35*cos(u*1.8));
+     roughnessFactor=mix(.66,.91,rib);`:''}
     }`)
   }
   bend745(shader,!!item.cut,female,mat.uniforms.gathering&&item.sku);
-  if(!far)textileRelief(shader,false,item)
+  if(!far)textileRelief(shader,false,item.sku==='bottom/ripped'||item.cut==='baggy'?{...item,sku:'bottom/jeans',cut:'jeans'}:item);
+  if(mat.uniforms.underDenim)denimOpenings(shader,far)
  };
  mat.customProgramCacheKey=()=> 'island-tide703/'+Number(far)+'/'+Number(female)+'/'+Number(city)+'/'+(item.cut||'shorts')+'/'+item.sku+'/'+Number(!!item.dye);
  return {mat,tag:x.item34}
@@ -557,12 +634,12 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
  if(!['female','male'].includes(body)||!item)return null;
  // A full City catalog row also has a cut for shorts. Only actual
  // trouser cuts may hide the calves. Leave shared item rows intact.
- if(item.cut&&item.cut!=='jeans'&&item.cut!=='chinos')item={...item,cut:undefined};
+ if(item.cut&&item.cut!=='jeans'&&item.cut!=='chinos'&&item.cut!=='baggy'&&item.sku!=='laserline-joggers')item={...item,cut:undefined};
  const city=item.sku==='cvtide';
  let A;
  if(item.cut){
   A=catalogCut35('bottom',item.cut);
-  if(item.source==='vault'){
+  if(item.source==='vault'||item.sku==='laserline-joggers'){
    const {pantsPrint736}=await import('../wardrobe.js');
    signal?.throwIfAborted?.();
    A=pantsPrint736(A,item.name,!far)
@@ -639,12 +716,15 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
   const reference=new T.Color(female?0xf4a483:0xef9d7f);
   function setSkin(look){
    const dye=look?.skinColor,pigment=legs.material.color;
+   if(mat.uniforms.underDenim)mat.uniforms.underDenim.value.set(/^#[a-f0-9]{6}$/i.test(dye)?dye:reference);
    if(typeof dye!=='string'||!/^#[a-f0-9]{6}$/i.test(dye)){pigment.setRGB(1,1,1);return}
    pigment.set(dye);
    pigment.r/=reference.r;pigment.g/=reference.g;pigment.b/=reference.b
   }
   setSkin(avatar?.island70);
-  shirt=waist(material,item.dye?{color:item.dye}:tag,female);
+  // The wheel design has dark rib fabric above its two bright tapes.
+  const waistTag=item.sku==='laserline-joggers'?{color:'#080d28'}:item.dye?{color:item.dye}:tag;
+  shirt=waist(material,waistTag,female);
   man.material=shirt;man.geometry=shared.mask;
   const calm=item.glow&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function update({time=0,speed=0,action,progress=0,dt=0}={}){

@@ -27,10 +27,12 @@ const fittedPants736=new Map([
  ['Painted Canyon Jeans',['P097','jeans','#ad4433',2]],
  ['Afterglow Wrap Pants',['P006','chinos','#3c1a43',1]]
 ]);
-const starterPants736=new Set(['jeans','chinos']);
+const starterPants736=new Map([['jeans','Jeans'],['chinos','Chinos'],['ripped','Ripped jeans'],['baggy','Baggy jeans']]);
+const joggers={sku:'laserline-joggers',name:'Laserline Joggers',slot:'bottom',cut:'joggers',color:'#182357',source:'wheel'};
 export function savedShorts728(look){
  const name=look.wear?.bottom;
  if(name){
+  if(name===joggers.name)return {...joggers};
   const pants=fittedPants736.get(name);
   if(pants){
    const [sku,cut,color,glow]=pants,dye=glow&&look.vaultDyes21?.[sku];
@@ -39,8 +41,8 @@ export function savedShorts728(look){
   const info=vaultShorts728.get(name);
   return info?{sku:info[0],name,slot:'bottom',source:'vault',color:info[1]}:null
  }
- if(starterPants736.has(look.bottom))return {sku:'bottom/'+look.bottom,name:look.bottom==='jeans'?'Jeans':'Chinos',
-  cut:look.bottom,slot:'bottom',source:'classic',color:/^#[a-f0-9]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'};
+ if(starterPants736.has(look.bottom))return {sku:'bottom/'+look.bottom,name:starterPants736.get(look.bottom),
+  cut:look.bottom==='ripped'?'jeans':look.bottom,slot:'bottom',source:'classic',color:/^#[a-f0-9]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'};
  if(look.bottom!=='shorts')return null;
  return {sku:'bottom/shorts',name:'Shorts',slot:'bottom',source:'classic',
   color:/^#[0-9a-f]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'}
@@ -49,15 +51,22 @@ export function savedShorts728(look){
 const hoodies734=new Map([
  ['Sandcastle Engineer Smock',{sku:'N080',color:'#287691',source:'vault'}],
  ['Sea Patrol Fleece',{sku:'N135',color:'#1679aa',source:'vault'}],
- ['Moon Jelly Hoodie',{sku:'moon-jelly-hoodie',color:'#5849ab',source:'wheel'}]
+ ['Moon Jelly Hoodie',{sku:'moon-jelly-hoodie',color:'#5849ab',source:'wheel'}],
+ ['After Hours Biker',{sku:'N107',color:'#342f66',source:'vault',cut:'leather'}],
+ ['Emberwing Jacket',{sku:'P116',color:'#be2637',source:'vault',cut:'leather',glow:2}]
 ]);
 export function savedHoodie734(look){
  const name=look.wear?.top;
  if(name){
   const row=hoodies734.get(name);
+  if(row?.cut){
+   const dye=row.glow&&look.vaultDyes21?.[row.sku];
+   return {...row,name,slot:'top',dye:/^#[a-f0-9]{6}$/i.test(dye)?dye:null,
+    lining:/^#[a-f0-9]{6}$/i.test(look.shirtColor)?look.shirtColor:'#ffffff'}
+  }
   return row?{...row,name,slot:'top'}:null
  }
- if(look.top==='jacket')return {sku:'top/jacket',name:'Bomber jacket',slot:'top',source:'classic',
+ if(look.top==='jacket'||look.top==='leather')return {sku:'top/'+look.top,name:look.top==='jacket'?'Bomber jacket':'Leather jacket',slot:'top',source:'classic',
   color:/^#[0-9a-f]{6}$/i.test(look.topColor)?look.topColor:'#2f6fdb',
   accent:/^#[0-9a-f]{6}$/i.test(look.accent)?look.accent:'#ffffff',
   lining:/^#[0-9a-f]{6}$/i.test(look.shirtColor)?look.shirtColor:'#ffffff'};
@@ -78,14 +87,16 @@ export function savedSneakers(look){
 // These cuts have been individually fitted to both Island rigs.
 // Restrict UI exceptions to these exact saved layers and City products.
 export function unisex731(kind,key){
+ if(kind==='prize')return key===joggers.sku;
  return kind==='shoes'?key==='sneakers':kind==='city'?!!garmentSlot703(key):
-  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='jacket'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
+  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='jacket'||key==='leather'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
 }
 export function fittedBottom731(row){
  if(row.shop==='city')return false;
+ if(row.slot==='bottom'&&!row.basic24&&row.name===joggers.name)return !row.key||row.key===joggers.sku;
  if(row.slot==='shoes')return row.basic24==='sneakers';
  if(row.slot==='top'){
-  if(row.basic24)return row.basic24==='hoodie'||row.basic24==='jacket';
+  if(row.basic24)return unisex731('top',row.basic24);
   const hoodie=hoodies734.get(row.name);
   return !!hoodie&&(!row.key||row.key===hoodie.sku)
  }
