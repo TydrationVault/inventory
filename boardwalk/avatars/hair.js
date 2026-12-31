@@ -3,12 +3,13 @@
 export function styleHair(T,man,head,group,female){
  const four=()=>({x:0,y:0,z:0,w:0,set(x,y,z,w){this.x=x;this.y=y;this.z=z;this.w=w}});
  const uniforms={
-  crown70:{value:four()}, waves70:{value:four()},frames70:{value:0}
+  crown70:{value:four()}, waves70:{value:four()},frames70:{value:0},nape703:{value:0}
  };
  const code=`
   uniform vec4 crown70;
   uniform vec4 waves70;
   uniform float frames70;
+  uniform float nape703;
   void comb70(inout vec3 p){
    if(p.y<1.32)return;
    ${female?`
@@ -29,7 +30,9 @@ export function styleHair(T,man,head,group,female){
    // shell tapers to a narrower dome. Original bangs remain below it.
    if(crown70.x>0.){
     float h=p.y-crown70.x;
-    float a=smoothstep(-.035,-.001,h);
+    // Tuck the loose ends under the sloped rear edge too, especially
+    // on the lighter mesh where the hair locks have fewer segments.
+    float a=smoothstep(-.035,-.001,h+nape703*smoothstep(.026,.111,-p.z));
     float taper=1.-.55*smoothstep(.026,.11,h);
     vec2 q=p.xz-vec2(0.,crown70.w);
     float r=length(q/crown70.yz);
@@ -45,13 +48,15 @@ export function styleHair(T,man,head,group,female){
    Object.assign(shader.uniforms,uniforms);
    shader.vertexShader=code+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n comb70(transformed);')
   };
-  material.customProgramCacheKey=()=>key+'/tuck70/'+Number(female)
+  material.customProgramCacheKey=()=>key+'/tuck703/'+Number(female)
  }
  let original,mat;
  function set({hair,hat,glasses,back}){
   const c=uniforms.crown70.value;
-  if(hat)female?c.set(1.592,.105,.133,-.016):c.set(1.684,.094,.112,-.021);
+  if(hat?.userData.knit703)female?c.set(1.568,.096,.111,-.018):c.set(1.665,.080,.097,-.021);
+  else if(hat)female?c.set(1.592,.105,.133,-.016):c.set(1.684,.094,.112,-.021);
   else c.set(0,0,0,0);
+  uniforms.nape703.value=hat?.userData.knit703 && !female ? .031 : 0;
   uniforms.frames70.value=glasses?1:0;
   uniforms.waves70.value.w=hair?(back?.37:1):0;
   if(!mat&&(hat||female&&(glasses||hair))){

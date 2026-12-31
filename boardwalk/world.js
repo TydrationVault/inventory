@@ -74,7 +74,7 @@ import * as street from './land.js?v=2612271115';
 import {valid,slots,clamp,surface} from './land.js?v=2612271115';
 import {neighborhood,tourHeight} from './neighborhood.js?v=2612271115';
 import {clearWardrobe} from './wardrobe.js?v=c4d75a3f08';
-import {person,dispose} from './person.js?v=c4d75a3f08';
+import {person,dispose} from './avatars/scene703.js';
 import {coast,yieldBuild39} from './scene.js?v=2612271115';
 import {controls,anchorTouchActions} from './controls.js?v=2612271115';
 import {soundscape} from './audio.js?v=c4d75a3f08';
@@ -193,7 +193,7 @@ function fittingFrames517(renderer,signal){
  function discardPrepared(){
   const entry=prepared;
   if(!entry)return;
-  prepared=null;clearTimeout(entry.expiry);
+  prepared=null;entry.discarded=true;clearTimeout(entry.expiry);
   entry.task.then(actor=>{if(actor)dispose(actor.group)})
  }
  signal.addEventListener('abort',discardPrepared,{once:true});
@@ -203,7 +203,7 @@ function fittingFrames517(renderer,signal){
   if(prepared?.key===key)return;
   discardPrepared();
   const entry=prepared={key,expiry:setTimeout(discardPrepared,10000)};
-  entry.task=loading.then(()=>!signal.aborted&&person(avatar,signal)).catch(()=>null);
+  entry.task=loading.then(()=>!signal.aborted&&!entry.discarded&&person(avatar,signal,()=>!entry.discarded&&(!entry.valid||entry.valid()))).catch(()=>null);
   loading=entry.task.then(()=>{})
  }
  function flush(){
@@ -242,12 +242,12 @@ function fittingFrames517(renderer,signal){
    if(closet&&prepared&&valid()){
     const entry=prepared;
     if(entry.key===JSON.stringify(avatar)){
-     prepared=null;clearTimeout(entry.expiry);
-     return entry.task.then(actor=>actor||(!signal.aborted&&valid()?person(avatar,signal):null))
+     prepared=null;entry.valid=valid;clearTimeout(entry.expiry);
+     return entry.task.then(actor=>actor||(!signal.aborted&&valid()?person(avatar,signal,valid):null))
     }
     discardPrepared()
    }
-   const task=loading.then(()=>!signal.aborted&&valid()?person(avatar,signal):null);
+   const task=loading.then(()=>!signal.aborted&&valid()?person(avatar,signal,valid):null);
    loading=task.then(()=>{},()=>{});return task
   },
   queue(canvas,scene,camera,done){pending={canvas,scene,camera,done}},

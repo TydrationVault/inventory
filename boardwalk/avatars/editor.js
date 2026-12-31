@@ -1,6 +1,5 @@
 import * as T from '../three.js?v=18a1fb25';
-import {createAvatar} from './actor.js';
-import {person,dispose} from '../person.js';
+import {person,dispose} from './scene703.js';
 let current;
 export function edit({body,avatar,city17,wear,save,light}){
  if(current)return current;
@@ -77,7 +76,7 @@ export function edit({body,avatar,city17,wear,save,light}){
   delete look.island70;
   if(!classic)look.island70={...o,body:active};
   try{
-   const next=classic?await person(look,cancel.signal):await createAvatar({...look,light70:light},cancel.signal);
+   const next=await person({...look,light70:light},cancel.signal,()=>!finished&&token===seq);
    if(token!==seq){dispose(next.group);return}
    actor=next;
    if(!renderer){
@@ -94,6 +93,7 @@ export function edit({body,avatar,city17,wear,save,light}){
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(animate)
    }
    scene.add(actor.group);actor.update(.01,0);size();
+   if(next.far70)next.models34?.then(ok=>{if(ok&&token===seq&&!finished&&actor===next)draw()});
    renderer.domElement.hidden=false;img.hidden=true;
    if(!saving)status.textContent=''
   }catch{if(seq===token)showFallback()}

@@ -16,13 +16,18 @@ import {MeshStandardMaterial} from './coast-pbr.js';
 import {plate24,face24} from './nameplates24.js';
 import {batch,crewBadge} from './tackle.js?v=2612271115';
 import {fruitCup657} from './tiki.js';
-import {person} from './person.js?v=519c85d9ec';
+import {person,selected703} from './avatars/scene703.js';
 const pi=Math.PI,tau=pi*2,V=T.Vector3,midnight=0x11182f,rim=0x384461,metal=0x798398,ice=0x63f6ff,gold=0xffc055;
 const accents=[0x2477ff,0xff486a],cut=(x,a,b)=>Math.min(b,Math.max(a,x)),round=x=>Math.round(x*100)/100;
 const group=(p,x=0,y=0,z=0)=>{let a=new T.Group();p.add(a);a.position.set(x,y,z);return a};
 // The outdoor scene stays resident. Keep only the crowd detail phones can show.
 const compactHall=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 function free(o){
+ // Release shared player assets through their owner before freeing venue material.
+ const instances=[];
+ o?.traverse(n=>{if(n.userData?.dispose70)instances.push(n)});
+ for(const n of instances)n.userData.dispose70();
+ if(instances.includes(o))return;
  o?.removeFromParent();
  const maps=new Set();
  o?.traverse(n=>{
@@ -2194,11 +2199,20 @@ export function arenaFacade(env){
     // interior still have separate skinning, wave and animation uniforms.
     const source=rec.model?.group?.getObjectByName(cape)?.material?.uniforms?.map?.value;
     if(source?.image?.width)model.group.userData.capeSource20={name:cape,map:source};
-    model.setMastery(cape)
+    model.setMastery?.(cape)
    }
    if(id!=='local'&&!id.startsWith('npc'))o.label=board(pivot,0,2.14,0,1.47,.29,String(rec.username||'Guest').slice(0,26),'',0,'#fff7c8',384)
   }
-  person({...rec.avatar,wear},signal).then(attach).catch(()=>{if(models.get(id)!==o||signal.aborted)return;person({},signal).then(attach).catch(()=>{if(inside)hint('Avatar unavailable. Reconnect to reload.')})});return o
+  const appearance={...rec.avatar,wear};
+  if(selected703(appearance)&&rec.serial){
+   try{appearance.city17=JSON.parse(rec.serial).city17||appearance.city17}catch{}
+  }
+  person(appearance,signal,()=>models.get(id)===o).then(attach).catch(error=>{
+   if(models.get(id)!==o||signal.aborted)return;
+   console.warn('[Boardwalk] Arena character',error);
+   if(selected703(appearance)||o.model)return;
+   person({},signal).then(attach).catch(()=>{if(inside)hint('Avatar unavailable. Reconnect to reload.')})
+  });return o
  }
  // Motor whirr and latch, routed through the existing unlocked effects mix.
  function mechanism(open){

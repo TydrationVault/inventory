@@ -393,7 +393,7 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
  const X=V(),N=V(),U=V(),P=V(),tmp=V(),orientation=new T.Matrix4(),q=new T.Quaternion(),roll=new T.Quaternion();
  const last=V(),velocity=V(),accel=V(),sample=V(),gravity=V(),hingeAt=V(),prior=V(),move=V();
  const sideAxis=V(0,0,1);
- let fresh=true,priorAction,priorPhase;
+ let fresh=true,priorAction,priorPhase,braced=0;
  function update({dt=0,action='idle',progress=0,pack=true,speed=0}={}){
   root.visible=!!pack;
   if(!pack){fresh=true;return}
@@ -412,7 +412,11 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
   // The sampled jacket already includes pose and shoulder deformation.
   let clearance=0;
   for(const p of rear)clearance=Math.max(clearance,tmp.subVectors(P,p).dot(N));
-  P.addScaledVector(N,-(d*.5*fit+.016+clearance));
+  const run=action==='run',walk=action==='walk',jump=action==='jump';
+  // Tension the load during locomotion. Leave bends, emotes and jumps free.
+  const target=bag&&(run||walk)?1:0;
+  braced=fresh?target:braced+(target-braced)*(1-Math.exp((target?-46:-26)*dt));
+  P.addScaledVector(N,-(d*.5*fit+.016-.004*braced+clearance));
   q.setFromRotationMatrix(orientation.makeBasis(X,U,N));
   if(fresh){
    lift.reset();rock.reset();swing.reset();pend.reset(.075);
@@ -423,17 +427,21 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
    accel.lerp(tmp.subVectors(sample,velocity).divideScalar(dt),1-Math.exp(-24*dt));
    velocity.copy(sample);last.copy(P)
   }
-  const run=action==='run',walk=action==='walk',jump=action==='jump';
   const stride=Math.sin(tau*progress),step=Math.cos(2*tau*progress);
   const j=jump?-.005*bell(progress,.21,.046)+.030*bell(progress,.443,.164)-.017*bell(progress,.627,.042):0;
   const pace=speed>0?clamp(speed/(run?5.3125:2.65),.4,1.14):1;
   const bounce=(run?.0055:walk?.0021:0)*pace;
-  const rise=j+bounce*step-clamp(accel.y,-14,14)*.00046;
+  const rise=j+(bounce*step-clamp(accel.y,-14,14)*.00046)*(1-.63*braced);
   const lean=(run?.019:walk?.008:0)*pace*stride+clamp(accel.x,-10,10)*.001;
   if(fresh&&!dt){lift.reset(rise);rock.reset(lean)}
   const u=lift.integrate(rise,dt),r=rock.integrate(lean,dt);
   cargo.position.copy(P).addScaledVector(U,u).addScaledVector(N,-Math.max(0,u)*.21);
-  cargo.quaternion.copy(q).multiply(roll.setFromAxisAngle(sideAxis,r));
+  // Cancel most of the jacket's lateral roll around the pack's own normal.
+  // This keeps its pitch, heading and padded back surface on the same plane.
+  const tilt=Math.atan2(X.y-U.x,X.x+U.y);
+  const held=clamp(.16*tilt,-.027,.027);
+  const angle=r*(1-.86*braced)+(held-tilt)*braced;
+  cargo.quaternion.copy(q).multiply(roll.setFromAxisAngle(sideAxis,angle));
   cargo.updateMatrix();
   straps.forEach(st=>st.update());
   for(const {clip,point,yaw} of mounts){

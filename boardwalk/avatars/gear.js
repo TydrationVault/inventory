@@ -28,11 +28,19 @@ export function createGear(actor){
   if(hat)hat36(b,item,d,millinery);
   else eyewear36(b,item,d);
   const mesh=far?distantItem(b,item):equipment(T,b,item.name,null,item);anchor.add(mesh);
-  if(hat){
-   const band=item.cut==='beanie'&&item.edition35!=='dock'?.14:.15;
-   const y=(female?1.592:1.684)+(item.cut==='bucket'?.024:item.cut==='dad'?.006:0),sy=item.cut==='beanie'?.97:1.14;
-   mesh.scale.set(female?1.16:1.025,sy,female?1.215:1.031);
-   mesh.position.set(0,y-sy*band,female?-.01:-.015)
+  if(hat&&item.cut==='beanie'){
+   // Keep the sewn label clear of the brows and let the folded edge
+   // follow the skull down to the nape. Pivot on the catalogue cuff.
+   const short=item.edition35==='dock',band=short ? .151 : .14;
+   mesh.userData.knit703=true;
+   mesh.scale.set(female ? 1.01 : .851,short ? .83 : .717,female ? .997 : .868);
+   mesh.rotation.x=female?-.172:-.151;
+   const edge=new T.Vector3(0,band,-.006).multiply(mesh.scale).applyQuaternion(mesh.quaternion);
+   mesh.position.set(0,female?1.571:1.667,female?-.014:-.018).sub(edge)
+  }else if(hat){
+   const y=(female?1.592:1.684)+(item.cut==='bucket'?.024:item.cut==='dad'?.006:0);
+   mesh.scale.set(female?1.16:1.025,1.14,female?1.215:1.031);
+   mesh.position.set(0,y-1.14*.15,female?-.01:-.015)
   }else{
    mesh.scale.set(female?1.075:1,.965,female?1.09:1.02);
    mesh.position.set(0,female?1.447:1.54,female?-.019:-.023)

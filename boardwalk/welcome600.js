@@ -403,7 +403,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
     if(!failures++)console.warn("[Boardwalk] Retrying incomplete avatar profile")
    }
    if(me()?.id!==id)throw Error("Your sign-in changed. Please try again.");
-   if(!skipGreeting)await greetReturning(id);
+   // The next invitation waits for the complete avatar editor.
    if(me()?.id!==id)throw Error("Your sign-in changed. Please try again.");
    history.replaceState(history.state,"","game.html?join=1");
    game.enter();if(!game.on)throw Error("Please reload to enter.");

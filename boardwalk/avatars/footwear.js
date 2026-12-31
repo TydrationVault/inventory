@@ -9,7 +9,84 @@ const V=(...a)=>new T.Vector3(...a),M=()=>new T.Matrix4();
 // Private resources belong to each actor. Geometry and the neutral RGB dye
 // swatch are shared while in use, including across different player colors.
 const pairs=new Map(),bodies=new WeakMap();
-function build(sku){
+// Build a private fitted pair from the store's court41. The City mesh and
+// swatch belong to the catalog and are also used by the Classic wardrobe.
+function tailor(A,female,pine){
+ const g=new T.BufferGeometry();
+ // court41 emits the shell and piping first, then the eyelet pairs,
+ // lace tapes and diagonal cords. Resample those same eyelets and tapes
+ // at the shorter intervals of the original sneakers. Both layers of
+ // crossed tape share the same draw call as the cut leather upper.
+ const count=pine?3:4,rows=pine?5:6;
+ const rim=1696,tape=108,strip=78,end=tape+strip,stride=end+44;
+ const per=A.pos.length/6,indices=A.idx.length/2,plain=3120*3;
+ const size=rim+rows*end+(rows-1)*strip;
+ const valid=per===rim+count*stride-44&&indices===plain+count*900+(count-1)*240;
+ const src=valid?size:per;
+ const xyz=new Float32Array(6*src),uv=new Float32Array(4*src),tags=new Uint8Array(2*src);
+ const ids=new Uint16Array(8*src),weights=new Float32Array(8*src),faces=[];
+ for(let j=0;j<2;j++){
+  const from=per*j,to=src*j,cut=valid?rim:per;
+  xyz.set(A.pos.subarray(3*from,3*(from+cut)),3*to);
+  uv.set(A.uv.subarray(2*from,2*(from+cut)),2*to);
+  tags.set(A.dye34.subarray(from,from+cut),to);
+  const start=indices*j;
+  for(let i=start;i<start+(valid?plain:indices);i++)faces.push(A.idx[i]+to-from);
+  if(!valid)continue;
+  const first=from+rim;
+  for(let k=0;k<rows;k++){
+   const base=to+rim+k*end+Math.max(0,k-1)*strip;
+   for(let sub=0;sub<=(k?1:0);sub++){
+    const offset=sub?end-tape:0;
+    for(let i=sub?tape:0;i<end;i++){
+     // The tape passes alternately over and under, ending at the
+     // same pair of punched eyelets as its neighbor.
+     const along=i<tape?0:i<tape+26?Math.floor((i-tape)/2)/12:Math.floor((i-tape-26)/4)/12;
+     const row=(k-(k&&i>=tape?(sub?1-along:along):0))*(count-1)/(rows-1);
+     const lo=Math.min(Math.floor(row),count-2),mix=row-lo;
+     const a=first+lo*stride-(lo?44:0)+i,b=a+stride-(lo?0:44),v=base+offset+i;
+     for(let n=0;n<3;n++)xyz[3*v+n]=A.pos[3*a+n]*(1-mix)+A.pos[3*b+n]*mix;
+     const lift=i<tape?0:Math.sin(Math.PI*along)*(sub?-.00115:.002);
+     xyz[3*v+1]+=lift;xyz[3*v+2]+=lift*.56;
+     const color=sub?first+end*2:a;
+     uv[2*v]=A.uv[2*color];uv[2*v+1]=A.uv[2*color+1];tags[v]=A.dye34[color]
+    }
+    const p=start+plain;
+    for(let i=p+(sub?540:0);i<p+900;i++)faces.push(A.idx[i]-first+base+offset)
+   }
+  }
+ }
+ // Both native shoes are narrower through the instep than the stock
+ // court last. Shape each section about its own toe-out axis. The raised
+ // front lip and arched sole leave contact points at heel and forefoot.
+ const smooth=T.MathUtils.smoothstep;
+ for(let i=0;i<2*src;i++){
+  const j=3*i,X=xyz[j],sign=X<0?-1:1,y=xyz[j+1],z=xyz[j+2];
+  const x=sign*X-.12-.04*z,ax=Math.abs(x);
+  const ankle=1-smooth(z,.018,.070),front=smooth(z,.044,.100),tip=smooth(z,.126,.180);
+  const arch=smooth(z,-.037,.027)*(1-smooth(z,.029,.109));
+  const width=female?.880-.115*arch-.061*smooth(z,.105,.163):.919-.068*arch+.070*smooth(z,.084,.154);
+  const throat=smooth(y,.049,.088)*ankle,center=1-smooth(ax,.014,.046);
+  const rocker=2.16*Math.max(0,z-.128)**2;
+  const h=y-rocker,part=smooth(h,.017,.092),upper=smooth(h,.017,.048);
+  const heel=(1-smooth(z,-.049,.005))*ankle;
+  const tongue=smooth(z,.009,.057)*(1-smooth(z,.050,.088))*center;
+  const dip=(female?.018:.020)*ankle+(female? .014:.006)*front;
+  const welt=(female?.0012:.0028)*(1-front)+.001*tip;
+  const rise=(female?.007:.005)*tip+.0023*arch;
+  const collar=heel*(female?.014:0)+(pine?.006:0)*(1-front);
+  const shape=part*(collar-dip+(female?.010:.005)*tongue)-upper*((female?.009:.010)*front+.004*smooth(ax,.022,.048))*(1-.42*tip);
+  xyz[j]=sign*(.12+.04*z+x*(width+(1-width)*.70*throat));
+  xyz[j+1]=y+rise+welt*Math.min(h/.019,1)+shape;
+  xyz[j+2]=z+.0021*heel*part-(female?.021:.012)*part*(1-ankle)*(1-front);
+  ids[4*i]=+(sign<0)
+ }
+ for(const [k,a,n] of [['position',xyz,3],['uv',uv,2],['dye34',tags,1],['ids',ids,4],['weights',weights,4]])g.setAttribute(k,new T.BufferAttribute(a,n));
+ g.setIndex(faces);g.computeVertexNormals();
+ return g
+}
+
+function build(sku,female){
  const color=entry[sku].color;
  if(!['coveglow','pineslip'].includes(sku))throw Error('Not a verified SKU');
  // fit17 replaces the entire shoe surface for closed shoes. Its only inherited datum is the name of each foot.
@@ -17,9 +94,7 @@ function build(sku){
  fit17({parts:[x],skin:[.91,.7,.52]},plan17({city17:[{sku,color}]}));
  const {A,item34}=x;
  if(!A.low41||!item34)throw Error('Missing store item');
- const g=new T.BufferGeometry();
- for(const [name,data,n] of [['position',A.pos,3],['normal',A.nrm,3],['uv',A.uv,2],['dye34',A.dye34,1],['ids',A.jidx,4],['weights',A.wts,4]])g.setAttribute(name,new T.BufferAttribute(data,n));
- g.setIndex(new T.BufferAttribute(A.idx,1));
+ const g=tailor(A,female,sku==='pineslip');
  const tex=new T.Texture(A.img);tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
  const points=[[],[]];
  const {ids,weights,position}=g.attributes;
@@ -30,6 +105,49 @@ function build(sku){
  }
  return {g,tex,item34,points,users:0}
 }
+// Shade the cut panels in bind coordinates, so trim and topstitch stay
+// registered while the foot rolls. Fade subpixel detail at game distance.
+// Dye selection, the metal eyelet response and the store glow still use
+// their original channels and the existing City material.
+function panels(mat){
+ const key=mat.customProgramCacheKey(),base=mat.onBeforeCompile;
+ mat.customProgramCacheKey=()=>key+'/court703';
+ mat.onBeforeCompile=function(shader,r){
+  base.call(this,shader,r);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <metalnessmap_fragment>',`
+   #include <metalnessmap_fragment>
+   {
+   vec3 last=rest34*1000.;
+   float z=last.z,h=last.y,x=abs(abs(last.x)-120.-.04*z);
+   float edge=abs(h-22.-6.*smoothstep(128.,180.,z));
+   float cap=z-145.+x*x*.010;
+   float stay=-z-15.+.43*(h-54.)+.0035*(h-54.)*(h-54.);
+   float tongue=min(24.-x+.024*(z-84.),min(147.-z-.008*x*x,z-26.));
+   float quarter=abs(z+1.38*h-136.)*.61+max(0.,32.-h)+max(0.,h-85.);
+   float seam=min(abs(cap),abs(stay));
+   float pixel=max(.15,max(fwidth(z),fwidth(h)));
+   float close=1.-smoothstep(1.,4.,pixel);
+   float stitch=smoothstep(.12,.32,fract(.16*h-.072*z))*smoothstep(.05,.22,1.-fract(.16*h-.072*z));
+   float thread=(1.-smoothstep(.45,1.5,abs(seam-3.)))*stitch;
+   float panel=1.-smoothstep(-2.,1.,max(cap,stay));
+   float trim=1.-smoothstep(1.,4.,abs(tongue));
+   float recessed=(1.-smoothstep(0.,3.,seam))*.44+trim*.38;
+   float shade=1.10-.22*panel-.25*smoothstep(0.,7.,tongue)-.28*(1.-smoothstep(0.,6.,edge));
+   float grain=sin(h*1.86+z*.38)*cos((z+x)*1.71-h*.45);
+   float detail=shade-.23*(1.-smoothstep(0.,5.,quarter))*smoothstep(26.,38.,x)-.18*(1.-smoothstep(1.,6.,seam))+close*(.055*grain+.44*thread-recessed);
+   float fabric=1.-step(.5,mask34);
+   float solid=1.-step(.5,abs(mask34-2.));
+   float sole=1.-smoothstep(18.,25.,h);
+   float rubber=mix(.65,.88,smoothstep(3.,12.,h))-.27*(1.-smoothstep(.0,2.,abs(h-7.)));
+   float grit=sin(z*.97+x*1.18)*sin((x-z)*1.9);
+   float lace=.64+.10*close*grit;
+   diffuseColor.rgb*=mix(1.,detail,fabric)*mix(1.,mix(lace,rubber,sole),solid);
+   roughnessFactor-=fabric*.15*(1.-panel);
+   }
+  `);
+ }
+}
+
 function instance(shared,row){
  const {sku}=row,{g,tex}=shared;
  const look=plan17({city17:[{sku,color:row.color||shared.item34.color}]});
@@ -40,6 +158,7 @@ function instance(shared,row){
  },vs,fs);
  const mesh=new T.Mesh(g,mat);mesh.name=sku;mesh.frustumCulled=false;
  mesh.userData.item34=item34;castOutfit(mesh,vs);finish34(mat,item34,'fabric',mesh);
+ panels(mat);
  return mesh
 }
 // The two original GLBs include their shoes within the body triangles.
@@ -195,8 +314,8 @@ export function fitFootwear(actor,items){
  const row=items.find(p=>p?.sku==='coveglow'||p?.sku==='pineslip');
  if(!row)return null;
  const sku=row.sku,female=body==='female',base=man.geometry;
- const shared=pairs.get(sku)||build(sku);
- pairs.set(sku,shared);shared.users++;
+ const key=body+sku,shared=pairs.get(key)||build(sku,female);
+ pairs.set(key,shared);shared.users++;
  let mesh,fit,closed=false;
  function dispose(){
   if(closed)return;
@@ -210,7 +329,7 @@ export function fitFootwear(actor,items){
    if(man.geometry===fit.geometry)man.geometry=base;
    if(!--fit.users){bodies.delete(base);fit.geometry.dispose()}
   }
-  if(!--shared.users){pairs.delete(sku);shared.g.dispose();shared.tex.dispose()}
+  if(!--shared.users){pairs.delete(key);shared.g.dispose();shared.tex.dispose()}
  }
  try{
   mesh=instance(shared,row);mesh.castShadow=man.castShadow;mesh.receiveShadow=man.receiveShadow;

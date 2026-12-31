@@ -4,7 +4,7 @@ import {swap34,hasModel34,dropModel34,modelsReady34} from './models34.js';
 import {bags42} from './dog-kit17.js';
 import {diamond20} from './pendant20.js';
 import * as T from './three.js?v=18a1fb25';
-import {person,dispose} from './person.js?v=18cdd21ccb';
+import {person,dispose,selected703} from './avatars/scene703.js';
 import {displayCity19,petDisplay} from './store-art17.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
@@ -515,10 +515,20 @@ export function inspect19(stage,kit,p,o,getGear){
     const avatar={...o.player.avatar,wear:{...o.player.wear},city17:worn};
     // Wardrobe file reads are shared with the game. A stale consumer
     // discards its result without aborting another player's pending load.
-    const model=await person(avatar,o.signal||ac.signal);group=model.group;release=()=>dispose(group);
+    if(selected703(avatar)){
+     clearTimeout(timer);
+     timer=setTimeout(()=>{if(!dead&&own===version)label.textContent='Still loading your avatar…'},4500)
+    }
+    const model=await person(avatar,ac.signal,()=>!dead&&own===version);group=model.group;release=()=>dispose(group);
     if(dead||own!==version)return release();
     const gear=getGear();
-    bags42(model,strapItem?[row,...gear]:gear);
+    const wornBags=strapItem?[row,...gear]:gear;
+    bags42(model.active703||model,wornBags);
+    if(model.far70)model.models34?.then(ok=>{
+     if(ok&&!dead&&own===version){
+      bags42(model.active703,wornBags);model.update(0,0);draw()
+     }
+    });
     model.update(.02,0,0);
     const h=Math.max(model.height,model.clearance||0);bounds=strapItem?[model.height*.60,model.height*.35,model.height*.4]:row.slot==='keychain'?[h*.66,h*.52,h*.39]:[h*.5,h,h*.52]
    }else if(tryOn){
