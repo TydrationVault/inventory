@@ -454,7 +454,7 @@ const pierMeshes515=new WeakMap();
 function thread515(a,d,near=false,jacket=false){
  let cache=pierMeshes515.get(a);
  if(!cache)pierMeshes515.set(a,cache=new Map());
- const key=jacket?d.id+'/jacket/'+Number(near):near?d.id+'/near':d.id;
+ const key=jacket?d.id+'/'+jacket+'/'+Number(near):near?d.id+'/near':d.id;
  if(cache.has(key))return cache.get(key);
  const hat=d.slot==='hat',legs=d.slot==='bottom',shoe=d.slot==='shoes',top=d.slot==='top',glass=d.slot==='glasses';
  const img=document.createElement('canvas');// Redraw the vector ink at the close garment's native aspect. Distant
@@ -633,6 +633,12 @@ function thread515(a,d,near=false,jacket=false){
      for(const [y,w,k] of [[66,9,3],[72,4,1],[84,8,2],[91,2,6]]){
       line(k,w,63,y,128,y+37,193,y)
      }
+     if(jacket==='zipup'){
+      // Preserve Laserline's chevron and hem on the rear panel
+      // without projecting the pull tab or pockets through the back.
+      g.drawImage(img,0,0,img.width,img.width,0,256,256,256);
+      plate(0,452,256,18,3);plate(0,454,256,4,1);plate(0,464,256,3,2)
+     }
      for(const side of [-1,1]){
       line(1,3,128+side*58,127,128+side*29,157,128+side*29,207);
       line(2,5,128+side*52,149,128+side*42,159);
@@ -712,8 +718,10 @@ function thread515(a,d,near=false,jacket=false){
    // Use the unfastened artwork for the rear and the two inner
    // sleeves. A separate atlas row keeps the buttons on the front.
    g.drawImage(img,0,0,img.width,img.width,0,256,256,256);
-   dot(128,346,24,3);dot(128,346,22,1);dot(128,346,20,3);
-   g.save();g.translate(256,0);g.scale(-1,1);draw(128,346,22/29);g.restore()
+   if(jacket!=='zipup'){
+    dot(128,346,24,3);dot(128,346,22,1);dot(128,346,20,3);
+    g.save();g.translate(256,0);g.scale(-1,1);draw(128,346,22/29);g.restore()
+   }
   }
   const zipper=['suit','puffer','jacket','zipup','leather','denim','flannel'].includes(d.key);
   if(zipper){plate(124,17,8,185,3);plate(127,17,2,185,1);for(let i=0;i<7;i++)dot(122,37+24*i,2.2,2)}
@@ -1070,7 +1078,7 @@ function style516(v,av){
   }
  }
 }
-function sew516(a,d,near=false){
+function sew516(a,d,near=false,zip=false){
  const {id,slot,premium}=d,{PI,cos,sin,hypot}=Math,TAU=2*PI;
  const hat=slot==='hat'||slot==='head',legs=slot==='bottom',shoe=slot==='shoes',top=slot==='top',glass=slot==='glasses',skin=!!a?.skin;
  const pos=Array.from(a?.pos||[]),nrm=Array.from(a?.nrm||[]),idx=Array.from(a?.idx||[]),uv=[];
@@ -1078,8 +1086,9 @@ function sew516(a,d,near=false){
  const velvet=id==='P059';
  const img=document.createElement('canvas');img.width=near?(legs?512:768):velvet?512:top||legs||shoe?256:a?128:64;
  img.height=near?(legs?1024:768):img.width;
+ if(zip)img.height*=2;
  const ctx=img.getContext('2d'),C=d.colors.map(x=>'#'+x).concat(['#131430','#fff7e7','#e93e47','#48ceb7','#f5be56','#4c80cc','#a37650','#d386fb','#ff99a6','#c5d7e6','#487253','#683445','#000018']);
- ctx.scale(img.width/256,img.height/256);ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.scale(img.width/256,img.height/(zip?512:256));ctx.lineCap='round';ctx.lineJoin='round';
  const color=k=>typeof k==='number'?C[k]:k;
  const rect=(k,x,y,w,h)=>{ctx.fillStyle=color(k);ctx.fillRect(x,y,w,h)};
  const dot=(k,x,y,r,h=r)=>{ctx.fillStyle=color(k);ctx.beginPath();ctx.ellipse(x,y,r,h,0,0,TAU);ctx.fill()};
@@ -1120,6 +1129,7 @@ function sew516(a,d,near=false){
    for(const x of [0,192]){rect(gradient(0,3),x,0,64,222);rect(1,x,162,64,7);rect(2,x,174,64,3)}
    rect(1,0,24,256,5);rect(2,0,204,256,4);
    rect(3,0,212,256,4);
+   if(zip)ctx.drawImage(img,0,0,img.width,img.width,0,256,256,256);
    if(/jacket|denim|zipup|suit/.test(d.key)){
     line(3,8,128,32,128,215);line(1,3,128,32,128,215);
     for(const i of signs){line(2,2,128+i*12,26,128+i*23,56,128+i*2,109);line(1,4,128+i*46,164,128+i*24,173)}
@@ -1452,7 +1462,12 @@ function sew516(a,d,near=false){
    case 'N076':for(let x=24;x<256;x+=57)for(let y=61;y<205;y+=64){palm(x,y,1);fish(2,x+19,y+18,.72)}belt(170,9);lapels();break;
    case 'N077':dot(4,128,88,48,56);seq(14,(i,a)=>dot(4,128+46*cos(a),88+55*sin(a),8));for(let j=0;j<5;j++)dot(1,128,84+j*11,16-j*2,8);both(i=>{line(2,5,128,96,128+i*27,88,128+i*31,62);dot(1,128+29*i,63,12,18);line(4,0,128+29*i,64,128+i*22,39,128+i*37,39);dot(3,128+i*8,81,3)});break;
    case 'N078':for(let i of signs){const x=128+i*31;rect(2,x-15,25,30,180);line(1,5,x,103,x-i*11,78,x,62,x+i*7,69);dot(1,x,104,15,9);dot(3,x+i*7,69,4);line(1,2,x,109,x,139);line(1,2,x,109,x+i*17,119,x,125)}buttons(2);break;
-   case 'N079':line(1,11,110,202,110,91,158,31);line(2,3,110,202,110,91,158,31);for(let i=0;i<12;i++){dot(2,66+i*10,35+14*sin(i),3,8);line(1,1,66+i*10,35+14*sin(i),66+i*10,58)}break;
+   case 'N079':
+    line(1,11,110,202,110,91,158,31);line(2,3,110,202,110,91,158,31);
+    for(const y of zip?[0,256]:[0])for(let i=0;i<12;i++){
+     dot(2,66+i*10,y+35+14*sin(i),3,8);line(1,1,66+i*10,y+35+14*sin(i),66+i*10,y+58)
+    }
+    break;
    case 'N080':rect(3,91,133,74,48);rect(1,91,134,74,9);bone=2;slab(2,19,1214,131,10,78,7,-.38);hoop(1,34,1251,131,15,5);slab(1,4,1177,137,34,25,8,-.38);break;
    case 'N144':both(i=>{for(let j=0;j<4;j++)line(j%2?0:14,9,128+i*(18+j*9),40,128+i*(36+j*7),118,128+i*(15+j*9),191);line(2,3,128+i*11,109,128+i*20,119,128+i*28,115);dot(2,128+i*18,102,5)});wave(1,137,4,.47);lapels();break;
    case 'N145':for(let y=0;y<4;y++)wave(y%2?1:4,54+y*7,18,.128);stripes(55,119,190,119,3,2,0,6,2);stripes(70,119,70,153,4,8,14,0,2);wave(1,148,5,.41);break;
@@ -2089,7 +2104,7 @@ export async function shortsPattern728(name,signal,near=false){
  try{source=await file('bottom/shorts.glb',true,1,controller.signal)}
  finally{clearTimeout(timer)}
  signal?.throwIfAborted?.();
- if(design.id==='N010')return sew516(source,design,near);
+ if(design.id==='N010'||design.id==='N009')return sew516(source,design,near);
  const pier=piers515.get(name);
  if(pier?.key==='shorts')return thread515(source,pier,near);
  throw Error('Unsupported shorts design')
@@ -2124,6 +2139,15 @@ function pocket737(source,design,near){
   A.wts[k]=1-blend;A.wts[k+1]=blend
  }
  return A
+}
+// Keep the zip shell and its original artwork together. The two
+// Pier prints and the anorak come from different pattern libraries.
+export function zipPrint(source,name,near=false){
+ const design=atelier516.get(name);
+ if(design?.id==='N079'&&design.key==='top/zipup')return sew516(source,design,near,true);
+ const row=piers515.get(name);
+ if(row?.slot!=='top'||row.key!=='zipup')throw Error('Unsupported zip shell');
+ return thread515(source,row,near,'zipup')
 }
 export function hoodiePrint734(source,name,near=false){
  const design=atelier516.get(name);

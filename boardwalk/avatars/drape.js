@@ -86,7 +86,7 @@ const pants745=`
 // frequency before the thread spacing falls below the pixel footprint.
 function finish745(item,top,panels){
  const sku=item.sku,denim=item.cut==='jeans'||sku==='N010',woven=item.cut==='chinos'||sku==='N080'||sku==='cvyard';
- const knit=sku==='moon-jelly-hoodie',fleece=sku==='N135'||sku==='top/hoodie',shell=sku==='cvtide'||sku==='N087'||sku==='top/jacket';
+ const knit=sku==='moon-jelly-hoodie',fleece=sku==='N135'||sku==='top/hoodie',shell=item.cut==='zipup'||sku==='cvtide'||sku==='N087'||sku==='top/jacket';
  const leather=sku==='top/leather'||sku==='N107'||sku==='P116';
  const surface=leather?.475:denim?.82:knit?.89:fleece?.94:shell?.56:woven?.80:.87;
  return `

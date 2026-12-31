@@ -20,6 +20,7 @@ export function fits(sku,body,hair=0){return gearStatus(sku,body,hair).fits}
 const vaultShorts728=new Map([
  ['Dockhand Drawstrings',['N083','#dc4727']],
  ['Riptide Board Shorts',['N087','#1679aa']],
+ ['Sunset Swim Trunks',['N009','#f2695b']],
  ['Taffy Cutoffs',['N010','#50a0bb']]
 ]);
 const fittedPants736=new Map([
@@ -49,6 +50,9 @@ export function savedShorts728(look){
 }
 
 const hoodies734=new Map([
+ ['Jelly Jam Windbreaker',{sku:'N112',cut:'zipup',color:'#7424b2',source:'vault'}],
+ ['Laserline Jacket',{sku:'laserline-jacket',cut:'zipup',color:'#17255e',source:'wheel'}],
+ ['Salt Marsh Anorak',{sku:'N079',cut:'zipup',color:'#296153',source:'vault'}],
  ['Sandcastle Engineer Smock',{sku:'N080',color:'#287691',source:'vault'}],
  ['Sea Patrol Fleece',{sku:'N135',color:'#1679aa',source:'vault'}],
  ['Moon Jelly Hoodie',{sku:'moon-jelly-hoodie',color:'#5849ab',source:'wheel'}],
@@ -87,7 +91,7 @@ export function savedSneakers(look){
 // These cuts have been individually fitted to both Island rigs.
 // Restrict UI exceptions to these exact saved layers and City products.
 export function unisex731(kind,key){
- if(kind==='prize')return key===joggers.sku;
+ if(kind==='prize')return key===joggers.sku||key==='laserline-jacket';
  return kind==='shoes'?key==='sneakers':kind==='city'?!!garmentSlot703(key):
   kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='jacket'||key==='leather'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
 }

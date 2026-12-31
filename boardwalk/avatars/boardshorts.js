@@ -196,7 +196,7 @@ function trouserLeg(i,f,x,h,z,p,ids,w,shade){
  shade[i]*=1+crease*30-.062*gather
 }
 
-// The three printed Vault shorts share a 12-column cut, with two
+// The fitted printed Vault shorts share a 12-column cut, with two
 // separate raised strips over each hem. Map matching columns of those
 // strips and the pocket seam to the same panel as the underlying leg.
 // The round badges sit at 54 on either side of the 256-wide atlas.
@@ -226,7 +226,12 @@ function shortPanels(p,uv,sku){
    uv[2*k]=(128+side*u)/256;
    // End the diagonal pattern above the raised cuff. Preserve the
    // original vertical spacing at the waist of the cutoffs.
-   if(denim)uv[2*k+1]+=Math.max(0,.778-y)*89/256;
+   if(sku==='N009'){
+    // The original sunset's 94-unit disc reaches row 118. Leave a
+    // sliver of ocean above the cuff and centre the split at the rise.
+    uv[2*k]=(128+side*(u*1.11+(x*654-u*1.11)*(1-smooth(x,.091,.159))))/256;
+    uv[2*k+1]=Math.max(1,Math.min(118.5,697-729*y))/256
+   }else if(denim)uv[2*k+1]+=Math.max(0,.778-y)*89/256;
    else uv[2*k+1]=Math.max(1,y<.84?64+(.775-y)*299:44.565+(.84-y)*176)/256
   }
  }
@@ -240,7 +245,7 @@ function panels745(A,long,print,sku,female){
  const rows=long?46:28,span=new Float32Array(n);
  // Keep the shared Classic print and the shop preview untouched.
  if(n<2*rows*32){
-  if(print&&!long&&n===534&&['N010','N083','N087'].includes(sku))shortPanels(p,uv,sku);
+  if(print&&!long&&n===534&&['N009','N010','N083','N087'].includes(sku))shortPanels(p,uv,sku);
   for(let i=0;i<n;i++){
    const x=Math.abs(p[i*3]),h=p[i*3+1],z=p[i*3+2];
    arc[i]=Math.atan2(z-.007,x-.101)*91;
@@ -390,7 +395,7 @@ function bend745(shader,long,female,printedSeat){
   #ifdef USE_MAP
   if(gathering>0.){
    float y=cut703.y;
-   float opened=${printedSeat==='N010'?'max(24.,vMapUv.y*256.)':'(y<.851?64.+(.765-y)*283.:39.662+(.851-y)*47.)'};
+   float opened=${printedSeat==='N009'?'max(18.,vMapUv.y*256.)':printedSeat==='N010'?'max(24.,vMapUv.y*256.)':'(y<.851?64.+(.765-y)*283.:39.662+(.851-y)*47.)'};
    if(gl_VertexID>=506)opened=${printedSeat==='N010'?'(gl_VertexID<520?21.:19.)':'(gl_VertexID<520?28.:26.)'};
    vMapUv.y=mix(vMapUv.y,opened/256.,gathering);
   }
@@ -682,7 +687,7 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
   // Compress the soft rear surface toward the shin only in that pose.
   // Keep both joints, the exposed shin and the ankle in their original places.
   if(!item.cut){
-   if(shared.cloth.attributes.position.count===534&&['N010','N083','N087'].includes(item.sku))mat.uniforms.gathering={value:0};
+   if(shared.cloth.attributes.position.count===534&&['N009','N010','N083','N087'].includes(item.sku))mat.uniforms.gathering={value:0};
    const seat=mat.uniforms.seated62={value:0};
    const program=()=>female?'short-seated63/f':'short-seated63/m';
    const shapeCalf=shader=>{
