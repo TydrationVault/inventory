@@ -38,16 +38,54 @@ function icon(name,city){
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
  path.setAttribute('d',icons[name]||icons[city?'shirt':'paw']);svg.append(path);return svg
 }
+// A visible card gets a short-lived host. Removing it invalidates pending
+// photo callbacks and queued 3D fallback jobs, even if the tile stays in the
+// scrollable catalog or comes back into view while its sheet is decoding.
+function cityCards712(kit,rack,pics){
+ const rows=new WeakMap(pics.map(([p,box])=>[box,p]));
+ function show(batch,box,visible){
+  if(!box.isConnected||!rack.contains(box))return;
+  if(!visible){box.replaceChildren();return}
+  if(box.firstChild)return;
+  const host=document.createElement('div');
+  host.style.display='contents';box.append(host);batch.push([rows.get(box),host])
+ }
+ if(typeof IntersectionObserver==='function'){
+  // The viewport root also clips through the rack and any outer dialog.
+  const observer=new IntersectionObserver(events=>{
+   const batch=[];
+   for(const e of events)show(batch,e.target,e.isIntersecting&&e.intersectionRatio>=.001);
+   if(batch.length)cards19(kit,batch)
+  },{threshold:.001});
+  for(const [,box] of pics)observer.observe(box);
+  return ()=>observer.disconnect()
+ }
+ // Older browsers still load just the visible rows.
+ let frame;
+ function scan(){
+  frame=0;
+  const view=rack.getBoundingClientRect(),batch=[];
+  for(const [,box] of pics){
+   const r=box.getBoundingClientRect();
+   show(batch,box,r.bottom>Math.max(0,view.top)&&r.top<Math.min(innerHeight,view.bottom)&&
+    r.right>Math.max(0,view.left)&&r.left<Math.min(innerWidth,view.right))
+  }
+  if(batch.length)cards19(kit,batch)
+ }
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(scan)};
+ window.addEventListener('scroll',schedule,true);window.addEventListener('resize',schedule);schedule();
+ return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule)}
+}
 export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,owned,money,remember},state){
  const city=shop==='city',goods=stock.filter(p=>p.shop===shop);
- const names=city?new Map([['featured','Featured Sets'],...Object.values(section36).map(p=>[p.key,p.title])]):
+ const names=city?new Map([['all','All items'],['featured','Featured Sets'],...Object.values(section36).map(p=>[p.key,p.title])]):
   new Map(aisles33.filter(p=>p.shop===shop).map(p=>[p.department,p.name]));
  const node=make('div',null,'s17 catalog33 '+shop),rail=make('nav'),main=make('div',null,'main33'),bar=make('div',null,'filters33');
  const title=make('div',null,'heading33'),rack=make('div',null,'rack33'),head=make('h3'),number=make('span'),search=make('input'),foot=make('div',null,'foot33');
- let visible692;
- const w=sheet(shop,stores[shop].name,node,()=>visible692?.disconnect());if(!w)return;
+ let stopCards;
+ const w=sheet(shop,stores[shop].name,node,()=>stopCards?.());if(!w)return;
  node.append(rail,main,foot);main.append(bar,title,rack);title.append(head,number);
- const route=state.department||names.keys().next().value;
+ const route=state.department||(city?'featured':names.keys().next().value);
  let active=route,limit=state.limit||24;
  rail.setAttribute('aria-label','Departments');rack.dataset.padScroll='';number.role='status';
  const select=(label,options,initial,cb)=>{
@@ -78,7 +116,7 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
   if(sect&&group!==sect.group){group=sect.group;rail.append(make('strong',group,'section36'))}
   const b=button(label,()=>go(k));b.dataset.section=k;b.prepend(icon(sect?.icon||k,city));
   if(sect)b.setAttribute('aria-label',sect.group+' '+label);
-  b.append(make('small',goods.filter(p=>department(p)===k).length));rail.append(b)
+  b.append(make('small',k==='all'?goods.length:goods.filter(p=>department(p)===k).length));rail.append(b)
  }
  // Store view state as plain values, never detached menus or tile nodes.
  function snapshot(selected){
@@ -98,10 +136,17 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
  const bill=items.reduce((s,p)=>s+p.price,0);
  foot.append(make('span',state.notice||(city?'Choose a style to try it on.':'Choose a style to preview it on your dog.')),button('Cart ('+items.length+')'+(bill?' · '+money(bill):''),()=>{snapshot();cart(shop)},'gold'));
  function paint(restore=false){
+  const all=city&&active==='all';
   const q=search.value.trim().toLowerCase(),match=p=>!city||filter.value==='all'||fit(p)==='unisex'||fit(p)===filter.value;
-  const results=goods.filter(p=>match(p)&&(q?[p.name,names.get(department(p)),p.trail37,section36[department(p)]?.group,p.slot==='keychain'?'charms clips':p.slot,...(featuredSets33[p.sku]?.pieces||[])].join(' ').toLowerCase().includes(q):department(p)===active));
+  const results=goods.filter(p=>match(p)&&(q?[p.name,names.get(department(p)),p.trail37,section36[department(p)]?.group,p.slot==='keychain'?'charms clips':p.slot,...(featuredSets33[p.sku]?.pieces||[])].join(' ').toLowerCase().includes(q):all||department(p)===active));
   const sorters={low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,name:(a,b)=>a.name.localeCompare(b.name)};
   if(sorters[sort.value])results.sort(sorters[sort.value]);
+  else if(all&&!q){
+   // Rotate the complete collection so either end of a rack can be the
+   // first card, keeping neighbouring items together without duplicates.
+   const start=results.findIndex(p=>p.sku===state.sku);
+   if(start>0)results.push(...results.splice(0,start))
+  }
   else {
    const order=p=>state.sku===p.sku&&!q?-1:p.rail35??({
     tidetrek:0,harness:1,glacierstrap:2,trailvest:3,solarstrap:4,collar:0,pulseband:1,auroraband:2,designer:3,
@@ -114,10 +159,11 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
   if(city)head.dataset.group=q?'':section36[active]?.group||'';
   number.textContent=results.length+(results.length===1?' style':' styles');
   for(const b of rail.querySelectorAll('button'))b.setAttribute('aria-pressed',String(!q&&b.dataset.section===active));
-  visible692?.disconnect();
+  stopCards?.();
   rack.replaceChildren();
   const pics=[];
-  for(const p of results.slice(0,limit)){
+  const shown=city?results:results.slice(0,limit);
+  for(const p of shown){
    const figure=make('figure'),tile=button('',()=>{
     inspect(p,snapshot(p.sku))
    });
@@ -135,29 +181,18 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
    if(p.sku===(restore&&state.selected||results[0].sku))tile.dataset.primary654='';
    rack.append(tile);pics.push([p,figure])
   }
-  if(results.length>limit)rack.append(button('Show more',()=>{const y=rack.scrollTop;limit+=24;paint();rack.scrollTop=y;rememberScroll()},'more33'));
+  if(results.length>shown.length)rack.append(button('Show more',()=>{const y=rack.scrollTop;limit+=24;paint();rack.scrollTop=y;rememberScroll()},'more33'));
   if(!results.length)rack.append(button('No matches · Clear filters',()=>{filter.value='all';go(active)},'more33'));
   rack.scrollTop=restore?state.scroll||0:0;
-  if(city&&typeof IntersectionObserver==='function'){
-   const rows=new WeakMap(pics.map(([p,box])=>[box,p]));
-   const observer=visible692=new IntersectionObserver(events=>{
-    const batch=[];
-    for(const {target,isIntersecting} of events){
-     if(!target.isConnected||!rack.contains(target))continue;
-     if(isIntersecting)batch.push([rows.get(target),target]);
-     else target.replaceChildren()
-    }
-    if(batch.length)cards19(kit,batch)
-   },{root:rack,rootMargin:'160px 0px'});
-   for(const [,box] of pics)observer.observe(box)
-  }else cards19(kit,pics);
+  if(city)stopCards=cityCards712(kit,rack,pics);
+  else cards19(kit,pics);
   rememberScroll()
  }
  paint(true);
  const current=[...rail.children].find(b=>b.dataset.section===active);
  if(current)rail.scrollTop=state.rail??Math.max(0,current.offsetTop-rail.offsetTop-rail.clientHeight/2);
  rememberScroll();
- if(globalThis.BWPad?.mode()==='pad')rack.querySelector('[data-primary654]')?.focus({preventScroll:true})
+ if(city&&state.sku||globalThis.BWPad?.mode()==='pad')rack.querySelector('[data-primary654]')?.focus({preventScroll:true})
 }
 
 export const catalogStyles33=`
@@ -217,7 +252,7 @@ export const catalogStyles33=`
  #bw .catalog33 select.picker33{display:block;color:var(--mint);flex:1;min-width:0;text-overflow:ellipsis}
  #bw .catalog33.city input{flex:1 0 100%}
  #bw .catalog33.city select[aria-label='Fit']{min-width:80px;width:80px}
- #bw .catalog33.city select[aria-label='Sort by']{min-width:78px;width:78px}
+ #bw .catalog33.city select[aria-label='Sort by']{min-width:92px;width:92px}
  #bw .catalog33.city .heading33 h3{font-size:15px}
  #bw .catalog33 .filters33{flex-wrap:wrap}
  #bw .catalog33 input{order:-1}

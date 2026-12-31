@@ -607,6 +607,19 @@ export function shops17(o){
   document.exitPointerLock?.();
   if(p.desk)cart(p.shop);
   else if(p.mirror)fittingRoom();
+  else if(p.shop==='city'){
+   // Prefer the precise prompt or tapped display. A shelf between targets
+   // still opens the whole shop, starting with the closest sample on it.
+   let sku=p.view691?.sku||p.sku;
+   if(!sku){
+    let best=Infinity;
+    for(const q of displayPoints691.get(p)||[]){
+     const distance=(q.x-m.x)**2+(q.z-m.z)**2;
+     if(distance<best){best=distance;sku=q.sku}
+    }
+   }
+   catalog({shop:p.shop,department:'all',sku})
+  }
   else if(p.view691)item(p.view691,null,{shop:p.shop,department:p.department,sku:p.view691.sku});
   else catalog(p);
   return true

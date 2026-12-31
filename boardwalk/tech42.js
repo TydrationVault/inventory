@@ -2,7 +2,7 @@ import * as T from './three.js';
 import {BWPad} from './pad.js';
 import {gadget42} from './tech-art42.js';
 import {techItems42,techItem42,techIcon42} from './tech-items42.js';
-import {nearTech42} from './tech-layout42.js';
+import {nearTech42,techFixtures42} from './tech-layout42.js';
 
 function el(t,c='',label){
  const n=document.createElement(t);n.className=c;if(label!=null)n.textContent=label;return n
@@ -91,8 +91,14 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   const at=nearTech42(m.x,m.z);
   if(!at||wnd||paused()||blocked()||Math.abs(m.y)>.8||car)return false;
   const body=el('div','shopTech42'),tabs=el('nav'),balance=el('b'),grid=el('div','catalog42'),status=el('div','status42');
-  const focus=viewed();
-  let section=focus?.section||at.section,scroll=0,owned=new Set(),fresh=false,serial=0;
+  // Use the same product as the View prompt, or the nearest stand in
+  // this fixture when the player is between targets.
+  const shelf=techFixtures42.find(t=>t.x===at.x&&t.z===at.z);
+  const keys=shelf?.keys;
+  const focus=viewed()||techItem42(keys?.[m.z<at.z?keys.length-1:0]);
+  const stock=techItems42.slice(),start=stock.indexOf(focus);
+  if(start>0)stock.push(...stock.splice(0,start));
+  let section='All',scroll=0,owned=new Set(),fresh=false,serial=0;
   const w=openWin({title:'Tyde Tech',cls:'techWin42',node:body,onClose:()=>{if(wnd===w)wnd=null}});
   if(!w)return false;wnd=w;
   const live=()=>active()&&wnd===w;
@@ -104,7 +110,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
     const b=button('',key,()=>{section=key;paint();tabs.querySelector('[aria-pressed=true]')?.focus()});
     b.setAttribute('aria-pressed',String(section===key));tabs.append(b)
    }
-   for(const row of techItems42){
+   for(const row of section==='All'?stock:techItems42){
     if(section!=='All'&&row.section!==section)continue;
     const b=button('listing42','',()=>detail(row));b.dataset.sku=row.key;
     b.append(img(row),el('strong','',row.name),el('small','',owned.has(row.key)?'✓ Owned':money(row.tickets)));grid.append(b)
@@ -150,7 +156,11 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
     }else detail(techItem42(grid.querySelector('img').src.split('/').pop().split('.')[0]))
    }catch(e){if(live())status.replaceChildren(el('p','',e.message),button('','Check balance',load))}
   }
-  if(focus)detail(focus);else paint();
+  paint();
+  if(focus){
+   grid.firstElementChild.dataset.primary654='';
+   grid.firstElementChild.focus({preventScroll:true})
+  }
   load();return true
  }
  // Only the backpack's authenticated snapshot or a confirmed order may equip.
