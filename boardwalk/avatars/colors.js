@@ -35,7 +35,92 @@ async function acquire(T,body,far,signal,texture){
 
 // All lighting stays in linear space. Per-area luminance and the fine
 // grain of the scan are retained, including the brush marks on each lock.
-function shader(female,extension,detail){
+const beardTypes737=['beard','none','stubble','mustache','goatee','soulpatch','circle','chinstrap','sideburns','trimmed'];
+const beardId737=key=>Math.max(0,beardTypes737.indexOf(key));
+// Sample the unedited mesh so a jaw or mouth adjustment never moves the
+// beard line off the lips, even when a saved shape is reopened.
+const beard737=`
+ varying vec3 groomPoint737;
+ uniform int groom737;
+ float shave737=0.;
+ float hill737(float v,float a,float b,float c,float d){
+  return smoothstep(a,b,v)*(1.-smoothstep(c,d,v));
+ }
+ float wobble737(vec3 p){
+  p=fract(p*.1031);
+  p+=dot(p,p.yzx+33.33);
+  return fract((p.x+p.y)*p.z)-.5;
+ }
+ // Work in scan millimetres. The original pigment and its own brushwork
+ // remain in every area of the selected cut. Feather at individual edges.
+ vec3 style737(vec3 stock,vec3 beardDye,inout vec4 m){
+  vec3 p=groomPoint737*1000.;
+  float x=abs(p.x),y=p.y,z=p.z;
+  if(groom737==0||tintRest705.y>1.655)return stock+beardDye;
+  if(x>74.||y<1523.||y>1646.||z< -25.)return stock;
+
+  float root=smoothstep(-21.,-10.,z)*(1.-smoothstep(1610.,1619.,y)*smoothstep(52.,63.,x)*(1.-smoothstep(9.,15.,z)));
+  root*=smoothstep(1528.,1537.,y);
+  float cheek=smoothstep(14.,27.,x)*(1.-smoothstep(1606.+.82*(x-37.),1627.+.63*(x-37.),y));
+  float under=(1.-smoothstep(1583.,1593.,y))*smoothstep(2.,24.,z);
+  float upper=hill737(y+max(0.,x-12.)*.15,1598.,1601.,1612.,1619.)*(1.-smoothstep(35.,45.,x))*smoothstep(40.,56.,z);
+  upper*=1.-smoothstep(1610.,1616.,y)*(1.-smoothstep(12.,19.,x));
+  float region=max(min(root,cheek),max(under,upper));
+  float beside=smoothstep(18.,33.,x)*hill737(y,1582.,1591.,1608.,1624.)*(1.-smoothstep(45.,53.,x));
+  region=max(region,beside)*hill737(y,1523.,1541.,1634.,1646.);
+  if(region<.0001)return stock;
+  float n=wobble737(floor(p*1.95));
+  float edge=1.-smoothstep(62.,71.,x)*(1.-smoothstep(-7.,2.,z));
+  float hair=region*edge*(1.-smoothstep(71.,74.,x));
+  float lip=1.-smoothstep(.84,1.19,length(vec2(x/34.,(y-1594.5)/7.55)));
+  lip*=1.-smoothstep(20.,33.,x)*smoothstep(1593.,1598.,y);
+  hair*=1.-lip;
+  float keep=0.;
+  float face=smoothstep(47.,63.,z);
+  float q=y+1.1*n;
+  float mustache=face*hill737(q+.12*max(0.,x-16.),1597.,1601.,1617.,1621.)*(1.-smoothstep(34.,38.,x+n));
+  float goatee=smoothstep(29.,50.,z)*(1.-smoothstep(17.,23.,x+n))*(1.-smoothstep(1574.,1580.,q));
+  float jaw=1.-smoothstep(1555.,1561.,q-.88*max(0.,x-8.));
+  float burns=smoothstep(49.,59.,x)*(1.-smoothstep(9.,21.,z+n))*smoothstep(1592.+.3*z,1598.+.3*z,q);
+  if(groom737==2)keep=.34+.26*n;
+  if(groom737==3)keep=mustache;
+  if(groom737==4)keep=goatee;
+  if(groom737==5)keep=face*hill737(q,1567.,1573.,1585.,1590.)*(1.-smoothstep(4.,10.,x+n));
+  if(groom737==6)keep=max(mustache,smoothstep(36.,54.,z)*(1.-smoothstep(35.,40.,x+n+.1*max(0.,1589.-q))));
+  if(groom737==7)keep=max(jaw,1.-smoothstep(5.,11.,z+n));
+  if(groom737==8)keep=burns;
+  if(groom737==9)keep=max(max(mustache,burns),1.-smoothstep(1572.,1579.,q-.71*max(0.,x-7.)));
+  float cover=hair*(1.-keep);
+  stock+=beardDye*clamp(keep*4.,0.,1.);
+  // Match the warm cheek, upper lip, cooler chin and neck gradients of
+  // this particular scan, retaining the per-wearer linear skin dye.
+  float jawlight=smoothstep(1529.,1566.,y);
+  float low=1.-smoothstep(1540.,1556.,y);
+  float shadow=1.-.10*(1.-smoothstep(14.,48.,z))-.12*low;
+  shadow-=.15*hill737(x,29.,33.,35.,43.)*hill737(y,1583.,1597.,1599.,1610.);
+  float warm=hill737(y,1578.,1590.,1605.,1630.)*smoothstep(26.,52.,x);
+  vec3 bare=mix(vec3(.795,.353,.215),vec3(.884,.423,.275),jawlight)*shadow;
+  bare.gb-=vec2(.010,.006)*warm;
+  // Recover the lip valley and shallow depression under the lower lip.
+  float beardline=hill737(y,1573.,1582.,1585.,1589.)*(1.-smoothstep(0.,19.,x));
+  float lipline=hill737(y,1599.,1604.,1615.,1619.)*(1.-smoothstep(3.,17.,x));
+  float groove=hill737(y,1599.,1605.,1609.,1615.)*(1.-smoothstep(0.,6.,x));
+  float chin=hill737(y,1545.,1557.,1564.,1579.)*(1.-smoothstep(0.,27.,x));
+  bare*=1.-.25*beardline-.15*lipline-.076*groove+.033*chin;
+  bare*=1.+.032*n+.012*wobble737(floor(p*1.65));
+  vec3 tone=mix(vec3(dot(bare,vec3(.30,.60,.10))/.515),bare/vec3(.866,.384,.249),.56);
+  bare=mix(bare,min(vec3(1.),tintSkin705.rgb*tone),tintSkin705.a);
+  if(lip>0.&&tintSkin705.a>0.){
+   float melanin=1.-smoothstep(.05,.31,dot(tintSkin705.rgb,vec3(.3,.6,.1)));
+   stock=mix(stock,stock*vec3(.44,.28,.27)+tintSkin705.rgb*.12,.93*melanin*lip);
+  }
+  m.r=mix(m.r,1.,cover);m.gb*=1.-cover;
+  shave737=cover;
+  return mix(stock,bare,cover);
+ }
+`;
+
+function shader(female,extension,detail,groom){
  const hair=extension?'.039':female?'.070':'.037';
  const skin=female?'vec3(.900,.445,.300)':'vec3(.866,.384,.249)';
  return `
@@ -48,6 +133,7 @@ function shader(female,extension,detail){
  uniform vec4 tintEye705;
  ${detail?'uniform sampler2D detailMap; uniform vec3 tintDetails;':''}
  varying vec3 tintRest705;`}
+ ${groom?beard737:''}
  vec3 pigment705(vec3 c,vec4 dye,float factor,float amount){
   return (min(vec3(1.),dye.rgb*factor)-c)*(dye.a*amount);
  }
@@ -82,8 +168,9 @@ function shader(female,extension,detail){
   vec3 tone=mix(vec3(value/dot(ref,vec3(.30,.60,.10))),c/ref,.56);
   vec3 result=c+(min(vec3(1.),tintSkin705.rgb*tone)-c)*(tintSkin705.a*m.r);
   result+=pigment705(c,tintHair705,sheen,m.g);
-  result+=pigment705(c,face,clamp(sqrt(value/.064),.20,1.60),m.b);
+  ${groom?'vec3 beardDye737=':'result+='}pigment705(c,face,clamp(sqrt(value/.064),.20,1.60),m.b);
   result+=pigment705(c,tintEye705,clamp(sqrt(value/${female?'.085':'.043'}),.23,.92),iris);
+  ${groom?'result=style737(result,beardDye737,m);':''}
   ${detail?skinDetails(female):''}
   return max(vec3(0.),result);`}
  }
@@ -93,13 +180,15 @@ function shader(female,extension,detail){
 export async function applyColors({THREE:T,man,group,body,far=false,signal,edit705=false,texture},spec={}){
  const female=body==='female';
  const detail=edit705||detailKeys.some(k=>strength(spec[k])>0);
- if(!detail&&!fields.some(k=>valid(spec[k])&&(!female||k!=='beardColor')))return null;
+ const groomed=!female&&(edit705||beardId737(spec.facial)>0);
+ if(!detail&&!groomed&&!fields.some(k=>valid(spec[k])&&(!female||k!=='beardColor')))return null;
  signal?.throwIfAborted?.();
  const mask=await acquire(T,female?'female':'male',far,signal,texture);
  const colors=fields.map(()=>new Float32Array(4));
  const [skin,hair,brow,beard,eye]=colors;
  const uniforms={tintMask705:{value:mask.texture},tintHair705:{value:hair},tintSkin705:{value:skin},
   tintBrow705:{value:brow},tintBeard705:{value:beard},tintEye705:{value:eye}};
+ if(groomed)uniforms.groom737={value:0};
  const patches=[];
  let stamp;
  if(detail){
@@ -109,13 +198,18 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
  let done=false;
  function patch(mesh,extension){
   const src=mesh.material,mat=src.clone(),key=src.customProgramCacheKey();
-  const before=src.onBeforeCompile,code=shader(female,extension,detail);
-  mat.customProgramCacheKey=()=>key+'/pigment705/'+Number(female)+'/'+Number(extension)+(detail?'/details1':'');
+  const groom=groomed&&!extension;
+  const before=src.onBeforeCompile,code=shader(female,extension,detail,groom);
+  mat.customProgramCacheKey=()=>key+'/pigment705/'+Number(female)+'/'+Number(extension)+(detail?'/details1':'')+(groom?'/groom737':'');
   mat.onBeforeCompile=function(s,r){
    before.call(this,s,r);
    Object.assign(s.uniforms,uniforms);
    if(!extension)s.vertexShader='varying vec3 tintRest705;\n'+s.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\n tintRest705=position;');
+   if(groom){
+    s.vertexShader='attribute vec3 groomRest737;varying vec3 groomPoint737;\n'+s.vertexShader.replace('tintRest705=position;','tintRest705=position;groomPoint737=groomRest737;');
+    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>', 'vec3 soft737=normal;\n #include <normal_fragment_maps>\n if(shave737>0.){normal=normalize(mix(normal,soft737,.72*shave737));roughnessFactor=mix(roughnessFactor,.68,shave737);}');
+   }
    s.fragmentShader=s.fragmentShader.replace(/void\s+main\s*\(\s*\)\s*\{/,code+'\nvoid main() {')
     .replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=color705(diffuseColor.rgb);')
   };
@@ -124,6 +218,7 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
  const color=new T.Color();
  function set(next={}){
   if(done)return;
+  if(groomed)uniforms.groom737.value=beardId737(next.facial);
   if(detail){
    const d=uniforms.tintDetails.value;
    for(let i=0;i<detailKeys.length;i++)d[i]=strength(next[detailKeys[i]]);

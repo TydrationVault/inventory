@@ -47,6 +47,7 @@ export function savedShorts728(look){
 }
 
 const hoodies734=new Map([
+ ['Sandcastle Engineer Smock',{sku:'N080',color:'#287691',source:'vault'}],
  ['Sea Patrol Fleece',{sku:'N135',color:'#1679aa',source:'vault'}],
  ['Moon Jelly Hoodie',{sku:'moon-jelly-hoodie',color:'#5849ab',source:'wheel'}]
 ]);

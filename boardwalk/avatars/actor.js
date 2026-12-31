@@ -94,6 +94,7 @@ async function prepare(body,far){
   throw Error(body+'/'+meshName+' — incomplete skeleton')
  }
  if(body==='female')drape708(skin.geometry);
+ else skin.geometry.setAttribute('groomRest737',skin.geometry.attributes.position);
  const mat=new T.MeshStandardMaterial({map,normalMap,roughnessMap:orm,metalnessMap:orm,metalness:orm?.75:0,roughness:.92});
  mat.normalScale.set(.8,.8);skin.material.dispose();skin.material=mat;
  return {source:asset.scene,skin,anim,dispose(){for(const x of [map,normalMap,orm,skin.geometry,skin.skeleton,mat])x?.dispose()}}

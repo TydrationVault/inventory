@@ -2084,7 +2084,36 @@ export async function shortsPattern728(name,signal){
 
 // Use the original Pier and Prize Wheel palette and print, in the
 // rest-space coordinates of the shared top cut.
+// This design ships with its own small spade, atlas and gold pocket lip.
+// Fit the ink to the raised kangaroo pocket, clear the mirrored projection
+// behind it and tuck the tip of the tool inside the sewn opening.
+function pocket737(source,design){
+ const A=sew516(source,design),n=source.pos.length/3;
+ const p=A.pos,uv=A.uv,ctx=A.img.getContext('2d');
+ const panel=n-(7*29+4*(6+28));
+ if(Math.abs(p[panel*3+1]-1.154)>.0001||Math.abs(p[(panel+174)*3+1]-1.015)>.0001)
+  throw Error('Smock needs the sewn hoodie pocket');
+ // Reuse the original pocket ink inside an unused area of the trim bank.
+ ctx.drawImage(A.img,93,134,70,46,224,232,32,24);
+ ctx.fillStyle='#'+design.colors[0];ctx.fillRect(90,132,76,50);
+ for(let i=panel;i<n;i++){
+  const t=Math.max(0,Math.min(1,(1.154-p[3*i+1])/.139));
+  uv[i*2]=.9375;uv[i*2+1]=(233+21*t)/256
+ }
+ // Use the same lower-spine interpolation as the attached fabric.
+ for(let i=n;i<p.length/3;i++){
+  const j=i*3,k=i*4,y=p[j+1]-.055;
+  p[j+1]=y;
+  p[j+2]=.121+.028*(y-1.154)+.77*(p[j+2]-(i>=n+104?.137:.131));
+  const t=Math.max(0,Math.min(1,(y-1.087)/.123)),blend=t*t*(3-2*t);
+  A.jidx[k]=1;A.jidx[k+1]=2;
+  A.wts[k]=1-blend;A.wts[k+1]=blend
+ }
+ return A
+}
 export function hoodiePrint734(source,name){
+ const design=atelier516.get(name);
+ if(design?.id==='N080'&&design.key==='top/hoodie')return pocket737(source,design);
  const row=piers515.get(name);
  if(row?.slot!=='top'||row.key!=='hoodie')throw Error('Unsupported hoodie design');
  return thread515(source,row)

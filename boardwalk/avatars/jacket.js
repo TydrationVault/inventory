@@ -316,7 +316,7 @@ function pullover(T,A,item,far){
 
 export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar},item){
  const hoodie=item?.sku!=='cvyard';
- if(hoodie&&!['top/hoodie','N135','moon-jelly-hoodie'].includes(item?.sku))return null;
+ if(hoodie&&!['top/hoodie','N080','N135','moon-jelly-hoodie'].includes(item?.sku))return null;
  signal?.throwIfAborted?.();
  const row=hoodie?item:entry[item.sku],color=item.color||row.color,sku=row.sku,meta={...row,color};
  const source=man.geometry,sk=man.skeleton,female=body==='female';
@@ -327,7 +327,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const sample=hoodie?pullover(T,A,item,far):displayCity19(sku,color).getObjectByProperty('isMesh',true);
  const g=sample.geometry;
  const shorts=man.parent.children.some(o=>o.userData.shorts728);
- fit(T,g,A,sk,female,arms,shorts,hoodie);hem(T,g,female);tailor?.(g,body,hoodie?'hoodie':sku);
+ fit(T,g,A,sk,female,arms,shorts,hoodie);hem(T,g,female);tailor?.(g,body,hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
  const shirt=new T.SkinnedMesh(g,sample.material);
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;

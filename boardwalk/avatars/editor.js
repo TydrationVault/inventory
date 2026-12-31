@@ -34,6 +34,11 @@ const face=[
  ['earAngle','Ear angle','Tilt back','Tilt forward']
 ];
 const earTypes=['default','attached','detached','rounded','pointed'];
+const facialStyles=[
+ ['beard','Original'],['none','Clean shave'],['stubble','Stubble'],['mustache','Mustache'],
+ ['goatee','Goatee'],['soulpatch','Soul patch'],['circle','Circle beard'],['chinstrap','Chin strap'],
+ ['sideburns','Sideburns'],['trimmed','Trimmed']
+];
 const colors=[
  ['skinColor','Skin','#db9c78'],['hairColor','Hair','#51332a'],['browColor','Eyebrows','#4d3028'],
  ['beardColor','Beard','#4a3129'],['eyeColor','Eyes','#574337']
@@ -79,7 +84,10 @@ function randomLook(body,look){
  next.hair=pick([0,1]);
  next.skinColor=pick(skinTones);next.eyeColor=pick(eyeTones);
  next.browColor=next.hairColor=pick(hairTones.slice(0,11));
- if(body==='male')next.beardColor=next.hairColor;
+ if(body==='male'){
+  next.beardColor=next.hairColor;
+  next.facial=pick(facialStyles)[0]
+ }
  return next
 }
 function cameraStick(axes,setting){
@@ -141,7 +149,11 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
     return `<div class="e70-feature">${picture(feature[key])}${slider(key,name,[low,high])}</div>`
    }).join('')}</div>`).join('')}
    <div data-panel="hair" hidden><div class="e70-line" data-hair><button value="0">${picture(12)}Original</button><button value="1">${picture(13)}Longer</button></div></div>
-   <div data-panel="beard" hidden></div>
+   <div data-panel="beard" hidden>
+    <div class="e70-presets" role="group" aria-label="Facial hair style" style="grid-template-columns:repeat(auto-fit,minmax(min(96px,100%),1fr))">
+     ${facialStyles.map(([key,title],i)=>`<button data-facial="${key}"><span class="e70-picture" aria-hidden="true" style="background-size:${100*facialStyles.length}% 100%;background-position:${i*100/(facialStyles.length-1)}% 50%"></span>${title}</button>`).join('')}
+    </div>
+   </div>
    <div data-panel="skin" hidden>
     ${detailKeys.map((key,i)=>`<div class="e70-feature e70-detail"><span class="e70-picture" aria-hidden="true" style="background-position:${i*50}% 50%"></span>${slider(key,label(key))}</div>`).join('')}
    </div>
@@ -162,7 +174,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
   $('[data-body] [value=classic]').remove();
   apply.textContent='Use this look'
  }
- const spec=avatar.island70,looks={male:fresh(),female:fresh(),classic:{}};
+ const spec=avatar.island70,looks={male:{...fresh(),facial:'beard'},female:fresh(),classic:{}};
  const history={male:[],female:[]},undo=$('[data-undo]');
  let editing=null;
  let tab='build',pending,watch,restart,dirty=0;
@@ -225,6 +237,10 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
     // The woman's wider curls need room even on a narrow desktop stage.
     span=head?Math.max(.235,(active==='female'?.258:.183)/cam.aspect):full();
     centre=head?.914:.505
+    if(tab==='beard'){
+     span=Math.max(.135,.158/cam.aspect);
+     centre=.894
+    }
     if(tab==='ears'){
      span=Math.max(.109,.112/cam.aspect);
      centre=active==='female'?.896:.908
@@ -318,6 +334,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
   const o=looks[active],classic=active==='classic';
   for(const b of all('[data-body] button'))b.setAttribute('aria-pressed',String(b.value===active));
   for(const b of all('[data-ear]'))b.setAttribute('aria-pressed',String(b.dataset.ear===o.earType));
+  for(const b of all('[data-facial]'))b.setAttribute('aria-pressed',String(b.dataset.facial===o.facial));
   for(const b of all('[data-hair] button'))b.setAttribute('aria-pressed',String(+b.value===o.hair));
   zoomBar.hidden=$('.e70-nav').hidden=$('[data-reset]').hidden=$('[data-tools]').hidden=classic;
   undo.disabled=classic||!history[active].length;
@@ -334,7 +351,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
    if(k==='height')s.setAttribute('aria-valuetext',display)
   }
   for(const [key,,base] of colors){
-   const row=$('[data-color="'+key+'"]');row.hidden=key==='beardColor'&&active==='female';
+   const row=$('[data-color="'+key+'"]');row.hidden=key==='beardColor'&&(active==='female'||o.facial==='none');
    row.querySelector('input').value=o[key]||base;
    row.querySelector('[data-original]').disabled=!o[key];
    const tones=[...row.querySelectorAll('[data-tone]')],selected=tones.find(b=>b.dataset.tone===o[key]);
@@ -390,6 +407,10 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  async function load(again=false){
   const token=++seq,classic=active==='classic',o=looks[active];
   dlg.dataset.model=active;
+  if(active==='male'){
+   const sheet=new URL('./male/beards737.webp',import.meta.url);
+   for(const icon of all('[data-facial] .e70-picture'))icon.style.backgroundImage='url("'+sheet.href+'")'
+  }
   if(!classic){
    const sheet=new URL('./'+active+'/ears733.webp',import.meta.url);
    for(const icon of all('[data-ear] .e70-picture'))icon.style.backgroundImage='url("'+sheet.href+'")'
@@ -454,6 +475,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{if(b.value!==active){finishGesture();active=b.value;load()}};
  for(const b of dlg.querySelectorAll('[data-hair] button'))b.onclick=()=>revise({...looks[active],hair:+b.value});
  for(const b of all('[data-ear]'))b.onclick=()=>revise({...looks[active],earType:b.dataset.ear});
+ for(const b of all('[data-facial]'))b.onclick=()=>revise({...looks[active],facial:b.dataset.facial});
  retry.onclick=()=>load();
  for(const b of all('[data-tab]')){
   b.onclick=()=>selectTab(b.dataset.tab);
@@ -486,7 +508,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
   row.querySelector('[data-original]').onclick=()=>{const next={...looks[active]};delete next[k];revise(next)};
   for(const b of row.querySelectorAll('[data-tone]'))b.onclick=()=>revise({...looks[active],[k]:b.dataset.tone})
  }
- $('[data-reset]').onclick=()=>{spin=0;manual=false;revise(fresh());selectTab(tab)};
+ $('[data-reset]').onclick=()=>{spin=0;manual=false;revise(active==='male'?{...fresh(),facial:'beard'}:fresh());selectTab(tab)};
  const turnButtons=dlg.querySelectorAll('.e70-turn button');
  turnButtons.forEach((b,i)=>b.onclick=()=>turn(i?-.6:.6));
  $('[data-zoom=in]').onclick=()=>adjust(1.3);
