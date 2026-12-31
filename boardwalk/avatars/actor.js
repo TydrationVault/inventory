@@ -1,5 +1,5 @@
 import {applyColors} from './colors.js';
-import {fitBody,poseBuild} from './builds.js';
+import {fitBody,poseBuild,drape708} from './builds.js';
 import * as T from '../three.js?v=18a1fb25';
 import {GLTFLoader} from '../gltf34.js';
 import {shoe70} from './fits.js';
@@ -9,7 +9,7 @@ import {emotes} from '../social.js?v=95408f1d';
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x)),V=()=>new T.Vector3();
 const models=new Map(),motion=new Map();
 const failedFiles=new Set(),pendingParts=new Map();
-const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=704':name.startsWith('tint')?'?a=705':'?a=70a'),import.meta.url).href;
+const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=708':name.startsWith('tint')?'?a=705':'?a=70a'),import.meta.url).href;
 function part(name,normal){
  let pending=pendingParts.get(name);
  if(pending?.then)return pending;
@@ -86,6 +86,7 @@ async function prepare(body,far){
   asset.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();o.skeleton?.dispose()});
   throw Error(body+'/'+meshName+' — incomplete skeleton')
  }
+ if(body==='female')drape708(skin.geometry);
  const mat=new T.MeshStandardMaterial({map,normalMap,roughnessMap:orm,metalnessMap:orm,metalness:orm?.75:0,roughness:.92});
  mat.normalScale.set(.8,.8);skin.material.dispose();skin.material=mat;
  return {source:asset.scene,skin,anim,dispose(){for(const x of [map,normalMap,orm,skin.geometry,skin.skeleton,mat])x?.dispose()}}
@@ -152,6 +153,7 @@ function groundProbe707(man,geometry,precise=false){
   const flat=Math.min(near[0],near[1]);
   out.left=Number.isFinite(floor[0])?floor[0]+near[0]:s.ground;
   out.right=Number.isFinite(floor[1])?floor[1]+near[1]:s.ground;
+  out.leftLift=floor[0];out.rightLift=floor[1];
   out.flat=flat;out.lift=Math.max(floor[0],floor[1]);
   out.level=out.lift+flat;
   if(!Number.isFinite(out.level))out.level=s.ground;
@@ -169,12 +171,16 @@ function flex707(){
   b.quaternion.premultiply(inv.copy(tmp).invert().multiply(delta).multiply(tmp));
   b.updateWorldMatrix(false,true)
  }
- return (bones,side,lift)=>{
-  if(lift<.001)return;
+ return (bones,side,lift,placement)=>{
+  if(!placement&&lift<.001)return;
   const thigh=bones[side+'UpLeg'],leg=bones[side+'Leg'],shoe=bones[side+'Foot'];
   h.setFromMatrixPosition(thigh.matrixWorld);k.setFromMatrixPosition(leg.matrixWorld);
   f.setFromMatrixPosition(shoe.matrixWorld);shoe.getWorldQuaternion(ankle);
-  goal.copy(f);goal.y+=lift;
+  if(placement){
+   goal.copy(placement.point);
+   ankle.copy(placement.angle);
+   bones[side+'ToeBase'].quaternion.copy(placement.toe)
+  }else{goal.copy(f);goal.y+=lift}
   const a=h.distanceTo(k),b=k.distanceTo(f);
   axis.subVectors(goal,h);
   const d=axis.length();
@@ -190,6 +196,76 @@ function flex707(){
   point(leg,mid,f,goal);
   shoe.quaternion.copy(leg.getWorldQuaternion(tmp).invert()).multiply(ankle);
   shoe.updateWorldMatrix(false,true)
+ }
+}
+// Settle the swinging shoe first. Keep the standing shoe where it was
+// until the first one has landed. Both legs retain their real lengths.
+function changeSteps708(group,bones,geometry,man,launch=false){
+ const inv=group.matrixWorld.clone().invert(),q=group.getWorldQuaternion(new T.Quaternion()).invert();
+ const pair=['Left','Right'].map(side=>{
+  const shoe=bones[side+'Foot'];
+  return {side,low:Infinity,from:shoe.getWorldPosition(V()).applyMatrix4(inv),
+   rot:shoe.getWorldQuaternion(q.clone()).premultiply(q),tip:bones[side+'ToeBase'].quaternion.clone(),
+   point:V(),angle:q.clone(),toe:q.clone(),to:V(),end:q.clone(),hip:V(),offset:V()}
+ });
+ const pos=geometry.attributes.position,pt=V();
+ if(!launch)for(let i=0;i<pos.count;i++){
+  if(pos.getY(i)>.093)continue;
+  const shoe=pair[+(pos.getX(i)<0)];
+  man.applyBoneTransform(i,pt.fromBufferAttribute(pos,i)).applyMatrix4(man.matrixWorld).applyMatrix4(inv);
+  shoe.low=Math.min(shoe.low,pt.y)
+ }
+ if(pair[1].low>pair[0].low)pair.reverse();
+ const rootQ=q.clone(),tmp=V();
+ return {
+  destination(initial=false){
+   group.updateWorldMatrix(true,true);
+   inv.copy(group.matrixWorld).invert();group.getWorldQuaternion(rootQ).invert();
+   for(const p of pair){
+    const f=bones[p.side+'Foot'];
+    f.getWorldPosition(p.to).applyMatrix4(inv);
+    f.getWorldQuaternion(p.end).premultiply(rootQ);
+    p.toe.copy(bones[p.side+'ToeBase'].quaternion);
+    if(initial)p.offset.subVectors(p.from,p.to).setY(0)
+   }
+  },
+  place(clock,solve,distance=0){
+   const scale=group.matrixWorld.getMaxScaleOnAxis();
+   group.getWorldQuaternion(rootQ);
+   let lower=0;
+   for(let i=0;i<2;i++){
+    const p=pair[i],t=launch?clamp((clock-.012)/.106):clamp((clock-(i?.50:0))/.5);
+    const u=T.MathUtils.smoothstep(t,0,1);
+    const lift=Math.min(.067,.029+.1*p.from.distanceTo(p.to));
+    if(launch&&i){
+     // Foot pitch changes as weight rolls from the flat sole to its
+     // front pad. The measured pivot displacement is 28.7 mm at 4°.
+     const align=1-T.MathUtils.smoothstep(clock,.317,.441);
+     p.point.copy(p.to).addScaledVector(p.offset,align);
+     p.point.x-=.002*align;p.point.z+=.0287*align;
+     tmp.copy(p.from);tmp.z-=distance;
+     p.point.lerp(tmp,1-u)
+    }else{
+     p.point.lerpVectors(p.from,p.to,u);
+     if(launch)p.point.z-=distance*(1-u);
+     p.point.y+=lift*Math.sin(t*Math.PI)
+    }
+    p.point.applyMatrix4(group.matrixWorld);
+    const roll=u;
+    p.angle.slerpQuaternions(p.rot,p.end,roll).premultiply(rootQ);
+    p.toe.slerp(p.tip,1-roll);
+    bones[p.side+'UpLeg'].getWorldPosition(p.hip);
+    const a=bones[p.side+'Leg'].position.length(),b=bones[p.side+'Foot'].position.length();
+    tmp.subVectors(p.point,p.hip);
+    const dy=Math.sqrt(Math.max(0,((a+b-.001)*scale)**2-tmp.x**2-tmp.z**2));
+    lower=Math.max(lower,-tmp.y-dy)
+   }
+   if(lower>.00001){
+    bones.Hips.position.y-=Math.min(.16,lower/scale);
+    bones.Hips.updateWorldMatrix(false,true)
+   }
+   for(const p of pair)solve(bones,p.side,0,p)
+  }
  }
 }
 export async function createAvatar(avatar,signal){
@@ -242,6 +318,8 @@ export async function createAvatar(avatar,signal){
  group.userData.dispose70=dispose;
  group.userData.avatar70=body;
  const data=group.userData;
+ const soles708=[bones.LeftFoot,bones.RightFoot].map(foot=>({foot,from:new T.Quaternion(),to:new T.Quaternion()}));
+ let settle708=null,start708=null,bridge708=null,align708=false;
  let phase=0,time=0,current='',previous=0,fade=0,outgoing=null;
  let cross=.14,leap='jump',arc=0;
  // Capture the actually displayed pose, including interrupted blends.
@@ -298,6 +376,20 @@ export async function createAvatar(avatar,signal){
   if(p==null){
    if(action==='idle')p=(time/actions.idle.duration)%1;
    else {
+    if(action==='walk'&&current==='idle')phase=.012;
+    if(current==='walk'&&action==='run'||current==='run'&&action==='walk'){
+     // Measured stance centres on each rig. Match the same supporting
+     // leg and its travelled distance, then advance both clips together.
+     const sync=body==='male'?.88015:.87768;
+     const enter=action==='run',offset=enter?0:sync;
+     const nearest=Math.round(2*(phase-offset))*.5;
+     const q=phase-offset-nearest;
+     const oldStride=paceSpeed[current]*actions[current].duration;
+     const newStride=paceSpeed[action]*actions[action].duration;
+     const lead=q*oldStride;
+     if((enter&&start708&&phase<.32)||lead<-.150||lead>.206||distance===0)action=current;
+     else phase=(nearest+(enter?sync:0)+lead/newStride+2)%1
+    }
     phase=(phase+clamp(distance||0,0,.42)/(paceSpeed[action]*actions[action].duration*shape.scale))%1;
     p=phase
    }
@@ -308,9 +400,23 @@ export async function createAvatar(avatar,signal){
    const joined=previous===1&&((current==='jumpWalk'&&action==='walk')||(current==='jumpRun'&&action==='run'));
    outgoing=current&&!joined?{key:current==='jumpRun'&&previous===1?'run':current,p:current==='jumpRun'&&previous===1?.56:previous}:null;
    cross=airborne?(air.prep704>0?.078:.125):current.startsWith('jump')?.095:action==='idle'?.205:.155;
+   settle708=action==='idle'&&(current==='walk'||current==='run')&&distance<.008&&
+    !data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
+    changeSteps708(group,bones,soleGeometry707,man):null;
+   if(settle708)cross=.36;
+   bridge708=(current==='walk'&&action==='run'||current==='run'&&action==='walk')?{phase:previous,key:current}:null;
+   if(bridge708)cross=action==='run'?.055:.092;
+   start708=action==='walk'&&current==='idle'&&!data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
+    changeSteps708(group,bones,soleGeometry707,man,true):null;
+   const stance=k=>k==='idle'||k==='walk'||k==='run';
+   align708=!settle708&&!start708&&stance(action)&&stance(current);
+   if(align708&&!bridge708)for(const s of soles708)s.foot.getWorldQuaternion(s.from);
    if(outgoing){
     for(const [b,rot] of frozen)rot.copy(b.quaternion);
     origin.copy(bones.Hips.position)
+   }
+   if(start708){
+    sample('walk',.012,1);start708.destination(true)
    }
    fade=outgoing?cross:0;current=action
   }
@@ -318,7 +424,19 @@ export async function createAvatar(avatar,signal){
   for(const [b,pos,rot] of base){b.position.copy(pos);b.quaternion.copy(rot)}
   fade=Math.max(0,fade-dt);
   const mix=fade?T.MathUtils.smoothstep(1-fade/cross,0,1):1;
+  if(bridge708&&mix<1){
+   const old=bridge708.key;
+   bridge708.phase=(bridge708.phase+clamp(distance||0,0,.42)/(paceSpeed[old]*actions[old].duration*shape.scale))%1;
+   outgoing.p=bridge708.phase;
+   sample(old,bridge708.phase,1);
+   for(const s of soles708)s.foot.getWorldQuaternion(s.from);
+   for(const [b,rot] of frozen)rot.copy(b.quaternion);
+   origin.copy(bones.Hips.position)
+  }
   sample(action,p,1);
+  if(align708&&mix<1)for(const s of soles708)s.foot.getWorldQuaternion(s.to);
+  if(mix<1&&settle708)settle708.destination();
+  if(start708){if(p>.441)start708=null;else start708.destination()}
   if(mix<1){
    for(const [b,rot] of frozen)b.quaternion.slerp(rot,1-mix);
    bones.Hips.position.lerp(origin,1-mix)
@@ -332,6 +450,14 @@ export async function createAvatar(avatar,signal){
   }
   gear?.pose?.(step);
   group.updateWorldMatrix(true,true);
+  // Preserve the planted heading through a change of gait. Blending
+  // each link independently can add a momentary twist at the shoe.
+  if(align708&&mix<1)for(const {foot,from,to} of soles708){
+   foot.quaternion.copy(foot.parent.getWorldQuaternion(q).invert()).multiply(from.slerp(to,mix));
+   foot.updateWorldMatrix(false,true)
+  }
+  if(start708)start708.place(p,flex??=flex707(),(p-.012)*paceSpeed.walk*actions.walk.duration);
+  if(mix<1&&settle708)settle708.place(1-fade/cross,flex??=flex707());
   if(mix<1&&(!airborne||air?.prep704>0))levelTransition(group,man,bones.Hips,outgoing,action,p,mix);
   if(tide?.sole707&&(action==='idle'||action==='walk'||action==='run'||action.startsWith('jump'))){
    const contact=1-T.MathUtils.smoothstep(air?.lift||0,.005,.32);
@@ -358,7 +484,16 @@ export async function createAvatar(avatar,signal){
      if(ledge&&contact===1){
       const target=support.flat;
       const solved=stairProbe707(tide,group.matrixWorld.elements[13]);
-      const error=solved.lift+target-group.position.y;
+      let error=solved.lift+target-group.position.y;
+      // A toe may cross the edge of the next tread as the knee bends.
+      // Lift just that shoe before adjusting the whole body a second time.
+      if(error>.067){
+       const used=group.position.y+.04-target;
+       flex(bones,'Left',Math.min(.18,solved.leftLift-used));
+       flex(bones,'Right',Math.min(.18,solved.rightLift-used));
+       const corrected=stairProbe707(tide,group.matrixWorld.elements[13]);
+       error=corrected.lift+target-group.position.y
+      }
       if(Number.isFinite(error)&&Math.abs(error)>.001){
        group.position.y+=clamp(error,-.067,.067);group.updateWorldMatrix(false,true)
       }

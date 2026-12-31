@@ -152,6 +152,14 @@ function lowerFace(q,p,x,y,z){
 }
 
 function project(q,p,x,y,z){
+ if(p.inseam){
+  // Bring the inside of the wide trouser cuff in along its local axis
+  // while leaving the shoes and outside silhouette in place.
+  const side=Math.sign(x),ax=Math.abs(x),across=ax+.096*y;
+  const cloth=(1-ramp(across,.086,.185))*ramp(y,.153,.173)*ramp(ax,0,.019);
+  const seam=(.043-.016*ramp(y,.26,.58))*(1-ramp(y,.646,.807));
+  q.x=x+side*cloth*seam;q.y=y;q.z=z;return
+ }
  if(y<.238||y>1.65){
   q.x=x;q.y=y;q.z=z;
   if(p.faceActive&&y>1.65)lowerFace(q,p,x,y,z);
@@ -236,7 +244,7 @@ function resculpt(src,g,p,wear){
  Y.set(X);if(M)M.set(N);if(U)U.set(T);
  if(!p.neutral)for(let i=0,j=0;i<X.length;i+=3,j+=4){
   const x=X[i],y=X[i+1],z=X[i+2];
-  if(y<=.238||y>=(p.faceActive?1.720:1.65))continue;
+  if(p.inseam?y<=.153||y>=.807:y<=.238||y>=(p.faceActive?1.720:1.65))continue;
   project(v,p,x,y,z);
   if(v.x===x&&v.y===y&&v.z===z)continue;
   Y[i]=v.x;Y[i+1]=v.y;Y[i+2]=v.z;
@@ -269,6 +277,10 @@ function resculpt(src,g,p,wear){
  }
  g.boundingBox=g.boundingSphere=null;
  if(wear)wear.boundingBox=wear.boundingSphere=null
+}
+// Called once on the source asset before it is shared or fitted.
+export function drape708(geometry){
+ resculpt(geometry,geometry,{inseam:true})
 }
 function own(src){
  const g=new src.constructor();
