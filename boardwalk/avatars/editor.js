@@ -28,8 +28,12 @@ const face=[
  ['lips','Mouth width','Narrower','Wider'],
  ['lipShape','Lip shape','Rounded','Defined bow'],
  ['lipSize','Lip size','Thinner','Fuller'],
- ['ears','Ear position','Closer to head','Farther out']
+ ['earSize','Ear size','Smaller','Larger'],
+ ['earProjection','Ear projection','Closer to head','Farther out'],
+ ['earHeight','Ear height','Lower','Higher'],
+ ['earAngle','Ear angle','Tilt back','Tilt forward']
 ];
+const earTypes=['default','attached','detached','rounded','pointed'];
 const colors=[
  ['skinColor','Skin','#db9c78'],['hairColor','Hair','#51332a'],['browColor','Eyebrows','#4d3028'],
  ['beardColor','Beard','#4a3129'],['eyeColor','Eyes','#574337']
@@ -52,14 +56,14 @@ const feature={
  eyeShape:8,eyeSize:8,eyes:8,eyeAngle:8,eyelids:8,eyebrows:18,browShape:18,browThickness:18,
  nose:9,noseTip:9,noseWidth:9,noseLength:9,noseBridge:9,
  lips:10,lipShape:10,lipSize:10,
- ears:11
+ earSize:11,earProjection:11,earHeight:11,earAngle:11
 };
 const sections={
  face:['faceShape','forehead','jaw','jawAngle','chin','cheeks','cheekbones'],
  eyes:['eyeShape','eyeSize','eyes','eyeAngle','eyelids','eyebrows','browShape','browThickness'],
  nose:['nose','noseTip','noseWidth','noseLength','noseBridge'],
  mouth:['lips','lipShape','lipSize'],
- ears:['ears']
+ ears:['earSize','earProjection','earHeight','earAngle']
 };
 const colorsIn={eyes:['eyeColor','browColor'],hair:['hairColor'],beard:['beardColor'],skin:['skinColor']};
 const picture=i=>`<span class="e70-picture" aria-hidden="true" style="background-position:${(i%5)*25}% ${Math.floor(i/5)*100/3}%"></span>`;
@@ -71,6 +75,7 @@ function randomLook(body,look){
  const next={...look},preset=pick(builds);
  for(const k of dimensions)if(k!=='height')next[k]=preset[k];
  for(const [k] of face)next[k]=Math.round((Math.random()+Math.random()-1)*85);
+ next.earType=pick(earTypes);
  next.hair=pick([0,1]);
  next.skinColor=pick(skinTones);next.eyeColor=pick(eyeTones);
  next.browColor=next.hairColor=pick(hairTones.slice(0,11));
@@ -129,7 +134,9 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
     <div class="e70-presets">${builds.map((b,i)=>`<button data-build="${i}">${picture(i)}${b.name}</button>`).join('')}</div>
     ${dimensions.map((key,i)=>(i===3?'<h2>Fine-tune</h2>':'')+slider(key,label(key),limits[key])).join('')}
    </div>
-   ${Object.entries(sections).map(([panel,keys])=>`<div data-panel="${panel}" hidden>${keys.map(key=>{
+   ${Object.entries(sections).map(([panel,keys])=>`<div data-panel="${panel}" hidden>${panel==='ears'?`<div class="e70-presets" role="group" aria-label="Ear type" style="grid-template-columns:repeat(auto-fit,minmax(min(86px,100%),1fr))">
+    ${earTypes.map((type,i)=>`<button data-ear="${type}"><span class="e70-picture" aria-hidden="true" style="background-size:500% 100%;background-position:${25*i}% 50%"></span>${label(type)}</button>`).join('')}
+   </div>`:''}${keys.map(key=>{
     const [,name,low,high]=face.find(([k])=>key===k);
     return `<div class="e70-feature">${picture(feature[key])}${slider(key,name,[low,high])}</div>`
    }).join('')}</div>`).join('')}
@@ -150,7 +157,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  const $=s=>dlg.querySelector(s),all=s=>[...dlg.querySelectorAll(s)];
  const stage=$('.e70-stage'),img=$('img'),status=$('[role=status]'),retry=$('[data-retry]'),apply=$('[data-save]');
  // A zero here explicitly clears this detail. Older editors omit these fields.
- const fresh=()=>({hair:0,...Object.fromEntries([...dimensions,...face.map(([key])=>key),...detailKeys].map(k=>[k,0]))});
+ const fresh=()=>({hair:0,earType:'default',...Object.fromEntries([...dimensions,...face.map(([key])=>key),...detailKeys].map(k=>[k,0]))});
  if(signup){
   $('[data-body] [value=classic]').remove();
   apply.textContent='Use this look'
@@ -163,7 +170,18 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  let active=body||spec?.body||'classic',actor,renderer,cam,scene,spin=0,seq=0,frame,settle,last=0,resolve,saving=false,finished=false;
  const pointers=new Map(),zoomBar=$('.e70-zoom'),shadow=$('.e70-shadow');
  const rule=$('.e70-rule'),heightInput=$('[data-key=height]');
- let span=0,centre=0,manual=false,measuring=false;
+ let span=0,centre=0,manual=false,measuring=false,previousSpin;
+ const earSpin=()=>active==='female'?-.31:-.715;
+ function earFocus(){
+  // Rotate around the more visible ear while close, easing back to a
+  // centred view when the camera turns away or the player zooms out.
+  if(tab!=='ears'||active==='classic')return;
+  const yaw=earSpin(),f=active==='female',unit=actor.height/(f?1.70:1.80);
+  const w=Math.min(1,Math.max(0,(.28-span)/.15))*Math.max(0,Math.cos(spin-yaw));
+  const x=f?.084:.076,z=f?.002:-.018;
+  cam.position.x=w*unit*(x*Math.cos(spin)+z*Math.sin(spin));
+  cam.position.z=actor.height*span/(2*Math.tan(cam.fov*Math.PI/360))+w*unit*(z*Math.cos(spin)-x*Math.sin(spin))
+ }
  current=new Promise(done=>resolve=done);
  const end=result=>{
   if(finished)return;
@@ -175,7 +193,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  function turn(v){spin+=v;draw()}
  function draw(){
   if(!actor||!renderer||finished)return;
-  actor.group.rotation.y=spin;renderer.render(scene,cam);
+  actor.group.rotation.y=spin;earFocus();renderer.render(scene,cam);
   // WebKit may present the previous buffer after an isolated static draw.
   // With reduced motion, present the same pose again once the compositor has settled.
   if(!frame){
@@ -207,6 +225,10 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
     // The woman's wider curls need room even on a narrow desktop stage.
     span=head?Math.max(.235,(active==='female'?.258:.183)/cam.aspect):full();
     centre=head?.914:.505
+    if(tab==='ears'){
+     span=Math.max(.109,.112/cam.aspect);
+     centre=active==='female'?.896:.908
+    }
     if(tab==='skin'||tab==='face'||tab==='eyes'||tab==='nose'||tab==='mouth'){
      span=Math.max(.155,.138/cam.aspect);
      centre=tab==='eyes'?.921:tab==='mouth'?.892:tab==='nose'?.904:.912
@@ -227,7 +249,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  }
  function adjust(factor=1,dy=0,anchor=.5){
   if(!actor||!cam||active==='classic')return;
-  const next=Math.max(.15,Math.min(full(),span/factor));
+  const next=Math.max(tab==='ears'?.066:.15,Math.min(full(),span/factor));
   if(next===span&&!dy)return;
   // Keep the point between the fingers under the pinch, and allow a look at either end.
   centre=Math.max(.055,Math.min(.965,centre+dy*span+(.5-anchor)*(span-next)));
@@ -260,6 +282,12 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
    if(spin===1.98)spin=0;
    autoProfile=false
   }
+  if(key==='ears'&&active!=='classic'){
+   if(previousSpin==null)previousSpin=spin;
+   spin=earSpin()
+  }else if(previousSpin!=null){
+   spin=previousSpin;previousSpin=undefined
+  }
   tab=key==='beard'&&active!=='male'?'hair':key;manual=false;measuring=false;
   for(const b of all('[data-tab]')){
    b.hidden=b.dataset.tab==='beard'&&active!=='male';
@@ -289,6 +317,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  function sync(){
   const o=looks[active],classic=active==='classic';
   for(const b of all('[data-body] button'))b.setAttribute('aria-pressed',String(b.value===active));
+  for(const b of all('[data-ear]'))b.setAttribute('aria-pressed',String(b.dataset.ear===o.earType));
   for(const b of all('[data-hair] button'))b.setAttribute('aria-pressed',String(+b.value===o.hair));
   zoomBar.hidden=$('.e70-nav').hidden=$('[data-reset]').hidden=$('[data-tools]').hidden=classic;
   undo.disabled=classic||!history[active].length;
@@ -361,6 +390,10 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  async function load(again=false){
   const token=++seq,classic=active==='classic',o=looks[active];
   dlg.dataset.model=active;
+  if(!classic){
+   const sheet=new URL('./'+active+'/ears733.webp',import.meta.url);
+   for(const icon of all('[data-ear] .e70-picture'))icon.style.backgroundImage='url("'+sheet.href+'")'
+  }
   clearTimeout(watch);clearTimeout(restart);pending?.abort();pending=new AbortController();
   if(actor){dispose(actor.group);actor=null}
   if(renderer)renderer.domElement.hidden=true;
@@ -420,6 +453,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  };
  for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{if(b.value!==active){finishGesture();active=b.value;load()}};
  for(const b of dlg.querySelectorAll('[data-hair] button'))b.onclick=()=>revise({...looks[active],hair:+b.value});
+ for(const b of all('[data-ear]'))b.onclick=()=>revise({...looks[active],earType:b.dataset.ear});
  retry.onclick=()=>load();
  for(const b of all('[data-tab]')){
   b.onclick=()=>selectTab(b.dataset.tab);
@@ -441,7 +475,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  };
  heightInput.onfocus=()=>{measuring=true;manual=false;view()};
  heightInput.onblur=()=>{measuring=false;view()};
- $('[data-key=ears]').onfocus=()=>{
+ for(const s of all('[data-panel=ears] [data-key]'))s.onfocus=()=>{
   if(manual&&(span>.45||centre<.8)){manual=false;view()}
  };
  for(const row of all('[data-color]')){
@@ -457,7 +491,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false})
  turnButtons.forEach((b,i)=>b.onclick=()=>turn(i?-.6:.6));
  $('[data-zoom=in]').onclick=()=>adjust(1.3);
  $('[data-zoom=out]').onclick=()=>adjust(1/1.3);
- $('[data-zoom=fit]').onclick=()=>{spin=0;manual=false;view()};
+ $('[data-zoom=fit]').onclick=()=>{spin=tab==='ears'?earSpin():0;manual=false;view()};
  // A tap, or disabling the last Undo, can leave WebKit focused on the page.
  document.addEventListener('keydown',e=>{
   if(!dlg.open||document.getElementById('bwDrop729')||active==='classic'||saving||e.shiftKey||e.altKey||e.isComposing||!e.ctrlKey&&!e.metaKey)return;

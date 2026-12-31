@@ -1,3 +1,4 @@
+import {earType733} from './ears733.js';
 import {jumpPlant} from './jump-plant.js';
 import {shortSteps} from './steps.js';
 import {tiltedPad} from './doll.js';
@@ -365,7 +366,7 @@ export async function createAvatar(avatar,signal){
   sockets709.set(b,mount);
   return mount
  }
- let gear,pair,shorts,jacket,tint,closed=false;
+ let gear,pair,shorts,jacket,tint,pinna,closed=false;
  const hair=spec.hair===1?1:0,items=avatar.city17||[];
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
  let rig709,pad709,seat728;
@@ -373,7 +374,7 @@ export async function createAvatar(avatar,signal){
  const steps710=shortSteps(T,group,bones);
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
-  rig709?.dispose();tint?.dispose();gear?.dispose();shape.undress();jacket?.dispose();shorts?.dispose();pair?.dispose();shape.dispose();man.skeleton.dispose();release()
+  rig709?.dispose();pinna?.dispose();tint?.dispose();gear?.dispose();shape.undress();jacket?.dispose();shorts?.dispose();pair?.dispose();shape.dispose();man.skeleton.dispose();release()
  }
  try{
   if(!avatar.welcome70){
@@ -411,6 +412,11 @@ export async function createAvatar(avatar,signal){
    }
    if(garment)shape.dress([man,...shorts?.layers||[],...jacket?.layers||[]],jacket?.shell);
    gear.setLook({hair,items,wear:avatar.wear||{},shoulders});
+  }
+  if(body==='female'&&(avatar.edit705||earType733(spec.earType)!=='default')){
+   const {fitPinna733}=await part('pinna733',()=>import('./pinna733.js'));
+   signal?.throwIfAborted?.();
+   pinna=await fitPinna733(T,man,far,spec,signal)
   }
   tint=await applyColors({THREE:T,man,group,body,far,signal,edit705:!!avatar.edit705,texture},spec);
   signal?.throwIfAborted?.()
@@ -720,7 +726,7 @@ export async function createAvatar(avatar,signal){
  const actor={group,bones,man,dispose,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:avatar.voice22||body,update,far70:far,
   setBody(next){
    if(!shape.set(next))return false;
-   sockets709.clear();tint?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);
+   sockets709.clear();tint?.set(next);pinna?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);
    shoulders=clamp(Number(next.shoulders)||0,-100,100)/100;
    group.userData.stature716=next.stature;
    group.scale.setScalar(shape.scale);update(0,0);

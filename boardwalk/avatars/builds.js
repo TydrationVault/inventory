@@ -1,3 +1,4 @@
+import {earFields733,shapeEar733} from './ears733.js';
 import { sculptEyes731 } from './eyes731.js';
 // Body shapes for both authored skins. All dimensions are in metres in the
 // supplied GLB bind space. Shape state is private to the rendered actor.
@@ -55,9 +56,10 @@ function fields(body,spec){
  const detail730=!!(forehead||jawAngle||chin||cheekbones||noseTip||noseWidth||noseLength||noseBridge||lipShape||lipSize);
  const eyeShape=n('eyeShape'),eyeSize=n('eyeSize'),eyeAngle=n('eyeAngle'),eyelids=n('eyelids'),browShape=n('browShape'),browThickness=n('browThickness');
  const orbit=!!(eyeShape||eyeSize||eyeAngle||eyelids||browShape||browThickness);
- const faceActive=!!(orbit||detail730||faceShape||jaw||cheeks||nose||eyes||eyebrows||lips||ears);
- const key=[b,m,c,a,w,h,l,glutes,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness].join(',');
- return {female,glutes,orbit,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness,detail730,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,faceActive,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
+ const auricle=earFields733(spec);
+ const faceActive=!!(auricle||orbit||detail730||faceShape||jaw||cheeks||nose||eyes||eyebrows||lips||ears);
+ const key=[b,m,c,a,w,h,l,glutes,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness,auricle?.key||''].join(',');
+ return {female,auricle,glutes,orbit,eyeShape,eyeSize,eyeAngle,eyelids,browShape,browThickness,detail730,forehead,jawAngle,chin,cheekbones,noseTip,noseWidth,noseLength,noseBridge,lipShape,lipSize,faceActive,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
   scale:statureScale(body,spec,1+n('height')*.15),armOffset:outward-stride,key,neutral:!glutes&&!faceActive&&!b&&!m&&!c&&!a&&!w&&!h&&!l}
 }
 
@@ -195,6 +197,7 @@ function lowerFace(q,p,x,y,z){
  const d=(f?1551:1660)-1000*y;
  if(p.detail730)sculpt730(q,p,side,ax,d,depth);
  if(p.orbit)sculptEyes731(q,p,side,ax,d,depth);
+ if(p.auricle)shapeEar733(q,f,p.auricle,side,ax,y*1000,depth);
  if(d< -52||d>148||ax>113||depth< -54)return;
  // Preserve the painted features as complete patches. Spacing translates
  // each eye with its lid, and brow height stops below the hairline.
