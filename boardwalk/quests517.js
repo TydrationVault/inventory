@@ -1119,6 +1119,23 @@ export function quests517(kit,first){
   if([folk[q.person].key,led].includes(kit.target()))lead517(null);
   S.v.money43?.accepted('quest517_claim',{p_req:request('c',q.id)},r);
   kit.balance(r);window.BWPass38?.refresh();
+  // If every receipt was lost, the book can confirm completion without
+  // a balance. A normal claim or a known payout already refreshes the bag.
+  if(r?.replayed&&!r.paid&&!Number.isFinite(r.tickets)&&list(st.done).includes(q.id)){
+   const wallet=S.v.money43,uid=S.id;
+   if(wallet&&uid&&uid===A.me()){
+    const before=S.data?.tickets,coast=S.coast?.tickets;
+    const stamp=wallet.stamp();
+    rawRpc('bw_state').then(({data,error})=>{
+     if(error||!data?.ok||!alive()||uid!==A.me()||wallet!==S.v.money43)return;
+     if(!Number.isSafeInteger(data.tickets)||data.tickets<0||!Number.isSafeInteger(data.pearls)||data.pearls<0)return;
+     // Both quest and coast caches can change without advancing the HUD.
+     if(before!==S.data?.tickets||coast!==S.coast?.tickets)return;
+     wallet.settle(data.tickets,data.pearls,stamp);
+     if(wallet.tickets===data.tickets)kit.balance({tickets:data.tickets})
+    }).catch(()=>{})
+   }
+  }
   if(q.id!=='showcase')recent26=q.id;
   const island46=q.id==='kai-01'?S.adventure46?.start(true):null;
   moving=true;await pull();moving=false;
