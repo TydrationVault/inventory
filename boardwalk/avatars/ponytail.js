@@ -51,7 +51,7 @@ function groom(T,far,hat,spectacles,pack,variation){
  const lift=covered?(knit?1543:1569):0;
 
  function knot(v,u,t,shine,swing=0,lag=0,face=0,trail=0){
-  const x=v.x,y=v.y;
+  let x=v.x;const y=v.y;
   const side=1-ease((abs(x)-(variation?130:77))/44);
   // The loose waves and longer layers need clearance over the
   // cargo pocket and zip pulls on the widest torsos.
@@ -59,14 +59,29 @@ function groom(T,far,hat,spectacles,pack,variation){
   const backLine=pack?(longPack?184+122*ease((1392-y)/172):variation?272:306):157;
   const drape=trail*side*ease((1447-y)/89);
   const start=v.z+(longPack?Math.min(.93,side)*trail*44*ease((1477-y)/103)*(1-ease((1342-y)/130)):0);
-  const z=start-drape*max(0,start+backLine+5*sin(x*.071)-1.8*cos(y*.08));
+  let z=start-drape*max(0,start+backLine+5*sin(x*.071)-1.8*cos(y*.08));
+  // Untied hair drapes down the back. Move the layers over the
+  // backpack gradually, retaining each wave's depth all the way down.
+  const loose=variation?.loose;
+  if(loose&&trail&&v.z<0)trail=max(trail,ease((1496-y)/71)*ease((.6-v.z)/63));
+  if(loose&&trail&&v.z<0){
+   const free=ease((trail-.01)/.31),neck=ease((1490-y)/110);
+   const weight=ease((1512-y)/94)*free,waist=ease((1235-y)/135);
+   const bulge=pack?148*ease((1425-y)/216)+23*ease((1151-y)/90):0;
+   const line=126+19*neck-19*waist+83*ease((1157-y)/172)*(pack?0:1)+20*ease((abs(x)-96)/37)*neck;
+   const depth=pack?line+bulge+18*waist:line;
+   const offset=3*sin(.10*x+.04*y)+5*sin(.031*x+.018*y);
+   z=mix(v.z,-depth-max(0,-v.z-128)*(pack?.6:.82)+offset,weight);
+   x*=1-.119*neck*free;
+  }
   po.push(x*.001,y*.001,z*.001);
   pigment.push(shine,shine*(.93+.055*shine),shine*(.91+.082*shine));
   uv.push(u,t);
   // Two exact angular coefficients keep a high tie attached to the
   // skull while the loose hair clears a tilted back or swims up.
-  const arm=(y-tieY)*.001*trail,reach=(z+(variation?76:125))*.001*trail;
-  tiltY.push(0,-reach,arm);tiltZ.push(0,-arm,-reach);
+  const arm=(y-(loose?1621:tieY))*.001*trail,reach=(z+(variation?76:125))*.001*trail;
+  const fall=loose&&trail?ease((1516-y)/68)*ease((trail-.019)/.29):0;
+  tiltY.push(0,-reach,arm-.028*fall);tiltZ.push(0,-arm,-reach-(pack?.507:.295)*fall);
   if(far)return;
   wind.push(.065*swing,.006*swing,.007*swing);
   bounce.push(.001*swing,.030*swing,-.052*swing);

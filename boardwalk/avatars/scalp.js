@@ -280,6 +280,12 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
   const attr=geo.attributes.position;
   for(let i=0;i<coords.length;i+=3){
    q.fromArray(coords,i);state?.map(q);
+   // Fade positive forehead projection back into the swept crown.
+   // Keep the neutral profile and the lower brow fully editable.
+   if(q.z>coords[i+2]&&q.y>1.590&&q.z>.060){
+    const tuck=sm(q.y,1.590,1.612)*(1-sm(Math.abs(q.x),.013,.042));
+    q.z-=(q.z-coords[i+2])*tuck
+   }
    attr.setXYZ(i/3,q.x,q.y,q.z)
   }
   for(let i=0;i<face.length;i++){

@@ -93,7 +93,7 @@ export function createGear(actor){
   }
  }
  async function setLook({items=[],hair:cut=0,wear,profile,signal}={}){
-  hair=Number.isInteger(cut)&&cut>0&&cut<=(female?5:14)?cut:0;
+  hair=Number.isInteger(cut)&&cut>0&&cut<=14?cut:0;
   const look={},blocked=[];
   for(const row of items){
    const status=gearStatus(row,body,hair);
@@ -137,7 +137,7 @@ export function createGear(actor){
    glasses=look.glasses?headItem(look.glasses):null;priorGlasses=id(look.glasses)
   }
   if(hair>=2){
-   const name=(female?{2:'ponytail',3:'pigtails',4:'bubbles',5:'butterfly'}:[null,null,'mullet','taper','curly','fringe','curtains','quiff','slick','surfer','ripple','braids','twists','locks','round'])[hair];
+   const name=(female?{2:'ponytail',3:'pigtails',4:'bubbles',5:'butterfly',6:'bob',7:'shag',8:'bow',9:'bun',10:'glossy',11:'boho',12:'locs',13:'afro',14:'pixie'}:[null,null,'mullet','taper','curly','fringe','curtains','quiff','slick','surfer','ripple','braids','twists','locks','round'])[hair];
    const path='./'+name+'.js';
    const module=await import(path).catch(err=>{
     signal?.throwIfAborted();
@@ -152,7 +152,7 @@ export function createGear(actor){
    flow?.dispose();flow=createFlow(T,head,bindHead,group,far);
    style.patch(flow.mesh.material)
   }else if(flow){flow.dispose();flow=null}
-  if(!female||hair<2)style.set({hair:hair===1?1:0,hat,glasses,back});
+  if(!female||hair<2||hair===8)style.set({hair:hair===1?1:0,hat,glasses,back});
   neck?.dispose();neck=neckwear(T,man,female,profile,wear,items);
   wrist?.dispose();wrist=wristwear(T,man,bones,female,profile,wear,items);
   earrings?.dispose();

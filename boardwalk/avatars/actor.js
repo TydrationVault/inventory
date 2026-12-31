@@ -370,7 +370,7 @@ export async function createAvatar(avatar,signal){
   return mount
  }
  let underhair,gear,pair,shorts,jacket,tint,pinna,closed=false;
- const hair=Number.isInteger(spec.hair)&&spec.hair>0&&spec.hair<=(body==='female'?5:14)?spec.hair:0,items=avatar.city17||[];
+ const hair=Number.isInteger(spec.hair)&&spec.hair>0&&spec.hair<=14?spec.hair:0,items=avatar.city17||[];
  const packed737=items.some(i=>gearStock(i)?.slot==='back'||clothing728[i?.sku]?.slot==='back'||i?.sku==='spacewalk');
  let award737,cloth737;
  function setMastery(name){
@@ -431,12 +431,12 @@ export async function createAvatar(avatar,signal){
    await gear.setLook({hair,items,wear:avatar.wear||{},shoulders,profile:avatar,signal});
    signal?.throwIfAborted?.();
   }
-  if(body==='female'&&(hair<2||avatar.welcome70)&&(avatar.edit705||earType733(spec.earType)!=='default')){
+  if(body==='female'&&(hair<2||hair===8||avatar.welcome70)&&(avatar.edit705||earType733(spec.earType)!=='default')){
    const {fitPinna733}=await part('pinna733',()=>import('./pinna733.js'));
    signal?.throwIfAborted?.();
    pinna=await fitPinna733(T,man,far,spec,signal)
   }
-  if(body==='female'&&hair>=2&&!avatar.welcome70){
+  if(body==='female'&&hair>=2&&hair!==8&&!avatar.welcome70){
    const {scalp}=await part('scalp',()=>import('./scalp.js'));
    signal?.throwIfAborted?.();
    underhair=await scalp(T,man,far,spec,signal,gear?.scalpHat,jacket);

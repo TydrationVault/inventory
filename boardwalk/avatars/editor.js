@@ -81,7 +81,7 @@ function randomLook(body,look){
  for(const k of dimensions)if(k!=='height')next[k]=preset[k];
  for(const [k] of face)next[k]=Math.round((Math.random()+Math.random()-1)*85);
  next.earType=pick(earTypes);
- next.hair=pick(body==='male'?[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]:[0,1,2,3,4,5]);
+ next.hair=pick([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]);
  next.skinColor=pick(skinTones);next.eyeColor=pick(eyeTones);
  next.browColor=next.hairColor=pick(hairTones.slice(0,11));
  if(body==='male'){
@@ -248,7 +248,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
     centre=head?.914:.505;
     if(tab==='hair'&&looks[active]?.hair>=2){
      const id=looks[active].hair;
-     const profile=active==='female'?(id>=4?[.445,.36,.835]:[.39,.36,.855]):
+     const profile=active==='female'?([11,12].includes(id)?[.54,.342,.787]:[4,5,10].includes(id)?[.445,.36,.835]:[6,7,8,9,14].includes(id)?[.32,.31,.894]:id===13?[.424,.46,.898]:[.39,.36,.855]):
       (id===13?[.37,.307,.872]:[9,12,14].includes(id)?[.309,.271,.904]:[.265,.238,.906]);
      span=Math.max(profile[0],profile[1]/cam.aspect);
      centre=profile[2]
@@ -445,7 +445,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    for(const icon of all('[data-facial] .e70-picture'))icon.style.backgroundImage='url("'+sheet.href+'")'
   }
   if(!classic){
-   const labels=active==='male'?['Modern mullet','Low taper fade','Curly top','Messy fringe','Curtains','Spiky quiff','Slick back','Surfer','360 waves','Stitch braids','Two-strand twists','Shoulder-length locs','Tapered afro']:['High ponytail','High pigtails','Bubble braids','Butterfly cut'];
+   const labels=active==='male'?['Modern mullet','Low taper fade','Curly top','Messy fringe','Curtains','Spiky quiff','Slick back','Surfer','360 waves','Stitch braids','Two-strand twists','Shoulder-length locs','Tapered afro']:['High ponytail','High pigtails','Bubble braids','Butterfly cut','Sleek bob','Wavy shag','Half-up ribbon','Slick bun','Side waves','Boho braids','Butterfly locs','Natural afro','Textured pixie'];
    for(const button of all('[data-hair] button')){
     const i=+button.value;
     if(i<2)continue;

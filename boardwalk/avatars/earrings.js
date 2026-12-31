@@ -102,7 +102,7 @@ export function createEarrings(T,man,anchor,female,profile,wear,items){
  const pair=[];
  // The swept cut replaces the original hoop and lobe. Its donor
  // lobe is head-bound, so it needs no shoulder offset while swimming.
- const swept=female&&[2,3,4,5].includes(profile?.island70?.hair);
+ const swept=female&&[2,3,4,5,6,7,9,10,11,12,13,14].includes(profile?.island70?.hair);
  const restore=female&&!swept?tuckHoops(man,name):null;
  const bind=buildState(man);
  for(const side of [-1,1]){
