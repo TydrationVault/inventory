@@ -17,7 +17,7 @@ export function countdown(kind,x,z,air,left,dt){
     beside(c.gates,x,z,c.margin,true)||beside(c.entry,x,z,c.margin))return 3;
  return air?left:Math.max(0,left-dt)
 }
-export function race518({scene,cam,root,signal,m,patrol,send}){
+export function race518({scene,cam,root,signal,m,patrol,send,onRaceError,onRaceSync}){
  const track=scene.userData.dirt5182;
  const pointer=batch();
  for(const dx of [-1,1])pointer.panel([0,0,0],[dx*.92,.69,0],[dx*.92,1.15,0],[0,.49,0],0xffd354);
@@ -75,12 +75,28 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  }
  function leave(){
   if(!entered)return;
-  entered=false;line=null;kind=null;started=false;pendingAt=goAt=0;patrol.racing62(null);sync();arrow.visible=false;warning.hidden=hud.hidden=true
+  entered=false;line=null;kind=null;started=false;pendingAt=goAt=0;
+  arrow.visible=false;warning.hidden=hud.hidden=true;patrol.racing62(null);sync()
  }
  const sync=()=>send({t:'race518',kind,grid19:true});
  function packet(p){
+  if(!p||p.kind!=='atv')return false;
   if(p.t==='line19')return observe(p);
-  if(!kind||kind!==p.kind)return;
+  if(p.t!=='race518'||kind!==p.kind)return false;
+  // Keep the last confirmed checkpoint on an incomplete room snapshot.
+  // A bad gate would otherwise throw in the next animation frame. Reuse
+  // the existing throttled sync without changing the score or booking.
+  const course=courses[kind],timer=Number.isFinite(p.elapsed)&&p.elapsed>=0;
+  const progress=typeof p.started==='boolean'&&(p.started?timer:!started)&&
+   Number.isInteger(p.next)&&p.next>=0&&p.next<course.gates.length&&
+   Number.isInteger(p.lap)&&p.lap>=1&&p.lap<=course.laps;
+  if(p.why&&typeof p.why!=='string'||!p.why&&(
+   p.done!=null&&typeof p.done!=='boolean'||
+   (p.done?!timer:!progress)||
+   p.line19!=null&&!Number.isSafeInteger(p.line19.at))){
+   if(confirmed)onRaceSync?.(new TypeError('Invalid race snapshot'));
+   confirmed=false;return false
+  }
   if('line19' in p){
    line=p.line19;
    if(line?.go)observe({...line,kind})
@@ -88,25 +104,42 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   confirmed=true;why=p.why||'';
   if(why){
    leave();badge('cruise','Could not start or save the race. Return to the start line and try again.');
-   retry=performance.now()+3500;return
+   retry=performance.now()+3500;return false
   }
   if(p.done){
    globalThis.BWPass38?.refresh?.();
-   leave();finish=p;showTill=performance.now()+5500;last=next=0;lap=1;started=false
+   leave();finish={kind:p.kind,medal:typeof p.medal==='string'?p.medal:'',elapsed:p.elapsed,
+    award:Number.isFinite(p.award)?p.award:0};
+   showTill=performance.now()+5500;last=next=0;lap=1;started=false;return true
   }else{
    next=p.next;lap=p.lap;started=p.started;
    if(started){
     if(!goAt)goAt=performance.now()-p.elapsed;
     patrol.racing62(p.elapsed);pendingAt=0;
     last=(next+courses[kind].gates.length-1)%courses[kind].gates.length;finish=null}
-   since=performance.now()-p.elapsed
+   since=performance.now()-(started?p.elapsed:0)
   }
-  best=p.best||0
+  best=Number.isFinite(p.best)&&p.best>0?p.best:0
  }
  function prepareView(){
-  track.visible=boxVisible(cam,-160,4,53,99,7,58);
+  if(track)track.visible=boxVisible(cam,-160,4,53,99,7,58);
  }
+ // Confine an unexpected race failure to the heat. Use the same pickup
+ // and remaining rental time as the normal Back at pickup action.
  function tick(dt,hidden){
+  if(!entered)return advance(dt,hidden);
+  try{advance(dt,hidden)}
+  catch(error){
+   console.warn('ATV race interrupted',error);
+   why='interrupted';retry=performance.now()+5500;
+   try{leave()}catch(e){console.warn('ATV race release',e)}
+   let atPickup=false;
+   try{if(cruise()&&patrol.timeLeft()>0)atPickup=!!patrol.respawn()}
+   catch(e){console.warn('ATV pickup',e)}
+   try{onRaceError?.(error,atPickup)}catch(e){console.warn('ATV notice',e)}
+  }
+ }
+ function advance(dt,hidden){
   const now=performance.now();
   if(entered&&(!cruise()||kind&&kind!==patrol.vehicle))leave();
   if(entered&&!started&&now-pendingAt>10500){leave();why='timeout';retry=now+3500}

@@ -72,9 +72,12 @@ export function watchPlayers({root,cam,others,signal,owner,authorize,publicActor
  function end(message){
   ++serial;
   if(!who)return;
-  who=null;home();cover.remove();bw?.classList.remove('spectating518','ringside652');
-  if(ringside){ringside=false;arena.stopObserving()}
-  if(!signal.aborted){freeze(false);if(message)notice(message)}
+  who=null;
+  try{
+   home();cover.remove();bw?.classList.remove('spectating518','ringside652');
+   if(ringside){ringside=false;arena.stopObserving()}
+  }finally{if(!signal.aborted)freeze(false)}
+  if(!signal.aborted&&message)notice(message)
  }
  const stopHint=()=>{
   const m=window.BWPad,pad=m?.active();

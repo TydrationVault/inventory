@@ -53,8 +53,14 @@ export function work({action,ms,title,root,m,scene,course,player,audio,dive,sign
   }
   if(window.bwActionPose===pose)window.bwActionPose=null;
   if(player.model?.group)player.model.group.userData.missionPose=null;
-  fx.removeFromParent();fx.dispose();fx.geometry.dispose();mat.dispose();box.remove();
-  scene.userData.sail25?.finish(action,ok);dive?.end(ok);settled(ok)
+  try{
+   try{
+    box.remove();fx.removeFromParent();fx.dispose();fx.geometry.dispose();mat.dispose()
+   }finally{
+    try{scene.userData.sail25?.finish(action,ok)}finally{dive?.end(ok)}
+   }
+  }catch(error){settled(false);throw error}
+  settled(ok)
  }
  const cancel=()=>finish(false),changed=()=>{if(document.hidden)cancel()};
  signal.addEventListener('abort',cancel,{once:true});document.addEventListener('visibilitychange',changed);

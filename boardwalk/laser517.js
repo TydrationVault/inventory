@@ -67,7 +67,7 @@ export function laserCourt517(stand,player,cam,leave,share){
  const rig=stand.userData.laser,body=add(stand,'Challenger'),focus=new T.Vector3(),corner=new T.Vector3();
  let last=0,done=false,air=null,crouched=0,orbit=0,tilt=0,magnify=1,shared=-Infinity;
  const fov=cam.fov,zoom=cam.zoom,originalAspect=cam.aspect;
- rig.active(true);body.rotation.y=Math.PI;body.position.set(0,FLOOR,MARK);
+ body.rotation.y=Math.PI;body.position.set(0,FLOOR,MARK);
  function view(dx=0,dy=0,dz=0,reset=false){
   if(done)return;
   if(reset){orbit=tilt=0;magnify=1}
@@ -129,15 +129,17 @@ export function laserCourt517(stand,player,cam,leave,share){
  }
  function dispose(){
   if(done)return;
-  done=true;rig.active(false);body.removeFromParent();
-  share?.(null);
+  done=true;body.removeFromParent();
   player.pivot.add(player.model.group);player.pivot.visible=true;
-  player.model.act(null,0);player.model.update(0,0,0);
   if(cam.userData.activeBooth==='laser')delete cam.userData.activeBooth;
   cam.zoom=zoom;cam.fov=originalAspect===cam.aspect?fov:(cam.aspect<1?64:54);
-  cam.updateProjectionMatrix();leave()
+  leave();cam.updateProjectionMatrix();
+  try{rig.active(false)}catch(e){console.warn('Laser display release',e)}
+  try{share?.(null)}catch(e){console.warn('Laser share release',e)}
+  player.model.act(null,0);player.model.update(0,0,0)
  }
- cam.userData.activeBooth='laser';frame();
+ try{rig.active(true);cam.userData.activeBooth='laser';frame()}
+ catch(error){try{dispose()}catch(e){console.warn('Laser release',e)}throw error}
  return {frame,state:null,pose,dispose,view,cam,score:rig.score}
 }
 
@@ -589,6 +591,12 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
  }
  listen(window,'bwinputchange',labels);labels();
  function tick(){
+  try{playFrame712()}catch(error){
+   if(!court?.fault712)throw error;
+   court.fault712(error)
+  }
+ }
+ function playFrame712(){
   if(dead())return;
   if(pause===null&&!document.hidden){
    const now=performance.now();

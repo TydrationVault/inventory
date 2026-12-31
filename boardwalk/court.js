@@ -80,12 +80,12 @@ export function enterCourt(id,stand,player,cam,leave,share){
   if(cam.userData.activeBooth===id)delete cam.userData.activeBooth;
   if(stand.userData.plate)stand.userData.plate.position.x=0;
   player.pivot.add(player.model.group);player.pivot.visible=true;
-  player.model.act(null,0);player.model.update(0,0,0);
   stance.removeFromParent();root.removeFromParent();
   cam.zoom=originalZoom;cam.fov=cam.aspect===lastAspect?originalFov:(cam.aspect<.9?64:54);
-  cam.updateProjectionMatrix();leave()
+  leave();cam.updateProjectionMatrix();
+  player.model.act(null,0);player.model.update(0,0,0)
  }
- frame();pose(state);
- cam.userData.activeBooth=id;
+ try{frame();pose(state);cam.userData.activeBooth=id}
+ catch(error){try{dispose()}catch(e){console.warn('Court release',e)}throw error}
  return {root,cam,pose,hand,dispose,frame,setRange,plate:stand.userData.plate,get state(){return state}}
 }

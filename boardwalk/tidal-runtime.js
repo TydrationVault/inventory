@@ -243,7 +243,8 @@ export function tidalRush(o){
   if(sponsored46)tier=0;
   lock(true);sound.warm();left31=null;entry38=enabled38('rush')?'rush':'rush_win';choose();askDaily31();return true
  }
- async function action(k){
+ function action(k){return enter(k).catch(interrupt)}
+ async function enter(k){
   if(quoting38)return;
   if(k==='ask')return ask();
   if(state==='ranks'){
@@ -596,5 +597,36 @@ export function tidalRush(o){
   }
   restoreList.length=0
  }
- return {busy,ask,receive,reset,update,pre,place,restore,nav,canZoom,zoom,active:()=>state==='run',running:()=>!!r}
+ // Keep ride failures local. A quit uses the original run ID. Only the
+ // room can settle that entry, so no client-side credit can race a win.
+ function safely(fn){try{fn()}catch(e){console.warn('TYDAL RUSH cleanup',e)}}
+ function interrupt(error){
+  const prior=state,runId=id,entered=!!r,local=!!prior;
+  safely(()=>o.onFault?.('rush',error,prior||'observer'));
+  if(runId&&['pending','ladder','run'].includes(prior))
+   safely(()=>send({t:'tidal6812',op:'quit',id:runId}));
+  if(!local){remote.clear();safely(()=>art.stop());return}
+  // Release the locks even if a faulty sound, pose or ceremony cannot stop.
+  safely(restore);restoreList.length=0;
+  safely(()=>sound.run(false));safely(()=>art.stop());
+  safely(()=>show?.dispose());safely(()=>veil?.remove());
+  show=veil=r=renderRunner=null;marker.visible=false;
+  remote.clear();id=state='';expire=0;near=pressed=quoting38=false;batch=[];query39++;
+  delete player.model?.group?.userData.tidalDoll;
+  delete player.model?.group?.userData.rushPose6816;
+  el.hidden=true;el.replaceChildren();safely(()=>o.rushInput?.(false));safely(()=>lock(false));
+  if(entered)safely(()=>relocate({...GATE,yaw:Math.PI/2}));
+  safely(()=>notice(entered?'TYDAL RUSH interrupted. Back at the gate.':'TYDAL RUSH interrupted. Please try again.'))
+ }
+ function guard(fn){
+  return function(...args){try{return fn(...args)}catch(error){interrupt(error)}}
+ }
+ function pose(a){
+  try{return pre(a)}catch(error){
+   if(a===player)interrupt(error);
+   else{remote.delete(a.id);safely(()=>o.onFault?.('rush',error,'observer'))}
+  }
+ }
+ return {busy,ask:guard(ask),receive:guard(receive),reset:guard(reset),update:guard(update),pre:pose,place:guard(place),
+  restore:guard(restore),nav:guard(nav),canZoom,zoom:guard(zoom),active:()=>state==='run',running:()=>!!r}
 }

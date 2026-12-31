@@ -1331,9 +1331,59 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  function schedule23(){
   if(frame==null&&!dead&&!signal.aborted)frame=requestAnimationFrame(tick)
  }
+ // Report only the error and module locations. Never send a URL, input
+ // object, player name, stack arguments, browser fingerprint or auth data.
+ const lastFault713=new Map();
+ function reportFault713(activity,error,phase='frame'){
+  try{
+   const now=Date.now(),key=activity+'/'+phase;
+   if(now-(lastFault713.get(key)||0)<10000)return;
+   lastFault713.set(key,now);
+   const message=String(error?.message||'Activity failed')
+    .replace(/(?:https?|wss?|blob|data):\S+|\S+@\S+|[\w-]{24,}|(?:bearer|token|password|secret|key)\b.*$/gi,'[redacted]')
+    .replace(/[^\x20-\x7e]/g,' ').slice(0,180);
+   const stack=Array.from(String(error?.stack||'').matchAll(/(?:^|\/)([\w.-]+\.(?:js|html))(?:\?[^:\s)]*)?:(\d+):(\d+)/gm),
+    x=>x[1]+':'+x[2]+':'+x[3]).slice(0,5).join(' ');
+   const name=['RangeError','TypeError','ReferenceError','SyntaxError','Error'].includes(error?.name)?error.name:'Error';
+   const ua=navigator.userAgent,device=/iPhone|iPad|iPod/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'ios':/Android/i.test(ua)?'android':'desktop';
+   const body=player.avatar?.island70;
+   const info={p_event:crypto.randomUUID(),p_build:typeof TYD_BUILD==='string'?TYD_BUILD:'202612310432',
+    p_device:device,p_activity:activity,p_phase:phase,p_avatar:body?(body.body==='female'?'female':'male'):'classic',
+    p_message:name+': '+message,p_stack:stack};
+   console.error('[Boardwalk] '+activity,info.p_message,stack);
+   const sendReport=async()=>{
+    for(let n=0;n<2;n++){
+     if(n)await new Promise(resolve=>setTimeout(resolve,1500));
+     if(signal.aborted)return;
+     try{const res=await shopRpc17('bw_activity_fault713',info);if(!res?.error)return}catch{}
+    }
+    console.warn('Activity report unavailable')
+   };
+   void sendReport()
+  }catch{console.warn('Activity report unavailable')}
+ }
+ // Catch only the active owner's callback. A failed visit, renderer or
+ // unrelated world subsystem must not be mistaken for a failed activity.
+ function activityFault712(name,error,exit){
+  const activity=name==='Tour'?'tour':name==='Spectating'?'spectator':current?'arcade':'mission';
+  reportFault713(activity,error,activity==='arcade'?String(name).replace(/[^a-z0-9_-]/gi,'').slice(0,24)||'court':'frame');
+  try{exit()}catch(e){reportFault713(activity,e,'exit')}
+  if(!dead&&!signal.aborted){
+   try{notice173('Activity interrupted. Please try again.')}catch(e){reportFault713(activity,e,'notice')}
+  }
+ }
+ function restoreFrame712(){
+  try{tidal?.restore()}catch(e){reportFault713('rush',e,'restore')}
+  try{mobility682?.restore()}catch(e){reportFault713('mobility',e,'restore')}
+  try{launch674?.restore()}catch(e){reportFault713('launch',e,'restore')}
+  try{water673?.restore()}catch(e){reportFault713('water',e,'restore')}
+  const undo=restore517;restore517=null;
+  try{undo?.()}catch(e){reportFault713('activity',e,'restore')}
+ }
  function tick(now){
   frame=null;
   if(dead||signal.aborted)return;
+  try{
   // Allow high-refresh phones to draw every active course frame. The
   // fixed-step runner still advances at 120 Hz on slower displays.
   const paintInterval=tidal?.running()&&worldInterval<5?0:tidal?.running()||mobility682?.cycling22()?Math.min(worldInterval,1000/120):worldInterval;
@@ -1349,7 +1399,13 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    vaultStation.begin();
    // Sample the dive clock before positioning the actor. On landing
    // the normal swim controller takes over on this same frame.
-   job?.frame();
+   if(job){
+    const active=job;
+    try{active.frame()}catch(error){
+     activityFault712(active.action,error,()=>active.cancel());
+     return schedule23()
+    }
+   }
    if(latestPickup12!==surf.patrol.resetNumber){
     deck.reset();
     latestPickup12=surf.patrol.resetNumber;
@@ -1546,7 +1602,13 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(watch518.active&&!room&&!window.hall516?.inside){
     water673?.place(cam,false,radius);launch674?.place(cam,false);tidal?.place(cam,dt)
    }
-   const watching=watch518.frame(dt);
+   let watching;
+   if(watch518.active){
+    try{watching=watch518.frame(dt)}catch(error){
+     activityFault712('Spectating',error,()=>watch518.end());
+     return schedule23()
+    }
+   }else watching=watch518.frame(dt);
    let regularView22=false;labels.length=0;
    const aboard=surf.patrol.vehicle==='surfboard'&&!surf.patrol.state?.boardStep;
    water.boardView652(aboard&&!watching?p:null);
@@ -1557,7 +1619,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null}
     layoutSpeech(crowd,width,height,[])
    }else if(current){
-    current.frame(dt);
+    const active=current;
+    try{active.frame(dt)}catch(error){
+     active.fault712(error);
+     return schedule23()
+    }
     for(const a of crowd){
      // Do not let a passing player or chat bubble cover the throwing lane.
      if(a!==player)a.pivot.visible=!!a.laserVisible||Math.hypot(a.position.x-cam.position.x,a.position.z-cam.position.z)>6;
@@ -1742,7 +1808,14 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     const pivot=player.pivot,old=pivot.position.clone(),rotation=pivot.quaternion.clone();
     const restoreOther=restore517;
     restore517=()=>{pivot.position.copy(old);pivot.quaternion.copy(rotation);restoreOther?.()};
-    if(job?.palm)job.cinematic(cam);else if(job?.dive)job.dive.frame(job.age);else surf.voyage.frame25(cam);
+    if(job?.palm||job?.dive){
+     const active=job;
+     try{if(active.palm)active.cinematic(cam);else active.dive.frame(active.age)}
+     catch(error){
+      activityFault712(active.action,error,()=>active.cancel());
+      return schedule23()
+     }
+    }else surf.voyage.frame25(cam);
     pivot.visible=true;cam.updateMatrixWorld();
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(!room&&tools42?.place(yaw,pitch)){
@@ -1772,7 +1845,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null;a.pivot.visible=true}
     layoutSpeech(crowd,width,height,[])
    }else if(tour){
-    tour.move(Math.min(.24,sceneDelta),cam,D,cam.aspect<.9);
+    const active=tour;
+    try{active.move(Math.min(.24,sceneDelta),cam,D,cam.aspect<.9)}catch(error){
+     active.fault712(error);
+     return schedule23()
+    }
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null;a.pivot.visible=true}
     layoutSpeech(crowd,width,height,[])
    }else{projectViews(dt);tags();bubbles();regularView22=true}
@@ -1838,11 +1915,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      streetShop17.recoverCity691()
     }
    }}
-   tidal?.restore();mobility682?.restore();launch674?.restore();water673?.restore();
-   if(restore517){restore517();restore517=null}
+  }finally{restoreFrame712()}
    if(prefs.showFps)countFrame(now);
    schedule23()
-  }catch(e){fail(e)}
+  }catch(e){console.error('[Boardwalk] World frame',e);fail(e)}
  }
  try{
   container.append(root);report(.03);signal.throwIfAborted();
@@ -1994,7 +2070,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   };
   await yieldBuild39(signal);
   mobility682=quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812));
-  tidal=tidalRush({...sports674,rushInput:input.rushInput,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
+  tidal=tidalRush({...sports674,onFault:reportFault713,rushInput:input.rushInput,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   town.petBike22=id=>!room&&mobility682?.petBike22?.(id);
   town.petStow22=()=>!!(board.active||board.coasting||current||tour||arcade||job||race?.competing||spin?.a===player||itemStage517?.packet()||
    tidal?.busy()||water673?.busy()||launch674?.busy()||vaultStation?.viewing22||town.amenities?.observing||
@@ -2012,7 +2088,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   });
   newBadges20=whatsNew20(scene,signal,root,meId);
   sky683=buildSky683(root,signal,scene);
-  race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
+  race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518,
+   onRaceError(error,back){
+    reportFault713('atv',error,'race');
+    notice173(back?'Race interrupted. Back at pickup with the same rental.':'Race interrupted. Try again at the start.')
+   },onRaceSync:error=>reportFault713('atv',error,'resync')});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena,discover22:newBadges20.indoor,viewport22:()=>[width,height]});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});
   watch518=watchPlayers({root,cam,others,signal,owner:showOwner518,authorize:owner173,freeze:freeze518,notice:notice173,
@@ -2059,13 +2139,25 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     if(dead||tour||room||surf.wet)return;
     const ended=()=>{tour=null};
     const current=tour=guide46?flyover46(host,close,ended,{prefs,shop:root.querySelector('.bw6-shop')}):tourPanel(host,close,ended);
+    current.fault712=error=>activityFault712('Tour',error,()=>{
+     if(tour!==current)return;
+     tour=null;
+     try{close()}finally{current.cancel()}
+    });
     return ()=>current.cancel()
    },
    laserPeer661,punchPeer667:nudge25.receive,chasePeer671:nudge25.receiveChase,syncSuper670:nudge25.syncCooldown,
    laserLeader662:leader=>fair.stand('laser').userData.laser.leader(leader),
-   court(id){
+   court(id,close){
     if(dead||tour||current||arcade||surf.wet)throw Error('Station busy');
-    return current=enterCourt(id,fair.stand(id),player,cam,()=>{current=null;boom=0},v=>send518({t:'laser661',v}))
+    const match=current=enterCourt(id,fair.stand(id),player,cam,()=>{current=null;boom=0},v=>send518({t:'laser661',v}));
+    match.fault712=error=>activityFault712(id,error,()=>{
+     if(current!==match)return;
+     try{close?.()}finally{
+      if(current===match){current=null;boom=0;match.dispose()}
+     }
+    });
+    return match
    },
    itemSpin517(id,slot,age,name,view){
     if(id!=null){

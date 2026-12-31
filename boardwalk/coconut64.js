@@ -78,7 +78,8 @@ export function coconutClimb({scene,player,m,signal,audio,valid,settled,paused})
   if(done)return;
   done=true;signal.removeEventListener('abort',cancel);document.removeEventListener('visibilitychange',hide);
   if(group.userData.missionPose===pose)group.userData.missionPose=null;
-  dispose();settled(ok)
+  try{dispose()}catch(error){settled(false);throw error}
+  settled(ok)
  }
  function allowed(){
   return !done&&player.model===model&&!document.hidden&&!signal.aborted&&

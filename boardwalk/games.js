@@ -1058,6 +1058,12 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   padHeld=a;backHeld=b
  }
  function loop(t){
+  try{playFrame712(t)}catch(error){
+   if(!court?.fault712)throw error;
+   court.fault712(error)
+  }
+ }
+ function playFrame712(t){
   const dt=prev?clamp((t-prev)*.001,0,.09):0;prev=t;
   input(dt);if(dead)return;
   if(ended&&replayDeadline){
