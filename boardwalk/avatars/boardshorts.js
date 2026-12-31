@@ -317,7 +317,7 @@ function waist(source,tag,female){
  };
  return mat
 }
-export async function addShorts({man,group,body,signal,avatar,tailor},item){
+export async function addShorts({man,group,body,signal,avatar,tailor,shod},item){
  if(!['female','male'].includes(body)||!item)return null;
  const city=item.sku==='cvtide';
  let A;
@@ -336,7 +336,9 @@ export async function addShorts({man,group,body,signal,avatar,tailor},item){
  }else return null;
  const female=body==='female',data=(await anatomy())[+female];
  signal?.throwIfAborted?.();
- const shod=!!(group.getObjectByName('coveglow')||group.getObjectByName('pineslip'));
+ // The actor knows whether the original shoes were replaced. Keep
+ // the old City lookup for an older actor already loaded in a tab.
+ shod??=!!(group.getObjectByName('coveglow')||group.getObjectByName('pineslip'));
  const source=man.geometry,material=man.material,shared=sharedFit(man,source,female,shod,data,tailor,item,A);
  const objects=[];
  let closed=false,shirt;

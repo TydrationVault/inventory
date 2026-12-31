@@ -9,7 +9,7 @@ import * as T from '../three.js?v=18a1fb25';
 import {GLTFLoader} from '../gltf34.js';
 import {entry as clothing728} from '../store-layout6817.js';
 import {capeName737,fitCape737} from './cape737.js';
-import {gearStock,shoe70,garmentSlot703,savedShorts728,savedHoodie734} from './fits.js';
+import {gearStock,shoe70,garmentSlot703,savedShorts728,savedHoodie734,savedSneakers} from './fits.js';
 import {decodeMotion,levelTransition,followPet} from './pace.js';
 import {emotes} from '../social.js?v=95408f1d';
 
@@ -391,10 +391,11 @@ export async function createAvatar(avatar,signal){
    const {createGear}=await part('gear',()=>import('./gear.js'));
    signal?.throwIfAborted?.();
    gear=createGear({THREE:T,group,bones,man,body,far,handSocket});
-   if(items.some(row=>shoe70(row?.sku))){
+   const starter=items.some(r=>['shoes','set'].includes(clothing728[r?.sku]?.slot))?null:savedSneakers(avatar);
+   if(starter||items.some(row=>shoe70(row?.sku))){
     const {fitFootwear}=await part('footwear',()=>import('./footwear.js'));
     signal?.throwIfAborted?.();
-    pair=fitFootwear({body,group,man,bones},items)
+    pair=fitFootwear({body,group,man,bones},items,starter)
    }
    // City sends the effective colours of worn rows, including restored outfits.
    // Layer the supported pieces after footwear, and unwind the same stack on abort.
@@ -408,7 +409,7 @@ export async function createAvatar(avatar,signal){
    if(shortsRow){
     const {addShorts}=await part('boardshorts',()=>import('./boardshorts.js'));
     signal?.throwIfAborted?.();
-    shorts=await addShorts({THREE:T,man,group,body,avatar,bones,far,tailor,signal},shortsRow);
+    shorts=await addShorts({THREE:T,man,group,body,avatar,bones,far,tailor,signal,shod:!!pair},shortsRow);
     signal?.throwIfAborted?.();
     if(!shorts)throw Error('Unable to fit '+shortsRow.sku)
    }

@@ -1,5 +1,6 @@
 import * as T from '../three.js?v=18a1fb25';
-import {plan17,fit17} from '../city-gear17.js';
+import {plan17,fit17,loom} from '../city-gear17.js';
+import {fitShoes36} from '../gear-coast36.js';
 import {entry} from '../store-layout6817.js';
 import {coastOutfit,castOutfit} from '../coast-avatars.js';
 import {finish34} from '../pbr34.js';
@@ -11,7 +12,7 @@ const V=(...a)=>new T.Vector3(...a),M=()=>new T.Matrix4();
 const pairs=new Map(),bodies=new WeakMap();
 // Build a private fitted pair from the store's court41. The City mesh and
 // swatch belong to the catalog and are also used by the Classic wardrobe.
-function tailor(A,female,pine){
+function tailor(A,female,pine,starter){
  const g=new T.BufferGeometry();
  // court41 emits the shell and piping first, then the eyelet pairs,
  // lace tapes and diagonal cords. Resample those same eyelets and tapes
@@ -79,6 +80,19 @@ function tailor(A,female,pine){
   xyz[j]=sign*(.12+.04*z+x*(width+(1-width)*.70*throat));
   xyz[j+1]=y+rise+welt*Math.min(h/.019,1)+shape;
   xyz[j+2]=z+.0021*heel*part-(female?.021:.012)*part*(1-ankle)*(1-front);
+  if(starter){
+   // Cup the bare ankle with the low pair's turned-back padded collar.
+   // Keep the tongue clear of the original jean cuff on deep landings.
+   const rise=smooth(y,.042,.093)*(1-smooth(z,.012,.065));
+   const band=Math.floor((i%src)/40),roll=valid&&band>=20&&band<=22?(band===20?.45:1):0;
+   xyz[j]-=sign*x*(rise*.135+roll*.125);
+   xyz[j+2]+=smooth(-z,.006,.041)*(.0055*rise+roll*.006);
+   if(!female){
+    xyz[j+2]+=.0045*smooth(y,.064,.091)*smooth(z,.026,.049)*(1-smooth(z,.058,.087));
+    const front=xyz[j+2];
+    xyz[j+1]-=.011*smooth(xyz[j+1],.064,.091)*smooth(front,.026,.049)*(1-smooth(front,.058,.087))
+   }
+  }
   ids[4*i]=+(sign<0)
  }
  for(const [k,a,n] of [['position',xyz,3],['uv',uv,2],['dye34',tags,1],['ids',ids,4],['weights',weights,4]])g.setAttribute(k,new T.BufferAttribute(a,n));
@@ -87,15 +101,24 @@ function tailor(A,female,pine){
 }
 
 function build(sku,female){
- const color=entry[sku].color;
- if(!['coveglow','pineslip'].includes(sku))throw Error('Not a verified SKU');
+ const starter=sku==='shoes/sneakers';
+ if(!starter&&!['coveglow','pineslip'].includes(sku))throw Error('Not a verified SKU');
  // fit17 replaces the entire shoe surface for closed shoes. Its only inherited datum is the name of each foot.
  const x={slot:'shoes',t:[[],[]],e:{},A:{skin:true,joints:[0,1],names:['LeftFoot','RightFoot']}};
- fit17({parts:[x],skin:[.91,.7,.52]},plan17({city17:[{sku,color}]}));
+ if(starter){
+  // Use the exact untinted Classic court last and its own non-luminous
+  // piping, laces, metal eyelets and rubber. Only the upper is dyed.
+  fitShoes36(loom,x,{sku:'basic-sneakers',cut:'sneakers',price:0},[.91,.7,.52]);
+  x.item34={sku,slot:'shoes',cut:'sneakers',name:'Sneakers',price:0,color:'#ffffff'}
+ }else fit17({parts:[x],skin:[.91,.7,.52]},plan17({city17:[{sku,color:entry[sku].color}]}));
  const {A,item34}=x;
  if(!A.low41||!item34)throw Error('Missing store item');
- const g=tailor(A,female,sku==='pineslip');
- const tex=new T.Texture(A.img);tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
+ const g=tailor(A,female,sku==='pineslip',starter);
+ // A tiny lookup table of discrete dye swatches. Sampling its mips with
+ // anisotropic filtering can return black on WebKit or bleed into other
+ // swatches. Keep the full palette. The detail maps are independent.
+ const tex=new T.Texture(A.img);tex.flipY=false;
+ tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.needsUpdate=true;
  const points=[[],[]];
  const {ids,weights,position}=g.attributes;
  for(let i=0;i<position.count;i++){
@@ -150,8 +173,10 @@ function panels(mat){
 
 function instance(shared,row){
  const {sku}=row,{g,tex}=shared;
- const look=plan17({city17:[{sku,color:row.color||shared.item34.color}]});
- const item34={...shared.item34,color:look.shoeColor},dye=look.cityPieces17.shoes.dye.main;
+ const color=row.color||shared.item34.color;
+ const look=sku==='shoes/sneakers'?null:plan17({city17:[{sku,color}]});
+ const item34={...shared.item34,color:look?.shoeColor||color};
+ const dye=look?look.cityPieces17.shoes.dye.main:parseInt(color.slice(1),16);
  const mat=coastOutfit('shoes',tex,{FLEX:1,WEAVE:1},T.DoubleSide,{
   lining516:{value:V(1,1,1)},time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
   bones:{value:new Float32Array(336)},base:{value:V((dye>>16&255)/255,(dye>>8&255)/255,(dye&255)/255)},accent:{value:V(.91,.7,.52)},bias:{value:LAYER.shoes}
@@ -306,12 +331,13 @@ function send(dst,offset,matrix){
  const a=matrix.elements;
  for(let r=0;r<3;r++)for(let c=0;c<4;c++)dst[offset+4*r+c]=a[4*c+r]
 }
-// The caller supplies its existing skinned actor and equipped City rows.
+// A starter selection is separate from the equipped City rows.
 // An unsupported cut leaves every part of the avatar untouched.
-export function fitFootwear(actor,items){
+export function fitFootwear(actor,items,starter){
  const {body,group,man}=actor;
  if((body!=='male'&&body!=='female')||!Array.isArray(items))return null;
- const row=items.find(p=>p?.sku==='coveglow'||p?.sku==='pineslip');
+ const row=items.find(p=>p?.sku==='coveglow'||p?.sku==='pineslip')||
+  (starter?.sku==='shoes/sneakers'?starter:null);
  if(!row)return null;
  const sku=row.sku,female=body==='female',base=man.geometry;
  const key=body+sku,shared=pairs.get(key)||build(sku,female);
