@@ -3,22 +3,22 @@ import {BWPad} from './pad.js?v=430d7eecf9';
 import {clamp} from './land.js?v=2612271115';
 export const amount=v=>Math.pow(2,(v-50)/32);
 export function radial(x,y,d){
-  const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d)return [0,0];
+  const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d+1e-7)return [0,0];
   const a=Math.min(1,(n-d)/(1-d))/n;return [x*a,y*a]
  }
-// Walking and TYDAL RUSH share a small neutral area. Suppress tiny
-// centre noise and reproduce 1–100 percent physical travel unchanged.
+// Touch is centred in software. A physical stick must respect the
+// saved radial dead zone, even when a keyboard or mouse is in use.
 const neutral721=.005;
 function walkingPressure(x,y,d){
  const n=Math.min(1,Math.hypot(x,y));
- if(!(n>d))return 0;
+ if(!(n>d+1e-7))return 0;
  const edge=d===neutral721?.01:Math.max(.25,d+.09);
  if(n>=edge)return n;
  const t=(n-d)/(edge-d);
- return n*t*(2-t)
+ return d===neutral721?n*t*(2-t):n*t*t*(3-2*t)
 }
-function rushAxes721(x,y){
- const pressure=walkingPressure(x,y,neutral721);
+function rushAxes721(x,y,d=neutral721){
+ const pressure=walkingPressure(x,y,d);
  if(!pressure)return [0,0];
  const scale=pressure/Math.hypot(x,y);
  return [x*scale,y*scale]
@@ -574,10 +574,14 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   rx+=dt*1.85*(key('ArrowRight')-key('ArrowLeft'));if(ski&&!road)weightAxis=trimValue||key('ArrowUp')-key('ArrowDown');
   else ry+=dt*(key('ArrowDown')-key('ArrowUp'));
   if(pad){
-   const a=BWPad.movementAxes(pad),d=s.deadzone/100;
-   // Keep the configured dead zone for look, vehicles, and menu axes.
-   const moveDead=fine&&!thumb&&!mx&&!my?neutral721:d;
-   const [j,k]=rush?rushAxes721(a[0],a[1]):radial(a[0],a[1],moveDead),[u,v]=radial(a[2],a[3],d);
+   const a=BWPad.movementAxes(pad);
+   const d=Number.isFinite(s.deadzone)?clamp(s.deadzone,0,40)/100:.16;
+   const moveDead=fine||rush?Math.max(neutral721,d):d;
+   // One source owns the walking vector. Resting stick noise must
+   // neither bend WASD nor take over as soon as a key is released.
+   const manual=(fine||rush)&&!!(thumb||mx||my);
+   const [j,k]=manual?[0,0]:rush?rushAxes721(a[0],a[1],moveDead):radial(a[0],a[1],moveDead);
+   const [u,v]=radial(a[2],a[3],d);
    const centred=!j&&!k,wasRunning=padRun.active;
    const running=padRun.update(j,k,jogClick,(wasRunning||jogClick)&&!racing&&!vehicle&&!mx&&!my&&
     !pressed.has('ShiftLeft')&&!pressed.has('ShiftRight')&&canAutoPad());
