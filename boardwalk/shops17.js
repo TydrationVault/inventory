@@ -361,7 +361,7 @@ export function shops17(o){
  function inside(shop){return Math.abs(m.x-stores[shop].x)<5.06&&m.z< -28.46&&m.z> -44.54&&Math.abs(m.y)<.4}
  function atDesk(shop){return inside(shop)&&Math.abs(m.x-stores[shop].x)<2.44&&m.z< -39.6&&m.z> -43.63}
  async function equip(row,on){
-  if(on&&window.bw70?.blocked(row))throw Error(window.bw70.notice+'. Choose Classic to wear it.');
+  if(on&&window.bw70?.blocked(row))throw Error(window.bw70.notice+('. You can wear it when it’s ready.'));
   if(on&&row.trail37==='tent')throw Error('Place your tent from Animal.');
   if(on&&row.slot==='keychain'&&!pending.has(meId)&&!gear(meId).some(r=>r.shop==='city'&&r.slot==='back'))
    throw Error('Equip a City N Surf bag before attaching a keychain.');
@@ -510,7 +510,7 @@ export function shops17(o){
   const node=make('div',null,'s17'),stage=make('figure',null,'turntable'),items=carts.city.filter(i=>!window.bw70?.blocked(i));
   const help=make('p',items.length?'Preview the pieces in your cart together. The latest choice for each slot takes priority.':'See your current look here. Add a piece to your cart to try it on with your outfit.');
   if(items.length!==carts.city.length){
-   help.textContent=window.bw70.notice+'. '+(items.length?'Only compatible pieces appear here.':'Switch to Classic to try on your cart.');
+   help.textContent=window.bw70.notice+'. '+(items.length?'Only compatible pieces appear here.':'You can try these items on when they’re ready.');
    help.classList.add('bw70note')
   }
   let model,trying=!!items.length;
@@ -567,7 +567,7 @@ export function shops17(o){
   const hint=make('p',(p.trail37==='tent'?'Place this tent outdoors. Choose Use in Animal or Backpack to set it up.':p.trail37==='bumper'&&p.kind33==='rope'?'Equip in Toys & Fetch for Tug-of-War or Fetch.':p.trail37&&use37[p.slot]?use37[p.slot]:offer?'Sold as one set · '+offer.pieces.join(' + ')+'.':p.slot==='keychain'?'Clips onto your equipped bag. The preview uses a sample bag if needed. Bag sold separately.':p.area26==='wetsuit'?'Full-body surf suit · uses the outfit slot in Sets & Wetsuits.':p.slot==='apparel'&&[1,4,9,10,11,12].includes(p.style33)?'Built-in leash ring. Wear this jacket over your harness. Remove it to use the harness again.':p.cloth36&&p.slot==='set'?'Wear as a single outfit.':p.area26==='dresses'?'A coordinated top and skirt worn together.':(p.kind33||p.sku)==='rope'?'Equip in hand to play Tug-of-War.':desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
   if(shop==='city'&&window.bwFits22)hint.prepend((p.fit26==='female'?'Female fit':window.bwFits22.label('city',p.sku))+' · ');
   if(owned)hint.textContent='Preview and save free color changes.'+(copies.length>1?' Edit individual copies in Backpack.':'');
-  if(window.bw70?.blocked(p)){hint.textContent=window.bw70.notice+'. Wear it on Classic.';hint.classList.add('bw70note')}
+  if(window.bw70?.blocked(p)){hint.textContent=window.bw70.notice+('. You can wear it when it’s ready.');hint.classList.add('bw70note')}
   node.append(strip(make('h3',p.name),make('b',owned?'Owned':money(p.price),'price')),stage,choice,hint,info,line,actions);
   const w=sheet(shop,stores[shop].name,node,()=>model?.end());if(!w)return;
   model=inspect19(stage,kit,p,o,()=>gear(meId));
@@ -599,7 +599,7 @@ export function shops17(o){
     status.textContent='Remove owned items from the cart. Color changes are free in Backpack.';return
    }
    if(!reviewed70&&items.some(row=>window.bw70?.blocked(row))){
-    reviewed70=true;status.textContent=window.bw70.notice+'. Some items require Classic. Select Confirm to buy.';
+    reviewed70=true;status.textContent=window.bw70.notice+('. Some items can’t be worn yet.')+' Select Confirm to buy.';
     status.classList.add('bw70note');pay.textContent='Confirm '+money(total);return
    }
    const id=tokens[shop]??=crypto.randomUUID();

@@ -450,7 +450,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
    if(signal.aborted||game.on)return;
    if(me()?.id!==id)throw Error("Your sign-in changed. Please try again.");
    history.replaceState(history.state,"","game.html?join=1");
-   game.enter();if(!game.on)throw Error("Please reload to enter.");
+   game.enter(false,true);if(!game.on)throw Error("Please reload to enter.");
    landing.hidden=true
   }catch(error){
    if(attempt.stop.signal.aborted)return;
