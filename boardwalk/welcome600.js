@@ -377,30 +377,29 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
   if(["store","checkout","receipt","payment","paid","trained","wardrobe_receipt","wardrobe_back","back"].some(k=>query.has(k)))return true;
   try{return !!sessionStorage.getItem("bw6.returnShop")}catch{return false}
  }
- async function greetReturning(id){
-  const bridge=window.bw70;
-  const same=()=>me()?.id===id&&!guest.isGuest()&&!game.on;
-  if(!bridge?.claim||!bridge?.edit||!same()||checkoutReturn())return;
-  // Never consume an account's one-time invitation if its dialog cannot load.
-  let greet,timer;
-  try{
-   const mod=await Promise.race([import("./avatars/meet.js"),new Promise(resolve=>{timer=setTimeout(resolve,8000)})]);
-   greet=mod?.meet
-  }catch{return}finally{clearTimeout(timer)}
-  if(typeof greet!=="function"||!same())return;
-  try{
-   if(!await bridge.claim()||!same())return;
-   const body=await greet({light:!!api.get("light")});
-   if((body==="male"||body==="female")&&same())await bridge.edit(body)
-  }catch{ /* A failed invitation must never block entry or change an outfit. */ }
- }
- let joining;
+ // A cached page can return with its original JS heap and a half-read
+ // profile. Stop this entry before world creation, then reconcile on restore.
+ let joining,paused,waiting;
+ addEventListener('pagehide',()=>{
+  if(waiting?.id&&!game.on){
+   paused=waiting;
+   waiting.stop.abort()
+  }
+ });
+ addEventListener('pageshow',()=>{
+  const last=paused;paused=null;
+  if(!last)return;
+  Promise.resolve(joining).then(()=>{
+   if(!game.on&&!joining&&last.id&&me()?.id===last.id)join(last.skip)
+  })
+ });
  function join(skipGreeting=false){
   if(joining)return joining;
   if(game.on)return;
-  joining=enter(skipGreeting).finally(()=>{joining=null});return joining
+  const attempt=waiting={skip:skipGreeting,stop:new AbortController()};
+  joining=enter(skipGreeting,attempt).finally(()=>{waiting=null;joining=null});return joining
  }
- async function enter(skipGreeting){
+ async function enter(skipGreeting,attempt){
   const landing=document.getElementById("welcomeBoot");
   try{
    if(!me())await guest.start();
@@ -423,12 +422,41 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
     if(!failures++)console.warn("[Boardwalk] Retrying incomplete avatar profile")
    }
    if(me()?.id!==id)throw Error("Your sign-in changed. Please try again.");
-   // The next invitation waits for the complete avatar editor.
+   attempt.id=id;
+   const signal=attempt.stop.signal;
+   const safe=()=>!signal.aborted&&me()?.id===id&&!guest.isGuest()&&!game.on&&!checkoutReturn();
+   if(!skipGreeting&&safe()){
+    for(let retry=0;;retry++){
+     let status;
+     try{status=await window.bw70.returning95(id,safe)}catch{}
+     if(signal.aborted||game.on)return;
+     if(!safe())break;
+     // Disabled/held are explicit server answers. A failed read never
+     // grants Classic access or counts as a completed welcome.
+     if(['saved','seen','new','held','disabled'].includes(status))break;
+     if(retry>=2||status==='retry'||status==='reload')throw Error("Couldn’t confirm your saved avatar. Please try again.");
+     landing.hidden=false;
+     landing.replaceChildren(node("p","Reconnecting to your saved avatar…"),node("a","Back to the pier"));
+     landing.lastChild.href="./";
+     await new Promise(resolve=>{
+      const wake=()=>{clearTimeout(timer);removeEventListener("online",wake);signal.removeEventListener("abort",wake);resolve()};
+      const timer=setTimeout(wake,600*(retry+1));
+      addEventListener("online",wake,{once:true});
+      signal.addEventListener("abort",wake,{once:true})
+     });
+     if(!safe())break
+    }
+   }
+   if(signal.aborted||game.on)return;
    if(me()?.id!==id)throw Error("Your sign-in changed. Please try again.");
    history.replaceState(history.state,"","game.html?join=1");
    game.enter();if(!game.on)throw Error("Please reload to enter.");
    landing.hidden=true
-  }catch(error){errorScreen(error)}
+  }catch(error){
+   if(attempt.stop.signal.aborted)return;
+   errorScreen(error);
+   landing.querySelector("button")?.focus()
+  }
  }
  async function boot(){
   const query=new URLSearchParams(location.search);

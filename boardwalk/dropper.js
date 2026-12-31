@@ -110,7 +110,9 @@ export function dropper(button,apply){
  const world=choices.find(c=>c.label==='Around me'),preview=choices.find(c=>c.label!=='Around me');
  const list=[world,preview].filter(Boolean),dlg=dom('dialog'),bar=dom('div'),hint=dom('span'),cancel=dom('button','Cancel');
  const lens=dom('div'),zoom=dom('canvas'),chip=dom('b'),head=dom('div');
- let shot,index=0,id=null,raf=0,point,monitor;
+ let shot,index=0,id=null,raf=0,point,monitor,cursor;
+ const ring=dom('div');
+ ring.className='cross';ring.hidden=true;
  dlg.id='bwDrop729';dlg.setAttribute('aria-label','Pick a color');
  const style=dom('style',`
  #bwDrop729{position:fixed;inset:0;border:0;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;background:radial-gradient(ellipse,#207989,#032138);color:white;font:600 15px/1.2 system-ui;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -121,6 +123,8 @@ export function dropper(button,apply){
  #bwDrop729 button{font:inherit;border:1px solid #87cfee82;background:#173555;color:white;border-radius:14px;min-height:44px;padding:8px 12px;pointer-events:auto;cursor:pointer}
  #bwDrop729 button[aria-pressed=true]{background:#83eeda;color:#062f42}
  #bwDrop729 span{padding:6px 10px;margin-bottom:6px;border-radius:15px;text-align:center;background:#031830eb;font-size:13px}
+ #bwDrop729 .cross{position:absolute;width:16px;height:16px;border:2px solid #fff;box-sizing:content-box;box-shadow:0 0 0 2px #052034,inset 0 0 0 1px #052034;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+ #bwDrop729 .cross::before{content:"";position:absolute;top:7px;left:7px;width:2px;height:2px;background:#fff;box-shadow:0 0 0 1px #052034}
  #bwDrop729 .zoom{position:absolute;width:108px;pointer-events:none;text-align:center;z-index:1}
  #bwDrop729 .zoom canvas{display:block;width:100px;height:100px;border:3px solid white;box-sizing:content-box;border-radius:100%;background:#134362;box-shadow:0 3px 15px #00142688}
  #bwDrop729 .zoom b{display:inline-block;border-radius:8px;background:#031830;padding:5px 8px;font:700 15px monospace}
@@ -153,27 +157,72 @@ export function dropper(button,apply){
   chip.style.setProperty('--ink',col||'transparent');chip.textContent=col?.toUpperCase()||'—';
   return col
  }
+ // The reticle is stored in source pixels so a D-pad tap samples one exact
+ // pixel, regardless of the letterbox, browser zoom or display density.
+ function aim(x,y,source){
+  if(!shot||id!==null)return;
+  const image=shot.image,w=image.width,h=image.height,r=image.getBoundingClientRect();
+  const s=Math.min(r.width/w,r.height/h);if(!s)return;
+  cancelAnimationFrame(raf);raf=0;
+  if(!cursor)cursor={x:w*.5,y:h*.5};
+  cursor.x=Math.max(0,Math.min(w-1,cursor.x+x));
+  cursor.y=Math.max(0,Math.min(h-1,cursor.y+y));
+  const clientX=r.left+(r.width-w*s)/2+(Math.floor(cursor.x)+.5)*s;
+  const clientY=r.top+(r.height-h*s)/2+(Math.floor(cursor.y)+.5)*s;
+  ring.hidden=false;ring.style.left=clientX+'px';ring.style.top=clientY+'px';
+  if(document.activeElement!==image)image.focus({preventScroll:true});
+  const col=sample({clientX,clientY});
+  hint.textContent=source==='pad'?'Move with the stick or D-pad. A picks, B cancels.':'Arrow keys move. Enter picks. Esc cancels.';
+  return col
+ }
+ function accept(source){
+  if(!shot||id!==null)return;
+  const col=aim(0,0,source);
+  if(col)close(col);else hint.textContent='Move over a solid surface to pick.'
+ }
+ function pointer(){cursor=null;ring.hidden=true}
+ dlg.onkeydown=e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||!shot||id!==null)return;
+  const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(v){
+   e.preventDefault();e.stopPropagation();const n=e.shiftKey?20:e.repeat?6:1;
+   aim(v[0]*n,v[1]*n,'keyboard')
+  }else if(e.target===shot.image&&(e.key==='Enter'||e.key===' ')){
+   e.preventDefault();e.stopPropagation();if(!e.repeat)accept('keyboard')
+  }
+ };
+ dlg.pickPad=(press,x,y)=>{
+  if(press===1){close();return}
+  if(id!==null)return;
+  if(press===4||press===5){
+   if(list.length>1)show((index+list.length+(press===5?1:-1))%list.length);
+   aim(0,0,'pad');return
+  }
+  if(press===0){accept('pad');return}
+  if(x||y)aim(x,y,'pad')
+ };
  function show(i){
   if(id!=null)return;
-  index=i;lens.hidden=true;cancelAnimationFrame(raf);raf=0;
+  pointer();index=i;lens.hidden=true;cancelAnimationFrame(raf);raf=0;
   shot?.image.remove();shot?.dispose();shot=null;
   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   try{
    if(!list[i])throw Error('No scene');
-   shot=capture(list[i]);dlg.insertBefore(shot.image,bar);
-   hint.textContent='Tap a color or slide and release to pick.';
+   shot=capture(list[i]);shot.image.tabIndex=0;shot.image.setAttribute('aria-label','Choose color with the arrow keys and Enter');
+   dlg.insertBefore(shot.image,ring);
+   hint.textContent=navigator.maxTouchPoints?'Tap a color or slide and release to pick.':'Click a color, or use arrows or the stick to aim.';
   }catch{hint.textContent='View unavailable. Try another view or cancel.'}
  }
  const tabs=list.map((v,i)=>{const b=dom('button',v.label);b.onclick=()=>show(i);head.append(b);return b});
- cancel.onclick=()=>close();head.append(cancel);dlg.append(style,bar,lens);document.body.append(dlg);
+ cancel.onclick=()=>close();head.append(cancel);dlg.append(style,ring,bar,lens);document.body.append(dlg);
  dlg.oncancel=e=>{e.preventDefault();close()};
  dlg.onpointerdown=e=>{
   if(id!==null||e.target!==shot?.image||e.button!==0)return;
-  e.preventDefault();id=e.pointerId;dlg.setPointerCapture(id);sample(e)
+  pointer();e.preventDefault();id=e.pointerId;dlg.setPointerCapture(id);sample(e)
  };
  dlg.onpointermove=e=>{
   if(id!==e.pointerId&&(id!==null||e.target!==shot?.image||e.pointerType!=='mouse'))return;
-  point=e;if(!raf)raf=requestAnimationFrame(()=>{raf=0;sample(point)})
+  pointer();point=e;if(!raf)raf=requestAnimationFrame(()=>{raf=0;sample(point)})
  };
  dlg.onpointerup=e=>{
   if(id!==e.pointerId)return;

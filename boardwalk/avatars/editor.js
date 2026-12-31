@@ -90,8 +90,8 @@ function randomLook(body,look){
  }
  return next
 }
-function cameraStick(axes,setting){
- const x=axes?.[2]??0,y=axes?.[3]??0,n=Math.hypot(x,y);
+function cameraStick(axes,setting,start=2){
+ const x=axes?.[start]??0,y=axes?.[start+1]??0,n=Math.hypot(x,y);
  const d=Number.isFinite(setting)?Math.min(40,Math.max(0,setting))/100:.16;
  if(!Number.isFinite(n)||n<=d+1e-7)return [0,0];
  const scale=Math.min(1,(n-d)/(1-d))/n;
@@ -102,8 +102,14 @@ function slider(key,name,[low,high]=[]){
  return `<label class="e70-slider">${name} <output></output><input data-key="${key}" type="range" min="${key==='height'?48:detailKeys.includes(key)?0:-100}" step="1" max="${key==='height'?77:100}" aria-label="${name}"${low?' aria-describedby="bounds70-'+key+'"':''}>${ends}</label>`
 }
 let current;
-export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,signupOther}){
+export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,signupOther,islandOnly=false,intro}){
  if(current)return current;
+ const island=signup||islandOnly;
+ if(island){
+  // A missing match is recoverable in the shell. Never silently pick a different look.
+  if(!['male','female'].includes(body))body=avatar?.island70?.body;
+  if(!['male','female'].includes(body))return Promise.resolve(false)
+ }
  const dlg=document.createElement('dialog'),cancel=new AbortController();
  dlg.id='bwEditor70';dlg.setAttribute('aria-labelledby','editTitle70');dlg.setAttribute('aria-modal','true');
  dlg.innerHTML=`<div class="edit70">
@@ -174,9 +180,9 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  const stage=$('.e70-stage'),img=$('img'),status=$('[role=status]'),retry=$('[data-retry]'),apply=$('[data-save]');
  // A zero here explicitly clears this detail. Older editors omit these fields.
  const fresh=()=>({hair:0,earType:'default',voice22:'auto',...Object.fromEntries([...dimensions,...face.map(([key])=>key),...detailKeys].map(k=>[k,0]))});
- if(signup){
+ if(island){
   $('[data-body] [value=classic]').remove();
-  apply.textContent='Use this look'
+  if(signup)apply.textContent='Use this look'
  }
  // The voice is shared with Classic and stored on the profile avatar, outside island70.
  const voice22=['male','female'].includes(avatar.voice22)?avatar.voice22:'auto';
@@ -184,7 +190,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  const history={male:[],female:[]},undo=$('[data-undo]');
  let editing=null;
  let tab='build',pending,watch,restart,dirty=0;
- if(signup&&signupOther&&['male','female'].includes(signupOther.body)&&signupOther.body!==spec?.body){
+ if(island&&signupOther&&['male','female'].includes(signupOther.body)&&signupOther.body!==spec?.body){
   Object.assign(looks[signupOther.body],signupOther)
  }
  if(spec&&looks[spec.body])Object.assign(looks[spec.body],spec);
@@ -192,6 +198,40 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  const pointers=new Map(),zoomBar=$('.e70-zoom'),shadow=$('.e70-shadow');
  const rule=$('.e70-rule'),heightInput=$('[data-key=height]');
  let span=0,centre=0,manual=false,measuring=false,previousSpin;
+ let pair;
+ // An emergency body can render without any gear. During a returner's
+ // preview keep the portrait and loading notice until equipped layers
+ // are really attached. The world loader retains its independent fallback.
+ const pack=intro&&city17?.find(item=>item.slot==='back')?.sku;
+ const tag=intro&&city17?.find(item=>item.slot==='keychain')?.sku;
+ const cape=intro&&wear?.back;
+ const requiresLayers=!!(pack||tag||cape);
+ function hasLayers(model){
+  if(!requiresLayers)return true;
+  const group=model.group;
+  if(cape&&!group.getObjectByName(cape))return false;
+  if(pack||tag){
+   let bagReady=!pack,tagReady=!tag;
+   group.traverseVisible(o=>{
+    if(pack&&o.userData.sku===pack)bagReady=true;
+    if(tag&&o.userData.sku===tag)tagReady=true
+   });
+   if(!bagReady||!tagReady)return false
+  }
+  return true
+ }
+ async function readyLayers(model,signal){
+  while(!signal.aborted&&!finished){
+   if(hasLayers(model))return true;
+   await new Promise(wake=>setTimeout(wake,120))
+  }
+  return false
+ }
+ function single(){
+  if(!pair)return;
+  pair.close();pair=null;
+  if(actor){actor.group.position.x=0;view()}
+ }
  const earSpin=()=>active==='female'?-.31:-.715;
  function earFocus(){
   // Rotate around the more visible ear while close, easing back to a
@@ -206,7 +246,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  current=new Promise(done=>resolve=done);
  const end=result=>{
   if(finished)return;
-  finished=true;seq++;pending?.abort();clearTimeout(watch);clearTimeout(restart);cancelAnimationFrame(dirty);cancel.abort();cancelAnimationFrame(frame);clearTimeout(settle);observer.disconnect();
+  finished=true;seq++;pair?.close();pending?.abort();clearTimeout(watch);clearTimeout(restart);cancelAnimationFrame(dirty);cancel.abort();cancelAnimationFrame(frame);clearTimeout(settle);observer.disconnect();featureObserver.disconnect();
   if(actor)dispose(actor.group);
   if(renderer){renderer.dispose();renderer.forceContextLoss()}
   dlg.close();dlg.remove();current=null;resolve(result)
@@ -214,7 +254,8 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  function turn(v){spin+=v;draw()}
  function draw(){
   if(!actor||!renderer||finished)return;
-  actor.group.rotation.y=spin;earFocus();renderer.render(scene,cam);
+  if(!pair){actor.group.rotation.y=spin;earFocus()}
+  renderer.render(scene,cam);
   // WebKit may present the previous buffer after an isolated static draw.
   // With reduced motion, present the same pose again once the compositor has settled.
   if(!frame){
@@ -235,6 +276,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  function full(){return Math.max(1.105,.48/cam.aspect)}
  function view(){
   if(!cam||!actor||finished)return;
+  if(pair){pair.layout(actor,cam);draw();return}
   const classic=active==='classic',height=classic?Math.max(actor.clearance||0,actor.height):actor.height;
   rule.hidden=classic||!measuring||manual||tab!=='build';
   let extent=height*1.13,focus=height*.49;
@@ -242,7 +284,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    extent=Math.max(extent,1.26/cam.aspect);shadow.hidden=false
   }else{
    if(!manual){
-    const head=tab!=='build';
+    const head=tab!=='build'&&tab!=='gear';
     // The woman's wider curls need room even on a narrow desktop stage.
     span=head?Math.max(.235,(active==='female'?.258:.183)/cam.aspect):full();
     centre=head?.914:.505;
@@ -274,7 +316,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
     rule.style.height=(100*77*.0254/extent)+'%';
     rule.lastElementChild.style.bottom=(100*height/(77*.0254))+'%'
    }
-   shadow.hidden=manual||tab!=='build'
+   shadow.hidden=manual||tab!=='build'&&tab!=='gear'
   }
   cam.position.set(0,focus+(classic?.052:0),extent/(2*Math.tan(cam.fov*Math.PI/360)));
   cam.lookAt(0,focus,0);draw()
@@ -292,10 +334,21 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  function animate(t){
   if(finished)return;
   frame=requestAnimationFrame(animate);
-  if(actor&&!document.hidden&&t-last>(light?66:33)){actor.update(Math.min(.09,(t-last)/1000),0);draw();last=t}
+  if(actor&&!document.hidden&&t-last>(light?66:33)){
+   const step=Math.min(.09,(t-last)/1000);
+   actor.update(step,0);pair?.update(step);draw();last=t
+  }
  }
  const observer=new ResizeObserver(size);
+ // Keep the active feature in view when a multi-row desktop grid becomes a
+ // sideways strip, including at short laptop heights and split screen.
+ const featureBar=$('[data-tabs]');
+ const featureObserver=new ResizeObserver(()=>{
+  if(!finished)reveal(featureBar.querySelector('[data-tab][aria-pressed=true]'))
+ });
+ featureObserver.observe(featureBar);
  function reveal(b){
+  if(!b)return;
   const bar=$('[data-tabs]'),box=bar.getBoundingClientRect(),r=b.getBoundingClientRect();
   if(!box.width||!r.width)return;
   if(r.left<box.left)bar.scrollLeft+=r.left-box.left-3;
@@ -351,6 +404,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   view()
  }
  function stepTab(dir,focus=false){
+  single();
   const list=all('[data-tab]').filter(x=>!x.hidden);
   const i=list.findIndex(x=>x.dataset.tab===tab);
   const next=list[(i+dir+list.length)%list.length];
@@ -393,7 +447,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
     b.tabIndex=b===(selected||tones[0])?0:-1
    }
   }
-  $('.e70-help').textContent=signup?'Choose “Use this look” to return to signup. Create your account to save it.':classic?'Your saved Classic outfit is safe. Change it in My Character.':'Your saved outfit stays available on Classic.';
+  $('.e70-help').textContent=signup?'Choose “Use this look” to return to signup. Create your account to save it.':islandOnly?'Save to update this look. Your items and outfits stay with you.':classic?'Your saved Classic outfit is safe. Change it in My Character.':'Your saved outfit stays available on Classic.';
  }
  function refresh(){
   sync();
@@ -412,6 +466,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   if(reload)load();else refresh()
  }
  function revise(next,input=null){
+  single();
   const old=looks[active],stack=history[active];
   if(!stack||saving||sameLook(old,next))return;
   if(!input||editing!==input){
@@ -433,7 +488,18 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  $('[data-random]').onclick=()=>revise(randomLook(active,looks[active]));
  function showFallback(){
   if(finished)return;
-  if(renderer)renderer.domElement.hidden=true;
+  pair?.fallback();
+  if(renderer){
+   renderer.domElement.hidden=true;
+   if(island&&renderer.getContext().isContextLost()){
+    // A retry needs a fresh context. Reusing the lost one reports success with a blank canvas.
+    cancelAnimationFrame(frame);frame=0;clearTimeout(settle);
+    observer.disconnect();
+    renderer.domElement.removeEventListener('webglcontextlost',showFallback);
+    renderer.domElement.remove();
+    renderer.dispose();renderer=null;scene=null;cam=null
+   }
+  }
   img.hidden=active==='classic';retry.hidden=false;
   status.textContent='Preview unavailable. Your saved items are safe.'
  }
@@ -455,11 +521,14 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
     button.querySelector('[data-cut]').textContent=labels[i-2];
     button.querySelector('.e70-picture').style.backgroundImage='url("'+tied.href+'")'
    }
+   const gearIcon=$('[data-tab=gear] .e70-picture');
+   if(gearIcon)gearIcon.style.backgroundImage='url("'+new URL('./'+active+'/portrait.webp',import.meta.url).href+'")';
    const sheet=new URL('./'+active+'/ears733.webp',import.meta.url);
    for(const icon of all('[data-ear] .e70-picture'))icon.style.backgroundImage='url("'+sheet.href+'")'
   }
   clearTimeout(watch);clearTimeout(restart);pending?.abort();pending=new AbortController();
   if(actor){dispose(actor.group);actor=null}
+
   if(renderer)renderer.domElement.hidden=true;
   img.hidden=classic;if(!classic)img.src=new URL('./'+active+'/portrait.webp',import.meta.url);
   pointers.clear();sync();selectTab(tab);retry.hidden=!again;
@@ -477,7 +546,9 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    if(classic)pending.abort()
   },6500);
   try{
-   const next=await person(look,pending.signal,same);
+   const signal=pending.signal;
+   const next=await person(look,signal,same);
+   if(requiresLayers&&!await readyLayers(next,signal)){dispose(next.group);return}
    if(!same()){dispose(next.group);return}
    clearTimeout(watch);retry.hidden=true;
    actor=next;
@@ -497,10 +568,30 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(animate)
    }
    renderer.domElement.setAttribute('aria-label',classic?'Avatar preview. Drag to turn.':'Avatar preview. Drag or use the right stick to turn and pan. Pinch, scroll or use the triggers to zoom.');
+   const fade=pair&&light,canvas=renderer.domElement;
+   if(island){
+    // On a constrained WebKit device the first GL buffer can be presented
+    // one paint late. Keep the portrait until that frame is available.
+    canvas.style.opacity=fade?'0':'';
+    canvas.hidden=false
+   }
    scene.add(actor.group);actor.update(.01,0);size();
-   if(next.far70)next.models34?.then(ok=>{if(ok&&token===seq&&!finished&&actor===next)view()});
-   renderer.domElement.hidden=false;img.hidden=true;
-   if(!saving)status.textContent=''
+   if(next.far70)next.models34?.then(async ok=>{
+    if(ok&&same()&&actor===next&&await readyLayers(next,signal)&&same()&&actor===next)view()
+   });
+   const reveal=()=>{
+    if(!same()||island&&canvas.hidden)return;
+    canvas.hidden=false;
+    if(fade)canvas.style.opacity='';
+    img.hidden=true;
+    pair?.start(actor,scene);
+    if(!saving)status.textContent=''
+   };
+   if(fade)requestAnimationFrame(()=>{
+    if(!same()||canvas.hidden)return;
+    draw();requestAnimationFrame(reveal)
+   });
+   else reveal()
   }catch(error){
    if(!same())return;
    clearTimeout(watch);
@@ -519,16 +610,28 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   // Avoid writing a stale preference when only the appearance changed.
   if(choice.voice22===voice22)delete choice.voice22;
   try{await save(choice);end(true)}
-  catch{saving=false;dlg.inert=false;status.textContent='Couldn’t save. Check your connection and try again.'}
+  catch{
+   saving=false;dlg.inert=false;status.textContent='Couldn’t save. Check your connection and try again.';
+   // Browsers clear focus when the dialog turns inert. Keep A/Enter on the
+   // available recovery action, including Return after a newer save.
+   if(dlg.open)(apply.disabled?$('[data-close]'):apply).focus()
+  }
  };
- for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{if(b.value!==active){finishGesture();active=b.value;load()}};
+ for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{single();if(b.value!==active){finishGesture();active=b.value;load()}};
  for(const b of dlg.querySelectorAll('[data-hair] button'))b.onclick=()=>revise({...looks[active],hair:+b.value});
  for(const b of all('[data-voice]'))b.onclick=()=>revise({...looks[active],voice22:b.dataset.voice});
  for(const b of all('[data-ear]'))b.onclick=()=>revise({...looks[active],earType:b.dataset.ear});
  for(const b of all('[data-facial]'))b.onclick=()=>revise({...looks[active],facial:b.dataset.facial});
- retry.onclick=()=>load();
+ retry.onclick=()=>{single();load()};
+ if(islandOnly&&intro){
+  const button=document.createElement('button'),panel=document.createElement('div');
+  button.dataset.tab=panel.dataset.panel='gear';panel.hidden=true;
+  button.innerHTML='<span class="e70-picture" aria-hidden="true"></span><span>Gear</span>';
+  $('[data-tabs]').append(button);
+  $('.e70-options').append(panel)
+ }
  for(const b of all('[data-tab]')){
-  b.onclick=()=>selectTab(b.dataset.tab);
+  b.onclick=()=>{single();selectTab(b.dataset.tab)};
   b.onfocus=()=>reveal(b)
  }
  for(const b of all('[data-step]'))b.onclick=()=>stepTab(+b.dataset.step);
@@ -572,6 +675,9 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   e.preventDefault();e.stopPropagation();if(!e.repeat)undo.click()
  },{signal:cancel.signal,capture:true});
  dlg.onkeydown=e=>{
+  if(island&&e.target.matches('[data-body] button')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();e.stopPropagation();$('[data-body] [value='+(e.key==='ArrowLeft'?'male':'female')+']').focus();return
+  }
   if(e.target.matches('[data-tab]')&&['ArrowLeft','ArrowRight'].includes(e.key)){
    e.preventDefault();e.stopPropagation();stepTab(e.key==='ArrowRight'?1:-1,true);return
   }
@@ -579,16 +685,17 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    e.preventDefault();e.stopPropagation();stepShade(e.target,e.key==='ArrowRight'?1:-1);return
   }
   if(active==='classic'||e.altKey||e.metaKey||e.ctrlKey||!['+','=','-'].includes(e.key))return;
-  e.preventDefault();e.stopPropagation();adjust(e.key==='-'?1/1.3:1.3)
+  e.preventDefault();e.stopPropagation();single();adjust(e.key==='-'?1/1.3:1.3)
  };
  stage.addEventListener('wheel',e=>{
   if(active==='classic'||!actor)return;
   e.preventDefault();e.stopPropagation();
+  single();
   const unit=e.deltaMode===1?16:e.deltaMode===2?stage.clientHeight:1;
   adjust(Math.exp(-Math.max(-240,Math.min(240,e.deltaY*unit))*.0028),0,(e.clientY-stage.getBoundingClientRect().top)/stage.clientHeight)
  },{passive:false});
  stage.onpointerdown=e=>{
-  if(e.button!==0||e.target.closest('button')||pointers.size>=2)return;
+  if(pair||e.button!==0||e.target.closest('button')||pointers.size>=2)return;
   pointers.set(e.pointerId,e);stage.setPointerCapture(e.pointerId)
  };
  stage.onpointermove=e=>{
@@ -607,7 +714,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   }
  };
  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>pointers.delete(e.pointerId);
- let prev=0,padTime=0;
+ let prev=0,padTime=0,held=0,stick=-1,armed=!island;
  function gamepad(t){
   if(finished)return;
   requestAnimationFrame(gamepad);
@@ -617,12 +724,17 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   try{
    pad=window.BWPad?.current?window.BWPad.current():Array.from(navigator.getGamepads?.()||[]).find(g=>g&&g.connected!==false)
   }catch{return}
-  if(!pad)return;
+  if(!pad){armed=true;prev=-1;stick=-1;return}
   const picker=document.getElementById('bwDrop729');
   if(picker){
-   const press=[0,1].find(i=>pad.buttons[i]?.pressed)??-1;
-   if(press===1&&prev!==1)picker.querySelector('button:last-child')?.click();
-   if(press===0&&prev!==0&&picker.contains(document.activeElement))document.activeElement.click();
+   const press=[1,0,4,5,12,13,14,15].find(i=>pad.buttons[i]?.pressed)??-1;
+   const fresh=press!==prev;
+   const [x,y]=cameraStick(pad.axes,typeof deadzone==='function'?deadzone():deadzone,0);
+   const step=fresh?1:t>=held?Math.max(1,Math.round(230*dt)):0;
+   if(fresh)held=t+300;
+   if(press<0)picker.pickPad?.(-1,x*Math.abs(x)*dt*600,y*Math.abs(y)*dt*600);
+   else if(press>=12)picker.pickPad?.(-1,press===14?-step:press===15?step:0,press===12?-step:press===13?step:0);
+   else if(fresh)picker.pickPad?.(press,0,0);
    prev=press;return
   }
   if(actor&&active!=='classic'&&!document.hidden){
@@ -630,20 +742,44 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    const trigger=v=>v>.16?(v-.16)/.84:0;
    const z=trigger(pad.buttons[7]?.value)-trigger(pad.buttons[6]?.value);
    if(x||y||z){
-    spin+=x*dt*3.1;
+    single();spin+=x*dt*3.1;
     const before=span;
     adjust(Math.exp(z*dt*1.65),y*dt*.88);
     if(x&&!y&&span===before)draw()
    }
   }
-  const index=[0,1,12,13,14,15].find(i=>pad.buttons[i]?.pressed);
-  if(index==null){prev=-1;return}
-  if(prev===index||saving)return;
+  let index=(island?[0,1,4,5,12,13,14,15]:[0,1,12,13,14,15]).find(i=>pad.buttons[i]?.pressed);
+  if(island){
+   const x=pad.axes?.[0]||0,y=pad.axes?.[1]||0,d=Math.max(Math.abs(x),Math.abs(y));
+   if(d<.34)stick=-1;
+   else if(d>.56)stick=Math.abs(y)>=Math.abs(x)?(y<0?12:13):(x<0?14:15);
+   if(index==null&&stick>=0)index=stick
+  }
+  if(index==null){prev=-1;armed=true;return}
+  if(!armed)return;
+  if(prev===index){
+   if(!island||index<12||t<held)return;
+   held=t+145
+  }else held=t+420;
   prev=index;
   if(index===1)return end(false);
-  if(index===0)return document.activeElement?.click();
+  if(index===0){
+   if(!island||dlg.contains(document.activeElement))return document.activeElement?.click();
+   $('[data-body] [aria-pressed=true]')?.focus();return
+  }
+  if(index===4||index===5)return stepTab(index===4?-1:1,true);
   const dir=index===13||index===15?1:-1;
   const slider=document.activeElement;
+  if(island&&slider?.matches('[data-tab]')&&index===13){
+   const first=$('[data-panel="'+tab+'"] :is(button:enabled,input,[data-kit-row])');
+   if(first){first.focus();return}
+  }
+  if(island&&slider?.matches('[data-body] button')&&index===13){
+   $('[data-tab][aria-pressed=true]').focus();return
+  }
+  if(island&&slider?.matches('[data-body] button')&&index>=14){
+   $('[data-body] [value='+(index===14?'male':'female')+']').focus();return
+  }
   if(slider?.matches('[data-tab]')&&index>=14)return stepTab(dir,true);
   if(slider?.matches('[data-tone]')&&index>=14)return stepShade(slider,dir);
   if(slider?.type==='range'&&index>=14){
@@ -652,8 +788,11 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    if(slider.value!==before)slider.oninput();
    return
   }
-  const opts=[...dlg.querySelectorAll('button,input')].filter(x=>x.offsetHeight&&!x.disabled&&x.tabIndex>=0);
+  const opts=[...dlg.querySelectorAll('button,input,[data-kit-row]')].filter(x=>x.offsetHeight&&!x.disabled&&x.tabIndex>=0);
   opts[(opts.indexOf(document.activeElement)+opts.length+dir)%opts.length]?.focus()
+ }
+ if(islandOnly&&typeof intro==='function'){
+  pair=intro({stage,active,avatar,wear,city17,looks,light,person,view,readyLayers,choose:body=>$('[data-body] [value='+body+']').click()});
  }
  load();$('[data-body] [aria-pressed=true]')?.focus();requestAnimationFrame(gamepad);
  return current
