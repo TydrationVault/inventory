@@ -1,3 +1,4 @@
+import {jumpPlant} from './jump-plant.js';
 import {shortSteps} from './steps.js';
 import {tiltedPad} from './doll.js';
 import {activityRig,needsPose} from './activities.js';
@@ -10,9 +11,10 @@ import {decodeMotion,levelTransition,followPet} from './pace.js';
 import {emotes} from '../social.js?v=95408f1d';
 
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x)),V=()=>new T.Vector3();
+const runway711={ground:0,sole707:()=>0};
 const models=new Map(),motion=new Map();
 const failedFiles=new Set(),pendingParts=new Map();
-const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=7010':name.startsWith('tint')?'?a=705':'?a=70a'),import.meta.url).href;
+const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=7011':name.startsWith('tint')?'?a=705':'?a=70a'),import.meta.url).href;
 function part(name,normal){
  let pending=pendingParts.get(name);
  if(pending?.then)return pending;
@@ -323,6 +325,7 @@ export async function createAvatar(avatar,signal){
  const hair=spec.hair===1?1:0,items=avatar.city17||[];
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
  let rig709,pad709;
+ const measure711=()=>(probe707??=groundProbe707(man,soleGeometry707))(runway711,group.matrixWorld.elements[13]);
  const steps710=shortSteps(T,group,bones);
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
@@ -350,7 +353,7 @@ export async function createAvatar(avatar,signal){
  const soles708=[bones.LeftFoot,bones.RightFoot].map(foot=>({foot,from:new T.Quaternion(),to:new T.Quaternion()}));
  let settle708=null,start708=null,bridge708=null,align708=false;
  let phase=0,time=0,current='',previous=0,fade=0,outgoing=null;
- let cross=.14,leap='jump',arc=0;
+ let cross=.14,leap='jump',arc=0,plant711;
  // Capture the actually displayed pose, including interrupted blends.
  const frozen=base.map(([b])=>[b,b.quaternion.clone()]),origin=V();
  let posed709=false,surfTime709;
@@ -381,15 +384,21 @@ export async function createAvatar(avatar,signal){
   }
   const ordinary=!riding&&!rigTask&&!air?.flying&&!airborne&&air?.tidalFlare==null&&
    !land&&toss<0&&!data.pet70&&!emote&&mode==='idle';
+  const settling711=plant711?.closing&&!air?.flying&&ordinary&&distance<.00001;
+  if(plant711?.closing&&!settling711&&!land)plant711.clear();
   const tap=steps710(dt,distance,ordinary,current,paceSpeed.walk*actions.walk.duration,previous);
-  const moving=tap?!tap.done:speed>.14,run=!tap&&speed>2.92;
+  // Input release ends ground travel before the velocity filter reaches
+  // zero. Recover the last running step immediately, even in suspension.
+  const stopped711=ordinary&&dt>0&&distance<.00001&&(current==='run'||(current==='idle'&&settle708));
+  const moving=tap?!tap.done:!settling711&&!stopped711&&speed>.14,run=!tap&&speed>2.92;
   let action=moving?(run?'run':'walk'):'idle',p;
   const wasFlying=airborne;
   if(wasFlying&&!air?.flying)land=.30;
   airborne=!!air?.flying;
   if(airborne){
    if(!wasFlying||air.prep704>0&&land>0){
-    leap=run?'jumpRun':moving?'jumpWalk':'jump';arc=0;land=0
+    leap=air.ready704>0?(air.ready704<.112?'jumpRun':air.ready704<.14?'jumpWalk':'jump'):
+      run?'jumpRun':moving?'jumpWalk':'jump';arc=0;land=0
    }
    action=leap;
    // The capture has no trajectory. Match its lift, apex and reach to
@@ -407,7 +416,7 @@ export async function createAvatar(avatar,signal){
    }
   }else if(land>0){
    action=leap;
-   land=Math.max(0,land-dt);
+   land=Math.max(0,land-dt);if(land<1e-8)land=0;
    p=1-land/1.60;
    if(!land)phase=run?.56:.5
   }else if(toss>=0){action='throw';p=(releaseFrame?1.6:toss)/actions.throw.duration}
@@ -424,14 +433,16 @@ export async function createAvatar(avatar,signal){
     if(current==='walk'&&action==='run'||current==='run'&&action==='walk'){
      // Measured stance centres on each rig. Match the same supporting
      // leg and its travelled distance, then advance both clips together.
-     const sync=body==='male'?.88015:.87768;
+     // On deceleration,
+     // start blending while the trailing foot still has time to swing.
+     const sync=.88;
      const enter=action==='run',offset=enter?0:sync;
      const nearest=Math.round(2*(phase-offset))*.5;
      const q=phase-offset-nearest;
      const oldStride=paceSpeed[current]*actions[current].duration;
      const newStride=paceSpeed[action]*actions[action].duration;
      const lead=q*oldStride;
-     if((enter&&start708&&phase<.32)||lead<-.150||lead>.206||distance===0)action=current;
+     if((enter&&start708&&phase<.32)||lead<(enter?-.22:-0.445)||lead>(enter?.030:0.08)||distance===0)action=current;
      else phase=(nearest+(enter?sync:0)+lead/newStride+2)%1
     }
     phase=(phase+clamp(distance||0,0,.42)/(paceSpeed[action]*actions[action].duration*shape.scale))%1;
@@ -451,9 +462,9 @@ export async function createAvatar(avatar,signal){
    settle708=!tap&&action==='idle'&&(current==='walk'||current==='run')&&distance<.008&&
     !data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
     changeSteps708(group,bones,soleGeometry707,man):null;
-   if(settle708)cross=.36;
+   if(settle708)cross=current==='run'?.236:.268;
    bridge708=(current==='walk'&&action==='run'||current==='run'&&action==='walk')?{phase:previous,key:current}:null;
-   if(bridge708)cross=action==='run'?.12:.092;
+   if(bridge708)cross=action==='run'?0.127:0.16;
    start708=action==='walk'&&current==='idle'&&!data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
     changeSteps708(group,bones,soleGeometry707,man,true):null;
    const stance=k=>k==='idle'||k==='walk'||k==='run';
@@ -469,6 +480,9 @@ export async function createAvatar(avatar,signal){
    if(tap?.done){outgoing=null;align708=false}
    fade=outgoing?cross:0;current=action
   }
+  const feet711=(action.startsWith('jump')||settling711&&action==='idle')&&!riding&&!data.tidalDoll&&air?.tidalFlare==null&&
+   (plant711??=jumpPlant(T,group,bones,sample,paceSpeed,actions,measure711)).guide(action,p,phase,time,dt,distance,speed,air,!wasFlying&&airborne,wasFlying&&!airborne);
+  if(feet711&&p===1&&feet711.phase!=null)phase=feet711.phase;
   previous=p;
   for(const [b,pos,rot] of base){b.position.copy(pos);b.quaternion.copy(rot)}
   fade=Math.max(0,fade-dt);
@@ -517,8 +531,31 @@ export async function createAvatar(avatar,signal){
   // A tick may consume the exact last fraction of the crouch with zero
   // flight time. Keep the planted sole level until actual takeoff.
   const planted710=!airborne||air.prep704>0||(air.ready704>0&&air.age<1e-5&&air.lift<1e-5);
-  if(mix<1&&planted710)levelTransition(group,man,bones.Hips,outgoing,action,p,mix);
-  if(tap&&!tap.done)tap.place(flex??=flex707());
+  if(mix<1&&planted710&&!feet711){
+   const amount=settle708?T.MathUtils.smoothstep(1-fade/cross,0,.36)*.99999:mix;
+   levelTransition(group,man,bones.Hips,outgoing,action,p,amount)
+  }
+  if(feet711){
+   feet711.apply(flex??=flex707());
+   if(planted710){
+    const feet=(stairProbe707??=groundProbe707(man,soleGeometry707,true))(runway711,group.matrixWorld.elements[13]);
+    flex(bones,'Left',feet.leftLift+feet711.clearLeft);
+    flex(bones,'Right',feet.rightLift+feet711.clearRight)
+   }
+  }
+  if(tap&&!tap.done){
+   tap.place(flex??=flex707());
+   // At a start, keep a few mm of toe clearance until the stride
+   // takes the weight, even on a tall rig. At a stop the ankle rolls
+   // level into a stop. Flex that leg, preserving the support shoe.
+   if(!distance||tap.blend>0){
+    const feet=(stairProbe707??=groundProbe707(man,soleGeometry707,true))(runway711,group.matrixWorld.elements[13]);
+    const arc=tap.blend*(1-tap.blend);
+    const lift=distance?Math.max(.052*arc,Math.min(.0055,.36*arc)):.008;
+    if(feet.leftLift>(distance?-lift:.002))flex(bones,'Left',feet.leftLift+lift);
+    if(feet.rightLift>(distance?-lift:.002))flex(bones,'Right',feet.rightLift+lift)
+   }
+  }
   if(!riding&&!data.tidalDoll&&air?.tidalFlare==null&&tide?.sole707&&(action==='idle'||action==='walk'||action==='run'||action.startsWith('jump'))){
    const contact=1-T.MathUtils.smoothstep(air?.lift||0,.005,.32);
    if(contact>0){

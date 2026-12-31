@@ -212,7 +212,10 @@ export function shortSteps(T,group,bones){
      f.offset.addScaledVector(target,1-ratio);f.yaw+=h
     }
     const rest=Math.min(.056,.006+.16*f.start.length()+.035*turnLift);
-    f.lift=f.raise*left+Math.sin(t*Math.PI)*(j?rest:Math.max(.006+.019*turnLift,rest-.5*f.raise))
+    // An outgoing full stride may still be pivoting on the toe. Let the
+    // forefoot clear the surface as it rolls back to its flat rest pose.
+    const toe=age>.296&&Math.abs(f.start.z)>.12?.018:0;
+    f.lift=f.raise*left+Math.sin(t*Math.PI)*(toe+(j?rest:Math.max(.006+.019*turnLift,rest-.5*f.raise)))
    }
    const follow=smooth(stop,d*2,d*2+.081);
    if(stagger&&stop>d*2){
@@ -263,7 +266,10 @@ export function shortSteps(T,group,bones){
   for(const f of feet){
    const sign=f.side==='Left'?1:-1;
    if(!linked){
-    f.offset.z=T.MathUtils.clamp(f.offset.z,-.41,.33);
+    // The new stride can plant farther forward than the short-step limit.
+    // During a stop keep that planted position until this foot lifts.
+    const planted=stop>0&&age>.296;
+    f.offset.z=T.MathUtils.clamp(f.offset.z,planted?Math.min(-.41,f.start.z):-.41,planted?Math.max(.33,f.start.z):.33);
     f.offset.x=sign*T.MathUtils.clamp(f.offset.x*sign,.008-Math.abs(f.rest.x),.165);
     if(f===feet[move]){
      const spread=feet[0].rest.x+feet[0].offset.x-feet[1].rest.x-feet[1].offset.x;

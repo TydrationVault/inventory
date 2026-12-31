@@ -79,7 +79,7 @@ import {coast,yieldBuild39} from './scene.js?v=2612271115';
 import {controls,anchorTouchActions} from './controls.js?v=2612271115';
 import {soundscape} from './audio.js?v=c4d75a3f08';
 export {slots,nearestGame};
-const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
+const WALK_SPEED=1.90,JUMP_WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 // Anticipate the lamp and kiosks with a rounded clearance envelope.
 // The normal camera sweep still stops the lens at a real collision.
 const streetProps=boxes516.filter(street.cameraSolid).filter(([l,r,t,b,y,h])=>l<44&&r> -60&&t< -1&&b> -45&&h>1.1);
@@ -108,7 +108,8 @@ function beginJump(air,up=false,actor){
  if(air.flying)return false;
  // Compress on the ground before pushing off. Leave Classic, rides,
  // ledge falls and water physics on their existing paths.
- const speed=actor?.speed||0;
+ // The legacy launch category also determines the length of preparation.
+ const speed=actor?.launchPace711??actor?.speed??0;
  air.ready704=air.prep704=actor?.model?.group?.userData?.avatar70?
   (speed>2.92?.10:speed>.14?.125:.16):0;
  air.v=TAKEOFF*(up?Math.sqrt(1.25):1);air.flying=true;air.age=air.land=0;return true
@@ -397,6 +398,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  const meId=idOf(me),m=prepare(me);m.moving=false;
  m.jump=validJump(me.jump)?me.jump:0;
  m.y=support(m.x,m.z,m.y)[0];
+ let jumpDrive711=0,launchRatio711=1;
  let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
  const baseRadius=()=>cam.aspect<.9?4.35:3.95;
  function zoom(amount){
@@ -1068,6 +1070,12 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   a.face+=delta(a.face,t.yaw)*(1-Math.exp(-dt*(self&&tools173.scanning?7.5:15)));a.pivot.rotation.y=Math.PI-a.face;
   const step=self&&town?.entering?town.entrySpeed*dt:self&&facade516?.entrySpeed?facade516.entrySpeed*dt:dist>(motion29||isRide12(pose)?11:.75)?0:dist;
   const speed=dt>0?Math.min(step/dt,motion29?21:isRide12(pose)?13.4:JOG_SPEED*1.2):0;
+  if(self){
+   // Preserve 7.0.10's press-to-liftoff timing for partial sticks and the
+   // lime boost. Scale actual progress so a blocked player stays still.
+   const pace=Math.min(JOG_SPEED*1.2,speed*launchRatio711);
+   a.launchPace711=approach(a.speed?(a.launchPace711??a.speed):0,pace,1-Math.exp(-dt*22))
+  }
   a.speed=approach(a.speed,speed,1-Math.exp(-dt*(self?22:12)));
   if(!self&&a.kind&&(a.air.flying||t.moving&&step>.001))a.kind=null;
   if(self&&a.kind==='cast'&&a.elapsed<.87&&a.elapsed+dt>=.87)audio.cue?.('land');
@@ -1413,6 +1421,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     player.lastX+=m.x-startX;player.lastZ+=m.z-startZ;
     if(car21.exiting){ax=az=jump=drive=0;input.cancelRun?.()}
    }
+   launchRatio711=1;
    const oldX=m.x,oldZ=m.z;
    const pool=room?.deck20,swimming=!!pool?.wet(m),climbing=!!pool?.climbing,poolY=m.y;
    const tookOff=!hover29&&!swimming&&!climbing&&!surf.wet&&surf.pose==='idle'&&!paused&&jump&&!player.air.land&&headroom(m.x,m.z,m.y)+(surface(m.x,m.z,m.y)?.[0]??m.y)>m.y+player.model.clearance+.08&&beginJump(player.air,town?.bar?.active()==='sunset',player);
@@ -1472,7 +1481,18 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    else if(surf.sea.diving)surf.sea.fly(dt,paused?0:ax,paused?0:az,jog);
    else if(!paused&&(ax||az||boost)){
     const perk=town?.bar.active();
-    const stride=m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
+    // Carry the original horizontal response from the press through landing.
+    // Keep water, crouching, rides and scripted motion on their own curves.
+    const stick=Math.hypot(ax,az);
+    const onFoot=!swimming&&!m.crouching&&!surf.wet&&!surf.sea.wading&&
+     !surf.voyage?.riding&&!tools173.scanning&&surf.stage!=='saved';
+    const launchStride=m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:JUMP_WALK_SPEED)*(perk==='lime'?1.20:1);
+    // The first half of either stick reaches a walk. Past the midpoint
+    // gradually add the remaining speed, continuously through the sprint icon.
+    const u=clamp(2*stick-1,0,1);
+    const manual=input.stickMove&&!input.padSprint;
+    const gait=manual?2*WALK_SPEED+(JOG_SPEED-2*WALK_SPEED)*u*u*(3-2*u):jog?JOG_SPEED:WALK_SPEED;
+    const stride=onFoot&&!air.flying?gait*(perk==='lime'?1.20:1):launchStride;
     const stroke=2.85*(perk==='mango'?1.35:1);
     const base42=swimming?2.64:tools173.scanning?1.7:surf.stage==='saved'?2.18:surf.voyage?.riding?6.25:
      surf.sea.wading?shoreSpeed(m.z-coastRise689(m.x),stride,stroke):surf.wet&&!surf.sea.lower?(surf.pose==='paddle'?strokeSpeed65:stroke):stride;
@@ -1480,8 +1500,13 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     // curve or waiting for the animated hips to turn makes reversals sticky.
     const target=tools42?.speed(base42)??base42;
     const direct=input.padMove&&(!surf.wet||surf.sea.wading)&&!swimming&&!surf.voyage?.riding;
-    const stick=Math.hypot(ax,az);
-    drive=stick?(direct?target:approach(drive,target,1-Math.exp(-dt*17))):0;
+    const easeDrive=1-Math.exp(-dt*17);
+    if(!drive)jumpDrive711=0;
+    if(tookOff&&onFoot)drive=jumpDrive711;
+    const launchTarget=onFoot&&target===stride?launchStride:target;
+    jumpDrive711=stick?(direct?launchTarget:approach(jumpDrive711,launchTarget,easeDrive)):0;
+    drive=stick?(direct?target:approach(drive,target,easeDrive)):0;
+    if(onFoot&&drive>0&&!air.flying)launchRatio711=jumpDrive711/drive;
     if(stick){ax/=stick;az/=stick}else{ax=Math.sin(m.yaw);az=-Math.cos(m.yaw)}
     const turn=Math.cos(delta(player.face,Math.atan2(ax,-az)));
     const distance=dt*drive*stick*(direct||air.flying?1:.24+.76*clamp((turn+.2)/1.2,0,1))+boost;

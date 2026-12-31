@@ -602,6 +602,6 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const n=padCarve||surfing||ski?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   if(x||y||rx||ry)window.BW6?.input(!!(x||y),autoRun,Math.abs(rx)+Math.abs(ry)>.0005);rx=ry=0;return result
  }
- return {swim,poll,rushInput,get weightAxis(){return weightAxis},get freeLook(){return freeLook},get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
+ return {swim,poll,rushInput,get weightAxis(){return weightAxis},get freeLook(){return freeLook},get padSprint(){return padRun.active},get stickMove(){return !!thumb||analog},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
   boostTap=false;return active&&!paused&&!document.hidden},cancelRun,cancelSprint(){if(holdStart!==null||autoRun||padRun.active)disarm()},get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }
