@@ -39,7 +39,14 @@ export function createGear(actor){
   }
   const b=far?distantLoom():loom(),hat=item.slot==='hat',d=palette(item.sku,item.color);
   if(hat)hat36(b,item,d,millinery);
-  else eyewear36(b,item,d);
+  else{
+   eyewear36(b,item,d);
+   // Ease the tips behind the ear. Only the temples extend this far back.
+   b.shape(0,(x,y,z)=>{
+    const hook=T.MathUtils.smoothstep(.044-z,0,.077);
+    return [x-Math.sign(x)*hook*(female?.005:.0028),y+(female?0:.006*hook),z]
+   })
+  }
   const mesh=far?distantItem(b,item):equipment(T,b,item.name,null,item);anchor.add(mesh);
   if(hat&&item.cut==='beanie'){
    // Keep the sewn label clear of the brows and let the folded edge
@@ -55,8 +62,24 @@ export function createGear(actor){
    mesh.scale.set(female?1.16:1.025,1.14,female?1.215:1.031);
    mesh.position.set(0,y-1.14*.15,female?-.01:-.015)
   }else{
-   mesh.scale.set(female?1.075:1,.965,female?1.09:1.02);
-   mesh.position.set(0,female?1.447:1.54,female?-.019:-.023)
+   // The shop frames share lens centres at ±42 mm. Pivot on the
+   // bridge and match the temple bends to each unscaled head.
+   const sport=item.cut==='sport',width=female?.956:.853;
+   const rise=female?.913:.858,depth=female?.874:.847;
+   mesh.scale.set(width,rise,depth);
+   mesh.position.set(0,(female?1.550:1.659)-rise*(sport?.103:.104),
+    (female?.112:.0865)-depth*(sport?.118:.119))
+   // The wrap and the wire bridge share the same lens role. Protect
+   // their reflection from the fabric relief used on the rest of the item.
+   if(!far){
+    const m=mesh.material,base=m.onBeforeCompile,key=m.customProgramCacheKey();
+    m.customProgramCacheKey=()=>key+'/clearGlass';
+    m.onBeforeCompile=function(shader,r){
+     base.call(this,shader,r);
+     shader.fragmentShader=shader.fragmentShader.replace('normal=normalize(normal+vec3(g34*.28,0.));',
+      'if(mask34<3.5)normal=normalize(normal+vec3(g34*.28,0.));')
+    }
+   }
   }
   return mesh
  }
@@ -70,7 +93,7 @@ export function createGear(actor){
   }
  }
  async function setLook({items=[],hair:cut=0,wear,profile,signal}={}){
-  hair=[1,2,3,4,5].includes(cut)?cut:0;
+  hair=Number.isInteger(cut)&&cut>0&&cut<=(female?5:14)?cut:0;
   const look={},blocked=[];
   for(const row of items){
    const status=gearStatus(row,body,hair);
@@ -114,7 +137,7 @@ export function createGear(actor){
    glasses=look.glasses?headItem(look.glasses):null;priorGlasses=id(look.glasses)
   }
   if(hair>=2){
-   const name=(female?{2:'ponytail',3:'pigtails',4:'bubbles',5:'butterfly'}:{2:'mullet',3:'taper',4:'curly',5:'fringe'})[hair];
+   const name=(female?{2:'ponytail',3:'pigtails',4:'bubbles',5:'butterfly'}:[null,null,'mullet','taper','curly','fringe','curtains','quiff','slick','surfer','ripple','braids','twists','locks','round'])[hair];
    const path='./'+name+'.js';
    const module=await import(path).catch(err=>{
     signal?.throwIfAborted();

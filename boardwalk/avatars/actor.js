@@ -370,7 +370,7 @@ export async function createAvatar(avatar,signal){
   return mount
  }
  let underhair,gear,pair,shorts,jacket,tint,pinna,closed=false;
- const hair=[1,2,3,4,5].includes(spec.hair)?spec.hair:0,items=avatar.city17||[];
+ const hair=Number.isInteger(spec.hair)&&spec.hair>0&&spec.hair<=(body==='female'?5:14)?spec.hair:0,items=avatar.city17||[];
  const packed737=items.some(i=>gearStock(i)?.slot==='back'||clothing728[i?.sku]?.slot==='back'||i?.sku==='spacewalk');
  let award737,cloth737;
  function setMastery(name){
