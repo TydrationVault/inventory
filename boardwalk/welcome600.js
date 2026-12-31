@@ -1,6 +1,6 @@
 /* Welcome tour. Only server receipts advance the pier route. Local preferences
    remember dismissed tips, never authorize inventory or payment. */
-window.startWelcome6=function({game,sb,hub,me,sync,logout}){
+window.startWelcome6=function({game,sb,hub,me,sync,logout,readProfile}){
  const api=game.api,visit=()=>game._.S,guest=window.BWGuest;
  const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el};
  const button=(name,fn,cls)=>{const el=node("button",name,cls);el.type="button";if(typeof fn==="function")el.onclick=fn;return el};
@@ -386,6 +386,23 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
    if(!me())await guest.start();
    const id=me()?.id;
    if(!id)throw Error("Couldn’t start your player. Please try again.");
+   // An incomplete account read never means the player chose Classic.
+   let failures=0;
+   while(me()?.id===id&&me().part5171){
+    if(!failures){
+     landing.hidden=false;
+     landing.replaceChildren(node("p","Reconnecting to your saved avatar…"),node("a","Back to the pier"));
+     landing.lastChild.href="./"
+    }else await new Promise(resolve=>{
+     const wake=()=>{clearTimeout(timer);removeEventListener("online",wake);resolve()};
+     const timer=setTimeout(wake,Math.min(12000,500*2**Math.min(failures-1,5)));
+     addEventListener("online",wake,{once:true})
+    });
+    if(me()?.id!==id||!me().part5171)break;
+    try{await readProfile()}catch{ /* Retry while this account is active. */ }
+    if(!failures++)console.warn("[Boardwalk] Retrying incomplete avatar profile")
+   }
+   if(me()?.id!==id)throw Error("Your sign-in changed. Please try again.");
    if(!skipGreeting)await greetReturning(id);
    if(me()?.id!==id)throw Error("Your sign-in changed. Please try again.");
    history.replaceState(history.state,"","game.html?join=1");

@@ -1,3 +1,4 @@
+import {loadAppearance} from './avatars/load702.js';
 import {flyover46,speak46} from './flyover46.js';
 import {tech42 as buildTech42} from './tech42.js';
 import {techFloor42} from './tech-layout42.js';
@@ -607,12 +608,23 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   rec.far70=distant70(rec);
   const avatar={...rec.avatar,wear:modelWear,city17,far70:rec.far70,light70:prefs.light};
   const serial=JSON.stringify(avatar);if(serial===rec.serial)return rec.load;
+  rec.lookJob702?.stop();rec.lookJob702=null;
   rec.serial=serial;
-  return rec.load=person(avatar,signal).then(obj=>{
+  const install=obj=>{
    if(dead||rec.removed||serial!==rec.serial){dispose(obj.group);return}
-   if(rec.model)dispose(rec.model.group);
+   const prior=rec.model;
+   if(prior?.group.userData.avatar70&&obj.group.userData.avatar70)obj.resume702?.(prior.state702?.());
    obj.setMastery?.(rec.pack17?null:cloth152(rec.wear.back));
-   rec.model=obj;rec.pivot.add(obj.group)
+   rec.pivot.add(obj.group);rec.model=obj;
+   if(prior)dispose(prior.group)
+  };
+  if(['male','female'].includes(avatar.island70?.body)){
+   rec.lookJob702=loadAppearance({avatar,signal,install,local:rec.self70,hasModel:()=>!!rec.model,notice:notice173});
+   return rec.load=rec.lookJob702.ready
+  }
+  return rec.load=person(avatar,signal).then(install).catch(err=>{
+   if(serial===rec.serial)rec.serial=null;
+   throw err
   })
  }
  function actor(p,self=false,view=false){
@@ -629,7 +641,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  const views=new Map();
  function dropView(id){
   const a=views.get(id);if(!a)return;
-  a.removed=true;views.delete(id);a.tag?.remove();dispose(a.pivot)
+  a.removed=true;a.lookJob702?.stop();views.delete(id);a.tag?.remove();dispose(a.pivot)
  }
  function viewLook(p){const a=views.get(p.id);if(a&&!dead)attach(a,p).catch(()=>{})}
  function viewPeer(p){
@@ -748,7 +760,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  function remove(id){
   peerRods.delete(String(id));const a=others.get(String(id));if(!a)return;
   if(watch518?.target===a)watch518.end('That player left the Boardwalk.');
-  deck.remove(a);surf?.remove(a);clearSpeech(a);a.removed=true;a.tag.remove();dispose(a.pivot);others.delete(String(id))
+  deck.remove(a);surf?.remove(a);clearSpeech(a);a.removed=true;a.lookJob702?.stop();a.tag.remove();dispose(a.pivot);others.delete(String(id))
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
@@ -1859,9 +1871,19 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   for(const p of players)upsert(p);
   // Progress reports completed stages. No timer is used to guess bytes transferred.
   const task=(promise,weight)=>promise.then(result=>{signal.throwIfAborted();report(weight);return result});
+  // A second appearance can supersede the initial load during entry.
+  async function firstBody702(){
+   while(!player.model&&!dead&&!signal.aborted){
+    const task=player.load;
+    await task;
+    if(player.load===task)break
+   }
+   signal.throwIfAborted();
+   if(!player.model)throw Error('Character entry cancelled')
+  }
   const all=Array.from(others.values());
   [water,ambient,stall]=await Promise.all([task(coast(scene,renderer,signal),.31),
-   task(life(scene,signal,audio).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(player.load,all.length ? .26 : .46),
+   task(life(scene,signal,audio).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(firstBody702(),all.length ? .26 : .46),
    loadInteriors(signal),...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
   signal.throwIfAborted();water.setLight(prefs.light);
   water.setSky15(window.bwSky15||'auto');

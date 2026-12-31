@@ -6,16 +6,45 @@ import {emotes} from '../social.js?v=95408f1d';
 
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x)),V=()=>new T.Vector3();
 const models=new Map(),motion=new Map();
-const src=(body,name)=>new URL('./'+body+'/'+name+'?a=70a',import.meta.url).href;
+const failedFiles=new Set(),pendingParts=new Map();
+const src=(body,name)=>new URL('./'+body+'/'+name+(name==='motion.bin'?'?a=702':'?a=70a'),import.meta.url).href;
+function part(name,normal){
+ let pending=pendingParts.get(name);
+ if(pending?.then)return pending;
+ const task=pending===false?import('./'+name+'.js?retry702='+Date.now()):normal();
+ pending=task.catch(e=>{pendingParts.set(name,false);throw e});
+ pendingParts.set(name,pending);return pending
+}
 async function file(body,name){
- for(let attempt=0;attempt<2;attempt++){
-  const c=new AbortController(),timer=setTimeout(()=>c.abort(),11000);
-  try{
-   const r=await fetch(src(body,name),{signal:c.signal,cache:attempt?'reload':'default'});
-   if(!r.ok)throw Error('Avatar file unavailable');
-   return await r.arrayBuffer()
-  }catch(e){if(attempt)throw e}finally{clearTimeout(timer)}
- }
+ const key=body+'/'+name;
+ const c=new AbortController();let timer;
+ const watchdog=()=>{clearTimeout(timer);timer=setTimeout(()=>c.abort(),30000)};
+ // Time out only if the download stops advancing. A slow file with a live
+ // connection may take considerably longer than the old eleven-second limit.
+ watchdog();
+ try{
+  const response=await fetch(src(body,name),{signal:c.signal,cache:failedFiles.has(key)?'reload':'default',
+    priority:name.startsWith('far.')||name==='motion.bin'?'high':'auto'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  let bytes;
+  if(!response.body?.getReader)bytes=await response.arrayBuffer();
+  else{
+   const stream=response.body.getReader(),chunks=[];
+   let total=0;
+   for(;;){
+    const {value,done}=await stream.read();if(done)break;
+    if(value.byteLength){watchdog();chunks.push(value);total+=value.byteLength}
+   }
+   const buffer=new Uint8Array(total);let offset=0;
+   for(const part of chunks){buffer.set(part,offset);offset+=part.byteLength}
+   bytes=buffer.buffer
+  }
+  if(!bytes.byteLength)throw Error('Empty file');
+  failedFiles.delete(key);return bytes
+ }catch(err){
+  failedFiles.add(key);
+  throw new Error(key+' — '+(c.signal.aborted?'no download progress for 30 seconds':err.message||err.name),{cause:err})
+ }finally{clearTimeout(timer)}
 }
 async function texture(body,name){
  const bytes=await file(body,name+'.webp');
@@ -25,19 +54,36 @@ async function texture(body,name){
   t.flipY=false;t.anisotropy=4;
   if(name==='default'||name==='far')t.colorSpace=T.SRGBColorSpace;
   return t
+ }catch(e){
+  failedFiles.add(body+'/'+name+'.webp');
+  throw new Error('Texture decode failed for '+body+'/'+name+'.webp',{cause:e})
  }finally{URL.revokeObjectURL(url)}
 }
 function clipsFor(body){
- if(!motion.has(body))motion.set(body,file(body,'motion.bin').then(buf=>decodeMotion(T,buf)).catch(err=>{motion.delete(body);throw err}));
+ if(!motion.has(body))motion.set(body,file(body,'motion.bin').then(buf=>decodeMotion(T,buf)).catch(err=>{failedFiles.add(body+'/motion.bin');motion.delete(body);throw err}));
  return motion.get(body)
 }
 async function prepare(body,far){
- const [asset,map,normalMap,orm,anim]=await Promise.all([
-  file(body,far?'far.glb':'fit.glb').then(buf=>new GLTFLoader().parseAsync(buf,'')),
+ const meshName=far?'far.glb':'fit.glb';
+ const results=await Promise.allSettled([
+  file(body,meshName).then(buf=>new GLTFLoader().parseAsync(buf,'').catch(e=>{
+   failedFiles.add(body+'/'+meshName);throw new Error(body+'/'+meshName+' — '+e.message,{cause:e})
+  })),
   texture(body,far?'far':'default'),far?null:texture(body,'detail'),far?null:texture(body,'orm'),clipsFor(body)]);
+ const [asset,map,normalMap,orm,anim]=results.map(r=>r.value);
+ const bad=results.find(r=>r.status==='rejected');
+ if(bad){
+  for(const t of [map,normalMap,orm])t?.dispose();
+  asset?.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();o.skeleton?.dispose()});
+  throw bad.reason
+ }
  let skin;
  asset.scene.traverse(o=>{if(o.isSkinnedMesh)skin=o});
- if(!skin||skin.skeleton.bones.length<50)throw Error('Incomplete character');
+ if(!skin||skin.skeleton.bones.length<50){
+  failedFiles.add(body+'/'+meshName);for(const t of [map,normalMap,orm])t?.dispose();
+  asset.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();o.skeleton?.dispose()});
+  throw Error(body+'/'+meshName+' — incomplete skeleton')
+ }
  const mat=new T.MeshStandardMaterial({map,normalMap,roughnessMap:orm,metalnessMap:orm,metalness:orm?.75:0,roughness:.92});
  mat.normalScale.set(.8,.8);skin.material.dispose();skin.material=mat;
  return {source:asset.scene,skin,anim,dispose(){for(const x of [map,normalMap,orm,skin.geometry,skin.skeleton,mat])x?.dispose()}}
@@ -96,12 +142,12 @@ export async function createAvatar(avatar,signal){
  }
  try{
   if(!avatar.welcome70&&(!far||items.length||hair||Object.keys(avatar.wear||{}).length)){
-   const {createGear}=await import('./gear.js');
+   const {createGear}=await part('gear',()=>import('./gear.js'));
    signal?.throwIfAborted?.();
    gear=createGear({THREE:T,group,bones,man,body,far,handSocket});
    gear.setLook({hair,items,wear:avatar.wear||{},shoulders});
    if(items.some(row=>shoe70(row?.sku))){
-    const {fitFootwear}=await import('./footwear.js');
+    const {fitFootwear}=await part('footwear',()=>import('./footwear.js'));
     signal?.throwIfAborted?.();
     pair=fitFootwear({body,group,man,bones},items)
    }
@@ -196,6 +242,16 @@ export async function createAvatar(avatar,signal){
  const actor={group,bones,man,dispose,height,clearance:height+.095,voice153:avatar.voice22||body,update,far70:far,
   setShoulders(n){shoulders=clamp(n,-100,100)/100;update(0,0)},
   act(kind,t){emote=kind;age=Number(t)||0},surf(kind){mode=kind},
+  state702:()=>({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep}),
+  resume702(s){
+   if(!s)return;
+   ({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep}=s);
+   if(actions[current]){
+    sample(current,previous,1);
+    for(const [b,off] of arms)b.position.addScaledVector(off,shoulders);
+    group.updateWorldMatrix(true,true)
+   }
+  },
   startThrow70(at=0){toss=at},get throwing70(){return toss>=0},
   crown:out=>out.set(0,height-1.61+(body==='female'?.1:0),0).applyMatrix4(bones.Head.matrixWorld),
   mount,grip:out=>gripAxis23('Right',out),toyGrip20,gripAxis23,techGrip42:(out,axis)=>gripAxis23('Right',out,axis),

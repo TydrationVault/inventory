@@ -11,7 +11,10 @@ Bruce Hahne prepared the MotionBuilder BVH conversion (2010), with no additional
 https://github.com/una-dinosauria/cmu-mocap/blob/master/READMEFIRST.txt
 https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/READMEFIRST.txt
 
-The walk and run cycles came from the two supplied character FBX files. Their contact timing and root travel were fitted separately to each shoe mesh. All other clips use these CMU captures. Frame ranges below count the initial T pose as frame 0.
+The supplied FBX files provide the walk cycle and the lower-body running stride. Their contact timing and root travel were fitted separately to each shoe mesh. Free palms and finger spacing were fitted to the knuckles on the two supplied rigs. The following captures are from CMU. Frame ranges count the initial T pose as frame 0.
+
+Run • Steady run, 09_06, central cycle around frames 24–113 with overlapping ends. The captured torso, shoulder and arm motion was synchronized to the fitted leg stride. Elbow flexion, finger curl, palm alignment and jacket clearance were adjusted for each avatar.
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/009/09_06.bvh
 
 Idle • Standing Still, 113_21, 145–801, loop blend
 https://github.com/una-dinosauria/cmu-mocap/blob/master/data/113/113_21.bvh
