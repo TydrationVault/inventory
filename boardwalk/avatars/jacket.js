@@ -200,7 +200,10 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie){
    arm(p,s,female?.804:.96);fore(p,t,female?.832+.045*cuff:.944+.034*cuff);
    q.lerp(s.lerp(t,lower),amount);
    if(cuff){
-    const handWeight=cuff*(female?.54:.84);
+    // A ribbed pullover follows the lower arm into the turned facing.
+    // Blending nearly equal hand and forearm weights used to collapse
+    // this edge into the wrist when the swimmer twists the palm over.
+    const handWeight=cuff*(hoodie?(female?.32:.79):female?.54:.84);
     for(let k=j;k<j+3;k++)weights[k]*=1-handWeight;
     joints[j+3]=hand;weights[j+3]=handWeight
    }
@@ -256,13 +259,25 @@ function edgeBlend736(t){
  if(t>=1)return 1;
  return t*t*(3-2*t)
 }
-function cuff736(P,k,x,y,z,arm,female){
+function cuff736(P,k,x,y,z,arm,female,hoodie){
  const wrist=arm.wrist,axis=arm.fore;
  const u=x-wrist.x,v=y-wrist.y,w=z-wrist.z;
  const along=u*axis.x+v*axis.y+w*axis.z;
  if(along>-.09&&along<(female?.008:.042)){
   const amount=edgeBlend736(((female?.008:.042)-along)/.04);
-  const shrink=1-(female?.22:.5)*amount,push=female?0:-.014*amount;
+  // Taper the concealed lining beneath the turned edge. The Yard
+  // opening is lower on the hand than the pullover. Keep the original
+  // wrist length and let only outlying vertices follow the taper.
+  const radius=Math.hypot(u-axis.x*along,v-axis.y*along,w-axis.z*along);
+  const edge=hoodie?(female?-.001:.012):(female?.016:.038);
+  const tuck=edgeBlend736((edge-along)/.024);
+  const inside=edgeBlend736((-along-.009)/.033);
+  const limit=(hoodie?.018:.013)-.006*inside;
+  const original=1-(female?.22:.5)*amount;
+  const lined=original+Math.min(0,limit/Math.max(radius,.001)-original)*tuck;
+  const gather=hoodie&&!female?edgeBlend736((.036-along)/.022)*edgeBlend736((along+.010)/.017):0;
+  const shrink=lined+gather*(.0188/Math.max(radius,.016)-lined);
+  const push=female?0:-.014*amount;
   const a=(u-axis.x*along)*shrink+wrist.x+axis.x*along+push*axis.x;
   const b=(v-axis.y*along)*shrink+wrist.y+axis.y*along+push*axis.y;
   const c=(w-axis.z*along)*shrink+wrist.z+axis.z*along+push*axis.z;
@@ -270,7 +285,7 @@ function cuff736(P,k,x,y,z,arm,female){
    P[k]=a;P[k+1]=b;P[k+2]=c
   }
  }
- return along>(female?-.056:-.014)
+ return along>(female?(hoodie?-.040:-.034):(hoodie?-.029:.005))
 }
 function collar736(P,k,x,y,z){
  const tuck=edgeBlend736((1.552-y)/.031)*edgeBlend736((.012-z)/.076);
@@ -278,7 +293,7 @@ function collar736(P,k,x,y,z){
  if(!(tuck>=0&&tuck<=1&&cheek>=0&&cheek<=1))return;
  P[k]=x*(1-.25*tuck-.23*cheek);P[k+1]=y-.021*tuck-.021*cheek;P[k+2]=z+.015*tuck-.002*cheek
 }
-function underlay(T,source,female,arms,shorts){
+function underlay(T,source,female,arms,shorts,hoodie){
  const g=garmentBase(source,['position']),p=g.attributes.position,P=p.array;
  const keep=new Uint8Array(p.count),idx=[];
  // The original diffuse map bakes the old cuff into the wrist crease.
@@ -292,7 +307,7 @@ function underlay(T,source,female,arms,shorts){
    const arm=arms[x<0?1:0],w=arm.wrist,d=arm.fore;
    const along=(x-w.x)*d.x+(y-w.y)*d.y+(z-w.z)*d.z;
    crease[i]=Math.round(255*edgeBlend736(female?(.032-along)/.026:(.034-along)/.015));
-   keep[i]=+cuff736(P,k,x,y,z,arm,female)
+   keep[i]=+cuff736(P,k,x,y,z,arm,female,hoodie)
   }else if(y<h+.065){
    keep[i]=+(y<h);
    if(!shorts){
@@ -480,7 +495,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
    }
   };
  }
- const lining=underlay(T,source,female,arms,shorts);man.geometry=lining;man.add(shirt);
+ const lining=underlay(T,source,female,arms,shorts,hoodie);man.geometry=lining;man.add(shirt);
  const legPairs=['Left','Right'].map(s=>[bones[s+'UpLeg'],bones[s+'Leg']]);
  const axis=new T.Vector3(),hip=axis.clone(),up=axis.clone(),inv=new T.Matrix4();
  function update(step){
