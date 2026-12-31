@@ -2089,3 +2089,12 @@ export function hoodiePrint734(source,name){
  if(row?.slot!=='top'||row.key!=='hoodie')throw Error('Unsupported hoodie design');
  return thread515(source,row)
 }
+
+// Long-leg cuts use the same original prints as the wardrobe thumbnails.
+export function pantsPrint736(source,name){
+ const design=atelier516.get(name);
+ if(design?.slot==='bottom'&&design.id==='P006')return sew516(source,design);
+ const pier=piers515.get(name);
+ if(pier?.slot==='bottom'&&['jeans','chinos'].includes(pier.key))return thread515(source,pier);
+ throw Error('Unsupported trouser design')
+}

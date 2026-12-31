@@ -167,35 +167,53 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie){
 
 // The licensed actors are single fused meshes. Remove the hidden jacket
 // and sleeves without altering their shared geometry, hand rig or head.
+// Keep the wrist, neck and waist tucks independent. A shared inlined
+// smoothstep in this hot loop produced invalid neck positions and broken
+// cuffs on WebKit after changing outfits. Every correction below has a
+// physical limit. Positions use the same bind-space cut as the original.
+function edgeBlend736(t){
+ if(!(t>0))return 0;
+ if(t>=1)return 1;
+ return t*t*(3-2*t)
+}
+function cuff736(P,k,x,y,z,arm,female){
+ const wrist=arm.wrist,axis=arm.fore;
+ const u=x-wrist.x,v=y-wrist.y,w=z-wrist.z;
+ const along=u*axis.x+v*axis.y+w*axis.z;
+ if(along>-.09&&along<(female?.008:.042)){
+  const amount=edgeBlend736(((female?.008:.042)-along)/.04);
+  const shrink=1-(female?.22:.5)*amount,push=female?0:-.014*amount;
+  const a=(u-axis.x*along)*shrink+wrist.x+axis.x*along+push*axis.x;
+  const b=(v-axis.y*along)*shrink+wrist.y+axis.y*along+push*axis.y;
+  const c=(w-axis.z*along)*shrink+wrist.z+axis.z*along+push*axis.z;
+  if(Math.abs(a-x)<.065&&Math.abs(b-y)<.065&&Math.abs(c-z)<.065){
+   P[k]=a;P[k+1]=b;P[k+2]=c
+  }
+ }
+ return along>(female?-.056:-.014)
+}
+function collar736(P,k,x,y,z){
+ const tuck=edgeBlend736((1.552-y)/.031)*edgeBlend736((.012-z)/.076);
+ const cheek=edgeBlend736((1.565-y)/.075)*edgeBlend736((Math.abs(x)-.016)/.030);
+ if(!(tuck>=0&&tuck<=1&&cheek>=0&&cheek<=1))return;
+ P[k]=x*(1-.25*tuck-.23*cheek);P[k+1]=y-.021*tuck-.021*cheek;P[k+2]=z+.015*tuck-.002*cheek
+}
 function underlay(T,source,female,arms,shorts){
- const g=garmentBase(source,['position']),{position:p}=g.attributes;
- const keep=new Uint8Array(p.count),idx=[],v=new T.Vector3();
+ const g=garmentBase(source,['position']),p=g.attributes.position,P=p.array;
+ const keep=new Uint8Array(p.count),idx=[];
  const h=shorts?.680:female?.808:.938;
- for(let i=0;i<p.count;i++){
-  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.abs(x);
+ for(let i=0,k=0;i<p.count;i++,k+=3){
+  const x=P[k],y=P[k+1],z=P[k+2],a=Math.abs(x);
   if(a>(female?.259:.333)&&y>.675){
-   const {wrist,fore}=arms[+(x<0)];
-   v.fromBufferAttribute(p,i).sub(wrist);
-   const along=v.dot(fore);
-   keep[i]=+(along>(female?-.056:-.014));
-   const k=smooth(((female?.008:.042)-along)/.04);
-   if(k&&along>-.09){
-    v.addScaledVector(fore,-along).multiplyScalar(1-(female?.22:.50)*k).add(wrist).addScaledVector(fore,along);
-    if(!female)v.addScaledVector(fore,-.014*k);
-    p.setXYZ(i,v.x,v.y,v.z)
-   }
+   keep[i]=+cuff736(P,k,x,y,z,arms[x<0?1:0],female)
   }else if(y<h+.065){
    keep[i]=+(y<h);
    if(!shorts){
-    const tuck=smooth((y-h+(female?.082:.037))/(female?.085:.034));
-    if(tuck)p.setXYZ(i,x*(1-.186*tuck),y+(female?.125:.021)*tuck,z*(1-.21*tuck))
+    const tuck=edgeBlend736((y-h+(female?.082:.037))/(female?.085:.034));
+    if(tuck>0&&tuck<=1){P[k]=x*(1-.186*tuck);P[k+1]=y+(female?.125:.021)*tuck;P[k+2]=z*(1-.21*tuck)}
    }
   }else if(y>(female?1.397:1.534)||a<(female?.059:.077)&&z>(female?-.064:-.084)&&y>(female?1.324:1.434)){
-   if(!female&&y<1.564){
-    const tuck=smooth((1.552-y)/.031)*smooth((.012-z)/.076);
-    const cheek=smooth((1.565-y)/.075)*smooth((a-.016)/.030);
-    p.setXYZ(i,x*(1-.25*tuck-.23*cheek),y-.021*tuck-.021*cheek,z+.015*tuck-.002*cheek)
-   }
+   if(!female&&y<1.564)collar736(P,k,x,y,z);
    keep[i]=1
   }
  }

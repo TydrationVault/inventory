@@ -22,12 +22,25 @@ const vaultShorts728=new Map([
  ['Riptide Board Shorts',['N087','#1679aa']],
  ['Taffy Cutoffs',['N010','#50a0bb']]
 ]);
+const fittedPants736=new Map([
+ ['Cabana Stripe Chinos',['N116','chinos','#137b75',0]],
+ ['Painted Canyon Jeans',['P097','jeans','#ad4433',2]],
+ ['Afterglow Wrap Pants',['P006','chinos','#3c1a43',1]]
+]);
+const starterPants736=new Set(['jeans','chinos']);
 export function savedShorts728(look){
  const name=look.wear?.bottom;
  if(name){
+  const pants=fittedPants736.get(name);
+  if(pants){
+   const [sku,cut,color,glow]=pants,dye=glow&&look.vaultDyes21?.[sku];
+   return {sku,cut,color,glow,dye:/^#[a-f0-9]{6}$/i.test(dye)?dye:null,name,slot:'bottom',source:'vault'}
+  }
   const info=vaultShorts728.get(name);
   return info?{sku:info[0],name,slot:'bottom',source:'vault',color:info[1]}:null
  }
+ if(starterPants736.has(look.bottom))return {sku:'bottom/'+look.bottom,name:look.bottom==='jeans'?'Jeans':'Chinos',
+  cut:look.bottom,slot:'bottom',source:'classic',color:/^#[a-f0-9]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'};
  if(look.bottom!=='shorts')return null;
  return {sku:'bottom/shorts',name:'Shorts',slot:'bottom',source:'classic',
   color:/^#[0-9a-f]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'}
@@ -53,7 +66,7 @@ export function savedHoodie734(look){
 // Restrict UI exceptions to these exact saved layers and City products.
 export function unisex731(kind,key){
  return kind==='city'?!!garmentSlot703(key):
-  kind==='vault'?vaultShorts728.has(key)||hoodies734.has(key):kind==='top'?key==='hoodie':kind==='bottom'&&key==='shorts'
+  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?key==='hoodie':kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
 }
 export function fittedBottom731(row){
  if(row.shop==='city')return false;
@@ -63,5 +76,5 @@ export function fittedBottom731(row){
   return !!hoodie&&(!row.key||row.key===hoodie.sku)
  }
  return row.slot==='bottom'&&
-  (row.basic24?row.basic24==='shorts':!row.key&&vaultShorts728.has(row.name))
+  (row.basic24?row.basic24==='shorts'||starterPants736.has(row.basic24):!row.key&&(vaultShorts728.has(row.name)||fittedPants736.has(row.name)))
 }

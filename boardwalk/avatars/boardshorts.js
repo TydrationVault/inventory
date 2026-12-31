@@ -44,7 +44,7 @@ function anchor(man,s){
  const foot=idx('Foot'),leg=idx('Leg'),up=idx('UpLeg');
  const bind=i=>V().setFromMatrixPosition(sk.boneInverses[i].clone().invert());
  const ankle=bind(foot),toe=bind(idx('ToeBase')),forward=toe.sub(ankle).setY(0).normalize();
- return {leg,up,foot,ankle,forward}
+ return {leg,up,foot,ankle,forward,knee:bind(leg)}
 }
 // Match the two surfaces where the high waist meets the fitted front.
 function waistNormals(g){
@@ -155,7 +155,31 @@ function crease703(x,y,z){
  return [fwd*(2*front-1)*.001,side*s*.001*(3.4*outer+.30*fwd),1+Math.min(.07,.027*fwd)-.19*bell(b-856,35)-.17*bell(a,23)*bell(b-807,104)]
 }
 
-function garment(A,man,feet,female){
+// Fit the actual Classic leg panel in millimetres along the two bind
+// segments. Start on the existing upper thigh, preserve the original
+// stitch coordinates and turn the lower edge around the wearer’s ankle.
+function trouserLeg(i,f,x,h,z,p,ids,w,shade){
+ const {ankle,knee}=f,k=i*3,sign=x<0?-1:1;
+ const up=smooth(h,.535,.704),down=1-smooth(h,.155,.541);
+ const y=h>.548?knee.y+(h-.548)*.994:ankle.y+.001+(knee.y-ankle.y-.001)*(h-.152)/.396;
+ const centerX=.110+.008*down-.007*up,centerZ=.014-.017*down;
+ const a=(Math.abs(x)-centerX),b=z-centerZ;
+ const width=.864-.079*down+.04*up,depth=.866-.029*down;
+ const gather=Math.exp(-(((h-.239)/.084)**2)),roll=Math.exp(-(((h-.539)/.086)**2));
+ const crease=.0026*gather*Math.sin(h*127+sign*.4+37*a)+.0033*roll*Math.sin(h*91+sign*.81+35*a);
+ const cx=knee.x+(ankle.x-knee.x)*(1-smooth(h,.154,.548))-(knee.x-sign*.123)*up;
+ const cz=knee.z+(ankle.z-knee.z)*(1-smooth(h,.154,.548))-.017-.003*roll+.011*down;
+ const mix=1-smooth(h,.57,.728);
+ p[k]+=mix*(cx+sign*a*(width+crease*5)-p[k]);
+ p[k+1]+=mix*(y+crease*.42-p[k+1]);
+ p[k+2]+=mix*(cz+b*(depth+crease*9)-p[k+2]);
+ const kneeW=smooth(h,.468,.627),footW=.225*(1-smooth(h,.150,.217));
+ ids[i*4]=f.up;ids[i*4+1]=f.leg;ids[i*4+2]=f.foot;
+ w[i*4]=kneeW;w[i*4+1]=1-kneeW-footW;w[i*4+2]=footW;
+ shade[i]*=1+crease*30-.062*gather
+}
+
+function garment(A,man,feet,female,long){
  const n=A.pos.length/3,shade=new Float32Array(n),p=new Float32Array(n*3),ids=new Uint16Array(n*4),w=new Float32Array(n*4);
  const hips=man.skeleton.bones.findIndex(b=>b.name==='Hips');
  for(let i=0;i<n;i++){
@@ -171,7 +195,8 @@ function garment(A,man,feet,female){
   p[3*i+2]=(female?-.016:-.033)+(female?.017:.005)*turn+z*((female?.98:.95)-.19*belt)-tuck;
   const [dz,dx,shadeValue]=crease703(x,h,z);p[3*i]+=dx;p[3*i+2]+=dz;shade[i]=shadeValue;
   const pelvis=hip+(1-hip)*(1-smooth(Math.abs(x),.012,.072))*smooth(h,.786,.877);
-  ids[4*i]=hips;ids[4*i+1]=f.up;w[4*i]=pelvis;w[4*i+1]=1-pelvis
+  ids[4*i]=hips;ids[4*i+1]=f.up;w[4*i]=pelvis;w[4*i+1]=1-pelvis;
+  if(long&&h<.728)trouserLeg(i,f,x,h,z,p,ids,w,shade)
  }
  const g=new T.BufferGeometry();
  for(const [name,a,k] of [['position',p,3],['cut703',A.pos,3],['shade706',shade,1],['uv',A.uv,2],['skinIndex',ids,4],['skinWeight',w,4],['dye34',A.dye34||new Uint8Array(n),1]])g.setAttribute(name,new T.BufferAttribute(a,k));
@@ -188,9 +213,23 @@ function sharedFit(man,source,female,shod,data,tailor,item,A){
  const feet=['Left','Right'].map(s=>anchor(man,s));
 
  const tex=new T.Texture(A.img);tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
- const savedFit={mask:bodyCut(source,feet,female,shod),legs:lower(data,feet,female,shod),cloth:garment(A,man,feet,female),tex,users:1};
+ const savedFit={mask:bodyCut(source,feet,female,shod),legs:lower(data,feet,female,shod),cloth:garment(A,man,feet,female,item.cut),tex,users:1};
  tailor?.(savedFit.legs,female?'female':'male','Calves703');
- tailor?.(savedFit.cloth,female?'female':'male','cvtide');
+ if(item.cut){
+  // Retain the actual ankle inside the turned cuff, clipping only calf
+  // triangles that would otherwise be hidden inside the trouser leg.
+  const g=savedFit.legs,attr=g.attributes.position,I=g.index.array,near=[];
+  // Draw the hidden part of the ankle into the cuff. Its pivot still
+  // follows the leg bone above the laces during toe-off and landing.
+  for(let i=0;i<attr.count;i++){
+   const x=attr.getX(i),y=attr.getY(i),z=attr.getZ(i);
+   const {ankle}=feet[+(x<0)],k=.72*smooth(y,ankle.y-.041,ankle.y+.054);
+   attr.setXYZ(i,x+k*(ankle.x-x),y,z+k*(ankle.z-.006-z))
+  }
+  for(let i=0;i<I.length;i+=3)if(Math.min(attr.getY(I[i]),attr.getY(I[i+1]),attr.getY(I[i+2]))<(female?.19:.174))near.push(I[i],I[i+1],I[i+2]);
+  g.setIndex(near)
+ }
+ tailor?.(savedFit.cloth,female?'female':'male',item.cut||'cvtide');
  savedFit.forget=()=>group.delete(key);group.set(key,savedFit);return savedFit
 }
 function textile(shared,item,female){
@@ -203,10 +242,11 @@ function textile(shared,item,female){
   x.city17={color:new T.Color(item.color).convertLinearToSRGB().toArray(),trim:pigment,id:0,slot:0}
  }
  const d=x.city17;
- const mat=coastOutfit('bottom',shared.tex,city?{WEAVE:1,CITY17:1}:{WEAVE:1},T.DoubleSide,{
+ const mat=coastOutfit('bottom',shared.tex,city?{WEAVE:1,CITY17:1}:item.dye?{WEAVE:1,VAULT_DYE21:1}:{WEAVE:1},T.DoubleSide,{
   lining516:{value:V(1,1,1)},glow516:{value:new Float32Array(4)},base:{value:V(...x.t[0])},accent:{value:V(...x.t[1])},
   cityColor:{value:V(...d.color)},cityContrast:{value:V(...d.trim)},cityCode:{value:new T.Vector2(d.id,d.slot)},bias:{value:0}
  },'uniform float bias; attribute vec3 cut703; void coastalPose(out vec3 p,out vec3 n){p=position;n=normal;}',fs);
+ if(item.dye)mat.uniforms.vaultDye21={value:V(...item.dye.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255))};
  const setup=mat.onBeforeCompile;
  mat.onBeforeCompile=function(shader,r){
   setup.call(this,shader,r);
@@ -236,9 +276,23 @@ function textile(shared,item,female){
    vec4 dye=dot(dx710,dx710)+dot(dy710,dy710)<1.e-10
     ?textureLod(map,coord,0.):textureGrad(map,coord,dx710,dy710);
   `);
+  if(item.cut){
+   shader.fragmentShader=shader.fragmentShader.replace('float under703=1.-smoothstep(.002,.008,abs(y-.677));','float under703=1.-smoothstep(.001,.003,abs(y-.179));');
+   shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+    {
+     vec2 q736=vec2(abs(tailorRest.x),tailorRest.y);
+     float seam736=1.-smoothstep(.0008,.003,abs(abs(tailorRest.z)-.007));
+     float end736=1.-smoothstep(.001,.0027,abs(tailorRest.y-.176));
+     float side736=smoothstep(.149,.174,q736.x)*(1.-smoothstep(.75,.85,q736.y));
+     float line736=step(.35,sin(q736.y*1428.));
+     float grain736=sin(dot(q736,vec2(2738.,2904.)));
+     float edge736=1.-smoothstep(.0004,.002,fwidth(q736.y));
+     diffuseColor.rgb*=1.-.19*seam736*side736-.19*end736+edge736*(.059*grain736+.28*line736*seam736*side736);
+    }`)
+  }
   textileRelief(shader,false)
  };
- mat.customProgramCacheKey=()=> 'island-tide703/'+Number(female)+'/'+Number(city);
+ mat.customProgramCacheKey=()=> 'island-tide703/'+Number(female)+'/'+Number(city)+'/'+Number(!!item.cut)+'/'+Number(!!item.dye);
  return {mat,tag:x.item34}
 }
 function waist(source,tag,female){
@@ -267,7 +321,14 @@ export async function addShorts({man,group,body,signal,avatar,tailor},item){
  if(!['female','male'].includes(body)||!item)return null;
  const city=item.sku==='cvtide';
  let A;
- if(city||item.source==='classic')A=catalogCut35('bottom','shorts',city?entry.cvtide:undefined);
+ if(item.cut){
+  A=catalogCut35('bottom',item.cut);
+  if(item.source==='vault'){
+   const {pantsPrint736}=await import('../wardrobe.js');
+   signal?.throwIfAborted?.();
+   A=pantsPrint736(A,item.name)
+  }
+ }else if(city||item.source==='classic')A=catalogCut35('bottom','shorts',city?entry.cvtide:undefined);
  else if(item.source==='vault'){
   const {shortsPattern728}=await import('../wardrobe.js');
   signal?.throwIfAborted?.();
@@ -309,8 +370,14 @@ export async function addShorts({man,group,body,signal,avatar,tailor},item){
    pigment.r/=reference.r;pigment.g/=reference.g;pigment.b/=reference.b
   }
   setSkin(avatar?.island70);
-  shirt=waist(material,tag,female);
+  shirt=waist(material,item.dye?{color:item.dye}:tag,female);
   man.material=shirt;man.geometry=shared.mask;
-  return {dispose,layers:objects,setSkin}
+  const calm=item.glow&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  function update({time=0,speed=0,action}={}){
+   const weight=Math.min(1,speed/5.3125),u=mat.uniforms.glow516.value;
+   u[0]=item.glow;u[1]=calm?0:time+Number(item.sku.slice(1))*.041;
+   u[2]=calm?0:weight*.62;u[3]=calm?0:action?.startsWith('jump')?1:weight*.4
+  }
+  return {dispose,layers:objects,setSkin,update:item.glow?update:null}
  }catch(e){dispose();throw e}
 }
