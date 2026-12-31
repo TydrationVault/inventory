@@ -637,17 +637,8 @@ export function shops17(o){
   if(p.desk)cart(p.shop);
   else if(p.mirror)fittingRoom();
   else if(p.shop==='city'){
-   // Prefer the precise prompt or tapped display. A shelf between targets
-   // still opens the whole shop, starting with the closest sample on it.
-   let sku=p.view691?.sku||p.sku;
-   if(!sku){
-    let best=Infinity;
-    for(const q of displayPoints691.get(p)||[]){
-     const distance=(q.x-m.x)**2+(q.z-m.z)**2;
-     if(distance<best){best=distance;sku=q.sku}
-    }
-   }
-   catalog({shop:p.shop,department:'all',sku})
+   // Every shelf opens the whole head-to-toe catalog at its own department.
+   catalog({shop:p.shop,department:'all',section:p.department})
   }
   else if(p.view691)item(p.view691,null,{shop:p.shop,department:p.department,sku:p.view691.sku});
   else catalog(p);
@@ -789,7 +780,7 @@ export function shops17(o){
   const rack=!open&&p?.department&&!p.view691?p:null;
   if(rack!==rack39){rack39=rack;warmAt39=clock+.16}
   if(rack&&clock>=warmAt39){warmAt39=Infinity;warmDepartment39(rack.shop,rack.department)}
-  const label=!p||open?'':p.desk?'Checkout • '+carts[p.shop].length+' in cart':p.mirror?'Fitting room':p.view691?'View '+p.view691.name:'Browse '+p.name;
+  const label=!p||open?'':p.desk?'Checkout • '+carts[p.shop].length+' in cart':p.mirror?'Fitting room':p.shop==='city'?'View clothes':p.view691?'View '+p.view691.name:'Browse '+p.name;
   if(label!==lastHint){hint.hidden=!label;hintName.textContent=label;lastHint=label}
   if(label&&hintKey.textContent!==key)hintKey.textContent=key
  }

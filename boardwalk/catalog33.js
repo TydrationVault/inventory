@@ -33,6 +33,21 @@ const icons={
  bowls:'M3 10h18c0 11-18 11-18 0zM7 7h10',
  paw:'M12 10c-3 0-8 6-6 9s4 0 6 0 5 3 6 0-3-9-6-9zM4 7a1.6 2 0 100 4 1.6 2 0 100-4M20 7a1.6 2 0 100 4 1.6 2 0 100-4M9 3a1.5 2 0 100 4 1.5 2 0 100-4M15 3a1.5 2 0 100 4 1.5 2 0 100-4'
 };
+// City N Surf reads from head to toe. Every department belongs to one body
+// zone; 'All items' lists the zones in this order with a heading for each.
+const zones81=[
+ ['Head',[['head','Hats & Beanies'],['glasses','Sunglasses']]],
+ ['Tops & Jackets',[['mtees','Men’s Tees & Tanks'],['mshirts','Men’s Shirts & Flannels'],['mknit','Men’s Hoodies & Sweaters'],['mjackets','Men’s Jackets'],
+  ['wtees','Women’s Tops & Tees'],['wknit','Women’s Hoodies & Sweaters'],['wjackets','Women’s Jackets']]],
+ ['Bags',[['bags','Backpacks & Keychains']]],
+ ['Full Outfits',[['wdresses','Dresses & Rompers'],['wswim','Women’s Swimwear'],['featured','Featured Sets']]],
+ ['Bottoms',[['mshorts','Men’s Shorts'],['mpants','Men’s Pants'],['wbottoms','Women’s Bottoms']]],
+ ['Feet',[['shoes','Footwear']]]
+];
+const zone81=new Map(zones81.flatMap(([zone,rows])=>rows.map(([key,title])=>[key,{zone,title}])));
+// A department added to the shop later still gets a place at the end.
+for(const p of Object.values(section36))if(!zone81.has(p.key))zone81.set(p.key,{zone:'More',title:p.group+' '+p.title});
+const rank81=new Map([...zone81.keys()].map((key,i)=>[key,i]));
 function icon(name,city){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
@@ -78,14 +93,14 @@ function cityCards712(kit,rack,pics){
 }
 export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,owned,money,remember},state){
  const city=shop==='city',goods=stock.filter(p=>p.shop===shop);
- const names=city?new Map([['all','All items'],['featured','Featured Sets'],...Object.values(section36).map(p=>[p.key,p.title])]):
+ const names=city?new Map([['all','All items'],...[...zone81].map(([key,p])=>[key,p.title])]):
   new Map(aisles33.filter(p=>p.shop===shop).map(p=>[p.department,p.name]));
  const node=make('div',null,'s17 catalog33 '+shop),rail=make('nav'),main=make('div',null,'main33'),bar=make('div',null,'filters33');
  const title=make('div',null,'heading33'),rack=make('div',null,'rack33'),head=make('h3'),number=make('span'),search=make('input'),foot=make('div',null,'foot33');
  let stopCards;
  const w=sheet(shop,stores[shop].name,node,()=>stopCards?.());if(!w)return;
  node.append(rail,main,foot);main.append(bar,title,rack);title.append(head,number);
- const route=state.department||(city?'featured':names.keys().next().value);
+ const route=state.department||names.keys().next().value;
  let active=route,limit=state.limit||24;
  rail.setAttribute('aria-label','Departments');rack.dataset.padScroll='';number.role='status';
  const select=(label,options,initial,cb)=>{
@@ -100,9 +115,9 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
  if(city){
   const groups=new Map();
   for(const option of [...picker.options]){
-   const def=section36[option.value];if(!def)continue;
-   if(!groups.has(def.group)){const node=make('optgroup');node.label=def.group;groups.set(def.group,node);picker.append(node)}
-   groups.get(def.group).append(option)
+   const def=zone81.get(option.value);if(!def)continue;
+   if(!groups.has(def.zone)){const node=make('optgroup');node.label=def.zone;groups.set(def.zone,node);picker.append(node)}
+   groups.get(def.zone).append(option)
   }
   picker.value=active
  }
@@ -112,10 +127,9 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
  bar.append(picker,search,...(city?[filter]:[]),sort);
  let group;
  for(const [k,label] of names){
-  const sect=city&&section36[k];
-  if(sect&&group!==sect.group){group=sect.group;rail.append(make('strong',group,'section36'))}
+  const sect=city&&section36[k],zone=city&&zone81.get(k)?.zone;
+  if(zone&&group!==zone){group=zone;rail.append(make('strong',group,'section36'))}
   const b=button(label,()=>go(k));b.dataset.section=k;b.prepend(icon(sect?.icon||k,city));
-  if(sect)b.setAttribute('aria-label',sect.group+' '+label);
   b.append(make('small',k==='all'?goods.length:goods.filter(p=>department(p)===k).length));rail.append(b)
  }
  // Store view state as plain values, never detached menus or tile nodes.
@@ -142,10 +156,7 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
   const sorters={low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,name:(a,b)=>a.name.localeCompare(b.name)};
   if(sorters[sort.value])results.sort(sorters[sort.value]);
   else if(all&&!q){
-   // Rotate the complete collection so either end of a rack can be the
-   // first card, keeping neighbouring items together without duplicates.
-   const start=results.findIndex(p=>p.sku===state.sku);
-   if(start>0)results.push(...results.splice(0,start))
+   // Keep each department's own shelf order.
   }
   else {
    const order=p=>state.sku===p.sku&&!q?-1:p.rail35??({
@@ -154,16 +165,26 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
    }[p.sku]??100);
    results.sort((a,b)=>order(a)-order(b))
   }
+  // A stable sort keeps the chosen order inside each department.
+  if(all&&!q)results.sort((a,b)=>rank81.get(department(a))-rank81.get(department(b)));
   head.textContent=q?'Search results':names.get(active);
   node.classList.toggle('featured36',city&&!q&&active==='featured');
-  if(city)head.dataset.group=q?'':section36[active]?.group||'';
+  if(city)head.dataset.group=q?'':zone81.get(active)?.zone||'';
   number.textContent=results.length+(results.length===1?' style':' styles');
   for(const b of rail.querySelectorAll('button'))b.setAttribute('aria-pressed',String(!q&&b.dataset.section===active));
   stopCards?.();
   rack.replaceChildren();
   const pics=[];
-  const shown=city?results:results.slice(0,limit);
+  const shown=city?results:results.slice(0,limit),grouped=all&&!q,heads=new Map();
+  const first=!restore||state.selected?null:grouped&&state.section&&results.find(p=>department(p)===state.section);
   for(const p of shown){
+   const dept=department(p);
+   if(grouped&&!heads.has(dept)){
+    const line=make('h4',names.get(dept),'dept81');
+    line.dataset.zone=zone81.get(dept)?.zone||'';
+    line.append(make('small',results.filter(r=>department(r)===dept).length));
+    heads.set(dept,line);rack.append(line)
+   }
    const figure=make('figure'),tile=button('',()=>{
     inspect(p,snapshot(p.sku))
    });
@@ -178,12 +199,16 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
     const led=make('em','✦ Animated','live35');tile.append(led);
     tile.style.setProperty('--spark35',p.color)
    }
-   if(p.sku===(restore&&state.selected||results[0].sku))tile.dataset.primary654='';
+   if(p.sku===(restore&&state.selected||first?.sku||results[0].sku))tile.dataset.primary654='';
    rack.append(tile);pics.push([p,figure])
   }
   if(results.length>shown.length)rack.append(button('Show more',()=>{const y=rack.scrollTop;limit+=24;paint();rack.scrollTop=y;rememberScroll()},'more33'));
   if(!results.length)rack.append(button('No matches · Clear filters',()=>{filter.value='all';go(active)},'more33'));
   rack.scrollTop=restore?state.scroll||0:0;
+  // Open at the shelf the player is standing at. Hats stay above it and
+  // shoes below it, so the whole store is still one scroll away.
+  const near=restore&&state.scroll===undefined&&heads.get(state.section);
+  if(near)rack.scrollTop+=near.getBoundingClientRect().top-rack.getBoundingClientRect().top-3;
   if(city)stopCards=cityCards712(kit,rack,pics);
   else cards19(kit,pics);
   rememberScroll()
@@ -192,7 +217,7 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
  const current=[...rail.children].find(b=>b.dataset.section===active);
  if(current)rail.scrollTop=state.rail??Math.max(0,current.offsetTop-rail.offsetTop-rail.clientHeight/2);
  rememberScroll();
- if(city&&state.sku||globalThis.BWPad?.mode()==='pad')rack.querySelector('[data-primary654]')?.focus({preventScroll:true})
+ if(city&&(state.sku||state.section)||globalThis.BWPad?.mode()==='pad')rack.querySelector('[data-primary654]')?.focus({preventScroll:true})
 }
 
 export const catalogStyles33=`
@@ -232,6 +257,9 @@ export const catalogStyles33=`
 #bw .catalog33 .foot33{grid-column:1/-1;padding:10px 15px;background:#07172aab;border-top:1px solid #ffffff26}
 #bw .catalog33 .foot33 button{padding-inline:22px;flex-shrink:0}
 #bw .catalog33 .rack33{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;padding:3px 4px 12px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#417591 transparent}
+#bw .catalog33 .rack33 .dept81{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:14px 4px 0;padding-bottom:6px;border-bottom:1px solid #ffffff26;color:#fff;font:800 16px/1.25 system-ui}
+#bw .catalog33 .rack33 .dept81:first-child{margin-top:2px}
+#bw .catalog33 .rack33 .dept81 small{margin-left:auto;color:var(--mint);font:700 13px/1.25 system-ui}
 #bw .catalog33 .rack33 button{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:6px;background:linear-gradient(#1a3b55,#122c45);border-color:#355677;border-radius:14px;padding:5px 5px 10px}
 #bw .catalog33 .rack33 button:is(:hover,:focus-visible){border-color:var(--mint);background:var(--tint)}
 #bw .catalog33 figure{flex:none;display:grid;place-items:center;aspect-ratio:304/276;width:100%;background:radial-gradient(ellipse at 50% 57%,var(--studio),#192f49 93%);border-radius:10px;overflow:hidden}
