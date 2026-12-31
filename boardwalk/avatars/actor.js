@@ -395,7 +395,12 @@ export async function createAvatar(avatar,signal){
    if(starter||items.some(row=>shoe70(row?.sku))){
     const {fitFootwear}=await part('footwear',()=>import('./footwear.js'));
     signal?.throwIfAborted?.();
-    pair=fitFootwear({body,group,man,bones,far},items,starter)
+    let open;
+    if(starter?.open){
+     const {openLast}=await part('open-footwear',()=>import('./open-footwear.js'));
+     open=await openLast(body,starter,far);signal?.throwIfAborted?.()
+    }
+    pair=fitFootwear({body,group,man,bones,far,open,spec},items,starter)
    }
    // City sends the effective colours of worn rows, including restored outfits.
    // Layer the supported pieces after footwear, and unwind the same stack on abort.
@@ -747,7 +752,7 @@ export async function createAvatar(avatar,signal){
  const actor={group,bones,man,dispose,setMastery,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
   setBody(next){
    if(!shape.set(next))return false;
-   sockets709.clear();tint?.set(next);pinna?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);
+   sockets709.clear();tint?.set(next);pinna?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);pair?.setSkin?.(next);
    shoulders=clamp(Number(next.shoulders)||0,-100,100)/100;
    group.userData.stature716=next.stature;
    group.scale.setScalar(shape.scale);update(0,0);

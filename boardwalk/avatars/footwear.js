@@ -313,16 +313,17 @@ function panels(mat){
 function instance(shared,row){
  const {sku}=row,{g,tex}=shared;
  const color=row.color||shared.item34.color;
- const look=sku==='shoes/sneakers'?null:plan17({city17:[{sku,color}]});
+ const look=row.open||sku==='shoes/sneakers'?null:plan17({city17:[{sku,color}]});
  const item34={...shared.item34,color:look?.shoeColor||color};
  const dye=look?look.cityPieces17.shoes.dye.main:parseInt(color.slice(1),16);
- const mat=coastOutfit('shoes',tex,{FLEX:1,WEAVE:1},T.DoubleSide,{
+ const mat=coastOutfit('shoes',tex,row.open?{FLEX:1}:{FLEX:1,WEAVE:1},T.DoubleSide,{
   lining516:{value:V(1,1,1)},time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
   bones:{value:new Float32Array(336)},base:{value:V((dye>>16&255)/255,(dye>>8&255)/255,(dye&255)/255)},accent:{value:V(.91,.7,.52)},bias:{value:LAYER.shoes}
  },vs,fs);
  const mesh=new T.Mesh(g,mat);mesh.name=sku;mesh.frustumCulled=false;
- mesh.userData.item34=item34;castOutfit(mesh,vs);finish34(mat,item34,'fabric',mesh);
- panels(mat);
+ mesh.userData.item34=item34;castOutfit(mesh,vs);
+ if(row.open)shared.finish(mat);
+ else{finish34(mat,item34,'fabric',mesh);panels(mat)}
  return mesh
 }
 // The two original GLBs include their shoes within the body triangles.
@@ -476,11 +477,11 @@ export function fitFootwear(actor,items,starter){
  const {body,group,man}=actor;
  if((body!=='male'&&body!=='female')||!Array.isArray(items))return null;
  const row=items.find(p=>p?.sku==='coveglow'||p?.sku==='pineslip')||
-  (starter?.sku==='shoes/sneakers'?starter:null);
+  (starter?.sku==='shoes/sneakers'||starter?.open&&actor.open?starter:null);
  if(!row)return null;
  const sku=row.sku,female=body==='female',base=man.geometry;
  const far=!!actor.far,key=body+sku+(far?'/far':'');
- const shared=pairs.get(key)||build(sku,female,far);
+ const shared=pairs.get(key)||(row.open?actor.open():build(sku,female,far));
  pairs.set(key,shared);shared.users++;
  let mesh,fit,closed=false;
  function dispose(){
@@ -518,7 +519,12 @@ export function fitFootwear(actor,items,starter){
     send(matrices,i*12,f.matrix);send(matrices,24+i*12,f.toeMatrix)
    }
   }
-  update();
-  return {update,dispose}
+  function setSkin(spec){
+   if(!row.open)return;
+   const skin=/^#[0-9a-f]{6}$/i.test(spec?.skinColor)?parseInt(spec.skinColor.slice(1),16):female?0xf4a483:0xef9d7f;
+   mesh.material.uniforms.accent.value.set((skin>>16)/255,(skin>>8&255)/255,(skin&255)/255)
+  }
+  setSkin(actor.spec);update();
+  return {update,dispose,setSkin:row.open?setSkin:null}
  }catch(e){dispose();throw e}
 }
