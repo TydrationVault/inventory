@@ -369,8 +369,8 @@ export async function createAvatar(avatar,signal){
   sockets709.set(b,mount);
   return mount
  }
- let gear,pair,shorts,jacket,tint,pinna,closed=false;
- const hair=spec.hair===1?1:0,items=avatar.city17||[];
+ let underhair,gear,pair,shorts,jacket,tint,pinna,closed=false;
+ const hair=[1,2,3,4,5].includes(spec.hair)?spec.hair:0,items=avatar.city17||[];
  const packed737=items.some(i=>gearStock(i)?.slot==='back'||clothing728[i?.sku]?.slot==='back'||i?.sku==='spacewalk');
  let award737,cloth737;
  function setMastery(name){
@@ -384,7 +384,7 @@ export async function createAvatar(avatar,signal){
  const steps710=shortSteps(T,group,bones);
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
-  cloth737?.dispose();rig709?.dispose();pinna?.dispose();tint?.dispose();gear?.dispose();shape.undress();jacket?.dispose();shorts?.dispose();pair?.dispose();shape.dispose();man.skeleton.dispose();release()
+  cloth737?.dispose();rig709?.dispose();pinna?.dispose();tint?.dispose();underhair?.dispose();gear?.dispose();shape.undress();jacket?.dispose();shorts?.dispose();pair?.dispose();shape.dispose();man.skeleton.dispose();release()
  }
  try{
   if(!avatar.welcome70){
@@ -431,10 +431,16 @@ export async function createAvatar(avatar,signal){
    await gear.setLook({hair,items,wear:avatar.wear||{},shoulders,profile:avatar,signal});
    signal?.throwIfAborted?.();
   }
-  if(body==='female'&&(avatar.edit705||earType733(spec.earType)!=='default')){
+  if(body==='female'&&(hair<2||avatar.welcome70)&&(avatar.edit705||earType733(spec.earType)!=='default')){
    const {fitPinna733}=await part('pinna733',()=>import('./pinna733.js'));
    signal?.throwIfAborted?.();
    pinna=await fitPinna733(T,man,far,spec,signal)
+  }
+  if(body==='female'&&hair>=2&&!avatar.welcome70){
+   const {scalp}=await part('scalp',()=>import('./scalp.js'));
+   signal?.throwIfAborted?.();
+   underhair=await scalp(T,man,far,spec,signal,gear?.scalpHat,jacket);
+   signal?.throwIfAborted?.()
   }
   tint=await applyColors({THREE:T,man,group,body,far,signal,edit705:!!avatar.edit705,texture},spec);
   signal?.throwIfAborted?.()
@@ -754,7 +760,7 @@ export async function createAvatar(avatar,signal){
  const actor={group,bones,man,dispose,setMastery,get height(){return height*shape.scale},get clearance(){return (height+.095)*shape.scale},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
   setBody(next){
    if(!shape.set(next))return false;
-   sockets709.clear();tint?.set(next);pinna?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);pair?.setSkin?.(next);
+   sockets709.clear();tint?.set(next);underhair?.set(next);gear?.tintCut(next);pinna?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);pair?.setSkin?.(next);
    shoulders=clamp(Number(next.shoulders)||0,-100,100)/100;
    group.userData.stature716=next.stature;
    group.scale.setScalar(shape.scale);update(0,0);

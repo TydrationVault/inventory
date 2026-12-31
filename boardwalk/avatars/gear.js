@@ -70,7 +70,7 @@ export function createGear(actor){
   }
  }
  async function setLook({items=[],hair:cut=0,wear,profile,signal}={}){
-  hair=cut===1?1:0;
+  hair=[1,2,3,4,5].includes(cut)?cut:0;
   const look={},blocked=[];
   for(const row of items){
    const status=gearStatus(row,body,hair);
@@ -113,13 +113,23 @@ export function createGear(actor){
    if(glasses)release(glasses);
    glasses=look.glasses?headItem(look.glasses):null;priorGlasses=id(look.glasses)
   }
-  if(!female){
-   if(hair&&!flow){
-    flow=createFlow(T,head,bindHead,group,far);
-    style.patch(flow.mesh.material)
-   }else if(!hair&&flow){flow.dispose();flow=null}
-  }
-  style.set({hair,hat,glasses,back});
+  if(hair>=2){
+   const name=(female?{2:'ponytail',3:'pigtails',4:'bubbles',5:'butterfly'}:{2:'mullet',3:'taper',4:'curly',5:'fringe'})[hair];
+   const path='./'+name+'.js';
+   const module=await import(path).catch(err=>{
+    signal?.throwIfAborted();
+    return import(path+'?retry='+Date.now())
+   });
+   signal?.throwIfAborted();
+   const cut=module[name];
+   flow?.dispose();
+   flow=cut(T,anchor,group,far,{hat,glasses,back:back||wear?.back,profile,man});
+   if(!female)style.patch(flow.mesh.material)
+  }else if(!female&&hair===1){
+   flow?.dispose();flow=createFlow(T,head,bindHead,group,far);
+   style.patch(flow.mesh.material)
+  }else if(flow){flow.dispose();flow=null}
+  if(!female||hair<2)style.set({hair:hair===1?1:0,hat,glasses,back});
   neck?.dispose();neck=neckwear(T,man,female,profile,wear,items);
   wrist?.dispose();wrist=wristwear(T,man,bones,female,profile,wear,items);
   earrings?.dispose();
@@ -129,8 +139,8 @@ export function createGear(actor){
  }
  function update(step){
   neck?.update();wrist?.update();earrings?.update();
-  if(female&&hair&&!far)style.update(step);
-  if(flow&&!far)flow.update({...step,hair});
+  if(female&&hair===1&&!far)style.update(step);
+  if(flow&&(!far||female&&hair>=2))flow.update({...step,hair});
   hat?.userData.glow?.(step);halo?.userData.glow?.(step);
   const visible=!group.userData.diveKit;
   anchor.visible=clips.Left.visible=clips.Right.visible=visible;
@@ -140,5 +150,5 @@ export function createGear(actor){
   neck?.dispose();wrist?.dispose();earrings?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
   for(const c of Object.values(clips))release(c)
  }
- return {sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
+ return {get scalpHat(){return hat},tintCut:s=>flow?.setColor?.(s.hairColor),sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
 }

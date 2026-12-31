@@ -100,7 +100,10 @@ export function createEarrings(T,man,anchor,female,profile,wear,items){
  const gold=/^#[0-9a-f]{6}$/i.test(profile.jewelColor)?profile.jewelColor:'#f2c230';
  const {g,m}=setting(T,name,gold);
  const pair=[];
- const restore=female?tuckHoops(man,name):null;
+ // The swept cut replaces the original hoop and lobe. Its donor
+ // lobe is head-bound, so it needs no shoulder offset while swimming.
+ const swept=female&&[2,3,4,5].includes(profile?.island70?.hair);
+ const restore=female&&!swept?tuckHoops(man,name):null;
  const bind=buildState(man);
  for(const side of [-1,1]){
   const o=new T.Mesh(g,m);o.name='earrings/'+name+(side<0?'/R':'/L');
@@ -112,7 +115,7 @@ export function createEarrings(T,man,anchor,female,profile,wear,items){
  // swimming. Follow the animated skin at a named fit/LOD landmark and
  // keep the rigid post and setting in the head frame.
  const A=man.geometry.attributes;
- const landmark=({29655:[8546,14787],5920:[1572,3197],30727:[8257,15913],6454:[1833,3683]})[bind?.src.attributes.position.count??A.position.count];
+ const landmark=swept?null:({29655:[8546,14787],5920:[1572,3197],30727:[8257,15913],6454:[1833,3683]})[bind?.src.attributes.position.count??A.position.count];
  const inverse=new T.Matrix4(),rest=new T.Vector3(),point=new T.Vector3(),offsets=[new T.Vector3(),new T.Vector3()];
  const joints=new Set();
  if(landmark)for(const k of landmark)for(let j=0;j<4;j++){
@@ -125,7 +128,8 @@ export function createEarrings(T,man,anchor,female,profile,wear,items){
    version=v;
    for(let j=0;j<2;j++){
     const o=pair[j],s=o.scale.x;
-    if(female)o.position.set(s*.0785,1.506,.019);
+    if(swept)o.position.set(s*.0825,1.504,.015);
+    else if(female)o.position.set(s*.0785,1.506,.019);
     else o.position.set(s*.071,1.610,-.009);
     bind?.map(o.position);
     o.position.x+=s*(female?(name==='bighoops'?.004:.0033):.002);

@@ -81,7 +81,7 @@ function randomLook(body,look){
  for(const k of dimensions)if(k!=='height')next[k]=preset[k];
  for(const [k] of face)next[k]=Math.round((Math.random()+Math.random()-1)*85);
  next.earType=pick(earTypes);
- next.hair=pick([0,1]);
+ next.hair=pick([0,1,2,3,4,5]);
  next.skinColor=pick(skinTones);next.eyeColor=pick(eyeTones);
  next.browColor=next.hairColor=pick(hairTones.slice(0,11));
  if(body==='male'){
@@ -152,7 +152,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
     const [,name,low,high]=face.find(([k])=>key===k);
     return `<div class="e70-feature">${picture(feature[key])}${slider(key,name,[low,high])}</div>`
    }).join('')}</div>`).join('')}
-   <div data-panel="hair" hidden><div class="e70-line" data-hair><button value="0">${picture(12)}Original</button><button value="1">${picture(13)}Longer</button></div></div>
+   <div data-panel="hair" hidden><div class="e70-presets" data-hair style="grid-template-columns:repeat(auto-fit,minmax(min(100px,100%),1fr));grid-auto-rows:min-content"><button value="0">${picture(12)}Original</button><button value="1">${picture(13)}Longer</button>${[2,3,4,5].map(i=>`<button value="${i}"><span class="e70-picture" aria-hidden="true" style="background-size:cover;background-position:center"></span><span data-cut style='white-space:normal;text-wrap:balance;line-height:1.1'></span></button>`).join('')}</div></div>
    <div data-panel="beard" hidden>
     <div class="e70-presets" role="group" aria-label="Facial hair style" style="grid-template-columns:repeat(auto-fit,minmax(min(96px,100%),1fr))">
      ${facialStyles.map(([key,title],i)=>`<button data-facial="${key}"><span class="e70-picture" aria-hidden="true" style="background-size:${100*facialStyles.length}% 100%;background-position:${i*100/(facialStyles.length-1)}% 50%"></span>${title}</button>`).join('')}
@@ -245,7 +245,12 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
     const head=tab!=='build';
     // The woman's wider curls need room even on a narrow desktop stage.
     span=head?Math.max(.235,(active==='female'?.258:.183)/cam.aspect):full();
-    centre=head?.914:.505
+    centre=head?.914:.505;
+    if(tab==='hair'&&looks[active]?.hair>=2){
+     const long=active==='female';
+     span=long?Math.max(looks[active].hair>=4?.445:.39,.36/cam.aspect):Math.max(.265,.238/cam.aspect);
+     centre=long?(looks[active].hair>=4?.835:.855):.906
+    }
     if(tab==='beard'){
      span=Math.max(.135,.158/cam.aspect);
      centre=.894
@@ -325,7 +330,23 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   }
   for(const panel of all('[data-panel]'))panel.hidden=panel.dataset.panel!==tab||active==='classic';
   reveal($('[data-tab="'+tab+'"]'));
-  $('.e70-options').scrollTop=0;view()
+  const pane=$('.e70-options');
+  pane.scrollTop=0;
+  if(key==='hair'){
+   const row=pane.clientHeight;
+   const size=Math.max(46,Math.min(122,row-54));
+   for(const card of all('[data-hair] .e70-picture')){
+    card.style.maxWidth=size+'px';card.style.maxHeight=size+'px'
+   }
+  }
+  if(key==='hair'){
+   const chosen=$('[data-hair] button[aria-pressed=true]');
+   if(chosen){
+    const box=pane.getBoundingClientRect(),b=chosen.getBoundingClientRect();
+    if(b.bottom>box.bottom)pane.scrollTop+=Math.max(0,b.top-box.top-3);
+   }
+  }
+  view()
  }
  function stepTab(dir,focus=false){
   const list=all('[data-tab]').filter(x=>!x.hidden);
@@ -422,6 +443,14 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    for(const icon of all('[data-facial] .e70-picture'))icon.style.backgroundImage='url("'+sheet.href+'")'
   }
   if(!classic){
+   const labels=active==='male'?['Modern mullet','Low taper fade','Curly top','Messy fringe']:['High ponytail','High pigtails','Bubble braids','Butterfly cut'];
+   for(const button of all('[data-hair] button')){
+    const i=+button.value;
+    if(i<2)continue;
+    const tied=new URL('./'+active+'/head703-'+i+'.webp',import.meta.url);
+    button.querySelector('[data-cut]').textContent=labels[i-2];
+    button.querySelector('.e70-picture').style.backgroundImage='url("'+tied.href+'")'
+   }
    const sheet=new URL('./'+active+'/ears733.webp',import.meta.url);
    for(const icon of all('[data-ear] .e70-picture'))icon.style.backgroundImage='url("'+sheet.href+'")'
   }
