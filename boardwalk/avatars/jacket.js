@@ -85,8 +85,8 @@ function drape(p,sleeve,hooded){
 // two 32-point sleeves, joined at the armscye. Keep the original seam
 // vertices so front, back and both sleeve faces remain a single surface.
 const collarRows744=(35+4)*48,sleeveCount744=32*32;
-function cap744(P,W,female,hoodie,short){
- const start=collarRows744+(hoodie?0:430);
+function cap744(P,W,female,hoodie,short,stand=hoodie?0:430){
+ const start=collarRows744+stand;
  for(let side=0;side<2;side++){
   const sign=side?1:-1,base=start+side*(short?17*32:sleeveCount744);
   for(let j=0;j<32;j++){
@@ -196,7 +196,7 @@ function sleeves744(g,item){
  g.setAttribute('uv',uv)
 }
 
-function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false,short,hooded=false){
+function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false,short,hooded=false,stand){
  const pelvis=sk.bones.findIndex(b=>b.name==='Hips');
  const old=A.pos,n=old.length/3;
  const names=A.joints.map(i=>A.names[i]),map={Spine:'Spine02',Spine1:'Spine01',Spine2:'Spine'};
@@ -259,7 +259,7 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false,short,hooded=f
   }
   // Recess the inner collar's transition under the throat. Keep the
   // turned outer edge, drawstrings, facing and zipper in place.
-  if(!bomber&&!female&&y>1.369&&y<1.536&&z>-.072&&Math.abs(x)<.113){
+  if(!bomber&&!female&&y>1.369&&y<1.536&&z>-.072&&Math.abs(x)<.113&&!(stand&&i>=collarRows744)){
    const inner=smooth((y-1.369)/.060)*(1-smooth((y-1.492)/.044))
      *(1-smooth((Math.abs(x)-.052)/.061))*(1-smooth((z-.073)/.041));
    q.z-=.035*inner
@@ -376,7 +376,7 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false,short,hooded=f
   q.toArray(positions,i*3)
  }
  if(suit)seatFittings(positions,A.idx,A.velvet);
- if(short!=='tank')cap744(positions,weights,female,hoodie,short);
+ if(short!=='tank')cap744(positions,weights,female,hoodie,short,stand);
  g.setAttribute('shade706',new T.BufferAttribute(shade,1));
  g.setAttribute('cutYard',g.attributes.position);
  g.setAttribute('position',new T.BufferAttribute(positions,3));
@@ -465,7 +465,10 @@ function cuff736(P,k,x,y,z,arm,female,hoodie){
    P[k]=a;P[k+1]=b;P[k+2]=c
   }
  }
- return along>(female?(hoodie?-.040:-.034):(hoodie?-.029:.005))
+ // The inner row of a cuff sits above the hand joint. Retain
+ // the wrist through that row without the hidden forearm triangles
+ // that break through the ribbing when the palm turns under.
+ return along>(female?(hoodie?-.040:-.034):(hoodie?-.001:.005))
 }
 function collar736(P,k,x,y,z){
  const tuck=edgeBlend736((1.552-y)/.031)*edgeBlend736((.012-z)/.076);
@@ -734,8 +737,8 @@ function legFolds(p,curve,sign,sleeve,end,female,stock,bomber){
  }
  return [stride,offsets]
 }
-function hem(T,g,female,hoodie,stock,bomber,boardPanel,span=sleeveCount744){
- const sleeve=collarRows744+(hoodie?0:430),end=sleeve+2*span;
+function hem(T,g,female,hoodie,stock,bomber,boardPanel,span=sleeveCount744,stand=hoodie?0:430){
+ const sleeve=collarRows744+stand,end=sleeve+2*span;
  const p=g.attributes.position,low=female?.868:.907;
  const curve=new Float64Array([low+.195,female?.078:.044,
   female?.040:.041,female?.016:-.018,female?.055:.062,low+.314,low+.164]);
@@ -1267,9 +1270,30 @@ function pullover(T,A,item,far,female,lined){
 }
 
 export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar},item){
+ if(entry[item?.sku]?.bundle36){
+  const part=await import('./featured.js');signal?.throwIfAborted?.();
+  return part.addJacket({man,body,bones,far,tailor,signal,avatar},item)
+ }
+ const dept=entry[item?.sku]?.department33;
+ if(dept==='wdresses'){
+  const {addDress}=await import('./dresses.js');signal?.throwIfAborted?.();
+  return addDress({THREE:T,man,body,bones,far,signal,avatar},item)
+ }
+ if(dept==='wswim'){
+  const {addSwim}=await import('./swim.js');signal?.throwIfAborted?.();
+  return addSwim({THREE:T,man,body,bones,far,signal,avatar},item)
+ }
  const set=item?.sku==='cvlace'?await import('./maxi.js'):null;
  if(set)item=set.part(item,'top');
  const stock=entry[item?.sku],shape=stock?.shape36;
+ if(stock?.cloth36&&['mtees','mshirts','wtees'].includes(stock.department33)){
+  const {addCityTop}=await import('./city-tops.js');
+  return addCityTop({THREE:T,man,body,bones,far,signal,avatar},item)
+ }
+ if(stock?.cloth36&&['quarter','ombre','chunky','cardi','shacket','utility','sherpa','puff','vest'].includes(shape)){
+  const {addOuter}=await import('./city-outer.js');
+  return addOuter({THREE:T,man,body,bones,far,signal,avatar},{...stock,color:item.color||stock.color})
+ }
  const city=stock?.cloth36&&['canvas','wind','pullover','baja','big'].includes(shape);
  const suit=item?.sku==='top/suit'||item?.sku==='P059'||item?.sku==='P147';
  const puffer=item?.sku==='N111'||item?.sku==='iceberg-puffer';
@@ -1335,7 +1359,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  function update(step){
   sample.glow?.(step);if(set)return;
   if(boardPanel)shirt.morphTargetInfluences[4]=step.action==='sit'?smooth((step.progress-.23)/.63):Math.max(0,shirt.morphTargetInfluences[4]-step.dt/.155);
-  lift()
+  lift(step)
  }
  const join=turnedEdges(T,man,female,avatar?.island70,!female&&!shorts,!female&&shirt.userData.hoodDown);
  const skin=short?sleeves.bindSkin(T,anchor,man,female,avatar.island70):null;
@@ -1384,7 +1408,10 @@ export function finishCityTop(shirt,meta,far,light,female=false){
    if(!far){
     // Only cloth receives the tighter weave. Keep the finish and
     // spacing of the original metal fasteners.
-    const count=meta.fabric34==='knit'?'6.5':'3.';
+    // Each sweater rib or quilting diamond spans a whole repeat.
+    // Preserve that repeat size, then layer the fine yarn relief.
+    const full=meta.fabric34==='quilt'||meta.cut==='sweater'||shape==='cardi';
+    const count=full?'1.':meta.fabric34==='knit'?'6.5':'3.';
     shader.fragmentShader=shader.fragmentShader.replace('vec2(3.12,3.97)','vec2(3.12,3.97)*mix('+count+',1.,step(.5,mask34))');
     textileRelief(shader,true,meta);
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`
@@ -1406,10 +1433,59 @@ export function finishCityTop(shirt,meta,far,light,female=false){
 }
 export {sleeve,fit,underlay,hem,turnedEdges,bentPanel745};
 
+// Let the facing follow the rise as the spine folds forward over
+// handlebars. Pin the low front and ease back onto the rib cage.
+function waistFacing(man,shirt){
+ const bottom=man.parent.children.find(o=>o.userData.shorts728)?.userData.item34;
+ if(!bottom||!shirt.userData.item34?.cloth36||entry[shirt.userData.sku]?.slot!=='top')return;
+ const {position:p,skinWeight:w,skinIndex:id}=shirt.geometry.attributes;
+ const hips=man.skeleton.bones.findIndex(b=>b.name==='Hips');
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  if(y>1.158||z<-.042||Math.abs(x)>.207)continue;
+  const front=smooth((z+.042)/.114)*smooth((.207-Math.abs(x))/.059);
+  const seat=smooth((1.158-y)/.150)*front;
+  if(!seat||w.getW(i)>0&&id.getW(i)!==hips)continue;
+  w.setXYZW(i,w.getX(i)*(1-seat),w.getY(i)*(1-seat),w.getZ(i)*(1-seat),w.getW(i)*(1-seat)+seat);
+  id.setW(i,hips)
+ }
+}
+// A deep floor sit folds the tee above the waistband. Gather the
+// front into the hip crease while keeping the turned back edge clear
+// of the seat. Retain the original cloth in all other poses.
+function seatedTee(T,man,shirt){
+ const sku=shirt.userData.sku,stock=entry[sku];
+ if(sku!=='top/tee'&&!(stock?.cloth36&&stock.cut==='tee'&&stock.shape36!=='boxy'))return;
+ const separate=man.parent.children.find(o=>o.userData.shorts728);
+ const lower=separate?.userData.sku;
+ if(lower!=='bottom/shorts'&&!(entry[lower]?.slot==='bottom'&&entry[lower]?.parts36?.bottom==='shorts'))return;
+ if(shirt.morphTargetInfluences?.length!==4)return;
+ const p=shirt.geometry.attributes.position;
+ const offsets=new Float32Array(3*p.count);
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  if(y>1.162||Math.abs(x)>.240)continue;
+  const ease=smooth((1.162-y)/.31);
+  const rear=smooth((-.024-z)/.10),front=smooth((z-.025)/.098);
+  const flank=smooth((Math.abs(x)-.015)/.142);
+  offsets[i*3]=-x*ease*.089;
+  offsets[i*3+1]=ease*(.042+.064*front*(1-.27*flank)+.012*rear-.019*flank*(.46+rear));
+  offsets[i*3+2]=ease*(-.039*rear-.025*front);
+ }
+ shirt.geometry.morphAttributes.position.push(new T.BufferAttribute(offsets,3));
+ shirt.updateMorphTargets();
+ return true
+}
 export function raisedHem(T,man,bones,shirt){
+ waistFacing(man,shirt);
+ const sitting=man.name==='BoardwalkFemale'&&seatedTee(T,man,shirt);
  const legPairs=['Left','Right'].map(s=>[bones[s+'UpLeg'],bones[s+'Leg']]);
  const axis=new T.Vector3(),hip=axis.clone(),up=axis.clone(),inv=new T.Matrix4();
- return function(){
+ return function(step){
+  if(sitting){
+   const v=shirt.morphTargetInfluences;
+   v[4]=step?.action==='sit'?smooth((step.progress-.23)/.51):Math.max(0,v[4]-(step?.dt||0)/.155)
+  }
   inv.copy(man.matrixWorld).invert();
   up.setFromMatrixPosition(bones.Spine01.matrixWorld).sub(hip.setFromMatrixPosition(bones.Hips.matrixWorld)).normalize();
   for(let i=0;i<2;i++){

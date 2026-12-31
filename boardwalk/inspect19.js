@@ -1,3 +1,4 @@
+import {twoSlotCity} from './avatars/fits.js';
 import {colorSource,dropper} from './dropper.js';
 import {mobile} from './coast-performance.js';
 import {finish34,tier34,sparks34} from './pbr34.js';
@@ -574,10 +575,10 @@ export function inspect19(stage,kit,p,o,getGear){
     const extra=strapItem?[]:p.mirror?row.extra:[row],worn=[...getGear().filter(v=>v.shop==='city')];
     for(const x of extra){
      for(let j=worn.length-1;j>=0;j--){
-      const s=worn[j].slot,body=['top','bottom','hat','shoes'];
+      const s=worn[j].slot,body=item=>twoSlotCity(item.sku)?['top','bottom']:['top','bottom','hat','shoes'];
       if((x.sku==='spacewalk'&&['back','keychain','glasses','neck'].includes(s))||
         (worn[j].sku==='spacewalk'&&['back','keychain','glasses','neck'].includes(x.slot))||
-        s===x.slot||s==='set'&&body.includes(x.slot)||x.slot==='set'&&body.includes(s))worn.splice(j,1)
+        s===x.slot||s==='set'&&body(worn[j]).includes(x.slot)||x.slot==='set'&&body(x).includes(s))worn.splice(j,1)
      }
      worn.push(x)
     }

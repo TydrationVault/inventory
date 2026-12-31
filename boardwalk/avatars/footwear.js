@@ -1,3 +1,5 @@
+import {cityLast} from './open-footwear.js';
+import {shoe70} from './fits.js';
 import * as T from '../three.js?v=18a1fb25';
 import {plan17,fit17,loom} from '../city-gear17.js';
 import {fitShoes36} from '../gear-coast36.js';
@@ -421,7 +423,7 @@ function burnish(mat,gold){
 function build(sku,female,far,row){
  const formal=row.gilded||row.oxford;
  const starter=formal||row.ink||['shoes/sneakers','shoes/runners','shoes/skate'].includes(sku);
- if(!starter&&!['coveglow','pineslip'].includes(sku))throw Error('Not a verified SKU');
+ if(!starter&&!shoe70(sku))throw Error('Not a verified SKU');
  // fit17 replaces the entire shoe surface for closed shoes. Its only inherited datum is the name of each foot.
  const x={slot:'shoes',t:[[],[]],e:{},A:{skin:true,joints:[0,1],names:['LeftFoot','RightFoot']}};
  if(starter){
@@ -435,7 +437,10 @@ function build(sku,female,far,row){
  if(!A.low41&&item34?.cut!=='hightops'||!item34)throw Error('Missing store item');
  // The distance model keeps its original silhouette and sole contacts.
  const last=tailor(A,female,sku==='pineslip',starter);
- const g=far?last:dress746(last,female,sku==='shoes/skate'||row.gilded,formal||row.ink||sku==='shoes/runners');
+ // Slips have a bound panel and gussets. Only the ink edition has
+ // eyelets. Use the runner opening for the padded high-top collar.
+ const slip=sku==='shoes/skate'||row.gilded||!starter&&item34.cut==='skate'&&item34.edition35!=='ink';
+ const g=far?last:dress746(last,female,slip,formal||row.ink||['runners','hightops'].includes(item34.cut));
  // A tiny lookup table of discrete dye swatches. Sampling its mips with
  // anisotropic filtering can return black on WebKit or bleed into other
  // swatches. Keep the full palette. The detail maps are independent.
@@ -495,11 +500,11 @@ function panels(mat){
  }
 }
 
-function instance(shared,row){
+function instance(shared,row,quiet){
  const {sku}=row,{g,tex}=shared;
  const color=row.color||shared.item34.color;
  const look=row.open||row.ink||row.gilded||row.source==='classic'?null:plan17({city17:[{sku,color}]});
- const item34={...shared.item34,color:look?.shoeColor||color};
+ const item34={...shared.item34,color:look?.shoeColor||color,...quiet?{noSparks34:true}:{}};
  const dye=look?look.cityPieces17.shoes.dye.main:parseInt(color.slice(1),16);
  const mat=coastOutfit('shoes',tex,row.open?{FLEX:1}:{FLEX:1,WEAVE:1},T.DoubleSide,{
   lining516:{value:V(1,1,1)},time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
@@ -676,7 +681,13 @@ function send(dst,offset,matrix){
 export function fitFootwear(actor,items,starter){
  const {body,group,man}=actor;
  if((body!=='male'&&body!=='female')||!Array.isArray(items))return null;
- const row=items.find(p=>p?.sku==='coveglow'||p?.sku==='pineslip')||
+ const city=items.find(p=>shoe70(p?.sku)),product=entry[city?.sku];
+ if(product&&['sandals','slides'].includes(product.cut)){
+  const row={...product,color:city.color||product.color,open:true};
+  const open=cityLast(body,row,actor.far);
+  return fitFootwear({...actor,open},[],row)
+ }
+ const row=city||
   (starter?.ink||starter?.oxford||starter?.gilded||['shoes/sneakers','shoes/runners','shoes/skate'].includes(starter?.sku)||starter?.open&&actor.open?starter:null);
  if(!row)return null;
  const sku=row.sku,female=body==='female',base=man.geometry;
@@ -699,7 +710,7 @@ export function fitFootwear(actor,items,starter){
   if(!--shared.users){pairs.delete(key);shared.g.dispose();shared.tex.dispose()}
  }
  try{
-  mesh=instance(shared,row);mesh.castShadow=man.castShadow;mesh.receiveShadow=man.receiveShadow;
+  mesh=instance(shared,row,far||!man.castShadow);mesh.castShadow=man.castShadow;mesh.receiveShadow=man.receiveShadow;
   const feet=sockets(actor,female,shared);
   fit=bodies.get(base);
   if(!fit){fit={geometry:cuff(base,feet,female),users:0};bodies.set(base,fit)}

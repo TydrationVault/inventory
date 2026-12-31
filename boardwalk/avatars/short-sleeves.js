@@ -5,12 +5,22 @@ const soft=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const bell=(x,s)=>Math.exp(-(x*x)/(s*s));
 // Keep one index per nearby point on a distant arm. Protect tight folds,
 // bind-space wrist and throat joins with a finer physical tolerance.
-function distant(g,cut){
+function distant(g,cut,collar=false,openShoulder=false){
+ const first=1872+(typeof collar==='number'?collar:collar?430:0);
  const p=g.attributes.position,src=g.index.array;
  const set=new Map(),index=[],from=[];
  function slot(i){
   if(!cut){
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+   // Keep the axilla on the same side of the arm joint. Here a
+   // nearby chest and bicep point can travel in opposite directions.
+   if(openShoulder&&y>1.165&&Math.abs(x)>.085&&Math.abs(x)<.253){
+    const u=g.attributes.skinWeight,j=g.attributes.skinIndex;
+    let slot=0;
+    for(let q=1;q<4;q++)if(u.getComponent(i,q)>u.getComponent(i,slot))slot=q;
+    const bone=j.getComponent(i,slot);
+    return (8+bone)*8388608+Math.round(x*101)+128*(Math.round(z*101)+128*Math.round(y*101))
+   }
    const scale=y<1.018?102:Math.abs(x)<.093&&y>1.383?114:y<1.09||y>1.172&&Math.abs(x)<.163?56:82;
    return (scale===102?1:scale===114?2:scale===82?4:3)*8388608+Math.round(x*scale)+128*(Math.round(z*scale)+128*Math.round(y*scale))
   }
@@ -21,12 +31,15 @@ function distant(g,cut){
    const row=[0,0,2,3,4,5,5,7,7,9,9,11,11,13,13,15,15,17,17,19,19,21,21,23,23,25,25,27,27,27,30,30,32,32,34,35,35,37,37][ring];
    return 48*row+column-(column%2&&column!==7&&column!==17&&column!==31&&column!==41?1:0)
   }
-  const count=cut==='tank'?38:32,rows=count===38?7:17;
-  const j=i-1872,side=Math.floor(j/(count*rows));
+  // The camp collar and the flannel's stand precede both sleeves.
+  // Preserve those turned edges as well as the separate button strips.
+  if(i<first)return i;
+  const count=cut==='tank'?38:32,rows=count===38?7:cut==='flannel'?32:17;
+  const j=i-first,side=Math.floor(j/(count*rows));
   if(side>1)return i;
   const layer=(j/count|0)%rows;
-  const r=count===38?[0,0,2,2,2,5,6][layer]:[0,0,2,2,4,4,6,6,8,8,10,10,12,12,14,14,16][layer];
-  return 1872+(side*rows+r)*count+j%count-j%2
+  const r=rows===32?(layer<26?layer-layer%2:layer):count===38?[0,0,2,2,2,5,6][layer]:[0,0,2,2,4,4,6,6,8,8,10,10,12,12,14,14,16][layer];
+  return first+(side*rows+r)*count+j%count-j%2
  }
  const remap=new Int32Array(p.count).fill(-1);
  function map(i){
@@ -55,8 +68,9 @@ function distant(g,cut){
  for(const [name,attrs]of Object.entries(g.morphAttributes))g.morphAttributes[name]=attrs.map(clone);
  g.setIndex(index)
 }
-export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
- const f=body==='female',tank=short==='tank',crop=short==='croptop';
+export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCut=null){
+ const coveredArms=cityCut==='flannel',loose=cityCut==='loose';
+ const f=body==='female',tank=short==='tank',crop=short==='croptop'||cityCut==='bikini';
  const waist=crop&&['Hips','Spine02','Spine01','Spine'].map(n=>sk.bones.findIndex(b=>b.name===n));
  const a=await anatomy5165.body({body:f?'fem':'masc'});
  signal?.throwIfAborted?.();
@@ -76,7 +90,7 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
   used.set(i,n);
   p.fromArray(a.pos,i*3);
   const {x,y,z}=p,ax=Math.abs(x),s=x<0?-1:1;
-  if(crop&&torso.has(i)){
+  if(crop&&torso.has(i)&&(!tank||y<1.233)){
    // Continue the original body surface through the hip line. Match
    // crotch and rib weights to the lower edge of the cotton pattern.
    const h=f?.862+1.046*(y-.970):.903+1.166*(y-.970);
@@ -84,11 +98,27 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
    const span=f?.765+.109*u-.058*edge:.821+.189*u-.035*edge;
    const depth=f?.675+.176*u-.103*edge:.747+.152*u-.056*edge;
    const front=soft((z+.018)/.100);
-   const tuck=f&&separate?.045*(1-soft((h-.955)/.116))*front*(1-soft(ax/.090)):0;
-   pos.push(x*span,h,z*depth-tuck-(f?.022:.042));
+   const tuck=f&&separate?.045*(1-soft((h-.955)/.116))*front*(1-soft(ax/.090)):
+     cityCut&&separate?.021*soft((1.046-h)/.073)*front:0;
+   // Independent waistbands flex upwards at the crotch on a deep
+   // squat. Keep several centimetres of overlap, tapering the hidden
+   // torso into the waistband instead of extending to the seat.
+   const inset=cityCut&&separate?Math.max(0,.957-h):0;
+   const fold=soft(inset/.053);
+   pos.push(x*span*(1-.11*fold),h+.58*inset,z*depth*(1-.21*fold)-tuck-(f?.022:.042));
    const k=y<1.087?0:y<1.210?1:2;
    const w=soft((y-[1,1.087,1.210][k])/[.088,.123,.135][k]);
-   joints.push(waist[k],waist[k+1],0,0);weights.push(1-w,w,0,0);
+   // Stitch the lower back to the same pelvic curve used by the
+   // cropped shell. Below a separate waistband both layers must
+   // follow the hip as the spine bends forward on a cycle.
+   const rear=f?soft((1.118-h)/.168)*soft(-z/.056):0;
+   const rise=separate?soft((1.049-h)/.085):0;
+   // The exposed abdomen follows the same pelvic seam as the
+   // facing when the rider bends at the waist.
+   const ride=cityCut&&cityCut!=='bikini'&&separate?soft((1.158-h)/.150)*soft((z+.031)/.128):0;
+   const seat=cityCut?Math.max(rear,rise,ride):0;
+   joints.push(waist[k],waist[k+1],seat?waist[0]:0,0);
+   weights.push((1-w)*(1-seat),w*(1-seat),seat,0);
    const shade=(.6+.39*a.uv[2*i])*(1-.13*soft((y-1.113)/.058)-.045*(1-u));
    color.push(shade,shade,shade);
    return n
@@ -103,7 +133,12 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
   const bend=amount*soft((1.243-y+.10*z)/.136);
   const palm=soft((.995-y)/.058);
   const throat=soft((y-1.464)/.075)*(1-soft((ax-.045)/.038));
-  const r=(f?.803:.954)*(tank?1:1-.43*soft((y-1.235)/.084));
+  // Taper the hidden end of a bare arm well inside the sleevecap.
+  // Both "arms" and "upperArm" include faces above the sleeve hem.
+  // Use the same taper and cutoff for both so the hidden edge cannot
+  // pierce the rear facing when an arm swings behind the torso.
+  const taper=loose?.72*soft((y-1.190)/.070):.72*soft((y-1.234)/.058);
+  const r=(f?.803:.954)*(tank?1:1-taper);
   arm(p,u,r);lower(p,l,r+.03);
   const spine=f?.848+1.036*(y-.970):.886+1.177*(y-.970);
   const fold=soft((1.396-y)/.146);
@@ -130,6 +165,12 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
    const armhole=soft((ax-.060)/.047)*(1-soft((ax-.150)/.055))*soft((y-1.253)/.058)*(1-soft((y-1.34)/.066));
    q.x*=1-.029*armhole;
    q.z-=(q.z+(f?.020:.037))*.30*armhole;
+  }
+  if(cityCut&&tank){
+   // Let the ribcage run through the lower turn of the armhole.
+   const side=soft((ax-.068)/.064)*(1-soft((ax-.14)/.038));
+   const spread=side*bell(y-1.286,.086)*(1-amount);
+   q.x+=s*(f?.019:.022)*spread
   }
   if(tank){
    const cap=soft((y-1.386)/.054)*soft((ax-.041)/.06)*(1-soft((ax-.135)/.058));
@@ -169,8 +210,8 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
   const A=a.idx[i],B=a.idx[i+1],C=a.idx[i+2],region=a.area[i/3];
   const y=(a.pos[A*3+1]+a.pos[B*3+1]+a.pos[C*3+1])/3;
   if(crop&&region==='torso'&&y>(separate?.964:.944)&&y<1.228||
-     region==='hands'&&y>.930||region==='arms'||region==='upperArm'&&(tank||y<1.309)||
-     region==='neck'&&y<(f?1.509:1.596)||tank&&region==='torso'&&y>1.252)idx.push(vertex(A),vertex(B),vertex(C))
+     !coveredArms&&(region==='hands'&&y>.930||(region==='arms'||region==='upperArm')&&(tank||y<(loose?1.252:1.278)))||
+     region==='neck'&&y<(f?1.509:1.596)||tank&&region==='torso'&&y>(cityCut?1.18:1.252))idx.push(vertex(A),vertex(B),vertex(C))
  }
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
@@ -192,10 +233,33 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
    normal.setXYZ(i,n.x,n.y,n.z)
   }
  }
- if(far)distant(g,null);
+ if(crop&&separate&&cityCut&&cityCut!=='bikini')g.userData.cityWaist=true;
+ if(far)distant(g,null,false,tank&&!!cityCut);
  return g
 }
+// The waistband sits higher on linen shorts and denim cutoffs. Follow
+// the recessed fly with the hidden skin of the raised midriff. A skirt
+// has a shallower pleated back than the independent shorts worn inside.
+function tuckWaist(g,man,female){
+ const item=man.parent.children.find(o=>o.userData.shorts728)?.userData.item34;
+ const high=female&&(item?.shape36==='linen'||item?.shape36==='cutoffs');
+ const pleat=!female&&(item?.sku==='bottom/skirt'||item?.sku==='bottom/miniskirt');
+ if(!high&&!pleat)return;
+ const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.abs(x);
+  if(y<.87||y>1.084||a>.18)continue;
+  if(high&&z>0){
+   const fly=soft((y-.938)/.064)*soft((1.084-y)/.067)*soft((.090-a)/.076);
+   p.setZ(i,z-.053*fly)
+  }else if(pleat&&z<-.021){
+   const back=soft((1.054-y)/.083)*soft((-.021-z)/.066);
+   p.setXYZ(i,x*(1-.149*back),y,z+.054*back)
+  }
+ }
+}
 export function bindSkin(T,g,man,female,spec){
+ if(g.userData.cityWaist)tuckWaist(g,man,female);
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.81,side:T.DoubleSide});
  const mesh=new T.SkinnedMesh(g,mat);
  mesh.bind(man.skeleton,man.bindMatrix);mesh.frustumCulled=false;
@@ -207,7 +271,7 @@ export function bindSkin(T,g,man,female,spec){
  setSkin(spec);
  return {mesh,setSkin,dispose(){mesh.removeFromParent();mat.dispose();g.dispose()}}
 }
-export function farShell(g,short){distant(g,short)}
+export function farShell(g,short,collar=false){distant(g,short,collar)}
 // Stitch together the two upper jeans panels, including a turned edge
 // and two rows of topstitching where the cropped hem uncovers the rise.
 export function hipPanel(T,man,female,far,jeans){
@@ -283,7 +347,7 @@ export function cropPattern(tee,female){
  }
  return {...tee,pos,jidx,wts}
 }
-export function dress(T,g,short,female,mat,far){
+export function dress(T,g,short,female,mat,far,city=false){
  const p=g.attributes.position,cut=g.attributes.cutYard,shade=g.attributes.shade706;
  const seam=new Float32Array(p.count);
  for(let i=0;i<p.count;i++){
@@ -319,30 +383,10 @@ export function dress(T,g,short,female,mat,far){
   }
  }
  if(short==='tank'){
-  for(let i=1872;i<p.count;i++){
-   const side=p.getX(i)<0?-1:1,k=(i-1872)%266,row=Math.floor(k/38);
-   const j=k%38;
-   const layer=j<10?4:j<19?j-6:j<29?13:42-j;
-   const col=j<10?7+j:j<19?17:j<29?36-j:7;
-   const start=layer*48+(48+side*col)%48;
-   const w=g.attributes.skinWeight,I=g.attributes.skinIndex;
-   const x=p.getX(start),y=p.getY(start),z=p.getZ(start);
-   const floor=soft((j-11)/5)*soft((36-j)/6);
-   const t=[.005,.043,.083,.095,.112,.64,1][row];
-   const turn=[.0006,.0021,.0011,-.0004,-.003,-.013,-.022][row];
-   const pull=Math.PI/4+2*Math.PI*j/38;
-   const ax=side*((female?.136:.182)-.013*floor);
-   const ay=(female?1.312:1.383)+Math.sin(pull)*(female?.037:.046);
-   const az=(female?-.021:-.028)+Math.cos(pull)*(female?.025:.029);
-   p.setX(i,x+(ax-x)*t+side*turn);
-   p.setY(i,y+(ay-y)*t+turn*Math.sin(pull));
-   p.setZ(i,z+(az-z)*t+turn*Math.cos(pull));
-   I.setXYZW(i,I.getX(start),I.getY(start),I.getZ(start),I.getW(start));
-   w.setXYZW(i,w.getX(start),w.getY(start),w.getZ(start),w.getW(start));
-   shade.setX(i,[.76,.96,.92,.76,.95,.68,.53][row])
-  }
+  if(city)scoop(p,female);
+  turnArmholes(g,female,city)
  }
- g.computeVertexNormals();
+ if(!city)g.computeVertexNormals();
  if(far)return;
  g.setAttribute('binding',new T.BufferAttribute(seam,1));
  const setup=mat.onBeforeCompile,key=mat.customProgramCacheKey();
@@ -352,7 +396,7 @@ export function dress(T,g,short,female,mat,far){
   shader.vertexShader='attribute float binding;varying float borderKnit;\n'+shader.vertexShader.replace('cloth706=shade706;','cloth706=shade706;borderKnit=binding;');
   shader.fragmentShader='varying float borderKnit;\n'+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
    {
-    vec3 mm=tailorRest*1000.;
+    vec3 mm=${city?'lay26':'tailorRest'}*1000.;
     float k=mm.x+.49*mm.z;
     float detail=1.-smoothstep(.75,2.6,fwidth(k));
     float cuff=clamp(borderKnit,0.,1.);
@@ -364,5 +408,85 @@ export function dress(T,g,short,female,mat,far){
    }
    #include <normal_fragment_maps>
   `)
+ }
+}
+
+// Soften the top corners of the City's curved armholes before turning
+// the rib binding. Pull in the back of the strap and distribute the bend
+// along the seam instead of raising a point next to each shoulder.
+function rimPoint(sign,j){
+ const ring=j<10?4:j<19?j-6:j<29?13:42-j;
+ const col=j<10?7+j:j<19?17:j<29?36-j:7;
+ return ring*48+(48+sign*col)%48
+}
+function scoop(p,female){
+ // Roll the binding round the collarbone. Grade all four turned
+ // edges with the matching shoulder row, not just the visible lip.
+ for(let j=0;j<48;j++){
+  const t=j*Math.PI/24,c=Math.cos(t),s=Math.sin(t);
+  const front=Math.max(0,c),rear=Math.max(0,-c);
+  const h=(female?1.401:1.475)-(female?.087:.069)*front*front+.006*rear;
+  // Follow the underarm crease down to the side seam without
+  // leaving a wide, square corner on the lower armhole rim.
+  for(let row=8;row<21;row++){
+   const i=row*48+j,turn=bell(row-13,3.45);
+   const side=soft((Math.abs(s)-.67)/.24);
+   p.setX(i,p.getX(i)*(1-.064*turn*side));
+   p.setY(i,p.getY(i)+(female?.018:.020)*turn*side)
+  }
+  const delta=h-p.getY(j);
+  for(const row of [0,1,2,3,4,5,6,35,36,37,38]){
+   const i=row*48+j,w=row>=35?1:1-soft(row/7);
+   const spread=female?.012:.008;
+   p.setX(i,p.getX(i)+w*spread*s);
+   p.setY(i,p.getY(i)+w*delta);
+   p.setZ(i,p.getZ(i)+w*(.004*front-.009*rear))
+  }
+ }
+}
+function bindStraps(p,female){
+ const smooth=new Float32Array(38*3);
+ for(const sign of [1,-1]){
+  const rim=Array.from({length:38},(_,j)=>rimPoint(sign,j));
+  for(let i=0;i<38;i++){
+   const k=rim[i];
+   const high=bell(i-5,4);
+   p.setY(k,p.getY(k)-(female?.006:.015)*high);
+   p.setX(k,p.getX(k)+sign*.012*high)
+  }
+  for(let n=0;n<4;n++){
+   for(let i=0;i<38;i++){
+    const a=rim[(i+37)%38]*3,b=rim[i]*3,c=rim[(i+1)%38]*3;
+    for(let j=0;j<3;j++)smooth[3*i+j]=p.array[b+j]*.46+.27*(p.array[a+j]+p.array[c+j])
+   }
+   for(let i=0;i<38;i++)p.setXYZ(rim[i],smooth[3*i],smooth[3*i+1],smooth[3*i+2])
+  }
+ }
+}
+
+// A collar can insert extra rows before the two bound armholes.
+// Leave everything following those 532 vertices, including trims, alone.
+export function turnArmholes(g,female,city=true,first=1872){
+ const {position:p,shade706:shade}=g.attributes;
+ if(city)bindStraps(p,female);
+ for(let i=first;i<first+2*266;i++){
+  const side=p.getX(i)<0?-1:1,k=(i-first)%266,row=Math.floor(k/38);
+  const j=k%38;
+  const start=rimPoint(side,j);
+  const w=g.attributes.skinWeight,I=g.attributes.skinIndex;
+  const x=p.getX(start),y=p.getY(start),z=p.getZ(start);
+  const floor=soft((j-11)/5)*soft((36-j)/6);
+  const t=[.005,.043,.083,.095,.112,.64,1][row];
+  const turn=[.0006,.0021,.0011,-.0004,-.003,-.013,-.022][row];
+  const pull=Math.PI/4+2*Math.PI*j/38;
+  const ax=side*((female?.136:.182)-.013*floor);
+  const ay=(female?1.312:1.383)+Math.sin(pull)*(female?.037:.046)-(city?.036*floor:0);
+  const az=(female?-.021:-.028)+Math.cos(pull)*(female?.025:.029);
+  p.setX(i,x+(ax-x)*t+side*turn);
+  p.setY(i,y+(ay-y)*t+turn*Math.sin(pull));
+  p.setZ(i,z+(az-z)*t+turn*Math.cos(pull));
+  I.setXYZW(i,I.getX(start),I.getY(start),I.getZ(start),I.getW(start));
+  w.setXYZW(i,w.getX(start),w.getY(start),w.getZ(start),w.getW(start));
+  shade.setX(i,[.76,.96,.92,.76,.95,.68,.53][row])
  }
 }

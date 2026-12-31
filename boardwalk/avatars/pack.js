@@ -32,7 +32,7 @@ function tailor(T,man,group) {
  const points=[],mats=man.skeleton.bones.map(()=>new T.Matrix4());
  const shape=buildState(man),source=shape?.shell||shape?.src||man.geometry;
  const attr=source.attributes,index=source.index?.array;
- const joints=attr.skinIndex,weights=attr.skinWeight,P=attr.position;
+ const P=attr.position,arms=man.skeleton.bones.map(b=>/Arm|Hand/.test(b.name));
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),U=new T.Vector3(),N=new T.Vector3(),Q=new T.Vector3();
  const inv=new T.Matrix4(),M=new T.Matrix4();
  // Each fit ray is parallel to either X or Y. Index the jacket in
@@ -52,11 +52,17 @@ function tailor(T,man,group) {
    put(1,P.getY(a),P.getY(b),P.getY(c),a,b,c)
   }
  }
- function onCloth(start,dir,shoulder=false,broad=false) {
+ function onCloth(start,dir,shoulder=false,broad=false,surface=source) {
+  const {position:P,skinIndex:joints,skinWeight:weights}=surface.attributes;
+  const waist=shape?.shell&&dir.y===0&&start.y<1.14;
+  const arm=i=>{
+   for(let j=0;j<4;j++)if(arms[joints.getComponent(i,j)]&&weights.getComponent(i,j)>.2)return true;
+   return false
+  };
   let best=Infinity,found;
   // Retry at full precision without the spatial bins if a thin
   // fitted jacket seam falls exactly on an index slice boundary.
-  const tris=broad?(index||Array.from({length:P.count},(_,i)=>i)):dir.x===0?bands[0].get(cell(start.x)):bands[1].get(cell(start.y));
+  const tris=broad?(surface.index?.array||Array.from({length:P.count},(_,i)=>i)):dir.x===0?bands[0].get(cell(start.x)):bands[1].get(cell(start.y));
   // Ray from the inside to the first face (including back-facing
   // triangles). A ray cast from outside would pick up swinging sleeves.
   for(let k=0;k<(tris?.length||0);k+=3){
@@ -71,13 +77,19 @@ function tailor(T,man,group) {
    Q.crossVectors(U,B);
    const v=dir.dot(Q)/det;if(v<0||u+v>1)continue;
    const r=C.dot(Q)/det;
-   if(r>=0&&r<best){best=r;found=[a,b,c,1-u-v,u,v]}
+   if(r>=0&&r<best){
+    // A long sleeve can be the first cloth hit below the hem.
+    // A waist strap cannot follow the elbow when the rider reaches.
+    if(waist&&(arm(a)||arm(b)||arm(c)))continue;
+    best=r;found=[a,b,c,1-u-v,u,v]
+   }
   }
   // The woman's shoulder and hair are a single closed mesh. Rays in
   // this arc can cross the hair instead of the hidden blazer. Continue
   // the jacket under it using the weights of the back shoulder seam.
   let hidden;
-  if(shoulder&&dir.y>.08){
+  // The recovered swim shoulder has no hair geometry in its contact mesh.
+  if(shoulder&&dir.y>.08&&!source.openSwim){
    const limit=(1.372-start.y)/dir.y;
    if(best>limit){
     hidden=start.clone().addScaledVector(dir,limit);
@@ -86,6 +98,12 @@ function tailor(T,man,group) {
    }
   }
   if(!found&&!broad)return onCloth(start,dir,shoulder,true);
+  // The lower webbing and pack frame can pass below a cropped hem.
+  // Use the original torso and its weights only for those missing
+  // samples. Keep the upper harness anchored to the fitted garment.
+  if(!found&&waist&&shape.src&&surface!==shape.src){
+   return onCloth(start,dir,shoulder,true,shape.src)
+  }
   // A sleeveless dress can end inside the strap edge. Fit a missed
   // edge farther along the same row of its garment. Preserve the
   // shoulder anchor above the seam and keep the waist on the fabric.
@@ -272,8 +290,13 @@ function harness(T,side,sew,group,cargo,sockets,tile,female,shape,sling,dye){
   const across=.058-.195*(1.345-y)/.195;
   sample([side*(sling?across:x),y,-.052],[0,0,1],w);
  }
+ // Leave the last front anchor tangentially. A fixed starting angle
+ // put the first side sample back in front of the buckle on slim fits.
+ // Use the fitted centre relative to the same axis as the waist rays.
+ const endPad=rows[rows.length-1].center;
+ const seam=clamp(Math.atan2(Math.abs(endPad.x),endPad.z+(female?.014:.038))+.052,.74,1.415);
  for(let i=0;i<=15;i++){
-  const a=.924+1.52*i/15,t=i/15;
+  const t=i/15,a=seam+(2.444-seam)*t;
   sample([0,1.137-.044*(1-(1-t)**4),-.038],[(sling?-side:side)*Math.sin(a),0,Math.cos(a)],.025)
  }
  const {w,h,d}=shape;
@@ -327,6 +350,8 @@ function harness(T,side,sew,group,cargo,sockets,tile,female,shape,sling,dye){
  const X=V(),N=V(),D=V(),offset=V(),P=V(),pt=V(),B=new T.Matrix4();
  const tmp=V();
  const center=Array.from({length:L},()=>V()),a0=center[0],a1=center[L-1];
+ const prior=V(),along=V(),corner=V();
+ const shaped=center.map(()=>V()),grain=rows.slice(0,22).map(()=>V());
  function update(){
   a0.copy(upper.position).applyMatrix4(cargo.matrix);a1.copy(lower.position).applyMatrix4(cargo.matrix);
   for(let i=1;i<L-1;i++)center[i].copy(rows[i-1].center);
@@ -336,15 +361,47 @@ function harness(T,side,sew,group,cargo,sockets,tile,female,shape,sling,dye){
    center[i].lerp(tmp.lerpVectors(a0,center[5],i/5),1-(i/5)**2);
    center[L-i-1].lerp(tmp.lerpVectors(a1,center[L-6],i/5),1-(i/5)**2)
   }
+  // Bridge small hollows in the shoulder seam. Work from an immutable
+  // row of samples so each side has the same amount of tension.
+  for(let i=1;i<L-1;i++){
+   const a=center[i-1],c=center[i+1],b=center[i];
+   const ratio=a.distanceTo(b)/Math.max(1e-5,a.distanceTo(b)+b.distanceTo(c));
+   shaped[i].lerpVectors(a,c,ratio).sub(b).multiplyScalar(.69).clampLength(0,.009).add(b)
+  }
+  shaped[0].copy(a0);shaped[L-1].copy(a1);
+  // Establish which face points out from the unclipped chest panel.
+  // Project the grain up to the saddle, where the edge rays can cross.
+  prior.subVectors(rows[21].right,rows[21].left).normalize();
+  for(let i=21;i>=0;i--){
+   D.subVectors(shaped[i+1],shaped[Math.max(0,i-1)]).normalize();
+   prior.addScaledVector(D,-prior.dot(D)).normalize();
+   const edge=rows[Math.max(0,i-1)];
+   along.subVectors(edge.right,edge.left);
+   along.addScaledVector(D,-along.dot(D)).normalize();
+   if(prior.dot(along)<0)along.negate();
+   prior.lerp(along,.38).normalize();grain[i].copy(prior)
+  }
   for(let i=0;i<L;i++){
    const k=clamp(i-1,0,rows.length-1),r=rows[k],end=(i===0||i===L-1);
-   const next=center[Math.min(L-1,i+1)],prev=center[Math.max(0,i-1)];
-   P.copy(center[i]);
+   const next=shaped[Math.min(L-1,i+1)],prev=shaped[Math.max(0,i-1)];
+   P.copy(shaped[i]);
    D.subVectors(next,prev).normalize();
-   X.subVectors(r.right,r.left).normalize();
+   X.subVectors(r.right,r.left);
+   X.addScaledVector(D,-X.dot(D)).normalize();
+   // Transport the ribbon across the armhole instead of turning the
+   // edging inside out if one side of a narrow strap catches a seam.
+   if(i<grain.length)X.copy(grain[i]);else{
+    along.copy(prior).addScaledVector(D,-prior.dot(D)).normalize();
+    if(X.dot(along)<0)X.negate();
+    X.lerp(along,i<=20?.68:.4).normalize()
+   }
    N.crossVectors(D,X).normalize();
    X.crossVectors(N,D).normalize();
-   offset.addVectors(r.left,r.right).multiplyScalar(.5).sub(r.center);
+   prior.copy(X);
+   corner.addVectors(r.left,r.right).multiplyScalar(.5).sub(r.center);
+   // A ray missing the fabric beside a cut-out may land on the
+   // opposite panel. Bound the curve by the width of the strap.
+   offset.copy(N).multiplyScalar(clamp(corner.dot(N),-r.width*.125,r.width*.125));
    if(end)offset.set(0,0,0);
    const thickness=i<25?1:.64;
    const half=end?.016:r.width*.5;

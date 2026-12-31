@@ -1,14 +1,20 @@
+import {footPanel} from './foot-panels.js';
 // Keep the player's selected dye on the upper. Skin and inset soles have
 // separate swatches. No dynamically generated copy of a player profile.
 import * as T from '../three.js?v=18a1fb25';
 import {anatomy5165} from '../anatomy5165.js?v=519c85d9ec';
 
 const {cos,sin,PI,min,max,abs,pow,exp}=Math,ss=T.MathUtils.smoothstep;
+export function cityLast(body,row,far){
+ const female=body==='female';
+ return ()=>cut(footPanel(female),female,row.cut==='sandals',far,row.sku,row)
+}
 export async function openLast(body,row,far){
  const female=body==='female',foot=await anatomy5165.body({body:female?'fem':'masc'});
- return ()=>cut(foot,female,row.sku==='shoes/sandals',far,row.sku)
+ return ()=>cut(foot,female,row.sku==='shoes/sandals'||row.cut==='sandals',far,row.sku,row.shop==='city'?row:null)
 }
-function cut(body,female,thong,far,sku){
+function cut(body,female,thong,far,sku,city){
+ const woven=city?.fabric34==='rope',leather=city?.fabric34==='leather';
  const clog=sku==='shoes/clogs';
  const pos=[],uv=[],ids=[],weights=[],ix=[],points=[[],[]];
  // Table columns carry the wearer's leather, skin, strap shadow, welt,
@@ -16,13 +22,19 @@ function cut(body,female,thong,far,sku){
  const swatch=document.createElement('canvas');swatch.width=24;swatch.height=64;
  const ctx=swatch.getContext('2d');
  const colors=[[252,251,250,1],[255,255,255,.5],[142,126,119,1],[211,179,134,.23],[53,47,43,.23],[242,224,192,.23]];
+ if(city){
+  // Keep the almond thread and edge separate from the cedar insole.
+  // Split the last swatch between the sand yarn and the brass rivet.
+  colors[2]=[125,77,55,.23];colors[3]=[206,177,132,.23];
+  colors[4]=[34,41,43,.23];colors[5]=[244,228,200,.23];colors[6]=[214,165,88,.23]
+ }
  if(clog){
   colors[3]=[174,176,181,1];colors[4]=[103,111,124,1];colors[5]=[230,233,240,1]
  }
  colors.forEach(([r,g,b,a],col)=>{
   for(let i=0;i<64;i++){
    const k=.33+.67*i/63;
-   ctx.fillStyle='rgba('+r*k+','+g*k+','+b*k+','+a+')';ctx.fillRect(4*col,i,4,1)
+   ctx.fillStyle='rgba('+r*k+','+g*k+','+b*k+','+a+')';ctx.fillRect(col===6?22:4*col,i,city&&col>=5?2:4,1)
   }
  });
  const vertex=(side,x,y,z,col,shade=1)=>{
@@ -44,9 +56,17 @@ function cut(body,female,thong,far,sku){
   x-=(female?128:124)+2*ss(z,0,115);
   x*=female?.97:1.013;
   z-=(female?7:4)*heel;
-  const angle=ss(y,76,148);
-  x=x*(1-.66*angle);
-  z=z*(1-.69*angle);
+  // The City heel sits inside a narrower calf. Carry the instep down
+  // into the calf below the turned trouser hem.
+  if(city){
+   x*=1-.34*ss(y,39,99)-.38*ss(y,102,159);
+   x-=(female?.5:2.6)*ss(y,59,98);
+   z*=1-(z<0?.49*ss(y,45,113):.646*ss(y,50,100))-.23*ss(y,106,157)
+  }else{
+   const angle=ss(y,76,148);
+   x=x*(1-.66*angle);
+   z=z*(1-.69*angle)
+  }
   const fore=ss(z,40,163);
   if(clog){
    z-=11*ss(z,80,172);
@@ -59,7 +79,7 @@ function cut(body,female,thong,far,sku){
    z-=9*ss(y,65,107)*ss(z,3,32)
   }
   y=19+(y-(female?6.9:7.8))*(female?.92:.865)+.0022*max(0,z-130)**2;
-  y-=max(0,y-114)*.52;
+  y-=city?max(0,y-55)*.19+max(0,y-82)*.22:max(0,y-114)*.52;
   if(clog){
    y-=max(0,y-75)*ss(z,8,23)*.85;
    y=max(y,21.8+liftPoint(z));
@@ -103,7 +123,8 @@ function cut(body,female,thong,far,sku){
    const x=r*s*Math.sign(v)*pow(abs(v),.77)+3*ss(z,0,65)-9*ss(z,113,187);
    // Keep all rim vertices in adjoining dye swatches. A varying that
    // traverses column 1 would show the skin tint midway up the sole.
-   return [x,h+lift(z)+(clog&&i<15?4.8*ss(h,13,18):0),z,clog?(c===0||c===3?3:4):c,i===14?.79:i===5?.66:i>10?.96:.89]
+   const layer=city?(c===0||i>=12&&leather?2:i===9?3:c):c;
+   return [x,h+lift(z)+(clog&&i<15?4.8*ss(h,13,18):0),z,clog?(c===0||c===3?3:4):layer,i===14?.79:i===5?.66:i>10?.96:.89]
   },true);
   const tape=(path,w,h,c,steps)=>{
    sweep(steps,far?6:10,(t,a)=>{
@@ -182,48 +203,89 @@ function cut(body,female,thong,far,sku){
     const r=[7.8,8.4,7.9,6.9,.0001][i];return [(42+11*t)*d,55+r*sin(a),49+r*cos(a),i===4?4:2,1]
    })
   }else if(thong){
-   tape(t=>[-17,18+t*40,130+3*t],3.5,3.5,2,3);
+   tape(t=>[-17,18+t*40,130+3*t],3.5,3.5,city?0:2,3);
+   if(city){
+    // Flush cap with a crimped flange and a turned rim.
+    const rim=[[0,-1],[5.7,-1],[6.8,.1],[6.8,1.4],[6.2,2.2],[3,3.1],[0,3.3]];
+    sweep(rim.length-1,far?9:18,(t,a,i)=>{
+     const [r,y]=rim[i];return [-17+r*cos(a),59+y,133+r*sin(a),city.design%2?5.25:0,.81+.17*t]
+    })
+   }
    for(const d of [-1,1]){
-    const path=t=>[-17+(d*37+17)*t+11*d*sin(PI*t*.88),56+30*sin(PI*.90*t)-53*pow(t,5),133-106*t];
+    const path=t=>city?[-17+(d*(female?35.5:37.5)+20)*t+d*12.5*sin(PI*t),
+     56+(female?19:24)*sin(PI*t)-43*pow(t,5),133-101*t]
+     :[-17+(d*37+17)*t+11*d*sin(PI*t*.88),56+30*sin(PI*.90*t)-53*pow(t,5),133-106*t];
     tape(path,9,3.4,0,far?13:26);
     if(!far)for(const edge of [-1,1]){
-     tape(t=>{const [x,y,z]=path(t);return [x+6.5*edge,y+3.1,z+edge*d*2.3]},.54,.54,5,32)
+     if(woven)tape(t=>{
+      const [x,y,z]=path(t),a=10*PI*t+edge*PI*.5;
+      return [x+7.5*cos(a),y+3.45*sin(a),z+d*3.55*cos(a)]
+     },1.25,1,edge===1?4.75:2,54);
+     else tape(t=>{const [x,y,z]=path(t);return [x+6.5*edge,y+3.1,z+edge*d*2.3]},city?.85:.54,city?.77:.54,city?3:5,32)
     }
    }
   }else{
    // Shape both edges of the padded band to the slope of the instep.
    function pad(u,v,r){
     const t=u*PI,arch=sin(t),z=78+v*32-7*arch;
-    return [3-(43+7*arch+r+2*v)*cos(t),15+pow(arch,.68)*((female?78:87)+r-23*v+3*cos(t)),z]
+    const cut=city?(female?39:41):43;
+    const height=city?(female?64:69):female?78:87;
+    return [3-(cut+(city?9:7)*arch+r+2*v)*cos(t),15+pow(arch,.68)*(height+r-(city?13:23)*v+3*cos(t)),z]
    }
    const folds=[[-1,0],[-1,3],[-.97,5],[-.94,5.6],[-.86,4.5],[-.72,5.3],[-.49,5.7],[-.17,5.9],[.17,5.9],[.49,5.7],[.72,5.3],[.86,4.5],[.94,5.6],[.97,5],[1,3],[1,0],[.98,-1],[.3,-1],[-.3,-1],[-.98,-1]];
    sweep(far?14:32,folds.length,(u,a,i,j)=>[...pad(u,...folds[j]),j<2||j>13?2:0,j===4||j===11?.77:.99]);
-   if(!far)for(const d of [-1,1])tape(t=>pad(t,d*.86,5.05),.43,.5,5,34)
+   if(city){
+    // Nine raised welts across the padded slide, with alternating yarns
+    // on the woven style. Follow the curve and flex of the wearer's arch.
+    for(let j=-4;j<=4;j++)tape(t=>pad(t,j*.226,5.15),4.43,1.74,0,far?14:28);
+    for(let j=-3;j<=3;j++)for(const d of woven&&!far?[-1,1]:[1]){
+     tape(t=>pad(t,j*.246+(woven?.054*d*sin(t*12*PI):0),7.1),1.06,.84,j%2?3:2,far?15:woven?48:30)
+    }
+   }else if(!far)for(const d of [-1,1])tape(t=>pad(t,d*.86,5.05),.43,.5,5,34)
   }
  }
  const g=new T.BufferGeometry();
  for(const [key,array,n] of [['position',pos,3],['uv',uv,2],['weights',weights,4],['ids',ids,4]])g.setAttribute(key,new T.Float32BufferAttribute(array,n));
  g.setIndex(ix);g.computeVertexNormals();
+ if(city){
+  // Match the calf normal as the instep disappears under the shin.
+  const shade=new T.Vector3(),toward=new T.Vector3(),normal=g.attributes.normal;
+  for(const i of remap.values()){
+   const j=3*i,t=ss(pos[j+1],.058,.090);
+   if(!t)continue;
+   toward.set(pos[j]-Math.sign(pos[j])*.117,.001,pos[j+2]*.67).normalize();
+   shade.fromBufferAttribute(normal,i).lerp(toward,t).normalize().toArray(normal.array,j)
+  }
+ }
  const tex=new T.Texture(swatch);tex.flipY=false;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true;
- return {g,tex,item34:{sku,slot:'shoes',color:'#ffffff',cut:thong?'sandals':clog?'clogs':'slides'},points,users:0,finish}
+ return {g,tex,item34:city||{sku,slot:'shoes',color:'#ffffff',cut:thong?'sandals':clog?'clogs':'slides'},points,users:0,finish:city?finishCity:finish}
 }
-function finish(mat){
+function finishCity(mat){finish(mat,true)}
+function finish(mat,city=false){
  const base=mat.onBeforeCompile;
- mat.customProgramCacheKey=()=> 'coastal-open-soles-1';
+ // A positive depth offset pulls the foot forward through the cuff.
+ if(city)mat.uniforms.bias.value=0;
+ mat.customProgramCacheKey=()=>city?'coastal-open-soles-city':'coastal-open-soles-1';
  mat.onBeforeCompile=function(shader,r){
   base.call(this,shader,r);
   shader.fragmentShader=shader.fragmentShader.replace('#include <metalnessmap_fragment>',`
     #include <metalnessmap_fragment>
+    float skinMask=step(.17,coord.x)*(1.-step(.33,coord.x));
+    ${city?'float skinJoin=skinMask*smoothstep(.050,.086,tailorRest.y);':''}
     {
-     float skinMask=step(.17,coord.x)*(1.-step(.33,coord.x));
      vec3 rest=tailorRest*1000.;
      float grain=sin(rest.x*1.92+rest.y*2.37)*sin(rest.z*2.61-rest.y*.83);
      float nearDetail=1.-smoothstep(.57,2.,max(fwidth(rest.x),fwidth(rest.z)));
      float bottom=step(.67,coord.x)*(1.-step(.82,coord.x))*step(rest.y,6.);
      float tread=smoothstep(.66,.88,cos(rest.z*1.12+.29*abs(abs(rest.x)-120.)));
      diffuseColor.rgb*=mix(1.+nearDetail*(.065*grain-.45*tread*bottom),1.08,skinMask);
-     roughnessFactor=mix(.64+.05*grain*nearDetail,.85,skinMask);
+     roughnessFactor=mix(.64+.05*grain*nearDetail,${city?'.82':'.85'},skinMask);
+     ${city?'diffuseColor.rgb=mix(diffuseColor.rgb,sRGBTransferEOTF(vec4(accent,1.)).rgb*.85,skinJoin);':''}
     }
    `);
+  // Keep leather grain and edge lighting off the shared ankle surface.
+  if(city)shader.fragmentShader=shader.fragmentShader
+   .replace('normal,gradient,faceDirection','normal,gradient*(1.-skinJoin),faceDirection')
+   .replace('*(.067+.136*edge*edge);','*(.067+.136*edge*edge)*(1.-skinJoin);');
  }
 }

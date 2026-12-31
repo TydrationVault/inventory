@@ -1,6 +1,6 @@
 // No profile state is written here. Only the equipped catalogue rows are
 // resolved. Runtime sockets stay attached even when the bag is swapped.
-import {gearStock,gearStatus} from './fits.js';
+import {gearStock,gearStatus,twoSlotCity} from './fits.js';
 import {loom,millinery,palette} from '../city-gear17.js';
 import {hat36,eyewear36} from '../gear-coast36.js';
 import {equipment,release,makePack} from './pack.js';
@@ -95,14 +95,24 @@ export function createGear(actor){
  async function setLook({items=[],hair:cut=0,wear,profile,signal}={}){
   hair=Number.isInteger(cut)&&cut>0&&cut<=14?cut:0;
   const look={},blocked=[];
+  const suit=items.find(row=>row?.sku==='spacewalk'||row?.sku==='galaxyfit');
+  if(suit){
+   const {headpiece}=await import('./featured.js');signal?.throwIfAborted?.();
+   if(suit.sku==='spacewalk'){
+    hat=headpiece(suit,female,far);anchor.add(hat);
+    return blocked
+   }
+   look.hat={...suit,create:()=>headpiece(suit,female,far)}
+  }
   for(const row of items){
    const status=gearStatus(row,body,hair);
    if(!status.fits){blocked.push(status);continue}
    const item=gearStock(row);
-   if(item)look[item.slot]={...item,color:row.color||item.color}
+   if(item&&!(suit&&item.slot==='hat'))look[item.slot]={...item,color:row.color||item.color}
   }
-  if(!look.glasses&&!items.some(i=>i?.slot==='glasses'||i?.slot==='set'))look.glasses=savedFrames(profile,wear?.glasses);
-  const covered=!!look.hat||items.some(i=>i?.slot==='hat'||i?.slot==='head'||i?.slot==='set');
+  const fullSet=items.some(i=>i?.slot==='set'&&!twoSlotCity(i.sku));
+  if(!look.glasses&&(!fullSet||suit?.sku==='galaxyfit')&&!items.some(i=>i?.slot==='glasses'))look.glasses=savedFrames(profile,wear?.glasses);
+  const covered=!!suit||!!look.hat||fullSet||items.some(i=>i?.slot==='hat'||i?.slot==='head');
   const haloOnly=!covered&&!wear?.hat&&wear?.head==='Halo of First Light';
   const saved=()=>import('./headwear.js').catch(error=>{
    signal?.throwIfAborted();

@@ -42,6 +42,9 @@ function surface(T,far){
  return geo
 }
 export async function fitPinna733(T,man,far,spec,signal){
+ // The sealed EVA visor encloses the entire head. Restore the selected
+ // portrait and ears with the next ordinary outfit, without a profile edit.
+ if(man.children.some(m=>m.userData.item34?.bundle36==='eva'))return null;
  const acquired=await acquire(T);
  if(signal?.aborted){acquired.release();signal.throwIfAborted()}
  const tint={value:new Float32Array(4)};

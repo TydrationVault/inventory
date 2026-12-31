@@ -18,10 +18,21 @@ const smooth=t=>(t=min(1,max(0,t)),t*t*(3-2*t));
 const chest=y=>y<1.087?['Hips','Spine',smooth((y-1)/.087)]:y<1.21?['Spine','Spine1',smooth((y-1.087)/.123)]:['Spine1','Spine2',smooth((y-1.21)/.135)];
 const joint=s=>s>0?'Left':'Right';
 const memo=new Map();
-function pattern(slot,eva){
- const key=slot+eva;
+export function bundlePanel36(slot,eva,far=false){
+ const key=slot+eva+(far?'/far':'');
  if(memo.has(key))return memo.get(key);
- const b=loom(),{orb,bands,cushion:box,cord}=b,splits=[];
+ const b=loom(),splits=[];
+ // Grade the original pattern for remote players, keeping all profile
+ // heights, piping endpoints, closures, colour bands and joint boundaries.
+ const {orb,bands,cushion:box,cord}=far?{
+  orb(x,y,z,w,h,d,c,n=12,r=7){b.orb(x,y,z,w,h,d,c,max(7,Math.ceil(n*.55)),max(4,Math.ceil(r*.62)))},
+  bands(rows,c,n=20,sq,f,include){b.bands(rows,c,include?n:max(10,2*Math.ceil(n/4)),sq,f,include)},
+  cushion(x,y,z,w,h,d,c,s,n=16){b.cushion(x,y,z,w,h,d,c,s,min(n,8))},
+  cord(route,w,c,n=7,t){
+   const R=route.length>15?route.filter((_,j)=>!(j%2)||j===route.length-1):route;
+   b.cord(R,w,c,4,t)
+  }
+ }:b;
  const skin=fn=>splits.push([b.mark()/3,typeof fn==='string'?()=>[fn,fn,0]:fn]);
  const fit=(profile,c=flat,sq=.936,n=32,f)=>bands(profile,c,n,sq,f);
  const rib=(y0,y1,rx,rz,c,cx=0,z=0)=>fit([[y0,rx*.96,rz*.96,cx,z],[y0+.003,rx,rz,cx,z],[y1-.003,rx,rz,cx,z],[y1,rx*.95,rz*.95,cx,z]],c,.94,28);
@@ -270,7 +281,7 @@ function pattern(slot,eva){
 const fits=new WeakMap();
 function rig36(slot,eva,base){
  if(fits.has(base)&&fits.get(base).eva===eva)return fits.get(base).result;
- const {A,splits}=pattern(slot,eva),names=Array.from(base.joints,j=>base.names[j].split(':').pop());
+ const {A,splits}=bundlePanel36(slot,eva),names=Array.from(base.joints,j=>base.names[j].split(':').pop());
  const jidx=new Uint8Array(A.dye34.length*4),wts=new Float32Array(jidx.length);
  for(let k=0;k<splits.length;k++){
   const [start,fn]=splits[k],end=splits[k+1]?.[0]??A.dye34.length;
@@ -303,7 +314,7 @@ export function dress36(cfg,item,look){
   if(slot==='hat'){
    x.k='city/'+item.sku;
    x.e={bone:'Head',twoSided:true,pos:[0,eva?0:.018,0]};
-   x.A=pattern(slot,eva).A
+   x.A=bundlePanel36(slot,eva).A
   }else{
    x.e={...x.e,twoSided:true};
    x.A=rig36(slot,eva,x.A)
@@ -315,7 +326,7 @@ export function dress36(cfg,item,look){
 }
 export function display36(item,color=item.color){
  const eva=item.bundle36==='eva',root=new T.Group(),dye=new T.Color(color).convertLinearToSRGB().toArray();
- const parts=(eva?pieces:[...pieces,'mannequin']).map(slot=>({slot,...pattern(slot,eva)}));
+ const parts=(eva?pieces:[...pieces,'mannequin']).map(slot=>({slot,...bundlePanel36(slot,eva)}));
  const nv=parts.reduce((n,{A})=>n+A.pos.length/3,0),ni=parts.reduce((n,{A})=>n+A.idx.length,0);
  const pos=new Float32Array(nv*3),nrm=new Float32Array(nv*3),colors=new Float32Array(nv*3),dye34=new Uint8Array(nv),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
  let v=0,j=0;

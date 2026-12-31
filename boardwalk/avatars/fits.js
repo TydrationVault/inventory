@@ -2,9 +2,14 @@
 // all consult the same allow-list. A blocked fit never changes the owned item.
 import {accessories36} from '../accessories36.js';
 const bySku=new Map(accessories36.map(p=>[p.sku,p]));
-export const shoe70=sku=>sku==='pineslip'||sku==='coveglow';
-const cityHoods=new Set(["cvbay","cvcalm","cvcoast","cvdawn","cvember","cvflat","cvgiant","cvglow","cvmire","cvnight","cvpier","cvpoint","cvrays","cvrockpool","cvsailwind","cvsquall","cvsqualllit","cvstone","cvsurf","cvwest","cvyard"]);
-export const garmentSlot703=sku=>sku==='cvlace'?'set':sku==='cvtide'?'bottom':cityHoods.has(sku)?'top':null;
+const fittedCityShoes=new Set(["boardstep","clayshoe","coralarch","coveglow","dunesandal","emberstep","fibresandal","jetshoe","mosswalk","pineslip","reefdive","sandshoe","tansole","tideslip","twillstep","weavesole"]);
+export const shoe70=sku=>fittedCityShoes.has(sku);
+const cityTops=new Set(["cvalder","cvaloha","cvarch","cvauroric","cvbay","cvbluff","cvbrass","cvbreak","cvburrow","cvcalm","cvcedar","cvclay","cvcliff","cvcoast","cvcoral","cvcord","cvcove","cvcrest","cvcrop","cvcropcoat","cvcut","cvcypress","cvdaisy","cvdash","cvdawn","cvdive","cveddy","cvember","cvevening","cvferry","cvfield","cvfires","cvflat","cvfrond","cvfrost","cvgale","cvgiant","cvglacier","cvglow","cvgorge","cvgrove","cvgrovefield","cvharbor","cvharvest","cvhaze","cvheadland","cvice","cvjet","cvkite","cvknot","cvlagoon","cvledge","cvloft","cvmire","cvmoon","cvnight","cvocean","cvorchid","cvpalm","cvpeach","cvphoton","cvpier","cvpine","cvplum","cvpoint","cvpool","cvpuff","cvrain","cvray","cvrays","cvreed","cvrelay","cvridge","cvrise","cvrockpool","cvsage","cvsail","cvsailwind","cvsandkey","cvshady","cvshelter","cvsky","cvsnow","cvspray","cvspruce","cvsquall","cvsqualllit","cvstone","cvstormline","cvsugar","cvsummit","cvsunbeam","cvsunkiss","cvsunray","cvsurf","cvsurfside","cvswell","cvtile","cvtrek","cvtropicline","cvtwin","cvwake","cvwalnut","cvwash","cvwest","cvwinter","cvwood","cvxray","cvyard"]);
+const cityBottoms=new Set(["cvbamboo","cvbank","cvbeach","cvbeam","cvbroad","cvcitrus","cvcloud","cvcomet","cvcurl","cvday","cvdenim","cvdock","cvdune","cvdunepath","cvdusk","cvearth","cveaves","cvfern","cvgrey","cviced","cvinlet","cvlava","cvmist","cvpetal","cvrake","cvreef","cvrelax","cvrock","cvrockface","cvrunnel","cvsalt","cvsand","cvsandbar","cvseagrass","cvshoal","cvslate","cvstorm","cvstrand","cvsunset","cvtide","cvturn","cvwalk","cvwashed","cvwork","cvworkman"]);
+const duo106=new Set(["cvapple","cvcanyon","cvcarve","cvcoralsuit","cvcotton","cvdew","cviris","cvisle","cvknotted","cvlace","cvlake","cvlily","cvmango","cvmidnight","cvnoon","cvnova","cvprim","cvsandlace","cvshade","cvshale","cvskylark","cvsuit","cvsummer","cvtiers","cvtoast","cvtropic"]);
+export const twoSlotCity=sku=>duo106.has(sku);
+const citySets=new Set(["cvapple","cvcanyon","cvcarve","cvcoralsuit","cvcotton","cvdew","cviris","cvisle","cvknotted","cvlace","cvlake","cvlily","cvmango","cvmidnight","cvnoon","cvnova","cvprim","cvsandlace","cvshade","cvshale","cvskylark","cvsuit","cvsummer","cvtiers","cvtoast","cvtropic","galaxyfit","spacewalk"]);
+export const garmentSlot703=sku=>citySets.has(sku)?'set':cityBottoms.has(sku)?'bottom':cityTops.has(sku)?'top':null;
 const supported=new Set(['hat','glasses','back','keychain']);
 const clips=new Map([['snackclip','treat'],['crispclip','treat'],['bagclip','waste'],['glowclip','waste']]);
 const handheld=new Set(['laser-pointer','bubble-jet','pocket-phone','glow-wand','slate-tablet','pulse-saber','sea-scooter','rc-car']);

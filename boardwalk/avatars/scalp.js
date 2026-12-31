@@ -3,6 +3,9 @@ const bits=['/4CPBwCEwB4AfyD4H/D////////////////////////////////////////////////
 import {anatomy5165} from '../anatomy5165.js';
 // Rear skull and neck from Boardwalk's hm08 surface (CC0).
 export async function scalp(T,man,far,spec,signal,hat,jacket){
+ // The sealed EVA visor encloses the entire head. Restore the selected
+ // portrait and ears with the next ordinary outfit, without a profile edit.
+ if(man.children.some(m=>m.userData.item34?.bundle36==='eva'))return null;
  const a=await anatomy5165.body({body:'fem'});
  signal?.throwIfAborted?.();
  const src=man.geometry,g=garmentBase(src,[]);
