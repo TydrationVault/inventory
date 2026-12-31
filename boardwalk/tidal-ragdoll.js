@@ -4,7 +4,7 @@ import * as T from './three.js?v=18a1fb25';
 export function impactDoll(hit,yaw){
  const V=T.Vector3,rot=new T.Group(),v=new V(),d=new V(),tmp=new V(),from=new V(),to=new V();
  const arm=rot.matrix.clone(),delta=rot.matrix.clone();
- let rig,links=[],points,old,pose,child,hip,remaining=0,span,rest;
+ let rig,links=[],points,old,pose,child,hip,remaining=0,span,rest,turns,basis;
  const dt=1/120;
  // The boardwalk uses the same articulated rig with solid contacts,
  // friction and restitution instead of the course's moving water frame.
@@ -22,6 +22,11 @@ export function impactDoll(hit,yaw){
   if(road){
    axis.set(5.45+road.energy*2.8,road.side*.92,road.side*(1.35+road.energy*.66));
   }
+  // Turn each limb from its parent's current frame. Measured from the
+  // standing pose, a head or hand past upside down flips over in a frame.
+  turns=points.map(()=>new T.Quaternion());basis=null;
+  const l=r.i.LeftUpLeg,q=r.i.RightUpLeg,top=r.i.Spine1??r.i.Spine;
+  if(l>=0&&q>=0&&top>=0)basis={l,q,top,rest:frame14(rest,l,q,top,new T.Quaternion()).invert()};
   pads=b.names.map(n=>/Hips|Spine/.test(n)?.143:n==='Head'?.155:/UpLeg|Leg|Arm|Shoulder|Neck/.test(n)?.092:/Toe|Hand/.test(n)?.048:.073)
   old=points.map((p,i)=>{
    const whip=/Hand|ForeArm|Toe|Foot/.test(b.names[i])?2.5:.32;
@@ -44,6 +49,13 @@ export function impactDoll(hit,yaw){
   link(r.i.Spine1,r.i.Head,.89,1.08);
   link(r.i.LeftLeg,r.i.RightLeg,.44,3.3);
   link(r.i.LeftArm,r.i.RightArm,.87,1.18)
+ }
+ // The pelvis has three known corners, so it keeps its roll as well.
+ function frame14(list,l,q,top,out){
+  from.subVectors(list[l],list[q]).normalize();
+  to.subVectors(list[top],list[hip]);to.addScaledVector(from,-to.dot(from)).normalize();
+  d.crossVectors(from,to);
+  return out.setFromRotationMatrix(arm.makeBasis(from,to,d))
  }
  function solve(wet,floor){
   if(road)elapsedRoad+=dt;
@@ -85,12 +97,18 @@ export function impactDoll(hit,yaw){
   if(rig!==b)return;
   remaining+=Math.min(.09,elapsed);
   while(remaining>=dt){solve(this.wet,this.floor27);remaining-=dt}
-  for(let i=0;i<b.n;i++){
-   const j=child[i]>=0?child[i]:b.parent[i];
+  for(const i of b.order){
+   const j=child[i]>=0?child[i]:b.parent[i],up=b.parent[i];
+   if(up>=0)turns[i].copy(turns[up]);else turns[i].identity();
    if(j<0)continue;
+   if(i===hip&&basis)frame14(points,basis.l,basis.q,basis.top,turns[i]).multiply(basis.rest);
    from.subVectors(rest[j],rest[i]);to.subVectors(points[j],points[i]);
    if(from.lengthSq()>1e-10&&to.lengthSq()>1e-10){
-    rot.quaternion.setFromUnitVectors(from.normalize(),to.normalize());
+    if(i!==hip||!basis){
+     from.normalize().applyQuaternion(turns[i]);
+     turns[i].premultiply(rot.quaternion.setFromUnitVectors(from,to.normalize()))
+    }
+    rot.quaternion.copy(turns[i]);
     delta.makeRotationFromQuaternion(rot.quaternion);
     arm.fromArray(pose,16*i).premultiply(delta).setPosition(points[i]);
     // Blend the current locomotion pose back in without shearing the

@@ -341,14 +341,14 @@ function surf(s,gas,t){
 export const boardBeach={stop:63.1,launch:64.55,stand:65.1};
 const easeBoard=t=>(t=clamp(t,0,1),t*t*(3-2*t));
 export function carryBoard(s){
- s.boardStep='carry';s.hand61=s.stance=1;
+ s.boardStep='carry';s.hand61=s.stance=1;s.stow=0;
  s.y=-shoreDepth(s.z);s.pitch=s.bank=0;s.vx=s.vz=s.speed=s.slip=0
 }
 export function stepOffBoard(s,stow=false){
  if(s.boardStep==='stow'||s.boardStep==='land'||s.boardStep==='coast')return;
  const deep=s.z>boardBeach.stand;
  if(s.boardStep==='carry'){
-  if(stow){s.boardStep='stow';s.stepAge=0}
+  if(stow){s.boardStep='stow';s.stepAge=.43*(s.stow||0)}
   return
  }
  if(s.boardStep==='launch'){
@@ -407,6 +407,8 @@ function walkBoard(s,canGo,ramps,t){
   }
   return
  }
+ // A new pickup unfolds under the arm, the reverse of putting it away.
+ if(s.stow)s.stow=max(0,s.stow-STEP/.43);
  const carrySpeed=5.3125-2.45*easeBoard((s.z-59.8)/4.55);
  const speed=carrySpeed*min(1,hypot(s.walkX||0,s.walkZ||0));
  s.vx=close(s.vx,(s.walkX||0)*carrySpeed,15);
@@ -643,7 +645,8 @@ export function readRide(s,packet,dt){
   if(abs(s.hand61-h)<.002)s.hand61=h;
   s.boardStep=packet[6]===4?'coast':s.hand61===1?'carry':s.hand61?'land':'';
   s.deepExit=s.z>boardBeach.stand;
-  s.stow=clamp((packet[6]-100)/1000,0,1);
+  const stow=clamp((packet[6]-100)/1000,0,1);
+  s.stow=abs(stow-(s.stow||0))<.02||dt>=1?stow:(s.stow||0)+(stow-(s.stow||0))*w;
   s.mode=packet[8]>0?2:packet[7]>480?1:0;s.wipe=max(0,s.wipe);
   // Older players only transmit speed. New clients distinguish active
   // strokes from a gliding board even on the first packet from rest.

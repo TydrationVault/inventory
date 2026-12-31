@@ -21,7 +21,9 @@ const socials=new Set(['train','wave','dance','laugh','clap','cheer','point','th
 
 export function actions(v,r,group){
  const W=v.W, pos=n=>at(W,r.i[n]);
- let shot=null,kind=null,time=0,strength=0,active=false;
+ // Ankle-to-toe slope of a flat sole on each of the supplied rigs.
+ const flat23=!v.body.island709?.47:v.body.url==='board-fem'?.92:.78;
+ let step14=0,shot=null,kind=null,time=0,strength=0,active=false;
  function act(name,seconds){
   shot=name?.phase ? name : null;
   if(shot)name='throw';
@@ -39,7 +41,7 @@ export function actions(v,r,group){
   return out
  }
  function apply(dt,moving,low=0,surfStage='',surfTime=0,speed=0){
-  v.fingers.fill(0);
+  step14=dt;v.fingers.fill(0);
   sockets.reset(surfStage,shot,kind);
   group.userData.showCup149=false;
   const cup=(group.userData.cup149||group.userData.tasting)&&(!surfStage||surfStage==='idle')&&!low&&!kind;
@@ -55,7 +57,7 @@ export function actions(v,r,group){
   const tech=group.userData.tech42;
   const sized716=v.body.island709&&group.userData.stature716;
   const scooter=tech?.kind==='sea-scooter'&&(surfStage==='swim'||tide?.weight);
-  const handheld=tech&&!scooter&&!mounted515&&!mount&&!prep&&!climbing&&!job&&!chore&&!pull&&
+  const handheld=tech&&!nudge25&&!scooter&&!mounted515&&!mount&&!prep&&!climbing&&!job&&!chore&&!pull&&
    !group.userData.cycle682&&!group.userData.scan173&&!group.userData.sail25&&(!surfStage||surfStage==='idle');
   const surfing=handheld||group.userData.cycle682||group.userData.lead22||group.userData.fetch17||group.userData.rushPose6816||mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
@@ -152,7 +154,14 @@ export function actions(v,r,group){
     fingers[1]+=(-.42-fingers[1])*sit;
     fingers[2]+=(.84-fingers[2])*sit
    }
-   if(balance)for(let i=0;i<3;i++)hand[i]+=(balance[i]-hand[i])*upright;
+   if(balance){
+    // Sweep each hand down past the hips on its way out to balance.
+    // Straight across, it folds the elbow through the shoulder.
+    const low=1-upright,c=cos(group.rotation.x),s=sin(group.rotation.x);
+    const dy=(g<0?-.95:-.34)*low,dz=(g<0?-.60:.10)*low;
+    const to=[balance[0]+.10*g*low,balance[1]+dy*c+dz*s,balance[2]+dz*c-dy*s];
+    for(let i=0;i<3;i++)hand[i]+=(to[i]-hand[i])*upright
+   }
    const brace=smooth(upright/.14)*(1-smooth((upright-.25)/.455));
    if(brace){
     // Push off the deck with both hands before opening into balance.
@@ -168,7 +177,10 @@ export function actions(v,r,group){
    // A stable outward elbow pole prevents a flip as the wrist passes the
    // shoulder. Blend back to the usual upright reach while popping up.
    const n=side+'Hand';
-   reach(side+'Arm',side+'ForeArm',n,hand,[g*(1.1-.48*upright),-.39-.61*upright,-.57-.45*high*pull]);
+   reach(side+'Arm',side+'ForeArm',n,hand,
+    // The trailing arm reaches back. Hang that elbow under the arm, or its
+    // pole runs along the arm and the joint flips halfway through a pop-up.
+    g<0?[-1.1+.1*upright,-.39-.11*upright,-.57+.67*upright-.45*high*pull]:[1.1-.48*upright,-.39-.61*upright,-.57-.45*high*pull]);
    if(upright){
     // Trail the forearm through the turn. A fixed wrist target folds the
     // hand backwards as the rear shoulder crosses over the rail.
@@ -208,11 +220,11 @@ export function actions(v,r,group){
    const x=(front?.093:-.093)*(1-plant)+(front?.039:.068)*plant+(front?.175:-.054)*sin(Math.PI*plant);
    const floor=v.deckFloor651;
    const y=(.105+.24*scale)*(1-plant)+(floor+sole*scale)*plant;
-   const z=.045+scale*(-.881*(1-plant)+(front?.266:-.31)*plant);
+   const z=.045+scale*(-.881*(1-plant)+(front?.30:-.34)*plant);
    const ankle=local(x,(y-group.position.y)/scale,(z-group.position.z)/scale);
    const bend=front?.73-1.57*smooth((u-.23)/.65):-.84;
-   reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,local(bend,.31*(1-u)+.05,front?.42+.56*smooth((u-.1)/.35):-.23-.21*u));
-   direct(side+'Foot',side+'ToeBase',local(-.8*plant,.13-.59*plant,-1+plant*(front?1.56:1.06)))
+   reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,local(bend,.31*(1-u)+.05,front?.42+.15*smooth((u-.1)/.35):-.23+.41*u));
+   direct(side+'Foot',side+'ToeBase',local(-.8*plant,.13-(.13+flat23*(front?.98:.80))*plant,-1+plant*(front?1.56:1.06)))
   }
   function arm(s,target,hand,curl=0,thumbAxis=null,towLift=null,elbowPole=null){
    const g=s==='Right'?-1:1,n=s+'Hand';
@@ -275,7 +287,7 @@ export function actions(v,r,group){
     arm('Right',[-.34-.13*lift,1.16+.665*lift,.386-.14*lift],[.35,.13,.86],1.54,Y);
     arm('Left',[.224,1.001,.131],[-.2,-1,-.08],.44);
     for(const [s,g] of both){
-     reach(s+'UpLeg',s+'Leg',s+'Foot',[g*.204,.094,.065*g],[g*.23,0,1]);
+     reach(s+'UpLeg',s+'Leg',s+'Foot',[g*.204,v.body.island709?.113:.094,.065*g],[g*.23,0,1]);
      direct(s+'Foot',s+'ToeBase',[g*.2,-.3,.95])
     }
    }else{
@@ -337,7 +349,7 @@ export function actions(v,r,group){
    k=weight
   }
   const lead=group.userData.lead22;
-  if(lead&&tech?.kind!=='sea-scooter'&&!group.userData.cycle682&&!group.userData.scan173&&!group.userData.fetch17?.praise22&&!group.userData.fetch17?.bite){
+  if(lead&&!nudge25&&tech?.kind!=='sea-scooter'&&!group.userData.cycle682&&!group.userData.scan173&&!group.userData.fetch17?.praise22&&!group.userData.fetch17?.bite){
    // Solve from the shoulder and the measured length of both links. Keep
    // the fist next to the thigh, clear of the hip even on broad builds.
    const a=pos('LeftArm'),elbow=pos('LeftForeArm'),wrist=pos('LeftHand');
@@ -381,7 +393,7 @@ export function actions(v,r,group){
    arm('Right',[x,y,z],forward,1.37,axis);
    return
   }
-  if(group.userData.fetch17){
+  if(group.userData.fetch17&&!nudge25){
    const praise=group.userData.fetch17.praise22;
    if(praise){
     k=1;
@@ -424,6 +436,29 @@ export function actions(v,r,group){
    arm("Right",[-.30+.15*bite,1.06+.53*lift-(.135+.08*pull)*bite,.286+.30*reaching-.29*lift+(.17+.095*pull)*bite],
     [0,.34*lift-.43*bite,1],1.22,Y);return
   }
+  // Riders answer the vehicle: weight goes forward under power and back
+  // against the bars under braking, they rise off the saddle in the air and
+  // fold on touchdown. Filtered, so uneven network samples stay smooth.
+  function carry(ride){
+   const s=v.carry??={speed:ride?.speed||0,push:0,air:0,land:0,foot:0,still:0};
+   const speed=ride?.speed||0,air=!!ride?.air;
+   if(!(v.life-s.at<.25)){
+    // A fresh ride starts settled, with the foot already down when parked.
+    s.speed=speed;s.push=s.air=s.land=0;s.foot=Math.abs(speed)<.3?1:0;s.still=s.foot
+   }
+   s.at=v.life;
+   if(dt>0){
+    const pull=Math.max(-1,Math.min(1,(speed-s.speed)/dt/8));
+    s.push+=(pull-s.push)*(1-Math.exp(-dt*5));s.speed=speed;
+    if(!air&&s.air>.4)s.land=1;
+    s.air+=(air-s.air)*(1-Math.exp(-dt*(air?14:9)));
+    s.land*=Math.exp(-dt*5.5);
+    s.still=Math.abs(speed)<.3&&!air?s.still+dt:0;
+    s.foot+=((s.still>.25&&!ride?.wet?1:0)-s.foot)*(1-Math.exp(-dt*(s.still?6:8)))
+   }
+   s.dip=s.land*(1-s.air);
+   return s
+  }
   // A high saddle can leave a short rider just out of reach. Lean from
   // the hips and settle toward the bars without lengthening any limbs.
   // Saved legacy characters keep their original fitting.
@@ -453,14 +488,16 @@ export function actions(v,r,group){
    };
    // Slide slightly forward on the saddle to keep a short rider's
    // outside hand on the grip through the full steering range.
-   const offset=sub(rear?local(0,.87+.106*scale.y,-.645):local(0,.827+.106*scale.y,-.153+(.057+.103*Math.abs(steer))*fit+(v.body.url==="board-fem"?.051:.004)*short716),pos('Hips'));
+   const feel=sized716?carry(cycle):null,leg716=smooth((scale.y-.80)/.14);
+   const rise=feel?.075*feel.air*leg716:0,pushed=feel?.075*feel.push+.17*feel.dip-.05*feel.air:0;
+   const offset=sub(rear?local(0,.87+.106*scale.y+rise,-.645):local(0,.827+.106*scale.y+rise,-.153+(.057+.103*Math.abs(steer))*fit+(v.body.url==="board-fem"?.051:.004)*short716),pos('Hips'));
    for(let j=0;j<v.body.n;j++){
     W[16*j+12]+=offset[0];W[16*j+13]+=offset[1];W[16*j+14]+=offset[2]
    }
    if(rear){
     // Keep the second rider clear of the rotating pedals and the driver's
     // back. Their hands and feet stay on the fixed handles and rear pegs.
-    body(.082+.054*Math.abs(lean),steer*.13,-.22*lean,-.047);
+    body(.082+pushed*.8+.054*Math.abs(lean),steer*.13,-.22*lean,-.047);
     for(const [side,g] of both){
      const foot=side+'Foot';
      const ankle=local(g*.216,.337+.108*scale.y,-.449-.072*scale.z);
@@ -475,13 +512,21 @@ export function actions(v,r,group){
     }
     return
    }
-   body(.37+.34*fit+(.09+.30*fit)*Math.abs(steer)+.063*Math.min(1,Math.abs(cycle.speed||0)/13.5),
+   body(.37+pushed+.34*fit+(.09+.30*fit)*Math.abs(steer)+.063*Math.min(1,Math.abs(cycle.speed||0)/13.5),
      steer*(sized716?1.29-.35*short716:.88),-lean*.18,-.132);
    for(const [side,g] of both){
     const foot=side+'Foot';
     const ankle=local(g*.16,.345+g*radius716*cos(phase)+.107*scale.y+tread716(side),.016+g*radius716*sin(phase)-.072*scale.z);
+    if(feel?.foot>.004&&g>0){
+     // Put the near foot down at a stop when the leg can reach the ground.
+     const rest=local(.27,.128*scale.y,-.02),far=norm(sub(rest,pos(side+'UpLeg')));
+     const long=norm(sub(pos(side+'UpLeg'),pos(side+'Leg')))+norm(sub(pos(side+'Leg'),pos(foot)));
+     const down=smooth(feel.foot)*smooth((long-far)/.012);
+     for(let i=0;i<3;i++)ankle[i]+=(rest[i]-ankle[i])*down;
+     ankle[0]+=.07*sin(Math.PI*down);feel.down=down
+    }else if(feel&&g>0)feel.down=0;
     reach(side+'UpLeg',side+'Leg',foot,ankle,[g*.182,-.08,1]);
-    direct(foot,side+'ToeBase',[.037*g,-.46,.889]);
+    direct(foot,side+'ToeBase',[.037*g,g>0&&feel?-.46-.19*feel.down:-.46,.889]);
     const bar716=.26+(sized716?(.037*steer*g-.005*Math.abs(steer))/.49:0);
     const grip=local(bar716*g*cos(steer)-.187*sin(steer),1.134,.499-bar716*g*sin(steer)-.187*cos(steer));
     const toward=unit(sub(grip,pos(side+'Arm')));
@@ -496,68 +541,176 @@ export function actions(v,r,group){
   // Anchor the pelvis in the furniture frame, independently of avatar
   // size. Inclined seats support the back and heels, upright ones the feet.
   // Use the same joint targets on remote players and instanced visitors.
-  // Upright seats share the time of the proximity interaction. First
-  // step back toward the bench, then lower the weight onto the slats.
-  function chair746(q,t){
-   if(k<.0001)return;
-   const scale=group.scale.y,weight=k,female=v.body.url==='board-fem',older=pos('Hips');
-   const seat=((q.seatHeight??.48)-group.position.y)/scale,foot=(q.footrest||0)/scale;
-   const front=q.seatHeight===.525?.122:q.seatHeight===.45?.239:q.seatHeight===.465?.308:.274;
-   const dx=(q.dx||0)/scale,dz=(q.dz||0)/scale;
-   const depth=.413,rise=female?.151:.139;
-   const edge=Math.max(0,front/scale-.135);
-   const legs=both.map(([s,g])=>{
-    const B=pos(s+'Leg'),C=pos(s+'Foot');
-    return {s,g,C,len:norm(sub(B,C))}
-   });
-   function seatAt(pad,u){
-    const x=u*dx,z=u*(dz+edge);
-    const lift=(seat+pad-older[1])*u;
+  // Shoes stay where they are placed in the world while the body walks up,
+  // turns and lowers onto a public seat. A foot that has fallen behind
+  // takes the next step, so nothing slides in any direction of travel.
+  function plant14(q){
+   const female=v.body.url==='board-fem',scale=group.scale.y;
+   const ankle=female?.142:.128;
+   const st=v.step14?.q===q?v.step14:v.step14={q,first:true,lead:-1,feet:both.map(([side,g])=>({side,g,x:0,z:0,yaw:0,h:0,p:1,fx:0,fz:0,fy:0,X:0,Z:0,Y:0,rise:0}))};
+   const c=cos(q.angle),n=sin(q.angle),cg=cos(q.gyaw),ng=sin(q.gyaw);
+   const wide=(female?.081:.088)+q.stance*.012;
+   const goal=f=>{
+    const x=f.g*wide*scale,z=-.042*scale;
+    f.X=q.gx+x*cg+z*ng;f.Z=q.gz-x*ng+z*cg;f.Y=q.gyaw+.07*f.g;
+    const turn=Math.atan2(sin(f.Y-f.yaw),cos(f.Y-f.yaw));
+    f.turn=turn;f.off=Math.hypot(f.X-f.x,f.Z-f.z);return f.off+.17*Math.abs(turn)
+   };
+   if(st.first){
+    st.first=false;
+    for(const f of st.feet){
+     if(q.still){goal(f);f.x=f.X;f.z=f.Z;f.yaw=f.Y}
+     else{
+      const at=pos(f.side+'Foot'),toe=sub(pos(f.side+'ToeBase'),at),x=at[0]*scale,z=at[2]*scale;
+      f.x=q.rx+x*c+z*n;f.z=q.rz-x*n+z*c;f.h=Math.max(0,at[1]-ankle);
+      f.yaw=q.angle+Math.atan2(toe[0],toe[2])
+     }
+    }
+   }
+   let most=0;
+   if(!q.still){
+    const [one,two]=st.feet;
+    for(const f of st.feet)f.need=goal(f);
+    const time=Math.abs(one.turn+two.turn)>.9?.24:.3;
+    const busy=one.p<1||two.p<1;
+    if(!busy){
+     const spin=one.turn+two.turn;
+     // Lead a turn with the inside foot so the shins never cross.
+     let f=Math.abs(one.turn-two.turn)<.2&&Math.abs(spin)>.5?(spin>0===one.g>0?one:two):one.need>two.need?one:two;
+     if(f.need<(q.stance?.03:.012))f=null;
+     if(f){f.p=0;f.fx=f.x;f.fz=f.z;f.fy=f.yaw;f.rise=f.h;f.tall=Math.min(.085,.012+.2*f.off+.02*Math.abs(f.turn));f.tx=f.X;f.tz=f.Z;f.ty=f.Y}
+    }
+    for(const f of st.feet){
+     if(f.p>=1){f.h*=Math.exp(-18*step14);continue}
+     f.p=Math.min(1,f.p+step14/time);
+     const w=smooth(f.p);
+     // Follow a moving destination early in the swing, never at the end.
+     const m=(1-Math.exp(-16*step14))*(1-f.p);
+     f.tx+=(f.X-f.tx)*m;f.tz+=(f.Z-f.tz)*m;f.ty+=Math.atan2(sin(f.Y-f.ty),cos(f.Y-f.ty))*m;
+     f.x=f.fx+(f.tx-f.fx)*w;f.z=f.fz+(f.tz-f.fz)*w;
+     f.yaw=f.fy+Math.atan2(sin(f.ty-f.fy),cos(f.ty-f.fy))*w;
+     f.h=f.rise*(1-w)+f.tall*sin(Math.PI*f.p)
+    }
+    for(const f of st.feet)most=Math.max(most,f.p<1?1:goal(f)+f.h)
+   }
+   q.settled=most<(q.stance?.05:.018);
+   for(const f of st.feet){
+    const x=(f.x-q.rx)/scale,z=(f.z-q.rz)/scale,r=f.yaw-q.angle;
+    f.at=[x*c-z*n,ankle+f.h/scale,x*n+z*c];
+    const pitch=f.p<1?.45*sin(Math.PI*f.p)*Math.min(1,f.tall/.07):0;
+    f.dir=[.116*sin(r),(female?-.106:-.091)-.116*pitch,.116*cos(r)]
+   }
+   return st.feet
+  }
+  function seat14(q){
+   const scale=group.scale.y,weight=k,female=v.body.url==='board-fem',L=q.lie;
+   const feet=plant14(q),t=v.life;
+   const seat=(q.seatHeight-group.position.y)/scale,edge=Math.max(0,q.front/scale-.2);
+   const c=cos(q.angle),n=sin(q.angle),cf=cos(q.final),nf=sin(q.final);
+   // A point measured from the hips on the finished seat, in this frame.
+   const rest=(x,y,z)=>{
+    const X=(q.hx-q.rx)/scale+x*cf+z*nf,Z=(q.hz-q.rz)/scale-x*nf+z*cf;
+    return [X*c-Z*n,y,X*n+Z*c]
+   };
+   const over=smooth(L/.82),back=q.recline?smooth((L-.24)/.76):0;
+   // Sitting on the edge leaves the hips forward of the seat anchor.
+   const deep=edge*(q.side?1-over:1);
+   const start=pos('Hips');
+   if(weight<.0001){
+    // Standing. Soften the knees just enough for both shoes to reach.
+    let drop=.012;
+    for(let j=0;j<v.body.n;j++){W[16*j+12]+=q.ox/scale;W[16*j+14]+=q.oz/scale}
+    for(const f of feet){
+     const hip=pos(f.side+'UpLeg'),leg=norm(sub(hip,pos(f.side+'Leg')))+norm(sub(pos(f.side+'Leg'),pos(f.side+'Foot')));
+     const away=Math.hypot(f.at[0]-hip[0],f.at[2]-hip[2]),high=Math.sqrt(Math.max(.01,leg*leg*.985-away*away));
+     drop=Math.max(drop,hip[1]-f.at[1]-high)
+    }
+    const st=v.step14;st.drop=st.drop==null?.004:st.drop+(Math.min(.075,drop)-st.drop)*(1-Math.exp(-16*step14));
+    k=1;
+    for(let j=0;j<v.body.n;j++)W[16*j+13]-=st.drop;
+    for(const f of feet){
+     reach(f.side+'UpLeg',f.side+'Leg',f.side+'Foot',f.at,[f.g*.12+.5*sin(Math.atan2(f.dir[0],f.dir[2])),.1,1]);
+     direct(f.side+'Foot',f.side+'ToeBase',f.dir)
+    }
+    const swing=(feet[0].at[2]-feet[1].at[2])*.62;
+    for(const f of feet)rot(f.side+'Arm',X,(f===feet[0]?1:-1)*Math.max(-.3,Math.min(.3,swing)));
+    k=weight;return
+   }
+   const legs=both.map(([s])=>norm(sub(pos(s+'Leg'),pos(s+'Foot'))));
+   function settle(pad,u,lie){
+    // The hips lead backward, then the weight comes down.
+    const w=1-(1-u)*(1-u),lift=(seat+pad+(.124-pad)*lie*(q.recline?1:0)-start[1])*u;
+    const x=q.ox/scale*(1-w)+w*(q.dx/scale),z=q.oz/scale*(1-w)+w*(q.dz/scale+deep);
     for(let j=0;j<v.body.n;j++){
      W[16*j+12]+=x;W[16*j+13]+=lift;W[16*j+14]+=z
     }
-    for(const {s,g,C,len}of legs){
-     // Keep reachable shoes planted. On taller benches the shorter
-     // legs swing clear with the toes pointing slightly downward.
-     const y=Math.max(foot+rise,seat+.038-len+.85*(pad-.225));
-     const gap=y-foot-rise,dip=.45*smooth(gap/.184);
-     const footZ=dz+edge+depth+.013*g;
-     const w=smooth((u-(g>0?.22:0))/.76);
-     const arc=Math.sin(w*Math.PI)*Math.min(.08,Math.hypot(footZ-C[2],dx)*.27);
-     const qx=C[0]+(dx+.138*g-C[0])*w;
-     const qz=C[2]+(footZ-C[2])*w;
-     const qy=C[1]+(foot+rise-C[1])*w+gap*smooth((u-.62)/.38)+arc;
+   }
+   function limbs(pad,u){
+    for(let i=0;i<2;i++){
+     const f=feet.find(o=>o.side===both[i][0]),{side,g}=f;
+     // On a tall seat the heels lift with the toes still touching, and
+     // shorter legs hang clear.
+     const gap=Math.max(0,seat+.022-legs[i]+.85*(pad-.225)-f.at[1]);
+     const hang=gap*smooth((u-.58)/.42),base=female?.106:.091,down=Math.min(.84,(base+gap)/Math.hypot(base,.116));
+     const dip=Math.max(0,down/Math.sqrt(1-down*down)-base/.116)*smooth((u-.58)/.42);
+     let at=[f.at[0],f.at[1]+hang,f.at[2]],dir=[f.dir[0]/.116,f.dir[1]/.116-dip,f.dir[2]/.116],pole=[g*.1,.32,1];
+     if(L){
+      const lead=g===-q.side,w=smooth(lead?L/.78:(L-.2)/.8);
+      if(q.recline){
+       const end=rest(.128*g,seat+.098,.836+.023*g),high=smooth(Math.min(1,w*1.75));
+       at=[at[0]+(end[0]-at[0])*w,at[1]+(end[1]-at[1])*high+.13*sin(Math.PI*w),at[2]+(end[2]-at[2])*w];
+       dir=plus(mul(dir,1-w),mul([g*.104,.88,.536],w));pole=[g*.104,.32+.68*w,1-.84*w]
+      }else{
+       const end=rest(.1*g,f.at[1]+gap,.385);
+       at=[at[0]+(end[0]-at[0])*w,at[1]+.10*sin(Math.PI*w),at[2]+(end[2]-at[2])*w];
+       dir=plus(mul(dir,1-w),mul([g*.1,(female?-.91:-.79)-dip,1],w))
+      }
+     }
      k=1;
-     reach(s+'UpLeg',s+'Leg',s+'Foot',[qx,qy,qz],[g*.075,.32,1]);
-     k=smooth(u*5);
-     direct(s+'Foot',s+'ToeBase',[.077*g,-.48-dip*smooth((u-.62)/.38),.846]);
+     reach(side+'UpLeg',side+'Leg',side+'Foot',at,pole);
+     direct(side+'Foot',side+'ToeBase',dir);
      k=weight
     }
    }
    // Set the support from the worn surface once per seat or refit.
    const fit=v.contact,version=v.bench.p.version;
    if(!fit||fit.q!==q||fit.scale!==scale||fit.version!==version||Math.abs(fit.height-seat)>.002){
-    const before=W.slice();
+    const before=W.slice(),lie=L;
     let pad=.225,knees;
     for(let pass=0;pass<3;pass++){
-     seatAt(pad,1);
-     if(pass===2)knees=legs.map(({s})=>({at:pos(s+'Leg'),high:.061}));
-     pad+=v.bench.measure(seat,dz,front/scale,knees);
+     settle(pad,1,0);limbs(pad,1);
+     if(pass===2)knees=both.map(([s])=>({at:pos(s+'Leg'),high:.061}));
+     pad+=v.bench.measure(seat,q.dz/scale+deep-edge,q.front/scale,knees);
      W.set(before)
     }
     v.contact={q,scale,height:seat,pad,version,knees}
    }
-   seatAt(v.contact.pad,weight);
-   body(.082+.163*sin(Math.PI*weight)+.011*sin(1.46*t),.042*sin(t*.58),0,.048+.025*sin(t*1.2));
-   for(const {s,g}of legs){
-    const wave=q.cheer18?smooth(q.cheer18)*(.82+.18*sin(8.7*t+g)):0;
-    const knee=pos(s+'Leg'),support=v.contact.knees[g>0?1:0].high;
-    const from=knee[1]+support+(female?.073:.061)+(female?.005:.009)*smooth((scale-1)/.10);
-    arm(s,[knee[0]+(.039+.17*wave)*g,from+wave*1.29,knee[2]-.135-.194*wave],[-.23*g,-.141+wave*1.5,1-.85*wave],.23+wave*.48,[-g,0,-.26])
+   settle(v.contact.pad,weight,back);
+   if(back)rot('Hips',X,-.807*back);
+   limbs(v.contact.pad,weight);
+   const bend=sin(Math.PI*weight),breath=.011*sin(1.46*t);
+   const look=(1-.5*back)*(.23*smooth((sin(t*.41)-.35)/.5)-.2*smooth((sin(t*.33+2.1)-.45)/.5));
+   body((.082-.048*back)+.62*bend+breath,.042*sin(t*.58)*(1-back),0,.048+.063*back+.025*sin(t*1.2)-.12*bend);
+   rot('Neck',Y,look*(1-bend));
+   const deck14=pos('Hips');
+   for(let i=0;i<2;i++){
+    const [s,g]=both[i],knee=pos(s+'Leg'),support=v.contact.knees[i].high;
+    const from=knee[1]+support+(female?.052:.05)+(female?.005:.009)*smooth((scale-1)/.10);
+    // Rest the hands along the thighs at whatever angle those have.
+    const hip=pos(s+'UpLeg'),slope=Math.max(-.5,Math.min(.5,(knee[1]-hip[1])/Math.max(.1,knee[2]-hip[2])));
+    let hand=[knee[0]+.039*g,from-.09*slope,knee[2]-.135],aim=[-.23*g,-.10+slope,1],curl=.23;
+    if(L&&q.recline){
+     // Push off the cushion beside the hips while the legs swing over.
+     const w=smooth(L/.34),side=[deck14[0]+g*.264,seat+.158,deck14[2]+.098+g*.037];
+     hand[1]=Math.min(hand[1],deck14[1]+.12);
+     hand=[hand[0]+(side[0]-hand[0])*w,hand[1]+(side[1]-hand[1])*w+.06*sin(Math.PI*w),hand[2]+(side[2]-hand[2])*w];
+     aim=[-.23*g*(1-w),(-.10+slope)*(1-w)-.21*w,1];curl=.23-.1*w
+    }
+    arm(s,hand,aim,curl,[-g,0,-.26*(1-back)])
    }
   }
   function restOnSeat(q,t){
-   if(v.body.island709&&v.bench&&Number.isFinite(q.amount)&&q===group.userData.bench&&!q.recline)return chair746(q,t);
+   if(q.v14&&v.bench&&q===group.userData.bench)return seat14(q);
    const scale=group.scale,rest=q.recline;
    const x=k*(q.dx||0)/scale.x,z=k*(q.dz||0)/scale.z;
    const base=((q.seatHeight??.48)-group.position.y)/scale.y;
@@ -613,12 +766,12 @@ export function actions(v,r,group){
     const flail=smooth(age/.08)*(1-smooth((age-.34)/.39));
     const tuck=smooth((age-.83)/.74)*(1-smooth((age-1.94)/.76));
     const brace=smooth((age-1.10)/.46)*(1-smooth((age-1.93)/.49));
-    k=smooth(age/.065)*(1-smooth((age-2.66)/.23));
+    k=smooth(age/(v.body.island709?.13:.065))*(1-smooth((age-2.66)/.23));
     body(.36*tuck-.18*flail,.17*nudge25.side*flail,-.22*nudge25.side*flail,-.12);
     for(const [side,sign] of both){
      const f=pos(side+'Foot');
      const beat=flail*Math.max(0,sin(age*18+(sign>0?Math.PI:0)));
-     reach(side+'UpLeg',side+'Leg',side+'Foot',[f[0]+.08*sign*tuck,f[1]+.17*beat+.24*tuck,f[2]+.28*beat+.31*tuck],[sign*.10,.13,1]);
+     reach(side+'UpLeg',side+'Leg',side+'Foot',[f[0]+.08*sign*tuck,f[1]+.17*beat+.24*tuck*(v.body.island709?1-rise:1),f[2]+.28*beat+.31*tuck],[sign*.10,.13,1]);
      arm(side,[sign*(.34+.34*flail+.24*onDeck-.25*tuck),1.15+.42*flail,-.06+.32*tuck],[sign*.16,.41,1],.10)
     }
     const hip=pos('Hips'),axis=[nudge25.forward,0,-nudge25.side];
@@ -632,6 +785,20 @@ export function actions(v,r,group){
      for(const [side,sign] of both){
       reach(side+'UpLeg',side+'Leg',side+'Foot',[sign*.13,.112,.29+.18*sign*nudge25.side],[sign*.16,.39,1]);
       arm(side,[sign*.34,.12,.39],[-sign*.12,.10,1],.06)
+     }
+    }
+    if(v.body.island709){
+     // Heels rest on the boards. A flat shoe needs more room below the
+     // ankle than one lying on its heel with the toes up.
+     k=1;
+     for(const [side] of both){
+      const p=pos(side+'Foot'),toe=sub(pos(side+'ToeBase'),p);
+      const low=.132-.036*smooth((toe[1]+.07)/.14);
+      if(p[1]>=low&&p[1]+toe[1]>=.05)continue;
+      p[1]=Math.max(p[1],low);toe[1]=Math.max(toe[1],.058-p[1]);
+      const knee=sub(pos(side+'Leg'),pos(side+'UpLeg'));
+      reach(side+'UpLeg',side+'Leg',side+'Foot',p,plus(knee,[0,.5,.15]));
+      direct(side+'Foot',side+'ToeBase',toe)
      }
     }
     return
@@ -660,7 +827,28 @@ export function actions(v,r,group){
       reach(side+'UpLeg',side+'Leg',side+'Foot',[f[0]+.07*sign,f[1]+(sign>0?.21:.10)*tuck,f[2]+.27*sign*tuck],[sign*.2,.10,1]);
      }
     }
+    const soles=v.body.island709&&!nudge25.counter&&!moving&&both.map(([side])=>[side+'Foot',pos(side+'Foot'),sub(pos(side+'ToeBase'),pos(side+'Foot'))]);
     for(let i=0;i<v.body.n;i++)W[16*i+14]+=.143*strike;
+    if(soles){
+     // Step into it. The left foot leads and takes the weight, the right
+     // one drives from where it stands. Neither slides with the hips.
+     const step=smooth(age/.20),back=smooth((age-.43)/.23),lead=step*(1-back);
+     const off=Math.sin(Math.PI*step)+Math.sin(Math.PI*back);
+     k=1;
+     for(const [foot,p,toe] of soles){
+      const front=foot[0]==='L',side=front?'Left':'Right';
+      for(let i=0;front&&i<3;i++)p[i]+=[.01,.045*off,.17*lead][i];
+      reach(side+'UpLeg',side+'Leg',foot,p,[front?.12:-.18,0,1]);
+      direct(foot,side+'ToeBase',toe)
+     }
+    }
+    if(v.body.island709){
+     // Fade whole poses in and out on this rig, never single joints. A
+     // half-weighted solve folded the elbow through the shoulder. Chamber
+     // the fist beside the ribs with the elbow behind it, then drive it out.
+     k=1;
+     arm('Right',[-.34+.18*strike+nudge25.side*.53*strike,1.25-.12*wind+.088*strike,.21-.16*wind+.72*strike],[-.03,.01,.8],.98,X,null,[-.4,-.2,-1])
+    }else
     arm('Right',[-.34+.18*strike+nudge25.side*.53*strike,1.27+.068*strike,.19-.44*wind+.74*strike],[-.03,.01,.8],.98,X);
     arm('Left',[.245,1.16+.17*wind,.29+.067*strike],[.06,.72,.51],.63);
     if(nudge25.water)for(let i=0;i<v.body.n;i++)W[16*i+13]-=.72;
@@ -770,20 +958,41 @@ export function actions(v,r,group){
    // Set the leading foot on the outer sponson, bring the far leg
    // over the tube and move both palms onto their actual handles.
    if(mount.transfer?.phase>0){
-    const {phase:a,step,walk,rise,dir,out}=mount.transfer;
-    const gait=walk*5*Math.PI,s=dir*(out?-1:1),loaded=1-a;
-    const seat=local(0,.68,0);
-    const shift=sub(seat,pos('Hips'));
-    for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=loaded*shift[j];
-    body(.225*loaded+.21*rise+.097*step,step*.094*sin(gait),-.14*s*rise,-.11*loaded);
+    const {phase:a,step,walk,rise,dir,out,flank,turn:yaw,height}=mount.transfer;
+    const s=dir*(out?-1:1),u=1-a,fem=v.body.url==='board-fem';
+    const between=(p,q)=>smooth((u-p)/(q-p)),blend=(p,q,w)=>plus(p,mul(sub(q,p),w));
+    // Work on the craft. The avatar pivot slides alongside it, so bring
+    // each contact on the vinyl back into the pivot's own frame.
+    const cs=cos(yaw),sn=sin(yaw),side0=(out?-1:1)*flank;
+    const craft=(x,y,z)=>local((x-side0)*cs-z*sn,y-height,z*cs+(x-side0)*sn);
+    const sole=.322+(fem?.134:.129)*sc.y,near=between(.02,.34),far=between(.42,.93);
+    // Stand on the near float before the weight goes across the saddle.
+    const hip=pos('Hips'),stand=plus(hip,[0,-.03*near,0]);
+    const crest=craft(s*(.52-.30*between(.38,.72)),sole+(fem?.70:.74)*sc.y,-.03);
+    const over=blend(blend(stand,crest,between(.10,.50)),craft(0,.68,0),between(.52,1));
+    const shift=sub(over,hip);
+    for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=shift[j];
+    // A waist-deep walk, five short strides for each two metres.
+    const gait=walk*8*Math.PI,lean=sin(Math.PI*between(.05,.98));
+    body(.225*u+.30*lean+.097*step,step*.094*sin(gait)-.10*s*lean,-.10*s*sin(Math.PI*far),-.11*u-.16*lean);
     for(const [side,g] of both){
-     const swing=g*sin(gait)*step,over=g!==s;
-     const ankle=local(g*(.15*a+.455*loaded)+s*(over?.23:-.03)*rise,
-      .40*loaded+.12*a+rise*(over?.43:.17)+.17*step*Math.max(0,g*cos(gait)),.17*loaded+.26*swing);
-     reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,[g*.34,.53,1]);
-     direct(side+'Foot',side+'ToeBase',[g*.12,-.26*a-.055,1]);
-     const grip=local(g*(.175+.103*a)-.28*s*rise,.80+.12*a+.092*rise,.445*loaded-.22*swing+.13*rise);
-     arm(side,grip,[.08*g,-.5-.46*a,.87*loaded],1.33*loaded,X)
+     const trail=g!==s,w=trail?far:near,foot=side+'Foot',arc=sin(Math.PI*w);
+     const swing=g*sin(gait)*step;
+     const down=plus(pos(foot),mul(shift,-1));
+     const start=[down[0],down[1]+.15*step*Math.max(0,g*cos(gait)),down[2]+.31*swing];
+     const target=blend(start,craft(g*.455,sole,.17),w);
+     const lift=trail?.52*arc:.24*arc;
+     const ankle=plus(target,[0,lift/sc.y,(trail?-.10:.04)*arc]);
+     reach(side+'UpLeg',side+'Leg',foot,ankle,[g*(.34+.5*arc),.53*w,1]);
+     direct(foot,side+'ToeBase',[g*.12,-flat23,1]);
+     // The near hand takes its handle first and guides the climb.
+     const hold=between(trail?.16:.05,trail?.42:.28);
+     const free=plus(pos(side+'Arm'),[g*.10,-.50,.07-.22*swing]);
+     const grip=craft(g*.175,.80,.445);
+     const bar=unit([.08*g,-.35-.65*(1-hold),.96*hold+.05]),thumb=unit([-g*hold,0,1-hold]);
+     const wrist=blend(free,sub(grip,mul(bar,.092/sc.y)),hold);
+     arm(side,wrist,bar,.75+.58*hold,thumb);
+     if(hold)arm(side,plus(wrist,mul(sub(grip,palm(side)),hold)),bar,.75+.58*hold,thumb)
     }
    }else if(mount.boatStep?.ladder){
     const L=mount.boatStep.ladder,{age,hardware:h}=L;
@@ -872,13 +1081,16 @@ export function actions(v,r,group){
     // hips and shoulders absorb a crossing. Both seats use the same rig.
     const driver=!!mount.tubeDrive,air=smooth((mount.air||0)/1.25);
     const lean=Math.max(-.21,Math.min(.21,(mount.bank||0)*.75));
-    const seat=local(0,driver?.53:.68,0),shift=sub(seat,pos('Hips'));
+    // Unload the saddle over a crest and fold into the landing. The chest
+    // takes the chop while the grips and both soles stay on the vinyl.
+    const land=mount.impact||0,chop=driver?0:(mount.lift||0)*(1-air)*(.022*sin(7.3*(mount.age||0))+.014*sin(11.9*(mount.age||0)));
+    const seat=local(0,driver?.53:.68+.055*air,0),shift=sub(seat,pos('Hips'));
     for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=shift[j];
-    body(driver?.067:.225-.09*air,.04*lean,-lean,driver?-.025:-.11-.07*air);
+    body(driver?.067:.225+.17*smooth((.84-sc.y)/.18)-.05*air+.19*land+chop,.04*lean,-lean,driver?-.025:-.11-.07*air-.10*land-chop);
     for(const [side,g] of both){
-     const ankle=driver?local(g*.16,.13,.42):local(g*.455,.400+air*.05,.17);
+     const ankle=driver?local(g*.16,.13,.42):local(g*.455,.322+(v.body.url==='board-fem'?.134:.129)*sc.y+air*.03,.17);
      reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,driver?[g*.22,.85,1]:[g*.34,.53,1]);
-     direct(side+'Foot',side+'ToeBase',[g*.12,driver?-.12:-.055,1]);
+     direct(side+'Foot',side+'ToeBase',[g*.12,driver?-.12:-flat23,1]);
      const wheel=driver&&mount.wheel23!==false;
      const grip=driver?local(g*(wheel?.189:.18),.841,wheel?.426:.43):local(g*.175,.80,.445);
      grasp684(side,grip,[.08*g,-.35,.96],wheel?Y:[-g,0,0],1.33)
@@ -931,7 +1143,8 @@ export function actions(v,r,group){
        direct(foot,side+'ToeBase',[.10*g,-.39-.17*hop,1])
       }
       const armTip=local(g*(.336-.052*release+.36*hop),1.533-.641*release+.37*hop,.155*(1-release)+.23*hop-.22*swing-.16*brace);
-      arm(side,armTip,[.19*g,.56-1.4*release,.85-.51*release],1.35*(1-release))
+      // Keep the elbows behind the hands as they drop, swing out and settle.
+      arm(side,armTip,[.19*g,.56-1.4*release,.85-.51*release],1.35*(1-release),null,null,[.62*g,-.30-.7*(1-release),-1])
      }
      return
     }
@@ -1111,6 +1324,44 @@ export function actions(v,r,group){
    return
   }
   if(climbing){
+   const rail=group.userData.ladder23;
+   if(rail){
+    // Hand over hand. A hand and the opposite foot hold their rungs while
+    // the body rises past, then reach two rungs up. Heights are measured
+    // from the feet, so the grips stay on the steel at any body size.
+    const sc=group.scale.y,{top,along,y,h}=rail,face=along-.20,rung=.32;
+    const inland=smooth((.45-along)/.42),aboard=smooth((.1-along)/.9),step=y/(2*rung);
+    const first=((h-.16)%rung+rung)%rung,snap=q=>first+rung*Math.round((q-first)/rung);
+    k=1;body((.20-.10*aboard)*(1-aboard)+.05,.05*sin(step*Math.PI*2)*(1-inland),0,-.17*(1-inland));
+    const hold=(offset,reachUp)=>{
+     const q=step+offset,n=Math.floor(q),move=smooth((q-n-.48)/.52);
+     return [2*rung*(n-offset+move)+snap(reachUp),sin(Math.PI*move)]
+    };
+    for(const [side,g] of both){
+     const lead=g>0?0:.5;
+     let [grip,open]=hold(lead,1.42*sc);
+     // Past the last rung both hands take the returned side rails.
+     const high=smooth((grip-h+.16)/.5);
+     grip=Math.min(grip,h+.46);
+     const out=smooth((.02-along)/.38),shoulder=pos(side+'Arm');
+     const free=plus(shoulder,[g*.10,-.50,.05]);
+     const bar=[g*(.20+.27*high)/sc,(grip-y)/sc,(face-.10*open)/sc];
+     const palmTo=plus(mul(bar,1-out),mul(free,out));
+     const hand=unit([-.10*g*high,.42*(1-out)-out,1-out]);
+     const thumb=unit([-g*(1-high)*(1-out),high*(1-out),out]);
+     arm(side,sub(palmTo,mul(hand,.088/sc)),hand,1.36*(1-out),thumb,null,[g*.85,-1,-.5]);
+     const [tread,lift]=hold(lead+.5,.36);
+     const ankle=pos(side+'Foot'),rest=ankle[1];
+     const low=Math.min(tread,h-.16),onRung=[g*.13/sc,(low-y)/sc+rest+.04/sc,(face-.115-.11*lift)/sc];
+     // Step across the lip one foot at a time.
+     const cross=smooth(((g>0?.34:.02)-along)/.62),arc=sin(Math.PI*cross);
+     const deck=[g*.105,Math.max(0,top)/sc+rest+(.13*arc)/sc,(.16*arc)/sc];
+     const foot=plus(mul(onRung,1-cross),mul(deck,cross));
+     reach(side+'UpLeg',side+'Leg',side+'Foot',foot,[g*.30,.10,1]);
+     direct(side+'Foot',side+'ToeBase',[g*.08,-flat23*.9,.9])
+    }
+    return
+   }
    // Grab high, draw one knee in as the arms pull, plant and stand.
    const t=climbing,pull=smooth((t-.13)/.54),step=sin(Math.PI*t);
    k=smooth(t/.11)*smooth((1-t)/.22);
@@ -1364,7 +1615,7 @@ export function actions(v,r,group){
    if(surfStage==='surfboard'){
     const ride=group.userData.lessonTransfer||group.userData.ride518;
     const h=ride?.hand61||0;
-    if(h>=.97){holdRail();return}
+    if(h>=.97){k=1-smooth(ride.stow||0);if(k)holdRail();return}
     const bank=ride?.bank||0,drive=Math.min(1,Math.abs(ride?.speed??speed)/4.4);
     const upright=v.boardUpright651,paddle=1-upright;
     // Load the rear leg on the rail, compress into the bottom turn, then
@@ -1378,7 +1629,7 @@ export function actions(v,r,group){
     const off=smooth((h-.31)/.33),reachDown=sin(Math.PI*smooth((h-.43)/.53));
     const shift=sin(Math.PI*off),tuckArm=smooth((h-.33)/.32),weight=1-smooth((h-.84)/.13);
     const duck=ride?.duck30||0;
-    const drop=(.11+.28*duck+.044*drive+.013*pulse+.212*flex+.144*tuck)*upright*(1-off)+.268*reachDown;
+    const drop=(.145+.28*duck+.044*drive+.013*pulse+.212*flex+.144*tuck)*upright*(1-off)+.268*reachDown;
     const feet=both.map(([side])=>pos(side+'Foot')[1]);
     for(let i=0;i<v.body.n;i++){
      W[16*i+13]-=drop;
@@ -1388,7 +1639,7 @@ export function actions(v,r,group){
     rot('Hips',Y,(-1.04+.14*steer)*upright*(1-off));
     const sit=(group.userData.straddle651||0)*paddle,flat=paddle-sit;
     const roll65=.114*sin(2*Math.PI*(ride?.stroke65||0))*(ride?.effort65||0)*flat;
-    const balanceWeight=upright*(1-off);
+    const balanceWeight=upright*(1-off),tumble=group.userData.tumble653||0;
     body((.228+.27*duck+.2*flex+.12*tuck)*balanceWeight-.205*flat+(.11+.018*pulse)*sit+.54*reachDown,
      (.54+.12*steer+.037*pulse)*balanceWeight+roll65+.046*sin(surfTime*1.34)*sit-.34*reachDown,
      (.13+.25*roll-.38*bank)*balanceWeight+.31*reachDown,-.044-.97*flat+.15*reachDown);
@@ -1399,21 +1650,39 @@ export function actions(v,r,group){
      if(h>.31){
       const u=smooth((h-(front?.31:.45))/.195),arc=sin(Math.PI*u);
       const x=(front?.039:.068)*(1-u)+g*.125*u+(front?.195:.092)*arc;
-      const z=(.045+(front?.266:-.31)*group.scale.y)*(1-u)+g*.06*u;
+      const z=(.045+(front?.30:-.34)*group.scale.y)*(1-u)+g*.06*u;
       const y=feet[+front]+(.195*arc+.105*(off-u))/group.scale.y;
       reach(side+'UpLeg',side+'Leg',side+'Foot',[x/group.scale.x,y,z/group.scale.z],
        [g*.21-.89*(1-u),.12,.97*u+(front?.83:-.44)*(1-u)]);
-      direct(side+'Foot',side+'ToeBase',[-.8*(1-u)+g*.065*u,-.46,.86*u+(front?.56:.06)*(1-u)])
-     }else if(upright>.03)popLeg(side,front,upright,feet[+front]);
-     else boardLeg(side,g,sit,pulse);
-     const reachArm=front?.098:-.50;
+      direct(side+'Foot',side+'ToeBase',[-.8*(1-u)+g*.065*u,-flat23*(front?.98-.12*u:.80+.06*u),.86*u+(front?.56:.06)*(1-u)])
+     }else{
+      if(upright<.2)boardLeg(side,g,sit,pulse);
+      if(upright>.001){
+       k=weight*smooth(upright/.2)*(1-smooth((group.userData.adrift653||0)/.7));
+       popLeg(side,front,upright,feet[+front]);k=weight
+      }
+     }
+     const reachArm=front?.098:-.42;
      const balance=[reachArm-.34*steer+.072*g*pulse,
-      (front?1.09:.94)-.13*flex+.058*g*pulse+(.35*roll+.15*steer)*g,
-      (front?.635:-.51)+.07*steer-.055*g*edge];
+      (front?1.09:1.01)-.13*flex+.058*g*pulse+(.24*roll+.11*steer)*g,
+      (front?.60:-.43)+.07*steer-.055*g*edge];
      paddleArm65(side,g,ride,upright,balance);
      if(tuckArm&&front){
       k=tuckArm*weight;arm('Left',[.25+.22*reachDown,.99+.08*reachDown,.11+.22*reachDown],[.06,-.9,.25]);k=1
      }
+    }
+    if(tumble){
+     // Arms and legs go their own way in the white water.
+     k=tumble;
+     for(const [side,g] of both){
+      const churn=sin(5.1*surfTime+g*1.1),kick=sin(6.4*surfTime-g*.9);
+      arm(side,[g*(.52+.07*churn),1.50+.16*kick,.10+.15*g*churn],[.5*g,.7,.35],.2);
+      k=group.userData.adrift653||0;
+      direct(side+'UpLeg',side+'Leg',[g*.24,-.82,.52+.34*g*kick]);
+      direct(side+'Leg',side+'Foot',[g*.08,-.80,-.55+.28*g*churn]);
+      direct(side+'Foot',side+'ToeBase',[g*.12,-.92,.35]);k=tumble
+     }
+     rot('Neck',X,.2);k=1
     }
     if(tuckArm){
      k=tuckArm;
@@ -1427,7 +1696,8 @@ export function actions(v,r,group){
     const pace=Math.min(1,Math.abs(ride?.speed||0)/10);
     const lift=jet?ride?.stand||0:0,weight=jet?ride?.weight||0:0;
     // Rise on the pegs, with the knees still soft and hands on the bars.
-    const leg=group.scale.y,seat=(jet?.766:.826)+lift*Math.min(.284,Math.max(.157,.886*leg-.59));
+    const feel=sized716?carry(ride):null,hop=feel&&!jet?feel.air*smooth((group.scale.y-.72)/.2):0;
+    const leg=group.scale.y,seat=(jet?.766:.826)+.10*hop+lift*Math.min(.284,Math.max(.157,.886*leg-.59));
     // Small builds sit a little closer to the tank. Shift weight forward
     // before the outside grip sweeps away from the shoulder in a turn.
     const fit=smooth((1.12-(v.cfg?.h||1))/.315);
@@ -1442,7 +1712,7 @@ export function actions(v,r,group){
      W[16*i+14]+=.025+.025*pace+.109*fit+.031*turn+.032*turn*fit*fit*(1-pace)+(.083*lift+.066*weight+closer716)/leg
     }
     const duck=group.userData.under516||0;
-    const poseTuck=rear?.082+.08*pace:.242+.101*pace+(ride?.compression||0)*.4+.126*fit+.104*turn+.134*weight+.067*lift+closer716*1.29;
+    const poseTuck=rear?.082+.08*pace:.242+.101*pace+(ride?.compression||0)*.4+.126*fit+.104*turn+.134*weight+.067*lift+closer716*1.29+(feel?.085*feel.push+(jet?.12:.10)*feel.dip+.04*hop:0);
     const tuck=poseTuck+duck*(.77-poseTuck);
     // On a remote avatar, interpolation can advance between the
     // skeleton update and the visual update. Latch this frame's yaw.
@@ -1711,6 +1981,7 @@ export function actions(v,r,group){
      restOnSeat(group.userData.bench,t);
      break
     }
+    if(v.body.island709)break;
     crouch(.815*k,0,k*.8);
     body(.12,0,.03,.11+.036*sin(t*2));
     for(const [s,g] of both)arm(s,[.251*g,.424,.353],[-.38*g,-.172,1]);

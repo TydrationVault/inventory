@@ -33,7 +33,7 @@ export function sail25(env,dry,direction){
   dry.position.set(75,0,61.86);dry.rotation.set(0,0,0);
   ship.foam25.visible=false
  };
- let mode='',completed='',active=false,progress=0,started,shown=false,wet=false;
+ let startYaw=0,mode='',completed='',active=false,progress=0,started,shown=false,wet=false;
  const frame=new T.Group(),wheel=ship&&helm25(ship,frame);
  // The top block turns the free run down beside the mast. Tracers on
  // the line move by the same distance as the head of the folded cloth.
@@ -66,6 +66,11 @@ export function sail25(env,dry,direction){
   frame.position.set(x,y,z);ship.localToWorld(frame.position);
   frame.rotation.set(0,dry.rotation.y+yaw,0)
  }
+ // Turn toward the boat over the same steps, both ways.
+ function face(back){
+  const d=startYaw-frame.rotation.y;
+  frame.rotation.y+=Math.atan2(sin(d),cos(d))*back
+ }
  function push(u){
   // Four pushes separate the initial weight transfer, motion down the
   // rails, the first float and the sailor stepping over the transom.
@@ -81,7 +86,7 @@ export function sail25(env,dry,direction){
   const exert=sin(8*PI*roll),height=.018+.014*exert+.136*rise;
   const reach=ease(0,.144,u);
   place(0,mix(height,.76,hop)+1.33*lift,mix(2.62+.041*exert,.981,hop));
-  frame.position.lerp(started,1-reach);
+  frame.position.lerp(started,1-reach);face(1-reach);
   if(hop>=.98)return wheel();
   return {mode:'push',effort:exert,stride,reach,hop,hands:[-1,1].map(s=>[
    s*.26,1.274-height,.499+.041*exert
@@ -98,7 +103,7 @@ export function sail25(env,dry,direction){
   run.position.y=-(4.125*pull%.47);
   // Step up on the near gunwale, beside the wheel, then back onto sand.
   place(.162,1.039,-.271);
-  frame.position.lerp(started,1-reach);
+  frame.position.lerp(started,1-reach);face(1-reach);
   frame.position.y+=1.32*lift;
   frame.position.x+=.44*lift;
   const hands=[0,.5].map((offset,i)=>{
@@ -118,7 +123,7 @@ export function sail25(env,dry,direction){
    return
   }
   if(mode!==key){
-   reset();mode=key;active=true;started=player.pivot.position.clone();
+   reset();mode=key;active=true;started=player.pivot.position.clone();startYaw=player.pivot.rotation.y;
    if(mode==='launch_sail')ship.reef25(1);
   }
   progress=completed?1:cap(job.progress);

@@ -527,7 +527,7 @@ export function waterSports673(opts){
   live.classList.toggle('sail6810',local===0);
   surface.hidden=local===0;
   get('strong').textContent=s.guest?(local===3?'InnerTube duo':'Tandem flight'):label(local);
-  lock(true);document.activeElement?.blur?.();
+  entry673.copy(player.pivot.position);lock(true);document.activeElement?.blur?.();
   if(local===3){
    relocate({...tubeBeach});
    audio.tube675?.(true,ageOf(s,Date.now()));
@@ -795,6 +795,11 @@ export function waterSports673(opts){
   }
   tour.tick(dt,flight);art.tick(dt,states)
  }
+ // Where the operator stands behind the pivoting gun, and which way.
+ function gunner14({side,target:t}){
+  const dx=t.x-2.4*side,dz=t.z-29,d=Math.hypot(dx,dz),u=d>.0001?dx/d:side,v=d>.0001?dz/d:0;
+  return {side,at:[2.4*side-.93*u,29-.93*v],yaw:Math.atan2(dx,dz)}
+ }
  function pose(a){
   const data=a.model?.group?.userData;if(!data)return;
   delete data.mount673;
@@ -802,9 +807,19 @@ export function waterSports673(opts){
    if(s.side===3&&tubing){
     data.mount673=tube.mount(tubing,a.id===s.guest);break
    }
-   data.mount673=s.side?{side:s.side}:{side:0,lift:flight.inflate,bank:flight.rider.bank,land:flight.land,leg:flight.leg};
+   data.mount673=s.side?gunner14(s):{side:0,lift:flight.inflate,bank:flight.rider.bank,land:flight.land,leg:flight.leg};
    break
   }
+ }
+ // Someone already standing by the launch walks to the mark. A booking
+ // from farther away still starts there.
+ const entry673=player.pivot.position.clone();
+ function easeIn673(p,from,yaw,age,mine){
+  if(mine)from=entry673;
+  if(!(age>=0&&age<.7)||Math.hypot(p.position.x-from.x,p.position.z-from.z)>3.6)return;
+  const u=age/.7,k=1-u*u*(3-2*u);
+  p.position.lerp(from,k);
+  p.rotation.y+=Math.atan2(Math.sin(yaw-p.rotation.y),Math.cos(yaw-p.rotation.y))*k
  }
  function place(cam,inside,radius){
   if(inside)return false;
@@ -817,20 +832,21 @@ export function waterSports673(opts){
    undo.push(()=>{p.position.copy(old);p.rotation.copy(rotation);p.visible=vis;a.spot.visible=shadow});
    p.visible=true;
    if(s.side===3){
-    tube.place(tubing,p,id===s.guest);a.spot.visible=false;
+    tube.place(tubing,p,id===s.guest);a.spot.visible=false;easeIn673(p,old,rotation.y,tubing.age,id===meId);
     if(local===3&&id===meId)tube.camera(tubing,cam,orbit,pitch)
    }else if(!s.side){
     const r=flight.rider;
     const off=id===s.id?flight.seat:-flight.seat,span=off*Math.cos(r.bank);
     p.position.set(r.x+span*Math.cos(r.yaw),r.y+off*Math.sin(r.bank),r.z-span*Math.sin(r.yaw));
-    p.rotation.set(0,r.yaw,r.bank,'YXZ');a.spot.visible=false;
+    p.rotation.set(0,r.yaw,r.bank,'YXZ');a.spot.visible=false;easeIn673(p,old,rotation.y,ageOf(s,Date.now()),id===meId);
     if(local===0&&id===meId){
      frameSail673(cam,flight,radius)
     }
    }else{
     const {side,target:t}=s,dx=t.x-2.4*side,dz=t.z-29,d=Math.hypot(dx,dz);
     const u=d>.0001?dx/d:side,v=d>.0001?dz/d:0;
-    p.position.set(2.4*side-.93*u,cannonY,29-.93*v);p.rotation.set(0,Math.atan2(dx,dz),0);
+    // Walk up to the grips first. The gun answers from the first frame.
+    if(!a.stage14||a.stage14.there){p.position.set(2.4*side-.93*u,cannonY,29-.93*v);p.rotation.set(0,Math.atan2(dx,dz),0)}
     if(local===side){
      const offset=cam.aspect<.9?.45+.3*Math.max(0,1-(d-2.6)/5):.72;
      cam.position.set(2.4*side-1.99*u-offset*v,cannonY+2.33+Math.max(0,10-d)*.345,29-1.99*v+offset*u);

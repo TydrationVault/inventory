@@ -135,7 +135,7 @@ export function activityRig(group,bones,body,base){
  // Match the rider's pelvis to the waterline while the collision pivot
  // and camera stay in world space. Both local and network actors take
  // the same path from a shore step through a dive or board transfer.
- let prone=false,standing173=false,seated=0,settling=false,boardStance=0;
+ let prone=false,standing173=false,seated=0,settling=false,boardStance=0,fallFrom=0,fallStance=0;
  const hipHeight=body==='female'?.899:.954,floorY=0;
  const curls=[];
  for(const [b,,bind] of base){
@@ -221,16 +221,31 @@ export function activityRig(group,bones,body,base){
    // rails, then play the full push-off instead of skipping straight to
    // the current stance. The board and its input stay fully responsive.
    const stance=ride?.stance??1;
-   if(!standing173||hand61||ride?.wipe)boardStance=stance;
+   // A fall has three parts: tip off the heel-side rail, tumble under,
+   // then swim back to the deck. Its clock is the wipe the peers receive.
+   const wipe=ride?.wipe||0;
+   if(!wipe||!standing173)fallFrom=0;
+   if(wipe>fallFrom){if(!fallFrom)fallStance=boardStance;fallFrom=wipe}
+   const fell=fallFrom-wipe,tip=wipe?ease(fell/.5):0,roll=wipe?ease((fell-.42)/.46):0;
+   const adrift=wipe?ease(wipe/.62):0,spill=tip*adrift;
+   group.userData.tumble653=wipe?ease(fell/.24)*adrift:0;
+   // The feet leave last, once the hips are out over the water.
+   group.userData.adrift653=wipe?ease((fell-.17)/.28)*adrift:0;
+   if(!standing173||hand61)boardStance=stance;
+   else if(wipe)boardStance=fallStance*(1-roll);
    else boardStance=sit>.11?0:Math.min(stance,boardStance+dt*1.82);
    v.boardUpright651=Math.max(ease(boardStance),ease(hand61/.29));
-   const lowBoard=1-v.boardUpright651,spill=Math.min(1,Math.max(0,Math.min((ride?.wipe||0)*3,(1.57-(ride?.wipe||0))*5)));
+   const lowBoard=1-v.boardUpright651;
    const rock=lowBoard*(1-sit)*Math.PI*.5;
    const hip=hipHeight*scale,seat=.105+.155*scale+.06*Math.sin(Math.PI*sit);
    const off=ease((hand61-.31)/.33);
    const floor=floorY+.105*(1-off)+.037*Math.sin(Math.PI*off);
-   group.rotation.set(rock,0,spill*.66);
-   group.position.set(.93*spill,mix(floor+hip,seat,lowBoard)-hip*Math.cos(rock)-.29*spill,.045*(1-off)-.15*lowBoard*sit-hip*Math.sin(rock));
+   const heel=tip*adrift*((1-roll)*-1.3*fallStance+roll*.66),lay=Math.max(lowBoard,tip);
+   const plunge=wipe?.26*Math.sin(Math.PI*Math.min(1,fell/1.05)):0;
+   group.rotation.set(rock,0,heel);
+   // Hang the body from its hips, whichever way it leans.
+   group.position.set(.93*spill+hip*Math.sin(heel),mix(floor+hip,seat,lay)-hip*Math.cos(heel)*Math.cos(rock)-.29*spill-plunge,
+    .045*(1-off)-.15*lowBoard*sit-hip*Math.cos(heel)*Math.sin(rock));
    standing173=true
   }else if(standing173){
    standing173=false;group.rotation.set(0,0,0);group.position.set(0,floorY,0);group.userData.boardBank173=0
@@ -265,8 +280,8 @@ export function activityRig(group,bones,body,base){
   // The proximity seat supplies both entry and exit progress. A seat
   // without this field (Arena) retains its own placement.
   const bench=data.bench;
-  if(stage==='kayak'||bench&&Number.isFinite(bench.amount)&&!bench.recline)v.bench??=benchProbe(group,links,W);
-  if(!bench)v.contact=null;
+  if(stage==='kayak'||bench&&Number.isFinite(bench.amount)&&(bench.v14||!bench.recline))v.bench??=benchProbe(group,links,W);
+  if(!bench)v.contact=v.step14=null;
   clearBench=hadBench&&!bench&&!busy;
   hadBench=!!bench;
   const at=bench&&Number.isFinite(bench.amount)?Math.max(0,Math.min(1,bench.amount))*.73:bench?Math.max(age||0,.76):age;
@@ -313,5 +328,5 @@ export function activityRig(group,bones,body,base){
   if(data.tidalDoll)doll.ground?.();
   return true
  }
- return {prepare,apply,gestures,dispose:()=>clearMission(group)}
+ return {prepare,apply,refresh:capture,gestures,dispose:()=>clearMission(group)}
 }

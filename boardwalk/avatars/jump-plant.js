@@ -1,9 +1,10 @@
 // Keep the contact phase advancing with world travel during takeoff and
 // recovery. The original flight, game distance and jump clock are untouched.
-export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
+export function jumpPlant(T,group,bones,sample,speeds,actions,measure,uneven=[0,0]){
  const V=()=>new T.Vector3(),Q=()=>new T.Quaternion(),smooth=T.MathUtils.smoothstep;
  const pose=()=>({point:V(),angle:Q(),toe:Q()});
  const shoes=['Left','Right'].map(side=>({side,foot:bones[side+'Foot'],toeBone:bones[side+'ToeBase'],rest:pose(),goal:pose(),from:pose(),offset:V(),...pose()}));
+ for(const s of shoes){s.hold=V();s.hop=0}
  const across=V().set(1,0,0);
  const inv=new T.Matrix4(),heading=Q(),local=Q(),point=V(),hip=V(),q=Q();
  let kind='',motion='',launch=0,travel=0,landing=0,touch=0,weight=0,lead=1,reachZ=.255,contact=false,aim=.29;
@@ -15,6 +16,7 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
   for(const s of shoes){
    const dst=s[name];
    s.foot.getWorldPosition(dst.point).applyMatrix4(inv);
+   if(name==='from')dst.point.y-=uneven[+(s===shoes[1])]/group.scale.y;
    s.foot.getWorldQuaternion(dst.angle).premultiply(local);
    dst.toe.copy(s.toeBone.quaternion)
   }
@@ -40,7 +42,17 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
      s.loaded=(s===shoes[0]?floor.leftLift:floor.rightLift)>-.005
     }
    }
-   sample('idle',time/actions.idle.duration%1,1);capture('rest')
+   sample('idle',time/actions.idle.duration%1,1);capture('rest');
+   // A standing jump can follow a stride that has only just been let go.
+   // Keep the weight-bearing shoe near its print and bring the other one
+   // down during the crouch, rather than closing both within one frame.
+   const prop=+(shoes[1].from.point.y-shoes[1].rest.point.y<shoes[0].from.point.y-shoes[0].rest.point.y);
+   for(let j=0;j<2;j++){
+    const s=shoes[j],a=s.from.point,b=s.rest.point,x=a.x-b.x,z=a.z-b.z,d=Math.hypot(x,z);
+    s.hold.copy(b);
+    if(j===prop&&a.y-b.y<.06&&d>.001){const k=Math.min(1,.16/d);s.hold.x+=x*k;s.hold.z+=z*k}
+    s.hop=a.y-b.y<.06?Math.min(.045,.35*Math.hypot(a.x-s.hold.x,a.z-s.hold.z)):0
+   }
   }
   const scale=group.scale.y;
   output.clearLeft=output.clearRight=0;
@@ -65,12 +77,14 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
   const step=distance/scale;
   if(!taking&&motion!=='idle'){
    if(step<.00001){
-    if(groundMove&&!landed&&!air?.flying&&stopping<0){
+    // Also ease the stride closed when the stick is released in the
+    // last instant of a flight or on the very frame of contact.
+    if(groundMove&&stopping<0){
      capture('from');stopping=0;
      first=+(shoes[1].from.point.y-shoes[1].rest.point.y>shoes[0].from.point.y-shoes[0].rest.point.y)
     }
     motion='idle';groundMove=false
-   }else{groundMove=!air?.flying;stopping=-1}
+   }else{groundMove=true;stopping=-1}
   }
   if(taking){
    const ground=air?.prep704>0?1:dt>0?Math.max(0,1-(air?.age||0)/dt):0;
@@ -103,6 +117,15 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
    s.angle.copy(dst.angle);s.toe.copy(dst.toe);
    if(short721)s.point.z-=touch;
    s.amount=weight
+  }
+  if(taking&&motion==='idle'){
+   const u=Math.min(1,t/.16),w=smooth(u,0,1);
+   for(const s of shoes){
+    s.point.lerpVectors(s.from.point,s.hold,w);
+    s.point.y+=s.hop*Math.sin(Math.PI*u);
+    s.angle.slerpQuaternions(s.from.angle,s.rest.angle,w);
+    s.toe.slerpQuaternions(s.from.toe,s.rest.toe,w)
+   }
   }
   // If movement is released during recovery, lower the lifted shoe
   // first. This can finish just after the idle pose resumes.
@@ -159,7 +182,10 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure){
    s.toe.slerpQuaternions(before.toe,hold.toe,reach);
    f.point.copy(f.from.point);
    f.point.z+=((lead?.145:-.19)-f.point.z)*smooth(clock,.011,.125);
-   f.point.y+=.065*smooth(clock,0,.07);
+   // A heel already near the hip has to swing down as it passes. Raising
+   // it further folds the shin through the thigh and flips the knee.
+   const high=f.from.point.y;
+   f.point.y+=.065*smooth(clock,0,.07)*(1-smooth(high,.42,.60))-Math.max(0,high-.48)*smooth(clock,0,.11);
    f.angle.copy(f.from.angle);f.toe.copy(f.from.toe);
    f.amount=1-smooth(clock,.038,.129);
    // A toe in the downward arc is still travelling horizontally.

@@ -16,7 +16,7 @@ export function bikeNear682(m){
 export function dismount683(p,rear=false){
  if(p.wet)return p;
  // Step out on the open side of the frame, even when parked by a rail.
- for(const d of rear?[-.88,.88,-.58,.58]:[.88,-.88,.58,-.58]){
+ for(const d of rear?[-.62,.62,-.88,.88]:[.62,-.62,.88,-.88]){
   const x=p.x+d*Math.cos(p.yaw),z=p.z+d*Math.sin(p.yaw);
   const floor=valid(x,z,p.y,2.15);
   if(floor&&Math.abs(floor[0]-p.y)<.48&&valid((p.x+x)*.5,(p.z+z)*.5,p.y,2.15))

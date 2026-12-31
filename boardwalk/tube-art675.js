@@ -424,11 +424,12 @@ function transfer(f,isGuest){
  const walk=out?ease((f.age-146.47)/3.35):1-ease((f.age-.12)/3.33);
  const rise=sin(phase*PI),step=sin(walk*PI);
  const flank=dir*(1.04*(phase-walk)+Math.abs(f.seat)*.77*walk);
- return {seat,walk,phase,flank,rise,step,dir,out}
+ return {seat,walk,phase,flank,rise,step,dir,out,turn:-dir*(out?-1:1)*(.38*rise+.096*step),
+  height:f.rider.y*(1-phase)+.196*rise-.061*phase*(1-walk)-f.rider.y}
 }
 function mount(f,isGuest){
  const t=transfer(f,isGuest);
- return {tube:true,side:3,lift:f.lift,bank:f.bank,air:f.air,transfer:t}
+ return {tube:true,side:3,lift:f.lift,bank:f.bank,air:f.air,impact:f.impact,age:f.age,transfer:t}
 }
 function place(f,pivot,isGuest){
  const q=transfer(f,isGuest),r=f.rider;
@@ -438,11 +439,11 @@ function place(f,pivot,isGuest){
  if(!q.phase)return;
  const edge=61.95+q.seat*(q.out?-1:1);
  const back=q.walk;
- pivot.position.x=32.5+q.flank;
+ pivot.position.x=r.x+(32.5-r.x)*back+q.flank;
  pivot.position.z=edge+(56.8-edge)*back;
- pivot.position.y=r.y*(1-q.phase)+.196*q.rise-.061*q.phase*(1-back);
+ pivot.position.y=r.y+q.height;
  const heading=q.out?PI:0;
- pivot.rotation.y=heading-q.dir*(q.out?-1:1)*(.38*q.rise+.096*q.step)
+ pivot.rotation.y=heading+q.turn
 }
 // Follow the rider through a turn instead of snapping the view to the tow
 // cable. Smooth only the heading and vertical bob, preserving manual orbit.

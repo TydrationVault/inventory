@@ -1,3 +1,4 @@
+import {leapClock} from './stage-walk.js';
 import {court737} from './activity-recovery737.js';
 import {pierY} from './promenade-layout.js';
 // Laser Challenger. All distances are metres in the host pier's coordinate
@@ -105,9 +106,10 @@ export function laserCourt517(stand,player,cam,leave,share){
   }
   if(player.model.group.parent!==body)body.add(player.model.group);
   player.pivot.visible=false;
-  // Restore the exact stance after the world advances the actor per frame.
-   if(air||crouched||walk){player.model.act(null,0);player.model.update(dt,walk*dt,walk,air,crouched)}
  }
+ // The world advances the actor once per frame with this gait. A second
+ // update here restarted every stride and jump on each displayed frame.
+ const gait14={walk:0,air:null,low:0};
  let walk=0;
  function pose(state,w,t,phaseToNext=0){
   if(done)return;
@@ -117,6 +119,8 @@ export function laserCourt517(stand,player,cam,leave,share){
   crouched=low;
   air=lift>0||land>0?{age,lift,flying:lift>0,v,land}:null;
   walk=state.speed||0;
+  if(air&&player.model.group.userData.avatar70)leapClock(player,air,walk,8*.86/(JUMP*JUMP*1e-6));
+  gait14.walk=walk;gait14.air=air;gait14.low=low;
   body.position.set(x,FLOOR+lift,z);
   body.rotation.set(0,state.free?state.face:Math.PI-.35*lean,.13*lean,'YXZ');
   rig.shadow.position.set(x,FLOOR+.012,z);rig.shadow.scale.set(1-lift*.3,.72-lift*.21,1);
@@ -141,7 +145,7 @@ export function laserCourt517(stand,player,cam,leave,share){
  }
  try{rig.active(true);cam.userData.activeBooth='laser';frame()}
  catch(error){try{dispose()}catch(e){console.warn('Laser release',e)}throw error}
- return {frame,state:null,pose,dispose,view,cam,score:rig.score}
+ return {frame,state:null,gait14,pose,dispose,view,cam,score:rig.score}
 }
 
 export const LASER_TICK=20;

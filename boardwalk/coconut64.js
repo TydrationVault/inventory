@@ -69,7 +69,7 @@ export function coconutClimb({scene,player,m,signal,audio,valid,settled,paused})
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const launch=[m.x,m.z],hand=new T.Vector3(),target=new T.Vector3();
  let phase='up',age=0,last=performance.now(),hits=0,done=false,grounded=false;
- let hitTime=Infinity,fall=-1,elapsed=0,bodyY=0,frameIn=0,wind=0,impact=0,reachDown=0,raised=0;
+ let hitTime=Infinity,armed=0,step=0,walked=null,fall=-1,elapsed=0,bodyY=0,frameIn=0,wind=0,impact=0,reachDown=0,raised=0;
  const switchTo=next=>{phase=next;age=0};
  const pose={kind:'coconut64',weight:0,solve};
  const cancel=()=>finish(false),hide=()=>{if(document.hidden)cancel()};
@@ -79,6 +79,8 @@ export function coconutClimb({scene,player,m,signal,audio,valid,settled,paused})
   done=true;signal.removeEventListener('abort',cancel);document.removeEventListener('visibilitychange',hide);
   if(group.userData.missionPose===pose)group.userData.missionPose=null;
   try{dispose()}catch(error){settled(false);throw error}
+  // Walk back from the trunk instead of sliding to the old spot.
+  if(walked&&bodyY<.06)player.stage14={x:walked[0],z:walked[1],yaw:walked[2],pace:0,step:0,there:false};
   settled(ok)
  }
  function allowed(){
@@ -106,15 +108,20 @@ export function coconutClimb({scene,player,m,signal,audio,valid,settled,paused})
   if(phase==='pickup'&&age>=1.56){audio.fairCue('point');return finish(true)}
   if(age>=90)return cancel();
   const up=phase==='up',down=phase==='down',low=phase==='collect'||phase==='pickup';
-  const u=up?smooth((age-.53)/3.41):down?1-smooth((age-.21)/2.74):low?0:1;
+  const u=up?smooth((age-.80)/3.14):down?1-smooth((age-.21)/2.74):low?0:1;
+  // Walk up as anyone would. The climb takes over once both feet are down.
+  pose.begun=!up||age>.76;
   bodyY=top*u;
   frameIn=up?smooth(age/.54):phase==='pickup'?1-smooth((age-1.18)/.38):1;
   wind=phase==='swing'?smooth(age/.29)*(1-smooth((age-.29)/.18)):0;
   impact=phase==='swing'?smooth((age-.29)/.18)*(1-smooth((age-.52)/.34)):0;
-  pose.weight=up?smooth((age-.24)/.43):down?1-smooth((age-2.71)/.47):phase==='pickup'?smooth(age/.33)*(1-smooth((age-1.15)/.35)):low?0:1;
+  pose.weight=up?smooth((age-.77)/.40):down?1-smooth((age-2.71)/.47):phase==='pickup'?smooth(age/.33)*(1-smooth((age-1.15)/.35)):low?0:1;
   reachDown=phase==='pickup'?smooth(age/.54)*(1-smooth((age-.59)/.57)):0;
   raised=phase==='pickup'?smooth((age-.5)/.6):0;
   axe.visible=phase==='ready'||phase==='swing';
+  // Let go of the bark to draw the hatchet, and take hold again after.
+  armed=clamp(armed+(axe.visible?dt:-dt)/.34);
+  step=dt;
   fall=hits===2?elapsed-hitTime:-1;
   if(fall<0){
    const shake=hits?Math.exp(-6*(elapsed-hitTime))*sin((elapsed-hitTime)*32):0;
@@ -147,17 +154,20 @@ export function coconutClimb({scene,player,m,signal,audio,valid,settled,paused})
    const ankle=.23-.167*lift;
    reach(side+'UpLeg',side+'Leg',side+'Foot',[g*.145,ankle,.249-.1*release],[g*.81,.15,1]);
    direct(side+'Foot',side+'ToeBase',[-g*.24,-.36,.89]);
-   if(g<0&&axe.visible){
-    const tilt=impact?axe.rotation.x:.02-.89*wind;
-    arm(side,[-.327-.08*wind+.03*impact,1.38+.391*wind+.149*impact,.104-.27*wind+.065*impact],
-      [.07,-.06,1],1.66,[0,cos(tilt),sin(tilt)])
+   const draw=g<0?smooth(armed):0;
+   const tilt=impact?axe.rotation.x:.02-.89*wind;
+   const haft=[-.327-.08*wind+.03*impact,1.38+.391*wind+.149*impact,.104-.27*wind+.065*impact];
+   if(draw===1){
+    arm(side,haft,[.07,-.06,1],1.66,[0,cos(tilt),sin(tilt)])
    }else{
     // The opposite hand advances as each knee rises. Leave a small arc
     // clear of the bark on recovery, then close the fingers around it.
     const wrist=1.45+.211*lift;
     const [,zy,radius]=trunk(bodyY+wrist*s),[,waist]=trunk(bodyY+.95);
-    arm(side,[g*(.137+.037*release),wrist,(waist+.545-zy-radius*.6)/s-.097-.077*release],
-      [-g*.58,.28,1],1.33-release*.87)
+    const bark=[g*(.137+.037*release),wrist,(waist+.545-zy-radius*.6)/s-.097-.077*release];
+    // Swing the hand wide of the trunk between the bark and the hatchet.
+    arm(side,[mix(bark[0],haft[0],draw)-.09*sin(PI*draw),mix(bark[1],haft[1],draw),mix(bark[2],haft[2],draw)],
+      [mix(-g*.58,.07,draw),mix(.28,-.06,draw),1],mix(1.33-release*.87,1.66,draw),draw?[0,cos(tilt*draw),sin(tilt*draw)]:null)
    }
   }
  }
@@ -170,10 +180,15 @@ export function coconutClimb({scene,player,m,signal,audio,valid,settled,paused})
   const collect=phase==='collect'||phase==='pickup'?1:phase==='down'?smooth((age-2.8)/.48):0;
   const angle=PI-2.26*collect;
   const startYaw=pivot.rotation.y;
-  const px=mix(launch[0],tx,frameIn),pz=mix(launch[1],tz+.545,frameIn);
+  const stood=phase==='up'?clamp(age/.62):1;
+  const px=mix(launch[0],tx,stood),pz=mix(launch[1],tz+.545,stood);
+  // Step up to the trunk with the ordinary walk.
+  pose.pace=walked&&step>0&&stood<1?Math.min(4,Math.hypot(px-walked[0],pz-walked[1])/step):0;
+  walked=[px,pz];
   const groundOffset=group.userData.tide14?.ground||0;
-  pivot.position.set(px,mix(pivot.position.y,anchorY+bodyY-groundOffset,frameIn),pz);
-  pivot.rotation.y=startYaw+Math.atan2(sin(angle-startYaw),cos(angle-startYaw))*frameIn;
+  pivot.position.set(px,mix(pivot.position.y,anchorY+bodyY-groundOffset,stood),pz);
+  pivot.rotation.y=startYaw+Math.atan2(sin(angle-startYaw),cos(angle-startYaw))*stood;
+  walked[2]=pivot.rotation.y;
   if(axe.visible){
    model.hand25('Right',hand);axe.position.copy(hand);
    const cutZ=hand.z-branch[2],cutY=branch[1]-hand.y;

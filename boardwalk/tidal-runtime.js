@@ -3,6 +3,7 @@ import * as T from './three.js?v=18a1fb25';
 import {tidalArt} from './tidal-art.js';
 import {padPose,PADS,stepFall27,courseYaw,stepRunner,createRunner,STAGES,WATER,HZ,FEES,REWARDS,LIMITS,GATE,START} from './tidal-sim.js';
 import {impactDoll} from './tidal-ragdoll.js';
+import {leapClock} from './stage-walk.js';
 
 const modes=['Easy','Medium','Hard','Extreme'];
 const dtStep=1/HZ;
@@ -693,7 +694,10 @@ export function tidalRush(o){
    const k=local&&PADS[j.support]?padPose(PADS[j.support],(seed+(j===r?tick:(performance.now()-start)*HZ/1000)*j.rate)/HZ,slope,j.rate):null;
    tidalGround27={x:k?k.sx*c-k.sz*s:0,z:k?k.sx*s+k.sz*c:0,lift:.025}
   }
-  return {walk:air?0:local?Math.hypot(j.vx,j.vz):j.goal.speed,air:{flying:air,v:vy,age,lift:air?.44:0,land:0,tidalFlare:flare,tidalGround27}}
+  const pace=local?Math.hypot(j.vx,j.vz):j.goal.speed;
+  const state14={flying:air,v:vy,age,lift:air?.44:0,land:0,tidalFlare:flare,tidalGround27};
+  if(a.model?.group?.userData.avatar70)leapClock(a,state14,pace,16.6);
+  return {walk:air?0:pace,air:state14}
  }
  function move(a,j,yaw){
   if(!a)return;

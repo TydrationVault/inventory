@@ -74,7 +74,7 @@ export function quadSeats6812(o,base){
    // Try both sides of the chassis, including the bridge level. The room
    // anchor is the last grounded centre, so egress never starts mid-jump.
    const {yaw,y}=msg;
-   for(const offset of [1.25,-1.25,.88,-.88,0]){
+   for(const offset of [.88,-.88,1.25,-1.25,0]){
     const x=msg.x+Math.cos(yaw)*offset,z=msg.z+Math.sin(yaw)*offset;
     if(o.support(x,z,y)){o.land({x,z,y,yaw});break}
    }

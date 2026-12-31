@@ -358,11 +358,11 @@ export function patrol515(env){
    const onSand=boardClear(m.x,m.z,kind);
    const where=onSand?{x:m.x,z:m.z}:counter65==='surfSchool'?{x:schoolSpot.x,z:43.5}:point23(rentalsApproach);
    place(where,m.yaw);
-   carryBoard(state);
+   carryBoard(state);state.stow=.999;
    if(player.model?.group)player.model.group.userData.ride518=state;
    changed();return true
   }
-  return respawn()
+  return respawn(null,!reboard&&kind==='surfboard'&&boardClear(m.x,m.z,kind))
  }
  const lineup652={};
  function surfStatus652(s){
@@ -413,22 +413,24 @@ export function patrol515(env){
  // Neither returning to a gate nor manually respawning replaces the
  // booking. Rebuild the dynamics so throttle, tumble and slip start at zero.
  function place(point,yaw){
-  m.x=point.x;m.z=point.z;m.y=point===ski?.86:0;m.yaw=yaw;m.moving=false;
+  m.x=point.x;m.z=point.z;m.y=point===ski||point.z===65.4?.86:0;m.yaw=yaw;m.moving=false;
   state=mount?createRide(mount,m):null;
   if(state)state.shoreRide=!!rental&&(mount==='atv'||mount==='ski');
   if(mount==='atv'){state.y=point.y??terrain(m.x,m.z);m.y=state.y}
   resetNumber++;face(yaw)
  }
- function respawn(gate){
+ function respawn(gate,here=false){
   if(!rental||!mount||inside()||rental.exiting)return false;
   if(timeLeft()<=0){dismount(true);return false}
   const start=gate&&Number.isFinite(gate.x+gate.z+gate.yaw)?gate:null;
-  place(start||launches[rental.pad],start?start.yaw:mount==='atv'?pitYaw:mount==='ski'?-PI/2:PI);
+  // Beside the rack, pick the board up where you stand.
+  place(start||(here?{x:m.x,z:m.z}:launches[rental.pad]),start?start.yaw:here?m.yaw:mount==='atv'?pitYaw:mount==='ski'?-PI/2:PI);
   rental.held=false;
   if(mount==='surfboard'){
-   carryBoard(state);
-   if(player.model?.group)player.model.group.userData.ride518=state;
+   carryBoard(state);state.stow=.999;
   }
+  // Never solve the first frame against the state of an earlier rental.
+  if(player.model?.group)player.model.group.userData.ride518=state;
   audio.cue?.('land');if(mount!=='atv'&&mount!=='surfboard')audio.splash?.();
   changed();return true
  }
@@ -447,8 +449,15 @@ export function patrol515(env){
   const safe=stay&&!state?.stranded;
   const wet=safe&&(kind==='kayak'||kind==='surfboard'&&m.z>60.09);
   mount=null;rental=null;
-  if(safe){state=null;m.moving=false;resetNumber++}
-  else place(pickups[pad],kind==='ski'?-PI/2:0);
+  if(safe){
+   // Step down beside the chassis, on whichever side is open.
+   if(kind==='atv'&&state&&!state.beaching)for(const side of [-.88,.88]){
+    const x=m.x+side*cos(m.yaw),z=m.z+side*sin(m.yaw),floor=street.valid(x,z,state.y);
+    if(floor&&Math.abs(floor[0]-state.y)<.42){m.x=x;m.z=z;break}
+   }
+   state=null;m.moving=false;resetNumber++
+  }
+  else place(kind==='ski'?{...ski,y:.86,z:65.4}:pickups[pad],kind==='ski'?-PI/2:0);
   audio.cue?.('land');
   finish(wet,expired,false,kind==='ski'||kind==='surfboard'&&!wet&&street.valid(m.x,m.z)?.[1]==='wood');changed()
  }
@@ -561,7 +570,23 @@ export function patrol515(env){
   if(a.model?.group)delete a.model.group.userData.ride518;
   a.pivot.rotation.set(0,a.pivot.rotation.y,0);
   if(a.spot)a.spot.rotation.set(-PI/2,0,0);
-  ride.release?.();dispose(ride.base);riders.delete(a)
+  riders.delete(a);
+  // Leave the vehicle standing while its rider steps off. The garage and
+  // the marina slip already show their own copy.
+  const p=ride.last,home=ride.motion?.kind==='ski'?dock:atv;
+  if(p&&a.model?.mounting&&(ride.motion?.kind==='atv'||ride.motion?.kind==='ski')&&root.visible&&a.pivot.visible&&
+     Math.hypot(a.pivot.position.x-p.x,a.pivot.position.z-p.z)<2.6&&Math.hypot(home.x-p.x,home.z-p.z)>2.2){
+   root.add(ride.base);ride.base.position.copy(p);ride.base.quaternion.copy(ride.turn);
+   parked.push({ride,left:1})
+  }else{ride.release?.();dispose(ride.base)}
+ }
+ const parked=[];
+ function clearParked(dt){
+  for(let i=parked.length-1;i>=0;i--){
+   const p=parked[i];
+   if((p.left-=dt)>0)continue;
+   p.ride.release?.();dispose(p.ride.base);parked.splice(i,1)
+  }
  }
  function peer(a,s,t,dt=.016){
   carry(a,s==='rescueCarry'||a===player&&stage==='saved',t);
@@ -597,13 +622,16 @@ export function patrol515(env){
    a.spot.visible=!motion.ramp&&!motion.beaching
   }
   ride.animate(t,Math.abs(motion.speed),s==='rescue'||(a===player?stage==='drive':!!a.medic515),motion,a);
+  if(boat||kind==='atv'){
+   (ride.last??=new T.Vector3()).copy(a.pivot.position);(ride.turn??=new T.Quaternion()).copy(a.pivot.quaternion)
+  }
   if(a===player&&!rental){
    if(ride.kit)medic25(ride.kit,a.model,stage);
    if(ride.rear)rescue25(ride,lost,a,t)
   }
  }
  function tick(t,dt){
-  trails.frame(t);
+  trails.frame(t);clearParked(dt);
   if(rental&&!rental.exiting&&timeLeft()<=0)dismount(true);
   root.visible=!inside();float(t,jet()||stage==='ski');
   if(!root.visible){remove(player);return}
@@ -660,7 +688,7 @@ export function patrol515(env){
   },
   get speed(){return rentalSpeed(mount,true)},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
-  dispose(){trails.dispose();for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);garage.release();mooring.release();dispose(root)}
+  dispose(){trails.dispose();clearParked(Infinity);for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);garage.release();mooring.release();dispose(root)}
  };
  return api
 }

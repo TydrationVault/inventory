@@ -10,7 +10,13 @@ const X=[1,0,0],Y=[0,1,0],both=[['Right',-1],['Left',1]];
 const steel='metal:#c7e6eb',gold='metal:#ffc653',wood='wood:#dc9456',
  ink='rubber:#15344c',red='paint:#eb472a',sea='paint:#168898',
  ivory='paint:#ffecc3',dark='metal:#355769',lamp='glow:#fff4b0';
-const items=new WeakMap();
+const items=new WeakMap(),leftHeld=new Set(['repairLog','lightsReport','stow','twine']);
+// While the body eases into a job, keep its prop in the moving hand.
+export function followMission(group,right,left){
+ const set=items.get(group);if(!set)return;
+ if(set.bucket){set.bucket.position.add(left);set.rod?.position.add(right);return}
+ set.root.position.add(set.kind==='map'||leftHeld.has(set.kind)?left:right)
+}
 export function clearMission(group){
  const old=items.get(group);if(!old)return;
  items.delete(group);old.root.removeFromParent();
@@ -247,7 +253,7 @@ export function performMission(group,job,solve){
    const flip=kind==='compass'?1:-1;
    const reach=ease(p/.32)*(1-.66*ease((p-.51)/.43));
    body(-.24+.14*reach,.187*flip*reach,.081*flip*reach,-.46);
-   arm(flip===1?'Right':'Left',[-flip*(.31+.131*reach),1.255+.245*reach,.08+.289*reach],[.18*flip,.62,.65],.37+1.22*ease(p/.39));
+   arm(flip===1?'Right':'Left',[-flip*(.31+.131*reach),1.255+.245*reach,.08+.289*reach],[.18*flip,.62,.65],.75+.84*ease(p/.39));
    arm(flip===1?'Left':'Right',[flip*.279,1.079,.21],[0,.33,1],.59)
   }
   return
@@ -263,7 +269,7 @@ export function performMission(group,job,solve){
    set.rod.position.set(...palm('Right'));set.rod.rotation.set(.48+.07*sweep,.055,.22)
   }
  }else if(kind==='twine'||kind==='tickets'||kind==='repairLog'||kind==='lightsReport'||kind==='patch'||kind==='key'||kind==='treasure'||kind==='treatPack'||kind==='mealPack'||kind==='stow'){
-  const held=kind==='repairLog'||kind==='lightsReport'||kind==='stow'||kind==='twine';
+  const held=leftHeld.has(kind);
   const hand=held?'Left':'Right',sign=held?1:-1;
   const extend=job.carry?0:kind==='tickets'?1-offer:offer;
   body(.09+.066*extend,.12*sign*extend,0,job.carry?.01:.173);

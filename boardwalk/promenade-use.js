@@ -1,5 +1,6 @@
 import {telescope} from './telescope518.js';
 import {seatPoseAt} from './seat-layout.js';
+import {seatMotion} from './seat-motion.js';
 // The ordinary Interact button, keyboard binding, controller, pause system
 // and navigation panel own these prompts. No extra HUD buttons or currencies.
 import * as T from './three.js?v=18a1fb25';
@@ -8,7 +9,7 @@ import {sampleModel} from './coast-amenities.js';
 import {coastalKit} from './coast-kit.js';
 import {avatarFinish} from './coast-atlas.js';
 
-export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor=()=>null}){
+export function amenities({root,scene,cam,m,player,input,signal,act,ready,valid=()=>null,indoor=()=>null}){
  let sample=null,wrapper=false,scoop=null;
  const site=new T.Vector3();
  function activeScope(q){
@@ -86,13 +87,16 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
   }
  }
 
+ const seating=seatMotion({m,player,valid});
  // Sit is the existing replicated emote. Every client infers the seat
  // from the same approach and aligns the rig without moving its capsule.
  function pose(a,dt){
   const model=a.model,data=model?.group?.userData;
   if(!data)return;
-  if(a.kind==='sit'&&!a.air.flying){
-   const q=indoor()&&(a===player||!indoor().preview)?indoor().deck20?.seatAt(a.position):benchAt(a.position);
+  const find=p=>indoor()&&(a===player||!indoor().preview)?indoor().deck20?.seatAt(p):benchAt(p);
+  if(data.avatar70)seating.pose(a,dt,find);
+  else if(a.kind==='sit'&&!a.air.flying){
+   const q=find(a.position);
    if(q){
     data.bench=seatPoseAt(q,a.position.x,a.position.z,data.seatAnchor??={});
     data.bench.amount=Math.min(1,(a.elapsed||0)/.73);
@@ -130,5 +134,5 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
   }
  }
  signal.addEventListener('abort',clearSnack,{once:true});
- return {near,use,pose,hold,look:lens.look,view:lens.view,zoom:lens.zoom,get observing(){return lens.active}}
+ return {near,use,pose,hold,brace:seating.hold,shifted:seating.shifted,look:lens.look,view:lens.view,zoom:lens.zoom,get observing(){return lens.active}}
 }

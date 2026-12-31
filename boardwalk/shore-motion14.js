@@ -83,7 +83,9 @@ function shoeFloor707(x,z){
  if(this.ground>.033)return sandRise(x,z)-1/128;
  if(z<=-9.4&&this.base707===0)return street707(x,z);
  const f=surface(x,z,this.base707);
- if(!f||Math.abs(f[0]-this.base707)>.48)return this.ground;
+ // A deck too high to step onto is a wall beside the shoe, not a floor
+ // under it. Otherwise standing against the tiki bar lifts the body 45 cm.
+ if(!f||Math.abs(f[0]-this.base707)>.48||f[0]-this.base707>.34&&!this.stairs707)return this.ground;
  let y=f[0];
  if(x<garage.x+6&&(f[1]==='sand'||f[1]==='dirt')){
   if(y>2.72){
@@ -233,14 +235,14 @@ export function shoreMotion(scene,signal){
   if(impact)s.entry=0;
   if(!continuous)s.entry=1;
   s.entry=min(1,s.entry+dt/.34);
-  s.weight=climbing?s.lastWeight*(1-ease(climbing/.47)):want*ease(s.entry);
+  s.weight=climbing?(deck?s.lastWeight*(1-ease(climbing/.47)):0):want*ease(s.entry);
   if(!climbing)s.lastWeight=s.weight;
   const drive=max(unit(a.speed*.54),ease(depth/.28));
-  if(!climbing)s.drive=mix(s.drive,drive,continuous?1-exp(-dt*10):1);
+  if(!climbing)s.drive=mix(s.drive,drive,continuous?1-exp(-dt*6):1);
   const wave=deck?.015*sin(a.face+p.x+roomTime518()*1.64):waveHeight(p.x,p.z,roomTime518()%86400);
   s.wave=wave*(1-ease(depth/.42))-.21*sin(Math.PI*s.entry);
   const eye=swimming?p.y+mix(.68,.16,ease((depth-.03)/.43)):
-   climbing?p.y+mix(1.23,.68,s.weight):mix(p.y+1.23,.68,s.weight);
+   climbing?p.y+(deck?mix(1.23,.68,s.weight):mix(1.68,1.23,ease(p.y+1))):mix(p.y+1.23,.68,s.weight);
   // A larger breaker should lift the camera with the swimmer, without
   // shaking the view on every small ripple or during a dive.
   const view=eye+(deck?0:max(0,s.wave-.08)*s.weight*.82);

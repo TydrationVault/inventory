@@ -1,8 +1,12 @@
 import {earType733} from './ears733.js';
 import {jumpPlant} from './jump-plant.js';
-import {shortSteps} from './steps.js';
+import {shortSteps,turnPlant} from './steps.js';
 import {tiltedPad} from './doll.js';
+import {stageFade} from './stage-fade.js';
+import {mountStep} from './mount-step.js';
 import {activityRig,needsPose} from './activities.js';
+import {handTask,handoff} from './handoff.js';
+import {waterBridge} from './water-bridge.js';
 import {applyColors} from './colors.js';
 import {buildState,fitBody,poseBuild,drape708} from './builds.js';
 import * as T from '../three.js?v=18a1fb25';
@@ -172,7 +176,7 @@ function groundProbe707(man,geometry,precise=false){
 // Ease the folded knee past the jacket sleeve during the floor sit.
 // Rotate about the hip-to-heel line so the ankle stays planted, then
 // clear each arm in turn and settle the upper body on the free hands.
-function sitContact728(bones,body){
+function sitContact728(bones,body,group){
  const hip=bones.RightUpLeg,knee=bones.RightLeg,ankle=bones.RightFoot;
  const right=V(),axis=V(),base=V(),forward=V(),up=V().set(0,1,0);
  const heel=new T.Quaternion(),q=heel.clone(),inv=q.clone(),turn=q.clone();
@@ -183,6 +187,42 @@ function sitContact728(bones,body){
   inv.copy(q).invert().multiply(turn.setFromAxisAngle(axis,angle)).multiply(q);
   bone.quaternion.premultiply(inv);bone.updateWorldMatrix(false,true)
  };
+ // Rest both palms flat on the ground beside and behind the hips.
+ const S=V(),E=V(),H=V(),goal=V(),dir=V(),pole=V(),F=V(),N=V(),root=new T.Quaternion(),want=new T.Quaternion();
+ const flat=new T.Matrix4();
+ const palms=['Left','Right'].map(side=>{
+  const hand=side+'Hand',f=bones[hand+'Middle1'].position.clone().normalize();
+  const n=V().crossVectors(f,bones[hand+'Index1'].position.clone().sub(bones[hand+'Pinky1'].position)).normalize();
+  const local=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(f,V().crossVectors(n,f),n)).invert();
+  return {arm:bones[side+'Arm'],fore:bones[side+'ForeArm'],hand:bones[hand],local,g:side==='Left'?1:-1}
+ });
+ const aim=(bone,from,end,to)=>{
+  bone.parent.getWorldQuaternion(q);
+  turn.setFromUnitVectors(F.subVectors(end,from).normalize(),N.subVectors(to,from).normalize());
+  bone.quaternion.premultiply(inv.copy(q).invert().multiply(turn).multiply(q));bone.updateWorldMatrix(false,true)
+ };
+ function brace(o,w){
+  o.arm.getWorldPosition(S);o.fore.getWorldPosition(E);o.hand.getWorldPosition(H);
+  bones.Hips.getWorldPosition(goal);group.worldToLocal(goal);
+  goal.set(goal.x+.225*o.g,.052,goal.z-.225);group.localToWorld(goal);
+  goal.lerp(H,1-w);
+  const a=S.distanceTo(E),b=E.distanceTo(H),d=Math.min(a+b-.002,goal.distanceTo(S));
+  dir.subVectors(goal,S).normalize();goal.copy(S).addScaledVector(dir,d);
+  group.getWorldQuaternion(root);
+  // Elbows point backward, keeping whatever bend the arm already had.
+  pole.set(.55*o.g,.1,-1).applyQuaternion(root).lerp(N.subVectors(E,S).normalize(),1-w);
+  pole.addScaledVector(dir,-pole.dot(dir)).normalize();
+  const along=(a*a-b*b+d*d)/(2*d);
+  pole.multiplyScalar(Math.sqrt(Math.max(0,a*a-along*along))).addScaledVector(dir,along).add(S);
+  aim(o.arm,S,E,pole);
+  o.fore.getWorldPosition(E);o.hand.getWorldPosition(H);aim(o.fore,E,H,goal);
+  F.set(.42*o.g,0,-1).normalize().applyQuaternion(root);
+  // The back of either hand faces up.
+  N.set(0,o.g>0?-1:1,0);
+  want.setFromRotationMatrix(flat.makeBasis(F,dir.crossVectors(N,F),N)).multiply(o.local);
+  o.hand.parent.getWorldQuaternion(q);
+  o.hand.quaternion.slerp(q.invert().multiply(want),w);o.hand.updateWorldMatrix(false,true)
+ }
  return (p,shoulders)=>{
   const t=ease(p,.535,.775);
   if(t){
@@ -207,6 +247,7 @@ function sitContact728(bones,body){
    swivel(bones.RightArm,forward,-.711*ease(p,.735,.839)*(1-ease(p,.897,.976)));
    swivel(bones.RightArm,right,-.31*ease(p,.805,.881)*(1-ease(p,.936,.993)))
   }
+  brace(palms[0],ease(p,.60,.86));brace(palms[1],ease(p,.66,.92))
  }
 }
 
@@ -298,7 +339,7 @@ function changeSteps708(group,bones,geometry,man,launch=false){
     }else{
      p.point.lerpVectors(p.from,p.to,u);
      if(launch)p.point.z-=distance*(1-u);
-     p.point.y+=lift*Math.sin(t*Math.PI)
+     p.point.y+=lift*Math.sin(t*Math.PI)**2
     }
     p.point.applyMatrix4(group.matrixWorld);
     const roll=u;
@@ -385,7 +426,8 @@ export async function createAvatar(avatar,signal){
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
  let rig709,pad709,seat728;
  const measure711=()=>(probe707??=groundProbe707(man,soleGeometry707))(runway711,group.matrixWorld.elements[13]);
- const steps710=shortSteps(T,group,bones);
+ const steps710=shortSteps(T,group,bones),turning=turnPlant(T,group,bones);
+ const stage14=stageFade(group,bones);
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
   cloth737?.dispose();rig709?.dispose();pinna?.dispose();tint?.dispose();underhair?.dispose();gear?.dispose();shape.undress();jacket?.dispose();shorts?.dispose();pair?.dispose();shape.dispose();man.skeleton.dispose();release()
@@ -395,7 +437,7 @@ export async function createAvatar(avatar,signal){
    const {createGear}=await part('gear',()=>import('./gear.js'));
    signal?.throwIfAborted?.();
    gear=createGear({THREE:T,group,bones,man,body,far,handSocket});
-   const starter=items.some(r=>['shoes','set'].includes(clothing728[r?.sku]?.slot))?null:savedSneakers(avatar);
+   const starter=items.some(r=>(clothing728[r?.sku]?.slot==='shoes'||(clothing728[r?.sku]?.slot==='set'&&!clothing728[r?.sku]?.parts36)))?null:savedSneakers(avatar);
    if(starter||items.some(row=>shoe70(row?.sku))){
     const {fitFootwear}=await part('footwear',()=>import('./footwear.js'));
     signal?.throwIfAborted?.();
@@ -404,7 +446,8 @@ export async function createAvatar(avatar,signal){
      const {openLast}=await part('open-footwear',()=>import('./open-footwear.js'));
      open=await openLast(body,starter,far);signal?.throwIfAborted?.()
     }
-    pair=fitFootwear({body,group,man,bones,far,open,spec},items,starter)
+    pair=await fitFootwear({body,group,man,bones,far,open,spec},items,starter);
+    signal?.throwIfAborted?.()
    }
    // City sends the effective colours of worn rows, including restored outfits.
    // Layer the supported pieces after footwear, and unwind the same stack on abort.
@@ -460,8 +503,25 @@ export async function createAvatar(avatar,signal){
  let cross=.14,leap='jump',arc=0,plant711;
  // Capture the actually displayed pose, including interrupted blends.
  const frozen=base.map(([b])=>[b,b.quaternion.clone()]),origin=V();
+ const armRows=base.flatMap(([b],i)=>/^(Left|Right)(Arm|ForeArm|Hand)/.test(b.name)?[i]:[]);
+ const armSet=new Set(armRows),route=base.map(()=>new T.Quaternion());
+ let carried=false,gesture708=false,petGap=null,previousPet=0;
  let posed709=false,surfTime709;
- let emote,age=0,airborne=false,land=0,mode='idle',toss=-1,lastStep=0;
+ let hands=0,shown=0,lastAge=0,change;
+ let rise14=0,onSeat14=false,left14=0,leave14,hips14,emote,age=0,airborne=false,land=0,mode='idle',toss=-1,lastStep=0,still731=0,leave731=false,drop731=false,layer731=0;
+ // The pose below everything that is solved on top of the clip: 1 crouch,
+ // 2 uneven ground (and how far it raised each shoe), 4 hand and body
+ // tasks. All of it runs again on every frame, so a blend that starts
+ // from the finished pose would apply it twice.
+ const uneven731=[0,0],bare731={hips:V(),q:base.map(()=>new T.Quaternion())};
+ function keep731(layer,held){
+  if(!layer731){
+   // Arms holding something were saved before the grip was posed.
+   for(let j=0;j<base.length;j++)if(!held||!armSet.has(j))bare731.q[j].copy(base[j][0].quaternion);
+   bare731.hips.copy(bones.Hips.position)
+  }
+  layer731|=layer
+ }
  function sample(action,p,w){
   const a=actions[action],at=a.duration*clamp(p);
   for(const [out,read] of a.tracks){
@@ -471,13 +531,62 @@ export async function createAvatar(avatar,signal){
    else out.lerp(v.fromArray(x),w)
   }
  }
+ const bridgeWater=waterBridge(group,bones);
+ let medium='';
+ function bridgeKey(flying){
+  const mount=data.mount673,sea=mode==='swim'||mode==='paddle'||mode==='wade'&&data.tide14?.weight>.02;
+  medium=data.tidalDoll?'':data.divePrep!=null||data.sail25?'staged':data.climbProgress?'climb':mount&&(mount.side===0||mount.side===3)?'tour':
+   mode==='surfboard'||mode==='kayak'?mode:sea?'sea':flying&&(medium==='sea'||medium==='air')?'air':'';
+  // The first solved frame after a splash is a change of its own.
+  return medium==='sea'&&posed709?'afloat':medium
+ }
+ // Saddles share one way on and off. Every other activity keeps its own.
+ const saddle=mountStep({group,bones});
+ function saddleKind(){
+  if(data.tidalDoll||data.mount673||data.climbProgress||data.bench||data.sail25||data.tech42?.kind==='tydal-sovereign')return null;
+  if(data.cycle682)return data.cycle682.passenger?'bike2':'bike';
+  if(mode==='atv')return data.ride518?.rear6812?'atv2':'atv';
+  return mode==='ski'?'ski':mode==='idle'?'':null
+ }
  function update(dt=0,distance=0,speed=dt>0?distance/dt:0,air,low=0){
   if(closed)return false;
-  dt=clamp(dt||0,0,.2);time+=dt;
+  dt=clamp(dt||0,0,.2);
+  saddle.before(saddleKind(),dt,data.cycle682?data.cycle682.speed||0:data.ride518?.speed||0);
+  if(!saddle.walking())return tick(dt,distance,speed,air,low);
+  // The last steps to the vehicle use the ordinary walk or run.
+  const {cycle682,ride518}=data,stage=mode;
+  mode='idle';delete data.cycle682;delete data.ride518;
+  try{return tick(dt,saddle.pace*dt,saddle.pace)}
+  finally{
+   mode=stage;
+   if(cycle682)data.cycle682=cycle682;
+   if(ride518)data.ride518=ride518
+  }
+ }
+ function tick(dt,distance,speed,air,low=0){
+  const flight=air;
+  time+=dt;
   const releaseFrame=toss>=0&&toss<1.6&&toss+dt>=1.6;
   if(toss>=0){toss+=dt;if(toss>=actions.throw.duration)toss=-1}
+  // Leaving a seat early hands the displayed pose to whatever is next.
+  if(onSeat14&&!data.bench&&!data.tidalDoll){
+   leave14??=base.map(([b])=>[b,b.quaternion.clone()]);
+   for(const [b,rot] of leave14)rot.copy(b.quaternion);
+   (hips14??=V()).copy(bones.Hips.position);left14=.24
+  }
+  onSeat14=!!data.bench?.v14;
+  stage14.watch(data,mode);
   const stamp=Number.isFinite(surfTime709)?surfTime709:time,travel=speed;
   const rigTask=needsPose(data,mode,low,emote);
+  // Down on the boards or mid-swing, the stride solvers must let go.
+  const task=handTask(data,mode,emote,rigTask,!!data.pet70||toss>=0),again=emote===shown&&age<lastAge-.03;
+  if(task!==hands||again&&task>0){
+   if(task<0||hands<0)change?.clear();
+   // Being hit snaps on by itself. A swing starts fast, the rest is eased.
+   else if(!(task&4096&~hands)||hands&~4096)(change??=handoff(bones)).begin(task&6144&~hands?.1:(task&15)&&(hands&15)?.18:.27,!!((task|hands)&7168));
+   hands=task
+  }
+  shown=emote;lastAge=age;
   const onBoard=mode==='surfboard'&&((data.lessonTransfer||data.ride518)?.hand61||0)<.96;
   const riding=onBoard||mode==='atv'||mode==='ski'||mode==='rescue'||mode==='kayak'||
    mode==='paddle'||mode==='swim'||data.mount673||data.cycle682||data.climbProgress||data.bench;
@@ -486,7 +595,27 @@ export async function createAvatar(avatar,signal){
    const contact=1-data.tide14.weight;
    speed*=contact;distance*=contact
   }
-  const ordinary=!riding&&!rigTask&&!air?.flying&&!airborne&&air?.tidalFlare==null&&
+  // A player who has come to rest in a touchdown can set off before the
+  // recovery is over. Leave from the displayed stance like any other
+  // start, instead of cutting into the middle of a landing stride.
+  if(land>0&&!airborne&&!air?.flying&&!riding&&distance>.00001&&still731>.045){
+   land=0;current='idle';previous=(time/actions.idle.duration)%1;plant711?.clear();leave731=true
+  }
+  still731=distance<.00001?still731+dt:0;
+  // Once the sea carries the hips there is no floor to plant a shoe on.
+  // The ground solvers would level a prone swimmer as the stride ends.
+  const afloat=mode==='swim'||mode==='paddle'||onBoard||mode==='kayak'||mode==='wade'&&data.tide14?.weight>.01;
+   // Get up off the ground the way we went down, not through a fade. The
+  // settled part of the pose is short. Being thrown or mounting skips it.
+  if(emote==='sit'||riding||rigTask||air?.flying||airborne)rise14=0;
+  else if(current==='sit'&&!rise14)rise14=previous;
+  if(rise14&&dt>0){
+   const at=rise14*actions.sit.duration;
+   rise14=Math.max(0,at-dt*(at>2.45?4.2:2.35))/actions.sit.duration;
+   if(rise14*actions.sit.duration<.03)rise14=0
+  }
+  if(rise14)speed=distance=0;
+  const ordinary=!rise14&&!(left14>0)&&!riding&&!rigTask&&!air?.flying&&!airborne&&air?.tidalFlare==null&&
    !land&&toss<0&&!data.pet70&&!emote&&mode==='idle';
   const settling711=plant711?.closing&&!air?.flying&&ordinary&&distance<.00001;
   if(plant711?.closing&&!settling711&&!land)plant711.clear();
@@ -498,14 +627,18 @@ export async function createAvatar(avatar,signal){
   // zero. Recover the last running step immediately, even in suspension.
   const stopped711=ordinary&&dt>0&&distance<.00001&&(current==='run'||(current==='idle'&&settle708));
   const moving=tap?!tap.done:!settling711&&!stopped711&&speed>.14,run=!tap&&speed>2.92;
+  const unfinished=fade>0;
   let action=moving?(run?'run':'walk'):'idle',p;
   const wasFlying=airborne;
-  if(wasFlying&&!air?.flying)land=.30;
+  // A drop of a few centimetres, or the gap between two stools, is only a
+  // step down. Leave the stride running instead of absorbing a landing.
+  if(wasFlying&&!air?.flying)land=drop731&&(air?.age??1)<.16?0:.30;
   airborne=!!air?.flying;
   if(airborne){
    if(!wasFlying||air.prep704>0&&land>0){
     leap=air.ready704>0?(air.ready704<.112?'jumpRun':air.ready704<.14?'jumpWalk':'jump'):
-      run?'jumpRun':moving?'jumpWalk':'jump';arc=0;land=0
+      run?'jumpRun':moving?'jumpWalk':'jump';arc=0;land=0;
+    drop731=Number.isFinite(air.v)&&air.v<=0;if(drop731)arc=.5
    }
    action=leap;
    // The capture has no trajectory. Match its lift, apex and reach to
@@ -516,9 +649,14 @@ export async function createAvatar(avatar,signal){
     const age=air.age||0,vy=air.v||0,lift=air.lift||0;
     const left=(vy+Math.sqrt(vy*vy+26.8*lift))/13.4;
     const clock=age/1.097;
-    const portion=Number.isFinite(air.v)&&air.ready704>0?
-     (vy>0?.5*age/Math.max(.001,age+vy/13.4):Math.max(.5,age/Math.max(.001,age+left))):clock;
-    arc=Math.max(arc,clamp(portion));
+    // On the way down, spread the rest of the reach over the time that is
+    // left. A bench passing underneath or a low ceiling changes that time
+    // in one frame and must not skip part of the pose. Stepping off a
+    // ledge has no push-off, so it joins this same descent at the apex.
+    if(drop731||Number.isFinite(air.v)&&air.ready704>0)
+     arc=vy>0?Math.max(arc,clamp(.5*age/Math.max(.001,age+vy/13.4))):
+      Math.min(1,arc+(1-arc)*dt/Math.max(.001,left+dt));
+    else arc=Math.max(arc,clamp(clock));
     p=(.2+1.10*arc)/1.60
    }
   }else if(land>0){
@@ -528,6 +666,7 @@ export async function createAvatar(avatar,signal){
    if(!land)phase=run?.56:.5
   }else if(toss>=0){action='throw';p=(releaseFrame?1.6:toss)/actions.throw.duration}
   else if(data.pet70&&actions.pet){action='pet';p=clamp(data.pet70.age/2.1)}
+  else if(rise14){action='sit';p=rise14}
   else if(!data.bench&&typeof emote==='string'&&Object.hasOwn(emotes,emote)&&actions[emote]){
    action=emote;
    p=emote==='sit'?clamp(age/actions.sit.duration):clamp(age/emotes[emote])
@@ -556,7 +695,8 @@ export async function createAvatar(avatar,signal){
     p=phase
    }
   }
-  if(action!==current||airborne&&!wasFlying){
+  // The same wave or cheer can be asked for again before it has finished.
+  if(action!==current||airborne&&!wasFlying||again&&action===emote){
    // The baked recovery ends exactly on the incoming stride. A second
    // grounded crossfade here would pull a suspended running foot down.
    const joined=previous===1&&((current==='jumpWalk'&&action==='walk')||(current==='jumpRun'&&action==='run')||
@@ -567,30 +707,50 @@ export async function createAvatar(avatar,signal){
    // to the landing lead. The physics clock remains authoritative.
    const takeoff=action==='jumpRun'?.20:action==='jumpWalk'?.17:.123;
    cross=airborne?(air.prep704>0?takeoff:Math.max(.125,takeoff)):current.startsWith('jump')?.095:action==='idle'?.205:.155;
-   settle708=!tap&&action==='idle'&&(current==='walk'||current==='run')&&distance<.008&&
+   // Break into a run straight out of a dance: the walk was never fully
+   // on screen, so carry on from the pose that is.
+   const midway=gesture708&&fade>.02;gesture708=midway;
+   // Leaving an emote travels further than a change of step.
+   if(current==='sit'||current==='pet'){cross=Math.max(cross,airborne?.24:.36);gesture708=true}
+   else if(current==='throw'||Object.hasOwn(emotes,current)||Object.hasOwn(emotes,action)||action==='pet'){cross=Math.max(cross,airborne?.2:.27);gesture708=true}
+   if(midway)cross=Math.max(cross,.2);
+   const legs=task>0&&task&7168;
+   settle708=!riding&&!legs&&!tap&&!afloat&&action==='idle'&&(current==='walk'||current==='run')&&distance<.008&&
     !data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
     changeSteps708(group,bones,soleGeometry707,man):null;
    if(settle708)cross=current==='run'?.236:.268;
-   bridge708=(current==='walk'&&action==='run'||current==='run'&&action==='walk')?{phase:previous,key:current}:null;
+   if(current==='sit'&&!airborne)cross=.3;
+   bridge708=!midway&&(current==='walk'&&action==='run'||current==='run'&&action==='walk')?{phase:previous,key:current}:null;
    if(bridge708)cross=action==='run'?0.127:0.16;
-   start708=action==='walk'&&current==='idle'&&!data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
+   start708=!legs&&!(left14>0)&&!afloat&&action==='walk'&&current==='idle'&&!data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
     changeSteps708(group,bones,soleGeometry707,man,true):null;
    const stance=k=>k==='idle'||k==='walk'||k==='run';
-   align708=!settle708&&!start708&&stance(action)&&stance(current);
+   align708=!settle708&&!start708&&!afloat&&stance(action)&&stance(current);
    if(align708&&!bridge708)for(const s of soles708)s.foot.getWorldQuaternion(s.from);
    if(outgoing){
-    for(const [b,rot] of frozen)rot.copy(b.quaternion);
-    origin.copy(bones.Hips.position)
+    const under=layer731&1&&low>0||layer731&2&&data.tide14?.sole707||
+     layer731&4&&task>=0&&(rigTask||data.tech42||change?.active);
+    // In the water and on rides, the activity solver adds its own bend to
+    // this blend. Fade from the clip under the last solved pose.
+    if(!under&&posed709&&rigTask&&actions[outgoing.key]){
+     for(const [b,pos,rot] of base){b.position.copy(pos);b.quaternion.copy(rot)}
+     sample(outgoing.key,outgoing.p,1)
+    }
+    for(let j=0;j<frozen.length;j++){frozen[j][1].copy(under?bare731.q[j]:frozen[j][0].quaternion);route[j].copy(frozen[j][1])}
+    origin.copy(under?bare731.hips:bones.Hips.position)
    }
    if(start708){
     sample('walk',.012,1);start708.destination(true)
    }
+   carried=!!outgoing&&(outgoing.key==='run'||unfinished);
    if(tap?.done){outgoing=null;align708=false}
    fade=outgoing?cross:0;current=action
   }
-  const feet711=(action.startsWith('jump')||settling711&&action==='idle')&&!riding&&!data.tidalDoll&&air?.tidalFlare==null&&
-   (plant711??=jumpPlant(T,group,bones,sample,paceSpeed,actions,measure711)).guide(action,p,phase,time,dt,distance,speed,air,!wasFlying&&airborne,wasFlying&&!airborne);
+  // Springing up off the floor has no planted feet to hold on to.
+  const feet711=!(airborne&&fade>0&&(outgoing?.key==='sit'||outgoing?.key==='pet'))&&(action.startsWith('jump')||settling711&&action==='idle')&&!riding&&!data.tidalDoll&&air?.tidalFlare==null&&
+   (plant711??=jumpPlant(T,group,bones,sample,paceSpeed,actions,measure711,uneven731)).guide(action,p,phase,time,dt,distance,speed,air,!wasFlying&&airborne,wasFlying&&!airborne);
   if(feet711&&p===1&&feet711.phase!=null)phase=feet711.phase;
+  layer731=uneven731[0]=uneven731[1]=0;
   previous=p;
   for(const [b,pos,rot] of base){b.position.copy(pos);b.quaternion.copy(rot)}
   fade=Math.max(0,fade-dt);
@@ -619,12 +779,31 @@ export async function createAvatar(avatar,signal){
   if(mix<1&&settle708)settle708.destination();
   if(start708){if(p>.441)start708=null;else start708.destination()}
   if(mix<1){
-   for(const [b,rot] of frozen)b.quaternion.slerp(rot,1-mix);
+   // Stay on one side of the turn while the new clip moves underneath.
+   // The shorter way round can change mid-blend and whip an arm over.
+   for(let i=0;i<frozen.length;i++){
+    const [b,rot]=frozen[i],to=b.quaternion,was=route[i];
+    if(bridge708){to.slerp(rot,1-mix);continue}
+    if(to.dot(was)<0)to.set(-to.x,-to.y,-to.z,-to.w);
+    was.copy(to);
+    const d=clamp(to.dot(rot),-1,1);
+    if(d>-.02||d<-.995){to.slerp(rot,1-mix);continue}
+    const angle=Math.acos(d),part=Math.sin(angle),x=Math.sin(mix*angle)/part,y=Math.sin((1-mix)*angle)/part;
+    to.set(to.x*x+rot.x*y,to.y*x+rot.y*y,to.z*x+rot.z*y,to.w*x+rot.w*y)
+   }
    bones.Hips.position.lerp(origin,1-mix)
   }
+  if(!fade)leave731=false;
   if(tap&&!tap.done){
    sample('idle',time/actions.idle.duration%1,1);
-   sample('walk',tap.gait,tap.weight)
+   sample('walk',tap.gait,tap.weight);
+   // A quick sprint tap hands over to short steps in mid stride. Ease the
+   // running arms and torso down instead of dropping them in one frame.
+   // Leaving a touchdown early rises out of its crouch the same way.
+   if(mix<1&&(carried||leave731)){
+    for(const [b,rot] of frozen)b.quaternion.slerp(rot,1-mix);
+    bones.Hips.position.lerp(origin,1-mix)
+   }
   }
   poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action,p,tap&&!tap.done?1-tap.weight:0);
   const step={time,dt,speed,action,progress:p,shoulders,hair,items,tech:data.tech42};
@@ -636,9 +815,11 @@ export async function createAvatar(avatar,signal){
   if(!rig709&&rigTask)rig709=activityRig(group,bones,body,base);
   const active=rig709?.prepare(dt,mode,stamp,travel,time,low,emote,age);
   const solving=active&&action!=='pet'&&action!=='throw';
+  const held=task>=0&&!solving&&data.tech42;
+  if(held)for(const i of armRows)bare731.q[i].copy(base[i][0].quaternion);
   if(!solving)gear?.pose?.(step);
   group.updateWorldMatrix(true,true);
-  if(action==='sit'&&p>.062&&!solving&&!riding)(seat728??=sitContact728(bones,body))(p,shoulders);
+  if(action==='sit'&&p>.062&&!solving&&!riding)(seat728??=sitContact728(bones,body,group))(p,shoulders);
   // Preserve the planted heading through a change of gait. Blending
   // each link independently can add a momentary twist at the shoe.
   if(align708&&mix<1)for(const {foot,from,to} of soles708){
@@ -650,7 +831,7 @@ export async function createAvatar(avatar,signal){
   // A tick may consume the exact last fraction of the crouch with zero
   // flight time. Keep the planted sole level until actual takeoff.
   const planted710=!airborne||air.prep704>0||(air.ready704>0&&air.age<1e-5&&air.lift<1e-5);
-  if(mix<1&&planted710&&!feet711){
+  if(mix<1&&planted710&&!feet711&&!afloat){
    const amount=settle708?T.MathUtils.smoothstep(1-fade/cross,0,.36)*.99999:mix;
    levelTransition(group,man,bones.Hips,outgoing,action,p,amount)
   }
@@ -675,6 +856,7 @@ export async function createAvatar(avatar,signal){
     if(feet.rightLift>(distance?-lift:.002))flex(bones,'Right',feet.rightLift+lift)
    }
   }
+  turning(dt,distance,(action==='walk'||action==='run')&&!riding&&!airborne&&!data.tidalDoll&&!feet711&&(!tap||tap.done),flex??=flex707());
   if(!riding&&!data.tidalDoll&&air?.tidalFlare==null&&tide?.sole707&&(action==='idle'||action==='walk'||action==='run'||action.startsWith('jump'))){
    const contact=1-T.MathUtils.smoothstep(air?.lift||0,.005,.32);
    if(contact>0){
@@ -693,8 +875,10 @@ export async function createAvatar(avatar,signal){
     }
     if(roll){
      flex??=flex707();
-     flex(bones,'Left',Math.min(.62,support.left-root)*contact);
-     flex(bones,'Right',Math.min(.62,support.right-root)*contact);
+     const left=Math.min(.62,support.left-root)*contact,right=Math.min(.62,support.right-root)*contact;
+     if(left>.004||right>.004){keep731(2,held);uneven731[0]=Math.max(0,left);uneven731[1]=Math.max(0,right)}
+     flex(bones,'Left',left);
+     flex(bones,'Right',right);
      // The raised shoe can straddle a stair nose. Check the skinned toe
      // again after the knee bend without pinning a lifted stride.
      if(ledge&&contact===1){
@@ -718,13 +902,41 @@ export async function createAvatar(avatar,signal){
    }
   }
   if(action==='pet'&&data.pet70){
+   // The take kneels at arm's length. Settle that far from the head while
+   // the legs are stepping down, and step back out on the way up. The
+   // collision capsule and what the network sends stay where they are.
+   group.worldToLocal(probe.copy(data.pet70.target));
+   const step=data.pet70.age,far=clamp(Math.hypot(probe.x,probe.z)+group.position.z/group.scale.z-.63,-.18,.42);
+   petGap=p<=previousPet||petGap==null?far:petGap+(far-petGap)*(1-Math.exp(-dt*8));previousPet=p;
+   group.position.z=petGap*group.scale.z*T.MathUtils.smoothstep(step,.06,.62)*(1-T.MathUtils.smoothstep(step,1.5,2.06));
+   group.updateWorldMatrix(false,true);
    followPet(group,bones,group.worldToLocal(probe.copy(data.pet70.target)),p)
   }
+  if(solving&&low>0)keep731(1,held);
+  if(task>=0&&(solving||held||change?.active))keep731(4,held);
+  if(action!=='pet'&&petGap!=null){
+   // Cut short: let the step out finish with the blend.
+   group.position.z*=Math.exp(-dt*11);
+   if(Math.abs(group.position.z)<.002){group.position.z=0;petGap=null}
+   group.updateWorldMatrix(false,true)
+  }
   posed709=!!solving&&rig709.apply(dt,moving||airborne,low,stamp,travel);
+  if(left14>0){
+   left14=onSeat14||riding?0:left14-dt;
+   if(left14>0){
+    const w=T.MathUtils.smoothstep(left14/.24,0,1);
+    for(const [b,rot] of leave14)b.quaternion.slerp(rot,w);
+    bones.Hips.position.lerp(hips14,w);group.updateWorldMatrix(false,true)
+   }
+  }
+  if(change?.active){change.apply(dt,group);if(posed709)rig709.refresh()}
+  bridgeWater(bridgeKey(!!flight?.flying),dt,data.ride518);
   if(!riding&&!data.tidalDoll&&air?.tidalFlare!=null){
    (pad709??=tiltedPad(T,group,man,soleGeometry707,bones,flex??=flex707()))(air,dt);
    ground707=true
   }else if(pad709)pad709.reset();
+  if(stage14.apply(dt)&&posed709)rig709.refresh?.();
+  saddle.apply(dt,speed);
   if(gear)gear.update(step);
   pair?.update();
   shorts?.update?.(step);
@@ -772,17 +984,28 @@ export async function createAvatar(avatar,signal){
   },
   setShoulders(n){shoulders=clamp(n,-100,100)/100;update(0,0)},
   act(kind,t){emote=kind;age=Number(t)||0},surf(kind,t){mode=kind||'idle';surfTime709=t},
-  state702:()=>({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc}),
+  state702:()=>({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc,hands,shown,lastAge,shownBones:fade>0||change?.active||petGap?bones:null}),
   resume702(s){
    if(!s)return;
    ({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc}=s);
    if(actions[current]){
     sample(current,previous,1);
     poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),current,previous);
+    hands=s.hands||0;shown=s.shown;lastAge=s.lastAge||0;
+    if(s.shownBones){
+     // Swapping to the lighter model halfway into a wave or a step: begin
+     // on the pose that was on screen, not on the finished one.
+     for(const name in bones){const b=s.shownBones[name];if(b)bones[name].quaternion.copy(b.quaternion)}
+     bones.Hips.position.copy(s.shownBones.Hips.position);
+     (change??=handoff(bones)).begin(.2,true)
+    }
     group.updateWorldMatrix(true,true)
    }
   },
   startThrow70(at=0){toss=at},get throwing70(){return toss>=0},
+  mounting:saddle,
+  // How far the body still is from standing, 0 to 1.
+  get rising14(){return rise14&&clamp((rise14*actions.sit.duration-.42)/1.6)},
   crown:out=>out.set(0,height-1.61+(body==='female'?.1:0),0).applyMatrix4(bones.Head.matrixWorld),
   mount,grip:(out,radius)=>posed709?rig709.gestures.grip(out,radius):gripAxis23('Right',out),toyGrip20,gripAxis23,techGrip42:(out,axis)=>gripAxis23('Right',out,axis),
   hand25:(side,out,wrist)=>posed709?rig709.gestures.hand25(side,out,wrist):wrist?out.setFromMatrixPosition(bones[side+'Hand'].matrixWorld):gripAxis23(side,out),

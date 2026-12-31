@@ -4,6 +4,7 @@ import {letter} from './label-art.js';
 // angular boundaries, including the narrow gold grand-prize sector.
 import {mountWheel516,board688} from './wheel516.js?v=2612271115';
 import {itemWheelStand as stand} from './layout.js?v=0728212e06';
+import {wheelMark} from './stage-walk.js';
 import {itemWheelRewards517 as prizes} from './wheelrewards517.js?v=517wheel1';
 
 import {goldChance as grandChance,sectors} from './jackpot6810.js';
@@ -199,17 +200,13 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   const b=a.position;
   // Never drag an avatar back from a different station on a delayed event.
   if(Math.hypot(b.x-stand.x,b.z-stand.z)>5)return;
-  const t=spin.t||0,age=t*duration/1000;
-  const side=smooth((age-.85)/.70),back=smooth((age-4.55)/.45);
-  const to=smooth(age/.42)*(1-back),old=b.clone(),yaw=a.pivot.rotation.y;
-  const [x,z]=stand.at(.88+.91*side,.50+.70*side);
-  b.x+=(x-b.x)*to;b.z+=(z-b.z)*to;b.y=pierY;
-  a.pivot.rotation.y=stand.yaw-Math.PI;
-  const pull=unit((age-.50)/.35);
+  const age=(spin.t||0)*duration/1000,pull=unit((age-.50)/.35);
   // Reduced motion releases before the first discrete jump at 625 ms.
   const poseAge=age<.50?age*1.56:spin.quiet?1.12+(age-.50)*2.2:age<.85?.78+.34*pull:age+.27;
-  info.pull517={age:poseAge,side,pull:spin.quiet?0:pull,walking:age<.42||side>0&&side<1||back>0};
-  return ()=>{b.copy(old);a.pivot.rotation.y=yaw}
+  if(poseAge>.30&&poseAge<1.42)info.pull517={age:poseAge,side:0,pull:spin.quiet?0:pull};
+  const mark=wheelMark(stand,poseAge>1.32);
+  mark.within=.44-age;
+  return mark
  }
  function camera(){
   if(!onPier()||!spin?.local||spin.quiet)return false;

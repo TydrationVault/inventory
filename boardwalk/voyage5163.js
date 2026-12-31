@@ -161,7 +161,7 @@ function scuba(a){
 // the tanks. Only surf_step advances the saved mission or awards items.
 function boarding(env,rig,done){
  const {player,m,audio,cam}=env;
- const pivot=player.pivot,origin=pivot.position.clone(),yaw=rig.rotation.y;
+ const pivot=player.pivot,origin=pivot.position.clone(),yaw=rig.rotation.y,facing=pivot.rotation.y;
  const at=(x,y,z)=>new T.Vector3(x*cos(yaw)+z*sin(yaw),y,z*cos(yaw)-x*sin(yaw)).add(rig.position).setY(y);
 
  const land=at(-1.15,0,-2.55),towardCase=Math.atan2(sites.case.x-land.x,land.z-sites.case.z);
@@ -191,7 +191,7 @@ function boarding(env,rig,done){
    const pos=at(-1.15*path,y,z-2.253*path);
    pos.x-=h*sin(tip)*sin(angle);pos.z-=h*sin(tip)*cos(angle);
    pivot.position.copy(origin).setY(-1.35).lerp(pos,ease(0,.48));
-   pivot.quaternion.setFromEuler(pivot.rotation.clone().set(tip,angle,0,'YXZ'));
+   pivot.quaternion.setFromEuler(pivot.rotation.clone().set(tip,angle+Math.atan2(sin(facing-angle),cos(facing-angle))*(1-ease(0,.48)),0,'YXZ'));
    // Frame the whole figure when stepping onto the stern, push in to
    // see the mask go on, then track the jump from the side.
    const f=clamp(.84/cam.aspect,1,1.91),rise=ease(.2,1.93),wide=ease(5.13,6.4);

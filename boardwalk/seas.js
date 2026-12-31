@@ -109,6 +109,18 @@ function ladderContact(x,z,body,mx=0,mz=0){
  }
  return false
 }
+// Where a climber is on the nearest ladder: deck height above the feet
+// and metres travelled inland from the handhold. Every screen derives
+// the same rungs from the position it already has.
+export function onLadder23(x,y,z,out){
+ for(const l of ladders){
+  const a=x-l.x,b=z-l.z,along=a*l.u+b*l.v;
+  if(along>1.15||along< -2.1||Math.abs(a*l.v-b*l.u)>.42)continue;
+  l.h??=land.valid(l.X,l.Z)?.[0]??0;
+  out.top=l.h-y;out.along=along;out.y=y;out.h=l.h;return out
+ }
+ return null
+}
 // Surface swimming may pass under high decks. Only the actual supports,
 // ladder rungs, low docks, and hulls block a plotted course.
 export function swimLane24(x,z){
@@ -410,8 +422,10 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    depth=goal=held=0;audio.splash?.();changed();return true
   }
   const gripX=target.gripX??m.x,gripZ=target.gripZ??m.z;
-  const duration=Math.max(.82+.07*h,.51*Math.hypot(gripX-m.x,gripZ-m.z),.34*Math.hypot(X-gripX,Z-gripZ));
-  climb={...target,gripX,gripZ,x:m.x,z:m.z,y:-depth-(swim()?0:bed()),age:0,duration};
+  // Several rungs take longer than one pull onto a low finger.
+  const duration=Math.max(target.ladder?1+.5*h:.82+.07*h,.51*Math.hypot(gripX-m.x,gripZ-m.z),.34*Math.hypot(X-gripX,Z-gripZ));
+  // A swimmer's feet hang a metre below the surface. Start from there.
+  climb={...target,gripX,gripZ,x:m.x,z:m.z,y:swim()?-Math.max(1,depth):-bed(),age:0,duration};
   m.yaw=Math.atan2(X-gripX,gripZ-Z);
   depth=goal=held=0;changed();return true
  }
@@ -461,16 +475,18 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   clear();landward=!water&&land.valid(m.x,m.z)?.[1]!=='sand';wet=water||landward;
   m.y=0;if(water){ladderContact(m.x,m.z,m);audio.splash?.()}changed()
  }
+ // An even climb with a soft start and finish.
+ const climbEase=t=>{const u=clamp((t-.15)/.65,0,1);return u<.15?u*u/.255:u>.85?1-(1-u)*(1-u)/.255:(u-.075)/.85};
  function ascend(dt){
   if(!climb)return;
   const c=climb,t=Math.min(1,(c.age+=dt)/c.duration);
   const ease=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
   // Center on the handholds, climb vertically outside the fascia, then
   // move across the lip once the feet are high enough to clear the deck.
-  const grip=ease(t/.26),over=ease((t-.57)/.43),rise=c.h===0?.11:c.rail?1.1:.19;
+  const steep=c.ladder,grip=ease(t/.26),over=ease((t-(steep?.72:.57))/(steep?.28:.43)),rise=c.h===0?.11:c.rail?1.1:.19;
   m.x=c.x+(c.gripX-c.x)*grip+(c.X-c.gripX)*over;
   m.z=c.z+(c.gripZ-c.z)*grip+(c.Z-c.gripZ)*over;
-  m.y=c.y+(c.h+rise-c.y)*ease((t-.14)/.47)-rise*ease((t-.79)/.21);
+  m.y=c.y+(c.h+rise-c.y)*(steep?climbEase(t):ease((t-.14)/.47))-rise*ease((t-.79)/.21);
   if(t===1){clear();player.air.y=m.y;audio.cue?.('land');changed()}
  }
  return {ascend,pullUp,get canClimb(){return !!ledge()},get climbKind(){

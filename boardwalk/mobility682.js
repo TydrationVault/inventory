@@ -110,12 +110,18 @@ export function transfer6812(a,b,r,j,now){
  // height before crossing the gunwale. There is no diving animation.
  const lift=j.swim?smooth6812((t-.59)/.41):j.climb?smooth6812(t/.41):t;
  const rail=(j.swim||j.climb)?.23:.063;
- const aisle=j.via,walk=aisle?Math.min(1,t*2):t,last=aisle?Math.max(0,t*2-1):0;
- const via=aisle?deck682(b,0,-.875):q;
+ const aisle=j.via!=null,half=j.split??.5,walk=aisle?Math.min(1,t/half):t,last=aisle?Math.max(0,(t-half)/(1-half)):0;
+ const via=aisle?deck682(b||j.hull,0,j.via):q;
+ // Step up onto the gunwale and down again between the dock and the deck.
+ const over=j.rail==null?0:.36*Math.exp(-(((t-j.rail)/.13)**2));
  a.position.set(p.x+(via.x-p.x)*walk+(q.x-via.x)*last,
-  p.y+(q.y-p.y)*lift+stride*(rail+.034*Math.abs(Math.sin(step))),
+  p.y+(q.y-p.y)*lift+over+stride*(rail+.034*Math.abs(Math.sin(step))),
   p.z+(via.z-p.z)*walk+(q.z-via.z)*last);
- const travel=Math.atan2(dx,dz);
+ let travel=Math.atan2(dx,dz);
+ if(aisle){
+  travel=Math.atan2(via.x-p.x,via.z-p.z);
+  travel+=angle6812(travel,Math.atan2(q.x-via.x,q.z-via.z))*smooth6812((t-half+.12)/.24)
+ }
  const yaw=p.yaw+angle6812(p.yaw,travel)*smooth6812(t/.32)+angle6812(travel,q.yaw)*smooth6812((t-.68)/.32);
  a.face=Math.PI-yaw;a.pivot.rotation.set(0,yaw,0,'YXZ');
  const model=a.model,data=model?.group?.userData;if(!data)return;
@@ -176,9 +182,25 @@ export function mobility682(o){
    transfers.set(id,{from,at:now,ms:stern.ms,climb,seated:before?.seat>=0,swim:wet,stern});
    return
   }
-  const via=!!r&&r.seat>=0&&distance>1.8;
-  transfers.set(id,{from,at:now,ms:clamp(585+distance*286,780,2380),climb,via,
-   seated:before?.seat>=0,swim:!!exit?.wet,steps:Math.max(2,Math.round(distance/.61))})
+  // Keep to the centre aisle. A straight line between a seat and the deck
+  // or the dock would pass through the chairs and the console.
+  const vessel=b||old,seatV=q=>q?.seat>=0?(q.seat>=2?-1.92:.018):null;
+  let via=null,split=.5,rail=null,walk=distance;
+  if(!wet&&!climb&&vessel?.kind==='boat'){
+   const dry=!before||!r;
+   via=dry?-.875:seatV(r)??seatV(before);
+   if(via!=null){
+    const mid=deck682(vessel,0,via),one=Math.hypot(mid.x-from.x,mid.z-from.z),two=Math.hypot(mid.x-q.x,mid.z-q.z);
+    split=clamp(one/Math.max(.01,one+two),.08,.92);walk=one+two;
+    if(dry){
+     const shore=before?q:from,c=Math.cos(vessel.yaw),d=Math.sin(vessel.yaw);
+     const side=Math.abs((shore.x-vessel.x)*c-(shore.z-vessel.z)*d);
+     if(side>1.5)rail=before?split+(1-split)*1.33/side:split*(1-1.33/side)
+    }
+   }
+  }else if(r?.seat>=0&&distance>1.8)via=-.875;
+  transfers.set(id,{from,at:now,ms:clamp(640+walk*370,860,3000),climb,via,split,rail,hull:vessel,
+   seated:before?.seat>=0,swim:!!exit?.wet,steps:Math.max(2,Math.round(walk/.61))})
  }
  installCycleStand682(scene,signal);
  const hulls=berths682.map(()=>cruiser682(scene,signal));
@@ -529,6 +551,8 @@ export function mobility682(o){
     }
    }
    loadTransfers52(s,now,snapshot?.events,!b||b.transfer52?.session!==snapshot?.session);
+   // A new cruise from the dock beside it boards on foot as well.
+   if(!b&&s.kind==='boat'&&msg.op==='state')for(const rider of s.riders)crossing(rider.id,null,s,null,rider,now);
    if(b?.kind==='boat'&&s.kind==='boat'){
     if(!msg.correct)carryHull6812(b,s);
     if(msg.op==='state'&&!msg.correct){
@@ -713,7 +737,13 @@ export function mobility682(o){
   return {walk:r.seat===-1?r.walk||0:0}
  }
  function pose(a){
-  const b=cycleView22(aboard(a.id)),r=by(b,a.id),j=transfers.get(a.id),f=falls.get(a.id);if(!r&&!j&&!f)return;
+  const b=cycleView22(aboard(a.id)),r=by(b,a.id),j=transfers.get(a.id),f=falls.get(a.id),data=a.model?.group?.userData;
+  // Name the current stage for the short joint blend in mount-step.js.
+  if(data){
+   const stage=j?j.plan?'jump':'cross':r&&b.kind==='boat'?r.seat<0?'deck':'seat'+r.seat:'';
+   if((data.boat22||'')!==stage)data.boat22=stage
+  }
+  if(!r&&!j&&!f)return;
   // Preserve the Euler angles themselves. A quaternion round trip can leave
   // a half turn in X/Z when the next walking frame only writes yaw.
   const pos=a.position.clone(),rot=a.pivot.rotation.clone(),face=a.face,visible=a.spot.visible;
