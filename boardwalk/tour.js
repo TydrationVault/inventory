@@ -253,7 +253,10 @@ export function tourPanel(host,close,finish){
  :host([data-trip="first"]) .meta{letter-spacing:1.8px;font-size:11px;color:#97e8db}
  :host([data-trip="first"]) h2{font-family:Georgia,serif;font-weight:normal}
  @media(max-width:420px){:host([data-trip="first"]) .auto span{display:none}}
- </style>
+
+:host :is(header,footer,nav) button{font-size:var(--copy691,14px);min-height:var(--row691,44px);white-space:normal;overflow-wrap:anywhere;min-width:0}
+:host :is(kbd,footer small){font-size:var(--caption691,12px)}
+</style>
  <header>
   <button type="button" class="stops" aria-expanded="false" aria-controls="index"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M17 7l-3 7-7 3 3-7z"/><circle cx="12" cy="12" r=".65"/></svg><span></span></button>
   <button type="button" class="skip">Skip tour<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 7 6-7 6m9-12 7 6-7 6"/></svg></button>

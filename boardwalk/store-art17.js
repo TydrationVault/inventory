@@ -1,3 +1,5 @@
+import {trimOutside691} from './retail-memory691.js';
+import {mobile} from './coast-performance.js';
 import {techStore42} from './tech-store42.js';
 import {signTexture,printLayer} from './sign-resolution.js';
 import * as T from './three.js?v=18a1fb25';
@@ -51,7 +53,39 @@ function marquee(scene,signal,x,paw){
 }
 export function storesArt(o){
  const {scene,signal,others,m,cam}=o,kit=scene[Symbol.for('boardwalk.shoreKit')],doors=[],models=[];
- const rooms=[],roomById={},portal=new T.Vector3();
+ const rooms=[],roomById={},portal=new T.Vector3(),phone=mobile();
+ let blockedUntil=0,approached=false,lastTrim=-Infinity;
+ function hide(r){
+  r.visible=r.fixtures.visible=r.labels.visible=false;
+  for(const item of r.items)item.visible=false;
+  if(!phone||!r.resident)return;
+  r.resident=false;
+  if(r.id==='city')o.afterCity691?.();
+  r.labels.userData.sleep691?.();
+  // Retire only the room's own batches. Do not dispose shared cloth,
+  // the coastal kit, worn items or GLB attachments used by player rigs.
+  for(const item of r.items)if(item.userData.display19&&!item.userData.stock34)
+   item.geometry?.dispose()
+ }
+ // A killed tab cannot run a catch block. Mark only a current visit, in
+ // this tab, so an unexpected reload can resume outside once. No inventory,
+ // session credentials, balances or payment operations are stored here.
+ const marker='bw-city-visit-691';
+ let stamped=0;
+ function markVisit(active){
+  if(!phone||!o.meId)return;
+  const now=Date.now();
+  if(active?stamped&&now-stamped<30000:!stamped)return;
+  stamped=active?now:0;
+  try{
+   if(active)sessionStorage.setItem(marker,JSON.stringify([o.meId,now]));
+   else sessionStorage.removeItem(marker)
+  }catch{}
+ }
+ if(phone){
+  signal.addEventListener('abort',()=>markVisit(false),{once:true});
+  window.addEventListener('pagehide',()=>markVisit(false),{signal})
+ }
  const glass=new T.MeshBasicMaterial({color:0x8adff9,transparent:true,opacity:.112,depthWrite:false,side:T.DoubleSide}),pane=new T.PlaneGeometry(1,1);
  const panes=[];
  const glaze=(parent,x,y,z,w,h)=>{const v=new T.Mesh(pane,glass);v.position.set(x,y,z);v.scale.set(w,h,1);parent.add(v);panes.push(v)};
@@ -102,7 +136,7 @@ export function storesArt(o){
   retail19({b:fittings,scene,signal,X,id,paw,sign,models,kit});
   const fixtures=fittings.finish(),labels=finish();
   displayLight26(fixtures,signal,paw);
-  rooms.push(roomById[id]={X,fixtures,labels,items:[],visible:null});
+  rooms.push(roomById[id]={id,X,fixtures,labels,items:[],visible:null});
   const shell=b.finish();displayLight26(shell,signal,paw);
   marquee(scene,signal,X,paw)
  }
@@ -136,6 +170,18 @@ export function storesArt(o){
   const range=(visible?30:27)*Math.max(1,P[5]/1.8);
   portal.set(X,1.82,-28.5);
   if(!cam.userData.telescope518&&portal.distanceToSquared(eye)>range*range)return false;
+  if(phone){
+   // Test all four corners of the shop's glass frontage against each
+   // view plane. A sphere this close included the entire adjacent store.
+   let left=true,right=true,above=true,below=true,behind=true;
+   for(const x of [X-5.22,X+5.22])for(const y of [-.2,4.04]){
+    portal.set(x,y,-28.38).applyMatrix4(cam.matrixWorldInverse);
+    const depth=-portal.z+.35;
+    left&&=portal.x*P[0]<-depth;right&&=portal.x*P[0]>depth;
+    above&&=portal.y*P[5]>depth;below&&=portal.y*P[5]<-depth;behind&&=depth<0
+   }
+   return !(behind||left||right||above||below)
+  }
   // Conservative sphere around the full opening with extra margin
   // for motion between the simulation tick and camera update.
   portal.applyMatrix4(cam.matrixWorldInverse);
@@ -156,18 +202,40 @@ export function storesArt(o){
    d.angle+=(target-d.angle)*(1-Math.exp(-dt*(target?16:5.8)));
    d.pivot.rotation.y=d.s*d.dir*d.angle
   }
-  for(const room of rooms){
-   const show=inView(room);
-   if(show!==room.visible){
-    room.visible=room.fixtures.visible=room.labels.visible=show;
-    for(const f of room.items){
-     f.visible=show;
-     if(show&&f.userData.load34){f.userData.load34();delete f.userData.load34}
+  const now=performance.now();
+  const city=roomById.city,near=Math.abs(m.x-city.X)<6.6&&m.z< -23.5&&m.z> -45&&m.y<5;
+  markVisit(near&&now>=blockedUntil);
+  // Deactivate occluded rooms before making any other inventory visible.
+  for(const r of rooms){
+   r.show=(r!==city||now>=blockedUntil)&&inView(r);
+   if(!r.show){
+    if(r.visible!==false){r.leftAt=now;r.visible=r.labels.visible=r.fixtures.visible=false;for(const f of r.items)f.visible=false}
+    if(r.resident&&(now-r.leftAt>1800||inside(m,r===city?roomById.paws.X:city.X)||near&&!approached))hide(r)
+   }
+  }
+  if(phone&&((near&&!approached)||(city.show&&!city.resident))&&now-lastTrim>1800){
+   lastTrim=now;o.beforeCity691?.();trimOutside691(scene,cam)
+  }
+  approached=near;
+  for(const r of rooms){
+   if(!r.show)continue;
+   if(!r.visible){
+    r.resident=r.visible=r.fixtures.visible=r.labels.visible=true;
+    for(const f of r.items){
+     f.visible=true;
+     if(f.userData.load34){f.userData.load34();delete f.userData.load34}
     }
    }
-   if(show)for(const f of room.items)if(f.userData.clock20)f.userData.clock20.value+=dt
+   for(const f of r.items)if(f.userData.clock20)f.userData.clock20.value+=dt
   }
  }
+ tick.nearCity691=()=>approached||inside(m,roomById.city.X);
+ tick.drawingCity691=()=>tick.nearCity691()||phone&&roomById.city.show;
+ tick.reset691=()=>{
+  markVisit(false);
+  blockedUntil=performance.now()+9000;
+  hide(roomById.city)
+ };
  tick.visible32=id=>roomById[id].visible;
  return tick
 }

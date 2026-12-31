@@ -59,6 +59,12 @@ nav button{padding:7px 3px;font-size:clamp(12px,3.4vw,15px)}
 #saveFront:disabled{opacity:1;background:#153b4c;color:#b9ddd9;border-color:#88adc15c}
 @media(max-width:410px){#turn{max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media(max-height:610px){#scene{min-height:105px}#turn{padding:3px 8px;bottom:4px}#count,#builder{top:4px;padding:3px 8px}#message:empty{display:none}}
+
+main nav button,main #report{font-size:var(--caption691,13px);overflow-wrap:anywhere}
+main footer button,main footer #build,#faceBar button{font-size:var(--copy691,15px);min-height:var(--row691,46px)}
+main #message,main #meta{font-size:var(--caption691,13px)}
+main section{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+main section>*:not(#scene){flex-shrink:0}
 </style>
 <main>
 <header><div><h1>Sand Sculptures</h1><small id="timer">Checking the tide…</small></div><button id="refresh" aria-label="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M20 11a8 8 0 1 0-1 5M20 4v7h-7"/></svg></button><button id="close" aria-label="Close">×</button></header>

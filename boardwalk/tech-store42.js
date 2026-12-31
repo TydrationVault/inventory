@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
 import {signTexture,printLayer} from './sign-resolution.js';
-import {tech42,techFixtures42,nearTech42} from './tech-layout42.js';
+import {tech42,techFixtures42} from './tech-layout42.js';
 import {techItem42} from './tech-items42.js';
 import {styleVisitor} from './visitor-closet24.js';
 import {person,dispose} from './person.js?v=18cdd21ccb';
@@ -291,9 +291,12 @@ function priceCard43(parent,cam){
   map.needsUpdate=true;card.userData.sku=key
  }
  function update(dt,target,opacity){
-  if(!cam||(!target&&!card.visible))return;
-  if(last!==target&&mat.opacity>.08)opacity=0;
-  else if(target&&last!==target){print(target.key);last=target}
+  if(!cam)return;
+  // Share one selection with the action button. Never fade between two
+  // different product names while the player can still press View.
+  cam.userData.techFocus691=target?.key;
+  if(!target&&!card.visible)return;
+  if(target&&last!==target){print(target.key);last=target}
   mat.opacity+=(opacity-mat.opacity)*(1-Math.exp(-dt*17));
   card.visible=mat.opacity>.012&&!!last;
   if(!card.visible)return;
@@ -381,12 +384,12 @@ function merchandise(parent,mounts,cam,m,signal){
  function update(dt,eye){
   t+=Math.min(.1,dt);
   const P=cam?.projectionMatrix.elements;
-  let nearest=null,distance=2.65,build=null;
+  let nearest=null,distance=2.65,best=Infinity,build=null;
   // Amortize first construction across rendered frames. Prioritize the
   // closest visible pedestal and reuse its model while the scene lives.
   let first=Infinity;
   const inStore=m.z< -28.49&&m.z> -42.7&&Math.abs(m.x-X)<a&&Math.abs(m.y||0)<1;
-  const department=inStore&&nearTech42(m.x,m.z)?.section;
+  const W=cam?.matrixWorld.elements;
   for(const item of mounts){
    const {x,z,max,base,key,pivot,model}=item;
    c.set(x,item.y??base+.86,z);
@@ -413,9 +416,10 @@ function merchandise(parent,mounts,cam,m,signal){
    if(key==='volt-bike'){
     bike.roll=-t*.94;bike.crank=bike.roll*.42;model.animate42(bike)
    }
-   if((department===item.section||department==='All')&&P&&c.z<-.03&&Math.abs(c.x)*P[0]<-.94*c.z&&Math.abs(c.y)*P[5]<-c.z){
+   if(inStore&&P&&(x-m.x)*W[8]+(z-m.z)*W[10]<0&&c.z<-.03&&Math.abs(c.x)*P[0]<-.94*c.z&&Math.abs(c.y)*P[5]<-c.z){
     const d=Math.hypot(m.x-x,m.z-z);
-    if(d<distance){nearest=item;distance=d}
+    const score=Math.abs(c.x)*P[0]/-c.z+.12*d;
+    if(d<2.65&&score<best){nearest=item;distance=d;best=score}
    }
   }
   card.update(dt,nearest,nearest?Math.min(1,(2.65-distance)*1.7):0);

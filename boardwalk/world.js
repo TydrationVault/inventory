@@ -234,7 +234,7 @@ function fittingFrames517(renderer,signal){
   done(ok)
  }
  return {
-  flush,dispose,prepare,queued:()=>!!(pending||itemJob),
+  flush,dispose,prepare,discardPrepared,queued:()=>!!(pending||itemJob),
   // Use the world's signal for shared file reads. Closing a fitting room
   // must not abort the same model being loaded by another player.
   person(avatar,valid,closet=false){
@@ -309,23 +309,38 @@ function wardrobePrize658(fitting,signal){
 }
 
 // Wait for Three.js to restore the context before offering a retry.
-function watchGraphics517(canvas,signal,fail,resume,timeout=10000){
+function watchGraphics517(canvas,signal,fail,resume,shop,gl,timeout=10000){
  let pending=false,timer=0;
  const note=document.createElement('div');
  note.setAttribute('role','status');note.textContent='Restoring graphics…';
- note.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#0d2035;color:white';
+ note.style.cssText='position:absolute;inset:0;z-index:55;display:grid;place-items:center;align-content:center;text-align:center;padding:20px;gap:12px;background:#0d2035;color:white;font-size:var(--button691,16px)';
  function clear(){
-  clearTimeout(timer);pending=false;note.remove()
+  clearTimeout(timer);pending=false;note.remove();note.textContent='Restoring graphics…'
  }
  function arm(){
   clearTimeout(timer);
   if(pending&&!document.hidden)timer=setTimeout(()=>{
-   clear();fail(Error('Graphics context lost. Please retry.'))
+   if(!pending)return;
+   if(!recoveringCity){clear();fail(Error('Graphics context lost. Please retry.'));return}
+   // Keep the world and live socket intact. Losing a context is not
+   // proof of a failed session. Only the browser can grant restoration.
+   note.textContent='Waiting for graphics to recover. Your game is still open.';
+   const retry=document.createElement('button');
+   retry.type='button';retry.className='bw-b';retry.textContent='Retry graphics';
+   retry.onclick=()=>{if(pending){try{extension?.restoreContext()}catch{}arm()}};
+   note.append(retry)
   },timeout)
  }
+ let recoveringCity=false;
+ const extension=gl.getExtension('WEBGL_lose_context');
  canvas.addEventListener('webglcontextlost',e=>{
   e.preventDefault();if(pending)return;
-  pending=true;canvas.parentNode?.append(note);arm()
+  pending=true;recoveringCity=!!shop()?.drawingCity691();
+  if(recoveringCity){
+   try{shop().recoverCity691()}catch(e){console.warn('City N Surf recovery',e)}
+   console.warn('City N Surf: graphics context lost')
+  }
+  canvas.parentNode?.append(note);arm()
  },{signal});
  canvas.addEventListener('webglcontextrestored',()=>{
   if(!pending)return;
@@ -1304,7 +1319,6 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    let [x,z,dx,dy,jog,jump]=input.poll(dt,mobility682?.driving()?'road682':surf.patrol.vehicle,surf.patrol.state?.boardStep);
 
    tidal?.update(dt,x,z,jump,dx,dy);
-   streetShop17?.tick(dt);
    if(tools42?.tick(dt,x,z,jump,yaw)){x=z=jump=jog=drive=0;input.cancelSprint();input.stand()}
    if(tidal?.busy())x=z=dx=dy=jump=jog=drive=0;
    if(mobility682)yaw=mobility682.step(dt,x,z,jump,yaw);
@@ -1724,6 +1738,14 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     cam.updateMatrixWorld();
     reserveSigns32(cam,width,height,labels)
    }
+   // Use this frame's camera to evict the previous view and resolve products.
+   const focus691=cam.userData.techFocus691;
+   try{streetShop17?.tick(dt)}
+   catch(error){
+    if(!streetShop17?.drawingCity691())throw error;
+    console.warn('City N Surf display',error);streetShop17.recoverCity691()
+   }
+   if(cam.userData.techFocus691!==focus691)tools42?.syncHint691();
    if(sky683&&!sky683(cam,width,height,skyView&&!sailing,!!launch674?.active(),labels))sky683=null;
    // Flights are independent of the introductory five-minute guide.
    if(sailing){
@@ -1748,7 +1770,15 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     !town?.entering&&!town?.amenities?.observing&&!isFishing(player.kind)&&!surf?.voyage?.cinematic25&&!race.competing;
    newBadges20?.(cam,time,allow22,local22?m:null,width,height,labels,sky683?.bounds22);
    audio.listenerView674?.(cam);
-   if(!arcade){previewFrames.flush();vaultStation.frame();nudge25?.draw(cam);beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
+   if(!arcade){previewFrames.flush();vaultStation.frame();nudge25?.draw(cam);beach?.face(cam);if(!facade516?.tick?.(time,dt)){
+    try{renderer.render(scene,cam)}
+    catch(error){
+     if(!streetShop17?.drawingCity691())throw error;
+     console.warn('City N Surf frame',error);
+     try{renderer.resetState()}catch{}
+     streetShop17.recoverCity691()
+    }
+   }}
    tidal?.restore();mobility682?.restore();launch674?.restore();water673?.restore();
    if(restore517){restore517();restore517=null}
    if(prefs.showFps)countFrame(now);
@@ -1765,8 +1795,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))
    fitting517=previewFrames;
   const canvas=renderer.domElement;canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none';root.append(canvas);
-  if(fitting517&&(/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<650))
-   recovering517=watchGraphics517(canvas,signal,fail,()=>size(true));
+  if(mobile()||fitting517)
+   recovering517=watchGraphics517(canvas,signal,fail,()=>size(true),()=>streetShop17,renderer.getContext());
   else canvas.addEventListener('webglcontextlost',()=>fail(Error('Graphics context lost. Please retry.')),{signal});
   const size=resizeDisplay=(restored=false)=>{
    const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
@@ -1902,7 +1932,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    isFishing(player?.kind)||tools173.scanning||surf?.voyage?.riding||surf?.patrol?.riding||
    window.hall516?.inside||facade516?.entrySpeed||mobility682?.riding(player)&&!town.petBike22(meId));
   report(.03);await yieldBuild39(signal);
-  streetShop17=shops17({...sports674,town,attach,canvas,cam,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
+  streetShop17=shops17({...sports674,town,attach,canvas,cam,beforeCity691:previewFrames.discardPrepared,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   report(.03);await yieldBuild39(signal);
   tools42=buildTech42({...sports674,town,canvas,cam,valid,fraction,stop:()=>{stop();input.stand();input.cancelRun?.()},
    water:(x,z)=>x==null?!!(surf.sea.swim()||surf.sea.diving):z>59.9+coastRise689(x),

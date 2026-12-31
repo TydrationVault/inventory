@@ -1,5 +1,6 @@
 import {styleVisitor} from './visitor-closet24.js';
 import {aisles33} from './aisles33.js';
+import {displayPoints691} from './retail-floor19.js';
 import {featuredSets33} from './city-stock26.js';
 import {openCatalog33,catalogStyles33,warmDepartment39} from './catalog33.js';
 import {staff32} from './staff32.js';
@@ -7,7 +8,7 @@ import {person,dispose} from './person.js?v=18cdd21ccb';
 import * as T from './three.js?v=18a1fb25';
 import {stores,desks,entry,mirrors,extras} from './store-layout6817.js';
 import {storesArt} from './store-art17.js';
-import {inspect19,palette19,cards19,colorName} from './inspect19.js';
+import {inspect19,palette19,cards19,colorName,releasePreviews691} from './inspect19.js';
 import {receipts19} from './receipt19.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
 const money=n=>Number(n).toLocaleString('en-US')+' tickets';
@@ -142,8 +143,10 @@ function button(text,cb,cls=''){const b=make('button',text,cls);b.type='button';
 function strip(...nodes){const line=make('div',null,'strip');line.append(...nodes);return line}
 export function shops17(o){
  const {scene,cam,canvas,root,signal,player,m,meId,others,attach,openWin,notice,send,ready,rpc}=o;
- const kit=scene[Symbol.for('boardwalk.shoreKit')],doors=storesArt(o),data=new Map(),pending=new Set(),revision=new Map(),loading=new Set();
+ const kit=scene[Symbol.for('boardwalk.shoreKit')],doors=storesArt({...o,afterCity691:releasePreviews691,beforeCity691:()=>{releasePreviews691();o.beforeCity691?.()}}),data=new Map(),pending=new Set(),revision=new Map(),loading=new Set();
  const css=make('style',style+catalogStyles33),hint=button('',()=>ask(),'shopHint17');hint.hidden=true;root.append(css,hint);
+ const hintKey=make('kbd'),hintName=make('span');
+ hint.append(hintKey,hintName);
  const carts={paws:[],city:[]},orders={},tokens={},empty=[],savedView41={};
  let open=null,clock=0,refresh=0,lastHint='',press=null;
  const feedback=receipts19({...o,equip,colorName,view:shop=>{if(shop==='bag'){globalThis.BWBag?.view19?.();return}inventory(shop)},renderCards:pics=>cards19(kit,pics)});
@@ -590,21 +593,48 @@ export function shops17(o){
   if(globalThis.BWActivities?.deny(p.shop,notice))return true;
   if(orders[p.shop]){notice('Checkout is in progress.');return true}
   document.exitPointerLock?.();
-  p.desk?cart(p.shop):p.mirror?fittingRoom():catalog(p);return true
+  if(p.desk)cart(p.shop);
+  else if(p.mirror)fittingRoom();
+  else if(p.view691)item(p.view691,null,{shop:p.shop,department:p.department,sku:p.view691.sku});
+  else catalog(p);
+  return true
  }
  function ask(){return show(find())}
+ // A department is still browsable between products. For visible stock,
+ // use the same on-screen target for the label, the key and a shelf tap.
+ const point691=new T.Vector3();
+ function displayAt(p,u=0,v=0,tap=false){
+  const points=displayPoints691.get(p);
+  if(!points?.length)return p;
+  const P=cam.projectionMatrix.elements,W=cam.matrixWorld.elements;
+  const peg=p.shop==='paws'&&Math.abs(p.x-stores.paws.x)<3;
+  let sku,best=Infinity;
+  for(const q of points){
+   if(peg&&(q.x-p.x)*(m.x-p.x)<0)continue;
+   if(!tap&&(q.x-m.x)*W[8]+(q.z-m.z)*W[10]>=0)continue;
+   point691.set(q.x,q.y,q.z).applyMatrix4(cam.matrixWorldInverse);
+   if(point691.z>=-.03)continue;
+   const x=point691.x*P[0]/-point691.z,y=point691.y*P[5]/-point691.z;
+   if(Math.abs(x)>1||Math.abs(y)>1)continue;
+   const d=((x-u)*cam.aspect)**2+(y-v)**2-.00005*point691.z;
+   if(d<best){best=d;sku=q.sku}
+  }
+  return sku?{shop:p.shop,department:p.department,view691:entry[sku],score691:best}:p
+ }
  function find(){
   if(m.z> -28.46||!ready()||m.x> -31.92&&m.x< -29.3&&m.z> -40.6&&m.z< -37.45)return null;
-  let best=null,d=Infinity;
+  let best=null,focused=null,d=Infinity;
   for(const p of stock){
    if(!inside(p.shop))continue;
    if(p.desk){if(atDesk(p.shop))return p;continue}
    const range=gap33(p,m);
    if(range>1.35)continue;
+   const seen=displayAt(p);
+   if(seen.view691&&(!focused||seen.score691<focused.score691))focused=seen;
    const score=range+.02*Math.hypot(m.x-p.x,m.z-p.z);
    if(score<d){d=score;best=p}
   }
-  return best
+  return best?.mirror?best:focused||best
  }
  // Analytic hit test against padded display volumes in view space. Keep swipes for orbiting.
  function click(e){
@@ -637,7 +667,7 @@ export function shops17(o){
     window.addEventListener('click',stop,{capture:true,once:true,signal});
     setTimeout(()=>window.removeEventListener('click',stop,true),385)
    }
-   show(choice)
+   show(displayAt(choice,u,v,true))
   }
  }
  canvas.addEventListener('pointerdown',e=>{if(press){press=null;return}
@@ -695,12 +725,13 @@ export function shops17(o){
    if(pending.size)load([...pending].slice(0,24));
    refresh=clock+1.3
   }
-  const p=find(),key=BWPad.hint('interact','E');
-  const rack=!open&&p?.department?p:null;
+  const p=find(),key=BWPad.hint('interact','E')||'Tap';
+  const rack=!open&&p?.department&&!p.view691?p:null;
   if(rack!==rack39){rack39=rack;warmAt39=clock+.16}
   if(rack&&clock>=warmAt39){warmAt39=Infinity;warmDepartment39(rack.shop,rack.department)}
-  const label=p&&!open?[key,p.desk?'Checkout':p.mirror?'Fitting room':'Browse '+p.name,p.desk?carts[p.shop].length+' in cart':''].filter(Boolean).join(' • '):'';
-  if(label!==lastHint){hint.hidden=!label;hint.textContent=label;lastHint=label}
+  const label=!p||open?'':p.desk?'Checkout • '+carts[p.shop].length+' in cart':p.mirror?'Fitting room':p.view691?'View '+p.view691.name:'Browse '+p.name;
+  if(label!==lastHint){hint.hidden=!label;hintName.textContent=label;lastHint=label}
+  if(label&&hintKey.textContent!==key)hintKey.textContent=key
  }
  async function stowToy22(){
   o.town?.dogs?.cancelAim22?.();o.town?.dogs?.cancelTug?.();
@@ -729,6 +760,17 @@ export function shops17(o){
   paws24:()=>rows(meId).filter(r=>r.shop==='paws'),
   equip24:equip,gallery24:pics=>cards19(kit,pics),colorName24:colorName,
   seen24,
+  nearCity691:doors.nearCity691,drawingCity691:doors.drawingCity691,
+  recoverCity691(){
+   const outside=doors.nearCity691();
+   doors.reset691();releasePreviews691();
+   hint.hidden=guide.hidden=true;lastHint='';press=null;
+   if(outside){
+    if(open)open.close();
+    o.relocate({x:stores.city.x,y:0,z:-26.45,yaw:Math.PI});
+    notice('City N Surf needs a moment. You’re outside the door. Try again shortly.',5200)
+   }
+  },
   stowToy22,feedback,open:inventory,recheck,gear,owns:sku=>rows(meId).some(i=>i.sku===sku),ask,receive,tick};
  globalThis.bwStreet17=api;
  signal.addEventListener('abort',()=>{if(globalThis.bwStreet17===api)delete globalThis.bwStreet17;css.remove();hint.remove();guide.remove();for(const o of Object.values(orders)){clearTimeout(o.check);clearTimeout(o.deadline)}},{once:true});

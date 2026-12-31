@@ -29,7 +29,12 @@ export function activity({container,world,id,send,signal}){
  #prompt{position:absolute;bottom:calc(162px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:24px;min-height:46px;white-space:nowrap;padding:10px 20px}
  #prompt.bite{background:#ffda75;color:#082444;border-color:white}
  #prompt:disabled{opacity:.92;cursor:default}
- </style>
+
+ #prompt{bottom:30%;max-width:92vw;white-space:normal;min-height:var(--hit691,46px);font-size:var(--action691,18px)}
+ #wheel{width:min(94vw,78vh,calc(344px * var(--panel691,1)))}
+ #wheel button{font-size:var(--caption691,12px);line-height:1.1;overflow-wrap:anywhere}
+ #card small{font-size:var(--caption691,13px)}
+</style>
  <div id="wheel" hidden role="dialog" aria-label="Emotes"><button class="center">Close</button></div>
  <button id="prompt" hidden></button>
  <div id="card" role="status" hidden><strong></strong><img alt=""><b></b><small></small></div>`;

@@ -184,7 +184,9 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   const value=s.v.set.hudSize??100
   if(hudPercent!==value){
    hudPercent=value
-   root.style.setProperty('--hud63',String(value/100))
+   // Dialogs are mounted on body and minigames host their own shadow roots.
+   // One inherited preference reaches them without scaling the world canvas.
+   document.documentElement.style.setProperty('--hud63',String(value/100))
   }
  }
  scaleHud()
@@ -211,7 +213,26 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   })
  }
  let rental65
+ // The heading, amount and gear label can wrap differently with each
+ // language or binding. Reserve the space actually drawn at this zoom.
+ const boxes691=new Map()
+ function watch691(node,key){
+  if(!node)return
+  boxes691.set(node,key)
+  resizer.observe(node)
+ }
  const resizer=new ResizeObserver(()=>{
+  const height691=node=>Math.ceil(node.getBoundingClientRect().height)
+  const space691=(key,height)=>{
+   const space=height?(height+6)+'px':'0px'
+   if(root.style.getPropertyValue(key)!==space)root.style.setProperty(key,space)
+  }
+  const rails=Math.max(height691(quick),height691(shell)+height691(tools)+(tools.offsetHeight?5:0))
+  space691('--railsH691',rails)
+  for(const [node,key] of boxes691){
+   space691(key,height691(node))
+   if(!node.isConnected){resizer.unobserve(node);boxes691.delete(node)}
+  }
   // Offset sizes are in the HUD's own coordinate system, before user zoom.
   for(const [node,name] of [[rental65,'--rental65'],[panel,'--track65']]){
    const h=node?.offsetHeight||0,space=(h?h+5:0)+'px'
@@ -220,6 +241,16 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   chatSize()
   if(!panel.hidden)root.style.setProperty('--clear18',Math.ceil(bar.offsetHeight+10)+'px')
  });resizer.observe(root);resizer.observe(head);resizer.observe(panel)
+ resizer.observe(quick);resizer.observe(shell);resizer.observe(tools)
+ watch691(panel,'--questH691');watch691(money.node,'--walletH691')
+ let gear691=find('.hand42');watch691(gear691,'--gearH691')
+ watch691(find('.mic5164'),'--micH691')
+ const additions691=new MutationObserver(changes=>{
+  for(const change of changes)for(const el of change.addedNodes){
+   if(el.nodeType===1&&el.classList.contains('mic5164'))watch691(el,'--micH691')
+  }
+ })
+ additions691.observe(root,{childList:true})
  const stick=find('[data-bw-stick]');if(stick)resizer.observe(stick)
  window.visualViewport?.addEventListener('resize',chatSize,{signal})
  window.addEventListener('boardwalk-hall-change',chatSize,{signal})
@@ -252,6 +283,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
 
  function sync(){
   scaleHud();refreshKeys()
+  if(!gear691?.isConnected){gear691=find('.hand42');watch691(gear691,'--gearH691')}
   if(!rental65?.isConnected){rental65=find(".rideHUD12");if(rental65)resizer.observe(rental65)}
   const store=find('button.bw6-shop')
   if(store&&store.parentNode!==tools)tools.prepend(store)
@@ -335,6 +367,8 @@ if(s.town.questPath27===routeControl)delete s.town.questPath27
   if(window.BWTutorial===routeControl)delete window.BWTutorial
   s.town.minimized65=false;s.town.tourGuide=s.town.questPerson=null
   const store=tools.querySelector('button.bw6-shop');if(store)root.append(store)
+  document.documentElement.style.removeProperty('--hud63')
+  additions691.disconnect();boxes691.clear()
   quickLife.abort();quick.remove();tools.remove();resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')
   document.removeEventListener('pointerdown',outside,true);window.removeEventListener('keydown',keys,true);window.visualViewport?.removeEventListener('resize',chatSize)}}
 }

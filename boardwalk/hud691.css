@@ -1,0 +1,316 @@
+/* HUD scale comes from the player's saved preference. Keep world coordinates,
+   pointer input, and the renderer unscaled. Only scale the interface. */
+:root {
+ --hud691:var(--hud63,1);
+ --action691:calc(19px * var(--hud691));
+ --button691:calc(16px * var(--hud691));
+ --hint691:calc(14px * var(--hud691));
+ --hit691:max(44px,calc(48px * var(--hud691)));
+ --key691:max(30px,calc(38px * var(--hud691)));
+ --gap691:calc(8px * var(--hud691));
+}
+#bw.tidy18 {
+ --ui63:var(--hud691);--footScale65:var(--hud691);--cue21:1;
+ --side691:calc(max(var(--left65),var(--right65)) + var(--tile65) * var(--ui63) + 7px);
+ --base691:calc(var(--top18) + var(--mobileRide65) * var(--ui63));
+ --walletY691:var(--base691);
+ --trackY691:calc(var(--walletY691) + var(--walletH691,0px));
+ --promptY691:66%;--promptW691:min(40em,58vw);
+ --floor691:calc(env(safe-area-inset-bottom) + 15px + max(var(--hit691),var(--gearH691,0px)));
+}
+#bw.tidy18 :is(.quick63,.tools65){gap:var(--gap65)}
+#bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature],#bw.tidy18 .tools65 button.bw6-shop {font-size:13px}
+#bw.tidy18 .quick63 button.shortcut63 kbd:not([hidden]),#bw.tidy18 .shell18 button.shortcut63 kbd:not([hidden]){
+ font:800 12px/1 system-ui;min-width:16px;min-height:17px;overflow:visible;max-width:95%
+}
+#bw.tidy18 .quick63 button.shortcut63[data-feature=dogs] kbd:not([hidden]){top:2px;right:2px}
+#bw.tidy18[data-hud-input=pad] .quick63 button.shortcut63[data-feature=dogs] kbd:not([hidden]){position:static;max-width:94%}
+#bw.tidy18 .quick63 button.shortcut63 strong,#bw.tidy18 .quick63 button.shortcut63 b{font-size:12px}
+/* Stable leading edge regardless of mic state, key binding, or HUD zoom. */
+html body #bw.tidy18:has(.shell18) button.mic5164 {
+ zoom:1;top:var(--base691);bottom:auto;left:var(--side691);right:auto;
+ transform:none;translate:none;box-sizing:border-box;max-width:calc(50% - var(--side691) - 142px * var(--hud691));
+ min-height:var(--hit691);padding:.35em .75em;border-radius:1.35em;gap:.4em;
+ font:750 var(--button691)/1.15 system-ui;white-space:normal;overflow-wrap:anywhere
+}
+html body #bw.tidy18 button.mic5164::before{width:1.35em;height:1.35em}
+#bw.tidy18 button.mic5164[hidden]{display:none!important}
+#bw.tidy18 .funds43 {
+ zoom:var(--ui63);top:calc(var(--walletY691) / var(--ui63));box-sizing:border-box;
+ max-width:calc((100vw - 2 * var(--side691)) / var(--ui63));min-height:max(46px,calc(44px / var(--ui63)))
+}
+#bw.tidy18:has(.shell18):has(.tracker18) .tracker18{
+ --panelZoom:var(--ui63);top:calc(var(--trackY691) / var(--panelZoom))!important;
+ max-width:min(590px,calc((100vw - 2 * var(--side691)) / var(--panelZoom)));
+ zoom:var(--panelZoom);box-sizing:border-box
+}
+#bw.tidy18:has(.shell18) .tracker18:has(.step18[aria-expanded=true]){
+ max-height:calc((100dvh - var(--trackY691) - env(safe-area-inset-bottom) - 10px) / var(--ui63));
+ max-width:calc((100vw - 24px) / var(--ui63));overflow:auto;touch-action:pan-y
+}
+#bw.tidy18 .tracker18 .route27 .step18{min-width:0}
+#bw.tidy18 .tracker18 .route27 .step18 .line18{-webkit-line-clamp:unset;overflow-wrap:anywhere}
+#bw.tidy18 .fullscreen44{top:calc(var(--trackY691) + var(--questH691,0px));font-size:var(--button691)}
+#bw.tidy18 .fullscreen44 kbd{font-size:var(--hint691)}
+#bw.tidy18 .crew20 button.owner20,#bw.tidy18 button.chat515{min-height:max(45px,calc(44px / var(--footScale65)))}
+
+/* One position and shape for station, product, Arena, ride and ledge actions.
+   Set dimensions in CSS pixels so mounted and inline controls share a baseline. */
+#bw.tidy18 :is(.bw-use,.mob682.prompt,.quadSeat6812,.shopHint17,.browse42,.ws673 .open,
+                .tr6812>.go[data-do=ask],[data-context690],.q517-emote26,#hall516 .hContext){
+ position:absolute;top:var(--promptY691)!important;bottom:auto!important;left:50%!important;
+ right:auto!important;transform:translate(-50%,-50%)!important;translate:none!important;
+ width:max-content!important;max-width:var(--promptW691)!important;box-sizing:border-box;zoom:1!important
+}
+#bw.tidy18 :is(.bf510-use,.mob682.prompt button,.quadSeat6812,.shopHint17,.browse42,.ws673 .open,
+                 .tr6812>.go[data-do=ask],[data-context690],.q517-emote26,#hall516 .hContext){
+ box-sizing:border-box;zoom:1!important;
+ min-height:max(48px,calc(58px * var(--hud691)))!important;height:auto!important;
+ min-width:0!important;padding:.38em .9em!important;gap:.55em!important;
+ border:2px solid #91f5e6!important;border-radius:1.7em!important;
+ background:linear-gradient(128deg,#0c3952,#071e36 80%)!important;
+ color:#fff!important;box-shadow:0 .16em .55em #031a32a6,inset 0 0 .65em #4de4ed26!important;
+ font:800 var(--action691)/1.18 system-ui,sans-serif!important;letter-spacing:0;text-align:center;
+ white-space:normal!important;text-wrap:balance;overflow-wrap:anywhere;align-items:center;justify-content:center
+}
+#bw.tidy18 :is(.shopHint17,.browse42,.bf510-use):not([hidden]){display:flex;flex-direction:row!important}
+#bw.tidy18 .bw-use .bf510-use,#bw.tidy18 .mob682.prompt button{max-width:100%!important;width:max-content!important}
+#bw.tidy18 .mob682.prompt{border:none;padding:0;background:none;box-shadow:none}
+#bw.tidy18 .bf510-use[data-station]::before,#bw.tidy18 .bf510-use[data-station]::after,#bw.tidy18 #hall516 .hContext::after{display:none!important}
+#bw.tidy18 .bf510-use.bf510-bite{background:linear-gradient(#fff5ae,#ffc047)!important;color:#112e44!important;border-color:#ffeb96!important}
+#bw.tidy18 :is(.shopHint17,.browse42,.bf510-use,.ws673 .open,[data-context690]) span{min-width:0;max-width:100%!important;white-space:normal!important;font-size:inherit;line-height:inherit}
+#bw.tidy18 :is(.shopHint17,.browse42,.ws673 .open) kbd:not([hidden]),#bw.tidy18 .bw-use .bf510-use[data-station] small:not([hidden]){
+ display:grid;place-items:center;flex:none;order:-1;box-sizing:border-box;min-width:var(--key691);min-height:var(--key691);
+ margin:0;padding:.25em .4em;border-radius:1.5em;background:linear-gradient(#fff4c0,#ffca59);color:#142d44;
+ border:1px solid #fff4b3;font:900 var(--button691)/1 system-ui!important;white-space:nowrap
+}
+#bw.tidy18 :is(.shopHint17,.browse42,.bf510-use):has(:is(kbd,small):not([hidden])){padding-left:.38em!important}
+#bw.tidy18 :is(.shopHint17,.browse42,.bf510-use,.quadSeat6812,.ws673 .open,.hand42 button):focus-visible{outline:3px solid #ffe598;outline-offset:2px}
+#bw.tidy18:has(:is(.browse42,.shopHint17,.quadSeat6812):not([hidden])) .bw-use{visibility:hidden}
+#bw.tidy18:has(.bf510-use:not([hidden]),#hall516:not([hidden]) .hContext:not([hidden])) .q517-emote26{transform:translate(-50%,calc(-50% - 4.8em))!important}
+
+/* Equipment is attached to the world overlay. Bind all sizes to the same
+   tokens as regular actions, regardless of which control acquires focus. */
+#bw.tidy18 .hand42:not([hidden]){
+ right:var(--right65);bottom:calc(var(--footY65) + var(--hit691) + 12px);
+ width:calc(170px * var(--hud691));gap:var(--gap691);grid-template-columns:minmax(0,1fr)
+}
+#bw.tidy18 .hand42 button {
+ min-height:var(--hit691);font:750 var(--button691)/1.16 system-ui;
+ padding:.53em .6em;white-space:normal;overflow-wrap:anywhere;min-width:0;border-radius:.9em
+}
+#bw.tidy18 .hand42 .fire42{font-size:var(--action691)}
+#bw.tidy18 .hand42 small{font:650 var(--hint691)/1.2 system-ui;margin-top:.2em}
+#bw.tidy18 .hand42 kbd{min-width:2em;padding:.2em;font:850 var(--hint691)/1.1 system-ui}
+#bw.tidy18:not([data-hud-input=pad]) .hand42 kbd,#bw.tidy18[data-hud-input=pad] .hand42 small{display:none}
+#bw.tidy18 .bw-world [data-dive517]{font-size:var(--button691)!important;min-height:var(--hit691)!important}
+@media(min-width:761px) and (pointer:fine){
+ #bw.tidy18 .bw-world [data-swimming16] [data-dive517]{bottom:calc(var(--footY65) + var(--hit691) + 12px)!important}
+}
+
+@media(min-width:761px) and (pointer:fine){
+ #bw.tidy18:has(.hand42:not([hidden])){--promptW691:min(58vw,100vw - 2 * (var(--right65) + 170px * var(--hud691) + 12px))}
+}
+@media(max-width:1050px){
+ #bw.tidy18{--walletY691:calc(var(--base691) + var(--micH691,0px));--promptW691:50vw}
+ html body #bw.tidy18:has(.shell18) button.mic5164{max-width:calc(100vw - 2 * var(--side691))}
+}
+@media(max-width:760px),(pointer:coarse){
+ /* On a phone, reserve room for targets in both rails. Scale the compact
+    controls proportionally while keeping 44 CSS pixels of touch area. */
+ :root{--action691:calc(16px * var(--hud691));--button691:calc(14px * var(--hud691));--hint691:calc(13px * var(--hud691));--key691:max(28px,calc(32px * var(--hud691)))}
+ #bw.tidy18 {
+  --ui63:calc(.5 + .5 * var(--hud691));--footScale65:var(--ui63);
+  --gap65:calc(5px / var(--ui63));--tileH65:max(calc(44px / var(--ui63)),46px);
+  --walletY691:calc(var(--base691) + var(--micH691,0px));
+  --promptW691:calc(100vw - 2 * max(var(--left65),var(--right65)) - 6px);
+  --clear691:calc(var(--base691) + max(var(--railsH691,0px),var(--micH691,0px) + var(--walletH691,0px) + var(--questH691,0px)));
+  --joyDia691:min(48vw,max(104px,100dvh - var(--clear691) - var(--floor691) - 108px),150px * var(--ui63));
+  --jump691:min(24vw,calc(76px * var(--ui63)))
+ }
+ #bw.tidy18 :is(.shell18,.tools65,.quick63) button.shortcut63[data-feature],#bw.tidy18 .tools65 button.bw6-shop{font-size:11.5px}
+ #bw.tidy18 button.shortcut63[data-feature] kbd:not([hidden]){font-size:11px;min-height:14px;min-width:14px}
+ html body #bw.tidy18:has(.shell18) button.mic5164{
+  max-width:calc(100vw - 2 * var(--side691));padding:.3em .55em;
+  font-size:calc(14px * var(--ui63));min-height:max(44px,calc(46px * var(--ui63)))
+ }
+ #bw.tidy18 .funds43{padding:4px 6px;gap:4px}
+ #bw.tidy18 .funds43 span{grid-template-columns:minmax(0,1fr);min-width:0;text-align:center}
+ #bw.tidy18 .funds43 span+span{padding-left:4px}
+ #bw.tidy18 .funds43 :is(i,svg){display:none}
+ #bw.tidy18 .funds43 b{font-size:13px;letter-spacing:-.01em}
+ #bw.tidy18 .funds43 small{font-size:11px}
+ #bw.tidy18 .tracker18 .route27 .step18 .line18{font-size:12px;line-height:1.16}
+ #bw.tidy18 .tracker18 .route27 .step18 .meters18{font-size:14px}
+ #bw.tidy18 .tracker18 .route27 .toggle65{min-width:0;min-height:0;width:max(36px,calc(44px / var(--ui63)));height:max(36px,calc(44px / var(--ui63)))}
+ #bw.tidy18 :is(.bw-use,.mob682.prompt,.quadSeat6812,.shopHint17,.browse42,.ws673 .open,
+               .tr6812>.go[data-do=ask],[data-context690],.q517-emote26,#hall516 .hContext){
+  top:max(var(--clear691),calc(var(--head-y690,42%) - 4.6rem))!important;
+  transform:translateX(-50%)!important
+ }
+ #bw.tidy18 :is(.bf510-use,.mob682.prompt button,.quadSeat6812,.shopHint17,.browse42,.ws673 .open,
+                 .tr6812>.go[data-do=ask],[data-context690],.q517-emote26,#hall516 .hContext){
+  min-height:max(44px,calc(50px * var(--hud691)))!important;padding:.35em .7em!important
+ }
+ #bw.tidy18 .hand42:not([hidden]){
+  left:50%;right:auto;bottom:var(--footY65);transform:translateX(-50%);
+  width:min(340px,calc(100vw - 2 * (var(--left65) + 47px * var(--ui63) + 5px)));
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:5px
+ }
+ #bw.tidy18 .hand42 button,#bw.tidy18 .hand42 .fire42{font-size:calc(15px * var(--ui63));padding:.24em;min-height:max(44px,calc(47px * var(--ui63)))}
+ #bw.tidy18[data-hud-input=pad] .hand42 .fire42{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+ #bw.tidy18[data-hud-input=pad] .hand42 .fire42 kbd{margin:0;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #bw.tidy18 .hand42 small,#bw.tidy18 .hand42 kbd{font-size:calc(13px * var(--ui63))}
+ #bw.tidy18 .chat515,#bw.tidy18 .crew20 button.owner20{width:max(44px,calc(44px / var(--ui63)))!important;padding:2px!important}
+ #bw.tidy18 .crew20 button.owner20 span{display:none}
+ #bw.tidy18:has(.shell18) button.chat515{flex-direction:column;gap:1px;font-size:12px}
+ #bw.tidy18:has(.shell18) button.chat515:has(kbd:not([hidden])) svg{display:none}
+ #bw.tidy18:has(.shell18) button.chat515 kbd:not([hidden]){display:block;padding:1px 0;line-height:1.12;font-size:11px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #bw.tidy18:has(.shell18) button.chat515:has(.bws-unread:not([hidden])) svg{display:none}
+ #bw.tidy18 .bw-world [data-bw-stick]{--floor:var(--floor691)!important;--size:calc(.8 * var(--joyDia691))!important}
+ #bw.tidy18 [data-bw-sprint]:not([hidden]){font-size:calc(13px * var(--ui63))}
+ #bw.tidy18 .bw-world :is([data-bw-jump]:not([data-context690]),[data-dive517]){
+  box-sizing:border-box;right:max(var(--right65),6vw)!important;
+  width:var(--jump691)!important;height:var(--jump691)!important;
+  font:750 calc(14px * var(--ui63))/1.1 system-ui!important
+ }
+ #bw.tidy18 .bw-world [data-bw-jump]:not([data-context690]),
+ #bw.tidy18 .bw-world [data-swimming16] [data-context690]~[data-dive517]{bottom:var(--floor691)!important}
+ #bw.tidy18 .bw-world :is([data-dive517],[data-jet676]){bottom:calc(var(--floor691) + var(--jump691) + 6px)!important}
+ #bw.tidy18 .bw-world [data-bw-jump]:not([data-context690]) span{white-space:normal;line-height:1.12}
+ #bw.tidy18 .bw-world [data-jet676] button{font:750 calc(13px * var(--ui63))/1.1 system-ui!important;min-height:max(44px,calc(45px * var(--ui63)))!important}
+ #bw.tidy18 .mob682:not(.prompt)>[data-action=ask]{max-width:var(--promptW691);font-size:var(--action691);
+  top:max(calc(var(--clear691) - var(--top18)),calc(var(--head-y690,40dvh) - var(--top18) - 58px));
+  left:50%;transform:translateX(-50%)}
+}
+
+/* A fluid panel can reflow and scroll. Avoid zoom on a dialog, which
+   would scale its viewport constraints, preview canvas and sliders. */
+:root{--panel691:var(--hud691);--copy691:calc(15px * var(--panel691));--caption691:calc(13px * var(--panel691));--row691:max(44px,calc(46px * var(--panel691)))}
+@media(max-width:760px),(pointer:coarse){
+ :root{--panel691:calc(.55 + .45 * var(--hud691));--copy691:calc(14px * var(--panel691));--caption691:calc(12px * var(--panel691))}
+}
+#bw.tidy18 :is(.bw-pan,.bw-win,.bw-pad-keys,.tr6812,.ws673,.mob682,.q517-hud,.bw6-tip,.vcHelp12,.bws-chat,.t14-tip,.bw-note,.bw-low,.bw-hint,.shore173,.sip150,.bf510-catch) kbd,
+dialog:is(.bw6-dialog,.receipt19) kbd,#hall516 kbd{
+ font-size:var(--caption691);line-height:1.15
+}
+#bw.tidy18 :is(.t14-btn,.t2-btn,.bw-b,.bw-tabs button,.menuGrid43 button,.bw-card footer button,.bw-scroll>button,
+                .bw-pad-keys button,.shopTech42 button,.s17 button,.bw6-tip button,.vcHelp12 button,.bw-binds button,
+                .boutique17 .card17 button,.rideHUD12 button,.mob682 button,.mobPick682 button,.tr6812 button,
+                .rent673 button,.ws673 button,.shore173 button,.q517-hud button,.sip150-button,.bws-chat button,
+                .t14-tip button,.filters18 button,.group64 button,.bws-radial button,.bw-note button),
+#bw.tidy18 #hall516 :is(.hcard,.hdock) button,dialog:is(.bw6-dialog,.receipt19) button:not(.bw6-x){
+ font-size:var(--copy691);line-height:1.18;min-height:var(--row691);
+ overflow-wrap:anywhere;white-space:normal;box-sizing:border-box
+}
+#bw.tidy18 :is(.bw-pan,.bw-win) .bw-card :is(.bw-scroll,.bw-r,.t14-card,.t14-title b,.s17,.shopTech42,.vc5164,.bw-how,.bw-how dt,.bw-how dd,.bw-keys),
+#bw.tidy18 :is(.mob682,.bw6-tip,.bw-low,.bw-hint,.shore173,.q517-hud,.t14-tip,.bf510-catch,.vcHelp12,.bw-note,.sip150-button b,.bws-chat,.bws-chat input),
+dialog:is(.bw6-dialog,.receipt19) :is(p,input),#bw #hall516 .hcard p{font-size:var(--copy691)}
+#bw.tidy18 :is(.bw-pan,.bw-win) .bw-card :is(.bw-scroll small,.t14-title small,.bw-r small,.bw-how kbd,.bw-binds b,.bw-tabs button,.nav43 .menuGrid43 button small,.atvBindRow655 button),
+#bw.tidy18 :is(.rideHUD12 small,.mob682 small,.ws673 .detail,.ws673 .hint,.tr6812 p,.tr6812 aside small,.shore173 small,.sip150-button small,.bws-head kbd),
+dialog:is(.bw6-dialog,.receipt19) small{font-size:var(--caption691)}
+#bw.tidy18 :is(.bw-pan,.bw-win) .bw-scroll{overscroll-behavior:contain;min-width:0;touch-action:pan-y}
+#bw.tidy18 :is(.bw-pan,.bw-win) .bw-card :is(.bw-r span,.t14-title,.menuGrid43 button span,.bw-tabs button){min-width:0;overflow-wrap:anywhere}
+#bw.tidy18 .bw-settings .bw-r{grid-template-columns:minmax(0,1.2fr) minmax(60px,1fr) 3.6em;gap:7px}
+#bw.tidy18 .bw-settings .bw-r.bw-c{grid-template-columns:1fr auto}
+#bw.tidy18 .bw-settings .bw-r input[type=range]{min-width:0;width:100%}
+#bw.tidy18 .bw-settings .bw-tabs button{min-height:calc(var(--row691) + 10px);padding-block:4px}
+#bw.tidy18 .bw-pan .bw-card header button[data-x]{min-width:var(--row691);min-height:var(--row691);padding:0;flex-shrink:0}
+#bw.tidy18 .nav43 .menuGrid43 button{height:auto;min-height:var(--row691)}
+#bw.tidy18 .nav43 .menuGrid43 .primary43 button{min-height:calc(74px * var(--panel691))}
+#bw.tidy18 .rideHUD12 button{height:auto;padding-block:5px;flex-wrap:wrap}
+#bw.tidy18 .rideHUD12 .rideStatus12>div{min-width:0}
+#bw.tidy18 .rideHUD12 .rideStatus12 small{white-space:normal;overflow-wrap:anywhere}
+#bw.tidy18 .rideHUD12 .atvHint655{font-size:var(--caption691)}
+@media(min-width:881px) and (pointer:fine){
+ #bw.tidy18:has(.shell18) .rideHUD12:not([hidden]){width:min(380px * var(--panel691),50% - var(--rideSide) - 8px)}
+}
+#bw.tidy18 .rideHUD12 .rideStatus12 b,#bw.tidy18 .ws673 :is(time,.cluster strong),#bw.tidy18 .tr6812 aside strong{font-size:calc(17px * var(--panel691))}
+#bw.tidy18 :is(.shore173:not([hidden]),.ws673 .cluster){box-sizing:border-box;max-width:calc(100% - var(--left65) - var(--right65));flex-wrap:wrap}
+#bw.tidy18 .ws673 .cluster{min-width:min(244px,92vw)}
+#bw.tidy18 .ws673 .action{min-height:max(58px,var(--row691))}
+#bw.tidy18 .ws673 .steer675 button{width:calc(54px * var(--panel691));height:calc(54px * var(--panel691))}
+#bw.tidy18 .ws673 .open kbd{font-size:var(--hint691)}
+#bw.tidy18 .ws673 .open span{font-size:var(--hint691)}
+#bw.tidy18 .tr6812 .card{max-height:calc(100dvh - var(--top18) - env(safe-area-inset-bottom) - 12px);overflow:auto;touch-action:pan-y}
+#bw.tidy18 .bw-pan .bw-card button.t14-btn:is(.wc46-dye,.swatch19),#bw.tidy18 .s17 button:is(.swatch,.tone19){min-height:0}
+@media(max-width:760px),(pointer:coarse){
+ #bw.tidy18 .bw-settings .bw-tabs button{font-size:calc(11.5px * var(--panel691));padding-inline:0}
+ #bw.tidy18 :is(.bw-tabs,.s17 .card17,.rideHUD12,.tr6812 .row,.nav43 .menuGrid43,.shopTech42 nav,.filters18,.bw-settings footer) button{font-size:var(--caption691)}
+ #bw.tidy18 .bw-settings .bw-tabs button span{min-width:0}
+ #bw.tidy18 .nav43 .menuGrid43 button{flex-wrap:wrap;gap:5px}
+ #bw.tidy18 .nav43 .menuGrid43 button span{text-wrap:balance}
+ #bw.tidy18 .rideHUD12:not([hidden]){height:auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #bw.tidy18 .rideHUD12 button{padding-inline:2px;white-space:normal;min-width:0}
+ #bw.tidy18 .rideHUD12 .rideStatus12 small{font-size:calc(11px * var(--panel691))}
+ #bw.tidy18 .ws673 .steer675 button{width:calc(48px * var(--panel691));height:calc(48px * var(--panel691))}
+ #bw.tidy18 .ws673 .action{max-width:42vw}
+ #bw.tidy18 .tr6812 .tier{font-size:var(--caption691);min-width:0}
+ #bw.tidy18 .ws673 .open{max-width:var(--promptW691)}
+ #bw.tidy18 .ws673 .cluster{column-gap:9px;padding:8px 10px}
+}
+@media(max-width:360px){
+ #bw.tidy18 .bw-settings .bw-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #bw.tidy18 .bw-settings .bw-tabs button{flex-direction:row;min-height:44px}
+ #bw.tidy18 .bw-settings footer{gap:4px;padding:6px}
+ #bw.tidy18 .bw-settings footer button{padding:3px}
+ #bw.tidy18 .nav43 .menuGrid43>.primary43{grid-template-columns:1fr 1fr}
+}
+/* On the shortest portrait displays the ride timer shares a row with the
+   rails. Fit long product names in the available space above the stick. */
+@media(max-width:380px) and (max-height:650px){
+ :root{--action691:calc(14px * var(--hud691));--key691:max(26px,calc(28px * var(--hud691)))}
+ #bw.tidy18:has(.rideHUD12:not([hidden])){--tileH65:max(calc(44px / var(--ui63)),38px);--gap65:2px}
+ #bw.tidy18:has(.rideHUD12:not([hidden])) .rideHUD12 .atvHint655{font-size:calc(10px * var(--panel691))}
+ #bw.tidy18 .mob682:not(.prompt)>[data-action=ask]{
+  top:calc(var(--base691) - var(--top18) + var(--micH691,0px) + 5px);
+  max-width:calc(100vw - 2 * var(--side691));padding:5px
+ }
+ #bw.tidy18 :is(.shopHint17,.browse42,.bf510-use){padding:.28em .45em!important;gap:.35em!important}
+}
+#bw.tidy18 .bb-window :is(.bb-premium,.bb-root button,.bb-find input,.bb-find select,.bb-tile strong){
+ font-size:var(--copy691);min-height:var(--row691);white-space:normal;line-height:1.18;overflow-wrap:anywhere
+}
+#bw.tidy18 .bb-window .bb-results .bag10-quick{flex-wrap:wrap;overflow:visible}
+#bw.tidy18 .bb-window .bb-tile strong{min-height:0;-webkit-line-clamp:unset}
+#bw.tidy18 .bb-window .bb-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(124px * var(--panel691))),1fr))}
+#bw.tidy18 .bb-window :is(.bb-results,.bb-tabs button,.bb-caption,.bag10-quick button,.bb-book){font-size:var(--caption691)}
+#bw.tidy18 .bb-window .bb-find input{font-size:max(16px,var(--copy691))}
+@media(max-width:760px),(pointer:coarse){
+ #bw.tidy18 .bb-window .bb-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(102px * var(--panel691))),1fr))}
+ #bw.tidy18 .bb-window .bb-tabs{grid-template-columns:1fr 1.55fr!important}
+ #bw.tidy18 .bb-window .bb-tabs button{padding-block:4px}
+ #bw.tidy18 .bb-window .bb-find .bag10-trigger{font-size:var(--caption691);padding-inline:3px}
+ #bw.tidy18 .bb-window .bag10-dock{position:static}
+ #bw.tidy18 .bb-window .bb-results .bag10-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #bw.tidy18 .bb-window .bb-results .bag10-quick button{padding-inline:4px;min-height:var(--row691)}
+}
+
+@media(max-width:380px){
+ #bw.tidy18 .bb-window .bb-find{grid-template-columns:1fr 1fr}
+ #bw.tidy18 .bb-window .bb-find input{grid-area:1/1/2/-1;font-size:16px}
+ #bw.tidy18 .bb-window .bb-find select:last-of-type{grid-column:2}
+ #bw.tidy18 .bb-window .bb-find .bag10-trigger{grid-area:2/1/3/-1}
+}
+
+/* Keep quantities and the complete quote visible on narrow phones. The
+   number field allows seven digits and the action has its own line. */
+dialog.bw6-store .bw6-picker{
+ grid-template-columns:var(--row691) minmax(115px,1fr) var(--row691) minmax(150px,1.3fr)
+}
+dialog.bw6-store .bw6-picker input{font-size:max(16px,var(--copy691));padding-inline:6px}
+dialog.bw6-store .bw6-picker button{padding-inline:4px}
+dialog.bw6-store .bw6-x{min-width:var(--row691);min-height:var(--row691);font-size:calc(23px * var(--panel691))}
+dialog.bw6-store .bw6-card b,dialog.bw6-store summary{font-size:var(--copy691)}
+dialog.bw6-store .bw6-card span,dialog.bw6-store .bw6-kinds button,dialog.bw6-store .bw6-tabs button{
+ font-size:var(--caption691);min-width:0
+}
+dialog.bw6-store .featureVaults43 .wv-art img{display:block}
+dialog.bw6-store .featureVaults43 .wv-hanger svg{width:80%;height:80%}
+@media(max-width:540px){
+ dialog.bw6-store .bw6-picker{grid-template-columns:var(--row691) minmax(0,1fr) var(--row691)}
+ dialog.bw6-store .bw6-picker .bw6-gold{grid-column:1/-1}
+ dialog.bw6-store .bw6-tabs button{padding-inline:2px}
+ dialog.bw6-store .bw6-kinds button{grid-template-columns:1fr;grid-template-rows:var(--safe-height) auto;justify-items:center;text-align:center}
+ dialog.bw6-store .bw6-kinds .wv-art{width:min(100%,64px)}
+}

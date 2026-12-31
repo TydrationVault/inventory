@@ -1,3 +1,4 @@
+import {mobile} from './coast-performance.js';
 import {swap34,hasModel34,dropModel34} from './models34.js';
 import {shelf34,finish34,tier34,surfaceKind34} from './pbr34.js';
 import {kinds34} from './weave34.js';
@@ -15,8 +16,11 @@ const {sin,cos,PI,abs}=Math,tau=2*PI,ink='metal:#172b39',gold='metal:#e3ba74',li
 const colors=['#ff8546','#6bd5c7','#d75178','#314986','#ffa955','#955dba','#6e994b','#fcd3b5'];
 export function lettering19(scene,signal,X,paw,sheetHeight=2048){
  // Label, trim and inlaid rugs share one atlas and one draw call.
- const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=sheetHeight;
- const ctx=atlas.getContext('2d'),v=[],uv=[],ix=[];
+ const atlas=document.createElement('canvas');
+ const lazy=sheetHeight===2048&&mobile(),commands=[];
+ atlas.width=lazy?1:1024;atlas.height=lazy?1:sheetHeight;
+ let ctx=atlas.getContext('2d');
+ const v=[],uv=[],ix=[];
  const add=(x,y,z,w,h,a,b,W,H,angle,flat)=>{
   const i=v.length/3;
   for(const [j,k] of [[0,0],[1,0],[1,1],[0,1]]){
@@ -41,18 +45,21 @@ export function lettering19(scene,signal,X,paw,sheetHeight=2048){
  }
  function sign(text,x,y,z,w,h,bg,fg,angle=0){
   if(paw&&text==='SALTY PAWS'&&sheetHeight>=2048){
-   groupSign=true;shopMark(null);add(x,y,z,w,h,0,1300,1024,220,angle,false);return
+   groupSign=true;add(x,y,z,w,h,0,1300,1024,220,angle,false);return
   }
   const n=count++,a=n%2*512,b=Math.floor(n/2)*72;
   if(n>=Math.min(paw&&sheetHeight>=2048?36:paw?42:56,2*Math.floor(sheetHeight/72)))throw Error('Retail lettering overflow');
+  commands.push([a,b,text,w,h,bg,fg]);
+  add(x,y,z,w,h,a,b,512,72,angle,false)
+ }
+ function paint(a,b,text,w,h,bg,fg){
   ctx.save();ctx.translate(a,b);
   ctx.fillStyle=bg;ctx.fillRect(0,0,512,72);
   const scale=512*h/(72*w);
   ctx.translate(256,36);ctx.scale(scale,1);
   const room=472/scale;
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 48px sans-serif';
-  ctx.fillStyle=fg;ctx.fillText(text,0,2,room);ctx.restore();
-  add(x,y,z,w,h,a,b,512,72,angle,false)
+  ctx.fillStyle=fg;ctx.fillText(text,0,2,room);ctx.restore()
  }
  function cloth(i){
   const a=i*512;
@@ -82,7 +89,7 @@ export function lettering19(scene,signal,X,paw,sheetHeight=2048){
   }
   ctx.restore()
  }
- if(paw){cloth(0);cloth(1)}
+
  function rug(x,z,w,h,i=0){add(x,.038,z,w,h,i*512,1536,512,512,0,true)}
  if(paw){rug(-2.694,-39.101,3.94,4.51,1);rug(.12,-33.785,1.78,4.2);rug(2.705,-33.142,1.327,5.18,1)}
 
@@ -91,12 +98,30 @@ export function lettering19(scene,signal,X,paw,sheetHeight=2048){
   const labels=new T.BufferGeometry();labels.setAttribute('position',new T.BufferAttribute(new Float32Array(v),3));
   labels.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));labels.setIndex(ix);
   const type=new T.Mesh(labels,new T.MeshBasicMaterial({map}));scene.add(type);
-  if(groupSign)type.onBeforeRender=()=>{
-   delete type.onBeforeRender;
-   if(signal.aborted)return;
-   const picture=new Image();picture.decoding='async';picture.fetchPriority='low';
-   picture.onload=()=>{if(!signal.aborted){shopMark(picture);map.needsUpdate=true}};
+  // Keep the drawing instructions while the room is out of view. Never
+  // resample the signs or change the original UVs or mip chain.
+  let picture,drawn=false;
+  function draw(){
+   if(drawn||signal.aborted)return;
+   ctx??=atlas.getContext('2d');
+   if(!ctx)throw Error('Shop canvas unavailable');
+   if(lazy){atlas.width=1024;atlas.height=sheetHeight}
+   if(paw){cloth(0);cloth(1)}
+   for(const args of commands)paint(...args);
+   if(groupSign)shopMark(picture?.naturalWidth?picture:null);
+   map.needsUpdate=true;drawn=true
+  }
+  if(!lazy)draw();
+  type.onBeforeRender=()=>{
+   draw();
+   if(!groupSign||picture||signal.aborted)return;
+   picture=new Image();picture.decoding='async';picture.fetchPriority='low';
+   picture.onload=()=>{if(drawn&&!signal.aborted){shopMark(picture);map.needsUpdate=true}};
    picture.src=new URL('./companions44.webp',import.meta.url).href
+  };
+  type.userData.sleep691=()=>{
+   if(!lazy||!drawn)return;
+   map.dispose();drawn=false;atlas.width=atlas.height=1
   };
   signal.addEventListener('abort',()=>{type.removeFromParent();labels.dispose();map.dispose();type.material.dispose()},{once:true});
   return type
@@ -184,8 +209,17 @@ function surfArt(b,x,z,w,h,k){
  b.box(x,h*.392,z+.124,w*.705,.05,.021,gold,0,0,.277);
  b.tube(x,h*.182,z+.099,x,h*.12,z+.27,.067,.014,ink)
 }
+// These centers survive mesh batching without holding any geometry, materials
+// or scene references. An aisle may have several rows, hooks or two faces.
+export const displayPoints691=new WeakMap();
 export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
  const {box,tube,ball,torus}=b;
+ const bays=aisles33.filter(q=>q.shop===id);
+ for(const q of bays)displayPoints691.set(q,[]);
+ function record(sku,x,y,z){
+  const q=bays.find(q=>Math.abs(x-q.x)<=q.hit19[1]&&Math.abs(z-q.z)<=q.hit19[2]);
+  if(q&&entry[sku]&&!entry[sku].retired36)displayPoints691.get(q).push({sku,x,y,z})
+ }
  const list=products.filter(p=>p.shop===id),theme=paw?'#8fffd0':'#76f7ff',trim=paw?'paint:#125463':'paint:#1b2a41',lamp='glow:'+theme;
  const banner=(s,z,label,w=3.59)=>{
   box(s*4.638,3.375,z,.508,.622,w+.16,trim);
@@ -231,7 +265,8 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   });
   const k=Math.min(width/(max.x-min.x),height/(max.y-min.y),depth/(max.z-min.z));
   f.scale.setScalar(k);
-  f.position.set(X+x-.5*k*(min.x+max.x),y-k*(hang?max.y:min.y),z-.5*k*(min.z+max.z))
+  f.position.set(X+x-.5*k*(min.x+max.x),y-k*(hang?max.y:min.y),z-.5*k*(min.z+max.z));
+  record(f.userData.stock34.sku,X+x,f.position.y+.5*k*(min.y+max.y),z)
  }
  function shelf(s,y,z,length){
   box(4.325*s,y-.04,z,1.006,.08,length,paw?linen:'paint:#e3eff6');
@@ -328,6 +363,7 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   for(let i=0;i<(p.slot==='set'?1:4);i++){
    const f=folded19(range[i+2].color,bottoms,i);
    f.position.set(X+4.266*s,.459+.088*i,z);f.rotation.y=yaw+.053*sin(i*3.8+z);
+   record(range[i+2].sku,f.position.x,f.position.y,z);
    scene.add(f);models.push(f)
   }
  }

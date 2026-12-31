@@ -374,7 +374,21 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   #dots{margin:0 0 3px}#nameplate{padding:0}#nameplate button{min-height:37px}#primary button{min-height:40px}
  }
  @media(prefers-reduced-motion:reduce){#pointer.guide:after{animation:none}#callout:not([hidden]){animation:none}}
- </style>
+
+main #primary button,.practice #desk #try,main .row button{font-size:var(--copy691,14px);min-height:var(--row691,44px);overflow-wrap:anywhere}
+main #hint,main #callout,main #desk .actions button,main #desk .tune>button,main #desk #kit button{font-size:var(--caption691,12px);overflow-wrap:anywhere;height:auto}
+main #desk #kit button,main #desk .actions button{min-height:var(--row691,44px)}
+main #tools{touch-action:pan-y}
+@container(max-height:710px) and (orientation:portrait){
+ main #tools{max-height:66cqh}
+ main #desk{gap:4px}
+ main #desk .actions button{min-height:max(44px,calc(38px * var(--panel691,1)))}
+ main #desk #kit{grid-template-columns:repeat(4,minmax(0,1fr))}
+ main #desk #kit button{flex-direction:row;gap:2px;padding:0;min-height:max(44px,calc(40px * var(--panel691,1)))}
+ main #desk #kit button svg{width:15px;height:16px;flex-shrink:1}
+}
+@container(max-width:420px){main #desk #kit button,main #desk .actions button,main #desk .tune>button{font-size:calc(10.5px * var(--panel691,1))}}
+</style>
  <main role="dialog" aria-modal="true" aria-label="Sand Studio">
  <header><div><small>Boardwalk • Beach</small><h1>Sand Studio</h1></div><p id="saved" role="status"></p><button id="help" aria-label="Practice building" title="Practice building">?</button>${button('leave','close','Close studio')}</header>
  <div id="stage">

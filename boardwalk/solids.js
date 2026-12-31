@@ -24,7 +24,6 @@ const streetBench=x=>[
  [x-.9,x+.9,-17.29,-17.18,0,.91,'wood'],
  ...[-.75,.75].map(t=>[x+t-.034,x+t+.034,-17.20,-16.81,0,.68,'wood'])
 ];
-export const wayposts=[-22,34.95];
 const [marqueeX,marqueeZ]=sandSign;
 // Match the two rental display hulls in coast-rescue. Each keel tapers
 // independently, and a level landing surface lets feet clear the coaming
@@ -100,9 +99,8 @@ export default [
   [x-6,x+6,-17.64,-17.56,0,1,'street'],
   ...[-6,-4,-2,0,2,4,6].map(t=>[x+t-.051,x+t+.051,-17.65,-17.55,0,1.1,'street'])
  ]),
- // Three open street rest stops and the directory posts.
+ // Three open street rest stops.
  ...restBases,
- ...wayposts.map(x=>[x-.143,x+.143,-17.343,-17.057,0,3.64]),
  ...[-32,16.5,32.5].flatMap(streetBench),
  // Only the edges of the three shallow stairways are solid.
  ...flights.flatMap(([l,r,a,b])=>[l+.085,r-.085].map(x=>[x-.074,x+.074,a-.064,b+.064,0,1.38,'wood'])),
@@ -148,7 +146,6 @@ export const roofs=[
  ...amenityRoofs,
  // Lintel and corner knees only. Keep the space below the arch open.
  [-pierGate.span-.09,pierGate.span+.09,gz-.41,gz+.41,sill-.09,sill+2.71],
- ...wayposts.map(x=>[x-1.24,x+1.24,-17.306,-17.094,2.238,3.482]),
  ...[-1,1].flatMap(s=>[
   [s*gx-.49,s*gx+.49,gz-.13,gz+.13,sill-1.355,sill],
   [s*gx-1.02,s*gx+1.02,gz-.13,gz+.13,sill-.58,sill],

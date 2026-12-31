@@ -2,16 +2,9 @@ import {styleVisitor} from './visitor-closet24.js';
 import {beachBeds} from './seat-layout.js';
 import {shoreGulls} from './beach.js?v=7f56554600';
 import {sandRise} from './coast-tide.js';
-import {signCanvas} from './sign-resolution.js';
-import {letter} from './label-art.js';
-import {weather} from './coast-finish.js';
 // Quiet, local scenery. Guests don't have accounts or compete for room slots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=2612271115';
-
-
-
-import {wayposts} from './solids.js';
+import {batch} from './tackle.js?v=2612271115';
 const tau=2*Math.PI;
 const people=[
  ['lounger',46.2,25,0,{body:'fem',height:1.01,skin:'#b07650',hair:'bob',hairColor:'#381e17',top:'tank',topColor:'#10b5ba',bottomColor:'#fff9e1',glasses:'shades'}],
@@ -187,97 +180,9 @@ function flock(scene){
   }
  })
 }
-// Direction boards share one monochrome stencil across the colour and
-// emissive passes. The wood, enamel and pinstripe colours remain uniforms.
-// A 3-blade R8 directory takes 1 MiB including the mip chain. Keep
-// the final strokes at 1024 by 256 on every blade.
-function stencil(canvas,colors){
- const count=colors.length;
- const {width:w,height:h}=canvas;
- const rgba=canvas.getContext('2d').getImageData(0,0,w,h).data;
- const pixels=new Uint8Array(w*h);
- for(let y=0;y<h;y++){
-  let i=(h-1-y)*w,j=y*w*4;
-  for(let x=0;x<w;x++,j+=4)pixels[i++]=rgba[j]
- }
- canvas.width=canvas.height=0;
- // RedFormat (1028) is absent from the reduced Three export list.
- const map=new T.DataTexture(pixels,w,h,1028);
- const ink=signInk(map);map.colorSpace='';map.needsUpdate=true;
- ink.onBeforeCompile=shader=>{
-  for(const [i,key] of ['bladeTop','bladeBase','bladeTrim'].entries())
-   shader.uniforms[key]={value:colors.map(c=>new T.Color(c[i]))};
-  shader.fragmentShader=`uniform vec3 bladeTop[${count}],bladeBase[${count}],bladeTrim[${count}];\n`+shader.fragmentShader
-   .replace('#include <map_fragment>',`
-    float yBlade=(1.-vMapUv.y)*${count}.;
-    int rowBlade=int(clamp(floor(yBlade),0.,${count-1}.));
-    vec3 bgBlade=mix(bladeTop[rowBlade],bladeBase[rowBlade],fract(yBlade));
-    vec2 localBlade=abs(vec2(vMapUv.x,fract(yBlade))-.5);
-    float trimBlade=smoothstep(.375,.442,max(localBlade.x,localBlade.y));
-    vec3 fgBlade=mix(vec3(1.,.905,.687),bladeTrim[rowBlade],trimBlade);
-    vec3 faceBlade=mix(bgBlade,fgBlade,texture2D(map,vMapUv).r);
-    diffuseColor.rgb*=faceBlade;
-   `)
-   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=faceBlade;')
- };
- ink.customProgramCacheKey=()=>'directory-stencil-'+count;
- return ink
-}
-// Each junction has one frame, one solid and one blade stack. The far
-// face reads from the other curb, so derive arrows from world X on both.
-export function streetDirections(x,side){
- const town=x<0?[['Tyde Tech',-59,0],['The Arena',-43,2],['Salty Paws',-27.6,1],['City N Surf',-17.4,0]]:
-  [['Beach House',0,0],['Cottage',22,1],['Starter Home',43,2]];
- const sea=x<0?[['Pier & Vault',0,0],['Marina',-46,1],['ATV Rentals',-69,2]]:
-  [['Surf & Mack',42.8,2],['Beach Rentals',22,1],['Pier & Vault',0,0]];
- return (side>0?town:sea).map(([label,at,tint])=>[label,Math.sign(at-x)*side,tint])
-}
-function directoryFace(group,x,side){
- const rows=streetDirections(x,side);
- const step=220,c=signCanvas(1440,step*rows.length,false,rows.length,true),g=c.getContext('2d');
- const palette=[['#134060','#071f35','#ffd782'],['#08776d','#0d4546','#bcffe3'],['#b85730','#7a2e21','#ffe3a7']];
- for(const [i,[text,dir]] of rows.entries()){
-  g.save();g.translate(0,step*i);
-  const height=3/rows.length;
-  g.fillStyle='#000';g.fillRect(0,0,1440,step);
-  g.strokeStyle='white';g.lineWidth=6;g.strokeRect(13,12,1414,196);
-  g.save();g.translate(dir<0?141:1299,110);g.scale(dir,1);
-  g.lineWidth=23;g.lineJoin='round';g.lineCap='round';
-  g.beginPath();g.moveTo(-59,0);g.lineTo(54,0);g.moveTo(6,-49);g.lineTo(55,0);g.lineTo(6,49);g.stroke();g.restore();
-  g.font='bold '+Math.round(137/height)+'px Georgia,serif';
-  letter(g,text,720-dir*89,110,1068,124/height,'#fff4d8',5);
-  g.restore()
- }
- const mesh=new T.Mesh(new T.PlaneGeometry(2.36,1.082),stencil(c,rows.map(([, ,style])=>palette[style])));
- mesh.name=side>0?'Town destinations':'Seaside destinations';
- mesh.position.set(0,2.86,side*.106);
- mesh.rotation.y=side>0?0:Math.PI;
- group.add(mesh)
-}
-export function wayfinding(scene){
- for(const x of wayposts){
-  const z=-17.2;
-  scene[Symbol.for('boardwalk.placement')]?.mount('Directory '+x,[
-   [x-1.24,x+1.24,z-.106,z+.106,2.238,3.482],
-   [x-.143,x+.143,z-.143,z+.143,0,3.64]
-  ]);
-  const group=new T.Group(),frame=batch();
-  group.position.set(x,0,z);group.name='Wayfinding • '+(x<0?'West':'East');
-  frame.box(0,1.81,0,.114,3.56,.114,0x864828);
-  frame.box(0,.104,0,.286,.208,.286,0x8c8171);
-  frame.box(0,3.58,0,.189,.108,.189,0xc8883f);
-  for(const y of [.2,.54,2.11,3.49])frame.box(0,y,0,.158,.07,.158,0x173746);
-  frame.box(0,2.86,0,2.48,1.244,.174,0x80432b);
-  frame.box(0,2.86,0,2.416,1.142,.195,0xf1c675);
-  frame.box(0,2.86,0,2.382,1.106,.203,0x12334a);
-  for(const side of [-1,1])directoryFace(group,x,side);
-  weather(frame.mesh(group)).castShadow=false;
-  scene.add(group)
- }
-}
 
 export function seaside(scene,signal,person,dispose,contact){
- const guests=beachGuests(scene,signal,person,dispose,contact),birds=flock(scene);wayfinding(scene);
+ const guests=beachGuests(scene,signal,person,dispose,contact),birds=flock(scene);
  const beachBirds=tidelineGulls(scene,contact);
  const update=(t,dt,cam,me,aim,quiet)=>{guests(t,dt,cam,me,quiet);birds(t,cam);beachBirds(t,dt,cam,me)};
  update.talk=guests.talk;return update

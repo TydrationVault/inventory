@@ -85,6 +85,11 @@ kbd:empty,svg[hidden]{display:none}
 svg{position:absolute;width:58px;height:42px;filter:drop-shadow(0 2px 5px #021831aa);pointer-events:none;transform-origin:center}
 @media(max-width:500px){section{padding:13px 14px}button{flex:1;min-width:0;padding:6px 4px;font-size:14px}}
 @media(max-height:500px) and (min-width:500px){section{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:15px;width:min(830px,calc(100% - 50px));padding:10px 16px;bottom:max(7px,env(safe-area-inset-bottom))}header{font-size:11px}h2{font-size:18px;margin:3px 0}p{font-size:13px;line-height:1.24;margin:0}footer{grid-area:1/2/4;flex-direction:column;gap:5px;align-items:stretch}button{min-height:42px;padding:7px 10px;font-size:13px}}
+
+section footer button{font-size:var(--copy691,15px);min-height:var(--row691,46px);min-width:0;white-space:normal;overflow-wrap:anywhere}
+section p{font-size:var(--copy691,15px)}
+section kbd{font-size:var(--caption691,12px)}
+section{max-height:calc(100% - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y}
 </style>
 <svg hidden aria-hidden="true" viewBox="0 0 58 42"><path fill="#ffdc46" stroke="#7c4b08" stroke-width="1.8" stroke-linejoin="round" d="M3 13H29V3L55 21L29 39V29H3Z"/></svg>
 <section aria-label="Boardwalk tour"><header><span></span><div class="marks" aria-hidden="true">${'<i></i>'.repeat(5)}</div></header>

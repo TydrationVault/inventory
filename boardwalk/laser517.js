@@ -303,6 +303,19 @@ p{margin:0}
 }
 @container(max-width:360px){#buttons{gap:4px}#buttons svg{width:16px}header{gap:5px;padding-inline:9px}}
 @container(max-height:430px){header{width:min(65%,410px)}#sheet{width:min(80%,460px);max-height:78%;overflow:auto;touch-action:pan-y}footer{width:min(96%,464px);bottom:4px}#buttons button{height:40px}#buttons svg{display:none}}
+/* Keep the renderer at native size and reflow the text controls. */
+main #buttons button{font-size:var(--copy691,15px);height:auto;min-height:max(var(--row691,46px),7cqh);padding:5px 2px;overflow-wrap:anywhere}
+main #buttons small,#look,#stage,#laserGoal26{font-size:var(--caption691,13px)}
+main #cta button,#tips,#note,#result,#boardClose{font-size:var(--copy691,15px)}
+main #cta button,main header button{min-height:var(--row691,46px);min-width:var(--row691,46px)}
+main #sheet{max-height:calc(100% - var(--margin) - 108px - env(safe-area-inset-top));bottom:var(--margin);overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+main[data-free] #buttons button{width:min(27cqw,calc(90px * var(--panel691,1)))}
+@container(max-width:380px){
+ main #buttons button{font-size:var(--caption691,13px)}
+ main header button{min-width:44px;padding:2px}
+ main #sheet{max-height:calc(100% - var(--margin) - 124px - env(safe-area-inset-top))}
+}
+
 `;
 const arrow=(d)=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const html=`<style>${styles}</style>

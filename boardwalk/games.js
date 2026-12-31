@@ -251,8 +251,8 @@ header>div:first-child{min-width:0}
 /* The objective is part of the scoreboard. Reflow the hints underneath
    it rather than positioning a second HUD over a live target. */
 .quest26 header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;row-gap:6px;padding-block:7px 10px}
-.quest26:not(.twin) #readout{pointer-events:none;position:absolute;inset:0;display:grid;justify-items:center;align-content:start;gap:6px;padding-top:var(--top)}
-.quest26:not(.twin) #readout :is(header,#tip){position:relative;inset:auto;transform:none}
+main:not(.twin) #readout{pointer-events:none;position:absolute;inset:0;display:grid;justify-items:center;align-content:start;gap:6px;padding-top:var(--top)}
+main:not(.twin) #readout :is(header,#tip){position:relative;inset:auto;transform:none}
 .quest26:not(.twin) #readout:has(#skill:not([hidden])) #tip{display:none}
 #goal26{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px 9px;font-size:clamp(14px,3.55cqw,17px);line-height:1.15}
 #goal26 small{font-size:.8em;letter-spacing:.07em}
@@ -272,6 +272,23 @@ header>div:first-child{min-width:0}
 }
 @container(max-width:370px){#goal26{font-size:13px;gap:5px}}
 @container(max-height:535px){#goal26{font-size:12px;gap:4px}#goal26 .rail{height:4px}}
+/* Inherit the Boardwalk scale inside the arcade shadow root. */
+main #again,main #back,main:not(.twin) #throw{min-height:var(--row691,46px);font-size:var(--copy691,16px);white-space:normal}
+main #lines button{min-height:var(--row691,46px);font-size:var(--caption691,13px);overflow-wrap:anywhere}
+main #lines button span{font-size:.88em}
+main :is(#lineNote,#pay,#caption,#note){font-size:var(--caption691,13px)}
+main #readout #tip,main footer p,main #receipt,main #result{font-size:var(--copy691,15px)}
+main #close{width:var(--row691,46px);min-height:var(--row691,46px)}
+main.twin :is(#aimLabel,#fireLabel){font-size:var(--caption691,13px);white-space:normal;height:auto;min-height:29px}
+main.twin #fireLabel{right:max(25%,calc(var(--edge) + 53px))}
+main.twin #aimLabel{left:max(25%,calc(var(--edge) + var(--diameter)/2))}
+main #over article{overscroll-behavior:contain;touch-action:pan-y}
+@container(max-width:490px){
+ main #readout #note.wallet{font-size:calc(11px * var(--panel691,1));white-space:normal}
+ main.twin #pay{font-size:calc(11px * var(--panel691,1))}
+ main #lines button{font-size:calc(11.5px * var(--panel691,1))}
+}
+
 `;
 export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,light=false,lines=null}){
  if(id==='laser')return playLaser517(arguments[0]);

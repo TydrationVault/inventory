@@ -1,0 +1,45 @@
+/* Arena controls share the Boardwalk's HUD scale and clear the chat,
+   microphone and owner tools even while spectating. */
+#bw.tidy18 #hall516{
+ --orbitFloor691:calc(env(safe-area-inset-bottom) + 8px);
+ --seatFloor691:calc(var(--orbitFloor691) + max(48px,54px * var(--ui63)) + 8px);
+ --scoreTop691:calc(var(--trackY691) + var(--questH691,0px))
+}
+html.ah516 #bw.tidy18 #hall516 :is(.hmsg,.hscore){
+ box-sizing:border-box;padding:.48em .7em;line-height:1.24;
+ font-size:var(--copy691);overflow-wrap:anywhere;text-wrap:balance
+}
+html.ah516 #bw.tidy18 #hall516 .hscore{
+ top:var(--scoreTop691);max-width:calc(100vw - 2 * var(--side691))
+}
+#bw.tidy18 #hall516 .hmsg{bottom:calc(var(--seatFloor691) + var(--hit691) + 12px)}
+#bw.tidy18 #hall516 .hOrbit:not([hidden]){
+ top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:var(--orbitFloor691);
+ flex-direction:row;gap:5px;width:max-content;max-width:calc(100vw - 2 * (var(--side691) - 4px))
+}
+#bw.tidy18 #hall516 .hOrbit button{
+ min-width:max(44px,38px * var(--ui63));min-height:max(44px,48px * var(--ui63));
+ font-size:calc(21px * var(--ui63));padding:3px 6px
+}
+#bw.tidy18 #hall516 .hOrbit button:nth-child(2){
+ min-width:0;flex:1 1 auto;font-size:var(--copy691);padding-inline:4px
+}
+#bw.tidy18 #hall516:has(.hOrbit:not([hidden])) .hdock{bottom:var(--seatFloor691)}
+#bw.tidy18 #hall516 .hcard{max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)));overflow:auto;overscroll-behavior:contain}
+#bw.tidy18 #hall516 .hcard :is(header,button,select){min-width:0;max-width:100%;overflow-wrap:anywhere}
+#bw.tidy18 #hall516 .hcard h2{font-size:calc(23px * var(--panel691))}
+#bw.tidy18 #hall516 .hcard :is(small,label){font-size:var(--caption691)}
+#bw.tidy18 #hall516 .hcard select{font-size:var(--copy691)}
+@media(max-width:760px),(pointer:coarse){
+ #bw.tidy18 #hall516{--stick691:min(38vw,calc(115px * var(--ui63)));--ring691:max(var(--stick691),calc(110px * var(--ui63)))}
+ #bw.tidy18 #hall516 .hstick{box-sizing:border-box;bottom:var(--seatFloor691);left:max(12px,env(safe-area-inset-left));width:var(--stick691);height:var(--stick691)}
+ #bw.tidy18 #hall516 .hdock{bottom:var(--seatFloor691);right:max(12px,env(safe-area-inset-right));width:calc(100% - var(--stick691) - 36px);display:flex;flex-direction:column;align-items:stretch;gap:6px;max-width:205px}
+ #bw.tidy18 #hall516 .hdock button{padding:5px 8px;min-height:max(44px,calc(46px * var(--ui63)))!important}
+ #bw.tidy18 #hall516 .hmsg{bottom:calc(var(--seatFloor691) + var(--ring691) + 9px);max-width:calc(100% - 22px)}
+ #bw.tidy18 #hall516 .hOrbit:not([hidden]){max-width:calc(100vw - 2 * (var(--left65) + 46px * var(--ui63) + 3px))}
+ #bw.tidy18 #hall516 .hContext{
+  top:max(var(--clear691),min(42%,calc(100dvh - var(--seatFloor691) - var(--ring691) - 125px)))!important
+ }
+ #bw.tidy18 #hall516:has(.hscore:not(:empty)) .hContext{top:max(var(--clear691),calc(var(--scoreTop691) + 4.5 * var(--copy691)))!important}
+ #bw.tidy18 #hall516:has(.hContext:not([hidden])) .hmsg{visibility:hidden}
+}
