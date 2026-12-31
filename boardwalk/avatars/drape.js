@@ -86,7 +86,8 @@ const pants745=`
 // frequency before the thread spacing falls below the pixel footprint.
 function finish745(item,top,panels){
  const sku=item.sku,denim=item.cut==='jeans'||sku==='N010',woven=item.cut==='chinos'||sku==='N080'||sku==='cvyard';
- const knit=sku==='moon-jelly-hoodie',fleece=sku==='N135'||sku==='top/hoodie',shell=item.cut==='zipup'||sku==='cvtide'||sku==='N087'||sku==='top/jacket';
+ const knit=sku==='moon-jelly-hoodie',fleece=sku==='N135'||sku==='top/hoodie',shell=item.cut==='zipup'||sku==='cvtide'||sku==='N087'||sku==='top/jacket'||sku==='N137';
+ const varsity=sku==='N114';
  const leather=sku==='top/leather'||sku==='N107'||sku==='P116';
  const surface=leather?.475:denim?.82:knit?.89:fleece?.94:shell?.56:woven?.80:.87;
  return `
@@ -185,18 +186,23 @@ function finish745(item,top,panels){
    float grain=sin(2.75*u+.56*sin(1.68*v))*sin(2.39*v+.39*sin(2.17*u));
    float breaks=sin(.49*u+.39*sin(.16*v))*sin(.55*v+.56*sin(.20*u));
    thread=.046*grain*closeUp+.070*dust*mid+.023*breaks*mid;
+   `:varsity?`
+   float pebble=sin(2.75*u+.56*sin(1.68*v))*sin(2.39*v+.39*sin(2.17*u));
+   float jacketFelt=.13*dust*mid+.057*closeUp*sin(2.9*v+.6*sin(2.8*u));
+   float sleeveLeather=step(.5,sleeveFace.x)*smoothstep(1015.,1058.,v);
+   thread=mix(jacketFelt,.046*pebble*closeUp+.070*dust*mid,sleeveLeather);
    `:shell?`
    thread=.045*closeUp*(sin(3.2*v)+sin(u*3.21))+.035*mid*dust;
    `:`
    thread=.07*closeUp*(sin(2.91*v)+sin(2.62*u+.35*sin(v*2.81)))+.09*mid*dust;
    `}
-   roughnessFactor=mix(roughnessFactor,${surface}-.21*thread,.88*(1.-metalnessFactor));
+   roughnessFactor=mix(roughnessFactor,${varsity?'mix(.89,.485,sleeveLeather)':surface}-.21*thread,.88*(1.-metalnessFactor));
    diffuseColor.rgb*=1.+thread;
   }`
 }
 export function textileRelief(shader,top,item={}){
  const cut=top?'lay26':'tailorRest';
- const detail=top?jacketRelief(item.sku==='cvyard'||item.sku==='top/jacket'||item.sku==='top/leather'||item.cut==='leather'):tideRelief(!!item.cut);
+ const detail=top?jacketRelief(item.sku==='cvyard'||item.sku==='top/jacket'||item.sku==='top/leather'||item.cut==='jacket'||item.cut==='leather'):tideRelief(!!item.cut);
  const finish=finish745(item,top,!top&&shader.fragmentShader.includes('panel745'));
  const flag='#include <normal_fragment_begin>';
  shader.fragmentShader=detail+shader.fragmentShader.replace(flag,`

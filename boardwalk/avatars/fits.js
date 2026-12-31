@@ -56,6 +56,9 @@ const hoodies734=new Map([
  ['Sandcastle Engineer Smock',{sku:'N080',color:'#287691',source:'vault'}],
  ['Sea Patrol Fleece',{sku:'N135',color:'#1679aa',source:'vault'}],
  ['Moon Jelly Hoodie',{sku:'moon-jelly-hoodie',color:'#5849ab',source:'wheel'}],
+ ['Thunder Run Racing Jacket',{sku:'N137',color:'#25375f',source:'vault',cut:'jacket'}],
+ ['Varsity Wave Jacket',{sku:'N114',color:'#115bb1',source:'vault',cut:'jacket'}],
+ ['Striped Jacket',{sku:'striped-jacket',color:'#e83b51',source:'prize',cut:'jacket'}],
  ['After Hours Biker',{sku:'N107',color:'#342f66',source:'vault',cut:'leather'}],
  ['Emberwing Jacket',{sku:'P116',color:'#be2637',source:'vault',cut:'leather',glow:2}]
 ]);
@@ -91,7 +94,7 @@ export function savedSneakers(look){
 // These cuts have been individually fitted to both Island rigs.
 // Restrict UI exceptions to these exact saved layers and City products.
 export function unisex731(kind,key){
- if(kind==='prize')return key===joggers.sku||key==='laserline-jacket';
+ if(kind==='prize')return key===joggers.sku||key==='striped-jacket'||key==='laserline-jacket';
  return kind==='shoes'?key==='sneakers':kind==='city'?!!garmentSlot703(key):
   kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='jacket'||key==='leather'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
 }

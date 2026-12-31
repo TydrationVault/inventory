@@ -277,6 +277,28 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber){
    q.z-=(q.z+.011)*.025*fold
   }
   if(bomber){
+   if(A.snap&&i>=4350&&z>.04){
+    // The team cut fastens down the centre. Carry the existing six
+    // domed snaps and both folded plackets onto that line instead of
+    // leaving a second fastening or a shirt opening beside the snaps.
+    const gap=.034+.010*smooth((y-1.265)/.164)+.017*smooth((y-1.404)/.088)+.015*smooth((1.100-y)/.138);
+    const across=Math.abs(x)-gap;
+    if(i>=6550&&i<7030){
+     const snap=Math.floor((i-6550)/80);
+     const center=[1.001,1.088,1.175,1.262,1.348,1.424][snap];
+     const pin=.044+.010*smooth((center-1.265)/.164)+.017*smooth((center-1.404)/.088)+.015*smooth((1.100-center)/.138);
+     q.x=(x+pin)*(female?.90:1);
+     const overlap=[.0129,.0103,.0104,.0094,.0094,.0115];
+     q.z+=overlap[snap];
+    }else if(i<5815){
+     q.z-=.045;
+    }else if(i<6134){
+     q.z-=.018
+    }else if(i<6453||i<7349&&i>=7030){
+     q.x=Math.sign(x)*(across-.001)*(female?.89:1);
+     q.z+=.007+.002*Math.sin(Math.PI*clamp(across/.023))
+    }
+   }
    // Ease the outer shell above the knit cuff. The hand and lining
    // share the Yard wrist profile; the collar stays at the nape.
    const wrist=smooth((1.085-y)/.050)*amount;
@@ -739,11 +761,79 @@ function leatherPattern(){
  layer.idx=idx;
  return orderedLeather=layer
 }
-function racingPanels(A,cut,zip=''){
+// The two older jackets store their artwork in the Classic GLB geometry
+// (premium/striped-jacket and premium/varsity-wave-jacket). Reproject the
+// original swatches and embroidered wave paths on the new pattern panels.
+// No second body, image fetch, UV projection from camera, or extra draw.
+const teamSwatches=new Map();
+function teamPrint(cut,sku,near){
+ const key=sku+'/'+Number(near);
+ if(teamSwatches.has(key))return teamSwatches.get(key);
+ const striped=sku==='striped-jacket';
+ const img=document.createElement('canvas');
+ img.width=near?768:256;img.height=img.width*2;
+ const g=img.getContext('2d'),unit=img.width/256;
+ g.scale(unit,unit);
+ const navy=striped?'#121832':'#0f1a3d',sleeve=striped?'#242e50':'#efe1c6';
+ const band=striped?'#ffbc43':'#52d7e9',tape=striped?'#fffbf1':'#efe1c6',blue='#115bb1';
+ function fabric(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function wave(cx,cy,size){
+  // The centers and full widths of the three ribbons are in the
+  // original embroidery's own local millimetres. Read from the
+  // reverse of the back panel so the badge faces away from the seam.
+  g.save();g.translate(cx,cy);g.scale(size/100,-size/100);
+  const circle=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill()};
+  circle(0,0,100,tape);circle(0,0,89,navy);circle(22,21,42,'#ee652e');
+  const X=[-70,-48,-23,2,19,41,56,70];
+  const volume=[.32,1,1,1,1,.9,.6,.14];
+  for(const [Y,width,c] of [
+   [[-26,-60,-51,-12,-6,-21,-54,-49],16.5,blue],
+   [[-2,-37,-28,11,18,2,-30,-26],12,band],
+   [[12,-22,-14,25,32,17,-16,-11],5,tape]
+  ]){
+   g.beginPath();g.fillStyle=c;
+   for(let sign of [1,-1])for(let j=0;j<8;j++){
+    const i=sign===1?j:7-j;
+    g.lineTo(X[i],Y[i]+sign*width*volume[i])
+   }
+   g.closePath();g.fill()
+  }
+  g.restore()
+ }
+ for(const dy of [0,256]){
+  g.save();g.translate(0,dy);
+  fabric(0,0,256,256,sleeve);
+  if(striped){
+   fabric(64,0,128,199,'#e83b51');
+   for(let x=72;x<=173;x+=32){
+    fabric(x,0,16,199,'#991c39');fabric(x+1,0,14,199,tape)
+   }
+   fabric(127.25,0,1.5,199,band)
+  }else{
+   fabric(64,0,128,199,blue);
+   if(dy)wave(128,112,35);else wave(161,93,15)
+  }
+  for(let x of [0,192]){
+   fabric(x,58,64,3,striped?tape:band);
+   fabric(x,61,64,2,striped?'#e83b51':blue);
+   fabric(x,63,64,7,band);
+   fabric(x,70,64,1,striped?'#991c39':blue);
+  }
+  fabric(0,195,256,39,navy);
+  fabric(0,202,256,4,band);
+  fabric(64,197,128,2,striped?'#e83b51':tape);
+  fabric(0,240,160,16,navy);fabric(192,240,32,16,striped?band:tape);
+  fabric(224,240,32,16,tape);g.restore()
+ }
+ const result={...cut,img};
+ teamSwatches.set(key,result);
+ return result
+}
+function racingPanels(A,cut,zip='',team=false){
  const uv=A.uv.slice(),p=cut.pos;
  const start=collarRows744+(zip?0:430);
  const bands=[42,44,46,49,52,56,61,67,74,83,96,108,114,119,127,134,143,152,160,167,174,180,185,190,192,194,196,204,207,209,212,214];
- const face=new Uint8Array(p.length/3);
+ const face=new Uint8Array(p.length/3*2);
  for(let i=0;i<p.length/3;i++){
   const y=p[i*3+1];
   let u,v=(zip==='N079'?347:351)*(1.57-y);
@@ -752,7 +842,7 @@ function racingPanels(A,cut,zip=''){
    // tile in the original trim bank for highlights on the teeth.
    u=zip==='N079'?24:208;v=249
   }else if(cut.uv[i*2]>1.5){
-   u=720;v=249
+   u=team?752:720;v=249
   }else if(i<35*48){
    const j=i%48,k=Math.min(j,48-j),sign=j<24?1:-1;
    // The 48 columns run from the front around the entire body.
@@ -771,7 +861,8 @@ function racingPanels(A,cut,zip=''){
    const offset=(j+12)%32-16;
    const crest=side>0?218:38;
    u=crest+Math.max(-21,Math.min(21,offset*5.1));
-   face[i]=Math.abs(offset)>8?1:2;
+   face[i*2]=1;
+   face[i*2+1]=Math.abs(offset)>8?1:0;
    const arc=Math.cos((j-4)*Math.PI/16);
    // A sleeve cap is deeper outside than inside. Rotate the bands
    // toward the elbow on the inside so the braid wraps the bicep.
@@ -787,7 +878,7 @@ function racingPanels(A,cut,zip=''){
   }
   uv[i*2]=u/256;uv[i*2+1]=v/512
  }
- return {...A,uv,face}
+ return {...A,uv,face,snap:team}
 }
 // A stripe measured by row number bends at the elbow when a fold
 // reverses. Measure along each fitted limb in rest space instead.
@@ -853,7 +944,7 @@ function pullover(T,A,item,far,female,lined){
   bias:{value:0}
  },'uniform float bias; attribute vec3 cutYard; void coastalPose(out vec3 p,out vec3 n){p=position;n=normal;}',fs);
  if(item.dye)material.uniforms.vaultDye21={value:pigment(item.dye)};
- const leather=item.sku==='top/leather'||item.cut==='leather',bomber=leather||item.sku==='top/jacket';
+ const leather=item.sku==='top/leather'||item.cut==='leather',bomber=leather||item.sku==='top/jacket'||item.cut==='jacket';
  if(bomber||item.cut==='zipup'){
   const trim=new Uint8Array(A.dye34.length);
   for(let i=0;i<trim.length;i++)trim[i]=+(A.dye34[i]===1);
@@ -870,16 +961,23 @@ function pullover(T,A,item,far,female,lined){
     ?textureLod(map,coord,0.):textureGrad(map,coord,dx734,dy734);
   `);
   if(A.face){
-   shader.vertexShader='attribute float patchFace; varying float sleeveFace;\n'+shader.vertexShader.replace('cloth706=shade706;','cloth706=shade706;sleeveFace=patchFace;');
-   shader.fragmentShader='varying float sleeveFace;\n'+shader.fragmentShader.replace('vec2 dx734=dFdx(coord),dy734=dFdy(coord);',`
+   shader.vertexShader='attribute vec2 patchFace; varying vec2 sleeveFace;\n'+shader.vertexShader.replace('cloth706=shade706;','cloth706=shade706;sleeveFace=patchFace;');
+   shader.fragmentShader='varying vec2 sleeveFace;\n'+shader.fragmentShader.replace('vec2 dx734=dFdx(coord),dy734=dFdy(coord);',`
     vec2 dx734=dFdx(coord),dy734=dFdy(coord);
     // The first ring of the cap shares its vertices with the torso.
     // Read the actual binding swatch here instead of interpolating
     // from chest artwork through to the sleeve's part of the atlas.
-    if(sleeveFace>.0001&&sleeveFace<.9999){
+    if(sleeveFace.x>.0001&&sleeveFace.x<.9999){
      coord=vec2(28.,46.)/vec2(256.,512.);
      dx734=dy734=vec2(0.);
-    }else if(sleeveFace<1.5&&(sleeveFace>.5||tailorRest.z<0.)&&coord.y<.445)coord.y+=.5;
+    }else if((sleeveFace.x>.5?sleeveFace.y>.5:tailorRest.z<0.)&&coord.y<.445)coord.y+=.5;
+    ${far&&A.snap?`
+    // The reduced template joins widely spaced columns under the
+    // arm. Stay inside the three-texel panel margin, so distant
+    // sleeves cannot sample the neighboring fabric on this atlas.
+    vec2 stepInk=vec2(.0125,.007);
+    dx734=clamp(dx734,-stepInk,stepInk);dy734=clamp(dy734,-stepInk,stepInk);
+    `:''}
    `).replace('if(vMapUv.x<=1.5)pigment=vaultFabric21(', 'if(vMapUv.x<=1.5&&hardware<.5)pigment=vaultFabric21(')
   }
   if(item.sku==='N135'){
@@ -965,7 +1063,7 @@ function pullover(T,A,item,far,female,lined){
 }
 
 export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar},item){
- const leather=item?.sku==='top/leather'||item?.sku==='N107'||item?.sku==='P116',bomber=leather||item?.sku==='top/jacket',hoodie=!bomber&&item?.sku!=='cvyard';
+ const leather=item?.sku==='top/leather'||item?.sku==='N107'||item?.sku==='P116',bomber=leather||item?.sku==='top/jacket'||item?.sku==='N137'||item?.sku==='N114'||item?.sku==='striped-jacket',hoodie=!bomber&&item?.sku!=='cvyard';
  const zip=item?.cut==='zipup'&&['N112','laserline-jacket','N079'].includes(item.sku);
  if(hoodie&&!zip&&!['top/hoodie','N080','N135','moon-jelly-hoodie'].includes(item?.sku))return null;
  signal?.throwIfAborted?.();
@@ -973,7 +1071,9 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const source=man.geometry,sk=man.skeleton,female=body==='female';
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
  const cut=zip?catalogCut35('top','zipup'):leather?leatherPattern():bomber?catalogCut35('top','jacket'):hoodie?catalogCut35('top','hoodie'):catalogCut35('top',row.cut,row);
- const A=zip?racingPanels((await import('../wardrobe.js')).zipPrint(cut,item.name,!far),cut,item.sku):
+ const team=item.sku==='N114'||item.sku==='striped-jacket';
+ const A=team?racingPanels(teamPrint(cut,item.sku,!far),cut,'',true):
+  zip?racingPanels((await import('../wardrobe.js')).zipPrint(cut,item.name,!far),cut,item.sku):
   bomber&&item.cut?racingPanels((await import('../wardrobe.js')).jacketPrint(cut,item.name,!far),cut):
   hoodie&&item.source!=='classic'?(await import('../wardrobe.js')).hoodiePrint734(cut,item.name,!far):cut;
  signal?.throwIfAborted?.();
@@ -981,7 +1081,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const lined=!shorts&&(zip||['N080','N135','moon-jelly-hoodie'].includes(item.sku));
  const sample=hoodie||bomber?pullover(T,A,item,far,female,lined):displayCity19(sku,color).getObjectByProperty('isMesh',true);
  const g=sample.geometry;
- if(A.face)g.setAttribute('patchFace',new T.BufferAttribute(A.face,1));
+ if(A.face)g.setAttribute('patchFace',new T.BufferAttribute(A.face,2));
  fit(T,g,A,sk,female,arms,shorts,hoodie,bomber);
  if(zip)zipSleeves(g,item.sku);else if(hoodie)sleeves744(g,item);
  if(item.sku==='N135'){
