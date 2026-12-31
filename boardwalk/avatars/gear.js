@@ -8,7 +8,9 @@ import {styleHair} from './hair.js';
 import {createFlow} from './flow.js';
 import {distantItem,distantLoom,fixedPack} from './distant.js';
 import {grips} from './grips.js';
+import {createEarrings} from './earrings.js';
 import {savedFrames,fitFrames} from './optics.js';
+import {sovereign} from './crown.js';
 
 const id=p=>p?p.sku+'@'+p.color:'';
 export function createGear(actor){
@@ -23,8 +25,12 @@ export function createGear(actor){
   s.name=side+' lower strap';group.add(s)
  }
  const sockets={head:anchor,clips};
- let hair=0,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='';
+ let hair=0,earrings,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='';
  function headItem(item){
+  if(item.sku==='tidal-crown'){
+   const piece=sovereign(T,female,far);
+   anchor.add(piece);return piece
+  }
   if(item.basic){
    const piece=fitFrames(T,item,female,far);
    anchor.add(piece);return piece
@@ -71,6 +77,7 @@ export function createGear(actor){
    if(item)look[item.slot]={...item,color:row.color||item.color}
   }
   if(!look.glasses&&!items.some(i=>i?.slot==='glasses'||i?.slot==='set'))look.glasses=savedFrames(profile,wear?.glasses);
+  if(!look.hat&&wear?.hat==='Tidal Sovereign Crown'&&!items.some(i=>i?.slot==='hat'||i?.slot==='set'))look.hat={sku:'tidal-crown',slot:'hat'};
   back=look.back;keychain=look.keychain;
   if(keychain&&!back)blocked.push({...gearStatus(keychain,body,hair),fits:false,reason:'Equip a backpack first'});
   if(id(look.hat)!==priorHead){
@@ -88,18 +95,22 @@ export function createGear(actor){
    }else if(!hair&&flow){flow.dispose();flow=null}
   }
   style.set({hair,hat,glasses,back});
+  earrings?.dispose();
+  earrings=createEarrings(T,man,anchor,female,profile,wear,items);
   syncStraps42();
   return blocked
  }
  function update(step){
+  earrings?.update();
   if(female&&hair&&!far)style.update(step);
   if(flow&&!far)flow.update({...step,hair});
+  hat?.userData.glow?.(step);
   const visible=!group.userData.diveKit;
   anchor.visible=clips.Left.visible=clips.Right.visible=visible;
   if(load)load.update({...step,pack:visible})
  }
  function dispose(){
-  style.dispose();flow?.dispose();load?.dispose();release(anchor);
+  earrings?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
   for(const c of Object.values(clips))release(c)
  }
  return {sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
