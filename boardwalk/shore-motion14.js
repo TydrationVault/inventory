@@ -6,11 +6,128 @@ import {MeshStandardMaterial} from './coast-pbr.js';
 import {waveHeight,roomTime518} from './waves518.js';
 import {waterline,swimDepth} from './shore-depth20.js';
 import {sandRise} from './coast-tide.js';
+import {stepsAt,flights,risers,promenadeY,pierY} from './promenade-layout.js';
+import {surface} from './land.js';
+import {onTrack62,circuit,width62,bermEdge,bridgeUV,bridgeJump,tables} from './terrain518.js';
+import {approach,pitRadius,garage} from './garage-layout.js';
+import {paths} from './hub-layout.js';
+import {centerZ} from './dock.js?v=7f56554600';
 
 const {max,min,abs,sin,cos,exp}=Math;
 const unit=x=>min(1,max(0,x));
 const ease=x=>(x=unit(x),x*x*(3-2*x));
 const mix=(a,b,t)=>a+(b-a)*t;
+
+// Physics uses a ramp for stairs and a plane below the dunes. For shoe
+// contact sample the cedar tread tops and the indexed dunes instead.
+// Resolve the original layer so walking under the pier stays on the sand.
+// The esplanade has inset asphalt and beveled ramps at the five
+// crossings. Use the same half-metre curb samples as esplanade.js.
+const crossings707=[-49,-25,0,23,50.9];
+const mats707=[[-2.694,-39.101,3.94,4.51],[.12,-33.785,1.78,4.2],[2.705,-33.142,1.327,5.18]];
+function curb707(x,far){
+ let d=far?abs(x+43)-.84:5;
+ for(const X of crossings707)d=min(d,abs(x-X));
+ return .006+.061*unit(d-1.56)
+}
+function street707(x,z){
+ if(abs(x+43)<2.15&&z>=-28.148&&z<=-25.318)return .032;
+ if(z< -28.54){
+  if(abs(x+27.6)<5){
+   if(abs(x+27.6)<1.41&&abs(z+30.26)<.655)return .034;
+   for(const [u,v,w,h] of mats707)if(abs(x+27.6-u)<=w/2&&abs(z-v)<=h/2)return .038
+  }
+  return x>=-32.7&&x<=-12.3 ? .013 : 0
+ }
+ const d=abs(z+22)-4;
+ if(d<-.097)return -.018;
+ if(d<.157){
+  const u=Math.floor(x*2)*.5;
+  const y=mix(curb707(u,z< -22),curb707(u+.5,z< -22),2*(x-u));
+  return d<-.075?y-.008*unit((-.075-d)/.022):mix(y,.003,unit((d+.075)/.232))
+ }
+ if(d<.5)for(const X of crossings707)if(abs(x-X)<1.37)return .018;
+ return z< -22?.003:.001
+}
+function trackTop707(x,z){
+ const [startX,startZ]=circuit[0];
+ if(x>=startX-pitRadius-.4&&x<=approach[0][0]+pitRadius+.4&&z>=1&&z<=approach[0][1]){
+  for(let i=1;i<approach.length;i++){
+   const a=approach[i-1],b=approach[i],dx=b[0]-a[0],dz=b[1]-a[1];
+   const t=unit(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz));
+   const w=1.31+(pitRadius+.4-1.31)*ease(7*(i-1+t)/(approach.length-1));
+   if(i===approach.length-1&&z>startZ)continue;
+   if((x-a[0]-dx*t)**2+(z-a[1]-dz*t)**2<w*w)return .056
+  }
+ }
+ if(abs(x-startX)<=width62&&z>=startZ-.16&&z<=startZ+.48)return .054;
+ // The painted lip chevrons sit above the dirt on the jump approaches.
+ if(x<bermEdge){
+  for(const r of tables){
+   const f=(x-r.x)*r.dx+(z-r.z)*r.dz;
+   if(f<-.1||f>r.length+.06)continue;
+   const side=abs((z-r.z)*r.dx-(x-r.x)*r.dz);
+   if(side>1.81)continue;
+   const k=side/.301,tip=f+.121*k;
+   if(tip>=.68&&tip<=.931||tip>=1.86&&tip<=2.111||tip>=r.length-.871&&tip<=r.length-.62)return .059
+  }
+  if(onTrack62(x,z,-.33))return .019;
+  // Narrow band where the track material feathers into the sand.
+  if(onTrack62(x,z,.29))return .005
+ }
+ return -1/128
+}
+function shoeFloor707(x,z){
+ if(this.room707)return this.room707(x,z,this.base707);
+ // An open patch of dunes has no intersecting timber or traffic layers.
+ if(this.ground>.033)return sandRise(x,z)-1/128;
+ if(z<=-9.4&&this.base707===0)return street707(x,z);
+ const f=surface(x,z,this.base707);
+ if(!f||Math.abs(f[0]-this.base707)>.48)return this.ground;
+ let y=f[0];
+ if(x<garage.x+6&&(f[1]==='sand'||f[1]==='dirt')){
+  if(y>2.72){
+   const [u,v]=bridgeUV(x,z);
+   if(abs(u)<=bridgeJump.start&&abs(v)<=4.21)return y-.008-this.base707
+  }
+  if(y<.01&&abs(x+124)<10&&abs(z-30)<10){
+   const [u,v]=bridgeUV(x,z);
+   if(abs(u)<6.1){
+    const [along,across]=bridgeUV(x,60-z);
+    const width=4.65+.59*ease(abs(along)/6);
+    if(abs(across)>width-.31)return .005-this.base707
+   }
+  }
+  const top=trackTop707(x,z);
+  if(top>0)return y+top-this.base707
+ }
+ if(f[1]==='sand'&&abs(y)<.01){
+  y=sandRise(x,z)-1/128;
+  // At the outer lip the same sole can rest partly on a plank. Ease
+  // over the last half sample spacing of the rubber contact patch.
+  const edge=this.edge707;
+  if(edge){
+   const d=max(edge[0]-x,x-edge[1],edge[2]-z,z-edge[3]);
+   if(d<.052)y=max(y,.0105-.0183*ease((d-.032)/.020))
+  }
+ }
+ if(f[1]==='wood'){
+  if(y===pierY&&abs(z-centerZ)<3.6&&abs(x)<3.6){
+   const r=Math.hypot(x,z-centerZ);
+   if(r<3.55)y+=r<.68?.032:r>=2.92?.020:.011
+  }
+  const st=stepsAt(x,z)||stepsAt(x-Math.sign(x)*.003,z);
+  if(st){
+   const i=max(0,min(st.risers-1,Math.floor((abs(x)-st.from-.003)*st.risers/(st.to-st.from))));
+   y=pierY*(1-(i+.5)/st.risers)+.007
+  }else if(z>=-1&&z<1.2){
+   for(const [l,r,a,b] of flights)if(x>=l&&x<=r&&z>=a&&z<b){
+    y=promenadeY*(1-(Math.floor((z-a)*risers/(b-a))+.5)/risers)+.0025;break
+   }
+  }
+ }
+ return y-this.base707
+}
 
 function spray(scene,signal){
  // A fixed ring shared by everybody. Skip uploading the instance buffer
@@ -60,7 +177,7 @@ function spray(scene,signal){
 
 export function shoreMotion(scene,signal){
  const {burst,step}=spray(scene,signal);
- function pose(a,dt,mode,landed,arc,inside,floor,dist,deck=null){
+ function pose(a,dt,mode,landed,arc,inside,floor,dist,deck=null,room=null){
   const p=a.position,data=a.model.group.userData;
   const s=a.tide14??={weight:0,lastWeight:0,drive:0,contact:false,ground:0,trail:0,entry:1,ready:false};
   data.tide14=s;
@@ -70,7 +187,38 @@ export function shoreMotion(scene,signal){
   const continuous=s.ready&&dist<1.2;
   const entering=contact&&!s.contact&&continuous;
   const impact=entering&&(landed||s.falling);
-  s.ground=!inside&&!airborne&&mode==='idle'&&floor[1]==='sand'&&abs(floor[0])<.01?sandRise(p.x,p.z):0;
+  // Keep the terrain datum throughout compression, flight and touchdown.
+  // The jump solver already supplies the ballistic height in the pivot.
+  const walking=!inside&&!arc&&mode==='idle'&&!floor[2];
+  const island=!!data.avatar70;
+  s.ground=walking&&(island||!airborne)&&floor[1]==='sand'&&abs(floor[0])<.01?sandRise(p.x,p.z):0;
+  s.base707=floor[0];s.edge707=null;
+  s.dune707=s.ground>.0001;
+  if(island&&walking&&s.ground<=.033&&floor[0]<.04&&p.z>0&&p.x>garage.x){
+   for(const r of paths){
+    const d=max(r[0]-p.x,p.x-r[1],r[2]-p.z,p.z-r[3]);
+    if(abs(d)<.83){s.edge707=r;break}
+   }
+  }
+  s.stairs707=abs(p.x)<10.1&&abs(p.x)>2.11&&(abs(p.z-17.56)<2.2||abs(p.z-34.96)<2.2);
+  const grade=floor[1]==='street'||floor[1]==='sand'||floor[1]==='dirt'||floor[1]==='wood'&&
+    (p.z<16||floor[0]!==pierY||s.stairs707||abs(p.z-centerZ)<4.4&&abs(p.x)<4.4);
+  s.room707=island&&mode==='idle'&&room?.nearTreads707?.(p.x,p.z)?room.tread707:null;
+  s.sole707=island&&(walking&&grade||s.room707)?shoeFloor707:null;
+  // Outline the painted finish and the high edges of the ATV chevrons.
+  // Elsewhere the coarse footprint is enough for the continuous road.
+  s.marker707=false;
+  if(p.x<bermEdge&&walking&&island){
+   s.marker707=abs(p.x-circuit[0][0])<width62+1&&abs(p.z-circuit[0][1])<1.35;
+   for(const r of tables)if(abs(p.x-r.x)<r.length+1&&abs(p.z-r.z)<r.length+1){
+    s.marker707=true;break
+   }
+  }
+  s.grade707=0;
+  if(s.dune707){
+   const x=p.x,z=p.z;
+   s.grade707=ease(s.ground/.041)*Math.hypot(sandRise(x+.8,z)-sandRise(x-.8,z),sandRise(x,z+.8)-sandRise(x,z-.8))/1.6
+  }
   s.active=near;
   s.ready=true;s.falling=airborne;s.contact=contact;
   if(!near){

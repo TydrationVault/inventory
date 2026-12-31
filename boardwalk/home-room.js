@@ -1568,6 +1568,26 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  function setLight(idx){lighting=clamp(Number(idx)|0,0,3);tones()}
  slots.sort((a,b)=>Number(a.id)-Number(b.id));
  tones();setDisplays(displays);
+ // Rendered tread height relative to the smooth navigation surface.
+ // Only sample inside the active room, with its own origin and level.
+ function tread707(x,z,floor){
+  x-=ox;z-=oz;
+  if(loft&&x>=stairsL-.027&&x<=stairsR+.027&&z>stepOut&&z<stepIn+.014){
+   const i=clamp(Math.floor((stepIn-z+.014)*18/(stepIn-stepOut)),0,17);
+   return oy+rise*(i+.5)/18+.002-floor
+  }
+  if(villa&&z<stairEdge&&z>stairRear&&x>=stairFoot&&x<=stairHead){
+   const i=clamp(Math.floor((x-stairFoot+.001)*24/(stairHead-stairFoot)),0,23);
+   return oy+up*(i+1)/24-floor
+  }
+  const base=surface(x+ox,z+oz,floor);
+  return base&&Math.abs(base[0]-floor)<.55?base[0]-floor:0
+ }
+ function nearTreads707(x,z){
+  x-=ox;z-=oz;
+  return loft&&x>stairsL-.68&&x<stairsR+.68&&z>stepOut-.78&&z<stepIn+.78||
+   villa&&z<stairEdge+.6&&z>stairRear-.6&&x>stairFoot-.78&&x<stairHead+.78
+ }
  function surface(x,z,y=oy){
   x-=ox;z-=oz;
   if(!Number.isFinite(x+z)||x< -X||z< -Z)return null;
@@ -1645,5 +1665,5 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   freeRoom(group);
   group.clear();paintings.length=floors.length=floating.length=0
  }
- return {group,deck20,spawn,exit,vault,armor,armors,setArmor,setExtras:rack.set,extrasPoint:{x:ox-shelfX+.6,y:oy+mounts.position.y,z:oz+shelfZ+1.29},slots,bed,closet,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
+ return {group,deck20,nearTreads707,tread707,spawn,exit,vault,armor,armors,setArmor,setExtras:rack.set,extrasPoint:{x:ox-shelfX+.6,y:oy+mounts.position.y,z:oz+shelfZ+1.29},slots,bed,closet,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
 }

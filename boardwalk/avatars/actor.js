@@ -114,11 +114,91 @@ async function acquire(body,far,signal){
  group.updateMatrixWorld(true);
  return {group,bones,man,anim:asset.anim,release}
 }
+// Reduce each original outsole to a small set of contact points. City
+// shoes use this same sole plane in footwear.js. Pre-bind once so there
+// are no geometry scans or temporary vectors during a walking frame.
+function groundProbe707(man,geometry,precise=false){
+ const {position,skinIndex,skinWeight}=geometry.attributes;
+ const sk=man.skeleton,bins=new Map(),sample=V();
+ for(let i=0;i<position.count;i++){
+  const y=position.getY(i);if(y>.093)continue;
+  const key=precise?i:Math.floor(position.getZ(i)*19)*100+Math.floor(position.getX(i)*20);
+  if(!bins.has(key)||position.getY(bins.get(key))>y)bins.set(key,i)
+ }
+ const dots=[];
+ for(const i of bins.values()){
+  const weights=[];
+  for(let j=4*i;j<4*i+4;j++){
+   const k=skinIndex.array[j],w=skinWeight.array[j];if(!w)continue;
+   const p=V().fromBufferAttribute(position,i).applyMatrix4(man.bindMatrix).applyMatrix4(sk.boneInverses[k]);
+   weights.push({p,bone:sk.bones[k],w})
+  }
+  weights.side=position.getX(i)>0?0:1;dots.push(weights)
+ }
+ const near=[0,0],floor=[0,0],out={left:0,right:0,level:0};
+ return (s,origin)=>{
+  near[0]=near[1]=Infinity;floor[0]=floor[1]=-Infinity;
+  for(const weights of dots){
+   let x=0,y=-origin,z=0;
+   for(const {p,bone,w} of weights){
+    sample.copy(p).applyMatrix4(bone.matrixWorld);
+    x+=sample.x*w;y+=sample.y*w;z+=sample.z*w
+   }
+   const j=weights.side;
+   near[j]=Math.min(near[j],y);
+   if(precise||y<.42)floor[j]=Math.max(floor[j],s.sole707(x,z)-y)
+  }
+  // Keep the motion clip's natural clearance, including run suspension.
+  const flat=Math.min(near[0],near[1]);
+  out.left=Number.isFinite(floor[0])?floor[0]+near[0]:s.ground;
+  out.right=Number.isFinite(floor[1])?floor[1]+near[1]:s.ground;
+  out.flat=flat;out.lift=Math.max(floor[0],floor[1]);
+  out.level=out.lift+flat;
+  if(!Number.isFinite(out.level))out.level=s.ground;
+  return out
+ }
+}
+// Flex the uphill leg without lengthening it or rolling the sole. This
+// leaves the pelvis on the grade instead of bouncing with the lead foot.
+function flex707(){
+ const h=V(),k=V(),f=V(),goal=V(),bend=V(),axis=V(),mid=V(),u=V(),v=V();
+ const ankle=new T.Quaternion(),tmp=ankle.clone(),delta=tmp.clone(),inv=tmp.clone();
+ function point(b,base,end,to){
+  b.parent.getWorldQuaternion(tmp);
+  delta.setFromUnitVectors(u.subVectors(end,base).normalize(),v.subVectors(to,base).normalize());
+  b.quaternion.premultiply(inv.copy(tmp).invert().multiply(delta).multiply(tmp));
+  b.updateWorldMatrix(false,true)
+ }
+ return (bones,side,lift)=>{
+  if(lift<.001)return;
+  const thigh=bones[side+'UpLeg'],leg=bones[side+'Leg'],shoe=bones[side+'Foot'];
+  h.setFromMatrixPosition(thigh.matrixWorld);k.setFromMatrixPosition(leg.matrixWorld);
+  f.setFromMatrixPosition(shoe.matrixWorld);shoe.getWorldQuaternion(ankle);
+  goal.copy(f);goal.y+=lift;
+  const a=h.distanceTo(k),b=k.distanceTo(f);
+  axis.subVectors(goal,h);
+  const d=axis.length();
+  if(d<Math.abs(a-b)+.001||d>=a+b)return;
+  axis.divideScalar(d);
+  // Preserve the original bend direction in the unmodified hip-ankle plane.
+  u.subVectors(f,h).normalize();bend.subVectors(k,h).addScaledVector(u,-bend.dot(u));
+  if(bend.lengthSq()<.0001)bend.set(0,0,1).transformDirection(bones.Hips.matrixWorld);
+  bend.addScaledVector(axis,-bend.dot(axis)).normalize();
+  const span=(a*a-b*b+d*d)/(2*d);
+  mid.copy(h).addScaledVector(axis,span).addScaledVector(bend,Math.sqrt(Math.max(0,a*a-span*span)));
+  point(thigh,h,k,mid);f.setFromMatrixPosition(shoe.matrixWorld);
+  point(leg,mid,f,goal);
+  shoe.quaternion.copy(leg.getWorldQuaternion(tmp).invert()).multiply(ankle);
+  shoe.updateWorldMatrix(false,true)
+ }
+}
 export async function createAvatar(avatar,signal){
  const spec=avatar.island70,body=spec.body==='female'?'female':'male',far=!!avatar.far70;
  const {group,bones,man,anim,release}=await acquire(body,far,signal);
  if(avatar.light70)man.castShadow=false;
  const shape=fitBody(man,body,spec,{mutable:!!avatar.edit705});
+ const soleGeometry707=man.geometry;
+ let probe707,stairProbe707,flex,ground707=false;
  const {clips,handSocket,paceSpeed}=anim;
  const height=body==='male'?1.80:1.70;
  const actions=Object.create(null),base=Object.values(bones).map(b=>[b,b.position.clone(),b.quaternion.clone()]);
@@ -245,9 +325,47 @@ export async function createAvatar(avatar,signal){
   }
   poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action,p);
   const step={time,dt,speed,action,progress:p,shoulders,hair,items,tech:data.tech42};
+  const tide=data.tide14;
+  if(tide||ground707){
+   group.position.y=Number.isFinite(tide?.ground)?tide.ground:0;
+   ground707=!!tide
+  }
   gear?.pose?.(step);
   group.updateWorldMatrix(true,true);
   if(mix<1&&(!airborne||air?.prep704>0))levelTransition(group,man,bones.Hips,outgoing,action,p,mix);
+  if(tide?.sole707&&(action==='idle'||action==='walk'||action==='run'||action.startsWith('jump'))){
+   const contact=1-T.MathUtils.smoothstep(air?.lift||0,.005,.32);
+   if(contact>0){
+    probe707??=groundProbe707(man,soleGeometry707);
+    if(tide.stairs707||tide.room707||tide.marker707)stairProbe707??=groundProbe707(man,soleGeometry707,true);
+    const support=((tide.stairs707||tide.room707||tide.marker707)?stairProbe707:probe707)(tide,group.matrixWorld.elements[13]);
+    const ledge=tide.stairs707||tide.room707;
+    const roll=action==='idle'||ledge||tide.dune707;
+    const low=roll?Math.min(support.left,support.right):support.level;
+    const stride=T.MathUtils.smoothstep(speed,.12,4);
+    const grade=tide.ground-1/128-(.22+.31*stride)*tide.grade707;
+    const root=roll?Math.min(low,ledge?-.095:tide.dune707?grade:low):low;
+    const change=clamp(root-group.position.y,-.49,.49)*contact;
+    if(Math.abs(change)>.0003){
+     group.position.y+=change;group.updateWorldMatrix(false,true)
+    }
+    if(roll){
+     flex??=flex707();
+     flex(bones,'Left',Math.min(.62,support.left-root)*contact);
+     flex(bones,'Right',Math.min(.62,support.right-root)*contact);
+     // The raised shoe can straddle a stair nose. Check the skinned toe
+     // again after the knee bend without pinning a lifted stride.
+     if(ledge&&contact===1){
+      const target=support.flat;
+      const solved=stairProbe707(tide,group.matrixWorld.elements[13]);
+      const error=solved.lift+target-group.position.y;
+      if(Number.isFinite(error)&&Math.abs(error)>.001){
+       group.position.y+=clamp(error,-.067,.067);group.updateWorldMatrix(false,true)
+      }
+     }
+    }
+   }
+  }
   if(action==='pet'&&data.pet70){
    followPet(group,bones,group.worldToLocal(probe.copy(data.pet70.target)),p)
   }

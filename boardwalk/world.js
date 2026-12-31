@@ -1113,7 +1113,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }
    data.climbProgress=self?pool?.progress||surf?.sea.progress||0:a.climbStart!=null?clamp((time-a.climbStart)/.93,.01,.90):0;
    data.missionPose=self&&!motion29?job?.palm||prop25(pose,dt,time):null;
-   shoreline.pose(a,dt,pose,landed,arc,(room&&!outside)||(self&&job?.dive),floor,dist,pool);
+   shoreline.pose(a,dt,pose,landed,arc,(room&&!outside)||(self&&job?.dive),floor,dist,pool,outside?null:room);
    if(pose!=='atv'&&pose!=='ski'&&pose!=='rescue'&&pose!=='sail'&&Number.isFinite(data.missionPose?.angle))a.pivot.rotation.y=data.missionPose.angle;
    if(pose!=='swim'||a.air.flying){
     a.swimSample=null;data.dive517=0;
