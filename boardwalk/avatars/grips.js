@@ -57,7 +57,16 @@ export function grips({THREE:T,bones,handSocket,body,group}){
    const spread=(rc?.078:.202)/group.scale.x;
    goal.set(mid.x+s*spread,mid.y-(rc?.148:.167)*h+.49*lift,(rc?.402:.431)*h-.177*lift);
    forward.set(0,Math.sin(pitch),Math.cos(pitch));
-   if(sea)thumb.set(-s,0,0)
+   if(sea&&group.userData.stature716){
+    // Keep the 404 mm handle span. A little wrist rotation lets the
+    // jacket cuffs pass inside the motor pods on the dry-land rig.
+    // Follow the forward lean on a small frame while running.
+    const lean=female?T.MathUtils.smoothstep(mid.z,0,.06)*(1-T.MathUtils.smoothstep(group.scale.y,.72,.84)):0;
+    goal.z+=(.065+.047*lean)*h;
+    const cant=.56;
+    thumb.set(-s*Math.cos(cant),Math.sin(cant)*Math.sin(pitch),Math.sin(cant)*Math.cos(pitch));
+    forward.set(s*Math.sin(cant),Math.cos(cant)*Math.sin(pitch),Math.cos(cant)*Math.cos(pitch))
+   }else if(sea)thumb.set(-s,0,0)
   }else if(kind==='pocket-phone'||kind==='slate-tablet'){
    goal.set(-.17+.05*use,a.y+(-.192+.153*use)*h,(.42+.03*use)*h)
   }else if(kind==='pulse-saber'||kind==='glow-wand'){
@@ -72,7 +81,9 @@ export function grips({THREE:T,bones,handSocket,body,group}){
    forward.set(0,-Math.sin(pitch),Math.cos(pitch));
    thumb.set(-Math.sin(roll),Math.cos(roll)*Math.cos(pitch),Math.cos(roll)*Math.sin(pitch))
   }else{
-   goal.y+=.195*h*use;goal.z+=.18*h*use
+   goal.y+=.195*h*use;goal.z+=.18*h*use;
+   // Clear the full-size rear cap at rest on shorter arms.
+   if(kind==='bubble-jet'&&group.userData.stature716)goal.y+=.07*(1-use)*(1-T.MathUtils.smoothstep(group.scale.y,.69,.88))
   }
   frame(aim,forward,thumb).multiply(basis);
   goal.sub(dst.copy(points[side]).applyQuaternion(aim));
@@ -80,7 +91,7 @@ export function grips({THREE:T,bones,handSocket,body,group}){
   const upper=elbow.position.length(),lower=hand.position.length();
   const d=Math.max(.04,Math.min(upper+lower-.003,reach.length()));
   reach.normalize();
-  pole.set(s*(.66+.15*arc),-1+2.35*arc,-.55+.06*arc);
+  pole.set(s*(sea&&group.userData.stature716?.40:.66+.15*arc),-1+2.35*arc,-.55+.06*arc);
   pole.addScaledVector(reach,-pole.dot(reach)).normalize();
   const along=(upper*upper+d*d-lower*lower)/(2*d);
   pole.multiplyScalar(Math.sqrt(Math.max(0,upper*upper-along*along))).addScaledVector(reach,along);

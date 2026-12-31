@@ -16,12 +16,13 @@ const colors=[
  ['skinColor','Skin','#db9c78'],['hairColor','Hair','#51332a'],['browColor','Eyebrows','#4d3028'],
  ['beardColor','Beard','#4a3129'],['eyeColor','Eyes','#574337']
 ];
-const limits={build:['Slim','Full'],muscle:['Soft','Strong'],height:['Shorter','Taller']};
+const limits={build:['Slim','Full'],muscle:['Soft','Strong'],height:["4'0\"","6'5\""]};
 const label=k=>k[0].toUpperCase()+k.slice(1);
-const title=(key,n)=>key==='height'?Math.round(100+.15*n)+'%':String(n);
+const heightInches=(body,o)=>o.stature??(body==='female'?1.70:1.80)*(1+(o.height||0)*.0015)/.0254;
+const title=(key,n)=>key==='height'?`${Math.floor(n/12)}'${n%12}"`:String(n);
 function slider(key,name,[low,high]=[]){
  const ends=low?`<span class="e70-bounds" id="bounds70-${key}"><span>${low}</span><span>${high}</span></span>`:'';
- return `<label class="e70-slider">${name} <output></output><input data-key="${key}" type="range" min="-100" step="1" max="100" aria-label="${name}"${low?' aria-describedby="bounds70-'+key+'"':''}>${ends}</label>`
+ return `<label class="e70-slider">${name} <output></output><input data-key="${key}" type="range" min="${key==='height'?48:-100}" step="1" max="${key==='height'?77:100}" aria-label="${name}"${low?' aria-describedby="bounds70-'+key+'"':''}>${ends}</label>`
 }
 let current;
 export function edit({body,avatar,city17,wear,save,light}){
@@ -32,6 +33,10 @@ export function edit({body,avatar,city17,wear,save,light}){
  <div class="e70-stage">
   <img alt="" draggable="false" hidden>
   <div class="e70-shadow"></div>
+  <div class="e70-rule" aria-hidden="true" hidden>
+   ${Array.from({length:13},(_,i)=>`<span style="bottom:${i*600/77}%">${i%2?'':i/2+'′'}</span>`).join('')}
+   <i></i>
+  </div>
   <div class="e70-zoom" hidden>
    <button data-zoom="in" aria-label="Zoom in" title="Zoom in (RT)">+</button>
    <button data-zoom="out" aria-label="Zoom out" title="Zoom out (LT)">−</button>
@@ -69,7 +74,8 @@ export function edit({body,avatar,city17,wear,save,light}){
  if(spec&&looks[spec.body])Object.assign(looks[spec.body],spec);
  let active=body||spec?.body||'classic',actor,renderer,cam,scene,spin=0,seq=0,frame,settle,last=0,resolve,saving=false,finished=false;
  const pointers=new Map(),zoomBar=$('.e70-zoom'),shadow=$('.e70-shadow');
- let span=0,centre=0,manual=false;
+ const rule=$('.e70-rule'),heightInput=$('[data-key=height]');
+ let span=0,centre=0,manual=false,measuring=false;
  current=new Promise(done=>resolve=done);
  const end=result=>{
   if(finished)return;
@@ -103,6 +109,7 @@ export function edit({body,avatar,city17,wear,save,light}){
  function view(){
   if(!cam||!actor||finished)return;
   const classic=active==='classic',height=classic?Math.max(actor.clearance||0,actor.height):actor.height;
+  rule.hidden=classic||!measuring||manual||tab!=='build';
   let extent=height*1.13,focus=height*.49;
   if(classic){
    extent=Math.max(extent,1.26/cam.aspect);shadow.hidden=false
@@ -113,7 +120,14 @@ export function edit({body,avatar,city17,wear,save,light}){
     span=head?Math.max(.235,(active==='female'?.258:.183)/cam.aspect):full();
     centre=head?.914:.505
    }
-   extent=height*span;focus=height*centre;
+   // A fixed reference while measuring reveals the change without losing the shoes.
+   const reference=rule.hidden?height:Math.max(height,77*.0254);
+   extent=reference*span;focus=reference*centre;
+   if(!rule.hidden){
+    rule.style.bottom=(50-100*centre/span)+'%';
+    rule.style.height=(100*77*.0254/extent)+'%';
+    rule.lastElementChild.style.bottom=(100*height/(77*.0254))+'%'
+   }
    shadow.hidden=manual||tab!=='build'
   }
   cam.position.set(0,focus+(classic?.052:0),extent/(2*Math.tan(cam.fov*Math.PI/360)));
@@ -136,7 +150,7 @@ export function edit({body,avatar,city17,wear,save,light}){
  }
  const observer=new ResizeObserver(size);
  function selectTab(key){
-  tab=key;manual=false;
+  tab=key;manual=false;measuring=false;
   for(const b of all('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
   for(const panel of all('[data-panel]'))panel.hidden=panel.dataset.panel!==tab||active==='classic';
   $('.e70-options').scrollTop=0;view()
@@ -151,8 +165,12 @@ export function edit({body,avatar,city17,wear,save,light}){
    b.setAttribute('aria-pressed',String(dimensions.every(k=>k==='height'||o[k]===preset[k])))
   }
   for(const s of all('[data-key]')){
-   const k=s.dataset.key;s.value=o[k]||0;
-   s.parentNode.querySelector('output').textContent=title(k,+s.value)
+   // Keep the original percentage exactly until this slider is moved.
+   const k=s.dataset.key,n=k==='height'?heightInches(active,o):o[k]||0;
+   const display=title(k,Math.round(n))+(k==='height'&&n>77?' (saved)':'');
+   s.value=Math.round(n);
+   s.parentNode.querySelector('output').textContent=display;
+   if(k==='height')s.setAttribute('aria-valuetext',display)
   }
   for(const [key,,base] of colors){
    const row=$('[data-color="'+key+'"]');row.hidden=key==='beardColor'&&active==='female';
@@ -243,7 +261,15 @@ export function edit({body,avatar,city17,wear,save,light}){
   for(const key of dimensions)if(key!=='height')o[key]=preset[key];
   refresh()
  };
- for(const s of all('[data-key]'))s.oninput=()=>{looks[active][s.dataset.key]=+s.value;refresh()};
+ for(const s of all('[data-key]'))s.oninput=()=>{
+  const o=looks[active],k=s.dataset.key;
+  measuring=k==='height';
+  if(measuring){manual=false;o.stature=+s.value;delete o.height}
+  else o[k]=+s.value;
+  refresh()
+ };
+ heightInput.onfocus=()=>{measuring=true;manual=false;view()};
+ heightInput.onblur=()=>{measuring=false;view()};
  $('[data-key=ears]').onfocus=()=>{
   if(manual&&(span>.45||centre<.8)){manual=false;view()}
  };
@@ -312,7 +338,12 @@ export function edit({body,avatar,city17,wear,save,light}){
   if(index===0)return document.activeElement?.click();
   const dir=index===13||index===15?1:-1;
   const slider=document.activeElement;
-  if(slider?.type==='range'&&index>=14){slider.value=+slider.value+dir*5;slider.oninput();return}
+  if(slider?.type==='range'&&index>=14){
+   const before=slider.value;
+   slider.value=+before+dir*(slider===heightInput?1:5);
+   if(slider.value!==before)slider.oninput();
+   return
+  }
   const opts=[...dlg.querySelectorAll('button,input')].filter(x=>x.offsetHeight&&!x.disabled);
   opts[(opts.indexOf(document.activeElement)+opts.length+dir)%opts.length]?.focus()
  }

@@ -1688,6 +1688,13 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    jumpFraming672=approach(jumpFraming672,Math.min(.72,player.air.lift*.42),1-Math.exp(-dt*12));
    D.y+=surf.sea.wading?1.1:surf.sea.depth>.3?.16:surf.voyage.riding?2.1:surf.patrol.riding?(aboard ? .85+.21*surf.patrol.state.stance : 1.32):surf.wet?.68:1.23-jumpFraming672-.34*player.low;
    if(player.tide14?.active&&!surf.patrol.riding&&!surf.voyage.riding)D.y=player.tide14.eye;
+   // Keep the same framing on earlier saved bodies. Explicit inch sizes
+   // track the visible body. Mount, swimming and seat anchors stay fixed
+   // in their own spaces and take over smoothly during immersion.
+   const rider716=surf.patrol.riding||surf.voyage.riding||mobility682?.riding(player)||player.model?.group.userData.mount673;
+   const sized716=player.avatar?.island70?.stature&&player.model?.height&&!rider716&&!seated&&!hover29;
+   const frame716=sized716?clamp(player.model.height/1.80,.67,1.09):1;
+   if(sized716&&!swimming)D.y+=(frame716-1)*(1.23-.34*player.low)*(1-(player.tide14?.weight||0));
    if(room?.tier===3&&!room.preview)easeHouseFocus23(dt);
    if(!radius)radius=baseRadius();
    // Preserve explicit pinch zoom, add camera distance while accelerating.
@@ -1790,12 +1797,12 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const lean=rail*clamp((pitch-.67)/.46,0,1);
    if(lean){
     D.sub(cam.position).normalize();
-    cam.position.lerp(B.set(p.x,p.y+1.62,room.overlook+.12),lean*lean*(3-2*lean));
+    cam.position.lerp(B.set(p.x,p.y+1.62*frame716,room.overlook+.12),lean*lean*(3-2*lean));
     D.add(cam.position)
    }
    if(lookUp&&pitch<tilt){
     const lift=clamp((tilt-pitch)/.42,0,1);
-    cam.position.lerp(B.set(p.x,p.y+1.64,p.z),lift);
+    cam.position.lerp(B.set(p.x,p.y+1.64*frame716,p.z),lift);
     D.copy(cam.position).add(B.set(s*Math.cos(pitch),-Math.sin(pitch),-c*Math.cos(pitch)))
    }
    // Give bystanders looking into the lift a clear sightline past their

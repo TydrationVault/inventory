@@ -349,6 +349,7 @@ export async function createAvatar(avatar,signal){
  group.scale.setScalar(shape.scale);
  group.userData.dispose70=dispose;
  group.userData.avatar70=body;
+ group.userData.stature716=spec.stature;
  const data=group.userData;
  const soles708=[bones.LeftFoot,bones.RightFoot].map(foot=>({foot,from:new T.Quaternion(),to:new T.Quaternion()}));
  let settle708=null,start708=null,bridge708=null,align708=false;
@@ -649,6 +650,7 @@ export async function createAvatar(avatar,signal){
    if(!shape.set(next))return false;
    sockets709.clear();tint?.set(next);
    shoulders=clamp(Number(next.shoulders)||0,-100,100)/100;
+   group.userData.stature716=next.stature;
    group.scale.setScalar(shape.scale);update(0,0);
    return true
   },

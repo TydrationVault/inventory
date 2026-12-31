@@ -1,5 +1,6 @@
 // Wheelbase 1.04 m. One shared geometry per rigid assembly. Bikes face +Z
 // in avatar space, with the back and front axles .342 m off the surface.
+import {crankRadius716} from './cycle-fit716.js';
 import * as T from './three.js';
 import {MeshStandardMaterial} from './coast-pbr.js';
 
@@ -159,12 +160,12 @@ function fork(){
  rod([0,.827,.044],[0,.827,.052],.042,flax,18);
  return finish()
 }
-function pedals(){
+function pedals(radius=.144){
  const {rod,finish}=parts();
  for(const d of sides){
-  rod([d*.1,0,0],[d*.118,d*.144,0],.015,brake);
-  rod([d*.101,d*.144,0],[d*.209,d*.144,0],.021,ink);
-  rod([d*.146,d*.144,0],[d*.175,d*.144,0],.022,copper)
+  rod([d*.1,0,0],[d*.118,d*radius,0],.015,brake);
+  rod([d*.101,d*radius,0],[d*.209,d*radius,0],.021,ink);
+  rod([d*.146,d*radius,0],[d*.175,d*radius,0],.022,copper)
  }
  return finish()
 }
@@ -208,8 +209,10 @@ export function createCycle682(scene,signal){
  const frame=mount(holder,'frame'),bars=mount(frame,'bars',0,0,.499);
  const front=mount(bars,'wheel',0,.342,0),rear=mount(frame,'wheel',0,.342,-.543);
  const crank=mount(frame,'pedal',0,.345,.016);
- let done=false,arrow;
- function update(s,marker=false){
+ // A short arm is local to this bicycle. Never mutate the shared
+ // geometry. Reuse the fitted assembly until the driver changes size.
+ let done=false,arrow,radius=.144,fitted=null;
+ function update(s,marker=false,inches){
   holder.visible=!!s&&!s.deep&&!(s.kind==='bike'&&!s.riders?.length&&s.until<=Date.now());
   if(!holder.visible){if(arrow)arrow.visible=false;return}
   if(marker){
@@ -221,10 +224,17 @@ export function createCycle682(scene,signal){
   frame.rotation.set(s.pitch||0,0,s.lean||0);
   bars.rotation.y=-.49*(s.steer||0);
   rear.rotation.x=front.rotation.x=s.roll||0;
+  const next=crankRadius716(inches);
+  if(next!==radius){
+   radius=next;
+   fitted?.dispose();
+   fitted=radius<.144?pedals(radius):null;
+   crank.geometry=fitted||asset.pedal
+  }
   crank.rotation.x=s.crank||0
  }
  function dispose(){
-  if(done)return;done=true;holder.removeFromParent();release();
+  if(done)return;done=true;holder.removeFromParent();fitted?.dispose();release();
   if(arrow){arrow.removeFromParent();arrow.geometry.dispose();arrow.material.map.dispose();arrow.material.dispose()}
   signal?.removeEventListener('abort',dispose)
  }

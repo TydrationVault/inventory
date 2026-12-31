@@ -1,3 +1,4 @@
+import {crankRadius716} from './cycle-fit716.js';
 import {sockets23,rodAngle23,swing42} from './grip23.js';
 import {stroke65} from './waves518.js';
 import {performMission,clearMission,foldPatch25} from './mission-poses.js';
@@ -52,6 +53,7 @@ export function actions(v,r,group){
   const nudge25=group.userData.recoil669||group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
   const mount=group.userData.mount673;
   const tech=group.userData.tech42;
+  const sized716=v.body.island709&&group.userData.stature716;
   const scooter=tech?.kind==='sea-scooter'&&(surfStage==='swim'||tide?.weight);
   const handheld=tech&&!scooter&&!mounted515&&!mount&&!prep&&!climbing&&!job&&!chore&&!pull&&
    !group.userData.cycle682&&!group.userData.scan173&&!group.userData.sail25&&(!surfStage||surfStage==='idle');
@@ -78,15 +80,28 @@ export function actions(v,r,group){
   }
   // Two-link chain. The pole biases the bend toward a flared elbow or
   // raised knee, without stretching either bone at maximum reach.
-  function reach(base,joint,end,target,pole){
-   const a=pos(base),b=pos(joint),c=pos(end);
+  function reach(base,joint,end,target,pole,palmEnd){
+   const a=pos(base),b=pos(joint),c=palmEnd?palmEnd():pos(end);
    const u=norm(sub(a,b)),w=norm(sub(b,c)),delta=sub(target,a);
    const d=Math.max(Math.abs(u-w)+.001,Math.min(u+w-.001,norm(delta)));
    const dir=unit(delta),normal=unit(sub(pole,mul(dir,dot(dir,pole))));
    const along=(u*u-w*w+d*d)/(2*d);
    const bend=plus(mul(dir,along),mul(normal,Math.sqrt(Math.max(0,u*u-along*along))));
    direct(base,joint,bend);
-   direct(joint,end,sub(mul(dir,d),bend))
+   const aim=sub(mul(dir,d),bend);
+   if(!palmEnd)direct(joint,end,aim);
+   else{
+    // Aim the forearm and closed hand together after the wrist limit.
+    // Preserve all segment lengths and the natural angle of the wrist.
+    const u=unit(sub(palmEnd(),pos(joint))),v=unit(aim);
+    const c=cross(u,v),l=norm(c);
+    if(l>1e-6)rot(joint,mul(c,1/l),Math.atan2(l,dot(u,v)))
+   }
+  }
+  function settleGrip716(side,grip){
+   if(!sized716||norm(sub(palm(side),grip))<.001)return;
+   const upper=side+'Arm',fore=side+'ForeArm';
+   reach(upper,fore,null,grip,sub(pos(fore),pos(upper)),()=>palm(side))
   }
   // The prone rig's +Y points toward the board nose and +Z into the sea.
   // Plant on the outside rail, hold a cupped palm below the water through
@@ -172,11 +187,12 @@ export function actions(v,r,group){
    reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,local(bend,.31*(1-u)+.05,front?.42+.56*smooth((u-.1)/.35):-.23-.21*u));
    direct(side+'Foot',side+'ToeBase',local(-.8*plant,.13-.59*plant,-1+plant*(front?1.56:1.06)))
   }
-  function arm(s,target,hand,curl=0,thumbAxis=null){
+  function arm(s,target,hand,curl=0,thumbAxis=null,towLift=null){
    const g=s==='Right'?-1:1,n=s+'Hand';
    // Keep the elbow clear of the raised rod or bar before constraining the wrist.
-   const grip709=v.body.island709&&curl>.73&&(fishing||mount||group.userData.ride518?.rear6812);
-   const pole=grip709&&fishing&&s==='Right'?[1.12*g,-1,-.55]:grip709&&mount?[.82*g,-1,-.93]:[.62*g,-1,-.55];
+   const grip709=v.body.island709&&curl>.73&&(fishing||mount||group.userData.ride518?.rear6812||sized716&&(scooter||group.userData.cycle682||surfStage==='atv'||surfStage==='ski'));
+   const pole=towLift!=null?[(.45-.60*towLift-.16*(1-towLift)*smooth((.92-group.scale.x)/.2))*g,-1,-.55]:
+    grip709&&group.userData.stature716&&(group.userData.ride518?.rear6812||group.userData.cycle682?.passenger)?[1.25*g,-.28,-.44]:grip709&&fishing&&s==='Right'?[1.12*g,-1,-.55]:grip709&&mount?[.82*g,-1,-.93]:[.62*g,-1,-.55];
    reach(s+'Arm',s+'ForeArm',n,target,pole);
    if(kind==='train'||v.visitor&&group.userData.beachPose&&!group.userData.beachPose.motion?.ready){
     // The elbow solver changes the forearm angle for each build, cue and
@@ -253,15 +269,28 @@ export function actions(v,r,group){
    const forward=[0,sin(pitch),cos(pitch)];
    const half=(controller?.078:.202)/group.scale.x;
    const reach=swimming?Math.min(1,Math.max(0,pitch/(Math.PI*.5))):0;
-   const y=controller?1.261:1.241+.55*reach,z=controller?.402:.443-.195*reach;
+   // The grip width stays at 404 mm in world space. A shorter arm
+   // needs the tow bar slightly nearer when reaching over the head.
+   const tow=sized716&&!controller;
+   const small=tow&&v.body.url==='board-fem';
+   const y=controller?1.261:1.241+(.55-(small?.052:0))*reach;
+   const z=controller?.402:.443-.195*reach+(tow?(small?.029:.069)*(1-reach):0);
+   // Both cuffs pass between the motor pods. Roll the wrists inward
+   // without changing the grip spacing or moving the tow bar off-centre.
+   const cant=tow?(swimming?.56-.10*reach:.64)+.085*(1-reach)*smooth((.94-group.scale.x)/.20):0;
+   const lift=tow?(swimming?reach:0.15):null;
    const weight=k;
    k=1;
    for(const [side,sign] of both){
     if(controller&&side==='Left'&&group.userData.lead22)continue;
-    const axis=controller?Y:[-sign,0,0];
+    const axis=controller?Y:[-sign*cos(cant),sin(cant)*forward[1],sin(cant)*forward[2]];
     const goal=[half*sign,y,z],wrist=sub(goal,mul(forward,.085));
-    arm(side,wrist,forward,1.37,axis);
-    arm(side,plus(wrist,sub(goal,palm(side))),forward,1.37,axis)
+    arm(side,wrist,forward,1.37,axis,lift);
+    arm(side,plus(wrist,sub(goal,palm(side))),forward,1.37,axis,lift);
+    if(tow){
+     arm(side,plus(pos(side+'Hand'),sub(goal,palm(side))),forward,1.37,axis,lift);
+     settleGrip716(side,goal)
+    }
    }
    k=weight
   }
@@ -302,6 +331,9 @@ export function actions(v,r,group){
    }else{
     y+=.198*use;
     z+=.212*use;
+    // Leading a dog or crouching uses this activity rig in place of
+    // the standing arm solver. Keep the same clearance over the cuff.
+    if(tech.kind==='bubble-jet'&&sized716)y+=.12*(1-use)*smooth((.88-group.scale.y)/.19);
    }
    k=1;
    arm('Right',[x,y,z],forward,1.37,axis);
@@ -350,6 +382,10 @@ export function actions(v,r,group){
    arm("Right",[-.30+.15*bite,1.06+.53*lift-(.135+.08*pull)*bite,.286+.30*reaching-.29*lift+(.17+.095*pull)*bite],
     [0,.34*lift-.43*bite,1],1.22,Y);return
   }
+  // A high saddle can leave a short rider just out of reach. Lean from
+  // the hips and settle toward the bars without lengthening any limbs.
+  // Saved legacy characters keep their original fitting.
+  const short716=sized716?smooth((.91-group.scale.y)/.21):0;
   if(group.userData.cycle682){
    // Work entirely in chassis space. The avatar pivot and frame use the same
    // yaw, pitch and bank, so neither the hands nor the hips slide on a slope.
@@ -360,9 +396,22 @@ export function actions(v,r,group){
    const fit=smooth((1.036-(v.cfg?.h||1))/.27);
    const local=(x,y,z)=>[(x-group.position.x)/scale.x,(y-group.position.y)/scale.y,(z-group.position.z)/scale.z];
    const rear=cycle.passenger===true;
+   const radius716=crankRadius716(sized716);
+   // Keep the shoe on the rubber tread. Its 21 mm radius stays fixed
+   // even when the rider's shoe and the crank arm become smaller.
+   const smaller716=radius716<.144;
+   const fem716=v.body.url==='board-fem';
+   // The authored shoe soles do not sit at identical offsets from the
+   // two ankle joints. Use the measured tread contact for each foot.
+   const tread716=side=>{
+    if(!Number.isInteger(sized716)||sized716<48||sized716>77)return 0;
+    if(smaller716)return fem716?.035+.00027*(sized716-48):.026;
+    return fem716?(side==='Left'?.0402:.0360)+.00032*(sized716-56)
+      :(side==='Left'?.0270:.0305)+.00005*(sized716-56)
+   };
    // Slide slightly forward on the saddle to keep a short rider's
    // outside hand on the grip through the full steering range.
-   const offset=sub(rear?local(0,.87+.106*scale.y,-.645):local(0,.827+.106*scale.y,-.153+(.057+.103*Math.abs(steer))*fit),pos('Hips'));
+   const offset=sub(rear?local(0,.87+.106*scale.y,-.645):local(0,.827+.106*scale.y,-.153+(.057+.103*Math.abs(steer))*fit+(v.body.url==="board-fem"?.051:.004)*short716),pos('Hips'));
    for(let j=0;j<v.body.n;j++){
     W[16*j+12]+=offset[0];W[16*j+13]+=offset[1];W[16*j+14]+=offset[2]
    }
@@ -379,22 +428,26 @@ export function actions(v,r,group){
      const hand=unit([g*.078,-1,.15]),thumb=Z;
      const wrist=sub(grip,mul(hand,.09/scale.y));
      arm(side,wrist,hand,1.47,thumb);
-     arm(side,plus(wrist,sub(grip,palm(side))),hand,1.47,thumb)
+     arm(side,plus(wrist,sub(grip,palm(side))),hand,1.47,thumb);
+     settleGrip716(side,grip)
     }
     return
    }
    body(.37+.34*fit+(.09+.30*fit)*Math.abs(steer)+.063*Math.min(1,Math.abs(cycle.speed||0)/13.5),
-     steer*.88,-lean*.18,-.132);
+     steer*(sized716?1.29-.35*short716:.88),-lean*.18,-.132);
    for(const [side,g] of both){
     const foot=side+'Foot';
-    const ankle=local(g*.16,.345+g*.144*cos(phase)+.107*scale.y,.016+g*.144*sin(phase)-.072*scale.z);
+    const ankle=local(g*.16,.345+g*radius716*cos(phase)+.107*scale.y+tread716(side),.016+g*radius716*sin(phase)-.072*scale.z);
     reach(side+'UpLeg',side+'Leg',foot,ankle,[g*.182,-.08,1]);
     direct(foot,side+'ToeBase',[.037*g,-.46,.889]);
-    const grip=local(.26*g*cos(steer)-.187*sin(steer),1.134,.499-.26*g*sin(steer)-.187*cos(steer));
-    const forward=unit(sub(grip,pos(side+'Arm'))),thumb=[-g*cos(steer),0,g*sin(steer)];
+    const bar716=.26+(sized716?(.037*steer*g-.005*Math.abs(steer))/.49:0);
+    const grip=local(bar716*g*cos(steer)-.187*sin(steer),1.134,.499-bar716*g*sin(steer)-.187*cos(steer));
+    const toward=unit(sub(grip,pos(side+'Arm')));
+    const forward=sized716?unit([sin(steer),-.49-.15*steer*g/.49+.42*short716,cos(steer)]):toward,thumb=[-g*cos(steer),0,g*sin(steer)];
     const wrist=sub(grip,mul(forward,.09/scale.x));
     arm(side,wrist,forward,1.38,thumb);
-    arm(side,plus(wrist,sub(grip,palm(side))),forward,1.38,thumb)
+    arm(side,plus(wrist,sub(grip,palm(side))),forward,1.38,thumb);
+    settleGrip716(side,grip)
    }
    return
   }
@@ -1114,15 +1167,16 @@ export function actions(v,r,group){
     const fit=smooth((1.12-(v.cfg?.h||1))/.315);
     const turn=Math.abs(steer)/.43;
     const shift=(seat-group.position.y)/leg-pos('Hips')[1];
+    const closer716=rear?0:short716*(v.body.url==='board-fem'?.092:.050);
     // Anchor hips to the saddle at every avatar height. Contact targets
     // below are in chassis space, converted to rig units before solving.
     for(let i=0;i<v.body.n;i++){
      W[16*i+13]+=shift;
      W[16*i+12]-=lean*.019;
-     W[16*i+14]+=.025+.025*pace+.109*fit+.031*turn+.032*turn*fit*fit*(1-pace)+(.083*lift+.066*weight)/leg
+     W[16*i+14]+=.025+.025*pace+.109*fit+.031*turn+.032*turn*fit*fit*(1-pace)+(.083*lift+.066*weight+closer716)/leg
     }
     const duck=group.userData.under516||0;
-    const poseTuck=rear?.082+.08*pace:.242+.101*pace+(ride?.compression||0)*.4+.126*fit+.104*turn+.134*weight+.067*lift;
+    const poseTuck=rear?.082+.08*pace:.242+.101*pace+(ride?.compression||0)*.4+.126*fit+.104*turn+.134*weight+.067*lift+closer716*1.29;
     const tuck=poseTuck+duck*(.77-poseTuck);
     // On a remote avatar, interpolation can advance between the
     // skeleton update and the visual update. Latch this frame's yaw.
@@ -1135,13 +1189,14 @@ export function actions(v,r,group){
      direct(ankle,side+'ToeBase',[.05*g,-.44,.88]);
      const radius=.307-.043*fit*turn;
      const grip=rear?[.314*g/scale,(.892-group.position.y)/leg,.116/group.scale.z]:[radius*g*cos(steer)/scale,((jet?.995:1.05)-group.position.y)/leg,(.522-radius*g*sin(steer))/group.scale.z];
-     const forward=rear?[0,-1,.12]:unit([sin(steer),-.39,cos(steer)]),thumb=rear?Z:[-g*cos(steer),0,g*sin(steer)];
+     const forward=rear?(sized716?[.27*g,-1,.12]:[0,-1,.12]):unit([sin(steer),-.39,cos(steer)]),thumb=rear?Z:[-g*cos(steer),0,g*sin(steer)];
      const wrist=sub(grip,mul(forward,.09/scale));
      arm(side,wrist,forward,1.33,thumb);
      // Correct the hand centre for different finger and palm sizes.
      const offset=sub(grip,palm(side));
      if(norm(offset)>.001)arm(side,plus(wrist,offset),forward,1.33,thumb);
-    if(v.body.island709&&rear)arm(side,plus(pos(side+'Hand'),sub(grip,palm(side))),forward,1.33,thumb)
+    if(v.body.island709&&(rear||sized716))arm(side,plus(pos(side+'Hand'),sub(grip,palm(side))),forward,1.33,thumb);
+     settleGrip716(side,grip)
     }
     // Keep the throttle hand planted. Lift only the free hand over the
     // lever, turn the palm toward the pickup and return to the solved grip.

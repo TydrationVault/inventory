@@ -316,9 +316,10 @@ export function peerTech722({scene,player,signal,audio}){
   if(s.key===bike){
    v.visible=g.userData.cycle682===s.chassis;
    if(!v.visible)return;
-   s.roll+=(a.speed||0)*dt/.342;s.chassis.crank=s.roll*.46;
+   s.roll+=(a.speed||0)*dt/.342;
    v.position.copy(a.position);v.rotation.y=Math.PI-a.face;
-   v.animate42({x:0,y:0,z:0,yaw:Math.PI,roll:s.roll,crank:s.chassis.crank});return
+   v.animate42({x:0,y:0,z:0,yaw:Math.PI,roll:s.roll,crank:s.chassis.crank},false,g.userData.stature716);
+   s.chassis.crank=s.roll*.46;return
   }
   if(s.key===rc&&s.goal){
    const mix=v.visible?1-Math.exp(-23*dt):1;

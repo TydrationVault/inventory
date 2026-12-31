@@ -484,7 +484,9 @@ export function mobility682(o){
   all.forEach((b,i)=>hulls[i].update(b));
   for(const [id,b] of art){
    const v=rides.get(id);
-   b.update(cycleView22(v),id===meId&&!v.riders.length&&o.outside())
+   const driver=v.riders.find(r=>r.seat===0)?.id;
+   const model=(driver===meId?player:others.get(driver))?.model;
+   b.update(cycleView22(v),id===meId&&!v.riders.length&&o.outside(),model?.group?.userData.stature716)
   }
   panel(now);return yaw
  }

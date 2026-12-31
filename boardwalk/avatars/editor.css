@@ -146,3 +146,14 @@ html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3
 @media(orientation:landscape) and (max-height:530px){
  #bwEditor70 .edit70:has(.e70-zoom:not([hidden])){grid-template-rows:minmax(0,1fr)}
 }
+/* A feet scale is visible only while measuring height. */
+#bwEditor70 .e70-rule{position:absolute;left:clamp(82px,24%,170px);width:1px;background:#e0ffff70;pointer-events:none}
+#bwEditor70 .e70-rule span{position:absolute;right:0;display:flex;align-items:center;gap:4px;height:1px;color:#e7ffff;font:700 13px/1 system-ui;white-space:nowrap}
+#bwEditor70 .e70-rule span::after{content:"";width:10px;height:1px;background:#c3ecee}
+#bwEditor70 .e70-rule span:empty::after{width:5px;background:#c3ecee99}
+#bwEditor70 .e70-rule i{position:absolute;width:21px;height:3px;background:#70f6df;left:0;transform:translateY(1px);border-radius:3px;box-shadow:0 1px 2px #03273b}
+@media(orientation:landscape) and (max-height:530px),(min-aspect-ratio:4/5) and (min-width:721px) and (max-width:900px){
+ #bwEditor70 .e70-rule{left:26%}
+ #bwEditor70 .e70-rule span{font-size:0}
+ #bwEditor70 .e70-rule i{width:12px}
+}

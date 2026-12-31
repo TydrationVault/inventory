@@ -21,6 +21,15 @@ function hill(x,a,b,c){
  return x<b?ramp(x,a,b):1-ramp(x,b,c)
 }
 function mix(a,b,t){return a+(b-a)*t}
+// The authored standing heights are 1.80 m and 1.70 m. The entire
+// skeleton, equipment and stride use one uniform scale. The old height
+// slider is left exact (including out-of-range saves) until a new inch
+// value is selected. Never scale just the vertical axis.
+function statureScale(body,spec,legacy){
+ const inches=spec.stature;
+ if(!Number.isInteger(inches)||inches<48||inches>77)return legacy;
+ return inches*.0254/(body==='female'?1.70:1.80)
+}
 function fields(body,spec){
  const female=body==='female',n=k=>clamp(Math.round(+spec[k]||0)/100);
  const b=n('build'),m=n('muscle'),s=n('shoulders'),w=n('waist'),h=n('hips'),c=n('chest'),l=n('legs'),a=n('arms');
@@ -44,7 +53,7 @@ function fields(body,spec){
  const faceActive=!!(faceShape||jaw||cheeks||nose||eyes||eyebrows||lips||ears);
  const key=[b,m,c,a,w,h,l,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears].join(',');
  return {female,faceActive,faceShape,jaw,cheeks,nose,eyes,eyebrows,lips,ears,full,lean,strong,soft,bulk,waist,chest,hip,leg,arm,hand,shoulder,neck,c,w,h,
-  scale:1+n('height')*.15,armOffset:outward-stride,key,neutral:!faceActive&&!b&&!m&&!c&&!a&&!w&&!h&&!l}
+  scale:statureScale(body,spec,1+n('height')*.15),armOffset:outward-stride,key,neutral:!faceActive&&!b&&!m&&!c&&!a&&!w&&!h&&!l}
 }
 
 // The sleeves follow the rest rig from the deltoid through the bent elbow

@@ -207,7 +207,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   const f=key===rc&&valid(x,z,m.y,.3);
   if(key===rc&&(!f||Math.abs(f[0]-m.y)>.33||f[2]))return notice('Face a clear stretch of ground first.');
   pack();item=next;readyAt=cooling.get(key)||0;state.kind=key;state.swing=state.use=0;
-  if(key===rc||key===bike){stop();vehicle=gadget42(key);scene.add(vehicle);roll=0}
+  if(key===rc||key===bike){stop();vehicle=gadget42(key);scene.add(vehicle);roll=chassis.crank=0}
   if(key===rc)car={x,z,y:f[0],heading:m.yaw,jump:0,speed:0,homeX:m.x,homeZ:m.z};
   if(key!==bike){held=gadget42(key===rc?'remote':key);scene.add(held);held.visible=false}
   due722=0;send722(snapshot722());
@@ -335,9 +335,12 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   peers.pose722(player,dt);
   if(!item||!rig||!player.model?.hand25)return;
   if(item.key===bike){
-   roll+=player.speed*dt/.342;chassis.crank=roll*.46;
+   // The leg solver already used this crank angle. Draw the same
+   // pedal phase and radius, then advance for the next body update.
+   roll+=player.speed*dt/.342;
    vehicle.position.copy(player.position);vehicle.rotation.y=Math.PI-player.face;
-   vehicle.animate42({x:0,y:0,z:0,yaw:Math.PI,roll,crank:chassis.crank});return
+   vehicle.animate42({x:0,y:0,z:0,yaw:Math.PI,roll,crank:chassis.crank},false,rig.userData.stature716);
+   chassis.crank=roll*.46;return
   }
   placeHand722(player,held,item.key,state,dt);
   effects(dt,yaw,pitch)
