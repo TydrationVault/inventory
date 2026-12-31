@@ -68,8 +68,9 @@ function bodyCut(base,feet,female,shod){
   if(Math.abs(a.getX(i))>.284||Math.max(y,u,v)>top||(!shod&&Math.min(y,u,v)<(female?.145:.136)))keep.push(i,j,l)
  }
  mask.setIndex(keep);
- for(let i=0;i<a.count;i++){
-  const x=a.getX(i),y=a.getY(i),z=a.getZ(i);
+ const raw=base.attributes.position.array;
+ for(let i=0,j=0;i<a.count;i++,j+=3){
+  const x=raw[j],y=raw[j+1],z=raw[j+2];
   if(Math.abs(x)>.268)continue;
   if(y>.62&&y<top+.059){
    const c=female?-.016:-.032;
