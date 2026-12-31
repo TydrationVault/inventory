@@ -209,3 +209,5 @@ export function wristwear(T,man,bones,female,profile,wear,items){
   dispose(){closed=true;tailor?.dispose();for(const e of bands){clearTimeout(e.timer);e.band?.dispose();e.handle?.release()}}
  }
 }
+
+export {acquire as acquireJewelry,finish as jewelryFinish};

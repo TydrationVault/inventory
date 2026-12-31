@@ -9,12 +9,16 @@ export async function openLast(body,row,far){
  return ()=>cut(foot,female,row.sku==='shoes/sandals',far,row.sku)
 }
 function cut(body,female,thong,far,sku){
+ const clog=sku==='shoes/clogs';
  const pos=[],uv=[],ids=[],weights=[],ix=[],points=[[],[]];
  // Table columns carry the wearer's leather, skin, strap shadow, welt,
  // tread and stitching respectively. Rows hold local occlusion.
  const swatch=document.createElement('canvas');swatch.width=24;swatch.height=64;
  const ctx=swatch.getContext('2d');
  const colors=[[252,251,250,1],[255,255,255,.5],[142,126,119,1],[211,179,134,.23],[53,47,43,.23],[242,224,192,.23]];
+ if(clog){
+  colors[3]=[174,176,181,1];colors[4]=[103,111,124,1];colors[5]=[230,233,240,1]
+ }
  colors.forEach(([r,g,b,a],col)=>{
   for(let i=0;i<64;i++){
    const k=.33+.67*i/63;
@@ -44,13 +48,33 @@ function cut(body,female,thong,far,sku){
   x=x*(1-.66*angle);
   z=z*(1-.69*angle);
   const fore=ss(z,40,163);
+  if(clog){
+   z-=11*ss(z,80,172);
+   x*=1-.086*ss(z,36,102);
+   x-=.055*max(0,z-100);
+   x*=1-.155*ss(y,50,99);
+   z*=1-.37*ss(y,55,89);
+   // Keep the inset heel continuous with the ankle where it emerges
+   // through the edge of the vamp, away from the vent openings.
+   z-=9*ss(y,65,107)*ss(z,3,32)
+  }
   y=19+(y-(female?6.9:7.8))*(female?.92:.865)+.0022*max(0,z-130)**2;
   y-=max(0,y-114)*.52;
+  if(clog){
+   y-=max(0,y-75)*ss(z,8,23)*.85;
+   y=max(y,21.8+liftPoint(z));
+   const insole=1-ss(y,26,45);
+   x*=1-.21*insole;
+   z-=(z-48)*.084*insole;
+   const inset=ss(y,55,95);
+   x*=1-.30*inset;z*=1-.12*inset
+  }
   const shin=ss(y,67,109);
   const shade=.939-.09*ss(-y,-51,-22)-.084*(1-min(1,body.uv[2*i]));
-  const n=vertex(side,x,y,z,1,shade+.01*shin-.02*fore);
+  const n=vertex(side,x,y,z,1,(shade+.01*shin-.02*fore)*(clog?.86:1));
   remap.set(i,n);return n
  }
+ function liftPoint(z){return .0022*max(0,z-130)**2+.002*max(0,-32-z)**2}
  for(let i=0;i<body.idx.length;i+=3){
   const a=body.idx[i],b=body.idx[i+1],c=body.idx[i+2];
   if(max(p[3*a+1],p[3*b+1],p[3*c+1])>.166)continue;
@@ -69,7 +93,7 @@ function cut(body,female,thong,far,sku){
     }
    }
   }
-  const lift=z=>.0022*max(0,z-130)**2+.002*max(0,-32-z)**2;
+  const lift=liftPoint;
   const edge=[ [.01,1,4],[.93,0,4],[.988,1,4],[1,4,4],[1,5,4],[.995,6,2],[1,7,2],
     [1,13,0],[.995,14,0],[.982,15,2],[.96,16,3],[.95,19,3],[.92,20,3],[.885,20,3],[.88,19,3],[.01,19,3] ];
   sweep(edge.length-1,far?32:64,(t,a,i)=>{
@@ -77,7 +101,9 @@ function cut(body,female,thong,far,sku){
    const z=56+130*r*Math.sign(u)*pow(abs(u),.855)-3*r*v*ss(u,.45,1);
    const toe=ss(z,42,132),s=(female?44:46)+10*toe-4*exp(-(((z-14)/31)**2));
    const x=r*s*Math.sign(v)*pow(abs(v),.77)+3*ss(z,0,65)-9*ss(z,113,187);
-   return [x,h+lift(z),z,c,i===14?.79:i===5?.66:i>10?.96:.89]
+   // Keep all rim vertices in adjoining dye swatches. A varying that
+   // traverses column 1 would show the skin tint midway up the sole.
+   return [x,h+lift(z)+(clog&&i<15?4.8*ss(h,13,18):0),z,clog?(c===0||c===3?3:4):c,i===14?.79:i===5?.66:i>10?.96:.89]
   },true);
   const tape=(path,w,h,c,steps)=>{
    sweep(steps,far?6:10,(t,a)=>{
@@ -91,7 +117,71 @@ function cut(body,female,thong,far,sku){
     return [x+right.x*r+up.x*s,y+right.y*r+up.y*s,z+right.z*r+up.z*s,c,.9+.095*sin(a)]
    })
   };
-  if(thong){
+  if(clog){
+   // The cup and back strap follow the ankle rather than the toe pivot.
+   const sign=x=>Math.sign(x);
+   const up=t=>pow(max(0,cos(t)),.57);
+   const vamp=(u,v)=>{
+    const a=PI*v*.5,t=sin(a),d=ss(u,.64,1);
+    const z=30+156*u-3*t*d-11*t*t*d;
+    const w=(47+5*sin(u*PI))*pow(max(.0001,1-pow(u,5)),.35);
+    const x=w*sign(t)*pow(abs(t),.90)+1-7*d;
+    const h=(female?78:82)-39*u+11*(1-ss(u,.17,.70));
+    const y=15+lift(z)+h*up(a)*pow(max(0,1-pow(u,7)),.44);
+    return [x,y,z]
+   };
+   const M=far?24:48,N=far?16:32,k=far?1:2;
+   const holes=[];
+   for(const j of [-4,0,4])for(const i of [13,17])holes.push([i*k,(8+j)*k]);
+   const grid=new Map();
+   function face(i,j){
+    const key=i*(N+1)+j;
+    let v=grid.get(key);if(v!==undefined)return v;
+    const edge=holes.find(([a,b])=>Math.max(abs(i-a),abs(j-b))===k);
+    let u=i/M,t=2*j/N-1;
+    if(edge){
+     const [a,b]=edge,phi=Math.atan2(j-b,i-a);
+     u=a/M+.034*cos(phi);t=2*b/N-1+.069*sin(phi)
+    }
+    v=vertex(side,...vamp(u,t),0,edge?.86:1);
+    grid.set(key,v);return v
+   }
+   function quad(a,b,c,d){if(side)ix.push(a,b,c,c,b,d);else ix.push(a,c,b,c,d,b)}
+   for(let i=0;i<M;i++)for(let j=0;j<N;j++){
+    if(holes.some(([a,b])=>abs(i+.5-a)<k&&abs(j+.5-b)<k))continue;
+    quad(face(i,j),face(i+1,j),face(i,j+1),face(i+1,j+1))
+   }
+   // Rounded inlet rims roll down to the inner wall of each vent.
+   for(const [i,j] of holes){
+    const loop=[];
+    for(let a=-k;a<k;a++)loop.push([i-k,j+a]);
+    for(let a=-k;a<k;a++)loop.push([i+a,j+k]);
+    for(let a=k;a>-k;a--)loop.push([i+k,j+a]);
+    for(let a=k;a>-k;a--)loop.push([i+a,j-k]);
+    let previous=loop.map(([i,j])=>face(i,j));
+    for(const [radius,drop,shade] of [[.82,.46,.87],[.75,1.64,.66],[.74,4.5,.41]]){
+     const row=loop.map(([x,y])=>{
+      const a=Math.atan2(y-j,x-i);
+      const [X,Y,Z]=vamp(i/M+.034*radius*cos(a),2*j/N-1+.069*radius*sin(a));
+      return vertex(side,X,Y-drop,Z,0,shade)
+     });
+     for(let a=0;a<row.length;a++){
+      const b=(a+1)%row.length;quad(previous[a],previous[b],row[a],row[b])
+     }
+     previous=row
+    }
+   }
+   tape(t=>vamp(0,t*2-1),2.9,2.4,5,far?22:48);
+   tape(t=>{
+    const a=t*PI;
+    return [44*cos(a),25+6*sin(a),24-90*pow(sin(a),.8)]
+   },4.6,9.5,0,far?21:42);
+   const back=t=>[48*cos(PI*t),55-6*sin(PI*t),49-108*pow(sin(PI*t),.71)];
+   tape(back,3.1,10.4,0,far?20:40);
+   for(const d of [-1,1])sweep(4,far?10:20,(t,a,i)=>{
+    const r=[7.8,8.4,7.9,6.9,.0001][i];return [(42+11*t)*d,55+r*sin(a),49+r*cos(a),i===4?4:2,1]
+   })
+  }else if(thong){
    tape(t=>[-17,18+t*40,130+3*t],3.5,3.5,2,3);
    for(const d of [-1,1]){
     const path=t=>[-17+(d*37+17)*t+11*d*sin(PI*t*.88),56+30*sin(PI*.90*t)-53*pow(t,5),133-106*t];
@@ -115,7 +205,7 @@ function cut(body,female,thong,far,sku){
  for(const [key,array,n] of [['position',pos,3],['uv',uv,2],['weights',weights,4],['ids',ids,4]])g.setAttribute(key,new T.Float32BufferAttribute(array,n));
  g.setIndex(ix);g.computeVertexNormals();
  const tex=new T.Texture(swatch);tex.flipY=false;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true;
- return {g,tex,item34:{sku,slot:'shoes',color:'#ffffff',cut:thong?'sandals':'slides'},points,users:0,finish}
+ return {g,tex,item34:{sku,slot:'shoes',color:'#ffffff',cut:thong?'sandals':clog?'clogs':'slides'},points,users:0,finish}
 }
 function finish(mat){
  const base=mat.onBeforeCompile;

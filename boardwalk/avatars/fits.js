@@ -3,7 +3,7 @@
 import {accessories36} from '../accessories36.js';
 const bySku=new Map(accessories36.map(p=>[p.sku,p]));
 export const shoe70=sku=>sku==='pineslip'||sku==='coveglow';
-export const garmentSlot703=sku=>sku==='cvtide'?'bottom':sku==='cvyard'?'top':null;
+export const garmentSlot703=sku=>sku==='cvlace'?'set':sku==='cvtide'?'bottom':sku==='cvyard'?'top':null;
 const supported=new Set(['hat','glasses','back','keychain']);
 const clips=new Map([['snackclip','treat'],['crispclip','treat'],['bagclip','waste'],['glowclip','waste']]);
 const handheld=new Set(['laser-pointer','bubble-jet','pocket-phone','glow-wand','slate-tablet','pulse-saber','sea-scooter','rc-car']);
@@ -44,6 +44,7 @@ export function savedShorts728(look){
  }
  if(starterPants736.has(look.bottom))return {sku:'bottom/'+look.bottom,name:starterPants736.get(look.bottom),
   cut:look.bottom==='ripped'?'jeans':look.bottom,slot:'bottom',source:'classic',color:/^#[a-f0-9]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'};
+ if(look.bottom==='miniskirt')return {sku:'bottom/miniskirt',name:'Mini skirt',slot:'bottom',source:'classic',color:/^#[0-9a-f]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'};
  if(look.bottom!=='shorts')return null;
  return {sku:'bottom/shorts',name:'Shorts',slot:'bottom',source:'classic',
   color:/^#[0-9a-f]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'}
@@ -61,6 +62,9 @@ const hoodies734=new Map([
  ['Striped Jacket',{sku:'striped-jacket',color:'#e83b51',source:'prize',cut:'jacket'}],
  ['Velvet Rope Blazer',{sku:'P059',color:'#4a1737',source:'vault',cut:'suit',glow:1}],
  ['Duck Patrol Raincoat',{sku:'N111',color:'#ffc531',source:'vault',cut:'puffer'}],
+ ['Iceberg Puffer',{sku:'iceberg-puffer',color:'#fcfeff',source:'wheel',cut:'puffer'}],
+ ['Blackwater Officer Coat',{sku:'P147',color:'#21385a',source:'vault',cut:'suit',glow:3}],
+ ['Firebird Flight Suit',{sku:'P148',color:'#be2637',source:'vault',cut:'zipup',glow:3}],
  ['After Hours Biker',{sku:'N107',color:'#342f66',source:'vault',cut:'leather'}],
  ['Emberwing Jacket',{sku:'P116',color:'#be2637',source:'vault',cut:'leather',glow:2}]
 ]);
@@ -90,12 +94,25 @@ export function savedHoodie734(look){
 
 // An equipped Vault or prize pair takes priority. Keep the original
 // character shoes when the player has never chosen a starter pair.
+const inked=new Map([
+ ['24K Sneakers',{sku:'P109',cut:'hightops',glow:2,gilded:true}],
+ ['Moon Jelly Runners',{sku:'N105',cut:'runners'}],
+ ['Glowstep High Tops',{sku:'glowstep-high-tops',cut:'hightops',glow:.65}],
+ ['Walk the Plankton',{sku:'P130',cut:'runners',glow:3}]
+]);
 export function savedSneakers(look){
+ const name=look.wear?.shoes,pair=inked.get(name);
+ if(pair){
+  const dye=(pair.sku==='P130'||pair.gilded)&&look.vaultDyes21?.[pair.sku];
+  return {...pair,name,slot:'shoes',source:'saved',ink:!pair.gilded,color:'#ffffff',dye:/^#[0-9a-f]{6}$/i.test(dye)?dye:null}
+ }
+ if(!name&&look.shoes==='dress')return {sku:'shoes/dress',name:'Dress shoes',cut:'sneakers',slot:'shoes',source:'classic',oxford:true,
+  color:/^#[0-9a-f]{6}$/i.test(look.shoeColor)?look.shoeColor:'#ffffff'};
  if(!look.wear?.shoes&&['runners','skate'].includes(look.shoes))
   return {sku:'shoes/'+look.shoes,name:look.shoes==='runners'?'Running shoes':'Skate slip-ons',slot:'shoes',source:'classic',
    color:/^#[0-9a-f]{6}$/i.test(look.shoeColor)?look.shoeColor:'#ffffff'};
- if(!look.wear?.shoes&&(look.shoes==='sandals'||look.shoes==='slides'))
-  return {sku:'shoes/'+look.shoes,name:look.shoes==='sandals'?'Sandals':'Slides',slot:'shoes',source:'classic',open:true,
+ if(!look.wear?.shoes&&['sandals','slides','clogs'].includes(look.shoes))
+  return {sku:'shoes/'+look.shoes,name:look.shoes==='sandals'?'Sandals':look.shoes==='clogs'?'Clogs':'Slides',slot:'shoes',source:'classic',open:true,
    color:/^#[0-9a-f]{6}$/i.test(look.shoeColor)?look.shoeColor:'#ffffff'};
  if(look.wear?.shoes||look.shoes!=='sneakers')return null;
  return {sku:'shoes/sneakers',name:'Sneakers',slot:'shoes',source:'classic',
@@ -105,19 +122,23 @@ export function savedSneakers(look){
 // These cuts have been individually fitted to both Island rigs.
 // Restrict UI exceptions to these exact saved layers and City products.
 export function unisex731(kind,key){
- if(kind==='prize')return key===joggers.sku||key==='striped-jacket'||key==='laserline-jacket';
- return kind==='shoes'?['sneakers','sandals','slides','runners','skate'].includes(key):kind==='city'?!!garmentSlot703(key):
-  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key):kind==='top'?(key==='hoodie'||key==='tank'||key==='tee'||key==='croptop'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||starterPants736.has(key))
+ if(kind==='prize')return key===joggers.sku||key==='striped-jacket'||key==='laserline-jacket'||key==='glowstep-high-tops'||key==='iceberg-puffer';
+ return kind==='shoes'?['sneakers','sandals','slides','runners','skate','clogs','dress'].includes(key):kind==='city'?!!garmentSlot703(key):
+  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key)||inked.has(key):kind==='top'?(key==='hoodie'||key==='tank'||key==='tee'||key==='croptop'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||key==='miniskirt'||starterPants736.has(key))
 }
 export function fittedBottom731(row){
  if(row.shop==='city')return false;
  if(row.slot==='bottom'&&!row.basic24&&row.name===joggers.name)return !row.key||row.key===joggers.sku;
- if(row.slot==='shoes')return unisex731('shoes',row.basic24);
+ if(row.slot==='shoes'){
+  if(row.basic24)return unisex731('shoes',row.basic24);
+  const pair=inked.get(row.name);
+  return !!pair&&(!row.key||row.key===pair.sku)
+ }
  if(row.slot==='top'){
   if(row.basic24)return unisex731('top',row.basic24);
   const hoodie=hoodies734.get(row.name);
   return !!hoodie&&(!row.key||row.key===hoodie.sku)
  }
  return row.slot==='bottom'&&
-  (row.basic24?row.basic24==='shorts'||starterPants736.has(row.basic24):!row.key&&(vaultShorts728.has(row.name)||fittedPants736.has(row.name)))
+  (row.basic24?unisex731('bottom',row.basic24):!row.key&&(vaultShorts728.has(row.name)||fittedPants736.has(row.name)))
 }

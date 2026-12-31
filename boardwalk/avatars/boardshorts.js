@@ -364,9 +364,13 @@ function sharedFit(man,source,female,shod,data,tailor,item,A){
  const feet=['Left','Right'].map(s=>anchor(man,s));
 
  const tex=new T.Texture(A.img);tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
- const savedFit={mask:bodyCut(source,feet,female,shod),legs:lower(data,feet,female,shod),cloth:garment(A,man,feet,female,item),tex,users:1};
+ const savedFit={mask:bodyCut(source,feet,female,shod),legs:lower(data,feet,female,shod),cloth:A.maxi?A.maxi.skirt(A,man,female,!!tailor):garment(A,man,feet,female,item),tex,users:1};
+ if(A.panel){
+  A.mini.taperShorts(savedFit.cloth,female,savedFit.legs);
+  savedFit.pleats=A.mini.boxPleat(A.panel,man,feet,female,!!tailor)
+ }
  tailor?.(savedFit.legs,female?'female':'male','Calves703');
- if(item.cut){
+ if(item.cut||A.maxi){
   // Retain the actual ankle inside the turned cuff, clipping only calf
   // triangles that would otherwise be hidden inside the trouser leg.
   const g=savedFit.legs,attr=g.attributes.position,I=g.index.array,near=[];
@@ -374,13 +378,13 @@ function sharedFit(man,source,female,shod,data,tailor,item,A){
   // follows the leg bone above the laces during toe-off and landing.
   for(let i=0;i<attr.count;i++){
    const x=attr.getX(i),y=attr.getY(i),z=attr.getZ(i);
-   const {ankle}=feet[+(x<0)],k=.72*smooth(y,ankle.y-.041,ankle.y+.054);
+   const {ankle}=feet[+(x<0)],k=(A.maxi?.17:.72)*smooth(y,ankle.y-.041,ankle.y+.054);
    attr.setXYZ(i,x+k*(ankle.x-x),y,z+k*(ankle.z-.006-z))
   }
-  for(let i=0;i<I.length;i+=3)if(Math.min(attr.getY(I[i]),attr.getY(I[i+1]),attr.getY(I[i+2]))<(female?.19:.174))near.push(I[i],I[i+1],I[i+2]);
+  for(let i=0;i<I.length;i+=3)if(Math.min(attr.getY(I[i]),attr.getY(I[i+1]),attr.getY(I[i+2]))<(A.maxi?(female?.288:.288):female?.19:.174))near.push(I[i],I[i+1],I[i+2]);
   g.setIndex(near)
  }
- tailor?.(savedFit.cloth,female?'female':'male',item.cut||'cvtide');
+ if(!A.maxi)tailor?.(savedFit.cloth,female?'female':'male',item.cut||'cvtide');
  savedFit.forget=()=>group.delete(key);group.set(key,savedFit);return savedFit
 }
 // A tucked knee folds 140 degrees and the raised thigh almost reverses
@@ -641,14 +645,22 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
  // trouser cuts may hide the calves. Leave shared item rows intact.
  if(item.cut&&item.cut!=='jeans'&&item.cut!=='chinos'&&item.cut!=='baggy'&&item.sku!=='laserline-joggers')item={...item,cut:undefined};
  const city=item.sku==='cvtide';
+ const set=item.sku==='cvlace'?await import('./maxi.js'):null;
  let A;
- if(item.cut){
+ if(set){
+  item=set.part(item,'bottom');
+  A={...catalogCut35('bottom','longskirt',entry[item.sku]),maxi:set}
+ }else if(item.cut){
   A=catalogCut35('bottom',item.cut);
   if(item.source==='vault'||item.sku==='laserline-joggers'){
    const {pantsPrint736}=await import('../wardrobe.js');
    signal?.throwIfAborted?.();
    A=pantsPrint736(A,item.name,!far)
   }
+ }else if(item.sku==='bottom/miniskirt'){
+  const [{skirtPanel},mini]=await Promise.all([import('../wardrobe.js'),import('./miniskirt.js')]);
+  signal?.throwIfAborted?.();
+  A={...catalogCut35('bottom','shorts'),panel:await skirtPanel(signal),mini}
  }else if(city||item.source==='classic')A=catalogCut35('bottom','shorts',city?entry.cvtide:undefined);
  else if(item.source==='vault'){
   const {shortsPattern728}=await import('../wardrobe.js');
@@ -669,7 +681,7 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
   if(man.geometry===shared.mask)man.geometry=source;
   if(man.material===shirt)man.material=material;
   shirt?.dispose();
-  if(!--shared.users){shared.forget();releaseGarment(source,shared.mask);for(const v of [shared.legs,shared.cloth,shared.tex])v.dispose()}
+  if(!--shared.users){shared.pleats?.dispose();shared.forget();releaseGarment(source,shared.mask);for(const v of [shared.legs,shared.cloth,shared.tex])v.dispose()}
  }
  function fit(name,g,m){
   const o=new T.SkinnedMesh(g,m);
@@ -678,15 +690,16 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
   man.parent.add(o);return o
  }
  try{
-  const {mat,tag}=textile(shared,item,female,far);
-  const shorts=fit(item.sku,shared.cloth,mat);shorts.userData.shorts728=true;
+  const {mat,tag}=set?set.fabric(shared,item,female):textile(shared,item,female,far);
+  const shorts=fit(set?item.sku+'/skirt':item.sku,shared.cloth,mat);shorts.userData.shorts728=true;
   shorts.userData.item34=tag;shorts.userData.sku=tag.sku;
-  if(city)finish34(mat,tag,'fabric',shorts);
+  if(shared.pleats)A.mini.attach(fit,item,shared.pleats,far,shorts);
+  if(set)set.shadows(shorts);else if(city)finish34(mat,tag,'fabric',shorts);
   const legs=fit('Calves703',shared.legs,new T.MeshStandardMaterial({vertexColors:true,roughness:.82}));
   // The folded calf meets the underside of the shorts in a deep seat.
   // Compress the soft rear surface toward the shin only in that pose.
   // Keep both joints, the exposed shin and the ankle in their original places.
-  if(!item.cut){
+  if(!set&&!item.cut){
    if(shared.cloth.attributes.position.count===534&&['N009','N010','N083','N087'].includes(item.sku))mat.uniforms.gathering={value:0};
    const seat=mat.uniforms.seated62={value:0};
    const program=()=>female?'short-seated63/f':'short-seated63/m';

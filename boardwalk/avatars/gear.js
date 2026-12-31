@@ -8,6 +8,7 @@ import {styleHair} from './hair.js';
 import {createFlow} from './flow.js';
 import {distantItem,distantLoom,fixedPack} from './distant.js';
 import {grips} from './grips.js';
+import {neckwear} from './neckwear.js';
 import {wristwear} from './wristwear.js';
 import {createEarrings} from './earrings.js';
 import {savedFrames,fitFrames} from './optics.js';
@@ -26,7 +27,7 @@ export function createGear(actor){
   s.name=side+' lower strap';group.add(s)
  }
  const sockets={head:anchor,clips};
- let hair=0,wrist,earrings,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='';
+ let hair=0,neck,wrist,earrings,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='',halo;
  function headItem(item){
   if(item.sku==='tidal-crown'){
    const piece=sovereign(T,female,far);
@@ -78,17 +79,24 @@ export function createGear(actor){
    if(item)look[item.slot]={...item,color:row.color||item.color}
   }
   if(!look.glasses&&!items.some(i=>i?.slot==='glasses'||i?.slot==='set'))look.glasses=savedFrames(profile,wear?.glasses);
-  if(!look.hat&&!items.some(i=>i?.slot==='hat'||i?.slot==='set')){
+  const covered=items.some(i=>i?.slot==='hat'||i?.slot==='set');
+  const saved=()=>import('./headwear.js').catch(error=>{
+   signal?.throwIfAborted();
+   return import('./headwear.js?retry='+Date.now())
+  });
+  if(!look.hat&&!covered){
    if(wear?.hat==='Tidal Sovereign Crown')look.hat={sku:'tidal-crown',slot:'hat'};
    else if(wear?.hat||profile?.hat&&profile.hat!=='none'){
-    const {savedHat}=await import('./headwear.js').catch(error=>{
-     signal?.throwIfAborted();
-     return import('./headwear.js?retry='+Date.now())
-    });
+    const {savedHat}=await saved();
     signal?.throwIfAborted();
     look.hat=await savedHat(T,female,far,profile,wear?.hat,signal)
    }
   }
+  if(wear?.head==='Halo of First Light'&&!covered&&!items.some(i=>i?.slot==='head')){
+   const {savedHat}=await saved();
+   look.halo=await savedHat(T,female,far,profile,wear.head,signal)
+  }
+  signal?.throwIfAborted();
   back=look.back;keychain=look.keychain;
   if(keychain&&!back)blocked.push({...gearStatus(keychain,body,hair),fits:false,reason:'Equip a backpack first'});
   if(id(look.hat)!==priorHead){
@@ -98,6 +106,9 @@ export function createGear(actor){
    }else hat=look.hat?headItem(look.hat):null;
    priorHead=id(look.hat)
   }
+  if(halo)release(halo);
+  halo=look.halo?.create(hat);
+  if(halo)anchor.add(halo);
   if(id(look.glasses)!==priorGlasses){
    if(glasses)release(glasses);
    glasses=look.glasses?headItem(look.glasses):null;priorGlasses=id(look.glasses)
@@ -109,6 +120,7 @@ export function createGear(actor){
    }else if(!hair&&flow){flow.dispose();flow=null}
   }
   style.set({hair,hat,glasses,back});
+  neck?.dispose();neck=neckwear(T,man,female,profile,wear,items);
   wrist?.dispose();wrist=wristwear(T,man,bones,female,profile,wear,items);
   earrings?.dispose();
   earrings=createEarrings(T,man,anchor,female,profile,wear,items);
@@ -116,16 +128,16 @@ export function createGear(actor){
   return blocked
  }
  function update(step){
-  wrist?.update();earrings?.update();
+  neck?.update();wrist?.update();earrings?.update();
   if(female&&hair&&!far)style.update(step);
   if(flow&&!far)flow.update({...step,hair});
-  hat?.userData.glow?.(step);
+  hat?.userData.glow?.(step);halo?.userData.glow?.(step);
   const visible=!group.userData.diveKit;
   anchor.visible=clips.Left.visible=clips.Right.visible=visible;
   if(load)load.update({...step,pack:visible})
  }
  function dispose(){
-  wrist?.dispose();earrings?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
+  neck?.dispose();wrist?.dispose();earrings?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
   for(const c of Object.values(clips))release(c)
  }
  return {sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}

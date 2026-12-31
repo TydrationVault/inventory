@@ -4,14 +4,14 @@ import * as T from '../three.js?v=18a1fb25';
 import {mastery} from '../mastery.js?v=c4d75a3f08';
 import {buildState} from './builds.js';
 
-const names737=new Set(['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape',
+const names737=new Set(['Cape of Stars','Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape',
  'Tidal Sovereign Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape',
  'Hoop Shot Mastery Cape','Can Knockdown Mastery Cape']);
 export const capeName737=name=>name===true?'Mastery Cape':names737.has(name)?name:null;
 
 const profiles=new WeakMap(),atlases=new Map();
 const V=(...args)=>new T.Vector3(...args);
-function sample(geometry,targets){
+function sample(geometry,targets,front=false,upper=false,body){
  const {position:p,skinIndex,skinWeight}=geometry.attributes,I=geometry.index?.array;
  const A=V(),B=V(),C=V();
  for(let i=0;i<(I?.length??p.count);i+=3){
@@ -19,6 +19,11 @@ function sample(geometry,targets){
   A.fromBufferAttribute(p,ia);
   if(A.y<.80||A.y>1.56||Math.abs(A.x)>.31)continue;
   B.fromBufferAttribute(p,ib);C.fromBufferAttribute(p,ic);
+  if(upper){
+   let y=A.y;A.y=A.z;A.z=y;
+   y=B.y;B.y=B.z;B.z=y;
+   y=C.y;C.y=C.z;C.z=y
+  }
   const x0=Math.min(A.x,B.x,C.x),x1=Math.max(A.x,B.x,C.x);
   const y0=Math.min(A.y,B.y,C.y),y1=Math.max(A.y,B.y,C.y);
   B.sub(A);C.sub(A);
@@ -30,11 +35,23 @@ function sample(geometry,targets){
    if(b<0||c<0||b+c>1)continue;
    const z=A.z+b*B.z+c*C.z;
    // Cast from behind to include the outer face of a folded hood.
-   if(z>=t.z)continue;
+   if(front?z<=t.z||upper&&z>t.limit:z>=t.z)continue;
    t.z=z;t.tri=[ia,ib,ic];t.w=[1-b-c,b,c]
   }
  }
+ // Sleeveless and cropped garments have open armholes where the outer
+ // shoulder or chest samples land. Fill only those misses from the body.
+ const edge=targets.filter(t=>!t.tri);
+ if(edge.length&&body&&body!==geometry){
+  const repaired=sample(body,edge.map(t=>({...t})),front,upper);
+  edge.forEach((t,i)=>t.repair=repaired[i])
+ }
  return targets.map(t=>{
+  if(t.repair)return t.repair;
+  if(!t.tri&&upper){
+   const best=targets.filter(p=>p.tri&&p.x*t.x>0).sort((a,b)=>Math.abs(a.y-t.y)-Math.abs(b.y-t.y))[0];
+   if(best)t=best
+  }
   if(!t.tri)throw Error('Could not locate cape seam');
   const links=[];
   for(let i=0;i<3;i++){
@@ -55,7 +72,7 @@ function pattern(source,body,female){
  });
  const profile=[
   ...sample(source,[...row(17,female?.126:.16,female?1.358:1.459,.026),
-   ...row(17,female?.109:.133,female?1.224:1.313,.012)]),
+   ...row(17,female?.109:.133,female?1.224:1.313,.012)],false,false,body),
   ...sample(body,[...row(3,.069,1.107),...row(3,.075,.966)])
  ];
  profiles.set(source,profile);return profile
@@ -100,9 +117,19 @@ const vertex737=`
   shade=.915+.089*f+.021*cos(20.*x+v*2.);
   st=uv;
  }`;
-export function fitCape737({man,group,body,name,far}){
+export function fitCape737({man,group,body,name,far,dye}){
+ const stars=name==='Cape of Stars';
  const female=body==='female',shape=buildState(man),base=shape?.src||man.geometry;
- const points=pattern(shape?.shell||base,base,female).map(links=>({
+ const rows=pattern(shape?.shell||base,base,female);
+ // Use each shoulder and the chest on either side of each clasp. Fit the
+ // straps to the outer garment and let the two clasps stay rigid.
+ const badge=[];
+ if(stars)for(const side of [-1,1])for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]])
+  badge.push({x:side*(female?.092:.117)+a*.026,y:(female?1.304:1.405)+b*.027,z:-.04});
+ const bridge=[];
+ if(stars)for(const side of [-1,1])for(const z of [-.079,-.051,-.024,0,.022,.046])
+  bridge.push({x:side*(female?.101:.128),y:z,z:1.23,limit:female?1.400:1.51});
+ const points=(stars?rows.concat(sample(shape?.shell||base,badge,true,false,base),sample(shape?.shell||base,bridge,true,true,base)):rows).map(links=>({
   p:V(),links:links.map(l=>({...l,q:l.rest.clone()}))
  }));
  const used=[...new Set(points.flatMap(t=>t.links.map(l=>l.b)))],mats=[];
@@ -113,10 +140,21 @@ export function fitCape737({man,group,body,name,far}){
  const holder=new T.Group();holder.name='Award garment';
  // A single upload per visible design, even across near/far transitions.
  // A borrowed Arena texture remains owned by the exterior renderer.
- let entry=atlases.get(name);
+ const u={},assign=()=>Object.assign(u,{
+  edge737:{value:points.slice(0,17).map(t=>t.p)},seam737:{value:points.slice(17,34).map(t=>t.p)},
+  across737:{value:V()},rear737:{value:V()},floor737:{value:0},extent737:{value:female?.938:1},
+  badge737:{value:points.slice(40).map(t=>t.p)}
+ });
+ let entry,move,mat,cloth;
+ if(stars){
+  delete group.userData.capeSource20;
+  assign();
+  move=starCape737(holder,u,dye,far)
+ }else{
+ entry=atlases.get(name);
  holder.userData.capeSource20=entry||group.userData.capeSource20;
  delete group.userData.capeSource20;
- const move=mastery(holder),cloth=holder.children[0],mat=cloth.material;
+ move=mastery(holder);cloth=holder.children[0];mat=cloth.material;
  move(identity,0,0,0,0,0,true,name);
  mat.vertexShader=vertex737;
  // Keep every seam sample and the original embroidery in the distant
@@ -131,15 +169,14 @@ export function fitCape737({man,group,body,name,far}){
   }
   cloth.geometry.setIndex(ids)
  }
- const u=mat.uniforms;
+ Object.assign(u,mat.uniforms);
  if(!entry&&!cloth.userData.borrowedCape){
   entry={name,map:u.map.value,refs:0};atlases.set(name,entry)
  }
  if(entry)entry.refs++;
- Object.assign(u,{
-  edge737:{value:points.slice(0,17).map(t=>t.p)},seam737:{value:points.slice(17,34).map(t=>t.p)},
-  across737:{value:V()},rear737:{value:V()},floor737:{value:0},extent737:{value:female?.938:1}
- });
+ assign();
+ Object.assign(mat.uniforms,u)
+ }
  group.add(holder);
  let version=-1,flare=0;
  function update(step,air,low,hidden){
@@ -157,7 +194,7 @@ export function fitCape737({man,group,body,name,far}){
   const x=u.across737.value.subVectors(points[16].p,points[0].p);
   x.y=0;x.normalize();const n=u.rear737.value.set(x.z,0,-x.x);
   let floor=-Infinity;
-  for(let i=34;i<points.length;i++)floor=Math.max(floor,points[i].p.dot(n));
+  for(let i=34;i<40;i++)floor=Math.max(floor,points[i].p.dot(n));
   const settling=1-T.MathUtils.smoothstep(points[8].p.y,.85,1.18);
   if(settling){
    let hands=floor;
@@ -172,8 +209,33 @@ export function fitCape737({man,group,body,name,far}){
  }
  function dispose(){
   holder.removeFromParent();
+  if(stars){move.dispose();return}
   if(entry&&!--entry.refs){atlases.delete(name);entry.map.dispose()}
   mat.dispose();cloth.geometry.dispose()
  }
  return {update,dispose}
+}
+
+function starCape737(holder,u,dye,far){
+ let active,closed=false,timer,asset,last;
+ const load=(n=0)=>{
+  const mod=n?import('./star-cape.js?retry='+Date.now()):import('./star-cape.js');
+  mod.then(({starlit})=>{
+   if(closed)return;
+   asset=starlit(holder,u,dye,far);
+   return asset.ready.then(next=>{if(!closed){active=next;if(last)active(...last);last=null}})
+  }).catch(error=>{
+   if(closed)return;
+   asset?.dispose();asset=null;
+   console.warn('[Boardwalk] Retrying Cape of Stars',error);
+   timer=setTimeout(()=>load(n+1),Math.min(20000,750*2**n))
+  })
+ };
+ load();
+ const move=(spine,...a)=>{
+  holder.visible=!!spine;
+  if(spine){if(active)active(...a);else last=a}
+ };
+ move.dispose=()=>{closed=true;clearTimeout(timer);asset?.dispose()};
+ return move
 }

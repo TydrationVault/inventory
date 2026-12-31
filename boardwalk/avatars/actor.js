@@ -410,7 +410,8 @@ export async function createAvatar(avatar,signal){
     catch(error){console.warn('[Boardwalk] Using original garment cut',error)}
     signal?.throwIfAborted?.()
    }
-   const shortsRow=items.find(r=>garmentSlot703(r?.sku)==='bottom')||savedBottom;
+   const setRow=items.find(r=>garmentSlot703(r?.sku)==='set');
+   const shortsRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='bottom')||savedBottom;
    if(shortsRow){
     const {addShorts}=await part('boardshorts',()=>import('./boardshorts.js'));
     signal?.throwIfAborted?.();
@@ -418,7 +419,7 @@ export async function createAvatar(avatar,signal){
     signal?.throwIfAborted?.();
     if(!shorts)throw Error('Unable to fit '+shortsRow.sku)
    }
-   const jacketRow=items.find(r=>garmentSlot703(r?.sku)==='top')||savedTop;
+   const jacketRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='top')||savedTop;
    if(jacketRow){
     const {addJacket}=await part('jacket',()=>import('./jacket.js'));
     signal?.throwIfAborted?.();
@@ -720,7 +721,7 @@ export async function createAvatar(avatar,signal){
   jacket?.update?.(step);
   if(award737){
    try{
-    cloth737??=fitCape737({man,group,body,name:award737,far});
+    cloth737??=fitCape737({man,group,body,name:award737,far,dye:avatar.vaultDyes21?.P133});
     const hidden=data.diveKit||mode==='atv'||mode==='ski'||mode==='rescue'||mode==='kayak'||onBoard;
     cloth737.update(step,air,low,hidden)
    }catch(error){

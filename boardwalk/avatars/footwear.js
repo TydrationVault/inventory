@@ -4,7 +4,7 @@ import {fitShoes36} from '../gear-coast36.js';
 import {entry} from '../store-layout6817.js';
 import {coastOutfit,castOutfit} from '../coast-avatars.js';
 import {finish34} from '../pbr34.js';
-import {LAYER} from '../wardrobe.js?v=c4d75a3f08';
+import {LAYER,shoeInk} from '../wardrobe.js?v=c4d75a3f08';
 import {vs,fs} from './footwear-shaders.js';
 const V=(...a)=>new T.Vector3(...a),M=()=>new T.Matrix4();
 // Private resources belong to each actor. Geometry and the neutral RGB dye
@@ -239,28 +239,210 @@ function dress746(g,female,slip=false,runner=false){
  return dst
 }
 
-function build(sku,female,far){
- const starter=['shoes/sneakers','shoes/runners','shoes/skate'].includes(sku);
+function applyInk(g,row,far){
+ const pos=g.attributes.position.array,n=pos.length/3,uv=g.attributes.uv.array,tags=g.attributes.dye34.array;
+ const atlas=shoeInk({pos:[],nrm:[],uv:[],idx:[],skin:true},row.name,!far);
+ const high=row.cut==='hightops',plank=row.sku==='P130';
+ const paint=atlas.img.getContext('2d'),s=atlas.img.width/256;
+ // Solid hardware swatches for laces and eyelets, off the printed panel.
+ const trim=plank?['#061f51','#18f7cf','#b8fefa','#1a76af']:high?['#121331','#2ff7e3','#ff3e97','#273371']:['#301240','#54eaff','#d5faff','#7424b2'];
+ paint.save();paint.resetTransform();
+ for(let j=0;j<4;j++){paint.fillStyle=trim[j];paint.fillRect((160+22*j)*s,239*s,20*s,17*s)}
+ paint.restore();
+ for(let i=0;i<n;i++){
+  const x=Math.abs(pos[i*3])-.12-.04*pos[i*3+2],y=pos[i*3+1],z=pos[i*3+2];
+  let u=(z+.10)*816,v=228-y*(high?1040:1375);
+  if(y<.022)v=226-y*1760;
+  if(tags[i]===1||tags[i]===2&&y>.033){
+   u=170+22*(tags[i]===1?1:2);v=247
+  }else if(Math.abs(x)<.023&&y>.036&&z>.042){
+   u=170+22*3;v=247
+  }
+  uv[2*i]=T.MathUtils.clamp(u,1,254)/256;uv[2*i+1]=T.MathUtils.clamp(v,1,254)/256
+ }
+ if(atlas.pos.length){
+  const extra=atlas.pos.length/3;
+  for(const [key,size,suffix] of [['position',3,atlas.pos],['uv',2,atlas.uv],['ids',4],['weights',4],['motion516',4,atlas.motion516],['dye34',1]]){
+   const data=new Float32Array((n+extra)*size);
+   if(g.attributes[key])data.set(g.attributes[key].array);
+   if(suffix)data.set(suffix,n*size);
+   if(key==='ids')for(let j=0;j<extra;j++)data[(n+j)*4]=+(atlas.pos[3*j]<0);
+   g.setAttribute(key,new T.BufferAttribute(data,size))
+  }
+  g.setIndex([...g.index.array,...Array.from(atlas.idx,i=>n+i)]);
+  g.deleteAttribute('normal');g.computeVertexNormals()
+ }
+ return atlas.img
+}
+// Hardware from the shop's 24K Sneakers. Each row stores one connected
+// detail of the left shoe in tenths of a millimetre. The opposite foot
+// shares the motif, with reversed winding. Only the crest, side stripe,
+// inset stones and tongue badge are needed from the original GLB.
+const insignia=[
+ [1598,1156,-359,1671,1313,-363,1818,1352,-414,1930,1243,-472,1921,1068,-494,1799,959,-464,1656,998,-403,1661,1070,201,1804,1339,234,2078,1396,182,2277,1199,84,2250,896,14,2018,714,24,1756,792,107,1855,806,774,1947,969,813,2125,994,820,2253,860,789,2236,669,744,2086,565,718,1917,626,731,1962,666,1466,1965,672,1467,1971,673,1468,1976,668,1468,1975,661,1467,1970,658,1466,1964,660,1466],
+ [2076,1026,455,2076,1230,406,2076,1379,271,2076,1434,87,2076,1379,-97,2076,1230,-232,2076,1026,-281,2076,822,-232,2076,672,-97,2076,618,87,2076,672,271,2076,822,406,2140,1026,455,2140,1230,406,2140,1379,271,2140,1434,87,2140,1379,-97,2140,1230,-232,2140,1026,-281,2140,822,-232,2140,672,-97,2140,618,87,2140,672,271,2140,822,406],
+ [2119,1026,370,2119,1183,332,2119,1298,228,2119,1340,87,2119,1298,-55,2119,1183,-158,2119,1026,-196,2119,869,-158,2119,754,-55,2119,712,87,2119,754,228,2119,869,332,2183,1026,370,2183,1183,332,2183,1298,228,2183,1340,87,2183,1298,-55,2183,1183,-158,2183,1026,-196,2183,869,-158,2183,754,-55,2183,712,87,2183,754,228,2183,869,332],
+ [2162,1026,285,2162,1235,148,2162,1155,-73,2162,897,-73,2162,817,148,2226,1026,285,2226,1235,148,2226,1155,-73,2226,897,-73,2226,817,148],
+ [2205,1026,200,2205,1145,122,2205,1099,-4,2205,952,-4,2205,907,122,2269,1026,200,2269,1145,122,2269,1099,-4,2269,952,-4,2269,907,122],
+ [1037,1584,1015,1074,1725,967,1173,1829,931,1310,1867,918,1446,1829,931,1546,1725,967,1583,1584,1015,1546,1442,1064,1446,1338,1099,1310,1301,1112,1173,1338,1099,1074,1442,1064,1037,1610,1079,1074,1752,1030,1173,1855,995,1310,1893,982,1446,1855,995,1546,1752,1030,1583,1610,1079,1546,1469,1127,1446,1365,1163,1310,1327,1176,1173,1365,1163,1074,1469,1127],
+ [1172,1626,1049,1270,1766,1001,1428,1712,1020,1428,1539,1079,1270,1486,1097,1172,1652,1113,1270,1792,1065,1428,1739,1083,1428,1566,1142,1270,1512,1161],
+ [1990,483,240,2004,529,240,2043,529,240,2057,483,240,2057,357,240,2043,312,240,2004,312,240,1990,357,240,1990,483,360,2004,529,360,2043,529,360,2057,483,360,2057,357,360,2043,312,360,2004,312,360,1990,357,360],
+ [2032,483,640,2046,529,640,2085,529,640,2099,483,640,2099,357,640,2085,312,640,2046,312,640,2032,357,640,2032,483,760,2046,529,760,2085,529,760,2099,483,760,2099,357,760,2085,312,760,2046,312,760,2032,357,760],
+ [2049,483,1032,2063,529,1037,2099,529,1050,2113,483,1054,2113,357,1054,2099,312,1050,2063,312,1037,2049,357,1032,2010,483,1146,2024,529,1150,2060,529,1163,2074,483,1168,2074,357,1168,2060,312,1163,2024,312,1150,2010,357,1146],
+ [1997,486,1432,2011,532,1437,2047,532,1450,2061,486,1454,2061,360,1454,2047,315,1450,2011,315,1437,1997,360,1432,1958,486,1546,1972,532,1550,2008,532,1563,2022,486,1568,2022,360,1568,2008,315,1563,1972,315,1550,1958,360,1546]
+];
+function jewelry(g,female){
+ const {position:p}=g.attributes,count=p.count,extra=388;
+ const indices=[...g.index.array];
+ for(const key of ['position','uv','ids','weights','dye34']){
+  const attr=g.attributes[key],size=attr.itemSize,data=new attr.array.constructor((count+extra)*size);
+  data.set(attr.array);g.setAttribute(key,new T.BufferAttribute(data,size))
+ }
+ const {position,uv,ids,dye34}=g.attributes;
+ let top=count;
+ // Sample the actual outsole rather than assuming shoes have the same
+ // radius at each stud. Narrower lasts have a more pronounced instep.
+ function rim(z){
+  let width=0;
+  for(let i=120;i<160;i++){
+   const a=i,b=i===159?120:i+1,l=p.getZ(a),r=p.getZ(b);
+   if((z-l)*(z-r)>0||l===r)continue;
+   width=Math.max(width,Math.abs(p.getX(a)+(p.getX(b)-p.getX(a))*(z-l)/(r-l))-.12-.04*z)
+  }
+  return width
+ }
+ for(const sign of [-1,1])for(const [id,shape] of insignia.entries()){
+  const n=id===0?7:shape.length/6,rings=shape.length/(3*n),from=top;
+  const tri=(a,b,c)=>sign<0?indices.push(from+a,from+b,from+c):indices.push(from+a,from+c,from+b);
+  const slot=[0,1,6,4,2,1,2,3,3,3,3][id];
+  for(let j=0;j<shape.length;j+=3){
+   const a=shape[j]*.1,b=shape[j+1]*.1,c=shape[j+2]*.1;
+   let x,y,z;
+   if(id>=7){
+    z=.001*(c-7);
+    x=rim(z)+.00072*(a-[202,206.3,207.5,201.7][id-7]);
+    y=.001*(11+(b-42)*.49)+2.16*Math.max(0,z-.128)**2
+   }else if(id===5||id===6){
+    x=(a-130)*.00048;y=.120+.00044*(b-160);
+    z=(female?.066:.070)+.00056*(c-102)-5*x*x-.36*(y-.120)
+   }else{
+    z=c*.00066-.003;
+    y=b*.00055;
+    x=(female?.032:.034)+(a-200)*.00064+.17*Math.abs(z)-.08*(y-.055);
+    if(id===0){
+     const line=Math.floor(j/21);
+     z=c*.00091;
+     x=(a-[177,196,205,197][line])*.00032+rim(z)*.865;
+     y=(b-66)*.00049+.027
+    }
+   }
+   position.setXYZ(top,sign*(.12+x+.04*z),y,z);
+   uv.setXY(top,(slot+.5)/8,.5);dye34.setX(top,id===4||id===6?1:2);ids.setX(top,+(sign<0));top++
+  }
+  for(let r=0;r<rings-1;r++)for(let i=0;i<n;i++){
+   const a=n*r+i,b=n*r+(i+1)%n;tri(a,b,a+n);tri(a+n,b,b+n)
+  }
+  const back=(rings-1)*n;
+  for(let i=2;i<n;i++){tri(0,i,i-1);tri(back,back+i-1,back+i)}
+ }
+ g.setIndex(indices)
+}
+function polish(g,row,female,far){
+ const gold=row.gilded;
+ const swatch=document.createElement('canvas');swatch.width=32;swatch.height=4;
+ const paint=swatch.getContext('2d');
+ const colors=gold?['#43220d','#d39f36','#d3c790','#ab6410','#d3b455','#9a5616','#0e1021','#f2ce66']:
+  ['#131a2a','#4e3227','#805237','#0d1019','#ffffff','#303037','#1b1920','#c0af8f'];
+ colors.forEach((color,i)=>{paint.fillStyle=color;paint.fillRect(4*i,0,4,4)});
+ const {position:p,dye34:tags,uv}=g.attributes;
+ for(let i=0;i<p.count;i++){
+  const z=p.getZ(i),x=p.getX(i),y=p.getY(i),s=Math.sign(x);
+  const local=x*s-.12-.04*z,k=i%(p.count/2);
+  let col;
+  if(gold){
+   col=k<400?[0,0,0,1,1,3,3,1,2,2][Math.floor(k/40)]:k<960?
+    [3,4,4,4,4,4,4,4,4,6,6,6,6,6][Math.floor((k-400)/40)]:
+    tags.getX(i)===1?1:tags.getX(i)===2?0:z<.024?6:4;
+   if(k>=720&&k<960)col=6;
+   if(k>=960&&tags.getX(i)===2&&y>.085)col=6
+  }else{
+   const t=T.MathUtils.smoothstep(z,.090,.175);
+   const waist=T.MathUtils.smoothstep(z,-.005,.019)*(1-T.MathUtils.smoothstep(z,.024,.102));
+   const heel=1-T.MathUtils.smoothstep(z,-.008,.025);
+   const upper=T.MathUtils.smoothstep(y,.022,.065);
+   const toe=Math.max(0,z-.130);
+   const line=T.MathUtils.smoothstep(y,.05,.102);
+   const tip=Math.max(0,y-.080);
+   p.setXYZ(i,s*(.12+.04*z+local*(1-.145*t-.075*waist-.09*line)),
+     y*(1-.012*t)+.008*waist*(1-upper)+.002*heel*upper-.55*tip, z+toe*.20);
+   col=k<400?[0,0,0,0,0,1,1,2,1,1][Math.floor(k/40)]:k<960?4:
+    tags.getX(i)===1?5:tags.getX(i)===2?3:4;
+   if(k>=960&&k<1696)col=4;
+   if(tags.getX(i)===1||col===4&&k>=960)tags.setX(i,0)
+  }
+  uv.setXY(i,(col+.5)/8,.5)
+ }
+ if(gold&&!far)jewelry(g,female);
+ g.deleteAttribute('normal');g.computeVertexNormals();
+ return swatch
+}
+function burnish(mat,gold){
+ const key=mat.customProgramCacheKey(),base=mat.onBeforeCompile;
+ mat.customProgramCacheKey=()=>key+(gold?'/gilded':'/oxford');
+ mat.onBeforeCompile=function(shader,r){
+  base.call(this,shader,r);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <metalnessmap_fragment>',`
+   #include <metalnessmap_fragment>
+   {
+    vec3 last=rest34*1000.;
+    float z=last.z,h=last.y,x=abs(abs(last.x)-120.-.04*z);
+    float grain=sin(h*1.86+z*.38)*cos((z+x)*1.71-h*.45);
+    float nearDetail=1.-smoothstep(1.,4.,max(fwidth(z),fwidth(h)));
+    float leather=1.-step(.5,mask34);
+    float cap=abs(z-144.+.012*x*x);
+    float thread=1.-smoothstep(.38,1.,abs(3.-cap));
+    float over=1.-smoothstep(.13,.22,abs(fract((x+.62*h)*.28)-.5));
+    float outline=(1.-smoothstep(.42,2.25,cap))*.45;
+    float patina=1.+nearDetail*(.03*grain+thread*over*.20-.15*thread)-outline;
+    ${gold?`
+     float plating=smoothstep(.27,.58,dye.r);
+     diffuseColor.rgb*=mix(1.,patina,leather);
+     metalnessFactor=.41*plating;
+     roughnessFactor=.55-.26*plating;
+    `:`
+     if(coord.x<.5||coord.x>.625)diffuseColor.rgb=pow(dye.rgb,vec3(2.2));
+     else diffuseColor.rgb*=patina*(.86+.20*smoothstep(130.,185.,z));
+     roughnessFactor=mix(.52,.35-.08*smoothstep(110.,170.,z),leather);
+    `}
+   }
+  `)
+ }
+}
+function build(sku,female,far,row){
+ const formal=row.gilded||row.oxford;
+ const starter=formal||row.ink||['shoes/sneakers','shoes/runners','shoes/skate'].includes(sku);
  if(!starter&&!['coveglow','pineslip'].includes(sku))throw Error('Not a verified SKU');
  // fit17 replaces the entire shoe surface for closed shoes. Its only inherited datum is the name of each foot.
  const x={slot:'shoes',t:[[],[]],e:{},A:{skin:true,joints:[0,1],names:['LeftFoot','RightFoot']}};
  if(starter){
   // Use the exact untinted Classic court last and its own non-luminous
   // piping, laces, metal eyelets and rubber. Only the upper is dyed.
-  const cut=sku.slice(6);
+  const cut=formal||row.ink?row.cut:sku.slice(6);
   fitShoes36(loom,x,{sku:'basic-'+cut,cut,price:0},[.91,.7,.52]);
-  x.item34={sku,slot:'shoes',cut,name:cut==='skate'?'Skate slip-ons':cut==='runners'?'Running shoes':'Sneakers',price:0,color:'#ffffff'}
+  x.item34={sku,slot:'shoes',cut,name:formal||row.ink?row.name:cut==='skate'?'Skate slip-ons':cut==='runners'?'Running shoes':'Sneakers',price:0,color:'#ffffff'}
  }else fit17({parts:[x],skin:[.91,.7,.52]},plan17({city17:[{sku,color:entry[sku].color}]}));
  const {A,item34}=x;
- if(!A.low41||!item34)throw Error('Missing store item');
+ if(!A.low41&&item34?.cut!=='hightops'||!item34)throw Error('Missing store item');
  // The distance model keeps its original silhouette and sole contacts.
  const last=tailor(A,female,sku==='pineslip',starter);
- const g=far?last:dress746(last,female,sku==='shoes/skate',sku==='shoes/runners');
+ const g=far?last:dress746(last,female,sku==='shoes/skate'||row.gilded,formal||row.ink||sku==='shoes/runners');
  // A tiny lookup table of discrete dye swatches. Sampling its mips with
  // anisotropic filtering can return black on WebKit or bleed into other
  // swatches. Keep the full palette. The detail maps are independent.
- const tex=new T.Texture(A.img);tex.flipY=false;
- tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.needsUpdate=true;
+ const tex=new T.Texture(formal?polish(g,row,female,far):row.ink?applyInk(g,row,far):A.img);tex.flipY=false;
+ if(row.ink)tex.anisotropy=4;
+ else{tex.generateMipmaps=false;tex.minFilter=T.LinearFilter}
+ tex.needsUpdate=true;
  const points=[[],[]];
  const {ids,weights,position}=g.attributes;
  for(let i=0;i<position.count;i++){
@@ -316,7 +498,7 @@ function panels(mat){
 function instance(shared,row){
  const {sku}=row,{g,tex}=shared;
  const color=row.color||shared.item34.color;
- const look=row.open||row.source==='classic'?null:plan17({city17:[{sku,color}]});
+ const look=row.open||row.ink||row.gilded||row.source==='classic'?null:plan17({city17:[{sku,color}]});
  const item34={...shared.item34,color:look?.shoeColor||color};
  const dye=look?look.cityPieces17.shoes.dye.main:parseInt(color.slice(1),16);
  const mat=coastOutfit('shoes',tex,row.open?{FLEX:1}:{FLEX:1,WEAVE:1},T.DoubleSide,{
@@ -324,9 +506,24 @@ function instance(shared,row){
   bones:{value:new Float32Array(336)},base:{value:V((dye>>16&255)/255,(dye>>8&255)/255,(dye&255)/255)},accent:{value:V(.91,.7,.52)},bias:{value:LAYER.shoes}
  },vs,fs);
  const mesh=new T.Mesh(g,mat);mesh.name=sku;mesh.frustumCulled=false;
+ if(row.ink||row.gilded){
+  mat.uniforms.glow516.value[0]=row.glow||0;
+  mat.uniforms.accent.value.setScalar(1);
+  if(row.dye){
+   mat.defines.VAULT_DYE21=1;
+   mat.uniforms.vaultDye21={value:V(...row.dye.slice(1).match(/../g).map(x=>parseInt(x,16)/255))}
+  }
+  const base=mat.onBeforeCompile;
+  mat.onBeforeCompile=function(shader,r){
+   base.call(this,shader,r);
+   shader.fragmentShader=shader.fragmentShader.replace('vec4 dye=texture2D(map,coord);',
+    'vec2 dx=dFdx(coord),dy=dFdy(coord);vec4 dye=dot(dx,dx)+dot(dy,dy)<1.e-10?textureLod(map,coord,0.):textureGrad(map,coord,dx,dy);')
+  };
+  mat.customProgramCacheKey=()=>'printed-sneakers'
+ }
  mesh.userData.item34=item34;castOutfit(mesh,vs);
  if(row.open)shared.finish(mat);
- else{finish34(mat,item34,'fabric',mesh);panels(mat)}
+ else{finish34(mat,item34,'fabric',mesh);if(row.gilded||row.oxford)burnish(mat,row.gilded);else panels(mat)}
  return mesh
 }
 // The two original GLBs include their shoes within the body triangles.
@@ -480,11 +677,11 @@ export function fitFootwear(actor,items,starter){
  const {body,group,man}=actor;
  if((body!=='male'&&body!=='female')||!Array.isArray(items))return null;
  const row=items.find(p=>p?.sku==='coveglow'||p?.sku==='pineslip')||
-  (['shoes/sneakers','shoes/runners','shoes/skate'].includes(starter?.sku)||starter?.open&&actor.open?starter:null);
+  (starter?.ink||starter?.oxford||starter?.gilded||['shoes/sneakers','shoes/runners','shoes/skate'].includes(starter?.sku)||starter?.open&&actor.open?starter:null);
  if(!row)return null;
  const sku=row.sku,female=body==='female',base=man.geometry;
  const far=!!actor.far,key=body+sku+(far?'/far':'');
- const shared=pairs.get(key)||(row.open?actor.open():build(sku,female,far));
+ const shared=pairs.get(key)||(row.open?actor.open():build(sku,female,far,row));
  pairs.set(key,shared);shared.users++;
  let mesh,fit,closed=false;
  function dispose(){
@@ -513,6 +710,11 @@ export function fitFootwear(actor,items,starter){
   // Called after the actor's bone and root transforms are current.
   function update(){
    if(closed)return;
+   if(row.glow){
+    const time=performance.now()*.001;
+    mesh.material.uniforms.glow516.value[1]=time;
+    mesh.material.uniforms.time516.value[0]=time
+   }
    inverseRoot.copy(group.matrixWorld).invert();
    for(let i=0;i<feet.length;i++){
     const f=feet[i];

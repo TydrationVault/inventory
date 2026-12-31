@@ -564,7 +564,8 @@ function thread515(a,d,near=false,jacket=false){
     }
     if(top){
      for(const x of [0,198])for(let i=0;i<4;i++)plate(x,122+i*14,58,8,i%2?3:1);
-     plate(124,0,8,220,3);plate(127,0,2,220,1);
+     if(jacket)g.drawImage(img,0,0,img.width,img.width,0,256,256,256);
+     else {plate(124,0,8,220,3);plate(127,0,2,220,1)}
      dot(159,87,20,3);rays(159,87,17,1,6);rays(159,87,7,6,6)
     }else if(legs){
      for(const x of [30,170]){
@@ -725,9 +726,12 @@ function thread515(a,d,near=false,jacket=false){
   }
   const zipper=['suit','puffer','jacket','zipup','leather','denim','flannel'].includes(d.key);
   if(zipper&&!(jacket&&d.key==='puffer')){plate(124,17,8,185,3);plate(127,17,2,185,1);for(let i=0;i<7;i++)dot(122,37+24*i,2.2,2)}
-  const x=jacket?161:zipper?153:128,r=jacket?15:zipper?21:36;
-  dot(x,90,r+2,3);dot(x,90,r,1);dot(x,90,r-2,3);draw(x,90,r/29);
-  if(zipper){plate(88,84,19,7,2);plate(88,94,19,3,1)}
+  // The Officer patch and bars are sewn immediately below the brevet
+  // pocket and clear of both folded lapels.
+  const naval=jacket&&d.id===61;
+  const x=naval?166:jacket?161:zipper?153:128,r=naval?11:jacket?15:zipper?21:36,y=naval?105:90;
+  dot(x,y,r+2,3);dot(x,y,r,1);dot(x,y,r-2,3);draw(x,y,r/29);
+  if(zipper){plate(naval?82:88,y-6,19,7,2);plate(naval?82:88,y+4,19,3,1)}
   for(const x of [38,218])draw(x,jacket?103:108,jacket?.625:.7);
  }else if(legs){
   plate(0,148,256,107,gradient(0,3,218));
@@ -2096,6 +2100,13 @@ export {aim,dress, joints, pose, rig, turn, seat, at, visibleIndices, LAYER}
 export {parse as parseSkinGLB,mul,trs,sample};
 
 // Fitted versions use the same names, UVs and original Vault art.
+export async function skirtPanel(signal){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
+ try{
+  const panel=await file('bottom/miniskirt.glb',true,1,controller.signal);
+  signal?.throwIfAborted?.();return panel
+ }finally{clearTimeout(timer)}
+}
 export async function shortsPattern728(name,signal,near=false){
  const design=atelier516.get(name);
  if(!design||design.slot!=='bottom')throw Error('Unknown shorts design');
@@ -2141,9 +2152,18 @@ function pocket737(source,design,near){
  return A
 }
 // Keep the zip shell and its original artwork together. The two
+// Keep the same prints used by the Classic shoe cards. Their highlights
+// and the animated plankton at each heel stay in the original atlas.
+export function shoeInk(source,name,near){
+ const row=piers515.get(name);
+ if(row?.slot==='shoes'&&(row.id===8||row.id===104))return thread515(source,row,near);
+ const vault=atelier516.get(name);
+ if(vault?.slot==='shoes'&&vault.id==='P130')return sew516(source,vault,near);
+ throw Error('Unknown shoe print')
+}
 // Read the same GLB, dye swatches and stamped details as the saved preview.
 export async function headPattern(key,name,near,signal){
- if(!/^(?:hat\/(?:cap|backcap|trucker|snapback|headset|fedora|cowboy|beanie)|premium\/(?:ringmaster-hat|crown-of-the-deep))$/.test(key))throw Error('Unsupported headwear');
+ if(!/^(?:hat\/(?:cap|backcap|trucker|snapback|headset|fedora|cowboy|beanie)|premium\/(?:halo-of-first-light|ringmaster-hat|crown-of-the-deep|golden-sand-crown|reef-snapback|admirals-golden-hat|frostbite-beanie))$/.test(key))throw Error('Unsupported headwear');
  const source=await file(key+'.glb',false,2,signal);
  signal?.throwIfAborted();
  if(!source.img)throw Error('Missing headwear texture '+key);
@@ -2196,7 +2216,7 @@ export function velvetPrint(source,near){
 }
 export function jacketPrint(source,name,near=false){
  const row=piers515.get(name);
- if(row?.slot!=='top'||!['jacket','leather','puffer'].includes(row.key))throw Error('Unsupported jacket design');
+ if(row?.slot!=='top'||!['jacket','leather','puffer','suit'].includes(row.key))throw Error('Unsupported jacket design');
  return thread515(source,row,near,true)
 }
 

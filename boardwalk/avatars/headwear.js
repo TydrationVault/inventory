@@ -5,6 +5,14 @@ import {fs} from './footwear-shaders.js';
 
 const stock=new Set(['headset','cap','backcap','trucker','beanie','fedora','cowboy']);
 const editions=new Map([
+ ['Reef Snapback','premium/reef-snapback'],
+ ['Frostbite Beanie','premium/frostbite-beanie'],
+ ['Golden Sand Crown','premium/golden-sand-crown'],
+ ["Admiral's Golden Hat",'premium/admirals-golden-hat'],
+ ['Coconut Cabana','hat/fedora'],
+ ['Shark Bite Snapback','hat/snapback'],
+ ['Comet Headset','hat/headset'],
+ ['Halo of First Light','premium/halo-of-first-light'],
  ['Crown of the Deep','premium/crown-of-the-deep'],
  ['Ringmaster Hat','premium/ringmaster-hat'],
  ['Neon Loop Cap','hat/snapback'],
@@ -32,16 +40,25 @@ async function original(key,stamp,near,signal){
   }
  }
 }
-function finish(T,A,key,color,stamp){
+// Vault color belongs to the selected design, never to a shared GLB.
+const rarity=new Map([
+ ["Admiral's Golden Hat",[103,2]],['Crown of the Deep',[138,3]],['Halo of First Light',[141,3]],
+ ['Comet Headset',[108,1.25]],['Neon Loop Cap',[101,.65]]
+]);
+function finish(T,A,key,color,level,dye){
  const map=new T.Texture(A.img);
  map.flipY=false;map.needsUpdate=true;map.anisotropy=4;
- const tint=vector(color),glow=new Float32Array([stamp==='Neon Loop Cap'?.65:0,0,0,0]);
- const headset=key==='hat/headset',metal=key==='premium/crown-of-the-deep';
+ const tint=vector(color),glow=new Float32Array([level,0,0,0]);
+ const headset=key==='hat/headset',metal=key==='premium/halo-of-first-light'||key==='premium/crown-of-the-deep'||key==='premium/golden-sand-crown';
  const mat=coastOutfit(metal?'head':'hat',map,metal||headset?{}:{WEAVE:1},T.DoubleSide,{
   bias:{value:0},base:{value:tint},accent:{value:tint},
   lining516:{value:vector('#ffffff')},glow516:{value:glow}
  },pose,fs);
  if(headset){mat.metalness=.22;mat.roughness=.42;mat.bumpScale=.00035}
+ if(dye){
+  mat.defines.VAULT_DYE21=1;
+  mat.uniforms.vaultDye21={value:vector(dye)}
+ }
  const compile=mat.onBeforeCompile;
  mat.onBeforeCompile=function(program,renderer){
   compile.call(this,program,renderer);
@@ -58,7 +75,7 @@ function fit(T,mesh,key,w){
   mesh.userData.earcups=true;
   mesh.scale.set(w?1.015:.761,w?.854:.734,w?1.18:.972);
   mesh.position.set(0,(w?1.523:1.635)-.081*mesh.scale.y,w?-.012:-.026)
- }else if(key==='hat/beanie'){
+ }else if(key==='hat/beanie'||key==='premium/frostbite-beanie'){
   mesh.userData.knit703=mesh.userData.lowDome=true;
   mesh.scale.set(w?.933:.76,w?.724:.72,w?.97:.839);
   mesh.rotation.x=w?-.172:-.151;
@@ -78,19 +95,43 @@ export async function savedHat(T,female,far,profile,name,signal){
  const stamp=name&&key.startsWith('hat/')?name:null;
  const source=await original(key,stamp,!far,signal),sku=name||key;
  signal?.throwIfAborted();
- return {sku,color,create(){
+ const [id,level]=rarity.get(name)||[0,0];
+ const selected=level>=2&&profile?.vaultDyes21?.['P'+id];
+ const dye=/^#[a-f0-9]{6}$/i.test(selected)?selected:null;
+ return {sku,color:dye||color,create(under){
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.BufferAttribute(source.pos,3));
   g.setAttribute('normal',new T.BufferAttribute(source.nrm,3));
   g.setAttribute('uv',new T.BufferAttribute(source.uv,2));
   g.setIndex(new T.BufferAttribute(source.idx,1));
-  const mesh=new T.Mesh(g,finish(T,source,key,color,stamp));
+  const mesh=new T.Mesh(g,finish(T,source,key,color,level,dye));
   mesh.name=mesh.userData.sku=sku;
-  fit(T,mesh,key,female);
-  if(stamp&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  if(key==='premium/halo-of-first-light'){
+   // Keep the ring in head space. Clear both the hair and the highest
+   // point of a separate saved hat without deforming the jewelry.
+   mesh.name=mesh.userData.sku='P141';
+   const scale=female?.864:.808;
+   let crown=female?1.708:1.82;
+   if(under){
+    under.updateMatrix();
+    const box=new T.Box3(),local=new T.Matrix4();
+    under.traverse(o=>{
+     if(!o.isMesh||!o.visible)return;
+     local.identity();
+     for(let p=o;p&&p!==under.parent;p=p.parent){p.updateMatrix();local.premultiply(p.matrix)}
+     if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+     box.union(o.geometry.boundingBox.clone().applyMatrix4(local))
+    });
+    crown=Math.max(crown,box.max.y)
+   }
+   g.computeBoundingBox();
+   mesh.scale.setScalar(scale);
+   mesh.position.set(0,crown+.029-scale*g.boundingBox.min.y,female?-.01:-.017)
+  }else fit(T,mesh,key,female);
+  if(level&&!far&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
    const glow=mesh.material.uniforms.glow516.value;
    mesh.userData.glow=({time=0,speed=0})=>{
-    glow[1]=time+(stamp==='Neon Loop Cap'?101:20)*.041;
+    glow[1]=time+id*.041;
     glow[2]=.62*Math.min(1,speed/5.3125)
    }
   }

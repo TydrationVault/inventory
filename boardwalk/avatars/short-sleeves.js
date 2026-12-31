@@ -11,8 +11,8 @@ function distant(g,cut){
  function slot(i){
   if(!cut){
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-   const scale=y<1.018?102:Math.abs(x)<.082&&y>1.383?99:56;
-   return (scale===102?1:scale===99?2:3)*8388608+Math.round(x*scale)+128*(Math.round(z*scale)+128*Math.round(y*scale))
+   const scale=y<1.018?102:Math.abs(x)<.093&&y>1.383?114:y<1.09||y>1.172&&Math.abs(x)<.163?56:82;
+   return (scale===102?1:scale===114?2:scale===82?4:3)*8388608+Math.round(x*scale)+128*(Math.round(z*scale)+128*Math.round(y*scale))
   }
   // Fold alternate body rows into their neighbours. Keep the original
   // neck, pocket and armhole pitch and both edges of the turned hem.
@@ -42,6 +42,13 @@ function distant(g,cut){
  function clone(a){
   const n=a.itemSize,arr=new a.array.constructor(from.length*n);
   for(let i=0;i<from.length;i++)for(let j=0;j<n;j++)arr[i*n+j]=a.array[from[i]*n+j];
+  if(!cut&&n===3){
+   const count=new Uint16Array(from.length);
+   for(let i=0;i<remap.length;i++){
+    const k=remap[i];if(k<0||p.getY(i)<1.021||from[k]===i)continue;
+    const t=1/(++count[k]+1);for(let q=0;q<3;q++)arr[3*k+q]+=t*(a.array[3*i+q]-arr[3*k+q])
+   }
+  }
   return new a.constructor(arr,n,a.normalized)
  }
  for(const [name,a]of Object.entries(g.attributes))g.setAttribute(name,clone(a));
@@ -110,9 +117,10 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
   if(!f&&y>1.505){
    const rear=soft((-z-.008)/.048);
    const limit=soft((y-1.532)/.056);
-   q.x*=1-.51*limit;
-   q.z-=.52*limit*(q.z+.038);
-   q.z+=.019*rear*soft((y-1.486)/.045)
+   q.x*=1-.39*limit;
+   q.z-=.42*limit*(q.z+.038);
+   q.y+=.034*soft((y-1.488)/.057);
+   q.z+=.010*rear*soft((y-1.486)/.045)
   }
   if(y>1.343&&y<1.494&&!f){
    const chest=soft((.111-ax)/.05)*soft((z+.031)/.048)*soft((1.486-y)/.062);
@@ -138,7 +146,8 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
    q.z-=(f?.001:.003)*fade;
    if(!f){
     const radius=q.distanceTo(center);
-    if(radius>.001)q.lerp(center,.80*fade*(1-.0195/radius))
+    const join=.0225-.009*soft((along-.013)/.031);
+    if(radius>.001)q.lerp(center,.91*fade*(1-join/radius))
    }
   }
   if(y<1.074){
@@ -169,6 +178,20 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate){
  g.setAttribute('skinIndex',new T.BufferAttribute(new Uint16Array(joints),4));
  g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
  g.setIndex(idx);g.computeVertexNormals();
+ if(!f){
+  const {position,normal}=g.attributes;
+  const radial=new T.Vector3(),n=new T.Vector3();
+  for(let i=0;i<position.count;i++){
+   if(position.getY(i)>1.165)continue;
+   const {wrist,fore}=arms[+(position.getX(i)<0)];
+   radial.fromBufferAttribute(position,i).sub(wrist);
+   const along=radial.dot(fore);
+   if(along<-.045||radial.lengthSq()>.012)continue;
+   radial.addScaledVector(fore,-along).normalize();
+   n.fromBufferAttribute(normal,i).lerp(radial,.96*soft((along+.045)/.035)).normalize();
+   normal.setXYZ(i,n.x,n.y,n.z)
+  }
+ }
  if(far)distant(g,null);
  return g
 }
