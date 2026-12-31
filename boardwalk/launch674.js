@@ -32,16 +32,16 @@ export function launcher674(opts){
   if(globalThis.BWActivities?.deny('launch',notice))return true;
   if(seq){notice('The compass is closing. Try again in a moment.');return true}
   const node=document.createElement('div');node.className='rent673';
-  node.innerHTML='<div class="price">Compass catapult · 50 · Day pass first</div><div>Walk to the compass automatically, launch above the pier and steer your glider back down. The glider opens and lands for you.</div><button class="gold" data-primary654>Catapult Me (50 Tickets)</button><button>Cancel</button>';
+  node.innerHTML='<div class="price">Compass catapult · 50 · Day pass first</div><div>Walk to the compass automatically, launch above the pier and steer your glider back down. The glider opens and lands for you.</div><button class="gold" data-primary654>Pay 50 Tickets · Launch</button><button>Cancel</button>';
   const win=openWin({node,title:'Pier catapult'});if(!win)return false;
   const [yes,no]=node.querySelectorAll('button');
   yes.onclick=async()=>{
    if(!node.isConnected||yes.disabled)return;
-   yes.disabled=true;win.close();
-   if(seq||!near())return notice('Return to the red switch when the compass is clear.');
    if(globalThis.BWActivities?.deny('launch',notice))return;
-   if(!await window.bwFare38('launch',50,'Compass catapult',notice))return;
-   if(signal.aborted||seq||!near())return;
+   const valid=()=>node.isConnected&&!signal.aborted&&!seq&&!busy()&&atLaunchPost(m);
+   if(!await window.bwFare38('launch',50,'Compass catapult',notice,{button:yes,valid})||!valid())return;
+   win.close();
+   if(!near())return notice('Return to the red switch when the compass is clear.');
    pending=Date.now();lock(true);
    if(!packet('buy')){pending=0;lock(false);notice('Reconnect to use the catapult.')}
   };

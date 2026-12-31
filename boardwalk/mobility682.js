@@ -101,7 +101,7 @@ export function mobility682(o){
  `;
  hud.className='mob682';hud.hidden=true;root.append(style,hud);
  const packet=(op,extra={})=>send({t:'mobility682',op,...extra});
- async function request(op,extra){
+ async function request(op,extra,fare){
   if(pending)return;
   const kind=op==='start'?extra.kind:op==='extend'?own()?.kind:
    op==='board'&&extra.owner!==meId?rides.get(extra.owner)?.kind:
@@ -109,22 +109,34 @@ export function mobility682(o){
   if(kind&&globalThis.BWActivities?.deny(kind,notice))return;
   if(op==='start'||op==='extend'){
    const fee=kind==='bike'?25:100;
-   if(!kind||!await window.bwFare38(kind+(op==='extend'?'_extend':''),fee,kind==='bike'?'E-bike':'Cruiser',notice))return;
-   if(signal.aborted||pending||op==='extend'&&kind!==own()?.kind)return
+   const valid=()=>!signal.aborted&&!pending&&fare.button.isConnected&&
+    (op==='extend'?kind===own()?.kind&&own().until-Date.now()<=60000:!own());
+   if(!kind||!fare||!await window.bwFare38(kind+(op==='extend'?'_extend':''),fee,kind==='bike'?'E-bike':'Cruiser',notice,{...fare,valid})||!valid())return;
+   fare.close()
   }
   pending=op;wait=Date.now()+14500;
   if(!packet(op,extra)){pending='';notice('Reconnect to the Boardwalk to continue.');sync=0}
  }
- function choose(title,details,actions){
+ function choose(title,details,actions,base=0){
   const panel=document.createElement('div');panel.className='rent673 mobPick682';
   for(const [i,text] of details.entries()){const p=document.createElement('div');p.textContent=text;if(!i)p.className='price';panel.append(p)}
   const win=openWin({title,node:panel});if(!win)return false;
+  const priced=[];let price=base;
+  function changed(total){
+   price=total;
+   panel.firstElementChild.textContent=details[0]+(price>base?' · '+(price-base)+' due · '+price+' total':'');
+   for(const [b,label] of priced)b.textContent=label+' · Pay '+price+' Tickets'
+  }
   [...actions,['Cancel',()=>{}]].forEach(([label,fn],i)=>{
    const b=document.createElement('button');b.textContent=label;
    if(!i){b.className='gold';b.setAttribute('data-primary654','')}
-   b.onclick=()=>{if(panel.isConnected&&!b.disabled){b.disabled=true;win.close();fn()}};
+   if(base&&i<actions.length){
+    priced.push([b,label]);
+    b.onclick=()=>{if(panel.isConnected&&!b.disabled)fn({price,button:b,changed,close:win.close})}
+   }else b.onclick=()=>{if(panel.isConnected&&!b.disabled){b.disabled=true;win.close();fn()}};
    panel.append(b)
   });
+  if(base)changed(base);
   return true
  }
  function rent(kind){
@@ -136,9 +148,9 @@ export function mobility682(o){
     'Take the helm and bring up to three passengers for free. Stop to walk around, swim or pick up friends. Everyone returns to the marina when the rental ends.',
     'Extend for '+fee+' tickets per 5 minutes. You decide each time.'
   ],bike?[
-   ['Two seats · 25 tickets',()=>request('start',{kind,duo:true})],
-   ['Ride solo · 25 tickets',()=>request('start',{kind,duo:false})]
-  ]:[['Board for 100 tickets',()=>request('start',{kind})]])
+   ['Two seats',fare=>request('start',{kind,duo:true},fare)],
+   ['Ride solo',fare=>request('start',{kind,duo:false},fare)]
+  ]:[['Board',fare=>request('start',{kind},fare)]],fee)
  }
  function find(){
   if(on()||falls.has(meId)||pending||!o.outside())return null;
@@ -225,7 +237,7 @@ export function mobility682(o){
   }
   if(action==='sit')return request('sit',{seat:s.owner===meId?0:spare(s)[0]});
   if(action==='extend'&&globalThis.BWActivities?.deny(s.kind,notice))return;
-  if(action==='extend')return choose('Extend rental',['5 more minutes · '+(s.kind==='bike'?25:100)+' tickets','Unused time carries over.'],[['Pay and extend',()=>request('extend')]]);
+  if(action==='extend')return choose('Extend rental',['5 more minutes · '+(s.kind==='bike'?25:100)+' tickets','Unused time carries over.'],[['Extend',fare=>request('extend',null,fare)]],s.kind==='bike'?25:100);
   if(action==='end'&&s.kind==='boat')return choose('Return boat?',['End this cruise','Everyone on board will return to the marina.'],[['Return boat',()=>request('end')]]);
   request(action)
  }

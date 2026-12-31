@@ -32,7 +32,7 @@ function panel(root,signal){
  .tr6812 .title:before,.tr6812 .title:after{content:"";flex:1;height:5px;transform:skew(-19deg);background:linear-gradient(90deg,transparent,#15acff);box-shadow:0 6px #126ab5}
  .tr6812 .title:after{background:linear-gradient(90deg,#fd3e57,transparent);box-shadow:0 6px #be203d}
  .tr6812 h2.title{font-size:clamp(25px,7.4vw,38px);letter-spacing:-1.4px;text-shadow:0 3px #155da9,0 0 18px #168dffaa}
- .tr6812 .tier,.tr6812 .columns{display:grid;grid-template-columns:1fr 1fr .66fr 1.3fr;box-sizing:border-box;align-items:center;text-align:left;width:100%;margin:7px 0;gap:4px;font-variant-numeric:tabular-nums;padding:12px 14px;line-height:1.2}
+ .tr6812 .tier,.tr6812 .columns{display:grid;grid-template-columns:1.35fr .84fr .87fr 1.05fr;box-sizing:border-box;align-items:center;text-align:left;width:100%;margin:7px 0;gap:4px;font-variant-numeric:tabular-nums;padding:12px 14px;line-height:1.2}
  .tr6812 .tier{font-size:15px;min-height:49px;border-radius:12px}
  .tr6812 .tier span:last-child,.tr6812 .columns span:last-child{text-align:right}
  .tr6812 .columns{font-size:12px;padding-top:3px;padding-bottom:1px;color:#95edff}
@@ -45,6 +45,10 @@ function panel(root,signal){
  .tr6812 .key{padding:2px 6px;color:#fff;background:#103057;border-radius:5px}
  .tr6812 .fare38 button{flex:1 1 25%;padding:6px 4px}.tr6812 .fare38 button[disabled]{opacity:.5;cursor:not-allowed}.tr6812 .fare38 button[aria-pressed=true]{color:#082637;background:#81eee0}
  .tr6812 .row{display:flex;gap:8px;margin-top:12px}
+ .tr6812 .row[hidden]{display:none!important}
+ .tr6812 .daily31{color:#d7f6ff;font-size:14px;line-height:1.35}
+ .tr6812 .row button{min-width:0;white-space:normal;overflow-wrap:normal}
+ @media(max-width:420px){.tr6812 .row:not(.fare38){display:grid;grid-template-columns:1fr 1fr}.tr6812 .row .hot{grid-column:1/-1;grid-row:1}}
  .tr6812 .hot{flex:1}
  .tr6812 aside{position:absolute;top:calc(65px + env(safe-area-inset-top));display:flex;align-items:center;text-align:left;gap:13px;max-width:95%;padding:7px 8px 7px 16px;border-radius:17px}
  .tr6812 aside strong{font-size:21px;color:#ffdb75;font-variant-numeric:tabular-nums}
@@ -58,6 +62,24 @@ function panel(root,signal){
  @media(max-width:359px){.tr6812 section{padding:13px 8px}.tr6812 .columns,.tr6812 .tier{padding-inline:6px}.tr6812 .tier{font-size:11px}.tr6812 .row button{font-size:12px}}
  `;
  style.textContent+=`
+ @media(max-width:440px){
+  .tr6812 .columns,.tr6812 .tier{grid-template-columns:1.52fr .87fr .94fr .97fr}
+  .tr6812 .tier span:first-child,.tr6812 .tier em{white-space:nowrap}
+  .tr6812 .row button{padding-inline:6px}
+ }
+ @media(max-height:710px) and (max-width:440px){
+  .tr6812.dialog{padding:5px}
+  .tr6812 section{padding:8px}
+  .tr6812 .tier,.tr6812 .row button{padding-block:4px;min-height:44px}
+  .tr6812 .tier,.tr6812 .columns,.tr6812 p,.tr6812 .reward,.tr6812 .row{margin-block:4px;line-height:1.16}
+  .tr6812 .row{gap:4px}
+  .tr6812 .title{margin:0}
+ }
+ @media(max-height:650px) and (max-width:440px){
+  .tr6812 .row:not(.fare38){grid-template-columns:.72fr 1fr 1.42fr}
+  .tr6812 .row:not(.fare38) .hot{grid-area:auto}
+  .tr6812 .row:not(.fare38) button{padding-inline:3px}
+ }
  .tr6812 .key:empty{display:none}
  .tr6812 .row .times{background:#123d5f;color:#9df3ff}
  .tr6812 button[data-hint]:before{content:attr(data-hint);margin-right:.4em;font-weight:800}
@@ -192,20 +214,31 @@ export function tidalRush(o){
  let entry38='rush',sponsored46=false;
  const trial46=()=>sponsored46&&tier===0;
  const available38=()=>Number(globalThis.BWPass38?.value?.()?.available)||0;
- const enabled38=kind=>kind==='rush'?(trial46()||available38()>=FEES[tier]):kind==='rush_win'&&left31!=null&&left31>=0;
+ const fares714=FEES.slice();
+ // The room may still be reserving an entry when its local request times out.
+ const cancelled714=new Set();
+ function cancelEntry714(run){
+  if(!run)return;
+  cancelled714.add(run);
+  if(cancelled714.size>8)cancelled714.delete(cancelled714.values().next().value);
+  send({t:'tidal6812',op:'quit',id:run})
+ }
+ const enabled38=kind=>kind==='rush'?(trial46()||available38()>=fares714[tier]):kind==='rush_win';
  const prize39=()=>left31!=null&&left31>=REWARDS[tier];
  function daily31(){
-  if(entry38==='rush'&&trial46())return 'No charge · Finish for 300 Tickets and a Collectible Vault. Unranked trial.';
-  const amount=available38();
-  return 'Pass '+amount.toLocaleString('en-US')+' · '+(left31==null?'Checking prizes…':left31<0?'Ticket check unavailable.':left31+' Tickets left to win today')+
-   (entry38==='rush'?' · Pass run. No Ticket prize.':left31==null||left31<0?'':prize39()?' · Ticket race.':' · Daily allowance too low for the prize. This timed run pays no Tickets.')
+  if(entry38==='rush')return trial46()?'Free trial. Finish for 300 Tickets and a Collectible Vault.':'Day Pass runs count for times only.';
+  if(left31==null)return 'Checking today’s prizes…';
+  if(left31<0)return 'Prize information unavailable. The daily limit still applies.';
+  if(!left31)return 'You’ve won today’s max. This run is for fun and times.';
+  return 'You can win '+left31+' more '+(left31===1?'Ticket':'Tickets')+' today.'+
+   (prize39()?'':' This run is for fun and times.')
  }
  function askDaily31(){
   const request=++query39;
   left31=null;fee31();
   Promise.resolve(globalThis.bwRushLeft31?.()).then(n=>{
    if(query39!==request||state!=='select'||signal.aborted)return;
-   if(!Number.isInteger(n))throw Error('No balance');
+   if(!Number.isInteger(n)||n<0)throw Error('No balance');
    left31=n;fee31()
   }).catch(()=>{
    if(query39!==request||state!=='select'||signal.aborted)return;
@@ -214,23 +247,31 @@ export function tidalRush(o){
  }
  function fee31(){
   if(entry38==='rush'&&!enabled38('rush'))entry38='rush_win';
+  const methods=el.querySelector('.fare38');
+  methods.hidden=!trial46()&&available38()<=0;
   for(const k of modes38){
-   const b=el.querySelector('[data-do='+k+']');b.disabled=!enabled38(k);
-   b.classList.toggle('picked',entry38===k);b.setAttribute('aria-pressed',String(entry38===k));
+   const b=el.querySelector('[data-do='+k+']');b.disabled=quoting38||!enabled38(k);
+   b.classList.toggle('picked',entry38===k);b.setAttribute('aria-pressed',String(entry38===k))
   }
-  const buy=el.querySelector('[data-do=buy]');
-  buy.disabled=entry38==='rush_win'&&left31==null;
-  el.querySelector('[data-do=rush]').textContent=trial46()?'Quest trial':'Day pass';
-  buy.textContent=entry38==='rush'?(trial46()?'Start quest trial':'Use '+FEES[tier]+' pass'):left31==null?'Checking…':left31<0?'Retry':'Pay '+FEES[tier]+' Tickets';
-  el.querySelector('[data-do=rush_win]').textContent=left31!=null&&left31>=0&&!prize39()?'Timed run · Tickets':'Ticket race';
-  el.querySelector('.daily31').textContent=daily31();
+  const buy=el.querySelector('[data-do=buy]'),price=fares714[tier];
+  buy.disabled=quoting38;
+  buy.setAttribute('aria-busy',String(quoting38));
+  el.querySelector('[data-do=rush]').textContent=trial46()?'Quest trial':'Day Pass';
+  buy.textContent=quoting38?'Checking entry…':entry38==='rush'?(trial46()?'Start quest trial':'Use '+price+' Pass credits'):'Pay '+price+' Tickets';
+  el.querySelector('[data-do=rush_win]').textContent='Tickets';
+  el.querySelectorAll('.tier').forEach((b,i)=>{
+   b.disabled=quoting38;
+   b.children[1].textContent=fares714[i];
+   b.lastElementChild.textContent=(left31>=0&&left31!=null&&left31<REWARDS[i]||entry38==='rush'&&i===tier)?'—':String(REWARDS[i])
+  });
+  el.querySelector('.daily31').textContent=daily31()
  }
  function choose(){
   const title='Choose TYDAL RUSH difficulty';
-  set('select','<section role="dialog" aria-label="'+title+'"><h2 class="title">TYDAL RUSH</h2><p>Follow the gold targets in order and reach the checkered tiles. One splash ends your run.</p>'+
-   '<div class="columns"><span>Difficulty</span><span>Fare</span><span>Timer</span><span>Ticket prize</span></div>'+
+  set('select','<section role="dialog" aria-label="'+title+'"><h2 class="title">TYDAL RUSH</h2><p>Follow the gold targets. Stay dry.</p>'+
+   '<div class="columns"><span>Difficulty</span><span>Entry</span><span>Timer</span><span>Ticket prize</span></div>'+
    modes.map((mode,i)=>'<button class="tier '+(tier===i?'picked':'')+'" aria-pressed="'+(tier===i)+'" data-do="'+i+'"><span>'+mode+'</span><span>'+FEES[i]+'</span><em>'+clock(LIMITS[i])+'</em><span>'+REWARDS[i]+' tickets'+'</span></button>').join('')+
-   '<p class="reward"><strong>Extreme exclusive</strong> · Tydal Sovereign Crown &amp; Cape</p>'+
+   '<p class="reward"><strong>Extreme</strong> · Tydal Sovereign Crown &amp; Cape</p>'+
    '<div class="row fare38"><button data-do="rush">Day pass</button><button data-do="rush_win">Ticket race</button></div>'+
    '<p class="daily31" role="status">'+daily31()+'</p>'+
    '<div class="row"><button data-do="close">Back</button><button class="times" data-do="times">Fastest Times</button><button class="hot" data-do="buy">Enter</button></div></section>',true);
@@ -239,13 +280,18 @@ export function tidalRush(o){
  function ask(){
   if(busy()||!valid())return false;
   if(globalThis.BWActivities?.deny('tidal',notice))return true;
+  // A revised quote applies only to the open menu.
+  fares714.splice(0,fares714.length,...FEES);
   sponsored46=!!globalThis.BWAdventure46?.trial(2);
   if(sponsored46)tier=0;
   lock(true);sound.warm();left31=null;entry38=enabled38('rush')?'rush':'rush_win';choose();askDaily31();return true
  }
  function action(k){return enter(k).catch(interrupt)}
  async function enter(k){
-  if(quoting38)return;
+  if(quoting38){
+   if(k==='close'&&state==='select')clear();
+   return
+  }
   if(k==='ask')return ask();
   if(state==='ranks'){
    if(k==='close'){choose();askDaily31();return}
@@ -259,21 +305,37 @@ export function tidalRush(o){
    if(modes38.includes(k)&&enabled38(k)){entry38=k;return fee31()}
    if(k==='buy'){
     if(globalThis.BWActivities?.deny('tidal',notice))return clear();
-    if(entry38==='rush_win'&&left31===-1)return askDaily31();
     if(!enabled38(entry38)){fee31();return}
-    const kind=entry38==='rush_win'&&!prize39()?'rush_ride':entry38;
-    const section=el.querySelector('section');
-    quoting38=true;
+    // One visible Pay action owns both the reservation and start. A
+    // promise from an old dialog cannot start or change a later entry.
+    const section=el.querySelector('section'),selected=tier,method=entry38,price=fares714[tier];
+    const kind=method==='rush_win'&&left31!=null&&left31>=0&&!prize39()?'rush_ride':method;
+    const valid=()=>!signal.aborted&&state==='select'&&section===el.querySelector('section')&&
+      selected===tier&&method===entry38&&fares714[selected]===price;
+    const changed=fee=>{
+     if(valid()&&Number.isSafeInteger(fee)&&fee>0&&fee!==price){
+      fares714[selected]=fee;
+      notice('Entry price updated. Check the new price before paying.')
+     }
+    };
+    quoting38=true;fee31();
     try{
      if(kind==='rush'&&trial46()){
       if(!await window.BWAdventure46?.fare(2,notice))return
-     }else if(!await window.bwFare38(kind,FEES[tier],'Tydal Rush · '+modes[tier]+(kind==='rush_ride'?' · No Ticket prize':''),notice)){askDaily31();return}
-    }finally{quoting38=false}
-    if(signal.aborted||state!=='select'||section!==el.querySelector('section'))return;
+     }else if(!await window.bwFare38(kind,price,'TYDAL RUSH · '+modes[selected],notice,
+      {method:kind==='rush'?'pass':'tickets',valid,changed})){
+      if(valid())askDaily31();
+      return
+     }
+    }finally{
+     quoting38=false;
+     if(!signal.aborted&&state==='select')fee31()
+    }
+    if(!valid())return;
     id=crypto.randomUUID();
     expire=performance.now()+16500;
     set('pending','<section><b>TYDAL RUSH</b><p>Checking your entry…</p></section>',true);
-    if(!send({t:'tidal6812',op:'start',id,tier,course:6828,fee:FEES[tier]}))back('Reconnect before entering TYDAL RUSH.')
+    if(!send({t:'tidal6812',op:'start',id,tier,course:6828,fee:price}))back('Reconnect before entering TYDAL RUSH.')
    }
   }else if(state==='run'&&k==='quit'){
    send({t:'tidal6812',op:'quit',id});back('Run ended. Choose a new entry to race again.')
@@ -281,7 +343,7 @@ export function tidalRush(o){
  }
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.preventDefault();e.stopPropagation();action(b.dataset.do)}},{signal});
  function nav(code){
-  if(quoting38)return;
+  if(quoting38)return code==='exit'?action('close'):undefined;
   if(state==='ranks'){
    if(code==='up'||code==='down'){
     el.querySelector('section')?.scrollBy({top:code==='up'?-128:128,behavior:'smooth'});return
@@ -289,10 +351,10 @@ export function tidalRush(o){
    return action(code==='go'||code==='exit'?'close':code==='left'?'prev':'next')
   }
   if(state==='select'&&(code==='left'||code==='right')){
-   const options=modes38.filter(enabled38).concat('times');
-   const current=el.querySelector('[data-do=times]')===document.activeElement?'times':entry38;
+   const options=el.querySelector('.fare38').hidden?['buy','times']:modes38.filter(enabled38).concat('times');
+   const current=el.querySelector('[data-do=times]')===document.activeElement?'times':options.includes(entry38)?entry38:'buy';
    const next=options[(options.indexOf(current)+(code==='left'?-1:1)+options.length)%options.length];
-   if(next!=='times'){entry38=next;fee31()}
+   if(modes38.includes(next)){entry38=next;fee31()}
    el.querySelector('[data-do='+next+']')?.focus();return
   }
   if(state==='won'){
@@ -303,7 +365,10 @@ export function tidalRush(o){
   }
   if(state==='select'){
    if(code==='up'||code==='down'){tier=(tier+(code==='up'?3:1))%4;if(trial46())entry38='rush';choose()}
-   if(code==='go')action(el.querySelector('[data-do=times]')===document.activeElement?'times':'buy');
+   if(code==='go'){
+    const focused=el.contains(document.activeElement)&&document.activeElement?.dataset?.do;
+    action(focused==='times'||focused==='close'?focused:'buy')
+   }
    if(code==='exit')action('close')
   }else if(state==='submerged'&&code==='go')action('respawn');
   
@@ -314,7 +379,11 @@ export function tidalRush(o){
   const key=({ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'go',KeyR:'go',KeyQ:'exit'})[e.code];
   if(!key||state==='run'&&key!=='exit'||e.code==='KeyR'&&state!=='submerged')return;
   if(e.target.closest?.('input,textarea,[contenteditable=true]'))return;
-  if(e.code==='Enter'&&e.target.closest?.('.tr6812 button'))return;
+  if(e.code==='Enter'&&e.target.closest?.('.tr6812 button')){
+   const k=e.target.dataset.do;
+   // Tab users can select a different fare or tier before pressing Pay.
+   if(state!=='select'||modes38.includes(k)&&entry38!==k||/^[0-3]$/.test(k)&&tier!==+k)return
+  }
   e.preventDefault();e.stopImmediatePropagation();nav(key)
  },{signal,capture:true});
  function receive(msg){
@@ -327,6 +396,11 @@ export function tidalRush(o){
   if(op==='leave'){remote.delete(msg.who);return}
   if(['paid31','start','win','error','timeout'].includes(op))window.BWPass38?.refresh?.();
   if(op==='paid31'){left31=null;return notice(String(msg.message||'Your TYDAL RUSH win is in.'))}
+  if(cancelled714.has(msg.id)){
+   if(op==='start')send({t:'tidal6812',op:'quit',id:msg.id});
+   if(op==='start'||op==='error'||op==='timeout')cancelled714.delete(msg.id);
+   return
+  }
   if(!id||msg.id!==id)return;
   if(op==='error'||op==='timeout')return back(msg.message||'Time’s up. Choose a difficulty to try again.');
   if(op==='out'){
@@ -334,7 +408,7 @@ export function tidalRush(o){
    return
   }
   if(op==='start'&&state==='pending'){
-   if(msg.tier!==tier||msg.fee!==FEES[tier]||msg.limit!==LIMITS[tier]||!(msg.ascent>0)||!Number.isSafeInteger(msg.seed)){
+   if(msg.tier!==tier||msg.fee!==fares714[tier]||msg.limit!==LIMITS[tier]||!(msg.ascent>0)||!Number.isSafeInteger(msg.seed)){
     send({t:'tidal6812',op:'quit',id});return back('Course updated. Refresh before entering TYDAL RUSH.')
    }
    r=createRunner(tier);seed=msg.seed;limit=LIMITS[tier];
@@ -491,7 +565,12 @@ export function tidalRush(o){
    const on=valid();
    if(on!==near){near=on;set('',near?'<button class="go" data-do="ask"><span class="key"></span> Enter Tydal Rush</button>':'')}
   }else if(expire&&now>=expire){
-   if(state==='won')endScene(false);
+   if(state==='pending'){
+    // A late approval is cancelled under the same request. The room
+    // resolves an unused paid entry exactly once.
+    cancelEntry714(id);
+    back('Your run didn’t start. Checking the entry with the server.')
+   }else if(state==='won')endScene(false);
    else if(state==='fade'){
     const curtain=veil;veil=null;
     back();
@@ -604,7 +683,7 @@ export function tidalRush(o){
   const prior=state,runId=id,entered=!!r,local=!!prior;
   safely(()=>o.onFault?.('rush',error,prior||'observer'));
   if(runId&&['pending','ladder','run'].includes(prior))
-   safely(()=>send({t:'tidal6812',op:'quit',id:runId}));
+   safely(()=>prior==='pending'?cancelEntry714(runId):send({t:'tidal6812',op:'quit',id:runId}));
   if(!local){remote.clear();safely(()=>art.stop());return}
   // Release the locks even if a faulty sound, pose or ceremony cannot stop.
   safely(restore);restoreList.length=0;

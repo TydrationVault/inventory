@@ -394,9 +394,8 @@ export function waterSports673(opts){
   no.onclick=()=>win.close();
   yes.onclick=()=>{
    if(performance.now()<safe||!panel.isConnected||yes.disabled)return;
-   yes.disabled=true;win.close();
-   if(!ready()||!invitable().some(a=>a.id===guest)){notice('Your friend is no longer available.');return}
-   start(side,guest,'gift')
+   if(!invitable().some(a=>a.id===guest)){notice('Your friend is no longer available.');return}
+   start(side,guest,'gift',false,{button:yes,close:win.close,valid:()=>panel.isConnected&&invitable().some(a=>a.id===guest)})
   };
   return true
  }
@@ -445,10 +444,8 @@ export function waterSports673(opts){
   yes.onclick=async()=>{
    if(invitation!==req||performance.now()<safeAt||host||yes.disabled)return;
    if(split){
-    yes.disabled=true;
-    const approved=await window.bwFare38(side===3?'tube_split':'parasail_split',fee,label(side)+' share',notice);
-    if(invitation!==req||signal.aborted)return;
-    if(!approved){yes.disabled=false;return}
+    const valid=()=>invitation===req&&!signal.aborted&&Date.now()<req.until;
+    if(!await window.bwFare38(side===3?'tube_split':'parasail_split',fee,label(side)+' share',notice,{button:yes,valid})||!valid())return
    }
    if(closed(side))return clearOffer(true);
    if(Date.now()>=req.until||side===0&&Date.now()<coastUntil)return clearOffer(true);
@@ -461,7 +458,7 @@ export function waterSports673(opts){
   req.win=openWin({title:side===3?'InnerTube for two':'Tandem parasailing',node:panel,onClose:()=>{if(invitation===req)clearOffer(true)}});
   if(!req.win)clearOffer(true)
  }
- async function start(side,guest=null,pay=null,trial46=false){
+ async function start(side,guest=null,pay=null,trial46=false,fare=null){
   if(guest&&pay!=='split'&&pay!=='gift')return;
   if(pending!=null||active())return;
   // A synced turn may already be paid. Rejoin it even after closing.
@@ -471,11 +468,15 @@ export function waterSports673(opts){
   if(!(current?.id===meId&&current.until>Date.now())){
    const split=guest&&pay==='split',fee=isTour(side)?price(side)/(split?2:1):10;
    const kind=(side===3?'tube':side===0?'parasail':'cannon')+(split?'_split':'');
+   const valid=()=>!signal.aborted&&pending==null&&!active()&&fare?.valid();
+   if(!valid())return;
    if(trial46){
     if(side!==0||guest||!await window.BWAdventure46?.fare(3,notice))return
-   }else if(!await window.bwFare38(kind,fee,(isTour(side)?label(side):'Water cannon')+(split?' share':''),notice))return;
-   if(signal.aborted||pending!=null||active()||!ready())return
-  }
+   }else if(!await window.bwFare38(kind,fee,(isTour(side)?label(side):'Water cannon')+(split?' share':''),notice,{button:fare.button,valid}))return;
+   if(!valid())return;
+   fare.close();
+   if(!ready())return
+  }else fare?.close();
   pending=side;pendingAt=Date.now();
   if(guest){
    const fee=pay==='split'?price(side)/2:price(side);
@@ -496,11 +497,11 @@ export function waterSports673(opts){
   }
   if(closed(side))return true;
   const panel=document.createElement('div');panel.className='rent673';
-  panel.innerHTML='<div class="price">10 · Day pass first · 6 bursts · 30 seconds</div><div>Turn a full circle and spray up to 55 m. Mini-games and quest conversations are protected. A hit gives 30 seconds of immunity.</div><div>One turn per minute. Wait 20 seconds after firing to parasail.</div><button class="gold" data-primary654>Start for 10 tickets</button><button>Cancel</button>';
+  panel.innerHTML='<div class="price">10 · Day pass first · 6 bursts · 30 seconds</div><div>Turn a full circle and spray up to 55 m. Mini-games and quest conversations are protected. A hit gives 30 seconds of immunity.</div><div>One turn per minute. Wait 20 seconds after firing to parasail.</div><button class="gold" data-primary654>Pay 10 Tickets · Start</button><button>Cancel</button>';
   const win=openWin({title:'Water cannon',node:panel});
   if(!win)return false;
   const [yes,no]=panel.querySelectorAll('button');
-  yes.onclick=()=>{if(!panel.isConnected||yes.disabled)return;yes.disabled=true;win.close();start(side)};
+  yes.onclick=()=>{if(!panel.isConnected||yes.disabled)return;start(side,null,null,false,{button:yes,close:win.close,valid:()=>panel.isConnected})};
   no.onclick=()=>win.close();
   return true
  }
@@ -829,5 +830,5 @@ export function waterSports673(opts){
  }
  function restore(){while(undo.length)undo.pop()()}
  on(signal,'abort',()=>{if(local===0)audio.tour674?.(false,0);if(local===3)audio.tube675?.(false,0);restore();div.remove();style.remove()});
- return {update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay)=>isTour(side)&&start(side,guest,pay),parasailing:()=>local===0,bookTour:(side=0,trial46=false)=>isTour(side)&&start(side,null,null,trial46),busy:()=>pending!=null||active()}
+ return {update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay,fare)=>isTour(side)&&start(side,guest,pay,false,fare),parasailing:()=>local===0,bookTour:(side=0,trial46=false,fare)=>isTour(side)&&start(side,null,null,trial46,fare),busy:()=>pending!=null||active()}
 }
