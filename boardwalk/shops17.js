@@ -269,26 +269,57 @@ export function shops17(o){
   }catch{nextInbox=clock+45}
   finally{checking=false}
  }
- const recheck=()=>{nextInbox=0};
+ // The room accepts one appearance hint per 550 ms. Always deliver the
+ // last saved change in a burst. Only the list RPC supplies inventory.
+ let after723=0,timer723=0,offline723=false;
+ function announce723(){
+  if(signal.aborted||timer723)return;
+  const wait=after723-performance.now();
+  if(wait>0){timer723=setTimeout(()=>{timer723=0;announce723()},wait);return}
+  after723=performance.now()+850;
+  offline723=send({t:'shop17',op:'look'})===false
+ }
+ signal.addEventListener('abort',()=>clearTimeout(timer723),{once:true});
+ const recheck=()=>{
+  if(signal.aborted)return;
+  nextInbox=0;
+  // A reconnect may keep the same peer objects while missing room events.
+  for(const id of [meId,...others.keys()]){invalid(id);pending.add(id)}
+  refresh=0;
+  if(offline723)announce723()
+ };
  window.addEventListener('online',recheck,{signal});
  window.addEventListener('pageshow',recheck,{signal});
- const redraw41=new Set();
+ const redraw41=new Set(),shown723=new Map();
  const expired=row=>row.until&&row.until<=Date.now();
  const rows=id=>(data.get(id)||empty).filter(r=>!expired(r));
- const gear=id=>data.get(id)?.filter(r=>r.worn&&!expired(r))||empty;
- function apply(id,list){
-  const look=shop=>gear(id).filter(r=>r.shop===shop).map(r=>rowKey(r)+':'+r.color).sort().join('|');
-  const before=look('city'),paws=look('paws');
+ const owner723=id=>id===meId?player:others.get(id);
+ const gear=id=>shown723.get(id)?.owner===owner723(id)?data.get(id)?.filter(r=>r.worn&&!expired(r))||empty:empty;
+ function apply(id,list,changed=false){
   const next=list.filter(v=>v.uid===id&&Object.hasOwn(entry,v.sku)&&/^#[a-f0-9]{6}$/i.test(v.color)).map(v=>({...entry[v.sku],...v,original44:v.color.toLowerCase(),color:valid44(v.dye44)?v.dye44:v.color.toLowerCase()}));
   if(id===meId)for(const row of next)if(read39.has(stamp39(row)))row.unread=false;
   data.set(id,next);
+  syncLook723(id,next,changed);
+  if(id===meId)feedback.update(next);
+  if(id===meId)document.dispatchEvent(new CustomEvent('bw:store24'))
+ }
+ function syncLook723(id,next,changed=false){
+  // Compare what was actually displayed. An expired rental is already
+  // absent from gear(id) when the removal frame is due.
+  const prior=shown723.get(id),owner=owner723(id);
+  const worn=next.filter(r=>r.worn&&!expired(r));
+  const look=shop=>worn.filter(r=>r.shop===shop).map(r=>rowKey(r)+':'+r.color).sort().join('|');
+  const city=look('city'),paws=look('paws');
+  const until=worn.reduce((t,r)=>Math.min(t,r.until||Infinity),Infinity);
+  shown723.set(id,{owner,city,paws,until});
+  const before=prior?.owner===owner?prior.city:'',dogs=prior?.owner===owner?prior.paws:'';
+  if(id===meId&&(changed||prior)&&(before!==city||dogs!==paws))announce723();
   // A pitched tent is owned but never worn. Also verify it after a resale.
   const camp=id===meId&&o.town?.dogs?.tent41;
-  if(paws!==look('paws')||camp&&!next.some(r=>same44(r,camp)&&r.color===camp.color))o.town?.dogs?.gear20?.(id);
-  if(id===meId)feedback.update(next);
+  if(dogs!==paws||camp&&!next.some(r=>same44(r,camp)&&r.color===camp.color))o.town?.dogs?.gear20?.(id);
   // Paint the confirmed receipt before building a potentially expensive rig.
   // Merge simultaneous wardrobe changes and ignore unrelated badge updates.
-  if(before!==look('city')&&!redraw41.has(id)){
+  if(before!==city&&!redraw41.has(id)){
    redraw41.add(id);
    requestAnimationFrame(()=>setTimeout(()=>{
     redraw41.delete(id);
@@ -297,19 +328,18 @@ export function shops17(o){
     if(actor)attach(actor,{}).catch(()=>{})
    },0))
   }
-  if(id===meId)document.dispatchEvent(new CustomEvent('bw:store24'))
  }
  const invalid=id=>revision.set(id,(revision.get(id)||0)+1);
  async function load(ids){
   ids=ids.filter(id=>id&&id.length===36&&(!loading.has(id)));
   if(!ids.length)return;
-  const versions=ids.map(id=>revision.get(id)||0);
+  const versions=ids.map(id=>revision.get(id)||0),owners=ids.map(owner723);
   ids.forEach(id=>loading.add(id));
   try{
    const {data:result,error}=await rpc('bw_shop17_list',{p_people:ids});
    if(signal.aborted||error||!Array.isArray(result))return;
    ids.forEach((id,i)=>{
-    if((revision.get(id)||0)!==versions[i]||id!==meId&&!others.has(id))return;
+    if((revision.get(id)||0)!==versions[i]||!owners[i]||owner723(id)!==owners[i])return;
     pending.delete(id);apply(id,result);
 
    })
@@ -338,7 +368,7 @@ export function shops17(o){
   const {data:d,error}=await rpc('bw_shop17_wear',{p_sku:row.sku,p_color:origin44(row),p_on:on});
   if(error||!d?.ok||!Array.isArray(d.items))throw Error(d?.message||d?.reason||'Could not save that change.');
   if(signal.aborted)return [];
-  invalid(meId);pending.delete(meId);apply(meId,d.items);send({t:'shop17',op:'look'});return gear(meId)
+  invalid(meId);pending.delete(meId);apply(meId,d.items,true);return gear(meId)
  }
  
  // A purchase key never changes. Only the displayed shade flows into mesh
@@ -363,10 +393,9 @@ export function shops17(o){
    if(signal.aborted)throw Error(err);
    if(error||!out?.ok||!Array.isArray(out.items))throw Error(out?.reason||out?.message||'Could not verify this color. Try again.');
    if((revision.get(meId)||0)!==serial)throw Error(err);
-   invalid(meId);pending.delete(meId);apply(meId,out.items);
+   invalid(meId);pending.delete(meId);apply(meId,out.items,true);
    const next=rows(meId).find(r=>stamp39(r)===key);
    if(!next||next.color!==color)throw Error(err);
-   send({t:'shop17',op:'look'});
    return next
   }catch(e){
    // A lost response may have committed. Reload, never buy again.
@@ -706,10 +735,12 @@ export function shops17(o){
  canvas.addEventListener('pointercancel',()=>{press=null},{signal});
  canvas.addEventListener('pointerup',click,{signal});
  function receive(msg){
-  if(msg.op==='look'&&others.has(msg.id)){invalid(msg.id);pending.add(msg.id)}
+  if(msg.op==='look'&&others.has(msg.id)){
+   invalid(msg.id);pending.add(msg.id);refresh=Math.min(refresh,clock+.12)
+  }
   if(msg.op==='result'){
    for(const order of Object.values(orders))if(msg.id===order.id)return order.done(msg);
-   if(msg.ok&&!delivered.has(msg.id))recheck()
+   if(msg.ok&&!delivered.has(msg.id))nextInbox=0
   }
  }
  const crew=[];
@@ -744,7 +775,11 @@ export function shops17(o){
   if(clock>=refresh){
    if(data.get(meId)?.some(r=>r.unread&&expired(r))){feedback.update(rows(meId));for(const r of data.get(meId))if(expired(r))r.unread=false}
    const ids=[meId,...others.keys()];
-   for(const id of data.keys())if(!ids.includes(id)){data.delete(id);revision.delete(id)}
+   for(const [id,last] of shown723){
+    if(!owner723(id)||owner723(id)!==last.owner){
+     shown723.delete(id);data.delete(id);revision.delete(id)
+    }else if(last.until<=Date.now())syncLook723(id,data.get(id))
+   }
    for(const id of ids)if(!data.has(id))pending.add(id);
    for(const id of pending)if(!ids.includes(id))pending.delete(id);
    if(pending.size)load([...pending].slice(0,24));
@@ -778,7 +813,7 @@ export function shops17(o){
   pack43,
   sold40(list){
    if(signal.aborted||!Array.isArray(list))return;
-   invalid(meId);pending.delete(meId);apply(meId,list);send({t:'shop17',op:'look'})
+   invalid(meId);pending.delete(meId);apply(meId,list,true)
   },
   entry26:sku=>entry[sku],
   closet24:()=>rows(meId).filter(r=>r.shop==='city'),
