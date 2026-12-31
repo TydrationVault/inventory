@@ -4,7 +4,9 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure,uneven=[0,
  const V=()=>new T.Vector3(),Q=()=>new T.Quaternion(),smooth=T.MathUtils.smoothstep;
  const pose=()=>({point:V(),angle:Q(),toe:Q()});
  const shoes=['Left','Right'].map(side=>({side,foot:bones[side+'Foot'],toeBone:bones[side+'ToeBase'],rest:pose(),goal:pose(),from:pose(),offset:V(),...pose()}));
- for(const s of shoes){s.hold=V();s.hop=0}
+ for(const s of shoes){s.hold=V();s.hop=0;s.live=V();s.seen=pose();s.keep=pose()}
+ const far=s=>s.live.distanceToSquared(s.point)>.0121;
+ let turnover=0,tracked=false;
  const across=V().set(1,0,0);
  const inv=new T.Matrix4(),heading=Q(),local=Q(),point=V(),hip=V(),q=Q();
  let kind='',motion='',launch=0,travel=0,landing=0,touch=0,weight=0,lead=1,reachZ=.255,contact=false,aim=.29;
@@ -23,7 +25,7 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure,uneven=[0,
  }
  function guide(action,p,phase,time,dt,distance,speed,air,begin,landed){
   if(begin||!kind||action.startsWith('jump')&&action!==kind){
-   arrive721='';kind=action;launch=phase;travel=landing=touch=0;stopping=-1;groundMove=false;
+   arrive721='';turnover=0;tracked=false;kind=action;launch=phase;travel=landing=touch=0;stopping=-1;groundMove=false;
    capture('from');lead=+(shoes[1].from.point.z>shoes[0].from.point.z);
    if(kind==='jumpRun'){
     // Test the actual sole. A loaded forefoot can leave the ankle
@@ -60,7 +62,7 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure,uneven=[0,
   const taking=t<.75;
   const gap=taking?t-.20:1.30-t;
   // Only the 175 ms edges of the airborne capture can blend into a stance.
-  if(gap>.175)return null;
+  if(gap>.175){tracked=false;return null}
   weight=1-smooth(gap,0,.175);
   motion=kind==='jumpRun'?'run':kind==='jumpWalk'?'walk':'idle';
   // Keep the approved takeoff and flight capture. During the usual
@@ -68,7 +70,7 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure,uneven=[0,
   // into, even if the jump began from a complete stop.
   if(!taking&&dt>0&&action!=='idle'){
    if(air?.flying||landed||!arrive721){
-    arrive721=distance/dt>2.92?'run':distance/dt>.14?'walk':distance>.00001?'idle':motion
+    arrive721=distance/dt>2.92?'run':distance/dt>.14?'walk':distance>.00001?'idle':motion;
    }
    motion=arrive721
   }
@@ -209,6 +211,22 @@ export function jumpPlant(T,group,bones,sample,speeds,actions,measure,uneven=[0,
     s.amount=blend
    }
   }
+  // Losing speed in the air changes the stance under the body, for a player
+  // over water as well as for one seen through room packets. Swing the feet
+  // across to the new marks instead of swapping them.
+  const swap=tracked&&!taking&&air?.flying&&dt>0&&shoes.some(far);
+  for(const s of shoes)s.live.copy(s.point);
+  if(swap){
+   turnover=.13;
+   for(const s of shoes){s.keep.point.copy(s.seen.point);s.keep.angle.copy(s.seen.angle);s.keep.toe.copy(s.seen.toe)}
+  }
+  tracked=!taking;
+  if(turnover>0){
+   turnover=Math.max(0,turnover-dt);
+   const k=smooth(turnover/.13,0,1);
+   for(const s of shoes){s.point.lerp(s.keep.point,k);s.angle.slerp(s.keep.angle,k);s.toe.slerp(s.keep.toe,k)}
+  }
+  for(const s of shoes){s.seen.point.copy(s.point);s.seen.angle.copy(s.angle);s.seen.toe.copy(s.toe)}
   return output
  }
  function apply(solve){

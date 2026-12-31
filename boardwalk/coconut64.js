@@ -99,7 +99,7 @@ export function coconutClimb({scene,player,m,signal,audio,valid,settled,paused})
   const now=performance.now(),dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
   if(paused())return;
   age+=dt;elapsed+=dt;
-  if(phase==='up'&&age>=3.94)switchTo('ready');
+  if(phase==='up'&&age>=4.32)switchTo('ready');
   if(phase==='swing'){
    if(age-dt<.47&&age>=.47){hits++;hitTime=elapsed;audio.fairCue('woodHit')}
    if(age>=.88)switchTo(hits===2?'down':'ready')
@@ -108,14 +108,15 @@ export function coconutClimb({scene,player,m,signal,audio,valid,settled,paused})
   if(phase==='pickup'&&age>=1.56){audio.fairCue('point');return finish(true)}
   if(age>=90)return cancel();
   const up=phase==='up',down=phase==='down',low=phase==='collect'||phase==='pickup';
-  const u=up?smooth((age-.80)/3.14):down?1-smooth((age-.21)/2.74):low?0:1;
-  // Walk up as anyone would. The climb takes over once both feet are down.
-  pose.begun=!up||age>.76;
+  const u=up?smooth((age-1.18)/3.14):down?1-smooth((age-.21)/2.74):low?0:1;
+  // Walk up as anyone would. The climb takes over once both feet are down,
+  // which is about half a second after the last step.
+  pose.begun=!up||age>1.14;
   bodyY=top*u;
   frameIn=up?smooth(age/.54):phase==='pickup'?1-smooth((age-1.18)/.38):1;
   wind=phase==='swing'?smooth(age/.29)*(1-smooth((age-.29)/.18)):0;
   impact=phase==='swing'?smooth((age-.29)/.18)*(1-smooth((age-.52)/.34)):0;
-  pose.weight=up?smooth((age-.77)/.40):down?1-smooth((age-2.71)/.47):phase==='pickup'?smooth(age/.33)*(1-smooth((age-1.15)/.35)):low?0:1;
+  pose.weight=up?smooth((age-1.15)/.40):down?1-smooth((age-2.71)/.47):phase==='pickup'?smooth(age/.33)*(1-smooth((age-1.15)/.35)):low?0:1;
   reachDown=phase==='pickup'?smooth(age/.54)*(1-smooth((age-.59)/.57)):0;
   raised=phase==='pickup'?smooth((age-.5)/.6):0;
   axe.visible=phase==='ready'||phase==='swing';

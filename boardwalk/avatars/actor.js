@@ -1,6 +1,5 @@
 import {earType733} from './ears733.js';
 import {jumpPlant} from './jump-plant.js';
-import {shortSteps,turnPlant} from './steps.js';
 import {tiltedPad} from './doll.js';
 import {stageFade} from './stage-fade.js';
 import {mountStep} from './mount-step.js';
@@ -14,7 +13,7 @@ import {GLTFLoader} from '../gltf34.js';
 import {entry as clothing728} from '../store-layout6817.js';
 import {capeName737,fitCape737} from './cape737.js';
 import {gearStock,shoe70,garmentSlot703,savedShorts728,savedHoodie734,savedSneakers} from './fits.js';
-import {decodeMotion,levelTransition,followPet} from './pace.js';
+import {decodeMotion,levelTransition,levelGait,followPet} from './pace.js';
 import {emotes} from '../social.js?v=95408f1d';
 
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x)),V=()=>new T.Vector3();
@@ -150,7 +149,7 @@ function groundProbe707(man,geometry,precise=false){
   weights.side=position.getX(i)>0?0:1;dots.push(weights)
  }
  const near=[0,0],floor=[0,0],out={left:0,right:0,level:0};
- return (s,origin)=>{
+ return (s,origin,lead)=>{
   near[0]=near[1]=Infinity;floor[0]=floor[1]=-Infinity;
   for(const weights of dots){
    let x=0,y=-origin,z=0;
@@ -160,18 +159,58 @@ function groundProbe707(man,geometry,precise=false){
    }
    const j=weights.side;
    near[j]=Math.min(near[j],y);
-   if(precise||y<.42)floor[j]=Math.max(floor[j],s.sole707(x,z)-y)
+   if(precise||y<.42)floor[j]=Math.max(floor[j],s.sole707(x,z)-y);
+   if(lead&&(lead[2*j]||lead[2*j+1]))floor[j]=Math.max(floor[j],s.sole707(x+lead[2*j],z+lead[2*j+1])-y)
   }
   // Keep the motion clip's natural clearance, including run suspension.
   const flat=Math.min(near[0],near[1]);
   out.left=Number.isFinite(floor[0])?floor[0]+near[0]:s.ground;
   out.right=Number.isFinite(floor[1])?floor[1]+near[1]:s.ground;
+  out.leftNear=near[0];out.rightNear=near[1];
   out.leftLift=floor[0];out.rightLift=floor[1];
   out.flat=flat;out.lift=Math.max(floor[0],floor[1]);
   out.level=out.lift+flat;
   if(!Number.isFinite(out.level))out.level=s.ground;
   return out
  }
+}
+// A shoe changes tread within one frame as its toe passes a stair nose.
+// Look a little ahead of the swinging shoe and carry it from tread to
+// tread instead. A planted shoe has no speed and stays exactly on its own.
+function stairFeet14(bones){
+ const feet=[bones.LeftFoot,bones.RightFoot];
+ const y=[0,0],v=[0,0],x=[0,0],z=[0,0],lead=[0,0,0,0];
+ let on=false;
+ function ahead(dt){
+  for(let j=0;j<2;j++){
+   const e=feet[j].matrixWorld.elements;
+   for(let k=0;k<2;k++){
+    const last=k?z:x,now=e[12+2*k];
+    let d=on&&dt>0?(now-last[j])/dt*.05:0;
+    if(Math.abs(d)<.012||Math.abs(d)>.7)d=0;
+    lead[2*j+k]=clamp(d,-.2,.2);last[j]=now
+   }
+  }
+  return lead
+ }
+ // Work in world height, so the body's climb never drags the shoes.
+ function settle(support,base,dt,speed){
+  const w=24+7*Math.min(5.4,speed||0),k=Math.exp(-w*dt);
+  for(let j=0;j<2;j++){
+   const to=base+(j?support.right:support.left),gap=y[j]-to;
+   if(!on||Math.abs(gap)>.75){y[j]=to;v[j]=0}
+   else{const c=v[j]+w*gap;y[j]=to+(gap+c*dt)*k;v[j]=(v[j]-w*c*dt)*k}
+  }
+  on=true;support.left=y[0]-base;support.right=y[1]-base
+ }
+ // A shoe already swinging above its tread needs no second lift. Only a
+ // planted one takes the whole height of the step.
+ function raise(need,high){
+  if(need<=0)return 0;
+  const soft=Math.min(.05,need),d=need-Math.max(0,high-.012);
+  return d>=soft?d:d<=-soft?0:(d+soft)**2/(4*soft)
+ }
+ return {ahead,settle,raise,reset(){on=false}}
 }
 // Ease the folded knee past the jacket sleeve during the floor sit.
 // Rotate about the hip-to-heel line so the ankle stays planted, then
@@ -368,7 +407,7 @@ export async function createAvatar(avatar,signal){
  const garment=!avatar.welcome70&&(!!savedTop||!!savedBottom||(avatar.city17||[]).some(x=>garmentSlot703(x?.sku)));
  const shape=fitBody(man,body,spec,{mutable:!!avatar.edit705,garment});
  const soleGeometry707=man.geometry;
- let probe707,stairProbe707,flex,ground707=false;
+ let probe707,stairProbe707,feet14,flex,ground707=false;
  const {clips,handSocket,paceSpeed}=anim;
  const height=body==='male'?1.80:1.70;
  const actions=Object.create(null),base=Object.values(bones).map(b=>[b,b.position.clone(),b.quaternion.clone()]);
@@ -426,7 +465,6 @@ export async function createAvatar(avatar,signal){
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
  let rig709,pad709,seat728;
  const measure711=()=>(probe707??=groundProbe707(man,soleGeometry707))(runway711,group.matrixWorld.elements[13]);
- const steps710=shortSteps(T,group,bones),turning=turnPlant(T,group,bones);
  const stage14=stageFade(group,bones);
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
@@ -497,18 +535,17 @@ export async function createAvatar(avatar,signal){
  group.userData.avatar70=body;
  group.userData.stature716=spec.stature;
  const data=group.userData;
- const soles708=[bones.LeftFoot,bones.RightFoot].map(foot=>({foot,from:new T.Quaternion(),to:new T.Quaternion()}));
- let settle708=null,start708=null,bridge708=null,align708=false;
+ const stride27={pace:0,last:0,lead:.02,walk:0,run:0};
  let phase=0,time=0,current='',previous=0,fade=0,outgoing=null;
  let cross=.14,leap='jump',arc=0,plant711;
  // Capture the actually displayed pose, including interrupted blends.
  const frozen=base.map(([b])=>[b,b.quaternion.clone()]),origin=V();
  const armRows=base.flatMap(([b],i)=>/^(Left|Right)(Arm|ForeArm|Hand)/.test(b.name)?[i]:[]);
  const armSet=new Set(armRows),route=base.map(()=>new T.Quaternion());
- let carried=false,gesture708=false,petGap=null,previousPet=0;
+ let gesture708=false,petGap=null,previousPet=0;
  let posed709=false,surfTime709;
  let hands=0,shown=0,lastAge=0,change;
- let rise14=0,onSeat14=false,left14=0,leave14,hips14,emote,age=0,airborne=false,land=0,mode='idle',toss=-1,lastStep=0,still731=0,leave731=false,drop731=false,layer731=0;
+ let rise14=0,onSeat14=false,left14=0,leave14,hips14,emote,age=0,airborne=false,land=0,mode='idle',toss=-1,lastStep=0,still731=0,drop731=false,layer731=0;
  // The pose below everything that is solved on top of the clip: 1 crouch,
  // 2 uneven ground (and how far it raised each shoe), 4 hand and body
  // tasks. All of it runs again on every frame, so a blend that starts
@@ -535,7 +572,7 @@ export async function createAvatar(avatar,signal){
  let medium='';
  function bridgeKey(flying){
   const mount=data.mount673,sea=mode==='swim'||mode==='paddle'||mode==='wade'&&data.tide14?.weight>.02;
-  medium=data.tidalDoll?'':data.divePrep!=null||data.sail25?'staged':data.climbProgress?'climb':mount&&(mount.side===0||mount.side===3)?'tour':
+  medium=data.tidalDoll?'':data.divePrep!=null?(data.divePrep<1.87?'staged':data.divePrep<5.37?'staged fit':'staged leap'):data.sail25?'staged '+data.sail25.mode:data.climbProgress?'climb':mount&&(mount.side===0||mount.side===3)?'tour':
    mode==='surfboard'||mode==='kayak'?mode:sea?'sea':flying&&(medium==='sea'||medium==='air')?'air':'';
   // The first solved frame after a splash is a change of its own.
   return medium==='sea'&&posed709?'afloat':medium
@@ -599,7 +636,7 @@ export async function createAvatar(avatar,signal){
   // recovery is over. Leave from the displayed stance like any other
   // start, instead of cutting into the middle of a landing stride.
   if(land>0&&!airborne&&!air?.flying&&!riding&&distance>.00001&&still731>.045){
-   land=0;current='idle';previous=(time/actions.idle.duration)%1;plant711?.clear();leave731=true
+   land=0;current='jump';previous=.99;plant711?.clear();stride27.pace=0
   }
   still731=distance<.00001?still731+dt:0;
   // Once the sea carries the hips there is no floor to plant a shoe on.
@@ -617,17 +654,20 @@ export async function createAvatar(avatar,signal){
   if(rise14)speed=distance=0;
   const ordinary=!rise14&&!(left14>0)&&!riding&&!rigTask&&!air?.flying&&!airborne&&air?.tidalFlare==null&&
    !land&&toss<0&&!data.pet70&&!emote&&mode==='idle';
-  const settling711=plant711?.closing&&!air?.flying&&ordinary&&distance<.00001;
-  if(plant711?.closing&&!settling711&&!land)plant711.clear();
-  // A feather-light landing is already in motion. Let the short-step
-  // solver take the very next tick instead of inserting one idle frame.
-  const soft721=ordinary&&current.startsWith('jump')&&previous===1&&distance>.00001&&speed<=.14;
-  const tap=steps710(dt,distance,ordinary,soft721?'idle':current,paceSpeed.walk*actions.walk.duration,previous);
-  // Input release ends ground travel before the velocity filter reaches
-  // zero. Recover the last running step immediately, even in suspension.
-  const stopped711=ordinary&&dt>0&&distance<.00001&&(current==='run'||(current==='idle'&&settle708));
-  const moving=tap?!tap.done:!settling711&&!stopped711&&speed>.14,run=!tap&&speed>2.92;
-  const unfinished=fade>0;
+  // Walking, running and standing are one continuous blend. The legs keep
+  // cycling as the body picks up or sheds speed, so any key can be pressed
+  // or released at any moment without holding a foot in mid air.
+  if(!land&&!airborne)plant711?.clear();
+  const still27=distance<.00001,ease27=stride27;
+  if(riding)ease27.pace=0;
+  else if(airborne||air?.flying||land>0)ease27.pace=speed;
+  else{
+   const want=still27?0:speed;
+   ease27.pace+=(want-ease27.pace)*(1-Math.exp(-dt*(want>ease27.pace?17:13)));
+   if(!want&&ease27.pace<.35)ease27.pace=Math.max(0,ease27.pace-dt*2.2)
+  }
+  const pace27=ease27.pace,moving=riding?false:airborne||air?.flying||land>0?speed>.14:pace27>.10||ease27.walk>.02&&current!=='idle';
+  const run=pace27>(current==='run'?2.8:3.3);
   let action=moving?(run?'run':'walk'):'idle',p;
   const wasFlying=airborne;
   // A drop of a few centimetres, or the gap between two stools, is only a
@@ -671,30 +711,20 @@ export async function createAvatar(avatar,signal){
    action=emote;
    p=emote==='sit'?clamp(age/actions.sit.duration):clamp(age/emotes[emote])
   }
-  if(tap&&!tap.done){p=phase=tap.p}
   if(p==null){
    if(action==='idle')p=(time/actions.idle.duration)%1;
    else {
-    if(action==='walk'&&current==='idle')phase=.012;
-    if(current==='walk'&&action==='run'||current==='run'&&action==='walk'){
-     // Measured stance centres on each rig. Match the same supporting
-     // leg and its travelled distance, then advance both clips together.
-     // On deceleration,
-     // start blending while the trailing foot still has time to swing.
-     const sync=.88;
-     const enter=action==='run',offset=enter?0:sync;
-     const nearest=Math.round(2*(phase-offset))*.5;
-     const q=phase-offset-nearest;
-     const oldStride=paceSpeed[current]*actions[current].duration;
-     const newStride=paceSpeed[action]*actions[action].duration;
-     const lead=q*oldStride;
-     if((enter&&start708&&phase<.32)||lead<(enter?-.22:-0.445)||lead>(enter?.030:0.08)||distance===0)action=current;
-     else phase=(nearest+(enter?sync:0)+lead/newStride+2)%1
-    }
-    phase=(phase+clamp(distance||0,0,.42)/(paceSpeed[action]*actions[action].duration*shape.scale))%1;
+    // Set off with the feet passing each other, close to how they stood.
+    if(current==='idle'&&ease27.last<.12)phase=ease27.lead=ease27.lead===.52?.02:.52;
+    const walkStride=paceSpeed.walk*actions.walk.duration,runStride=paceSpeed.run*actions.run.duration;
+    const along=still27?pace27*dt*.62:clamp(distance,0,.42);
+    phase=(phase+along/((walkStride+(runStride-walkStride)*T.MathUtils.smoothstep(pace27,2.1,4.3))*shape.scale))%1;
     p=phase
    }
   }
+  ease27.last=pace27;
+  const stance27=k=>k==='idle'||k==='walk'||k==='run';
+  if(stance27(action)&&stance27(current))current=action;
   // The same wave or cheer can be asked for again before it has finished.
   if(action!==current||airborne&&!wasFlying||again&&action===emote){
    // The baked recovery ends exactly on the incoming stride. A second
@@ -714,19 +744,8 @@ export async function createAvatar(avatar,signal){
    if(current==='sit'||current==='pet'){cross=Math.max(cross,airborne?.24:.36);gesture708=true}
    else if(current==='throw'||Object.hasOwn(emotes,current)||Object.hasOwn(emotes,action)||action==='pet'){cross=Math.max(cross,airborne?.2:.27);gesture708=true}
    if(midway)cross=Math.max(cross,.2);
-   const legs=task>0&&task&7168;
-   settle708=!riding&&!legs&&!tap&&!afloat&&action==='idle'&&(current==='walk'||current==='run')&&distance<.008&&
-    !data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
-    changeSteps708(group,bones,soleGeometry707,man):null;
-   if(settle708)cross=current==='run'?.236:.268;
+   if(current.startsWith('jump')&&!airborne)cross=.17;
    if(current==='sit'&&!airborne)cross=.3;
-   bridge708=!midway&&(current==='walk'&&action==='run'||current==='run'&&action==='walk')?{phase:previous,key:current}:null;
-   if(bridge708)cross=action==='run'?0.127:0.16;
-   start708=!legs&&!(left14>0)&&!afloat&&action==='walk'&&current==='idle'&&!data.tide14?.stairs707&&!data.tide14?.dune707&&!data.tide14?.room707?
-    changeSteps708(group,bones,soleGeometry707,man,true):null;
-   const stance=k=>k==='idle'||k==='walk'||k==='run';
-   align708=!settle708&&!start708&&!afloat&&stance(action)&&stance(current);
-   if(align708&&!bridge708)for(const s of soles708)s.foot.getWorldQuaternion(s.from);
    if(outgoing){
     const under=layer731&1&&low>0||layer731&2&&data.tide14?.sole707||
      layer731&4&&task>=0&&(rigTask||data.tech42||change?.active);
@@ -739,15 +758,10 @@ export async function createAvatar(avatar,signal){
     for(let j=0;j<frozen.length;j++){frozen[j][1].copy(under?bare731.q[j]:frozen[j][0].quaternion);route[j].copy(frozen[j][1])}
     origin.copy(under?bare731.hips:bones.Hips.position)
    }
-   if(start708){
-    sample('walk',.012,1);start708.destination(true)
-   }
-   carried=!!outgoing&&(outgoing.key==='run'||unfinished);
-   if(tap?.done){outgoing=null;align708=false}
    fade=outgoing?cross:0;current=action
   }
   // Springing up off the floor has no planted feet to hold on to.
-  const feet711=!(airborne&&fade>0&&(outgoing?.key==='sit'||outgoing?.key==='pet'))&&(action.startsWith('jump')||settling711&&action==='idle')&&!riding&&!data.tidalDoll&&air?.tidalFlare==null&&
+  const feet711=!(airborne&&fade>0&&(outgoing?.key==='sit'||outgoing?.key==='pet'))&&action.startsWith('jump')&&!riding&&!data.tidalDoll&&air?.tidalFlare==null&&
    (plant711??=jumpPlant(T,group,bones,sample,paceSpeed,actions,measure711,uneven731)).guide(action,p,phase,time,dt,distance,speed,air,!wasFlying&&airborne,wasFlying&&!airborne);
   if(feet711&&p===1&&feet711.phase!=null)phase=feet711.phase;
   layer731=uneven731[0]=uneven731[1]=0;
@@ -755,15 +769,17 @@ export async function createAvatar(avatar,signal){
   for(const [b,pos,rot] of base){b.position.copy(pos);b.quaternion.copy(rot)}
   fade=Math.max(0,fade-dt);
   const mix=fade?T.MathUtils.smoothstep(1-fade/cross,0,1):1;
-  if(bridge708&&mix<1){
-   const old=bridge708.key;
-   bridge708.phase=(bridge708.phase+clamp(distance||0,0,.42)/(paceSpeed[old]*actions[old].duration*shape.scale))%1;
-   outgoing.p=bridge708.phase;
-   sample(old,bridge708.phase,1);
-   for(const s of soles708)s.foot.getWorldQuaternion(s.from);
-   for(const [b,rot] of frozen)rot.copy(b.quaternion);
-   origin.copy(bones.Hips.position)
-  }
+  // Never change more than a small share of the pose in one frame.
+  const toward27=(was,to)=>riding||airborne||land>0?to:was+clamp(to-was,-dt/.17,dt/.13);
+  const walk27=ease27.walk=toward27(ease27.walk,T.MathUtils.smoothstep(pace27,.04,1.15));
+  const run27=ease27.run=toward27(ease27.run,T.MathUtils.smoothstep(pace27,2.1,4.3));
+  const blend27=stance27(action);
+  if(blend27){
+   if(walk27<1)sample('idle',time/actions.idle.duration%1,1);
+   if(walk27>0&&run27<1)sample('walk',phase,walk27);
+   // The run lands a little later in its clip than the walk does.
+   if(run27>0)sample('run',(phase+.037)%1,run27<1?run27:1)
+  }else
   sample(action,p,1);
   // If steering changed the destination gait, its foot solver already
   // tracks the new stride. Ease the torso into the same phase during
@@ -775,15 +791,11 @@ export async function createAvatar(avatar,signal){
    if((gait==='run'&&action!=='jumpRun')||(gait==='walk'&&action!=='jumpWalk'))
     sample(gait,feet711.phase,T.MathUtils.smoothstep(p,1.3/1.6,1))
   }
-  if(align708&&mix<1)for(const s of soles708)s.foot.getWorldQuaternion(s.to);
-  if(mix<1&&settle708)settle708.destination();
-  if(start708){if(p>.441)start708=null;else start708.destination()}
   if(mix<1){
    // Stay on one side of the turn while the new clip moves underneath.
    // The shorter way round can change mid-blend and whip an arm over.
    for(let i=0;i<frozen.length;i++){
     const [b,rot]=frozen[i],to=b.quaternion,was=route[i];
-    if(bridge708){to.slerp(rot,1-mix);continue}
     if(to.dot(was)<0)to.set(-to.x,-to.y,-to.z,-to.w);
     was.copy(to);
     const d=clamp(to.dot(rot),-1,1);
@@ -793,19 +805,7 @@ export async function createAvatar(avatar,signal){
    }
    bones.Hips.position.lerp(origin,1-mix)
   }
-  if(!fade)leave731=false;
-  if(tap&&!tap.done){
-   sample('idle',time/actions.idle.duration%1,1);
-   sample('walk',tap.gait,tap.weight);
-   // A quick sprint tap hands over to short steps in mid stride. Ease the
-   // running arms and torso down instead of dropping them in one frame.
-   // Leaving a touchdown early rises out of its crouch the same way.
-   if(mix<1&&(carried||leave731)){
-    for(const [b,rot] of frozen)b.quaternion.slerp(rot,1-mix);
-    bones.Hips.position.lerp(origin,1-mix)
-   }
-  }
-  poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action,p,tap&&!tap.done?1-tap.weight:0);
+  poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action,p,blend27&&action==='walk'?1-walk27:0);
   const step={time,dt,speed,action,progress:p,shoulders,hair,items,tech:data.tech42};
   const tide=data.tide14;
   if(tide||ground707){
@@ -820,21 +820,13 @@ export async function createAvatar(avatar,signal){
   if(!solving)gear?.pose?.(step);
   group.updateWorldMatrix(true,true);
   if(action==='sit'&&p>.062&&!solving&&!riding)(seat728??=sitContact728(bones,body,group))(p,shoulders);
-  // Preserve the planted heading through a change of gait. Blending
-  // each link independently can add a momentary twist at the shoe.
-  if(align708&&mix<1)for(const {foot,from,to} of soles708){
-   foot.quaternion.copy(foot.parent.getWorldQuaternion(q).invert()).multiply(from.slerp(to,mix));
-   foot.updateWorldMatrix(false,true)
-  }
-  if(start708&&(!tap||tap.blend))start708.place(p,flex??=flex707(),(p-.012)*paceSpeed.walk*actions.walk.duration);
-  if(mix<1&&settle708)settle708.place(1-fade/cross,flex??=flex707());
   // A tick may consume the exact last fraction of the crouch with zero
   // flight time. Keep the planted sole level until actual takeoff.
   const planted710=!airborne||air.prep704>0||(air.ready704>0&&air.age<1e-5&&air.lift<1e-5);
   if(mix<1&&planted710&&!feet711&&!afloat){
-   const amount=settle708?T.MathUtils.smoothstep(1-fade/cross,0,.36)*.99999:mix;
-   levelTransition(group,man,bones.Hips,outgoing,action,p,amount)
-  }
+   levelTransition(group,man,bones.Hips,outgoing,action,p,mix)
+  }else if(blend27&&!airborne&&!afloat&&(walk27>0&&walk27<1||run27>0&&run27<1))
+   levelGait(group,man,bones.Hips,phase,(phase+.037)%1,walk27,run27);
   if(feet711){
    feet711.apply(flex??=flex707());
    if(planted710){
@@ -843,45 +835,37 @@ export async function createAvatar(avatar,signal){
     flex(bones,'Right',feet.rightLift+feet711.clearRight)
    }
   }
-  if(tap&&!tap.done){
-   tap.place(flex??=flex707());
-   // At a start, keep a few mm of toe clearance until the stride
-   // takes the weight, even on a tall rig. At a stop the ankle rolls
-   // level into a stop. Flex that leg, preserving the support shoe.
-   if(!distance||tap.blend>0){
-    const feet=(stairProbe707??=groundProbe707(man,soleGeometry707,true))(runway711,group.matrixWorld.elements[13]);
-    const arc=tap.blend*(1-tap.blend);
-    const lift=distance?Math.max(.052*arc,Math.min(.0055,.36*arc)):.008;
-    if(feet.leftLift>(distance?-lift:.002))flex(bones,'Left',feet.leftLift+lift);
-    if(feet.rightLift>(distance?-lift:.002))flex(bones,'Right',feet.rightLift+lift)
-   }
-  }
-  turning(dt,distance,(action==='walk'||action==='run')&&!riding&&!airborne&&!data.tidalDoll&&!feet711&&(!tap||tap.done),flex??=flex707());
   if(!riding&&!data.tidalDoll&&air?.tidalFlare==null&&tide?.sole707&&(action==='idle'||action==='walk'||action==='run'||action.startsWith('jump'))){
    const contact=1-T.MathUtils.smoothstep(air?.lift||0,.005,.32);
+   if(tide.stairs707)feet14??=stairFeet14(bones);
+   if(!contact||!tide.stairs707)feet14?.reset();
    if(contact>0){
     probe707??=groundProbe707(man,soleGeometry707);
     if(tide.stairs707||tide.room707||tide.marker707)stairProbe707??=groundProbe707(man,soleGeometry707,true);
-    const support=((tide.stairs707||tide.room707||tide.marker707)?stairProbe707:probe707)(tide,group.matrixWorld.elements[13]);
+    const support=((tide.stairs707||tide.room707||tide.marker707)?stairProbe707:probe707)(tide,group.matrixWorld.elements[13],tide.stairs707?feet14.ahead(dt):undefined);
+    if(tide.stairs707)feet14.settle(support,tide.base707,dt,speed);
     const ledge=tide.stairs707||tide.room707;
     const roll=action==='idle'||ledge||tide.dune707;
     const low=roll?Math.min(support.left,support.right):support.level;
     const stride=T.MathUtils.smoothstep(speed,.12,4);
     const grade=tide.ground-1/128-(.22+.31*stride)*tide.grade707;
-    const root=roll?Math.min(low,ledge?-.095:tide.dune707?grade:low):low;
+    const root=tide.stairs707&&!tide.room707?low+(Math.min(low,-tide.dip14)-low)*tide.tread14:
+     roll?Math.min(low,ledge?-.095:tide.dune707?grade:low):low;
     const change=clamp(root-group.position.y,-.49,.49)*contact;
     if(Math.abs(change)>.0003){
      group.position.y+=change;group.updateWorldMatrix(false,true)
     }
     if(roll){
      flex??=flex707();
-     const left=Math.min(.62,support.left-root)*contact,right=Math.min(.62,support.right-root)*contact;
+     let left=support.left-root,right=support.right-root;
+     if(tide.stairs707&&!tide.room707){left=feet14.raise(left,support.leftNear);right=feet14.raise(right,support.rightNear)}
+     left=Math.min(.62,left)*contact;right=Math.min(.62,right)*contact;
      if(left>.004||right>.004){keep731(2,held);uneven731[0]=Math.max(0,left);uneven731[1]=Math.max(0,right)}
      flex(bones,'Left',left);
      flex(bones,'Right',right);
      // The raised shoe can straddle a stair nose. Check the skinned toe
      // again after the knee bend without pinning a lifted stride.
-     if(ledge&&contact===1){
+     if(tide.room707&&contact===1){
       const target=support.flat;
       const solved=stairProbe707(tide,group.matrixWorld.elements[13]);
       let error=solved.lift+target-group.position.y;
@@ -901,6 +885,7 @@ export async function createAvatar(avatar,signal){
     }
    }
   }
+  if(tide?.rise14&&!riding&&!data.tidalDoll){group.position.y+=tide.rise14;group.updateWorldMatrix(false,true)}
   if(action==='pet'&&data.pet70){
    // The take kneels at arm's length. Settle that far from the head while
    // the legs are stepping down, and step back out on the way up. The
@@ -921,6 +906,13 @@ export async function createAvatar(avatar,signal){
    group.updateWorldMatrix(false,true)
   }
   posed709=!!solving&&rig709.apply(dt,moving||airborne,low,stamp,travel);
+  // Rolling up off the ground after a punch tips each shoe onto its edge.
+  // Raise that ankle by whatever part of the sole would go underground.
+  if(posed709&&data.recoil669&&!airborne){
+   group.updateWorldMatrix(false,true);
+   const feet=(stairProbe707??=groundProbe707(man,soleGeometry707,true))(runway711,group.matrixWorld.elements[13]);
+   flex??=flex707();flex(bones,'Left',feet.leftLift);flex(bones,'Right',feet.rightLift)
+  }
   if(left14>0){
    left14=onSeat14||riding?0:left14-dt;
    if(left14>0){
@@ -950,8 +942,8 @@ export async function createAvatar(avatar,signal){
     setMastery(null);console.warn('[Boardwalk] Award garment unavailable',error)
    }
   }
-  const foot=phase<.5?0:1,contact=moving&&foot!==lastStep;lastStep=foot;
-  return tap?!!tap.contact:contact
+  const foot=phase<.5?0:1,contact=moving&&!still27&&foot!==lastStep;lastStep=foot;
+  return contact
  }
  function gripAxis23(side,out,axis){
   if(posed709)return rig709.gestures.gripAxis23(side,out,axis);

@@ -44,7 +44,8 @@ export function peerWalk(){
    let aim=pace;
    if(going)aim*=clamp(1+.55*(left/Math.max(.02,want)-1),.6,1.45);
    else aim*=clamp(left/Math.max(.02,want),1,1.6);
-   speed=speed?speed+(aim-speed)*(1-Math.exp(-dt*7)):pace;
+   // After a gap, get back up to pace like a runner, not like a spring.
+   speed=speed?speed+Math.min((aim-speed)*(1-Math.exp(-dt*7)),dt*15):pace;
    // Running short: ease off rather than stop dead and start again.
    if(going)speed=Math.min(speed,Math.max(.25,left/.09));
    // Arrive on a whole step. A sliver of movement reads as a new start.

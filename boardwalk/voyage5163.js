@@ -166,6 +166,7 @@ function boarding(env,rig,done){
 
  const land=at(-1.15,0,-2.55),towardCase=Math.atan2(sites.case.x-land.x,land.z-sites.case.z);
  let last=-1;
+ const drawn={position:new T.Vector3(),quaternion:new T.Quaternion()},tilt=new T.Euler();
  const model=player.model;
  const splash=node(rig,'Dive spray',-1.11,-rig.position.y,-2.6),foam=batch();
  for(let j=0;j<44;j++){
@@ -175,14 +176,19 @@ function boarding(env,rig,done){
  weather(foam.mesh(splash),'glow');splash.visible=false;
  return {
   title(t){return t<1.89?'Boarding the red boat':t<4.16?'Fitting the fins':t<5.37?'Tanks, mask and snorkel':t<6.5?'Diving in':'Ready to explore'},
-  pose(t){model.group.userData.divePrep=t;model.group.userData.diveKit=t>=4.71},
-  frame(t){
+  pose(t){
+   model.group.userData.divePrep=t;model.group.userData.diveKit=t>=4.71;
+   // The bones are solved before the shot moves the pivot. Tell the solver
+   // where the body will be drawn.
+   this.place(t,drawn.position,drawn.quaternion);model.group.userData.drawn25=drawn
+  },
+  place(t,point,turn){
    const ease=(a,b)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)};
-   const climb=ease(.45,1.81),turn=ease(1.62,2.17),prep=ease(1.86,2.41)*(1-ease(5.05,5.74));
+   const climb=ease(.45,1.81),spin=ease(1.62,2.17);
    const run=ease(5.29,6.16),u=clamp(t-5.89,0,1.19),strike=ease(6.65,7.24),step=ease(5.86,6.88);
    // Turn out of the splash toward the first recovery marker. Returning
    // control here keeps the follow camera clear of the red hull.
-   const h=.94*model.group.scale.y,angle=yaw+PI*turn+.425*step-(yaw+.425+towardCase)*strike;
+   const h=.94*model.group.scale.y,angle=yaw+PI*spin+.425*step-(yaw+.425+towardCase)*strike;
    const tip=1.87*ease(5.83,6.64)-.47*strike;
    const floor=.329+rig.position.y,center=floor+h+u*(2.08-4.905*u);
    const y=t<5.89?-1.35+(1.35+floor)*climb:Math.max(-.36,center)*(1-strike)-h*cos(tip);
@@ -190,8 +196,13 @@ function boarding(env,rig,done){
    const path=clamp(u,0,.85)+(u>.85?.15*ease(6.74,7.08):0);
    const pos=at(-1.15*path,y,z-2.253*path);
    pos.x-=h*sin(tip)*sin(angle);pos.z-=h*sin(tip)*cos(angle);
-   pivot.position.copy(origin).setY(-1.35).lerp(pos,ease(0,.48));
-   pivot.quaternion.setFromEuler(pivot.rotation.clone().set(tip,angle+Math.atan2(sin(facing-angle),cos(facing-angle))*(1-ease(0,.48)),0,'YXZ'));
+   point.copy(origin).setY(-1.35).lerp(pos,ease(0,.48));
+   turn.setFromEuler(tilt.set(tip,angle+Math.atan2(sin(facing-angle),cos(facing-angle))*(1-ease(0,.48)),0,'YXZ'));
+  },
+  frame(t){
+   const ease=(a,b)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)};
+   const prep=ease(1.86,2.41)*(1-ease(5.05,5.74)),strike=ease(6.65,7.24),step=ease(5.86,6.88);
+   this.place(t,pivot.position,pivot.quaternion);
    // Frame the whole figure when stepping onto the stern, push in to
    // see the mask go on, then track the jump from the side.
    const f=clamp(.84/cam.aspect,1,1.91),rise=ease(.2,1.93),wide=ease(5.13,6.4);
@@ -207,7 +218,7 @@ function boarding(env,rig,done){
    last=t
   },
   end(ok){
-   dispose(splash);delete model.group.userData.divePrep;
+   dispose(splash);delete model.group.userData.divePrep;delete model.group.userData.drawn25;
    if(ok){
     if(last<6.56)audio.splash?.();
     Object.assign(m,{x:land.x,z:land.z,yaw:towardCase});
@@ -324,7 +335,10 @@ export function expedition(env,sea,direct){
   if(pose==='sail'){
    peer(a,pose,time);
    data.sail25=boats.get(a).helm()
-  }else data.sail25=a===player?rig.pose():null
+  }else if(a===player){
+   data.sail25=rig.pose();
+   if(data.sail25)data.drawn25=rig.frame;else if(data.drawn25===rig.frame)data.drawn25=null
+  }else data.sail25=null
  }
  function launchShip(){
   if(!needsShip()||riding||inside()||sea.wet||gap(m,slip)>2.32)return false;

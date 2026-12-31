@@ -41,7 +41,11 @@ export const pavilionSolids=[
 ];
 export const amenitySolids=[
  ...parlorSolids,...pavilionSolids,
- ...seats.map(p=>box(p,1.023,.319,.967)),
+ // Separate cushion, armrests and backrest: a jump lands on the slats, not
+ // in the air level with the backrest. The outer footprint is unchanged.
+ ...seats.flatMap(p=>[
+  part(p,0,.066,1.023,.253,.482),part(p,0,-.2425,1.023,.0765,.967),
+  ...[-.97,.97].map(x=>part(p,x,.066,.053,.253,.722))]),
  ...bins.map(p=>box(p,.311,.311,.969)),
  ...cycles.map(p=>box(p,1.4,.941,1.169)),
  ...viewers.map(p=>box(p,.328,.307,1.753)),

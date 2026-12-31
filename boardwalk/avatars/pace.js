@@ -44,8 +44,21 @@ function clearance(heights,key,p){
  return (table[k]+(table[k+1]-table[k])*(pos-k))/10000
 }
 const supportCache=new WeakMap();
+// Blending rotations between standing, walking and running moves the soles.
+// Put the lower shoe back at the height those clips have it.
+export function levelGait(group,man,hips,walkAt,runAt,walk,run){
+ if(!man)return;
+ const heights=group.userData.avatar70==='female'?airborne.female:airborne.male;
+ const rest=.0006,a=rest+(clearance(heights,'walk',walkAt)-rest)*walk;
+ level(group,man,hips,a+(clearance(heights,'run',runAt)-a)*run)
+}
 export function levelTransition(group,man,hips,outgoing,action,progress,influence){
  if(!outgoing||influence>=1||!man)return;
+ const heights=group.userData.avatar70==='female'?airborne.female:airborne.male;
+ const a=clearance(heights,outgoing.key,outgoing.p),b=clearance(heights,action,progress);
+ level(group,man,hips,a+(b-a)*influence)
+}
+function level(group,man,hips,height){
  const position=man.geometry.attributes.position;
  let data=supportCache.get(man);
  if(!data){
@@ -62,9 +75,7 @@ export function levelTransition(group,man,hips,outgoing,action,progress,influenc
   y=Math.min(y,point.applyMatrix4(local).y)
  }
  if(!Number.isFinite(y))return;
- const heights=group.userData.avatar70==='female'?airborne.female:airborne.male;
- const a=clearance(heights,outgoing.key,outgoing.p),b=clearance(heights,action,progress);
- const dy=a+(b-a)*influence-y;
+ const dy=height-y;
  hips.position.y+=dy;
  hips.updateWorldMatrix(false,true)
 }

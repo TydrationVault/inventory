@@ -12,20 +12,36 @@ export function waterBridge(group,bones){
  const start=new T.Vector3(),startTurn=new T.Quaternion(),root=new T.Vector3(),oldRoot=new T.Vector3();
  const pivotTurn=new T.Quaternion(),oldTurn=new T.Quaternion();
  const inverse=new T.Matrix4(),parentTurn=new T.Quaternion();
- let last='',ready=false,time=0,length=0,arc=0,aboard=false,level=0;
+ const solved=limbs.map(()=>new T.Quaternion());
+ let last='',ready=false,time=0,length=0,arc=0,aboard=false,level=0,drop=0,speed=0,height=0;
+ const seen=new T.Vector3(),seenTurn=new T.Quaternion();
  return (key,dt,ride)=>{
   const pivot=group.parent;
   if(!pivot){ready=false;return}
   hips.getWorldPosition(at);hips.getWorldQuaternion(turn);
   root.setFromMatrixPosition(pivot.matrixWorld);pivot.getWorldQuaternion(pivotTurn);
+  // Staged shots draw the body somewhere else than its pivot is solved.
+  const drawn=group.userData.drawn25,staged=key.startsWith('staged')||last.startsWith('staged');
   // A board or kayak lifts its rider onto the swell after this solve.
   const swell=ride&&(key==='surfboard'||key==='kayak')?(ride.y||0)-(ride.compression||0)-root.y:0;
-  if(key!==last){
+  // A staged reach overhead can bring the elbow round in one frame.
+  let whip=false;
+  if(staged){
+   if(ready&&key===last&&dt>0)for(let i=0;i<limbs.length;i++)if(watch[i]&&solved[i].angleTo(limbs[i].quaternion)>.9*Math.max(1,60*dt)){whip=true;break}
+   for(let i=0;i<limbs.length;i++)solved[i].copy(limbs[i].quaternion)
+  }
+  if(key!==last||whip){
    const jump=Math.hypot(root.x-oldRoot.x,root.z-oldRoot.z),hop=key==='kayak'&&jump>.05;
    length=0;
    // Tours place the rider after this solve as well, and hand back a
    // pivot at the same spot. Compare those inside the pivot's own frame.
-   aboard=key==='tour'||last==='tour'||key==='staged'||last==='staged';
+   aboard=key==='tour'||last==='tour'||staged;
+   if(staged){
+    // Carry the pose from where it was drawn to where it will be drawn.
+    const to=drawn?drawn.position:root;parentTurn.copy(drawn?drawn.quaternion:pivotTurn).invert();
+    was.applyQuaternion(seenTurn).add(seen).sub(to).applyQuaternion(parentTurn);
+    wasTurn.premultiply(seenTurn).premultiply(parentTurn)
+   }
    if(ready&&dt>0&&dt<=.1&&(aboard||jump<(hop?3.6:1.2))){
     if(!aboard){
      // Otherwise compare in the world. The pivot's height is a datum
@@ -44,7 +60,7 @@ export function waterBridge(group,bones){
     if((hop||gap<1.9)&&(gap>.05*slack||bend>.2*slack)){
      for(let i=0;i<limbs.length;i++)from[i].copy(shown[i]);
      start.copy(was);startTurn.copy(wasTurn);
-     time=0;arc=hop?.34:0;length=hop?.55+.09*gap:.26+.14*Math.min(1,Math.max(gap,bend*.5))
+     time=0;drop=!aboard&&(key==='sea'||key==='afloat')&&speed<-1?Math.max(-12,speed):0;arc=hop?.34:0;length=hop?.55+.09*gap:(staged?.34:.26)+(staged?.26:.14)*Math.min(1,Math.max(gap,bend*.5))
     }
     hips.getWorldPosition(at);hips.getWorldQuaternion(turn)
    }
@@ -61,7 +77,10 @@ export function waterBridge(group,bones){
      at.applyQuaternion(parentTurn).lerp(start,w).applyQuaternion(pivotTurn);
      turn.premultiply(parentTurn).slerp(startTurn,w).premultiply(pivotTurn)
     }else{
-     at.y+=swell;at.lerp(start,w);at.y+=arc*Math.sin(Math.PI*Math.min(1,time/length))-swell;
+     at.y+=swell;at.lerp(start,w);
+     // Falling into the sea carries on under the surface before it slows.
+     if(drop){const left=1-time/length;at.y+=drop*time*left*left}
+     at.y+=arc*Math.sin(Math.PI*Math.min(1,time/length))-swell;
      turn.slerp(startTurn,w)
     }
     hips.position.copy(at).add(root).applyMatrix4(inverse.copy(hips.parent.matrixWorld).invert());
@@ -70,6 +89,8 @@ export function waterBridge(group,bones){
    }
   }
   for(let i=0;i<limbs.length;i++)shown[i].copy(limbs[i].quaternion);
+  seen.copy(drawn?drawn.position:root);seenTurn.copy(drawn?drawn.quaternion:pivotTurn);
+  if(dt>0){speed=ready?(root.y+at.y-height)/dt:0;height=root.y+at.y}
   oldRoot.copy(root);oldTurn.copy(pivotTurn);level=root.y+swell;
   parentTurn.copy(pivotTurn).invert();
   was.copy(at).applyQuaternion(parentTurn);wasTurn.copy(turn).premultiply(parentTurn);

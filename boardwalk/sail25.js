@@ -49,7 +49,8 @@ export function sail25(env,dry,direction){
  }
  function settle(){
   mode=completed='';active=wet=false;reset();
-  if(player.model)delete player.model.group.userData.sail25
+  if(player.model)delete player.model.group.userData.sail25;
+  if(player.model?.group.userData.drawn25===frame)player.model.group.userData.drawn25=null
  }
  function finish(action,ok){
   if(!actions.includes(action))return;
@@ -143,7 +144,7 @@ export function sail25(env,dry,direction){
   cam.position.copy(at).add(V(dist*sin(az),.42+.07*h,dist*cos(az)));
   cam.lookAt(at)
  }
- const api={checkpoint,finish,settle,camera,pose,get active(){return active}};
+ const api={frame,checkpoint,finish,settle,camera,pose,get active(){return active}};
  scene.userData.sail25=api;
  return api
 }

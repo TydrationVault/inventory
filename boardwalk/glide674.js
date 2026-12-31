@@ -29,7 +29,10 @@ export function script674(r,t){
  const heading=Math.atan2(-ex,centre-ez),contact=a+pi;
  const arcLen=radius*Math.abs(swing),length=Math.hypot(ex,centre-ez)+arcLen;
  const u=limit674((t-.96)/1.84,0,1);
- const d=length*(u<.12?u*u/.24:u>.88?.88-(1-u)**2/.24:u-.06)/.88;
+ // Set off quickly and ease down over the last steps, so the run settles
+ // through a walk before the feet stop on the compass.
+ const off=.12,slow=.30,even=1-(off+slow)/2;
+ const d=length*(u<off?u*u/(2*off):u>1-slow?even-(1-u)**2/(2*slow):u-off/2)/even;
  r.press=press6812(t);
  if(t<=.96){
   const step=ease(0,.43,t);
@@ -46,9 +49,10 @@ export function script674(r,t){
   r.x=ex*(1-v);r.z=blend(ez,centre,v);
   r.yaw=face(heading,pi,ease(2.24,2.8,t))
  }
- if(t>.96)r.walk=length/(1.84*.88)*Math.min(u/.12,(1-u)/.12,1);
+ if(t>.96)r.walk=length/(1.84*even)*Math.min(u/off,(1-u)/slow,1);
  const out=swing?a+Math.sign(swing)*pi/2:heading;
- if(t>.82&&t<1.13)r.yaw=face(contact,t<=.96?out:r.yaw,ease(.82,1.13,t));
+ // Turn away from the switch over the first slow steps.
+ if(t>.80&&t<1.36)r.yaw=face(contact,t<=.96?out:r.yaw,ease(.80,1.36,t));
  r.y=3.15-2*ease(4.1,5.25,t);
  if(t>6.2)r.y=61.15-60*(1-Math.min(1,(t-6.2)/3))**2;
  r.bank=0;r.open=0;r.speed=0;r.pitch=0;r.sink=0;

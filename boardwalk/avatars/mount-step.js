@@ -42,7 +42,8 @@ export function mountStep({group,bones}){
  // first and last frames still differ from the pose around them, so ease
  // the joints across that seam. before() keeps the last painted pose.
  const past=all.map(Q),seam=all.map(Q),pastHip=V(),seamHip=V(),pastP=V(),pastQ=Q(),seamP=V(),seamQ=Q();
- let tag='',ease=0,frameTime=0,hopped=0;const easeTime=.26;
+ const shownHip=V(),shownTurn=Q(),hipRow=all.indexOf(bones.Hips);
+ let tag='',ease=0,span25=.26,carried=false,known=false,frameTime=0,hopped=0;const easeTime=.26;
  function soften(dt){
   const kind=data.boat22||(data.mount673?data.mount673.launch>6.2?'fly':data.mount673.launch!=null?'launch':'mount':
    data.ride518?.duck30!=null?'hover':'');
@@ -53,21 +54,35 @@ export function mountStep({group,bones}){
    group.updateWorldMatrix(false,false);
    const gap=o[13]-e[13];
    hopped=(kind==='hover'||tag==='hover')&&Math.abs(gap)<1.1&&Math.hypot(o[12]-e[12],o[14]-e[14])<.6?gap:0;
-   tag=kind;ease=easeTime;
+   const hover=kind==='hover'||tag==='hover';
+   tag=kind;
    for(let i=0;i<all.length;i++)seam[i].copy(past[i]);
-   seamHip.copy(pastHip);seamP.copy(pastP);seamQ.copy(pastQ)
+   seamHip.copy(pastHip);seamP.copy(pastP);seamQ.copy(pastQ);carried=false;span25=easeTime;
+   if(known&&!hover){
+    // The craft also moves the pivot: from the waterline down to the lowest
+    // rung, or from the pier onto the deck. Start from the body as it was
+    // last seen, not from the same offset on the new pivot.
+    const rig=bones.Hips.parent;rig.updateWorldMatrix(true,false);bones.Hips.updateWorldMatrix(false,false);
+    const gap=v.setFromMatrixPosition(bones.Hips.matrixWorld).distanceTo(shownHip);
+    if(gap<1.6){
+     rig.worldToLocal(seamHip.copy(shownHip));
+     rig.getWorldQuaternion(p2);seam[hipRow].copy(p2.invert()).multiply(shownTurn);
+     carried=true;span25=easeTime+.24*gap
+    }
+   }
+   ease=span25;
   }
   if(!(ease>0)||phase)return;
   ease-=dt;
   if(ease<=0)return;
-  const k=smooth(ease/easeTime,0,1);
+  const k=smooth(ease/span25,0,1);
   for(let i=0;i<all.length;i++)all[i].quaternion.slerp(seam[i],k);
-  if(bones.Hips.position.distanceTo(seamHip)*group.scale.y<.65)bones.Hips.position.lerp(seamHip,k);
+  if(carried||bones.Hips.position.distanceTo(seamHip)*group.scale.y<.65)bones.Hips.position.lerp(seamHip,k);
   if(kind==='hover'||!kind){
    // The deck is a step up from the ground.
    homeP.copy(group.position);homeQ.copy(group.quaternion);
-   if(homeP.distanceTo(seamP)<.5)group.quaternion.slerp(seamQ,k);
-   if(!hopped)group.position.lerp(seamP,homeP.distanceTo(seamP)<.5?k:0);
+   if(!carried&&homeP.distanceTo(seamP)<.5)group.quaternion.slerp(seamQ,k);
+   if(!hopped&&!carried)group.position.lerp(seamP,homeP.distanceTo(seamP)<.5?k:0);
    group.position.y+=hopped*k;moved=true
   }
   group.updateWorldMatrix(false,true)
@@ -272,7 +287,9 @@ export function mountStep({group,bones}){
    }else start()
   }
   soften(frameTime);
-  group.updateWorldMatrix(false,false);shown.copy(group.matrixWorld)
+  group.updateWorldMatrix(false,false);shown.copy(group.matrixWorld);
+  bones.Hips.updateWorldMatrix(true,false);
+  shownHip.setFromMatrixPosition(bones.Hips.matrixWorld);bones.Hips.getWorldQuaternion(shownTurn);known=true
  }
  const V1=V(),sole=[V(),V()];
  return {before,apply,place,walking,get pace(){return pace},get active(){return phase},get fresh(){return fresh},

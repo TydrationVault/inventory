@@ -78,7 +78,11 @@ export default [
   ...(h?[[x-.222,x+.222,-17.193,-16.755,.36,h+.36]]:[])
  ]),
  ...dockSolids,...fairSolids,...sandSolids,
- ...arcadeSeats.map(([x,z])=>[x-.22,x+.22,z-.83,z+.83,pierY,pierY+.95]) ,
+ ...arcadeSeats.flatMap(([x,z,yaw])=>{
+  // The seat faces along x. Its back is the narrow strip behind the slats.
+  const s=Math.sign(yaw),span=(a,b,h)=>[Math.min(x+s*a,x+s*b),Math.max(x+s*a,x+s*b),z-.83,z+.83,pierY,pierY+h];
+  return [span(-.08,.22,.527),span(-.22,-.08,.95)]
+ }),
  
  ...vaultBounds,
  // Walk-in shops share the street floor. The glass, shared wall, shelving,

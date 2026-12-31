@@ -11,6 +11,7 @@ import {surface} from './land.js';
 import {onTrack62,circuit,width62,bermEdge,bridgeUV,bridgeJump,tables} from './terrain518.js';
 import {approach,pitRadius,garage} from './garage-layout.js';
 import {paths} from './hub-layout.js';
+import {lookout689 as post689} from './rescue-layout689.js';
 import {centerZ} from './dock.js?v=7f56554600';
 
 const {max,min,abs,sin,cos,exp}=Math;
@@ -122,6 +123,8 @@ function shoeFloor707(x,z){
   if(st){
    const i=max(0,min(st.risers-1,Math.floor((abs(x)-st.from-.003)*st.risers/(st.to-st.from))));
    y=pierY*(1-(i+.5)/st.risers)+.007
+  }else if(post689.onSteps(x,z)){
+   y=(Math.min(15,Math.floor((post689.foot-z)*16/(post689.foot-post689.z)))+.5)*2.65/16
   }else if(z>=-1&&z<1.2){
    for(const [l,r,a,b] of flights)if(x>=l&&x<=r&&z>=a&&z<b){
     y=promenadeY*(1-(Math.floor((z-a)*risers/(b-a))+.5)/risers)+.0025;break
@@ -194,6 +197,17 @@ export function shoreMotion(scene,signal){
   const walking=!inside&&!arc&&mode==='idle'&&!floor[2];
   const island=!!data.avatar70;
   s.ground=walking&&(island||!airborne)&&floor[1]==='sand'&&abs(floor[0])<.01?sandRise(p.x,p.z):0;
+  // Stepping between props of slightly different height moves the capsule
+  // at once. Only the drawn body eases over the difference.
+  const prop=!!floor[2],hop=floor[0]-s.base707;
+  if(!island||airborne||arc||inside||mode!=='idle'||dist>.4||!s.ready)s.rise14=s.fall14=0;
+  else if((prop||s.prop14)&&!s.falling&&abs(hop)>.004&&abs(hop)<.14)s.rise14=(s.rise14||0)-hop;
+  if(s.rise14){
+   const c=(s.fall14||0)+17*s.rise14,k=exp(-17*dt);
+   s.rise14=(s.rise14+c*dt)*k;s.fall14=(s.fall14-17*c*dt)*k;
+   if(abs(s.rise14)<.0004)s.rise14=s.fall14=0
+  }
+  s.prop14=prop;
   s.base707=floor[0];s.edge707=null;
   s.dune707=s.ground>.0001;
   if(island&&walking&&s.ground<=.033&&floor[0]<.04&&p.z>0&&p.x>garage.x){
@@ -202,7 +216,20 @@ export function shoreMotion(scene,signal){
     if(abs(d)<.83){s.edge707=r;break}
    }
   }
-  s.stairs707=abs(p.x)<10.1&&abs(p.x)>2.11&&(abs(p.z-17.56)<2.2||abs(p.z-34.96)<2.2);
+  // How far onto a staircase the body is, so the knees settle into the
+  // climb over the first tread and straighten again past the last one.
+  s.tread14=0;s.dip14=.095;
+  const X=abs(p.x);
+  if(X<10.1&&X>2.11){
+   const d=min(abs(p.z-17.56),abs(p.z-34.96));
+   if(d<2.2)s.tread14=ease(10.1-X)*ease((X-2.11)/.99)*ease((2.2-d)/.7)
+  }
+  if(p.z>-1.7&&p.z<1.9){
+   for(const [l,r] of flights)if(p.x>l-.3&&p.x<r+.3){s.tread14=ease((p.z+1.7)/.7)*ease((1.9-p.z)/.7);s.dip14=.05;break}
+  }else if(abs(p.x-post689.x)<.78&&p.z>post689.z-.7&&p.z<post689.foot+.8){
+   s.tread14=ease((p.z-post689.z+.7)/.7)*ease((post689.foot+.8-p.z)/.8);s.dip14=.08
+  }
+  s.stairs707=s.tread14>0;
   const grade=floor[1]==='street'||floor[1]==='sand'||floor[1]==='dirt'||floor[1]==='wood'&&
     (p.z<16||floor[0]!==pierY||s.stairs707||abs(p.z-centerZ)<4.4&&abs(p.x)<4.4);
   s.room707=island&&mode==='idle'&&room?.nearTreads707?.(p.x,p.z)?room.tread707:null;

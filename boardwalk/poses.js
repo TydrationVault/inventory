@@ -1099,14 +1099,17 @@ export function actions(v,r,group){
     const age=mount.launch,hold=smooth(mount.open/.70),fly=smooth((age-6.16)/.19);
     const load=smooth((age-4.6)/1.47)*(1-fly);
     if(!fly){
-     const reach=smooth((age-.43)/.11)*(1-smooth((age-.73)/.21)),push=mount.press||0;
+     const reach=smooth((age-.43)/.11)*(1-smooth((age-.70)/.26)),push=mount.press||0;
      crouch(.24*load+.035*push);
      body(.29*load+.16*reach+.038*push,-.14*reach,0,-.24*load-.09*reach);
      if(reach>0){
+      // Let the arms leave their swing and return to it gradually.
+      k=smooth(reach/.2);
       grasp684('Right',local(-.235+.235*reach,1.01+.47*reach-.099*push,.1+.59*reach),[0,-.24,.97],X,.17);
-      arm('Left',local(.26,1.02+.08*reach,-.13*reach),[.04,-.93,-.19],.26)
+      arm('Left',local(.26,1.02+.08*reach,-.13*reach),[.04,-.93,-.19],.26);
+      k=1
      }
-     if(load>.01)for(const [side,g] of both)arm(side,local(.28*g,1.04-.21*load,-.4*load),[g*.12,-.94,-.36],.7)
+     if(load>0){k=smooth(load/.4);for(const [side,g] of both)arm(side,local(.28*g,1.04-.21*load,-.4*load),[g*.12,-.94,-.36],.7);k=1}
     }else{
      const settle=mount.settle||0;
      body(.10*fly-.19*hold+.17*settle,mount.bank*.12,-mount.bank*.065,-.19+.27*hold-.14*settle);
