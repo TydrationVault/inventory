@@ -27,11 +27,16 @@ let current;
 export function edit({body,avatar,city17,wear,save,light}){
  if(current)return current;
  const dlg=document.createElement('dialog'),cancel=new AbortController();
- dlg.id='bwEditor70';dlg.setAttribute('aria-labelledby','editTitle70');
+ dlg.id='bwEditor70';dlg.setAttribute('aria-labelledby','editTitle70');dlg.setAttribute('aria-modal','true');
  dlg.innerHTML=`<div class="edit70">
  <div class="e70-stage">
   <img alt="" draggable="false" hidden>
   <div class="e70-shadow"></div>
+  <div class="e70-zoom" hidden>
+   <button data-zoom="in" aria-label="Zoom in" title="Zoom in (RT)">+</button>
+   <button data-zoom="out" aria-label="Zoom out" title="Zoom out (LT)">−</button>
+   <button data-zoom="fit" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
   <div class="e70-turn"><button aria-label="Turn left">↶</button><button aria-label="Turn right">↷</button></div>
  </div>
  <section>
@@ -62,7 +67,9 @@ export function edit({body,avatar,city17,wear,save,light}){
  const spec=avatar.island70,looks={male:fresh(),female:fresh(),classic:{}};
  let tab='build',pending,watch,restart,dirty=0;
  if(spec&&looks[spec.body])Object.assign(looks[spec.body],spec);
- let active=body||spec?.body||'classic',actor,renderer,cam,scene,spin=0,seq=0,frame,settle,last=0,down,resolve,saving=false,finished=false;
+ let active=body||spec?.body||'classic',actor,renderer,cam,scene,spin=0,seq=0,frame,settle,last=0,resolve,saving=false,finished=false;
+ const pointers=new Map(),zoomBar=$('.e70-zoom'),shadow=$('.e70-shadow');
+ let span=0,centre=0,manual=false;
  current=new Promise(done=>resolve=done);
  const end=result=>{
   if(finished)return;
@@ -88,11 +95,39 @@ export function edit({body,avatar,city17,wear,save,light}){
   if(!w||!h)return;
   const d=Math.min(light?1.1:1.7,devicePixelRatio||1,Math.sqrt(870000/(w*h)));
   renderer.setSize(w*d,h*d,false);
-  const height=active==='classic'?Math.max(actor.clearance||0,actor.height):active==='female'?1.99:2.11,fov=26;
   cam.aspect=w/h;cam.updateProjectionMatrix();
-  const close=(tab==='face'||tab==='colors')&&active!=='classic',focus=close?actor.height*.881:height*.49;
-  const dist=Math.max(close?.66:height*1.13,(close?.62:1.26)/cam.aspect)/(2*Math.tan(fov*Math.PI/360));
-  cam.position.set(0,focus+(close?.008:.052),dist);cam.lookAt(0,focus,0);draw()
+  view()
+ }
+ // Frame in units of the current body's height, including changes made with the height slider.
+ function full(){return Math.max(1.105,.48/cam.aspect)}
+ function view(){
+  if(!cam||!actor||finished)return;
+  const classic=active==='classic',height=classic?Math.max(actor.clearance||0,actor.height):actor.height;
+  let extent=height*1.13,focus=height*.49;
+  if(classic){
+   extent=Math.max(extent,1.26/cam.aspect);shadow.hidden=false
+  }else{
+   if(!manual){
+    const head=tab!=='build';
+    // The woman's wider curls need room even on a narrow desktop stage.
+    span=head?Math.max(.235,(active==='female'?.258:.183)/cam.aspect):full();
+    centre=head?.914:.505
+   }
+   extent=height*span;focus=height*centre;
+   shadow.hidden=manual||tab!=='build'
+  }
+  cam.position.set(0,focus+(classic?.052:0),extent/(2*Math.tan(cam.fov*Math.PI/360)));
+  cam.lookAt(0,focus,0);draw()
+ }
+ function adjust(factor=1,dy=0,anchor=.5){
+  if(!actor||!cam||active==='classic')return;
+  const next=Math.max(.15,Math.min(full(),span/factor));
+  if(next===span&&!dy)return;
+  // Keep the point between the fingers under the pinch, and allow a look at either end.
+  centre=Math.max(.055,Math.min(.965,centre+dy*span+(.5-anchor)*(span-next)));
+  span=next;manual=true;
+  if(span>=full()&&factor<1){centre=.505;manual=tab!=='build'}
+  view()
  }
  function animate(t){
   if(finished)return;
@@ -101,16 +136,16 @@ export function edit({body,avatar,city17,wear,save,light}){
  }
  const observer=new ResizeObserver(size);
  function selectTab(key){
-  tab=key;
+  tab=key;manual=false;
   for(const b of all('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
   for(const panel of all('[data-panel]'))panel.hidden=panel.dataset.panel!==tab||active==='classic';
-  $('.e70-options').scrollTop=0;size()
+  $('.e70-options').scrollTop=0;view()
  }
  function sync(){
   const o=looks[active],classic=active==='classic';
   for(const b of all('[data-body] button'))b.setAttribute('aria-pressed',String(b.value===active));
   for(const b of all('[data-hair] button'))b.setAttribute('aria-pressed',String(+b.value===o.hair));
-  $('[data-tabs]').hidden=$('[data-reset]').hidden=classic;
+  zoomBar.hidden=$('[data-tabs]').hidden=$('[data-reset]').hidden=classic;
   for(const b of all('[data-build]')){
    const preset=builds[b.dataset.build];
    b.setAttribute('aria-pressed',String(dimensions.every(k=>k==='height'||o[k]===preset[k])))
@@ -132,7 +167,7 @@ export function edit({body,avatar,city17,wear,save,light}){
   dirty=requestAnimationFrame(()=>{
    dirty=0;
    if(finished||active==='classic'||!actor)return;
-   actor.setBody?.(looks[active]);draw()
+   actor.setBody?.(looks[active]);view()
   })
  }
  function showFallback(){
@@ -147,7 +182,7 @@ export function edit({body,avatar,city17,wear,save,light}){
   if(actor){dispose(actor.group);actor=null}
   if(renderer)renderer.domElement.hidden=true;
   img.hidden=classic;if(!classic)img.src=new URL('./'+active+'/portrait.webp',import.meta.url);
-  sync();selectTab(tab);retry.hidden=!again;
+  pointers.clear();sync();selectTab(tab);retry.hidden=!again;
   status.textContent=again?'Retrying preview…':'Loading preview…';
   const same=()=>!finished&&token===seq;
   const look={...avatar,wear,city17,edit705:true,light70:light};
@@ -166,7 +201,7 @@ export function edit({body,avatar,city17,wear,save,light}){
    if(!classic)actor.setBody?.(o);
    if(!renderer){
     renderer=new T.WebGLRenderer({alpha:true,antialias:!light,powerPreference:'low-power'});
-    const canvas=renderer.domElement;canvas.setAttribute('aria-label','Avatar preview. Drag to turn.');
+    const canvas=renderer.domElement;
     canvas.addEventListener('webglcontextlost',showFallback);
     stage.prepend(canvas);
     scene=new T.Scene();cam=new T.PerspectiveCamera(26,1,.01,30);
@@ -177,8 +212,9 @@ export function edit({body,avatar,city17,wear,save,light}){
     observer.observe(stage);
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(animate)
    }
+   renderer.domElement.setAttribute('aria-label',classic?'Avatar preview. Drag to turn.':'Avatar preview. Drag or use the right stick to turn and pan. Pinch, scroll or use the triggers to zoom.');
    scene.add(actor.group);actor.update(.01,0);size();
-   if(next.far70)next.models34?.then(ok=>{if(ok&&token===seq&&!finished&&actor===next)draw()});
+   if(next.far70)next.models34?.then(ok=>{if(ok&&token===seq&&!finished&&actor===next)view()});
    renderer.domElement.hidden=false;img.hidden=true;
    if(!saving)status.textContent=''
   }catch(error){
@@ -208,6 +244,9 @@ export function edit({body,avatar,city17,wear,save,light}){
   refresh()
  };
  for(const s of all('[data-key]'))s.oninput=()=>{looks[active][s.dataset.key]=+s.value;refresh()};
+ $('[data-key=ears]').onfocus=()=>{
+  if(manual&&(span>.45||centre<.8)){manual=false;view()}
+ };
  for(const row of all('[data-color]')){
   const inp=row.querySelector('input'),k=row.dataset.color;
   inp.oninput=()=>{looks[active][k]=inp.value;refresh()};
@@ -216,14 +255,55 @@ export function edit({body,avatar,city17,wear,save,light}){
  $('[data-reset]').onclick=()=>{looks[active]=fresh();spin=0;load()};
  const turnButtons=dlg.querySelectorAll('.e70-turn button');
  turnButtons.forEach((b,i)=>b.onclick=()=>turn(i?-.6:.6));
- stage.onpointerdown=e=>{if(!e.target.closest('button')){down=e.clientX;stage.setPointerCapture(e.pointerId)}};
- stage.onpointermove=e=>{if(down!=null){turn((e.clientX-down)*.014);down=e.clientX}};
- stage.onlostpointercapture=()=>down=null;
- let prev=0;
- function gamepad(){
+ $('[data-zoom=in]').onclick=()=>adjust(1.3);
+ $('[data-zoom=out]').onclick=()=>adjust(1/1.3);
+ $('[data-zoom=fit]').onclick=()=>{spin=0;manual=false;view()};
+ dlg.onkeydown=e=>{
+  if(active==='classic'||e.altKey||e.metaKey||e.ctrlKey||!['+','=','-'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();adjust(e.key==='-'?1/1.3:1.3)
+ };
+ stage.addEventListener('wheel',e=>{
+  if(active==='classic'||!actor)return;
+  e.preventDefault();e.stopPropagation();
+  const unit=e.deltaMode===1?16:e.deltaMode===2?stage.clientHeight:1;
+  adjust(Math.exp(-Math.max(-240,Math.min(240,e.deltaY*unit))*.0028),0,(e.clientY-stage.getBoundingClientRect().top)/stage.clientHeight)
+ },{passive:false});
+ stage.onpointerdown=e=>{
+  if(e.button!==0||e.target.closest('button')||pointers.size>=2)return;
+  pointers.set(e.pointerId,e);stage.setPointerCapture(e.pointerId)
+ };
+ stage.onpointermove=e=>{
+  const p=pointers.get(e.pointerId);if(!p)return;
+  pointers.set(e.pointerId,e);
+  const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;
+  if(pointers.size===2){
+   const other=[...pointers.values()].find(q=>q!==e);
+   const distance=q=>Math.max(12,Math.hypot(q.clientX-other.clientX,q.clientY-other.clientY));
+   const y=(e.clientY+other.clientY)/2-stage.getBoundingClientRect().top;
+   adjust(distance(e)/distance(p),dy/(2*stage.clientHeight),y/stage.clientHeight)
+  }else{
+   spin+=dx*.014;
+   if(dy&&active!=='classic')adjust(1,dy/stage.clientHeight);
+   else draw()
+  }
+ };
+ stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>pointers.delete(e.pointerId);
+ let prev=0,padTime=0;
+ function gamepad(t){
   if(finished)return;
   requestAnimationFrame(gamepad);
-  const pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);if(!pad)return;
+  const dt=Math.min(.05,(t-padTime)/1000);padTime=t;
+  const pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);if(!pad||saving)return;
+  if(actor&&active!=='classic'&&!document.hidden){
+   const dead=x=>Math.abs(x)>.16?Math.sign(x)*(Math.abs(x)-.16)/.84:0;
+   const x=dead(pad.axes?.[2]),y=dead(pad.axes?.[3]),z=dead(pad.buttons[7]?.value)-dead(pad.buttons[6]?.value);
+   if(x||y||z){
+    spin+=x*dt*3.1;
+    const before=span;
+    adjust(Math.exp(z*dt*1.65),y*dt*.88);
+    if(x&&!y&&span===before)draw()
+   }
+  }
   const index=[0,1,12,13,14,15].find(i=>pad.buttons[i]?.pressed);
   if(index==null){prev=-1;return}
   if(prev===index||saving)return;

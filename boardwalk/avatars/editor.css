@@ -129,3 +129,20 @@ html.island70 .bw6-store .bw6-kinds:has(button[aria-pressed=true] .wv-hanger)+h3
 @media(max-height:660px){
  #bwEditor70 [data-panel=face] .e70-slider{margin-bottom:12px}
 }
+
+/* Only the island editor uses the larger stage and camera controls. */
+#bwEditor70 .e70-zoom{position:absolute;inset:10px 10px auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;z-index:2;pointer-events:none}
+#bwEditor70 .e70-zoom button{font-size:24px;line-height:1;padding:0;pointer-events:auto;display:grid;place-items:center;justify-self:end}
+#bwEditor70 [data-zoom="out"]{grid-area:2/2}
+#bwEditor70 .e70-zoom [data-zoom="fit"]{grid-area:1/1;justify-self:start}
+#bwEditor70 .e70-stage:has(.e70-zoom:not([hidden])) .e70-shadow{bottom:2%}
+#bwEditor70 .e70-stage:active{cursor:grabbing}
+@media(min-width:721px) and (min-aspect-ratio:4/5) and (min-height:661px){
+ #bwEditor70:has(.e70-zoom:not([hidden])){height:min(96dvh,920px);width:min(96vw,1100px)}
+}
+@media(max-width:720px),(max-aspect-ratio:4/5){
+ #bwEditor70 .edit70:has(.e70-zoom:not([hidden])){grid-template-rows:min(46%,100dvh - 322px) minmax(0,1fr)}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #bwEditor70 .edit70:has(.e70-zoom:not([hidden])){grid-template-rows:minmax(0,1fr)}
+}
