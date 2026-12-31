@@ -2100,10 +2100,10 @@ export {aim,dress, joints, pose, rig, turn, seat, at, visibleIndices, LAYER}
 export {parse as parseSkinGLB,mul,trs,sample};
 
 // Fitted versions use the same names, UVs and original Vault art.
-export async function skirtPanel(signal){
+export async function skirtPanel(signal,regular=false){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
  try{
-  const panel=await file('bottom/miniskirt.glb',true,1,controller.signal);
+  const panel=await file(regular?'bottom/skirt.glb':'bottom/miniskirt.glb',true,1,controller.signal);
   signal?.throwIfAborted?.();return panel
  }finally{clearTimeout(timer)}
 }

@@ -44,6 +44,7 @@ export function savedShorts728(look){
  }
  if(starterPants736.has(look.bottom))return {sku:'bottom/'+look.bottom,name:starterPants736.get(look.bottom),
   cut:look.bottom==='ripped'?'jeans':look.bottom,slot:'bottom',source:'classic',color:/^#[a-f0-9]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'};
+ if(look.bottom==='skirt')return {sku:'bottom/skirt',name:'Skirt',slot:'bottom',source:'classic',color:/^#[0-9a-f]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'};
  if(look.bottom==='miniskirt')return {sku:'bottom/miniskirt',name:'Mini skirt',slot:'bottom',source:'classic',color:/^#[0-9a-f]{6}$/i.test(look.bottomColor)?look.bottomColor:'#0e2a5c'};
  if(look.bottom!=='shorts')return null;
  return {sku:'bottom/shorts',name:'Shorts',slot:'bottom',source:'classic',
@@ -124,7 +125,7 @@ export function savedSneakers(look){
 export function unisex731(kind,key){
  if(kind==='prize')return key===joggers.sku||key==='striped-jacket'||key==='laserline-jacket'||key==='glowstep-high-tops'||key==='iceberg-puffer';
  return kind==='shoes'?['sneakers','sandals','slides','runners','skate','clogs','dress'].includes(key):kind==='city'?!!garmentSlot703(key):
-  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key)||inked.has(key):kind==='top'?(key==='hoodie'||key==='tank'||key==='tee'||key==='croptop'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||key==='miniskirt'||starterPants736.has(key))
+  kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key)||inked.has(key):kind==='top'?(key==='hoodie'||key==='tank'||key==='tee'||key==='croptop'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||key==='skirt'||key==='miniskirt'||starterPants736.has(key))
 }
 export function fittedBottom731(row){
  if(row.shop==='city')return false;

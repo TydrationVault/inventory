@@ -657,10 +657,10 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
    signal?.throwIfAborted?.();
    A=pantsPrint736(A,item.name,!far)
   }
- }else if(item.sku==='bottom/miniskirt'){
+ }else if(item.sku==='bottom/miniskirt'||item.sku==='bottom/skirt'){
   const [{skirtPanel},mini]=await Promise.all([import('../wardrobe.js'),import('./miniskirt.js')]);
   signal?.throwIfAborted?.();
-  A={...catalogCut35('bottom','shorts'),panel:await skirtPanel(signal),mini}
+  A={...catalogCut35('bottom','shorts'),panel:await skirtPanel(signal,item.sku==='bottom/skirt'),mini}
  }else if(city||item.source==='classic')A=catalogCut35('bottom','shorts',city?entry.cvtide:undefined);
  else if(item.source==='vault'){
   const {shortsPattern728}=await import('../wardrobe.js');
