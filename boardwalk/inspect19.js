@@ -67,6 +67,69 @@ export function palette19(node,p,initial,change){
  }
  update(initial);return ()=>value
 }
+// A fitted layer can borrow attributes from several hidden parent cuts.
+// Those cuts were never drawn in this WebGL context, so their own dispose
+// events cannot free the borrowed buffers here. Keep a per-preview set of
+// lightweight views over the original arrays and image sources. The world
+// keeps its own resources and we keep the one preview renderer.
+function previewViews(){
+ const geometry=new Map(),attributes=new Map(),textures=new Map();
+ function view(a){
+  if(!a)return null;
+  let v=attributes.get(a);
+  if(!v){
+   v=new T.BufferAttribute(a.array,a.itemSize,a.normalized);
+   v.setUsage(a.usage);v.gpuType=a.gpuType;attributes.set(a,v)
+  }
+  return v
+ }
+ function wrap(src){
+  let g=geometry.get(src);
+  if(g)return g;
+  g=new T.BufferGeometry();
+  g.setIndex(view(src.index));
+  for(const [key,a] of Object.entries(src.attributes))g.setAttribute(key,view(a));
+  g.morphTargetsRelative=src.morphTargetsRelative;g.morphAttributes=src.morphAttributes;
+  g.setDrawRange(src.drawRange.start,src.drawRange.count);
+  for(const {start,count,materialIndex} of src.groups)g.addGroup(start,count,materialIndex);
+  geometry.set(src,g);
+  return g
+ }
+ function draw(root,render){
+  const restore=[],seen=new Set();
+  try{
+   root.traverse(mesh=>{
+    if(!mesh.isSkinnedMesh)return;
+    const src=mesh.geometry;
+    if(Object.values(src.attributes).some(a=>a.isInterleavedBufferAttribute||a.isFloat16BufferAttribute||a.isInstancedBufferAttribute))return;
+    restore.push([mesh,'geometry',src]);mesh.geometry=wrap(src);
+    for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
+     if(!m||seen.has(m))continue;
+     seen.add(m);
+     for(const key of ['map','normalMap','metalnessMap','roughnessMap']){
+      const tex=m[key];if(!tex?.isTexture||!(tex.image?.width>=1024))continue;
+      let copy=textures.get(tex);
+      if(!copy){copy=tex.clone();textures.set(tex,copy)}
+      restore.push([m,key,tex]);m[key]=copy
+     }
+    }
+   });
+   for(const [a,v]of attributes)v.version=a.version;
+   render()
+  }finally{
+   for(let i=restore.length-1;i>=0;i--){
+    const [target,key,original]=restore[i];target[key]=original
+   }
+  }
+ }
+ function clear(){
+  for(const g of geometry.values())g.dispose();
+  for(const tex of textures.values())tex.dispose();
+  geometry.clear();attributes.clear();textures.clear()
+ }
+ return {draw,clear}
+}
+
 // Shared textures install dispose callbacks in each WebGL renderer that
 // uploads them. Recreating a context for every visit retains its entire
 // renderer graph. There is exactly one preview renderer for this page.
@@ -79,6 +142,7 @@ function studio(){
  key.position.set(-2,4,4);rim.position.set(2,3,-2);scene.add(key,rim,new T.HemisphereLight(0xf9faff,0xe8e6ff,1.85));
  const canvas=renderer.domElement;
  colorSource(renderer,scene,cam,'Preview');
+ const views=previewViews();
  let obj,cy=0,radius=1,height=1;
  function set(g,dimensions){
   if(obj)scene.remove(obj);obj=g;scene.add(g);
@@ -106,12 +170,14 @@ function studio(){
   const fit=Math.max(height+radius*.24,(radius+.06*height)/cam.aspect,.04);
   const d=fit*2.19/zoom;
   cam.position.set(d*Math.sin(rotation)*Math.cos(tilt),cy+d*Math.sin(tilt),d*Math.cos(rotation)*Math.cos(tilt));cam.lookAt(0,cy,0);
-  cam.updateProjectionMatrix();renderer.render(scene,cam)
+  cam.updateProjectionMatrix();
+  if(obj.userData.avatar70)views.draw(obj,()=>renderer.render(scene,cam));
+  else renderer.render(scene,cam)
  }
  function clear(){
   if(obj)scene.remove(obj);
   obj=null;
-  renderer.renderLists.dispose()
+  views.clear();renderer.renderLists.dispose()
  }
  function end(){
   clear();

@@ -319,6 +319,9 @@ function waist(source,tag,female){
 }
 export async function addShorts({man,group,body,signal,avatar,tailor,shod},item){
  if(!['female','male'].includes(body)||!item)return null;
+ // A full City catalog row also has a cut for shorts. Only actual
+ // trouser cuts may hide the calves. Leave shared item rows intact.
+ if(item.cut&&item.cut!=='jeans'&&item.cut!=='chinos')item={...item,cut:undefined};
  const city=item.sku==='cvtide';
  let A;
  if(item.cut){
