@@ -1,6 +1,7 @@
 import * as T from './three.js';
 import {gadget42} from './tech-art42.js';
 import {techItem42} from './tech-items42.js';
+import {inkAt133} from './tech-tricks133.js';
 
 const rc='rc-car',bike='volt-bike',sub='sea-scooter',laser='laser-pointer';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),now=()=>performance.now()/1000;
@@ -34,7 +35,7 @@ export function placeHand722(player,held,k,state,dt){
 }
 export function gadgetFX722(scene,spotRoot=scene){
  const dir=new T.Vector3();let nozzle=0,nextBubble=0;
- const pool=[],origin=new T.Vector3();let dot,trail=0,fx;
+ const pool=[],origin=new T.Vector3(),most=48;let dot,trail=0,fx,puff=0,ink=null;
  // One transparent call for the entire bounded pool. The falloff at
  // the centre of each bubble leaves the world visible through it.
  function flakes(){
@@ -49,7 +50,7 @@ export function gadgetFX722(scene,spotRoot=scene){
      gl_FragColor=vec4(mix(shade,vec3(1.),spec),.21+rim*.71+spec*.55);
      #include <colorspace_fragment>
     }`});
-  fx=new T.InstancedMesh(geom,mat,18);fx.count=0;fx.frustumCulled=false;fx.name='Tyde Tech • bubbles';scene.add(fx)
+  fx=new T.InstancedMesh(geom,mat,most);fx.count=0;fx.frustumCulled=false;fx.name='Tyde Tech • bubbles';scene.add(fx)
  }
  function bead(i){
   if(!pool[i]){
@@ -58,11 +59,30 @@ export function gadgetFX722(scene,spotRoot=scene){
    pool.push({p,v:new T.Vector3(),life:0})
   }return pool[i]
  }
+ function next133(){while(pool.length<most)bead(pool.length);const a=pool[puff++%most];a.big=0;return a}
+ // One slow, wobbling bubble that bursts into a shower of little ones.
+ function giant(held){
+  if(!held)return;
+  held.localToWorld(origin.set(0,.12,.34));held.getWorldDirection(dir);
+  const a=next133();a.big=.36;a.born=now();a.life=5.2;a.p.position.copy(origin);a.p.scale.setScalar(.04);
+  a.v.copy(dir).multiplyScalar(.95);a.v.y=.34;a.p.tint.set(0xc9e6ff)
+ }
+ function pop133(a){
+  const {x,y,z}=a.p.position;a.big=0;
+  for(let i=0;i<14;i++){
+   const b=next133();if(b===a)continue;
+   const h=(i+.5)/7-1,w=Math.sqrt(1-h*h),q=i*2.4;
+   b.p.position.set(x+w*Math.cos(q)*.3,y+h*.3,z+w*Math.sin(q)*.3);
+   b.v.set(w*Math.cos(q)*.9,h*.8+.3,w*Math.sin(q)*.9);b.life=.7+.05*(i%8);b.p.scale.setScalar(.03+.008*(i%4));
+   b.p.tint.set([0x91dbff,0xd8bfff,0xa8ffee,0xffd9f0][i%4])
+  }
+ }
  function spray(held){
   if(!held)return;
   held.localToWorld(origin.set(0,.086,.18));held.getWorldDirection(dir);
   for(let i=0;i<8;i++){
-   const a=bead(i);a.p.position.copy(origin);a.v.copy(dir).multiplyScalar(1.9+Math.random()*1.7);
+   // Walk the ring so a held trigger keeps every earlier bubble afloat.
+   const a=next133();a.p.position.copy(origin);a.v.copy(dir).multiplyScalar(1.9+Math.random()*1.7);
    a.v.y+=Math.random()*.75;a.v.x+=Math.random()-.5;a.v.z+=Math.random()-.5;
    a.life=1.24+Math.random()*.66;a.p.scale.setScalar(.033+.047*Math.random());
    a.p.tint.set([0x91dbff,0xd8bfff,0xa8ffee][i%3])
@@ -86,31 +106,37 @@ export function gadgetFX722(scene,spotRoot=scene){
    nextBubble=t+.042;
    held.getWorldDirection(dir);
    for(const sign of [-1,1]){
-    const a=bead(nozzle++%16);
+    const a=bead(nozzle++%16);a.big=0;
     held.localToWorld(a.p.position.set(.348*sign+(Math.random()-.5)*.074,-.021+(Math.random()-.5)*.094,-.147));
     a.p.scale.setScalar(.006+Math.random()*.013);a.life=.26+Math.random()*.17;
     a.v.copy(dir).multiplyScalar(-.56*power);a.v.y+=.27;a.p.tint.set(0xcdfbff)
    }
   }
   if(key==='glow-wand'&&on&&t>trail){
-   trail=t+.117;const a=bead(0);pool.push(pool.shift());if(pool.length<18)bead(pool.length);
-   held.localToWorld(a.p.position.set(0,.52,0));a.p.scale.setScalar(.044);a.life=2;a.v.set(0,.028,0);a.p.tint.set(0xff81de)
+   trail=t+.085;const a=next133();
+   held.localToWorld(a.p.position.set(0,.52,0));a.p.scale.setScalar(.044);a.life=3.8;a.v.set(0,.028,0);a.p.tint.copy(inkAt133(ink,t))
   }
   if(!fx)return;
   fx.count=0;
   for(const a of pool){
    if(a.life<=0)continue;
    a.life-=dt;
+   if(a.big){
+    const age=now()-a.born,w=1+.05*Math.sin(age*6);
+    a.v.x*=1-dt*.7;a.v.z*=1-dt*.7;a.v.y+=(.3-a.v.y)*dt;
+    a.p.scale.set(w,2-w,w).multiplyScalar(a.big*Math.min(1,.12+age*1.3));
+    if(a.life<.16){a.life=0;pop133(a)}
+   }
    if(a.life<=0)continue;
    a.p.position.addScaledVector(a.v,dt);
-   if(key==='bubble-jet')a.v.y+=dt*.34;
-   a.p.updateMatrix();a.p.matrix.scale(dir.setScalar(Math.min(1,a.life*(key===sub?8:2.5))));
+   if(key==='bubble-jet'&&!a.big)a.v.y+=dt*.34;
+   a.p.updateMatrix();a.p.matrix.scale(dir.setScalar(a.big?1:Math.min(1,a.life*(key===sub?8:2.5))));
    fx.setMatrixAt(fx.count,a.p.matrix);fx.setColorAt(fx.count++,a.p.tint)
   }
   fx.visible=fx.count>0;
   if(fx.visible){fx.instanceMatrix.needsUpdate=true;fx.instanceColor.needsUpdate=true}
  }
- return {spray,effects,resetFx,dispose(){
+ return {spray,giant,ink(v){ink=v},effects,resetFx,dispose(){
   for(const a of [fx,dot])if(a){a.removeFromParent();a.dispose?.();a.geometry.dispose();a.material.dispose()}
   fx=dot=null;pool.length=0
  }}

@@ -5,14 +5,15 @@ import {BWPad} from './pad.js?v=430d7eecf9';
 // h29 is a visual sample on the existing movement stream. A trick never
 // rotates the rider, the collision volume, the camera or the steering axes.
 const tricks=[null,'ollie','kickflip'];
+let last133='';
 export function sovereign29(T,scene,root,signal,{available,paused,toggle,preflight}){
  const motion=createSovereignMotion(),actors=new Map();
- let owned=false,pulse=false,move=null,warp=0;
+ let owned=false,pulse=false,move=null,warp=0,leap=false,was133='',done133=0,prog133=0;
  const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const keys=document.createElement('div'),lines=document.createElement('div');
  keys.dataset.sovereign29='';keys.hidden=lines.hidden=true;
- const labels=['Stow','Boost','Ollie','Kickflip'],actions=['toggle','boost','ollie','kickflip'];
+ const labels=['Stow','Boost','Ollie','Kickflip','Jump'],actions=['toggle','boost','ollie','kickflip','jump'];
  const buttons=actions.map((name,i)=>{
   const b=document.createElement('button');b.type='button';b.textContent=labels[i];b.dataset.deck=name;
   // Touch browsers can synthesize a second click with detail=0 after
@@ -44,6 +45,7 @@ export function sovereign29(T,scene,root,signal,{available,paused,toggle,preflig
   buttons[i].append(document.createElement('kbd'));
   tricksBar.append(buttons[i])
  }
+ const hop133=buttons[4];hop133.append(document.createElement('kbd'));tricksBar.append(hop133);
  const stick='<svg aria-hidden="true" width="19" height="20" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v9m-4-4 4 4 4-4M4 15c0-4 16-4 16 0s-16 4-16 0zM7 18v4H4m13-4v4h3M4 24h16"/></svg>';
  binding.setAttribute('aria-hidden','true');
  boostButton.replaceChildren(binding,caption);
@@ -53,16 +55,27 @@ export function sovereign29(T,scene,root,signal,{available,paused,toggle,preflig
   if(paused()||document.hidden)return false;
   if(name==='toggle')return toggle();
   if(!motion.active)return false;
-  if(name==='boost'){if(!motion.boost&&!motion.rechargeLeft)pulse=true}else move=name;
+  if(name==='jump'){if(!motion.tookOff)leap=true}
+  else if(name==='boost'){if(!motion.boost&&!motion.rechargeLeft)pulse=true}else move=name;
   return true
  }
- function clear(){pulse=false;move=null}
+ function clear(){pulse=leap=false;move=null}
  function reset(){motion.reset();clear();warp=0;lines.hidden=true}
  function controls(){
-  const result={boost:pulse,trick:move};clear();return result
+  const result={boost:pulse,trick:move};if(leap)result.jump=true;clear();return result
  }
  function frame(dt,air){
   const on=motion.active,blur=paused()||document.hidden;
+  // Count a trick when the board has come all the way around. Landing banks
+  // every trick from that jump into one combo.
+  const live=on?motion.trick||'':'';
+  if(was133&&live!==was133&&prog133>.8)done133++,last133=was133;
+  if(live&&live===was133&&motion.progress<prog133-.5&&prog133>.8)done133++,last133=live;
+  prog133=live?motion.progress:0;was133=live;
+  if(done133&&on&&!air.flying){
+   globalThis.BWTech42?.chain133?.hit('board',(done133>1?'Double ':'')+(done133>1?last133:last133==='ollie'?'Ollie':'Kickflip'),done133);done133=0
+  }
+  if(!on)done133=0;
   if(blur)clear();
   const show=owned&&!blur&&on;
   if(keys.hidden===show)keys.hidden=!show;
@@ -75,9 +88,13 @@ export function sovereign29(T,scene,root,signal,{available,paused,toggle,preflig
     binding.append(pad?BWPad.prompt('jog'):'Shift');
     hint.textContent=pad?BWPad.prompt('bag'):'Q';
     buttons[2].lastChild.textContent=pad?BWPad.prompt('vault'):'Z';
-    buttons[3].lastChild.textContent=pad?BWPad.prompt('zoomin'):'X'
+    buttons[3].lastChild.textContent=pad?BWPad.prompt('zoomin'):'X';
+    hop133.lastChild.textContent=pad?BWPad.prompt('jump'):'Space';
+    hop133.dataset.touch133=mode==='touch'?'1':''
    }
-   if(tricksBar.hidden===air.flying)tricksBar.hidden=!air.flying;
+   // On the ground show how to start a trick. In the air show the tricks.
+   if(buttons[2].hidden===air.flying){buttons[2].hidden=buttons[3].hidden=!air.flying;hop133.hidden=!!air.flying}
+   if(tricksBar.hidden)tricksBar.hidden=false;
    const charging=motion.rechargeLeft>0,locked=charging||motion.boost;
    const pct=Math.round((motion.boost?motion.boostLeft:3-motion.rechargeLeft)*100/3);
    if(boostButton.dataset.level!==String(pct)){

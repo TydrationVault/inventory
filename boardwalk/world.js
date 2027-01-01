@@ -1681,6 +1681,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  function draw124(){
     const releaseBuffers=streamFrame124(scene);
+    tools42?.capture133(renderer);
     try{renderer.render(scene,cam)}
     catch(error){
      if(!streetShop17?.drawingCity691())throw error;
@@ -1921,7 +1922,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      speed=drive*stick*(direct||(!ordinary&&air.flying)?1:.24+.76*clamp((turn+.2)/1.2,0,1))
     }
     if(tookOff&&ordinary&&air.ready704)air.ready704=air.prep704=prepTime715(pressure==null&&stick&&drive?target:speed);
-    if(tow727){drive=Math.min(drive,4.4);speed=Math.min(speed,4.4)}
+    if(tow727){const most=tools42.towLimit133;drive=Math.min(drive,most);speed=Math.min(speed,most)}
     const distance=dt*speed+boost;
     if(pool)pool.move(room,m,ax*distance,az*distance,air);
     else if(surf.wet)surf.advance(m,ax*distance,az*distance);

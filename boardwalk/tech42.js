@@ -4,6 +4,7 @@ import * as T from './three.js';
 import {warmJetty130} from './jetty-130.js';
 import {jettyState130,jettyStep130,jump130,pressure130} from './jetty-motion130.js';
 import {BWPad} from './pad.js';
+import {tricks133,turbo133,ink133,nextInk133,inkAt133,tintBeam133,spin133,airLeft133,chain133,photo133,photoCard133} from './tech-tricks133.js';
 import {gadget42} from './tech-art42.js';
 import {peerTech722,placeHand722,gadgetFX722,span722} from './peer-tech722.js';
 import {techItems42,techItem42,techIcon42} from './tech-items42.js';
@@ -23,7 +24,14 @@ const now=()=>performance.now()/1000;
 export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,openWin,notice,valid,fraction,water,blocked,paused,stop,emit722}){
  const target=new T.Vector3(),origin=new T.Vector3(),localFX=gadgetFX722(scene);
  const peers=peerTech722({scene,player,signal,audio});
- const hint=button('browse42','',ask),hud=el('div','hand42'),use=button('fire42','',activate),stowBtn=button('pack42','Pack',()=>pack());
+ const hint=button('browse42','',ask),hud=el('div','hand42'),use=button('fire42','',e=>{
+  // Pressing already fired a repeating item. Ignore that press's click.
+  if(e?.detail&&performance.now()-firedAt133<700)return;
+  activate()
+ }),stowBtn=button('pack42','Pack',()=>pack());
+ const chain=chain133(root,meId,signal),trickKey=el('kbd'),trickName=el('span'),trickBar=el('i'),extraKey=el('kbd'),extraName=el('span');
+ const trick=button('trick133','',e=>{if(!tricks133[item?.key]?.held||!e.detail)trick133()}),extra=button('trick133 extra133','',()=>extra133());
+ trick.append(trickKey,trickName,trickBar);extra.append(extraKey,extraName);trick.hidden=extra.hidden=true;
  const title=el('span'),glyph=el('kbd'),keyHint=el('small'),bar=el('i');
  const hopKey130=el('kbd'),hop130=button('jump130','',()=>{if(canUse())jump130(car)});
  hop130.append(hopKey130,el('span','','Jump'));hop130.hidden=true;
@@ -32,7 +40,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  pedals130.append(gas130,brake130);pedals130.hidden=true;
  const promptKey=el('kbd'),promptName=el('span');
  hint.append(promptKey,promptName);
- use.append(glyph,title,keyHint,bar);hud.append(pedals130,use,hop130,stowBtn);hint.hidden=hud.hidden=true;root.append(hint,hud);
+ use.append(glyph,title,keyHint,bar);hud.append(pedals130,use,hop130,trick,extra,stowBtn);hint.hidden=hud.hidden=true;root.append(hint,hud);
  const storage='bw.tech42.orders.'+meId;
  const active=()=>!signal.aborted&&typeof BWK!=='undefined'&&BWK._?.S?.id===meId;
  let warmed130=false,loaded128=false,item,held,vehicle,car,rig,expires=0,started=0,readyAt=0,roll=0,wnd,busy=false,recovering=false,restoreAt=now()+2;
@@ -48,11 +56,13 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  }
  let motorOn722=false,motorCue722=0;
  let pointer=null,padHeld=false,fan=0,power=0,heldByKey=false;
- const release=()=>{pointer=null;padHeld=heldByKey=false};
+ let firedAt133=-1e6,hold133=null,wheel133=null,trickAt133=0,turbo=0,swirl133=0,shutter133=null,tilt133=0,lift133=0,far133=0,spot133=null;
+ const beams133=[];
+ const release=()=>{pointer=null;padHeld=heldByKey=false;hold133=wheel133=null};
  function motor(dt){
   if(!canUse())release();
   if(padHeld&&!BWPad.current()?.buttons?.[BWPad.button('zoomout')]?.pressed)padHeld=false;
-  const thrust=water()&&(pointer!==null||padHeld||heldByKey);
+  const thrust=water()&&(pointer!==null||padHeld||heldByKey||now()<turbo);
   // A start cue follows the same action limit as the catalogue. It never
   // gates towing, coasting, the propellers, or a fresh press of the button.
   if(thrust&&!motorOn722&&now()>=motorCue722){
@@ -68,11 +78,24 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  // Steering input still takes precedence, and swim collision remains authoritative.
  function towing(){return !!(item?.key===sub&&power>.025&&water()&&canUse())}
  function begin(e){
+  if(e.button===0&&item&&item.key!==sub&&tricks133[item.key]?.hold&&canUse()){
+   // First press acts at once. tick() repeats it after each recovery.
+   hold133=e.pointerId;firedAt133=performance.now();activate();return
+  }
   if(item?.key!==sub||!canUse()||e.button!==0)return;
   e.preventDefault();e.stopImmediatePropagation();pointer=e.pointerId;
   if(!document.pointerLockElement)try{e.target.setPointerCapture(e.pointerId)}catch{}
  }
- function end(e){if(e.pointerId===pointer)pointer=null}
+ function end(e){
+  if(e.pointerId===pointer)pointer=null;
+  if(e.pointerId===hold133){hold133=null;firedAt133=performance.now()}
+  if(e.pointerId===wheel133)wheel133=null
+ }
+ trick.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!tricks133[item?.key]?.held||!canUse())return;
+  e.preventDefault();wheel133=e.pointerId
+ },{signal});
+ trick.addEventListener('contextmenu',e=>e.preventDefault(),{signal});
  use.addEventListener('pointerdown',begin,{signal});
  for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,end,{capture:true,signal});
  for(const type of ['blur','pagehide'])window.addEventListener(type,release,{signal});
@@ -193,10 +216,13 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   rig=null
  }
  function pack(message){
+  level133();
   if(!item)return false;
   const drove=!!car||item.key===bike;
   send722({key:item.key,op:'pack'});light722=null;previous722='';
-  release();motorOn722=false;fan=power=0;clearRig();held?.dispose42();vehicle?.dispose42();held=vehicle=car=item=null;
+  release();motorOn722=false;fan=power=0;clearRig();
+  turbo=swirl133=tilt133=far133=trickAt133=0;shutter133=null;keyTrick133=padTrick133=false;chain.clear();held?.dispose42();vehicle?.dispose42();held=vehicle=car=item=null;
+  for(const mat of beams133.splice(0))mat.dispose();
   expires=started=readyAt=0;state.kind='';hud.hidden=true;localFX.resetFx();town.dogs?.laser42?.(null);
   if(drove)stop();
   if(message)notice(message);return true
@@ -251,13 +277,25 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
    car=jettyState130(x,y,z,{...m,yaw:heading});
    vehicle.position.set(x,car.y+.002,z);vehicle.rotation.y=Math.PI-car.heading
   }
-  if(key!==bike){held=gadget42(key===rc?'remote':key);scene.add(held);held.visible=false}
+  if(key!==bike){held=gadget42(key===rc?'remote':key);scene.add(held);held.visible=false;tintBeam133(held,key,beams133);localFX.ink(ink133(key))}
   due722=0;send722(snapshot722());
+  const spec=tricks133[key];
+  trick.hidden=!spec;extra.hidden=!spec?.extra;
+  trickName.textContent=ink133(key)?.name||spec?.label||'';extraName.textContent=spec?.extra||'';trickBar.style.transform='scaleX(0)';
+  trick.setAttribute('aria-label',item.name+' · '+(spec?.label||''));extra.setAttribute('aria-label',spec?.extra||'');
   title.textContent=item.action;use.setAttribute('aria-label',item.name+' · '+item.action);
   stowBtn.title='Pack '+item.name;bar.style.transform='scaleX(0)';updateHud()
  }
  function updateHud(){
   if(!item)return;
+  const mode133=car&&car.padPressure?'pad':BWPad.mode(),spec133=tricks133[item.key];
+  const put=(n,v)=>{if(n.textContent!==v)n.textContent=v};
+  put(trickKey,mode133==='pad'?BWPad.prompt(car?4:'zoomin'):mode133==='touch'?'':'X');
+  put(extraKey,mode133==='pad'?BWPad.prompt(car?5:'vault'):mode133==='touch'?'':'R');
+  if(hud.dataset.kind133!==item.key)hud.dataset.kind133=item.key;
+  const wait=spec133?.cool>.5?Math.max(0,Math.min(1,(trickAt133-now())/spec133.cool)):0;
+  if(trickBar.dataset.v!==wait.toFixed(2)){trickBar.dataset.v=wait.toFixed(2);trickBar.style.transform='scaleX('+wait+')'}
+  if(item.key===sub)trick.disabled=!water();else if(trick.disabled)trick.disabled=false;
   if(car){
    const g=BWPad.current(),mode=car.padPressure&&g?'pad':BWPad.mode();
    const ps=g&&BWPad.prompt(0,g)==='✕';
@@ -280,7 +318,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
    delete hud.dataset.jetty130;hop130.hidden=pedals130.hidden=true
   }
   const mode=BWPad.mode(),pad=BWPad.prompt('zoomout'),label=mode==='touch'?(item.key===sub?'Hold':'Tap'):mode==='pad'?'Use':'Left click';
-  if(glyph.textContent!==pad)glyph.textContent=pad;
+  put(glyph,mode==='pad'?pad:'');
   if(keyHint.textContent!==label)keyHint.textContent=label;
   const packLabel=mode==='pad'?BWPad.prompt('back')+' · Pack':mode==='touch'?'Pack away':'Pack · ⌫';
   if(stowBtn.textContent!==packLabel)stowBtn.textContent=packLabel;
@@ -295,7 +333,118 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   expires=t+span722(key);
   use722(key);
   if(key==='bubble-jet')localFX.spray(held);
+  if(key==='pocket-phone')shutter133={at:t+.62,selfie:true};
+  if(key==='slate-tablet')openPanel133(()=>root.closest('#bw')?.querySelector('.map516')?.click());
+  if(key==='laser-pointer'&&swirl133!==t)swirl133=0;
   return true
+ }
+ // One press of the second button. Wheelies read the held state instead.
+ function trick133(){
+  const spec=tricks133[item?.key];if(!spec||!canUse())return false;
+  const t=now(),key=item.key;
+  if(spec.held)return true;
+  if(t<trickAt133)return true;
+  if(key===rc)return flip133();
+  if(key===sub&&!water())return true;
+  trickAt133=t+spec.cool;
+  if(key==='glow-wand'||key==='pulse-saber'){
+   const ink=nextInk133(key);held.ink133=ink;localFX.ink(ink);trickName.textContent=ink.name;
+   audio.launch674?.('laser-pointer',m,true)
+  }else if(key==='laser-pointer'){
+   // The same light trail a tap sends, walking a flower for the dog to chase.
+   swirl133=t;readyAt=0;activate();expires=t+4;readyAt=t+4;cooling.set(key,readyAt)
+  }else if(key==='bubble-jet'){localFX.giant(held);audio.launch674?.('bubble-giant133',m,true)}
+  else if(key==='pocket-phone')shoot133(false);
+  else if(key==='slate-tablet')openPanel133(()=>globalThis.BWPlayers125?.open());
+  else if(key===sub){turbo=t+turbo133.seconds;audio.launch674?.('volt-bike',m,true)}
+  return true
+ }
+ function extra133(){
+  if(!item||!canUse()||!tricks133[item.key]?.extra)return false;
+  const t=now();if(t<extraAt133)return true;
+  extraAt133=t+.45;audio.launch674?.(item.key===rc?'dunk-honk':'dunk-ping',car||m,true);
+  return true
+ }
+ let extraAt133=0;
+ // Let the arm finish rising, then leave the world and open the panel.
+ function openPanel133(open){setTimeout(()=>{if(active()&&item&&canUse())open()},620)}
+ function shoot133(selfie){
+  const t=now();started=t;expires=t+1.08;readyAt=t+item.cool;cooling.set(item.key,readyAt);
+  if(!selfie)use722(item.key);
+  shutter133={at:t+.62,selfie}
+ }
+ // Called once per drawn frame with the real renderer. Takes at most one photo.
+ function capture133(renderer){
+  if(!shutter133||now()<shutter133.at)return;
+  const {selfie}=shutter133;shutter133=null;
+  if(item?.key!=='pocket-phone'||!canUse())return;
+  let shot;
+  try{shot=photo133(renderer,scene,cam,player,m.yaw,selfie,[held])}catch(error){console.warn('Pocket Phone photo',error);notice('Photo did not save. Try again.');return}
+  setTimeout(()=>{
+   if(!active()||!canUse())return;
+   let w;const card=photoCard133(shot,()=>{w?.close();setTimeout(()=>{if(item?.key==='pocket-phone'&&canUse())shoot133(selfie)},250)});
+   w=openWin({title:selfie?'Your selfie':'Your photo',cls:'photoWin133',node:card})
+  },60)
+ }
+ // From the deck this jumps first. In the air it needs room to come around.
+ function flip133(){
+  const c=car;if(!c||c.flip133)return true;
+  if(!c.air&&!c.vy){if(!jump130(c))return true;c.vy=4.5;}
+  const left=airLeft133(c);
+  if(left<.3)return true;
+  const side=Math.abs(c.steer)>.35?-Math.sign(c.steer):0;
+  c.flip133={t:0,span:Math.min(.5,left*.9),roll:side};
+  audio.launch674?.(rc,c,true);return true
+ }
+ function flying133(c,dt){
+  const f=c.flip133;
+  if(f){
+   f.t+=dt;
+   if(f.t>=f.span){c.flips133=(c.flips133||0)+1;c.last133=f.roll?'Barrel roll':'Backflip';c.flip133=null}
+   else if(c.air<=0&&!c.vy){
+    c.flip133=null;
+    if(f.t>f.span*.8){c.flips133=(c.flips133||0)+1;c.last133=f.roll?'Barrel roll':'Backflip'}
+    else{c.flips133=0;chain.miss('Rough landing')}
+   }
+  }
+  if(c.air<=0&&!c.vy&&c.flips133){
+   chain.hit('rc',(c.flips133>1?'Double ':'')+c.last133.toLowerCase().replace(/^./,x=>c.flips133>1?x:x.toUpperCase()),c.flips133);
+   c.flips133=0
+  }
+ }
+ // Lift rider and bike together about the rear axle, after both are posed.
+ function wheelie133(dt){
+  const pad=padTrick133&&BWPad.current()?.buttons?.[BWPad.button('zoomin')]?.pressed;
+  if(!pad)padTrick133=false;
+  // A kerb or one slow frame must not drop the front wheel.
+  if(player.speed>3.2)rolling133=now();
+  const on=(wheel133!==null||pad||keyTrick133)&&canUse()&&now()-rolling133<.45&&!player.air?.flying;
+  tilt133+=((on?.46:0)-tilt133)*(1-Math.exp(-dt*(on?7:10)));
+  if(!on&&tilt133<.003)tilt133=0;
+  if(tilt133>.2&&on)far133+=player.speed*dt;
+  else if(!on&&far133){if(far133>=5)chain.distance('wheelie','Wheelie',Math.round(far133));far133=0}
+  if(!tilt133)return;
+  // Only the drawn body and bike turn. The player's own position is what
+  // movement, the camera and other players read, so leave it alone.
+  const body=player.model?.group;if(!body)return;
+  lean133.setFromAxisAngle(side133,-tilt133);
+  spot133={body,p:body.position.clone(),q:body.quaternion.clone()};
+  body.position.sub(axle133).applyQuaternion(lean133).add(axle133);body.quaternion.premultiply(lean133);
+  const shift=origin.copy(axle133).applyQuaternion(lean133).sub(axle133).negate().applyQuaternion(vehicle.quaternion);
+  vehicle.position.add(shift);vehicle.quaternion.multiply(lean133);
+  body.updateMatrixWorld(true)
+ }
+ const lean133=new T.Quaternion(),side133=new T.Vector3(1,0,0),axle133=new T.Vector3(0,0,-.54);
+ function level133(){
+  if(!spot133)return;
+  spot133.body.position.copy(spot133.p);spot133.body.quaternion.copy(spot133.q);spot133=null
+ }
+ let padTrick133=false,keyTrick133=false,rolling133=-9;
+ function padExtra133(edge){
+  if(!item||!canUse())return false;
+  if(edge(BWPad.button('zoomin'))&&tricks133[item.key]){padTrick133=true;trick133();return true}
+  if(tricks133[item.key]?.extra&&edge(BWPad.button('vault')))return extra133();
+  return false
  }
  // Physical face buttons are dedicated in drive mode. Consume both
  // triggers before generic back, use and zoom handlers can see them.
@@ -303,6 +452,8 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(!car||!canUse())return false;
   if(edge(2))return pack();
   const jump=edge(0),boost=edge(1);
+  if(edge(4)){flip133();return true}
+  if(edge(5)){extra133();return true}
   if(jump)jump130(car);
   if(boost)activate('pad');
   return jump||boost||edge(6)||edge(7)||edge(BWPad.button('back'))||edge(BWPad.button('zoomout'))
@@ -326,8 +477,10 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   }
   const reason=jettyStep130(c,dt,gas,brake,x,expires>now(),yaw,m,valid,water,rampLift,ground131);
   if(reason)return recover131();
-  vehicle.position.set(c.x,c.y+.002+c.air,c.z);vehicle.rotation.y=Math.PI-c.heading;
-  vehicle.ride130(c.travel,c.wheelTurn,c.pitch,c.bank,c.lift,c.air,c.slope,c.camber)
+  flying133(c,dt);
+  vehicle.position.set(c.x,c.y+.002+c.air,c.z);vehicle.rotation.set(0,Math.PI-c.heading,0);
+  vehicle.ride130(c.travel,c.wheelTurn,c.pitch,c.bank,c.lift,c.air,c.slope,c.camber);
+  spin133(vehicle,c.flip133)
  }
  // One edge per accepted action. Continuous packets only carry the part
  // that cannot be derived from the peer's normal position and hand pose.
@@ -383,6 +536,10 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(key==='laser-pointer'&&on){
    const d=Math.max(1.2,Math.min(6,1.46/Math.tan(Math.max(.18,pitch+.18))));
    target.set(m.x+Math.sin(yaw)*d,m.y,m.z-Math.cos(yaw)*d);
+   if(swirl133){
+    const a=(t-swirl133)*3.4,w=.55+.5*Math.cos(a*1.5);
+    target.x+=Math.cos(a)*w;target.z+=Math.sin(a)*w
+   }
    const f=valid(target.x,target.z,m.y);
    light722=null;
    if(f&&!f[2]&&Math.abs(f[0]-m.y)<.86){target.y=f[0]+.025;light722=target}
@@ -392,6 +549,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   aim722(key,t,on)
  }
  function prepare(){
+  level133();
   peers.pre722(player,0);
   const group=player.model?.group;
   if(group!==rig)clearRig();
@@ -408,9 +566,9 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
    // The leg solver already used this crank angle. Draw the same
    // pedal phase and radius, then advance for the next body update.
    roll+=player.speed*dt/.342;
-   vehicle.position.copy(player.position);vehicle.rotation.y=Math.PI-player.face;
+   vehicle.position.copy(player.position);vehicle.rotation.set(0,Math.PI-player.face,0);
    vehicle.animate42({x:0,y:0,z:0,yaw:Math.PI,roll,crank:chassis.crank},false,rig.userData.stature716);
-   chassis.crank=roll*.46;return
+   chassis.crank=roll*.46;wheelie133(dt);return
   }
   placeHand722(player,held,item.key,state,dt);
   effects(dt,yaw,pitch)
@@ -437,6 +595,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   const key=item.key;
   if(blocked()||key!==sub&&water()||key===bike&&m.z< -27.33||town.dogs?.throwing||town.dogs?.tugging||town.dogs?.aiming22){pack();return false}
   if(key===sub)motor(dt);
+  if(hold133!==null&&canUse()&&t>=readyAt&&(key!=='laser-pointer'||t>expires-.3))activate();
   updateHud();
   if(readyAt>0){bar.style.transform='scaleX('+Math.max(0,Math.min(1,(readyAt-t)/item.cool))+')';if(t>=readyAt)readyAt=0}
   if(car){steer(dt,x,z,yaw,jump);return true}
@@ -446,7 +605,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(!car||paused())return false;
   yaw=car.view;
   const narrow=cam.aspect<.78,range=(narrow?2.42:1.79)+.067*Math.abs(car.speed),angle=Math.min(.95,Math.max(.26,pitch+.16));
-  origin.copy(vehicle.position);origin.y+=.20-.47*car.air;
+  origin.set(car.x,car.y+.202+.53*car.air,car.z);
   target.set(-Math.sin(yaw)*range*Math.cos(angle),range*Math.sin(angle),Math.cos(yaw)*range*Math.cos(angle)).add(origin);
   cam.position.copy(origin).lerp(target,Math.min(1,Math.max(.13,fraction(origin,target,.085)-.015)));
   cam.lookAt(origin);cam.updateMatrixWorld();return true
@@ -454,12 +613,13 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  function speed(base){
   if(!item||paused()||blocked())return base;
   if(item.key===bike)return now()<expires?19:15;
-  if(item.key===sub&&water())return base+(4.4-base)*power;
+  if(item.key===sub&&water())return base+((now()<turbo?turbo133.speed:4.4)-base)*power;
   return base
  }
  function down(e){
   if(!item||e.button!==0||e.pointerType==='touch'||e.target!==canvas||!canUse())return;
   if(item.key===sub)return begin(e);
+  if(tricks133[item.key]?.hold){begin(e);e.stopImmediatePropagation();e.preventDefault();return}
   if(activate()){e.stopImmediatePropagation();e.preventDefault()}
  }
  window.addEventListener('pointerdown',down,{capture:true,signal});
@@ -467,15 +627,23 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(car&&(e.code==='ShiftLeft'||e.code==='ShiftRight')&&!e.repeat&&canUse()&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input,textarea,[contenteditable=true]')){
    e.stopImmediatePropagation();activate('keyboard');return
   }
+  if(item&&(e.code==='KeyX'||e.code==='KeyR')&&canUse()&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')&&(e.code==='KeyX'?tricks133[item.key]:tricks133[item.key]?.extra)){
+   e.preventDefault();e.stopImmediatePropagation();
+   if(e.repeat)return;
+   if(e.code==='KeyX'){keyTrick133=true;trick133()}else extra133();
+   return
+  }
   if(item&&e.code==='Backspace'&&!e.repeat&&canUse()&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input,textarea,[contenteditable=true]')){
    e.preventDefault();e.stopImmediatePropagation();pack()
   }
  },{capture:true,signal});
- const api={get loaded128(){return loaded128},available128:()=>techItems42.filter(r=>inventory.has(r.key)),snapshot722,peer722:peers.peer722,pre722:peers.pre722,pose722:peers.pose722,drop722:peers.drop722,impact722:peers.impact722,
+ window.addEventListener('keyup',e=>{if(e.code==='KeyX')keyTrick133=false},{capture:true,signal});
+ window.addEventListener('blur',()=>{keyTrick133=padTrick133=false},{signal});
+ const api={capture133,padExtra133,trick133,extra133,chain133:chain,get towLimit133(){return now()<turbo?turbo133.speed:4.4},get loaded128(){return loaded128},available128:()=>techItems42.filter(r=>inventory.has(r.key)),snapshot722,peer722:peers.peer722,pre722:peers.pre722,pose722:peers.pose722,drop722:peers.drop722,impact722:peers.impact722,
   ask,sync,syncHint691,tick,towing,place,drivePad130,prepare,pose,equip,pack,activate,speed,receipt,item:techItem42,icon:techIcon42,
   get towPower(){return item?.key===sub&&water()&&canUse()?power:0},
   get key(){return getKey()},get driving(){return !!car},get car(){return car&&{...car}},
-  sold:k=>{inventory.delete(k);if(k===getKey())pack()},reserved:b=>car?(b===0||b===1||b===2||b===6||b===7||b===BWPad.button('jump')):!!item&&b===BWPad.button('zoomout')};
+  sold:k=>{inventory.delete(k);if(k===getKey())pack()},reserved:b=>car?(b===0||b===1||b===2||b===4||b===5||b===6||b===7||b===BWPad.button('jump')):!!item&&(b===BWPad.button('zoomout')||b===BWPad.button('zoomin'))};
  globalThis.BWTech42=api;
  signal.addEventListener('abort',()=>{
   if(globalThis.BWTech42===api)delete globalThis.BWTech42;

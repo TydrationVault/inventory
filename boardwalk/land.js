@@ -328,6 +328,9 @@ const lowProps131=new Set(amenitySolids.filter(b=>b[5]-b[4]<=1.2&&
 for(const box of boxes){
  const [l,r,t,b,y,h]=box;
  if(t>=-17.7&&b<=-13&&y===0&&h<=1.10)lowProps131.add(box);
+ // Palm trunks, sail and pavilion posts, and the two longboard planters on
+ // the same sidewalk. All narrower than the rider, so never pull the lens in.
+ if(t>=-17.7&&b<=-11.6&&l>-45&&r<36&&y<.5&&(r-l<=.5&&b-t<=.5||r-l<=1.1&&b-t<=.95&&h<=2.2))lowProps131.add(box);
  if(y===pierY&&h-y<=1&&arcadeSeats.some(([x,z])=>
   l>=x-.24&&r<=x+.24&&t>=z-.84&&b<=z+.84))lowProps131.add(box)
 }

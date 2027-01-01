@@ -427,6 +427,7 @@ export function soundscape(signal,settings,ctx,places=null){
   if(cue==='pulse-saber'){tone('triangle',103,73,.59,.042);tone('sine',198,89,.39,.034)}
   if(cue==='bubble-jet'){tone('sine',510,1120,.064,.029,.29);tone('sine',427,810,.083,.026,.52)}
   // Very short tactile sounds share the existing listener, volume and mute path.
+  if(cue==='bubble-giant133'){tone('sine',190,420,.42,.05);tone('sine',310,690,.3,.022,.2)}
   if(cue==='laser-pointer')tone('triangle',1420,480,.026,.027);
   if(cue==='pocket-phone'){tone('triangle',1720,230,.036,.035);tone('triangle',1340,160,.031,.029,.074)}
   if(cue==='slate-tablet')tone('sine',765,355,.072,.025);
