@@ -846,14 +846,7 @@ function textile(shared,item,female,far){
     float waist745=fold*smoothstep(${far&&item.shape36!=='romper'?'.81,.945':'.85,.972'},h)*(1.-smoothstep(-.105,-.027,cut703.z));
     transformed+=X[2]*(${far&&item.shape36!=='romper'?'.022':'.009'}*waist745);`}
     fold*=mix(smoothstep(.789,.861,h),1.,join745);
-    ${long?'':`
-   // Undo the pitch and roll of the thigh at the free edge only.
-   // The hem follows the leg again as the wearer lifts a knee.
-   float fall=(1.-smoothstep(.697,.823,h))*smoothstep(.92,.994,b.y);
-   vec3 centre=vec3(sign(position.x)*.128,position.y,-.008);
-   transformed.y-=fall*(Y*(position-centre)).y;
-   `}
-   if(h>=.728&&fold>.001){`);
+    if(h>=.728&&fold>.001){`);
   }
   if(!far)textileRelief(shader,false,item.sku==='bottom/ripped'||!city&&item.cut==='baggy'?{...item,sku:'bottom/jeans',cut:'jeans'}:item);
   if(city&&!item.cut&&!beach)shader.fragmentShader=shader.fragmentShader.replace('-.98*tape-.79*hem','-.79*hem');
