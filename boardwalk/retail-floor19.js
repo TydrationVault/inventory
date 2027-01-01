@@ -172,28 +172,35 @@ export function lettering19(scene,signal,X,paw,sheetHeight=2048){
   const type=new T.Mesh(labels,new T.MeshBasicMaterial({map,transparent:decals,alphaTest:decals?.01:0}));scene.add(type);
   // Keep the drawing instructions while the room is out of view. Never
   // resample the signs or change the original UVs or mip chain.
-  let picture,drawn=false;
-  function draw(){
-   if(drawn||signal.aborted)return;
+  let picture,drawn=false,at134=0;
+  function draw(part134=Infinity){
+   if(drawn||signal.aborted)return true;
    ctx??=atlas.getContext('2d');
    if(!ctx)throw Error('Shop canvas unavailable');
+   if(!at134){
    if(lazy){atlas.width=1024;atlas.height=sheetHeight}
    if(paw){cloth(0);cloth(1)}
    if(sheetHeight===2048)for(const [i,ink] of trim112.entries()){ctx.fillStyle=ink;ctx.fillRect(1+i*18,1246,18,18)}
-   for(const args of commands)paint(...args);
+   }
+   // The sheet can be painted a few labels at a time before it is needed.
+   const stop134=Math.min(commands.length,at134+part134);
+   for(let i=at134;i<stop134;i++)paint(...commands[i]);
+   at134=stop134||.5;
+   if(stop134<commands.length)return false;
    if(groupSign)shopMark(picture?.naturalWidth?picture:null);
-   map.needsUpdate=true;drawn=true
+   map.needsUpdate=true;drawn=true;at134=0;return true
   }
   if(!lazy)draw();
-  type.onBeforeRender=()=>{
-   draw();
+  type.userData.wake134=()=>{const ready=draw(6);if(ready)photo134();return ready};
+  function photo134(){
    if(!groupSign||picture||signal.aborted)return;
    picture=new Image();picture.decoding='async';picture.fetchPriority='low';
    picture.onload=()=>{if(drawn&&!signal.aborted){shopMark(picture);map.needsUpdate=true}};
    picture.src=new URL('./companions44.webp',import.meta.url).href
-  };
+  }
+  type.onBeforeRender=()=>{draw();photo134()};
   type.userData.sleep691=()=>{
-   if(!lazy||!drawn)return;
+   at134=0;if(!lazy||!drawn)return;
    map.dispose();drawn=false;atlas.width=atlas.height=1
   };
   signal.addEventListener('abort',()=>{type.removeFromParent();labels.dispose();map.dispose();type.material.dispose()},{once:true});

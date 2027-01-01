@@ -1,0 +1,125 @@
+import {Mesh,MeshBasicMaterial,Vector3} from './three.js';
+import {mobile} from './coast-performance.js';
+// Everything close to the player is handed to the graphics chip a little at
+// a time, before the camera first turns to it. Without this, the first look
+// around a shop built its shaders and sent every texture in the same frame.
+//
+// Phones with plenty of memory keep what they have already loaded. Safari
+// does not report memory, so go by the screens of iPhone 14 Pro and later.
+//
+// If the phone ever closes the page for using too much, the note below is
+// still there when it comes back, and that phone goes back to the careful way.
+const LIVE='bw-live134',TIGHT='bw.tight134';
+let tight=false;
+if(mobile())try{
+ if(sessionStorage.getItem(LIVE))localStorage.setItem(TIGHT,Date.now());
+ sessionStorage.removeItem(LIVE);
+ tight=Date.now()-(Number(localStorage.getItem(TIGHT))||0)<14*864e5;
+ globalThis.addEventListener('pagehide',()=>{try{sessionStorage.removeItem(LIVE)}catch{}});
+ globalThis.addEventListener('pageshow',e=>{if(e.persisted)try{sessionStorage.setItem(LIVE,'1')}catch{}})
+}catch{}
+export function roomy134(){
+ if(!mobile())return true;
+ if(tight)return false;
+ const nav=globalThis.navigator,s=globalThis.screen;
+ if(nav?.deviceMemory)return nav.deviceMemory>=6;
+ if(!/iPhone/i.test(nav?.userAgent||''))return false;
+ const w=Math.min(s?.width||0,s?.height||0),h=Math.max(s?.width||0,s?.height||0);
+ return w>=393&&h>=852&&w!==414&&w!==428
+}
+const BUFFER=640*1024;
+export function readyWorld134({renderer,scene,cam,at,signal,extra=()=>[]}){
+ const roomy=roomy134(),range=roomy?(mobile()?34:48):13;
+ if(mobile())try{
+  sessionStorage.setItem(LIVE,'1');
+  signal.addEventListener('abort',()=>{try{sessionStorage.removeItem(LIVE)}catch{}},{once:true})
+ }catch{}
+ const sent=new WeakSet(),built=new WeakMap(),watched=new WeakSet(),p=new Vector3(),blank=new MeshBasicMaterial({visible:false});
+ let queue=[],waiting=[],lights=[],scan=0,skip=0,stats={programs:0,textures:0,buffers:0};
+ const forget=e=>sent.delete(e.target);
+ signal.addEventListener('abort',()=>{queue=[];waiting=[];blank.dispose()},{once:true});
+ // Buffers and textures this world no longer needs are simply not listed.
+ function look(){
+  const me=at(),list=[];lights=[];
+  const note=o=>{
+   if(o.isLight){lights.push(o);return}
+   const g=o.geometry;
+   if(!o.isMesh||o.isSkinnedMesh||!g?.attributes?.position||!o.material)return;
+   const s=g.boundingSphere;let far;
+   if(s){p.copy(s.center).applyMatrix4(o.matrixWorld);far=Math.hypot(p.x-me.x,p.z-me.z)-s.radius*o.matrixWorld.getMaxScaleOnAxis()}
+   else far=Math.hypot(o.matrixWorld.elements[12]-me.x,o.matrixWorld.elements[14]-me.z);
+   if(far<range&&!done(o))list.push([far,o])
+  };
+  scene.traverseVisible(note);
+  if(roomy)for(const root of extra(me,range))root.traverse(note);
+  list.sort((a,b)=>b[0]-a[0]);queue=list.map(x=>x[1])
+ }
+ const mats=o=>Array.isArray(o.material)?o.material:[o.material];
+ const key=m=>m.version;
+ const done=o=>sent.has(o.geometry)&&mats(o).every(m=>!m||built.get(m)===key(m));
+ const loaded=t=>renderer.properties.get(t).__version===t.version;
+ function textures(o){
+  const out=[];
+  const note=v=>{const t=v?.isTexture?v:v?.value;if(t?.isTexture&&!t.isRenderTargetTexture&&t.version>0&&t.image&&!loaded(t))out.push(t)};
+  for(const m of mats(o)){
+   if(!m)continue;
+   for(const k in m)note(m[k]);
+   for(const u of Object.values(m.uniforms||renderer.properties.get(m).uniforms||{}))note(u)
+  }
+  return out
+ }
+ // One small piece of work. Returns the buffers to send with this frame.
+ function step(){
+  if(waiting.length){
+   const i=waiting.findIndex(q=>q.isReady());
+   if(i>=0){const [q]=waiting.splice(i,1);q.getUniforms();q.getAttributes();return}
+  }
+  const o=queue.at(-1);if(!o)return;
+  // Signs are painted onto one large sheet. Do a few of them per frame.
+  if(o.userData.wake134&&!o.userData.wake134())return;
+  if(!o.parent||!o.geometry||!o.material){queue.pop();return}
+  const next=mats(o).find(m=>m&&built.get(m)!==key(m));
+  // Let the driver finish one or two before it is handed another.
+  if(next&&waiting.length>1)return;
+  if(next){
+   // Lights come from the last look, so a compile need not walk the world.
+   const stage=Object.create(scene,{traverseVisible:{value:fn=>{for(const l of lights)fn(l)}}});
+   const only={traverse:fn=>fn(o),traverseVisible(){}};
+   for(const m of renderer.compile(only,cam,stage)){
+    const q=renderer.properties.get(m).currentProgram;
+    if(q&&!q.seen134){q.seen134=true;waiting.push(q);stats.programs++}
+   }
+   for(const m of mats(o))if(m)built.set(m,key(m));
+   return
+  }
+  const [t]=textures(o);
+  if(t){renderer.initTexture(t);stats.textures++;return}
+  const batch=[];let bytes=0;
+  while(queue.length&&batch.length<12){
+   const q=queue.at(-1),g=q.geometry;
+   if(g&&!sent.has(g)){
+    if(q!==o&&!mats(q).every(m=>!m||built.get(m)===key(m)))break;
+    let n=0;for(const a of Object.values(g.attributes))n+=a.array?.byteLength||0;n+=g.index?.array?.byteLength||0;
+    if(bytes&&bytes+n>BUFFER)break;
+    bytes+=n;sent.add(g);
+    if(!watched.has(g)){watched.add(g);g.addEventListener('dispose',forget)}
+    const carrier=new Mesh(g,blank);carrier.frustumCulled=false;carrier.matrixAutoUpdate=false;batch.push(carrier)
+   }else if(q!==o&&textures(q).length)break;
+   queue.pop()
+  }
+  stats.buffers+=batch.length;
+  return batch
+ }
+ return {roomy,stats,get left(){return queue.length+waiting.length},frame(dt){
+  if(document.hidden||signal.aborted||renderer.getContext().isContextLost())return;
+  const now=performance.now();
+  if(!queue.length&&now>scan){scan=now+1600;look();return}
+  // A frame that is already slow does not get extra work twice in a row.
+  if(dt>.05&&(skip=!skip))return;
+  let carriers;
+  try{carriers=step()}catch(error){queue.pop();console.warn('[Boardwalk] preparation',error?.message)}
+  if(!carriers?.length)return;
+  for(const c of carriers)scene.add(c);
+  return ()=>{for(const c of carriers)c.removeFromParent()}
+ },lost(){for(const o of queue)sent.delete(o.geometry);scan=0}}
+}

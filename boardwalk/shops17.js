@@ -1014,7 +1014,7 @@ export function shops17(o){
   paws24:()=>rows(meId).filter(r=>r.shop==='paws'),
   equip24:equip,gallery24:pics=>cards19(kit,pics),colorName24:colorName,
   seen24,
-  nearCity691:doors.nearCity691,drawingCity691:doors.drawingCity691,
+  rooms134:doors.rooms134,nearCity691:doors.nearCity691,drawingCity691:doors.drawingCity691,
   recoverCity691(){
    const outside=doors.nearCity691();
    doors.reset691();releasePreviews691();

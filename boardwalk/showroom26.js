@@ -107,7 +107,7 @@ function porcelain(scene,signal,X,paw){
    float span=1.-smoothstep(7.22,7.55,abs(ceiling.y));
    vec3 reflection=ivory*softBand(abs(ceiling.x)-${runs[0]},.27)+aqua*softBand(abs(ceiling.x)-${runs[1]},.25);
    reflection=reflection*span+halo*vec3(.65,.84,.94);
-   float plinth=${paw?'length(max(abs(tile-vec2(1.42,1.53))-vec2(.32,2.53),0.))+.41':'length(vec2(x-1.38,abs(tile.y-.015)-1.735))'};
+   float plinth=${paw?'length(max(abs(tile-vec2(1.42,1.53))-vec2(.32,2.53),0.))+.41':'1.'};
    float edge=max(0.,3.845-x);
    float shade=.38+.62*smoothstep(.42,.91,plinth);
    shade*=.51+.49*smoothstep(0.,.66,edge);

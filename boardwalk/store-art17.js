@@ -1,5 +1,6 @@
 import {windowView111} from './window-views111.js';
 import {trimOutside691} from './retail-memory691.js';
+import {roomy134} from './ready134.js';
 import {mobile} from './coast-performance.js';
 import {techStore42} from './tech-store42.js';
 import {signTexture,printLayer} from './sign-resolution.js';
@@ -55,6 +56,9 @@ function marquee(scene,signal,x,paw){
 export function storesArt(o){
  const {scene,signal,others,m,cam}=o,kit=scene[Symbol.for('boardwalk.shoreKit')],doors=[],models=[];
  const rooms=[],roomById={},portal=new T.Vector3(),phone=mobile();
+ // A phone with room to spare keeps both shops loaded while the player is on
+ // this part of the street. Losing the graphics context once ends that.
+ let keep134=phone&&roomy134();
  let blockedUntil=0,approached=false,lastTrim=-Infinity;
  function hide(r){
   r.visible=r.fixtures.visible=r.labels.visible=false;
@@ -206,12 +210,13 @@ export function storesArt(o){
    r.show=r===city?cityWindow.full:inView(r);
    if(!r.show){
     if(r.visible!==false){r.leftAt=now;r.visible=r.labels.visible=r.fixtures.visible=false;for(const f of r.items)f.visible=false}
-    if(r.resident&&(now-r.leftAt>1800||inside(m,r===city?roomById.paws.X:city.X)||near&&!approached))hide(r)
+    if(keep134){if(r.resident&&now-r.leftAt>12000&&Math.hypot(m.x-r.X,m.z+28.5)>58)hide(r)}
+    else if(r.resident&&(now-r.leftAt>1800||inside(m,r===city?roomById.paws.X:city.X)||near&&!approached))hide(r)
    }
   }
   // During an image retry retain real joinery and lights behind the glass.
   if(!city.show)city.fixtures.visible=cityWindow.fallback;
-  if(phone&&((near&&!approached)||(city.show&&!city.resident))&&now-lastTrim>1800){
+  if(phone&&!keep134&&((near&&!approached)||(city.show&&!city.resident))&&now-lastTrim>15000){
    lastTrim=now;o.beforeCity691?.();trimOutside691(scene,cam)
   }
   approached=near;
@@ -229,7 +234,20 @@ export function storesArt(o){
  }
  tick.nearCity691=()=>approached||inside(m,roomById.city.X);
  tick.drawingCity691=()=>tick.nearCity691()||phone&&roomById.city.show;
+ // Rooms the background loader may prepare before the player can see in.
+ tick.rooms134=(me,range)=>{
+  const out=[];
+  if(performance.now()<blockedUntil)return out;
+  for(const r of rooms){
+   if(Math.abs(me.x-r.X)>range||me.z>-28.5+range||me.y>5)continue;
+   if(phone&&!r.resident){r.resident=true;r.leftAt=performance.now()}
+   for(const f of r.items)if(f.userData.load34){f.userData.load34();delete f.userData.load34}
+   out.push(r.fixtures,r.labels,...r.items)
+  }
+  return out
+ };
  tick.reset691=()=>{
+  keep134=false;
   markVisit(false);
   blockedUntil=performance.now()+9000;
   hide(roomById.city)

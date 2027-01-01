@@ -26,6 +26,7 @@ import {camera123,holdVisitors124,visitorWork124} from './visitor-model123.js';
 import * as harborUI18 from './harbor-ui18.js';
 import {shoreMotion} from './shore-motion14.js';
 import {quiet,warmHost,streamFrame124} from './avatars/warm.js';
+import {readyWorld134} from './ready134.js';
 import {stands as promenadeCounters} from './amenity-layout.js';
 import {signRenderer} from './sign-resolution.js';
 import {bridgeUV,coastRise689} from './terrain518.js';
@@ -1679,8 +1680,12 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const undo=restore517;restore517=null;
   try{undo?.()}catch(e){reportFault713('mission',e,'activity_restore')}
  }
+ let ready134=null,drawn134=0;
  function draw124(){
     const releaseBuffers=streamFrame124(scene);
+    const at134=performance.now();
+    ready134??=player?.model&&streetShop17?readyWorld134({renderer,scene,cam,signal,at:()=>m,extra:(me,range)=>room?[]:streetShop17?.rooms134(me,range)||[]}):null;
+    const releaseReady=releaseBuffers||current?null:ready134?.frame((at134-drawn134)/1000);drawn134=at134;
     tools42?.capture133(renderer);
     try{renderer.render(scene,cam)}
     catch(error){
@@ -1688,7 +1693,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      console.warn('City N Surf frame',error);
      try{renderer.resetState()}catch{}
      streetShop17.recoverCity691()
-    }finally{releaseBuffers?.()}
+    }finally{releaseReady?.();releaseBuffers?.()}
  }
  function tick(now){
   frame=null;
