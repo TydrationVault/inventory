@@ -1,3 +1,4 @@
+import {stalls,onBeach,rack} from './beach-park141.js';
 import {roster139,follow139,visit139,topic139,bend139,pierLane139,together139,serve139} from './background139.js';
 import {mobile} from './coast-performance.js';
 import {wardrobe123} from './visitor-closet24.js';
@@ -22,7 +23,7 @@ const stops=[...benches.map(([x,z,angle],i)=>({x,z,angle,y:0,seatHeight:i<promen
 // Each row is one existing walker and the heights of the companions.
 // These wide promenades leave room for pairs to step around other guests.
 const families64=[[0,.75],[5,.98,.71],[17,1.02,.76,.65],[19,.83],[24,.75,.82],[28,.98]];
-const count=itineraries.length+hubTrips.length+stops.length+8*courts.length+families64.reduce((n,f)=>n+f.length-1,0)+sandWalks673.length;
+const count=12+itineraries.length+hubTrips.length+stops.length+8*courts.length+families64.reduce((n,f)=>n+f.length-1,0)+sandWalks673.length;
 const choices=[0,1,2,4,5,6,3,7,8];
 
 // Eighteen individual leather panels. Project alternating strips using
@@ -99,7 +100,8 @@ export function visitors16(scene,signal,speech,requestVault,audio){
   if(name.includes(' / '))obj.addEventListener('dispose',()=>{const index=draws.indexOf(obj);if(index>=0)draws.splice(index,1)});return obj
  }
  const ball=volleyball();
- const balls=pool('Day visitors • beach volleyballs',ball.g,ball.material,courts.length);
+ const balls=pool('Day visitors • beach volleyballs',ball.g,ball.material,courts.length+5);
+ const spare141=Array.from({length:5},(_,j)=>onBeach(rack[0]+(j-2)*.23*cos(rack[2]),rack[1]-(j-2)*.23*sin(rack[2])));
  const contact=new T.ShaderMaterial({transparent:true,depthWrite:false,
   vertexShader:'varying vec2 xy;void main(){xy=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec2 xy;void main(){gl_FragColor=vec4(.065,.052,.093,.42*(1.-smoothstep(.009,.25,dot(xy,xy))));}'});
@@ -151,7 +153,23 @@ export function visitors16(scene,signal,speech,requestVault,audio){
  }
  // Append, never insert ahead of existing visitor or companion slots.
  sandWalks673.forEach((route,i)=>actor({route,route139:moving.length+i,topic:'view'}));
- const capacity=roster139(all,mobile());
+ const phone141=mobile();
+ let capacity=roster139(all,phone141);
+ // Leave every networked guest ID and wardrobe slot untouched. The
+ // bleacher crowd shares prepared rigs, and never reserves a player seat.
+ const free=new Uint8Array(9);
+ for(const g of all)if(g.present139||g.desktop139)free[g.style]=Math.max(free[g.style],g.slot17+1);
+ const styles141=[0,3,5,2,6,0,3,5,2,6,0,3];
+ for(let j=0;j<styles141.length;j++){
+  const [u,v,a]=stalls[j%4],row=1+(j>=8?1:0),style=styles141[j];
+  const side=[-1.27,.75,1.62,-1.34,1.37,-1.08,-1.56,.92,-.31,2.28,-2.1,-.12][j];
+  const [x,z,angle]=onBeach(u+side*cos(a),v-.742*row*cos(a),a);
+  const g=actor({bench:true,stands141:.312*row,seat139:50+j,topic:'volley',present139:!phone141||j<6,
+    style,slot17:free[style]++,placed:true});
+  g.root.position.set(x,g.stands141,z);
+  Object.assign(g.motion,{x,z,yaw:angle,seat:1,seatHeight:.465});
+ }
+ capacity=Math.max(capacity,...free);
  const roster=all.filter(g=>g.present139);
  const moving139=roster.filter(g=>g.route);
  for(const g of roster)if(g.ball)g.celebrate658={kind:g.team%2?'clap':'cheer'};
@@ -159,7 +177,7 @@ export function visitors16(scene,signal,speech,requestVault,audio){
   sample.applyMatrix4(cam.matrixWorldInverse);
   const d=-sample.z;return sample.lengthSq()<100||d>-.2&&d<reach&&Math.abs(sample.x)<d/cam.projectionMatrix.elements[0]+1.27&&Math.abs(sample.y)<d/cam.projectionMatrix.elements[5]+1.74
  };
- const walkers=all.filter(g=>!g.ball);
+ const walkers=all.filter(g=>!g.ball&&!g.stands141);
  for(const g of moving139){
   g.position=new T.Vector3();g.previous=new T.Vector3();g.stride=0;g.task=0;g.activity=0
  }
@@ -269,15 +287,24 @@ export function visitors16(scene,signal,speech,requestVault,audio){
   for(const mesh of draws)mesh.count=0;
   // NPC matches share the room clock. Reopening resumes the live rally.
   const volley=globalThis.BWActivities?.open('volley')!==false;
+  // The practice rack reuses the match ball's mesh and instanced draw.
+  if(cam.position.distanceToSquared(v.set(spare141[2][0],.88,spare141[2][1]))<32**2)
+   for(let i=0;i<spare141.length;i++){
+    const [x,z]=spare141[i];
+    if(visible(v.set(x,.882,z),cam,range))submit(balls,x,.882,z,i*.72,.8+i*.31,.43*i,1)
+   }
+  const score141=scene[Symbol.for("boardwalk.volleyScore141")];
+  if(!volley)score141?.();
   if(volley)for(const [i,game] of games.entries()){
    const {ball,x,z}=game;
    // Give a real entrant the whole court. Do not send a fake join or
    // reserve a player's turn. Keep the rally clock running while hidden.
-   const enter=locals.some(p=>p&&Math.abs(p.y)<1.2&&Math.abs(p.x-x)<12.63&&Math.abs(p.z-z)<5.9);
+   const enter=locals.some(p=>p&&Math.abs(p.y)<1.2&&Math.abs(p.x-x)<5.9&&Math.abs(p.z-z)<12.63);
    if(enter)ball.clearUntil139=now+1.8;
    ball.busy139=enter||now<ball.clearUntil139;
-   if(ball.busy139)continue;
+   if(ball.busy139){score141?.();continue}
    onCourt(rally(now,i,ball),x,z);
+   score141?.(ball.blue141,ball.red141);
    // Only new contacts in earshot. Joining, unmuting or recovering
    // from an interrupted frame must not replay an earlier hit.
    const event=ball.n*2+(ball.point139>=0?1:0);
@@ -290,7 +317,7 @@ export function visitors16(scene,signal,speech,requestVault,audio){
     ball.heard140=event
    }
    if(visible(v.set(ball.x,ball.y,ball.z),cam,range+5)){
-    submit(balls,ball.x,ball.y,ball.z,ball.spin140,.49*sin(ball.time687*2*pi*16/rallyLength),.42,1);
+    submit(balls,ball.x,ball.y,ball.z,ball.spin140,-pi/2+.49*sin(ball.time687*2*pi*16/rallyLength),.42,1);
     shade(ball.x,0,ball.z,.35+ball.y*.038)
    }
   }
@@ -335,7 +362,7 @@ export function visitors16(scene,signal,speech,requestVault,audio){
    if(cam.userData.activeBooth&&Math.abs(x)<6.4&&z>65&&z<98)continue;
    if(Math.abs(x-cam.position.x)>range+2||Math.abs(z-cam.position.z)>range+2)continue;
    // Walker interpolation already carries the validated Y coordinate.
-   const floorY=route?root.position.y:surface(x,z)?.[0];
+   const floorY=route?root.position.y:g.stands141||surface(x,z)?.[0];
    if(floorY==null)continue;
    root.position.set(x,floorY,z);
    if(!visible(sample.set(x,floorY+.93,z),cam,range))continue;
@@ -373,7 +400,7 @@ export function visitors16(scene,signal,speech,requestVault,audio){
    const build123=g.palette123.build;
    submit(mesh,p.x,soleY,p.z,0,m.yaw,0,size*(1+build123*.003),size*leg,size*(1+build123*.002));
    if(!g.bench&&!m.swim667&&jump<2.6)shade(p.x,p.y,p.z,.87-jump*.23);
-   if(!quiet&&!g.punchReturn667&&me&&Math.abs(p.y-me.y)<1.86&&(p.x-me.x)**2+(p.z-me.z)**2<60){
+   if(!quiet&&!g.stands141&&!g.punchReturn667&&me&&Math.abs(p.y-me.y)<1.86&&(p.x-me.x)**2+(p.z-me.z)**2<60){
     g.model.height=wardrobe.height+jump-(m.crouch||0)-(g.bench?.29:0);
     if(!ball||m.tap>-.21&&m.tap<.5)speech.say(g,!volley&&g.topic==='volley'?'bench':topic139(g),!!m.activity||!!ball)
    }

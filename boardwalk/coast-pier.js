@@ -5,7 +5,7 @@ import {pierPlan,arcadeSeats,redemption,arcadeRails,arcadePiles,trainerDeck,popD
 // land, dock and fishing-route as the source of all walking heights.
 import {pierY,rampHeight as deck,rampEnd,underpassStart,stairPairs} from './promenade-layout.js';
 import {entranceWidth,pierGate} from './land.js?v=2612271115';
-import {pierPiles} from './beach.js?v=7f56554600';
+import {pierPiles,stemBents141} from './beach.js?v=7f56554600';
 import {centerZ,radius,railR,pileR,steps,turn,polar,seatR,seatArc,curvedSeats,planterPositions} from './dock.js?v=7f56554600';
 import {buildHarbor,fishingPier,buildLadders,course,decking,pile,rail,span,baluster,
  oak,cedar,pine,navy,blue,iron,gold,cream,amber,dark} from './harbor518.js';
@@ -176,24 +176,27 @@ function approach(kit){
  b.caster(false);
  for(let i=-8;i<=8;i++)b.box(.346*i,lip/2,underpassStart,.334,lip,.018,i%3?cedar:'wood:#b77543');
  b.box(0,lip-.09,underpassStart,6.06,.176,.116,dark);
- // The paired edge bents leave the full middle of the underpass clear.
- // Their feet, including the wide ATV crossing, match the collision list.
+ // Ease the exposed corners of each sawn post. The shoulder of the
+ // cap meets its crossbeam, including the last part of the inclined deck.
  for(const [x,z] of pierPiles){
-  if(Math.abs(x)>3){pile(b,x,z,pierY);continue}
+  if(Math.abs(x)>3||z>60){pile(b,x,z,pierY);continue}
+  const top=deck(z)-.307,heel=top-.47;
+  const edge=[[.163,-.18],[.18,-.163],[.18,.163],[.163,.18],[-.163,.18],[-.18,.163],[-.18,-.163],[-.163,-.18]];
+  const point=(i,h)=>[x+edge[i%8][0],h,z+edge[i%8][1]];
   b.caster(true);
-  b.box(x,1.347,z,.36,2.994,.36,cedar);
+  for(let i=0;i<8;i++)b.quad(point(i,-.15),point(i,top),point(i+1,top),point(i+1,-.15),i%2?cedar:pine);
   b.caster(false);
   b.box(x,.202,z,.369,.163,.369,iron);
-  b.box(x,2.194,z,.381,.134,.381,blue);
-  b.box(x,2.244,z,.386,.036,.386,gold);
-  b.box(x,2.792,z,.468,.161,.472,iron);
+  b.box(x,heel-.183,z,.381,.134,.381,blue);
+  b.box(x,heel-.133,z,.386,.036,.386,gold);
+  b.box(x,top-.062,z,.468,.161,.472,iron);
   for(const s of sides){
-   const h=.573;
-   b.box(x,2.377+h/2,z+s*.664,.196,.214,Math.hypot(h,1.272),oak,-s*Math.atan(h/1.272));
-   b.box(x+s*.194,2.444,z,.044,.072,.072,gold)
+   const reach=1.27,h=deck(z+s*reach)-.35-heel;
+   b.box(x,heel+h/2,z+s*.664,.196,.214,Math.hypot(h,reach),oak,-s*Math.atan(h/reach));
+   b.box(x+s*.194,heel+.067,z,.044,.072,.072,gold)
   }
  }
- for(const z of [13,15,21,25,29,32,38,41,45,49,53,57,59])
+ for(const z of stemBents141)
   b.box(0,deck(z)-.319,z,2*pierPlan.stem-.2,.149,.204,cedar);
  for(const s of sides){
   const x=pierPlan.rail*s;
@@ -222,7 +225,6 @@ function approach(kit){
    const reach=h<.5?.25:.195;
    b.box(x,pierY+h,pierGate.z+sign*(.41+reach)/2,h>.9?.172:.087,.09,.41-reach,gold)
   }
-  for(const z of [61.9,64.81])pile(b,pierPlan.pile*s,z,pierY);
   // A brass inlay draws the eye to each restored water gun.
   for(const [r,h,material] of [[.58,.008,navy],[.526,.014,gold],[.493,.019,blue]])
    b.tube(2.4*s,pierY,29,2.4*s,pierY+h,29,r,r,material,20)

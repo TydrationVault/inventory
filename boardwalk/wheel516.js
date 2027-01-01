@@ -80,14 +80,13 @@ export function wheelFace516(c){
  }
  disk(382,'#71381e');disk(378,gold(-380,380));disk(367,'#092a44');disk(339,'#ffd570');
  for(let i=0;i<=12;i++){
-  const n=[110,25,50,35,75,20,250,40,55,30,60,45,100][i];
+  const n=[110,25,50,35,75,20,250,40,55,30,60,45,2500][i];
   g.save();g.rotate(middle(i));
   if(i===12){
    g.fillStyle=gold(-328,-112);
    g.beginPath();g.moveTo(0,0);g.arc(0,0,335,-tau/4-gap/2,-tau/4+gap/2);g.closePath();g.fill();
-   g.fillStyle='#502502';g.textAlign='center';g.textBaseline='middle';g.font='900 24px Arial';
-   g.fillText('★ GOLD ★',0,-294,119);g.font='900 51px Arial';g.fillText('100',0,-250,96);
-   g.font='900 21px Arial';g.fillText('+ TITLE',0,-207,80);g.fillText('0.5%',0,-177,60);
+   g.textAlign='center';g.textBaseline='middle';g.font='900 61px Arial';
+   g.fillStyle='#492008';g.fillText(String(n),0,-249,103);
    g.rotate(-gap/2);disk(13,'#ffbd48',0,-351);disk(8,'#fff9ca',0,-355);
    for(let j=0;j<3;j++){g.rotate(step/4);disk(6,'#fff6ac',0,-354)}
    g.restore();continue
@@ -150,7 +149,7 @@ export function mountWheel516(scene,options={}){
    g.font='900 111px Arial';
    letter(g,name||'TICKET WHEEL',512,80,835,84,'#fff3b1',4);
    g.font='900 66px Arial';
-   letter(g,won?(slot===12?'★ GOLDEN SPINNER ★':'+'+[110,25,50,35,75,20,250,40,55,30,60,45][slot]+' TICKETS / STAMPS'):name?'SPINNING…':'FREE EVERY 3 HOURS  ·  GOLDEN TITLE',512,177,827,63,won?'#fffaba':'#93f7ff');
+   letter(g,won?(slot===12?'+2,500 TICKETS  ·  GOLDEN SPINNER':'+'+[110,25,50,35,75,20,250,40,55,30,60,45][slot]+' TICKETS / STAMPS'):name?'SPINNING…':'FREE EVERY 3 HOURS  ·  2,500 JACKPOT',512,177,827,63,won?'#fffaba':'#93f7ff');
    top.material.map.needsUpdate=true
   };
   show();face.userData.announce688=show

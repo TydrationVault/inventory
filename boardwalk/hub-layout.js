@@ -1,3 +1,4 @@
+import {canopies} from './beach-park141.js';
 import {raceBoard} from './rush-marquee26.js';
 import {courtStraights,courtBends,courtMask,courtWalk,courtLights} from './court-walk6810.js';
 import {lookout689 as post689} from './rescue-layout689.js';
@@ -83,7 +84,7 @@ export const umbrellas=[
  [27.6,30,0,.58,0],[32.4,30,0,.58,1],...beachPairs
 ];
 export const seats=[];
-export const hubBoxes=[...shoreSolid],hubRoofs=[];
+export const hubBoxes=[...shoreSolid],hubRoofs=[...canopies];
 // Course entry hands control to its own pool and platform simulation.
 // Leave the entrance unobstructed as far as the foot of the stairs.
 hubBoxes.push([98,178,4,28.4,0,3.5],[98,178,32,56,0,3.5],[102,178,28.4,32,0,3.5]);

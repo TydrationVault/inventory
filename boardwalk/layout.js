@@ -30,11 +30,14 @@ export const arcadeRails=[
  ...[-1,1].flatMap(s=>[[s*e,95.9,s*rail,95.9],[s*rail,95.9,s*rail,99.50],
   [s*rail,99.50,s*3.611,99.879]])
 ];
+// Set the corner bearings first, then divide each straight run into
+// equal bays. The outer return of the shop deck is in pierPiles.
+const stations141=(a,b,bays)=>Array.from({length:bays+1},(_,i)=>a+(b-a)*i/bays);
 export const arcadePiles=[
- ...[66.45,73.5,80.5,87.5,95.5].flatMap(z=>[-1,1].map(side=>[side*(pierPlan.edge-.45),z])),
- [7.90,64.20],[-12.40,91.05],[-12.40,95.15],[9.05,90.46],[9.05,95.48],
- ...[121.04,126.14,131.34,136.34].flatMap(z=>[[-1.6,z],[1.6,z]]),
- ...[-10.57,-5,-1.28,1.28,5,10.57].flatMap(x=>[[x,fishingT.back+.42],[x,fishingT.center],[x,fishingT.front-.42]])
+ ...stations141(66.45,95.55,4).flatMap(z=>[-1,1].map(side=>[side*(pierPlan.edge-.45),z])),
+ [-12.40,91.05],[-12.40,95.15],[9.05,90.46],[9.05,95.48],
+ ...stations141(121.04,fishingT.back-2,3).flatMap(z=>[[-1.6,z],[1.6,z]]),
+ ...stations141(.43-fishingT.half,fishingT.half-.43,5).flatMap(x=>[[x,fishingT.back+.42],[x,fishingT.center],[x,fishingT.front-.42]])
 ];
 export const approachLamps=[11.02,19.02,27.02,37.02,43.12,48.32,62.02];
 const west=Math.PI/2,east=-west;

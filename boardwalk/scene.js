@@ -1,3 +1,4 @@
+import {park141} from './volley-park141.js';
 import {fishingT} from './fishing-pier25.js';
 import {shoreDepth,shelfLength} from './shore-depth20.js';
 import {atmosphere,hazeDensity,oceanGrid,solarBounds} from './horizon16.js';
@@ -461,6 +462,9 @@ export async function coast(scene,renderer,signal){
  await buildTiki(shore,yieldBuild39);
  await yieldBuild39(signal);
  buildSchool(shore);
+ await yieldBuild39(signal);
+ const parkQuality141=await park141(shore,yieldBuild39);
+ await yieldBuild39(signal);
  const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);attachLaser(scene,shore);
  uniform.torches688={value:0};
  const flames688=torchFire688(scene,uniform,signal);
@@ -808,7 +812,7 @@ export async function coast(scene,renderer,signal){
  };
  update.setLight=on=>{
   if(on===uniform.lightMode.value)return;
-  uniform.lightMode.value=on;
+  uniform.lightMode.value=on;parkQuality141(on);
   const res=mobile()?1024:2048;
   if(light.shadow.mapSize.x===res)return;
   light.shadow.map?.dispose();light.shadow.map=null;

@@ -1,3 +1,4 @@
+import {center as court141,plazaZ as stone141} from './beach-park141.js';
 import {tikiStage} from './tiki-layout140.js';
 import {telescope} from './telescope518.js';
 import {seatPoseAt} from './seat-layout.js';
@@ -13,6 +14,9 @@ import {avatarFinish} from './coast-atlas.js';
 export function amenities({root,scene,cam,m,player,input,signal,act,ready,valid=()=>null,indoor=()=>null}){
  let sample=null,wrapper=false,scoop=null;
  const site=new T.Vector3();
+ const plaque={kind:'plaque',label:'Read the plaque'};
+ const atPlaque=()=>!player.kind&&Math.abs(m.y)<.21&&Math.abs(m.z-court141[1])<1.693&&
+  m.x<court141[0]-stone141-1.26&&m.x>court141[0]-stone141-4.182;
  function activeScope(q){
   const mesh=scene.userData.scopes23;
   if(signal.aborted||!mesh?.visible||!mesh.material.visible||!mesh.geometry.drawRange.count)return false;
@@ -27,7 +31,7 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,valid=
   available:q=>ready()&&!player.kind&&nextAmenity(m)===q&&activeScope(q)});
  function near(){
   if(signal.aborted||!ready())return;
-  const q=indoor()?indoor().deck20?.seatAt(m):tikiStage(m)||nextAmenity(m);
+  const q=indoor()?indoor().deck20?.seatAt(m):tikiStage(m)||(atPlaque()?plaque:nextAmenity(m));
   if(!q||q.kind==='scope'&&!activeScope(q))return;
   const label=q.kind==='dance'&&player.kind==='dance'?'Stop dancing':lens.active?'Exit telescope':q.kind==='bench'&&player.kind==='sit'?'Stand up':
    q.kind==='bin'&&wrapper?'Toss wrapper':q.label;
@@ -51,6 +55,12 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,valid=
   if(lens.active){lens.leave();return}
   const q=near()?.fixture;
   if(!q||q!==k.fixture)return;
+  if(q===plaque)return show('Pier Pressure',[
+   text('The Legend of Eddie Breakwater'),
+   text('In 1987, Eddie attempted to impress the local volleyball team by surfing directly onto the court.'),
+   text('The crowd gave him a perfect ten. The referee called a foot fault.'),
+   btn('Done',()=>close())
+  ]);
   // All paid snack deliveries, bin use, scope exits and standing up remain available.
   if(q.kind!=='bin'&&!(q.kind==='bench'&&player.kind==='sit')&&
    globalThis.BWActivities?.deny(q.kind,say))return;

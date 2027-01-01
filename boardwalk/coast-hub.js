@@ -9,7 +9,7 @@ const brass='metal:#d49e55',iron='metal:#384958',mint='paint:#1ab7a6',marine='pa
 const cream='fabric:#fff1ce',coral='fabric:#ff694b',turquoise='fabric:#1bafae',saffron='fabric:#ffb532';
 const cord='rope:#f2c183',lit='glow:#ffdf9c';
 
-function recliner(b){
+export function recliner(b){
  // The canvas stretches from a sloping backrest into a low seat, over
  // a folding hardwood frame. Lower cross members clear the sand.
  const tilt=.781;
@@ -33,7 +33,7 @@ function recliner(b){
  for(const x of [-.212,.212])b.box(x,.929,-.711,.025,.113,.228,cream,tilt)
 }
 
-function parasol(b,main){
+export function parasol(b,main){
  b.tube(0,-.012,0,0,2.815,0,.061,.043,pine,9);
  b.tube(0,.019,0,0,.206,0,.08,.077,marine,8);
  b.tube(0,2.023,0,0,2.184,0,.075,.081,brass,8);

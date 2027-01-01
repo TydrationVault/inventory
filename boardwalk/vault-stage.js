@@ -208,6 +208,56 @@ function fireworks(parent,n){
  }
 }
 
+// A pressure puff leaves the two exposed edges of the cradle on contact.
+// A single camera-facing cloud batch is shared by every opening.
+function landing141(parent,cam,light){
+ const n=light?12:24,tex=document.createElement('canvas');
+ tex.width=tex.height=128;
+ const ctx=tex.getContext('2d');
+ const rand=i=>{const r=Math.sin(i*301.12+19.98)*5489;return r-Math.floor(r)};
+ for(let j=0;j<88;j++){
+  const a=rand(j*4)*tau,d=40*Math.sqrt(rand(j*4+1)),r=8+15*rand(j*4+2);
+  const x=64+d*Math.sin(a),y=64+d*Math.cos(a);
+  const grad=ctx.createRadialGradient(x,y,0,x,y,r);
+  grad.addColorStop(0,'rgba(255,255,255,'+(.45-.005*d)+')');
+  grad.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,r*2,r*2)
+ }
+ const geo=new T.BufferGeometry();
+ const pos=new T.BufferAttribute(new Float32Array(n*18),3);
+ const uv=new T.BufferAttribute(new Float32Array(n*12),2),seeds=[];
+ const corners=[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]];
+ for(let i=0;i<n;i++){
+  const side=i%2?1:-1,f=rand(i*7+60),edge=f<.44;
+  const x=side*(edge?1.36:.15+1.18*rand(i+200)),z=edge?.27-rand(i+320)*1.18:.34;
+  const speed=.5+1.15*rand(i*3+12);
+  seeds.push([x,z,side*speed*(edge?1:.35),speed*(edge?.34:1),.46+rand(i+8)*.44,rand(i+700)*.08,rand(i*17)*tau]);
+  corners.forEach(([a,b],k)=>uv.setXY(i*6+k,a,b))
+ }
+ geo.setAttribute('position',pos);geo.setAttribute('uv',uv);
+ const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(tex),transparent:true,depthWrite:false,color:0xcab799});
+ const mesh=new T.Mesh(geo,mat);
+ mesh.name='Vault • impact dust';mesh.frustumCulled=false;mesh.visible=false;parent.add(mesh);
+ const q=new T.Quaternion(),right=new T.Vector3(),up=new T.Vector3();
+ return t=>{
+  mesh.visible=t>=0&&t<.88;
+  if(!mesh.visible)return;
+  parent.getWorldQuaternion(q);q.invert().multiply(cam.quaternion);
+  right.set(1,0,0).applyQuaternion(q);up.set(0,1,0).applyQuaternion(q);
+  mat.opacity=(light?.55:.38)*(1-smooth(t/.88));
+  for(let i=0;i<n;i++){
+   const [x,z,vx,vz,s,delay,roll]=seeds[i],dt=Math.max(0,t-delay),u=1-Math.exp(-4*dt);
+   const cx=x+vx*u*.81,cy=1+.20*u+.26*s*dt,cz=z+vz*u*.92;
+   const size=(.14+.76*s*u)*Math.min(1,dt*22),a=roll+dt*vx,c=Math.cos(a)*size,b=Math.sin(a)*size;
+   for(let k=0;k<6;k++){
+    const [h,v]=corners[k],dx=(h-.5)*c-(v-.5)*b,dy=((h-.5)*b+(v-.5)*c)*.71;
+    pos.setXYZ(i*6+k,cx+right.x*dx+up.x*dy,cy+right.y*dx+up.y*dy,cz+right.z*dx+up.z*dy)
+   }
+  }
+  pos.needsUpdate=true
+ }
+}
+
 export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
  // Only the preview lives here. The room owns the prize independently.
  const guard737=(phase,fn)=>function(...args){
@@ -215,10 +265,6 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
   try{return fn.apply(this,args)}
   catch(error){
    try{onFault?.('mission',error,'vault_'+phase)}catch{}
-   if(phase==='camera'){
-    focused=menu=offset=false;blend=side=0;
-    try{cam.clearViewOffset()}catch{}
-   }
   }
  };
  const root=group(scene);root.name='Vault Station';
@@ -227,15 +273,15 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
  const skins=shopFinishes(signal,prefs.light||matchMedia('(pointer:coarse)').matches);
  const clock=api?.clock;
  const reveal=clock?.seconds(4.51)??3.95652;
- let focused=false,host='',now=0,over=false,blend=0,side=0,menu=false,offset=false;
+ let focused=false,host='',now=0,over=false;
  let showcase=null,sequence=0,cooldown=0;
  const prizes=[['Jet Ski','rare'],['Gold Statue','epic'],['Surfboard','uncommon'],['Luxury Yacht','legendary'],
   ['Golden Lobster','rare'],['Black Pearl','rare'],['Pearl Dragon','legendary'],['Beach Buggy','rare']];
  const reducing=matchMedia('(prefers-reduced-motion: reduce)');
  const slot=personal=>{
-  // Offset the personal safe beyond the full swing of the public door.
-  const [x,z]=personal?coords.at(4.17,1.03):[coords.x,coords.z];
-  const anchor=group(root,x,personal?baseY+.60:baseY,z);
+  // Use the same sight line for private drops without replacing the
+  // public state. Other clients still see the featured player's show.
+  const anchor=group(root,coords.x,personal?baseY+.99:baseY,coords.z);
   anchor.rotation.y=orientation;
   anchor.name=personal?'Private opening':'Featured opening';
   const model=vaultMachine(kit,anchor,personal);
@@ -259,7 +305,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
   label.mesh.renderOrder=4;
   const pop=fireworks(anchor,prefs.light?100:180);
   if(personal){anchor.scale.setScalar(.606);anchor.visible=false}
-  return {anchor,model,label,card,pop,shine:revealLights(model.body)}
+  return {anchor,model,label,card,pop,shine:revealLights(model.body),dust:landing141(model.stage,cam,res===1024)}
  };
  const main=slot(false);
  let own=null;
@@ -295,10 +341,16 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
   const event=row.event={id:String(e.id),name:String(e.name||'A player').slice(0,36),tier,visitor:!!e.visitor,wardrobe:!!e.wardrobe,item:String(e.item||'Vault prize').slice(0,110),
    start:performance.now()/1000-(Number.isFinite(e.age)?e.age:0),
    rare:tier==='legendary'||tier==='mythic',look:e.premium?'premium':'normal'};
-  // Preserve a visible drop for a short network delay. Catch up
-  // before the dial starts. Late spectators join the current motion.
-  const age=Number.isFinite(e.age)?e.age:0;
-  event.arrival=age>0&&age<.645?(clock?.media(age)??age):0;
+  // Start a confirmed local opening on its first visible frame.
+  // A late spectator still joins the room's original timeline.
+  event.startFrame=typeof e.onFrame141==='function'?e.onFrame141:null;
+  event.impact=typeof e.impact141==='function'?e.impact141:null;
+  event.pack=!!e.portable141;
+  if(e.private&&!event.pack){
+   row.anchor.position.set(coords.x,baseY+.99*.91,coords.z);
+   row.anchor.rotation.set(0,orientation,0);
+   row.anchor.scale.setScalar(.91)
+  }
   row.anchor.visible=true;
   row.model.finish(event.look,event.tier,-1,reducing.matches);
   if(!e.private&&!e.visitor&&e.name)setHost(e.name);
@@ -336,14 +388,42 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
  function render(row){
   if(!row.anchor.visible)return;
   const {event,model,card,label}=row;
-  const age=event?now-event.start:-1,t=age<0?-1:clock?.media(age)??age;
+  const impact=.58;
+  if(event?.startFrame&&!document.hidden){
+   const start=event.startFrame;
+   event.startFrame=null;event.start=now;
+   event.fallTime=0;event.lastStep=now;
+   start()
+  }
+  let age=event?now-event.start:-1,t=age<0?-1:clock?.media(age)??age;
+  if(event?.fallTime!=null){
+   // Preserve distinct falling poses even when a shader upload or a
+   // slow device costs a frame. Never rewind an observer's public clock.
+   const step=Math.max(0,Math.min(.105,now-event.lastStep));
+   event.lastStep=now;
+   event.fallTime+=step;
+   age=event.fallTime;t=clock?.media(age)??age;
+   if(t>=impact){
+    event.fallTime=null;
+    t=impact;
+    age=clock?.seconds(impact)??impact;
+   }
+   event.start=now-age
+  }
   const u=sat((t-4.51)/.62);
-  const arrival=event?.arrival||0;
-  const impact=Math.max(.58,arrival+.25);
-  const q=sat((t-arrival)/(impact-arrival));
-  const rebound=sat((t-impact)/.188);
-  const drop=event?(reducing.matches?.32:2.82)*(1-.12*q-.88*q*q):0;
-  const bounce=reducing.matches?0:.072*4*rebound*(1-rebound);
+  // Release with downward momentum, arrive on the .58 s impact in the
+  // recorded effect, and absorb most of the energy in the cradle.
+  const q=sat(t/impact),contact=t-impact;
+  const height=reducing.matches?.32:3.38;
+  const gravity=reducing.matches?0:4.905*(clock?.seconds(impact)??impact)**2;
+  const drop=event?(1-q)*(height+gravity*q):0;
+  const rebound=sat(contact/.188);
+  const bounce=reducing.matches?0:.052*4*rebound*(1-rebound);
+  row.dust(reducing.matches||contact<0?-1:contact+.065);
+  if(event?.impact&&contact>=0){
+   const hit=event.impact;event.impact=null;
+   if(contact<.23&&!document.hidden)hit()
+  }
   // Never project the safe onto a plane. The frame's only moving
   // pieces are the carriage, the hinge, and the lock components.
   const falling=!!event&&t<impact;
@@ -382,14 +462,13 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
   for(const age of ages)if(Number.isFinite(age)&&age>=-5&&age<4.2)enqueue(t-age-lag)
  }
  function begin(){
-  if(offset){cam.clearViewOffset();offset=false}
   now=performance.now()/1000;
   for(let i=parties.length-1;i>=0;i--)if(now-parties[i]>=4.2)parties.splice(i,1);
   if(main.event?.visitor&&now-main.event.start>=7.5)endDemo();
   const e=main.event;
   if(!e?.visitor&&e?.rare&&now<e.start+reveal+4.2)enqueue(e.start+reveal);
   const local=own?.event;
-  if(local?.rare&&now<local.start+reveal+4.2)enqueue(local.start+reveal);
+  if(local?.rare&&!local.pack&&now<local.start+reveal+4.2)enqueue(local.start+reveal);
  }
  function legendaryNear(p){
   if(!allowed()||Math.hypot(p.x-coords.x,p.z-coords.z)>15)return -1;
@@ -401,14 +480,10 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
   if(reducing.matches)return -1;
   return legendaryNear(p)
  }
- const [pairX,pairZ]=coords.at(1.08,.3);
- const target=new T.Vector3(),point=new T.Vector3(),normal=new T.Vector3(),rotation=cam.quaternion.clone(),look=cam.matrix.clone(),up=new T.Vector3(0,1,0);
- function camera(dt){
-  const goal=focused&&allowed()?1:0;
-  side+=(menu&&goal?1-side:-side)*(reducing.matches?1:1-Math.exp(-dt*11));
-  blend=reducing.matches?goal:blend+(goal-blend)*(1-Math.exp(-dt*10));
+ // Use the exact approach view before, during and after a drop.
+ // No modal crop, camera ownership, zoom reset or fixed viewing angle.
+ function camera(){
   main.model.title.scale.setScalar(1);
-  if(blend<.002){
    // Leave manual camera movement alone. At the standard pitch, frame
    // the marquee as the player walks up facing the stage.
    if(allowed()&&m.z>60){
@@ -430,39 +505,30 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
    }
    return false
   }
-  // Only read viewport dimensions when the stage owns the camera.
-  const screenWidth=window.innerWidth,desk=screenWidth>=900;
-  const pair=!!own?.event;
-  const v=cam.aspect<.9;
-  // Both the local avatar and bystanders stay in the foreground. In
-  // portrait mode leave a clean margin for the player controls.
-  const span=pair?10.94:8.25;
-  const focal=Math.tan(cam.fov*Math.PI/360)/cam.zoom;
-  const range=Math.max(4.91/focal,span*.5/focal/cam.aspect/(1-(desk?.435:0)*side),7.15,Math.hypot(m.x-coords.x,m.z-coords.z)+5.15);
-  target.set(pair?pairX:coords.x,baseY+3.05+(pair?.18:0),pair?pairZ:coords.z);
-  const a=yaw-(pair?.036:.068);
-  normal.set(Math.sin(a),0,Math.cos(a));
-  point.copy(target).addScaledVector(normal,range);point.y+=1.30+(v?.55:0);
-  look.lookAt(point,target,up);rotation.setFromRotationMatrix(look);
-  cam.position.lerp(point,blend);cam.quaternion.slerp(rotation,blend);cam.updateMatrixWorld();
-  if(side>.001){
-   // Off-axis framing keeps the menu clear of the sign, without
-   // changing which way the avatar or prize faces.
-   const x=desk?Math.min(.445,490/screenWidth)*side:0;
-   const y=desk?0:Math.min(.53,350/window.innerHeight)*side;
-   cam.setViewOffset(cam.aspect,1,x*cam.aspect*.5,y*.5,cam.aspect,1);
-   offset=true
-  }
-  return blend>.30
+ // Away from the pier, the Backpack's private vault is a live model
+ // between the HUD rails. It uses the existing renderer and controller.
+ const turn141=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
+ function portable141(anchor){
+  const d=Math.max(.54,cam.near*4),h=d*Math.tan(cam.fov*Math.PI/360)/cam.zoom;
+  const scale=Math.min(.055,h*.172,h*cam.aspect*.158);
+  anchor.scale.setScalar(scale);
+  anchor.quaternion.copy(cam.quaternion).multiply(turn141);
+  anchor.position.set(0,h*.07-scale*2.04,-d).applyQuaternion(cam.quaternion).add(cam.position)
  }
  function frame(){
-  root.visible=outdoors();
+  const personal=own?.event,pack=personal?.pack,open=outdoors();
+  root.visible=open||!!pack;
   if(!root.visible)return;
-  draw737(main);if(own?.event)draw737(own)
+  main.anchor.visible=open&&(!personal||!!pack);
+  if(main.anchor.visible)draw737(main);
+  if(personal){
+   if(pack)portable141(own.anchor);
+   draw737(own)
+  }
  }
  const draw737=guard737('draw',render);
  signal.addEventListener('abort',()=>{endDemo();over=true;showcase=null;main.event=null;if(own)own.event=null},{once:true});
- return {coords,near,demo:guard737('demo',demo),get viewing22(){return focused},setDemoMedia(v){showcase=v},focus(b=true,view=''){focused=!!b;menu=view==='menu'||view==='review'},
+ return {coords,near,demo:guard737('demo',demo),get viewing22(){return focused},setDemoMedia(v){showcase=v},focus(b=true){focused=!!b},
   setHost:guard737('host',setHost),play:guard737('reveal',play),clear:guard737('clear',clear),
   begin:guard737('begin',begin),camera:guard737('camera',camera),frame:guard737('frame',frame),dance,party,legendaryNear}
 }

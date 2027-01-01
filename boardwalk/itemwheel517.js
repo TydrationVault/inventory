@@ -60,9 +60,12 @@ function faceArt(canvas){
   g.fillStyle=f;g.fill();g.strokeStyle='#ffe2a1';g.lineWidth=2;g.stroke();
   if(special){
    g.fillStyle=gold(-333,-112);g.fill();g.strokeStyle='#fff9a4';g.stroke();
-   if(item.complete&&item.naturalWidth)g.drawImage(item,-32,-302,64,64);else star(22,0,-270);
-   g.textAlign='center';g.textBaseline='middle';g.font='900 19px Arial';
-   g.fillStyle='#552803';g.fillText('GOLD',0,-217,53);g.fillText('0.5%',0,-190,45);
+   // Keep the full cape upright under the pointer. Its transparent
+   // margins leave the hem inside the narrow end of the gold sector.
+   if(item.complete&&item.naturalWidth){
+    g.save();g.clip();g.shadowColor='#301034';g.shadowBlur=7;g.shadowOffsetY=2;
+    g.drawImage(item,-54,-305,108,108);g.restore()
+   }
   }else{
    g.fillStyle='#ffffff20';g.beginPath();g.moveTo(0,-108);g.lineTo(-42,-308);g.lineTo(42,-308);g.fill();
    if(item.complete&&item.naturalWidth){

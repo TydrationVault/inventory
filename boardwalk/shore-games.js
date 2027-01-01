@@ -20,8 +20,8 @@ function checkPlacements(){
  const own=new Set([...hubBoxes,...hubRoofs]);
  reserve('Existing buildings and furniture',[...solids,...roofs].filter(b=>!own.has(b)&&b[3]>0&&b[2]<60));
  reserve('Walkway',paths.map(b=>b.concat([.01,2.27])));
- for(const [i,[x,z]]of courts.entries())reserve('Court '+i,[footprint(x,z,0,12.06,6.81,2.94)]);
- for(const [i,[x,z]]of courtBenches.entries())reserve('Court bench '+i,[footprint(x,z,0,1.36,.425,1)]);
+ for(const [i,[x,z]]of courts.entries())reserve('Court '+i,[footprint(x,z,0,6.81,12.06,2.94)]);
+ for(const [i,[x,z]]of courtBenches.entries())reserve('Court bench '+i,[footprint(x,z,0,.425,1.36,1)]);
  for(const [i,[x,z,a]]of cabins.entries())reserve('Cabana '+i,[footprint(x,z,0,1.59,1.46,3.35,a)]);
  for(const [i,[x,z]]of umbrellas.entries())reserve('Parasol '+i,[footprint(x,z,0,1.51,1.51,2.92)]);
  for(const [i,[x,z,a,k]]of dunePalms.entries())reserve('Palm '+i,[footprint(x,z,0,.26*k,.26*k,4.64*k,a)]);
@@ -81,35 +81,19 @@ function court(b){
   const z=-4.06+j*1.015,z2=z+1.015;
   for(let i=0;i<=8;i++){
    const y=1.344+.135*i;
-   rod(b,[0,y+lift(z),z],[0,y+lift(z2),z2],i===8?.037:i===0?.023:.0065,i===8?tape:i===0?rope:mesh,i===8?7:4)
+   rod(b,[0,y+lift(z),z],[0,y+lift(z2),z2],i===8?.044:i===0?.027:.0065,i===8?navy:i===0?rope:mesh,i===8?7:4)
+  }
+  // Flat woven tape between the bound piping. Both navy edges remain
+  // legible from the bleachers, especially against the bright dune.
+  for(const s of sides){
+   const side=(q,y)=>[s*.028,y+lift(q),q];
+   b.quad(side(z,2.372),side(z2,2.372),side(z2,2.416),side(z,2.416),tape)
   }
   const v=2.358;
   rod(b,[0,v+lift(z),z],[0,v+lift(z2),z2],.024,navy,5)
  }
 }
-function courtBench(b){
- for(const s of sides){
-  const x=s*1.091;
-  b.box(x,.24,0,.118,.112,.66,teak);
-  b.box(x,.47,-.325,.115,1.018,.109,teak);
-  for(const k of sides){
-   const z=k*.204;
-   b.box(x,.216,z,.125,.454,.129,oak);
-   b.box(x,.066,z,.146,.118,.144,navy);
-   b.box(x,.391,z,.135,.067,.151,silver)
-  }
-  b.box(x,.394,0,.108,.057,.641,teak)
- }
- for(let i=0;i<5;i++)b.box(0,.431,-.244+.127*i,2.72,.067,.113,i%2?pine:oak);
- for(let i=0;i<3;i++){
-  const y=.612+.138*i;
-  b.box(0,y,-.285,2.72,.119,.041,i===2?navy:pine);
-  for(const s of sides)rod(b,[s*1.091,y,-.273],[s*1.091,y,-.256],.019,silver)
- }
- b.box(0,.209,-.06,2.242,.092,.076,teak)
-}
-
-function fanPalm(b){
+export function fanPalm(b){
  const bark=['wood:#a45c36','wood:#be8352','wood:#d8955e','wood:#8b5837'];
  const trunk=t=>[.641*t*t-.149*t,4.68*t-.057,.167*t*t],n=16;
  for(let i=0;i<n;i++){
@@ -161,7 +145,6 @@ export function sportsAndDunes(kit,tuft){
  checkPlacements();
  const west=kit.build('Beach walk • 4v4 volleyball');
  for(const [x,z] of courts)west.repeat('Beach volleyball nets and lines',x,0,z,courtYaw,court,[1.5,1,1.5]);
- for(const [x,z,a] of courtBenches)west.repeat('Courtside timber benches',x,0,z,a,courtBench);
  west.finish();
  const b=kit.build('Beach walk • Dune islands');
  const add=(id,x,z,a,make,k)=>{

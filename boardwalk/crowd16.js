@@ -43,6 +43,12 @@ for(let r=0;r<60;r++){
 // End on a whole number of revolutions, including the reset after
 // the last point, so a loop boundary never flicks the ball's panels.
 export const rallyLength=clock687;
+// Running scores derived from the very same deterministic landing events.
+const sets141=[0,0];
+for(const stroke of taps){
+ stroke.blue141=sets141[0];stroke.red141=sets141[1];
+ if(stroke.scored)sets141[stroke.id>>2]++
+}
 const loopTrim140=(Math.round(rotation140/turn)*turn-rotation140)/rallyLength;
 export function rally(t,index,out={}){
  const time=((t+index*2.14)%rallyLength+rallyLength)%rallyLength;
@@ -71,6 +77,8 @@ export function rally(t,index,out={}){
  out.restart139=point?between-age:0;
  out.point139=point&&age>=0?age:-1;
  out.winner139=point?a.id>>2:-1;
+ out.blue141=a.blue141+(out.winner139===0&&out.point139>=0?1:0);
+ out.red141=a.red141+(out.winner139===1&&out.point139>=0?1:0);
  out.n=n;out.sec=sec;out.flight=a.flight;out.time687=time;
  out.localX=out.x;out.localZ=out.z;
  return out
@@ -130,7 +138,9 @@ export function motionAt(route,t,out,a,b){
 // Translate each contact, athlete and shadow from local court coordinates
 // into the same frame as the instanced net. No allocation per frame.
 export function onCourt(p,x,z){
- p.x+=x;p.z+=z;
+ const u=p.x;
+ p.x=x-p.z;p.z=z+u;
+ if(p.court140)p.yaw-=pi/2;
  return p
 }
 export {courts,courtBenches};

@@ -48,7 +48,7 @@ export const spots22=[
  coast('sand','Sand Sculptures',...sandSign,6.2,7.8,m=>Math.abs(m.z-sandDisplays[0][1])<5&&shoreAction(m)?.id==='sand'),
  coast('tiki','Tiki Bar',tikiSpot.x,tikiSpot.z,5.24,7.3,room(22,14.65,3.65,2.1)),
  coast('mack','Mack · Missions',lookout689.x,lookout689.signZ,8.03,4.52,room(lookout689.x,11,1.62,5.15)),
- coast('volley','Beach Volleyball',...courts[0],3.4,13,room(...courts[0],13.7,6.7)),
+ coast('volley','Beach Volleyball',...courts[0],3.4,13,room(...courts[0],10.75,13.7)),
  coast('atv','ATV Rentals',garage.x,garage.z,5.2,9,atCounter,'atv',1),
  coast('atvrace','ATV Track',...circuit[0],5.9,11,m=>m.x< -82&&onTrack62(m.x,m.z)),
  coast('rentals','Beach Rentals',rentals.x,rentals.z-3.06,5.18,8.4,atRentalDesk,null),

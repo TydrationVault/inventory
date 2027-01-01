@@ -57,7 +57,7 @@ const bikeLane=(x,z)=>street.quadClear(x,z);
 // Prefer the aisle behind the courts and the broad opening beyond the
 // sand sculptures. Keep detours possible without routing through a plinth.
 const [[courtX,courtZ]]=courts;
-const tightApproach=(x,z)=>Math.abs(x-courtX)<13.1&&Math.abs(z-courtZ)<9.3||
+const tightApproach=(x,z)=>Math.abs(x-courtX)<12.4&&Math.abs(z-courtZ)<14.4||
  x> -48&&x< -20&&z>1&&z<8;
 const channelLane=(x,z)=>rideWater(x,z,'ski');
 export function pilot516(){

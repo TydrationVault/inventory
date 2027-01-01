@@ -4,7 +4,7 @@ import {logs,bonfire,hammocks,gardens} from './tiki-layout140.js';
 import {timber,plank,bamboo,lathe,carving,teak,heart,edge,nut,cane,reed,fiber,brass,coal,chalk,coral,lagoon} from './tiki-joinery140.js';
 import * as T from './three.js?v=18a1fb25';
 const {PI,sin,cos,abs,sqrt}=Math,tau=PI*2,both=[-1,1];
-function heliconia(b){
+export function heliconia(b){
  const fern=['leaf:#467334','leaf:#83a837','leaf:#276336','leaf:#4d8c49','leaf:#9bb144','leaf:#327544'];
  for(let j=0;j<16;j++){
   const a=j*2.3999,h=.35+.58*(j%7)/6,d=.58-h*.46;

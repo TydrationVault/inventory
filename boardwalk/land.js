@@ -1,3 +1,4 @@
+import {parkFloor} from './beach-park141.js';
 import {techFloor42,tech42} from './tech-layout42.js';
 import {garage} from './garage-layout.js';
 import {fishingT} from './fishing-pier25.js';
@@ -109,6 +110,7 @@ export function surface(x,z,level=0){
  if(z>-.63&&z<60.15+coastRise689(x)&&Math.abs(x)>edge){
   const bar=tikiFloor(x,z,level);
   if(bar!=null)return [bar,'wood'];
+  if(x<0){const finish=parkFloor(x,z);if(finish)return [.027,finish]}
   if(onHubWalk(x,z))return [.027,'wood'];
   return [logFloor(x,z),'sand']
  }
