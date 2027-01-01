@@ -28,7 +28,7 @@ function oscillator(hz,ratio,min,max,bounce=0) {
 
 // Fit once in bind space. Keep three sparse anchors across each strap
 // section, so even a raised shoulder carries its own part of the webbing.
-function tailor(T,man,group) {
+function tailor(T,man,group,bake=false) {
  const points=[],mats=man.skeleton.bones.map(()=>new T.Matrix4());
  const shape=buildState(man),source=shape?.shell||shape?.src||man.geometry;
  const attr=source.attributes,index=source.index?.array;
@@ -59,6 +59,9 @@ function tailor(T,man,group) {
    for(let j=0;j<4;j++)if(arms[joints.getComponent(i,j)]&&weights.getComponent(i,j)>.2)return true;
    return false
   };
+  // Keep straps on the outside of a suit's raised lapels as they
+  // cross the clavicle, without catching the moving sleeve.
+  const facing=surface.userData?.raisedFacing&&dir.z>.56&&dir.x===0;
   let best=Infinity,found;
   // Retry at full precision without the spatial bins if a thin
   // fitted jacket seam falls exactly on an index slice boundary.
@@ -77,10 +80,10 @@ function tailor(T,man,group) {
    Q.crossVectors(U,B);
    const v=dir.dot(Q)/det;if(v<0||u+v>1)continue;
    const r=C.dot(Q)/det;
-   if(r>=0&&r<best){
+   if(r>=0&&(!found||(facing?r>best:r<best))){
     // A long sleeve can be the first cloth hit below the hem.
     // A waist strap cannot follow the elbow when the rider reaches.
-    if(waist&&(arm(a)||arm(b)||arm(c)))continue;
+    if((waist||facing)&&(arm(a)||arm(b)||arm(c)))continue;
     best=r;found=[a,b,c,1-u-v,u,v]
    }
   }
@@ -125,10 +128,17 @@ function tailor(T,man,group) {
     if(!contributions.has(joint))contributions.set(joint,{matrix:mats[joint],p:new T.Vector3(),weight:0,samples:[]});
     const c=contributions.get(joint);
     c.p.addScaledVector(A,weight);c.weight+=weight;
-    if(shape)c.samples.push([vi,weight])
+    if(shape&&!bake)c.samples.push([vi,weight])
    }
   }
   const links=Array.from(contributions.values());
+  if(facing&&!shoulder?.isVector3){
+   // Bridge the rolled edge between adjacent samples. Carry the same
+   // allowance through sculpting and the distant bind.
+   const y=rest.y+(shoulder ? .06 : 0);
+   const lift=(bake ? .021 : .009)*clamp((y-1.22)/.1,0,1)*clamp((1.49-y)/.06,0,1);
+   if(lift>0)shoulder=rest.clone().addScaledVector(dir,lift)
+  }
   if(shoulder?.isVector3){
    for(const l of links)l.p.addScaledVector(A.subVectors(shoulder,rest),l.weight);
    pt.copy(shoulder)
@@ -138,7 +148,13 @@ function tailor(T,man,group) {
    if(shape)l.rest=l.p.clone()
   }
   const offset=shoulder?.isVector3?shoulder.clone().sub(rest):null;
-  points.push({pt,links,surface,offset});
+  // A distant strap needs the bind position and interpolated joints
+  // only. Do not retain the contact mesh or run the per-frame solver.
+  if(bake){
+   const influences=links.sort((a,b)=>b.weight-a.weight).slice(0,4);
+   const sum=influences.reduce((total,v)=>total+v.weight,0);
+   pt.binding=influences.map(v=>[mats.indexOf(v.matrix),v.weight/sum])
+  }else points.push({pt,links,surface,offset});
   return pt
  }
  const used=new Set();
@@ -277,8 +293,7 @@ function addSocket(T,parent,name,x,y,z) {
  const node=new T.Group();node.name=name;node.position.set(x,y,z);parent.add(node);return node
 }
 
-function harness(T,side,sew,group,cargo,sockets,tile,female,shape,sling,dye){
- const V=(x,y,z)=>new T.Vector3(x,y,z);
+function stations(T,side,sew,female,sling){
  const rows=[];
  function sample(origin,normal,width) {
   if(female){
@@ -311,6 +326,51 @@ function harness(T,side,sew,group,cargo,sockets,tile,female,shape,sling,dye){
   const t=i/15,a=seam+(2.444-seam)*t;
   sample([0,1.137-.044*(1-(1-t)**4),-.038],[(sling?-side:side)*Math.sin(a),0,Math.cos(a)],.025)
  }
+ return rows
+}
+
+// Fit distant straps once on the same garment as the close model. The
+// strap and its slider use the existing skeleton instead of a rigid
+// diagonal through the chest. Both straps remain a single draw.
+export function traceWeb(T,man,group,female,bag,builder,cargo,fit,spine){
+ const tailorOnce=tailor(T,man,group,true);
+ const sling=bag?.cut==='sling',[w,h,d]=packSize35(bag?.cut||'canvas');
+ const dye=bag?palette(bag.sku,bag.color):{main:0x2423642,dark:0x2222b35,light:0x25b6b79};
+ const bindings=[];
+ for(const side of sling?[1]:[-1,1]){
+  const samples=stations(T,side,tailorOnce,female,sling);
+  const point=(x,y)=>({center:new T.Vector3(x*fit,cargo.position.y+y*fit,cargo.position.z+d*.245*fit),dir:new T.Vector3(0,0,-1),width:.032});
+  samples.unshift(point(side*w*.365,h*.168));
+  samples.push(point((sling?-side:side)*w*.305,-h*.38));
+  const rows=samples.map(({center,dir,width},i)=>{
+   const prev=samples[Math.max(0,i-1)].center,next=samples[Math.min(samples.length-1,i+1)].center;
+   const p=center.clone(),t=next.clone().sub(prev).normalize();
+   const across=new T.Vector3().crossVectors(dir,t).normalize();
+   const out=new T.Vector3().crossVectors(t,across).normalize();
+   if(i&&i<samples.length-1){
+    // Bridge small folds but never cut the inside of a convex arc.
+    const bridge=prev.clone().lerp(next,.5).sub(center);
+    p.addScaledVector(out,.010+clamp(bridge.dot(out)*.6,0,.008))
+   }
+   return {p,t,out,across,width:width*.5,bind:center.binding||[[spine,1]]}
+  });
+  builder.web(rows,dye.dark,dye.main,dye.light,0x225303d,22,bindings)
+ }
+ const web=builder.show(),mesh=web.children[0],g=mesh.geometry;
+ const ids=new Uint16Array(bindings.length*4),weights=new Float32Array(ids.length);
+ for(let i=0;i<bindings.length;i++)for(let j=0;j<bindings[i].length;j++){
+  const [bone,weight]=bindings[i][j];ids[4*i+j]=bone;weights[4*i+j]=weight
+ }
+ g.setAttribute('skinIndex',new T.BufferAttribute(ids,4));
+ g.setAttribute('skinWeight',new T.BufferAttribute(weights,4));
+ const strap=new T.SkinnedMesh(g,mesh.material);
+ strap.bind(man.skeleton,man.bindMatrix);strap.name='Fitted straps';
+ web.remove(mesh);web.add(strap);return web
+}
+
+function harness(T,side,sew,group,cargo,sockets,tile,female,shape,sling,dye){
+ const V=(x,y,z)=>new T.Vector3(x,y,z);
+ const rows=stations(T,side,sew,female,sling);
  const {w,h,d}=shape;
  const upper=addSocket(T,cargo,'shoulder.'+side,side*w*.365,h*.168,d*.245);
  const lower=addSocket(T,cargo,'waist.'+side,(sling?-side:side)*w*.305,-h*.38,d*.245);

@@ -9,14 +9,24 @@ export const span722=k=>({'pulse-saber':.55,'laser-pointer':3.5,'glow-wand':2.2,
 
 // Both clients attach the same catalog mesh to the actor's solved grip.
 // Laser targeting and pet AI remain local. Other people only see the dot.
-const rigQuat=new T.Quaternion(),hand=new T.Vector3();
+const rigQuat=new T.Quaternion(),hand=new T.Vector3(),support=new T.Vector3(),blade=new T.Vector3(0,1,0);
 export function placeHand722(player,held,k,state,dt){
  const rig=player.model.group;
   player.model.hand25('Right',hand);held.visible=player.pivot.visible&&!(k===sub&&rig.userData.seekingTow);
   held.quaternion.copy(player.pivot.getWorldQuaternion(rigQuat));held.position.copy(hand);
   if(k===sub){held.translateX(.202);held.rotateX(rig.userData.dive517||0)}else if(k===rc)held.translateX(.078);
   else if(k==='slate-tablet')held.translateX(.103);else if(k==='pocket-phone')held.translateX(.026);
-  if(k==='pulse-saber'||k==='glow-wand'){
+  if(k==='pulse-saber'&&rig.userData.avatar70){
+   // Use the actor-local blade line while drawing, then track the actual
+   // palm sockets so hit reactions and both peer views stay aligned.
+   player.model.hand25('Left',support);
+   support.subVectors(hand,support).applyQuaternion(rigQuat.invert());
+   if(player.model.saberAxis){
+    if(Math.abs(support.length()-.084)>.0005)support.copy(player.model.saberAxis);
+    held.quaternion.multiply(rigQuat.setFromUnitVectors(blade,support.normalize()));
+    held.translateY(-.034)
+   }else held.rotateX(.43)
+  }else if(k==='pulse-saber'||k==='glow-wand'){
    const phase=Math.PI*state.swing;
    held.rotateX(.25+Math.sin(phase)*1.31);held.rotateZ(.14+Math.sin(phase*2)*.79)
   }

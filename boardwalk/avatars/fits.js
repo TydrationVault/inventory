@@ -67,7 +67,7 @@ const hoodies734=new Map([
  ['Thunder Run Racing Jacket',{sku:'N137',color:'#25375f',source:'vault',cut:'jacket'}],
  ['Varsity Wave Jacket',{sku:'N114',color:'#115bb1',source:'vault',cut:'jacket'}],
  ['Striped Jacket',{sku:'striped-jacket',color:'#e83b51',source:'prize',cut:'jacket'}],
- ['Velvet Rope Blazer',{sku:'P059',color:'#4a1737',source:'vault',cut:'suit',glow:1}],
+ ['Velvet Rope Blazer',{sku:'P059',color:'#180b28',source:'vault',cut:'suit',glow:1}],
  ['Duck Patrol Raincoat',{sku:'N111',color:'#ffc531',source:'vault',cut:'puffer'}],
  ['Iceberg Puffer',{sku:'iceberg-puffer',color:'#fcfeff',source:'wheel',cut:'puffer'}],
  ['Blackwater Officer Coat',{sku:'P147',color:'#21385a',source:'vault',cut:'suit',glow:3}],
@@ -82,7 +82,7 @@ export function savedHoodie734(look){
   if(row?.cut){
    const dye=row.glow&&look.vaultDyes21?.[row.sku];
    return {...row,name,slot:'top',dye:/^#[a-f0-9]{6}$/i.test(dye)?dye:null,
-    lining:/^#[a-f0-9]{6}$/i.test(look.shirtColor)?look.shirtColor:'#ffffff'}
+    lining:row.sku==='P059'?'#fffdfa':/^#[a-f0-9]{6}$/i.test(look.shirtColor)?look.shirtColor:'#ffffff'}
   }
   return row?{...row,name,slot:'top'}:null
  }

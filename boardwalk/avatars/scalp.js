@@ -11,6 +11,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
  if(man.children.some(m=>m.userData.item34?.bundle36==='eva'))return null;
  const a=await anatomy5165.body({body:'fem'});
  signal?.throwIfAborted?.();
+ const bare=man.children.some(m=>m.userData.open129);
  const src=man.geometry,g=garmentBase(src,[]);
  g.morphTargetsRelative=src.morphTargetsRelative;g.morphAttributes=src.morphAttributes;
  const p=g.attributes.position,I=g.index.array,ids=[];
@@ -162,7 +163,10 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
    const shade=sm(y,1.407,1.456)*(1-sm(y,1.466,1.499))*(.18+.25*sm(z,-.017,.041));
    const neckline=(1-sm(y,1.401,1.439))*sm(z,-.022,.004);
    const tone=.715+.26*sm((o.shade[i]??233)/255,.25,.92)-shade+.152*neckline;
-   colors.push(tone,tone**1.13,tone**1.26);
+   // Open necklines use the clavicle underlay rather than the sweater.
+   // Blend the rear scan into the same pigment as the front neckline.
+   const blend=bare?1-sm(y,1.398,1.445):0,base=blend*(.78+.22*sm(y,1.255,1.405));
+   colors.push((1-blend)*tone+base*.827,(1-blend)*tone**1.13+base*.96,(1-blend)*tone**1.26+base*.92);
    return id
   }
   for(let j=0;j<o.idx.length;j+=3){
@@ -284,7 +288,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
  const originalMaterial=man.material,skinMat=man.material=originalMaterial.clone();
  const basePatch=originalMaterial.onBeforeCompile;
  const skinTone=new T.Color(),browTone=new T.Color();
- skinMat.customProgramCacheKey=()=>originalMaterial.customProgramCacheKey()+'/contour128';
+ skinMat.customProgramCacheKey=()=>originalMaterial.customProgramCacheKey()+(bare?'/scoop129':'/contour128');
  skinMat.onBeforeCompile=function(s,r){
   basePatch.call(this,s,r);
   s.uniforms.browSkin={value:skinTone};s.uniforms.browFibre={value:browTone};
@@ -307,9 +311,11 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
    diffuseColor.rgb=mix(diffuseColor.rgb,blended,windowBrow*dark);
   }
   diffuseColor.rgb=mix(diffuseColor.rgb,browSkin*rim128,blendRim);
+  if(${bare?'false':'true'}){
   float neckPatch=smoothstep(1.365,1.389,temple.y)*(1.-smoothstep(.030,.049,abs(temple.x)))*(1.-smoothstep(1.414,1.442,temple.y));
   diffuseColor.rgb=mix(diffuseColor.rgb,browSkin*vec3(1.035,1.027,1.022),neckPatch*.87);
   if(temple.y>1.390&&temple.y<1.411&&abs(temple.x)<.045&&temple.z>-.004)diffuseColor.rgb=browSkin*vec3(1.02,1.04,1.02);
+  }
   `);
  };
  function set(spec){
@@ -369,7 +375,8 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
    if(y>1.427||z<-.033)continue;
    const amount=(1-sm(y,1.414,1.446))*sm(z,-.029,-.009);
    q.fromBufferAttribute(n,i);
-   R.set(x*10,.22,1).normalize();
+   if(bare)R.set(x,.1*Math.hypot(x,z+.016),z+.016).normalize();
+   else R.set(x*10,.22,1).normalize();
    q.lerp(R,.94*amount).normalize();n.setXYZ(i,q.x,q.y,q.z)
   }
   n.needsUpdate=true

@@ -39,11 +39,13 @@ async function geometry(a,sources,cell,capacity,signal){
  let deadline=performance.now()+3;
  const xyz=[],norm=[],uv=[],ids=[],weights=[],kind=[],color=[],indices=[];
  const p=V(),n=V(),rgb=new T.Color();
+ const sleeveless=sources.parts.some(p=>p.mesh.userData.open129),chest=a.man.name==='BoardwalkFemale'?1.312:1.389;
  for(const part of sources.parts){
   const {mesh,g,attr,skinned,foot,bind,joint}=part,k=part.kind,mat=mesh.material;
   const triangles=new Set(),cut=g.userData.portrait128,glasses=!skinned&&!foot&&k===0&&
    (mesh.userData.item34?.slot==='glasses'||mesh.parent?.name==='Head mounts'||mesh.parent?.parent?.name==='Head mounts');
   const source=g.index.array,remap=new Int32Array(attr.position.count).fill(-1),cells=new Map();
+  const seams=k===1?new Map():null;
   const fn=(v)=>{
    if(remap[v]!==-1)return remap[v];
    p.fromBufferAttribute(attr.position,v).applyMatrix4(bind);
@@ -59,10 +61,27 @@ async function geometry(a,sources,cell,capacity,signal){
    // Only refine the front of the face at the most distant level.
    // Frames still need enough samples to keep the lens outline intact.
    const spacing=glasses?(far?.161:.20):portrait?(far?.149:.205):foot?(far?.59:.47):head?.38:k===6?.81:1;
-   const space=stitched||cell<.015&&(k===1||head&&!glasses)?0:cell*spacing;
+   // The broad distant grid can collapse both edges of a 4 cm strap
+   // and merge the armpit with a moving arm. Preserve those silhouettes
+   // locally without raising the resolution of the whole figure.
+   const yoke=cell>.015&&sleeveless&&(k===6||k===3)&&p.y>chest-(k===3?.066:0)&&Math.abs(p.x)<.170;
+   const space=yoke?Math.min(k===3?.026:.042,cell*spacing):stitched||cell<.015&&(k===1||head&&!glasses)?0:cell*spacing;
+   let original=v;
    if(space){
     const x=Math.round(p.x/space),y=Math.round(p.y/space),z=Math.round(p.z/space);
     let key=(x*4096+y)*4096+z+(cut&&v>=cut.end?2e11:head?1e11:0);
+    if(yoke)key+=3e11;
+    // Share one position and skin weights across a reduced cell, even
+    // when separate UV islands need different vertices for their dyes.
+    // Otherwise those UV borders pull apart into holes as the head turns.
+    if(seams&&head){
+     const first=seams.get(key);
+     if(first===undefined)seams.set(key,v);
+     else{
+      original=first;
+      p.fromBufferAttribute(attr.position,first).applyMatrix4(bind)
+     }
+    }
     // Retain the portrait's UV islands and finger joints across cuts.
     if(k===1&&attr.uv&&(cell<.05||p.y>1.26))key=key*64+Math.floor(attr.uv.getX(v)*7)*8+Math.floor(attr.uv.getY(v)*7);
     const other=cells.get(key);if(other!=null)return remap[v]=other;
@@ -77,11 +96,11 @@ async function geometry(a,sources,cell,capacity,signal){
     const start=weights.length;
     let total=0;
     for(let i=0;i<4;i++){
-     const w=wt.getComponent(v,i);
+     const w=wt.getComponent(original,i);
      // Keep the full skin up close. In the distant pass only, a
      // sub-pixel influence can skip three joint texture fetches.
      const keep=cell>.05&&w<.028?0:w;
-     ids.push(bone.array[v*4+i]+offset);weights.push(keep);total+=keep
+     ids.push(bone.array[original*4+i]+offset);weights.push(keep);total+=keep
     }
     if(total>0&&total!==1)for(let i=start;i<start+4;i++)weights[i]/=total
    }else{ids.push(joint,0,0,0);weights.push(1,0,0,0)}
@@ -93,13 +112,13 @@ async function geometry(a,sources,cell,capacity,signal){
     const ch=Math.round(attr.zone115.getX(v)),u=mat.uniforms;
     rgb.copy((ch===0?u.upper115:ch===2?u.sole115:u.edge115).value);
     if(ch===3||ch===4)rgb.set('#e6e3db')
-   }else if(k===1)rgb.setRGB(join,0,0); // reuse the portrait's unused dye channel
+   }else if(k===1)rgb.setRGB(join||(sleeveless&&p.y>1.18&&attr.cuffPigment?-attr.cuffPigment.getX(v):0),0,0); // reuse the portrait's unused dye channel
    else if(layer===3&&k===7)rgb.setRGB(1,1,1);
-   else if((k===0||k===7)&&attr.color)rgb.fromBufferAttribute(attr.color,v);
+   else if((k===0||k===7||k===6&&mesh.userData.open129)&&attr.color)rgb.fromBufferAttribute(attr.color,v);
    else if(k===0&&mat.color)rgb.copy(mat.color);
    else if(k===3||k===4){
     const f=attr.shade706?.getX(v);
-    const val=Number.isFinite(f)&&f>.32&&f<1.2?f:1;
+    const val=Number.isFinite(f)&&f>.32&&f<1.2?(yoke?Math.max(.89,f):f):1;
     rgb.setRGB(val,val,val)
    }else rgb.setRGB(1,1,1);
    color.push(rgb.r,rgb.g,rgb.b);
@@ -161,12 +180,23 @@ function summer(a,parts,texture){
     if(layer==1.){
      vec3 original=texture2D(map,vMapUv).rgb;
      vec3 mask123=texture2D(face123,vMapUv).rgb;
+     ${female?'':`// Match the individual ear repair in the reduced crowd atlas.
+     if(root123.y>1.601&&root123.y<1.667&&root123.z<-.007&&root123.z>-.046&&abs(root123.x)>.062){
+      float rear=1.-smoothstep(-.035,-.026,root123.z);
+      float helix=smoothstep(.068-.006*rear,.073-.004*rear,abs(root123.x))*smoothstep(1.601,1.619,root123.y)*(1.-smoothstep(1.658,1.666,root123.y));
+      float shade=helix*smoothstep(-.046,-.041,root123.z)*(1.-smoothstep(-.015,-.007,root123.z))*(1.-smoothstep(.33,.79,original.r));
+      mask123=mix(mask123,vec3(1.,0.,0.),shade);
+      original=mix(original,vec3(.68,.255,.172)*(.87+.38*original.r),shade);
+     }`}
      float l=dot(original,vec3(.3,.6,.1));
      vec3 ref=${female?'vec3(.9,.445,.3)':'vec3(.866,.384,.249)'};
      vec3 dyed=mix(vec3(l/dot(ref,vec3(.3,.6,.1))),original/ref,.56)*tone123;
      cloth=mix(original,dyed,mask123.r);
      if(root123.y<1.26)cloth=tone123*clamp(sqrt(l/.48),.76,1.22);
      if(root123.y>1.34)cloth=mix(cloth,min(vec3(1.),hairTint123*clamp(sqrt(l/.062),.16,2.2)),max(mask123.g,mask123.b));
+     // The body shader tints the old collar pixels in the wearer's skin.
+     // Mirror that under the open binding in the shared crowd material.
+     if(rim128<0.)cloth=mix(cloth,tone123*vec3(.827,.96,.92)*(.78+.22*smoothstep(${female?'1.255,1.405':'1.385,1.548'},root123.y)),-rim128);
      if(rim128>0.){
       float cheek=smoothstep(.038,.068,abs(root123.x))*(1.-smoothstep(.007,.045,abs(root123.y-1.52)));
       float brow=smoothstep(1.568,1.598,root123.y);

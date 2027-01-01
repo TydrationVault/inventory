@@ -6,9 +6,10 @@ import {tiltedPad} from './doll.js';
 import {stageFade} from './stage-fade.js';
 import {mountStep} from './mount-step.js';
 import {activityRig,needsPose} from './activities.js';
+import {saberPose} from './saber.js';
 import {handTask,handoff} from './handoff.js';
 import {waterBridge} from './water-bridge.js';
-import {applyColors} from './colors.js';
+import {applyColors,groomCrown129} from './colors.js';
 import {buildState,fitBody,poseBuild,drape708} from './builds.js';
 import {mobile} from '../coast-performance.js';
 import * as T from '../three.js?v=18a1fb25';
@@ -110,7 +111,7 @@ async function prepare(body,far,small){
   throw Error(body+'/'+meshName+' — incomplete skeleton')
  }
  if(body==='female')drape708(skin.geometry);
- else skin.geometry.setAttribute('groomRest737',skin.geometry.attributes.position);
+ else groomCrown129(skin.geometry);
  const mat=new T.MeshStandardMaterial({map,normalMap,roughnessMap:orm,metalnessMap:orm,metalness:orm?.75:0,roughness:.92});
  mat.normalScale.set(.8,.8);skin.material.dispose();skin.material=mat;
  return {source:asset.scene,skin,anim,dispose(){for(const x of [map,normalMap,orm,skin.geometry,skin.skeleton,mat])x?.dispose()}}
@@ -595,6 +596,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
  const armSet=new Set(armRows),route=base.map(()=>new T.Quaternion());
  let gesture708=false,petGap=null,previousPet=0;
  let posed709=false,surfTime709;
+ let saber,saberAxis;
  let hands=0,shown=0,lastAge=0,change;
  let rise14=0,onSeat14=false,left14=0,leave14,hips14,emote,age=0,airborne=false,land=0,mode='idle',toss=-1,lastStep=0,still731=0,drop731=false,layer731=0;
  // The pose below everything that is solved on top of the clip: 1 crouch,
@@ -672,7 +674,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   if(task!==hands||again&&task>0){
    if(task<0||hands<0)change?.clear();
    // Being hit snaps on by itself. A swing starts fast, the rest is eased.
-   else if(!(task&4096&~hands)||hands&~4096)(change??=handoff(bones)).begin(task&6144&~hands?.1:(task&15)&&(hands&15)?.18:.27,!!((task|hands)&7168));
+   else if(!(task&4096&~hands)||hands&~4096)(change??=handoff(bones)).begin(task&6144&~hands?.1:(task&15)&&(hands&15)?.18:.27,!!((task|hands)&7168)||saberAxis!=null||data.tech42?.kind==='pulse-saber');
    hands=task
   }
   shown=emote;lastAge=age;
@@ -958,6 +960,13 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
    group.updateWorldMatrix(false,true)
   }
   posed709=!!solving&&rig709.apply(dt,moving||airborne,low,stamp,travel);
+  // Solve against the completed stride, including stair corrections and crouch.
+  saberAxis=null;
+  if(task>=0&&data.tech42?.kind==='pulse-saber'&&!riding&&action!=='pet'&&action!=='throw'&&action!=='wave'){
+   const planted=blend27&&!airborne&&!tide?.stairs707?(1-walk27)*(1-low):0;
+   saberAxis=(saber??=saberPose(group,bones,handSocket,base))(data.tech42.swing||0,planted);
+   if(posed709)rig709.refresh()
+  }
   // Rolling up off the ground after a punch tips each shoe onto its edge.
   // Raise that ankle by whatever part of the sole would go underground.
   if(posed709&&data.recoil669&&!airborne){
@@ -973,7 +982,11 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
     bones.Hips.position.lerp(hips14,w);group.updateWorldMatrix(false,true)
    }
   }
-  if(change?.active){change.apply(dt,group);if(posed709)rig709.refresh()}
+  if(change?.active){
+   // An immediately triggered cut finishes the draw before contact.
+   change.apply(saberAxis&&data.tech42.swing>0?3.5*dt:dt,group);
+   if(posed709)rig709.refresh()
+  }
   bridgeWater(bridgeKey(!!flight?.flying),dt,data.ride518);
   if(!riding&&!data.tidalDoll&&air?.tidalFlare!=null){
    (pad709??=tiltedPad(T,group,man,soleGeometry707,bones,flex??=flex707()))(air,dt);
@@ -1088,7 +1101,8 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   get rising14(){return rise14&&clamp((rise14*actions.sit.duration-.42)/1.6)},
   crown:out=>out.set(0,height-1.61+(body==='female'?.1:0),0).applyMatrix4(bones.Head.matrixWorld),
   mount,grip:(out,radius)=>posed709?rig709.gestures.grip(out,radius):gripAxis23('Right',out),toyGrip20,gripAxis23,techGrip42:(out,axis)=>gripAxis23('Right',out,axis),
-  hand25:(side,out,wrist)=>posed709?rig709.gestures.hand25(side,out,wrist):wrist?out.setFromMatrixPosition(bones[side+'Hand'].matrixWorld):gripAxis23(side,out),
+  get saberAxis(){return saberAxis},
+  hand25:(side,out,wrist)=>saberAxis&&!wrist&&gear?gear.hand25(side,out):posed709?rig709.gestures.hand25(side,out,wrist):wrist?out.setFromMatrixPosition(bones[side+'Hand'].matrixWorld):gripAxis23(side,out),
   strap42:side=>gear?.strap42?.(side)||null,syncStraps42:()=>gear?.syncStraps42?.(),
   get action70(){return current},get progress70(){return previous}
  };

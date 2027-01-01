@@ -362,6 +362,7 @@ export function actions(v,r,group){
    if(!group.userData.fetch17&&!handheld)return
   }
   if(handheld){
+   if(tech.kind==='pulse-saber'&&v.body.island709)return;
    // The gait and jump supply spine, legs and the free arm. Only override the
    // right chain, after the lead has independently solved the left chain.
    if(tech.kind==='rc-car'||tech.kind==='sea-scooter'){

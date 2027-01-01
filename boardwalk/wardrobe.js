@@ -1110,7 +1110,8 @@ function sew516(a,d,near=false,zip=false){
  function palm(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);line(2,3,0,14,2,0,-2,-12);for(const i of [-1,1]){line(1,0,-2,-12,8*i,-19,18*i,-9,8*i,-13);line(2,0,-2,-13,8*i,-10,16*i,-3,7*i,-5)}ctx.restore()}
  function fish(k,x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);dot(k,0,0,15,7);line(k,0,-10,0,-23,-9,-22,9);dot(3,8,-1,1.7);line(4,2,2,-4,0,0,2,4);ctx.restore()}
  const signs=[-1,1],both=f=>signs.forEach(f),seq=(n,f)=>{for(let i=0;i<n;i++)f(i,i/n*TAU)};
- if(velvet)C.splice(0,3,'#4a1737','#92506e','#dfab86');
+ // P059 uses the Vault swatch. The last two chips are satin and pearl.
+ if(velvet){C[4]='#fffdfa';C[13]='#402356';C[14]='#ffd6e8'}
  rect(0,0,0,256,256);
  if(a){
   // Coordinate projection follows the glTF's bind pose. Printed panels bend
@@ -1488,17 +1489,15 @@ function sew516(a,d,near=false,zip=false){
     // Plush dyed pile, with satin facing and real rolled piping.
     const pile=ctx.createLinearGradient(0,14,39,224);
     pile.addColorStop(0,C[0]);
-    pile.addColorStop(1,'#2e1028');
+    pile.addColorStop(.44,'#301747');
+    pile.addColorStop(1,'#1a0b30');
     rect(pile,0,0,256,230);
     for(let i=0;i<1880;i++){
      const x=(i*107.737)%256,y=(i*49.283)%230;
      line(i%3?'#df94be25':'#1d091e31',.34,x,y,x-.29,y+.59)
     }
-    both(i=>{
-     line('#36152e',0,128+i*14,29,128+i*24,34,128+i*39,54,128+i*2,99,128+i*20,57,128+i*10,42);
-     line('#5b2a49',1.3,128+i*15,29,128+i*26,46,128+i*5,88);
-     line('#38112c',2.4,128+i*28,146,128+i*44,141)
-    });
+    // Lapels and pocket piping are already raised geometry. Keep the
+    // unbroken nap underneath to avoid a second, sliding printed outline.
     function point(x,y){
      let at=0,best=Infinity,z=0;
      for(let q=0;q<a.pos.length;q+=3){
@@ -1519,14 +1518,14 @@ function sew516(a,d,near=false,zip=false){
      }
     }
     both(i=>{
-     const edge=[[46,1464],[63,1439],[86,1418],[111,1393],[87,1370],[65,1344],[43,1319],[24,1295],[11,1278]];
-     cord(1,1.9,edge.map(([x,y])=>point(x*i,y)));
-     cord(1,2.4,[[78,1131],[105,1136],[130,1140]].map(([x,y])=>point(x*i,y)))
+     const edge=[[54,1465],[93,1447],[115,1431],[98,1427],[128,1415],[105,1374],[77,1334],[42,1299],[8,1269]];
+     cord(1,3.0,edge.map(([x,y])=>point(x*i,y)));
+     cord(1,3.3,[[78,1131],[105,1136],[130,1140]].map(([x,y])=>point(x*i,y)))
     });
-    for(const y of [1261,1216,1170]){
-     const {point:[x,Y,z],bind}=point(9,y),at=pos.length/3;
-     rod(1,x,Y,z-3,7,x,Y,z+2,7,18);
-     hoop(2,x,Y,z+1.5,5.8,.81,5.8,'z',18);
+    for(const y of [1257,1172,1087]){
+     const {point:[x,Y,z],bind}=point(5,y),at=pos.length/3;
+     rod(13,x,Y,z-3,7,x,Y,z+2,7,18);
+     hoop(14,x,Y,z+1.5,5.8,.81,5.8,'z',18);
      for(let j=at;j<pos.length/3;j++)for(let k=0;k<4;k++){
       jidx[j*4+k]=a.jidx[bind*4+k];wts[j*4+k]=a.wts[bind*4+k]
      }
@@ -2195,6 +2194,13 @@ export function velvetPrint(source,near){
  const row=atelier516.get('Velvet Rope Blazer');
  const cut=sew516(source,row,near);
  cut.velvet=true;
+ // The plain suit's two studs would appear between the velvet coat's
+ // three rimmed fastenings. Keep its vertex layout for the distant cut.
+ const triangles=[];
+ for(let j=0;j<cut.idx.length;j+=3){
+  if(cut.idx[j]<5160||cut.idx[j]>=5320)triangles.push(cut.idx[j],cut.idx[j+1],cut.idx[j+2])
+ }
+ cut.idx=new cut.idx.constructor(triangles);
  const n=source.pos.length/3;
  const hardware=new Uint8Array(cut.pos.length/3);
  hardware.set(source.dye34);
@@ -2203,7 +2209,10 @@ export function velvetPrint(source,near){
  for(let i=0;i<n;i++){
   const x=source.pos[i*3],y=source.pos[i*3+1],z=source.pos[i*3+2];
   if(source.uv[i*2]>1.5){cut.uv[i*2]=2+72/256;cut.uv[i*2+1]=.952}
-  else if(source.dye34[i]===1){cut.uv[i*2]=40/256;cut.uv[i*2+1]=.952}
+  else if(source.dye34[i]===1){cut.uv[i*2]=232/256;cut.uv[i*2+1]=.952}
+  else if(i>=4988&&i<5160||i>=5639&&i<5811){
+   cut.uv[i*2]=216/256;cut.uv[i*2+1]=.952
+  }
   else if(i<4669||z<0)cut.uv[i*2]=(43+104*x)/256;
  }
  for(let i=n;i<hardware.length;i++){

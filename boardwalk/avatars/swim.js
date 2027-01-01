@@ -131,10 +131,6 @@ function bareShoulder(anchor,female,band){
  const p=anchor.attributes.position;
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.abs(x);
-  if(female&&y>1.321&&a<.090){
-   const blend=soft((y-1.321)/.056)*soft((.090-a)/.056);
-   p.setY(i,y+.076*blend)
-  }
   if(!band&&a<.174){
    const socket=soft((a-.065)/.046)*soft((.174-a)/.047);
    const recess=socket*soft(((female?1.279:1.356)-y)/.076);
@@ -160,7 +156,14 @@ function bareShoulder(anchor,female,band){
    p.setZ(i,mid+(z-mid+curve*((female?.022:.008)*front-.009*(1-front)))*(1-.232*tuck-(female?.082:.046)*flank)+easing);
   }
  }
- anchor.computeVertexNormals()
+ // The swim taper ends below the neck. Keep the shared shoulder-to-neck
+ // normals where the chest meets the portrait after reshaping the ribs.
+ const n=anchor.attributes.normal,prev=n.array.slice();
+ anchor.computeVertexNormals();
+ for(let i=0;i<p.count;i++){
+  if(p.getY(i)<(female?1.295:1.386)||Math.abs(p.getX(i))>.086)continue;
+  n.setXYZ(i,prev[3*i],prev[3*i+1],prev[3*i+2])
+ }
 }
 function shapeShell(g,female,shape,sk,T,anchor){
  const {position:p,cutYard:cut,shade706:shade}=g.attributes;
@@ -292,7 +295,7 @@ export async function addSwim({THREE:T,man,body,bones,far,signal,avatar,pause124
    p.setX(i,x*(1+.052*pull));
    p.setY(i,p.getY(i)+.023*pull)
   }
-  turnArmholes(g,female,false)
+  turnArmholes(g,female,false,1872,true)
  }
  if(shape==='cover'){
   const {waist}=await import('./dresses.js');

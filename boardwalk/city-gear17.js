@@ -134,7 +134,7 @@ function loom(){
    if(last)join(last,row);last=row
   }
  }
- function web(frames,base,dye,edge,metal,slide){
+ function web(frames,base,dye,edge,metal,slide,bindings){
   // Carry a rounded, flat section around the entire loop. Orient the
   // edging, binding and slide along the webbing at each bend.
   function tape(profile,start,end,distance=0,finish=null){
@@ -144,6 +144,7 @@ function loom(){
     const next=profile.map(([x,z,c])=>{
      const a=p.clone().addScaledVector(across,x*width).addScaledVector(out,z);
      if(distance)a.addScaledVector(t,i===start?-distance:distance);
+     if(bindings)bindings.push(frames[i].bind);
      return vertex([a.x,a.y,a.z],finish??(i>=slide+1?base:c))
     });
     if(prev)join(prev,next);prev=next

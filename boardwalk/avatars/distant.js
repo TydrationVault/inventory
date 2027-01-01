@@ -5,7 +5,7 @@ import {fitWebbing,buildState} from './builds.js';
 import {loom,palette} from '../city-gear17.js';
 import {baggage35,packSize35} from '../outfitter35.js';
 import {hook36,tag36} from '../gear-coast36.js';
-import {release} from './pack.js';
+import {release,traceWeb} from './pack.js';
 
 export function distantLoom(){
  const b=loom();
@@ -123,6 +123,7 @@ export function fixedPack({THREE:T,body,man,bones,group},bag,key,clips){
   }
  }
  const b=distantLoom();
+ const traced=!cut&&!!buildState(man)?.shell;
  for(const s of [-1,1]){
   const clip=clips[s===1?'Left':'Right'];
   origin.add(clip);
@@ -130,7 +131,7 @@ export function fixedPack({THREE:T,body,man,bones,group},bag,key,clips){
   clip.position.set(reach*s,female?1.018:1.094,-.055);
   clip.rotation.y=s*1.85;
   const sling=bag?.cut==='sling';
-  if(sling&&s<0)continue;
+  if(traced||sling&&s<0)continue;
   const t=sling?-s:s;
   if(cut){
    const arc=swimPath(female,cut,sling,s);
@@ -152,20 +153,9 @@ export function fixedPack({THREE:T,body,man,bones,group},bag,key,clips){
    [t*.126,1.191,.09],[t*.143,1.146,.081],[t*.186,1.115,.027],
    [t*.197,1.093,-.04],[t*.178,1.098,-.112],[t*.077,1.104,-.198]
   ];
-  // The rigid distant harness follows the thicker collar and upper
-  // chest of a fitted top. Bare torso and the near solver stay separate.
-  if(buildState(man)?.shell){
-   if(female){
-    path[4][2]=.090;
-    path.splice(4,0,[s*.090,1.357,.077])
-   }else{
-    path[6][2]=.065;path[7][2]=.098;
-    path.splice(6,0,[s*.124,1.444,.045])
-   }
-  }
   b.cord(path,female?.017:.021,bag?palette(bag.sku,bag.color).main:0x2423642,4,.009);
  }
- const web=b.show();origin.add(web);
+ const web=traced?traceWeb(T,man,group,female,bag,b,cargo,fit,index):b.show();origin.add(web);
  if(band)waistWeb(T,web,man,female,index);
  const refit=fitWebbing(man,web,cargo,clips,body);
  return {sockets,update({pack}){

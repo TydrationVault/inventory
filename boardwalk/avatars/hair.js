@@ -69,6 +69,15 @@ export function styleHair(T,man,head,group,female){
     float limit=max(.14,.947-.62*pow(clamp((h+.006)/rim108.y,0.,1.),2.1));
     p.xz-=offset*tuck*max(0.,1.-limit/radius);
     p.y-=.66*max(0.,h-rim108.y*.54);
+    // The felt crown has a pressed centre, below the surrounding ridge.
+    // Its height follows the band slope by depth, not by radial angle.
+    // Compress the locks into the cavity, allowing room for tip sway.
+    if(milliner>1.5){
+     float slope=clamp((p.z-crown70.w)/crown70.z,-1.,1.);
+     float seat=crown70.x+rim108.x*slope-.0033*(1.-slope*slope);
+     float excess=max(0.,p.y-seat-.028);
+     p.y-=excess*excess/(excess+.020);
+    }
    }else if(crown70.x>0.){
     float h=p.y-crown70.x;
     // Tuck the loose ends under the sloped rear edge too, especially
@@ -107,7 +116,7 @@ export function styleHair(T,man,head,group,female){
  let original,mat;
  function set({hair,hat,glasses,back,hairOnly=false}){
   const c=uniforms.crown70.value;
-  uniforms.milliner.value=hat?.userData.earcups?1:hat?.userData.lowDome?2:0;
+  uniforms.milliner.value=hat?.userData.earcups?1:hat?.userData.lowDome&&!hat?.userData.knit703?2:0;
   const rim=hat?.userData.crown108;
   uniforms.rim108.value.set(rim?.lift*.001||0,rim?.top*.001||0,rim?.brim||0,rim?.bill?1:0);
   if(rim)c.set(rim.cy*.001,rim.x*.001,rim.z*.001,rim.cz*.001);

@@ -354,6 +354,27 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false,short,hooded=f
     q.x*=1+.062*skirt;
     q.z+=(q.z+.011)*.067*skirt
    }
+   if(A.velvet){
+    if(i>=4350&&i<4669){
+     const taper=smooth((1.45-y)/.196);
+     q.x*=1-.24*taper
+    }
+    if(i>=4988&&i<5160||i>=5639&&i<5811){
+     // Round the satin-facing tips into the button line and lift the
+     // upper gorge above the shoulder panels.
+     const taper=clamp((1.32-y)/.171);
+     q.x*=1-.69*taper;
+     q.y+=.118*taper;
+     q.z+=.006*smooth((y-1.32)/.11)
+    }
+    // Roll both ends of the cut stand down into the facing. Otherwise
+    // the hollow ends expose skin triangles through the dress collar.
+    if(i>=collarRows744&&i<collarRows744+430){
+     const t=(i-collarRows744)%43,end=1-smooth(Math.min(t,42-t)/4);
+     q.y-=end*(female?.014:.025);
+     q.z+=end*(female?.006:.014)
+    }
+   }
    if(A.velvet||A.officer){
     // The dress blazer buttons up. Join the two facings below the
     // gorge and tuck the inset shirt back behind the button line.
@@ -422,7 +443,7 @@ function seatFittings(P,idx,velvet){
  if(!velvet)return;
  // Each cord consists of eight paired ring vertices and two caps.
  for(let k=5907;k<6267;k+=18)for(let end=0;end<2;end++){
-  const off=raised(k+end,8,2,.0022);
+  const off=raised(k+end,8,2,.0046);
   for(let i=end;i<18;i+=2)P[(k+i)*3+2]+=off
  }
  for(let k=6267;k<6651;k+=128){
@@ -1248,6 +1269,30 @@ function pullover(T,A,item,far,female,lined){
    vec4 dye=dot(dx734,dx734)+dot(dy734,dy734)<1.e-10
     ?textureLod(map,coord,0.):textureGrad(map,coord,dx734,dy734);
   `);
+  if(A.velvet){
+   // Use the separate swatch islands to keep the cord and ivory inset
+   // crisp under dye, with a satin roll on the folded edges.
+   shader.fragmentShader=shader.fragmentShader.replace('if(vMapUv.x<=1.5)pigment=vaultFabric21(', 'if(vMapUv.x<=1.5&&coord.y<.91)pigment=vaultFabric21(')
+    .replace('#include <emissivemap_fragment>', `
+     #include <emissivemap_fragment>
+     if(vMapUv.x<1.5&&coord.y>.91&&hardware<.5)roughnessFactor=.48;
+     if(vMapUv.x>1.5){
+      vec2 mm=tailorRest.xy*1000.;
+      float width=abs(mm.x),seam=abs(width-9.);
+      float fade=1.-smoothstep(1.,3.,fwidth(mm.x));
+      float button=length(vec2(mm.x,mod(mm.y-1324.+22.,44.)-22.));
+      diffuseColor.rgb*=.96-.12*smoothstep(7.,11.,width)
+       -fade*(.26*(1.-smoothstep(.2,1.2,seam))+.31*(1.-smoothstep(1.,4.,abs(button-3.2))));
+      roughnessFactor=.78;
+     }
+     float cuffDistance=abs(tailorRest.y-1.004);
+     if(abs(tailorRest.x)>.215&&cuffDistance<.010){
+      float aa=max(.00025,fwidth(cuffDistance));
+      float cord=1.-smoothstep(.0022-aa,.0022+aa,cuffDistance);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.91,.013,.26),cord);
+     }
+    `)
+  }
   if(A.face){
    shader.vertexShader='attribute vec2 patchFace; varying vec2 sleeveFace;\n'+shader.vertexShader.replace('cloth706=shade706;','cloth706=shade706;sleeveFace=patchFace;');
    shader.fragmentShader='varying vec2 sleeveFace;\n'+shader.fragmentShader.replace('vec2 dx734=dFdx(coord),dy734=dFdy(coord);',`
@@ -1432,6 +1477,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  }else if(short){if(far)sleeves.farShell(g,short)}
  else tailor?.(g,body,zip?'zipup':bomber?'top/jacket':hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
  const shirt=new T.SkinnedMesh(g,sample.material);
+ if(A.velvet)g.userData.raisedFacing=true;
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.userData.hoodDown=!bomber&&!short;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;

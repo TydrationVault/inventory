@@ -69,7 +69,7 @@ export function grips({THREE:T,bones,handSocket,body,group}){
    }else if(sea)thumb.set(-s,0,0)
   }else if(kind==='pocket-phone'||kind==='slate-tablet'){
    goal.set(-.17+.05*use,a.y+(-.192+.153*use)*h,(.42+.03*use)*h)
-  }else if(kind==='pulse-saber'||kind==='glow-wand'){
+  }else if(kind==='glow-wand'){
    const phase=Math.PI*(tech.swing||0),sweep=Math.sin(phase);
    // Let the elbow lift and shorten the reach near the middle of a sweep.
    // The shaft axis and palm socket still follow the equipped prop.
@@ -102,7 +102,7 @@ export function grips({THREE:T,bones,handSocket,body,group}){
   for(const [bone,rot] of fingers)bone.quaternion.copy(rot)
  }
  function pose({tech,action}){
-  if(!tech?.kind||tech.kind==='volt-bike'||tech.kind==='tydal-sovereign'||group.userData.cycle682)return;
+  if(!tech?.kind||tech.kind==='pulse-saber'||tech.kind==='volt-bike'||tech.kind==='tydal-sovereign'||group.userData.cycle682)return;
   if(['pet','throw','wave'].includes(action))return;
   if(tech.kind==='sea-scooter'||tech.kind==='rc-car'){
    // Paired handles are one rigid object. Use the centre line of the

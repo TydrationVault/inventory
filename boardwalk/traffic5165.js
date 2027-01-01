@@ -1,5 +1,6 @@
-// Traffic yields to walkers. Each scene owns its own car positions, so
-// roadside clearances never affect rooms, minigames or remote world state.
+// Paint, direction and phase belong to a shared route. Only pedestrian
+// clearance and the roof rider's contact are resolved on the client.
+import {roomTime518} from './waves518.js';
 import {streetRide21} from './street-surf21.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
@@ -221,35 +222,71 @@ function streetClearance(cars){
   }
  }
 }
+// Evaluate absolute time, including a smooth pull-in, full dwell and
+// pull-out for each shuttle. There is slack outside the playable street
+// so vehicles with different cruise speeds retain the same order.
+const end=118,ramp=2.4;
+function timetable(car,now){
+ const {cruise:v,party,dir,period,phase}=car;
+ const loop=Math.floor((now+phase)/period);
+ const t=now+phase-loop*period;
+ let travel=t,atStop=-1;
+ if(party){
+  const arrival=(end+dir*party.stop)/v+ramp/2;
+  const dwell=1.80+party.size*.76,delta=t-arrival;
+  if(delta>=dwell+ramp)travel=t-dwell-ramp;
+  else if(delta> -ramp){
+   const easing=delta<0?-delta*delta:delta>dwell?(delta-dwell)**2:0;
+   travel=arrival-ramp/2+easing/(2*ramp);
+   if(delta>=0&&delta<=dwell)atStop=delta
+  }
+ }
+ car.cycle=loop;car.dock=atStop;
+ return travel*v-end
+}
 export function transport(scene,contact,parties){
- const end=118;
  const cars=[
-  [1,-85,7.4,'Sport',0xc64431],[1,-21,8.12,'Wagon',0x3d647a],
-  [1,21,7.66,'Sport',0xe8e5dd],[1,89,8.24,'Wagon',0x205d59],
-  [-1,-49,7.98,'Sport',0x3f5496],[-1,6,7.24,'Wagon',0xdda036],
-  [-1,18.94,7.76,'Shuttle',0x196e80,parties[0]],
-  [-1,62,7.81,'Shuttle',0xf4eadd,parties[1]],
-  [-1,-91,7.4,'Shuttle',0xd17231,parties[2]],
- ].map(([dir,x,cruise,type,c,party],i)=>{
+  [1,0,7.4,'Sport',0xc64431],[1,8,8.12,'Wagon',0x3d647a],
+  [1,16,7.66,'Sport',0xe8e5dd],[1,24,8.24,'Wagon',0x205d59],
+  [-1,0,7.98,'Sport',0x3f5496],[-1,7.53,7.24,'Wagon',0xdda036],
+  [-1,17.21,7.76,'Shuttle',0x196e80,parties[0]],
+  [-1,22.48,7.81,'Shuttle',0xf4eadd,parties[1]],
+  [-1,35.49,7.4,'Shuttle',0xd17231,parties[2]],
+ ].map(([dir,phase,cruise,type,c,party])=>{
    const model=automobile(scene,type,c,contact),group=model.group;
    const lane=-22-dir*1.92;
-   group.position.set(x,-.02,lane);group.rotation.y=dir>0?0:Math.PI;
-   return {model,group,dir,lane,cruise,party,stopped:0,armed:!party||party.ready,off:false,speed:i===6?0:cruise}
+   group.position.set(-end*dir,-.02,lane);group.rotation.y=dir>0?0:Math.PI;
+   return {model,group,dir,lane,cruise,party,phase,period:dir>0?32:40,off:true,speed:cruise,
+    wait:0,cycle:null,dock:-1,served:null}
  });
  const street=streetClearance(cars);
  streetTraffic.set(scene,street);
- let advanced;
- // World advances the cars ahead of moving-platform collision. A standalone
- // visitor scene may still run this routine in its own animation loop.
+ let advanced,last;
  return street.drive=(dt,me,others,time)=>{
   if(time!=null&&advanced===time)return;
   advanced=time;
+  const now=roomTime518(),jump=last==null||now-last>1||now<last-.1;
+  // Physics dt can be clamped by the menu or a missed animation frame.
+  // Let an open road track elapsed room time regardless of render rate.
+  const elapsed=jump?dt:Math.max(0,now-last);
+  last=now;
   for(const car of cars){
    const {model,group,dir,lane,party,cruise}=car;
-   const p=group.position;
-   if(car.off){
-    if(party&&!party.ready||cars.some(c=>c!==car&&!c.off&&c.dir===dir&&Math.abs(c.group.position.x+end*dir)<11))continue;
-    car.off=false;car.armed=true;p.x=-end*dir;car.speed=cruise
+   const p=group.position,prior=car.cycle,old=p.x*dir;
+   // Never teleport a rider or a car through a crossing player after
+   // a delay. Resume the shared timetable beyond the end of the road.
+   const riding=street.ride.carrier===car;
+   if(jump&&!riding)car.wait=0;
+   if(car.returning){
+    const due=timetable(car,now);
+    if(due> -92)continue;
+    car.returning=false;car.wait=0;p.x=dir*due
+   }
+   let target=timetable(car,now-car.wait);
+   const reset=(prior==null||jump&&!riding||prior!==car.cycle&&old>90);
+   if(reset){
+    car.speed=cruise;
+    p.x=dir*target
    }
    let gap=Infinity;
    const pedestrian=q=>{
@@ -264,31 +301,52 @@ export function transport(scene,contact,parties){
     const d=(next.group.position.x-p.x)*dir;
     if(d>0)gap=Math.min(gap,d-6.57)
    }
-   const dock=car.armed&&party?.ready?Math.max(0,p.x-party.stop):Infinity;
-   const clear=Math.max(0,Math.min(gap,dock)),goal=Math.min(cruise,Math.sqrt(6.34*clear),clear*3.4);
+   const start=p.x*dir;
+   // When unobstructed the position is an absolute function of room
+   // time. A temporary queue lags only as long as needed for clearance.
+   const goal=Math.min(cruise*1.18,Math.sqrt(6.34*Math.max(0,gap)),Math.max(0,gap)*3.4);
    car.speed+=clamp(goal-car.speed,-6.2*dt,2.52*dt);
-   const step=Math.min(car.speed*dt,clear);
-   if(!clear)car.speed=0;
-   p.x+=dir*step;
+   const limit=Math.max(0,Math.min(gap,car.speed*(riding||gap<16?dt:elapsed)));
+   if(!reset&&(target-start>limit+.00001||target<start-1)){
+    // Find the delayed phase on the monotone part of the route.
+    // Ordinary cruise uses one division. Ease curves need the inverse.
+    const along=start+limit;
+    const dest=party?dir*party.stop:Infinity,dx=along-dest;
+    let at=(along+end)/cruise;
+    if(party&&dx> -cruise*ramp/2){
+     const arrival=(end+dest)/cruise+ramp/2;
+     const dwell=1.80+party.size*.76;
+     if(dx>=cruise*ramp/2)at+=dwell+ramp;
+     else if(dx>0)at=arrival+dwell+Math.sqrt(2*ramp*dx/cruise);
+     else at=arrival-Math.sqrt(-2*ramp*dx/cruise)
+    }
+    car.wait=Math.max(0,now+car.phase-(prior*car.period+at));
+    target=timetable(car,now-car.wait)
+   }
+   const step=Math.max(0,target-start);
+   p.x=dir*(start+step);
+   if(gap<=0)car.speed=0;
+   if(car.wait>0&&p.x*dir>end){
+    // Rejoin only during the off-stage part of this car's route.
+    const due=timetable(car,now);
+    if(due< -92){car.wait=0;p.x=dir*due}
+    else {car.returning=true;car.off=true;group.visible=false;continue}
+   }else car.wait=Math.max(0,car.wait-.16*dt);
    let open=0;
    if(party){
     const dist=p.x-party.stop;
-    const inset=!car.armed&&!car.merging?0:smooth(1-Math.abs(dist)/(dist<0?7.8:9.48));
+    const inset=smooth(1-Math.abs(dist)/(dist<0?7.8:9.48));
     p.z=lane+.933*inset;
-    if(dist< -8)car.merging=false;
     group.rotation.y=Math.PI-.16*inset*(1-inset)*4*(dist<0?-1:1);
-    if(dock<.035&&gap>.01||car.stopped){
-     p.x=party.stop;car.speed=0;
-     car.stopped+=dt;
-     const j=car.stopped;
-     if(j>=.56&&j-dt<.56)party.serve();
-     const close=1.12+party.size*.76;
-     open=smooth(j/.49)*smooth((close+.59-j)/.56);
-     if(j>close+.68){car.stopped=0;car.armed=false;car.merging=true}
+    const j=car.dock,close=1.12+party.size*.76;
+    if(j>=0){
+     if(j>=.56&&j<.56+Math.max(.18,dt)&&car.served!==car.cycle&&party.ready){
+      car.served=car.cycle;party.serve()
+     }
+     open=smooth(j/.49)*smooth((close+.59-j)/.56)
     }
    }
-   model.step(step,goal<car.speed-.3||car.speed<.25,open);
-   // The wrap point is more than 50 metres past the playable street.
+   model.step(step,goal<car.speed-.3||step<dt*.25||car.dock>=0,open);
    car.off=p.x*dir>end;
    group.visible=!car.off
   }

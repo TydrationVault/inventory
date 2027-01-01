@@ -14,7 +14,7 @@ import {grips} from './grips.js';
 import {neckwear} from './neckwear.js';
 import {wristwear} from './wristwear.js';
 import {createEarrings} from './earrings.js';
-import {savedFrames,fitFrames} from './optics.js';
+import {savedFrames,fitFrames,seatTemples129} from './optics.js';
 import {sovereign} from './crown.js';
 
 const id=p=>p?p.sku+'@'+p.color:'';
@@ -31,7 +31,7 @@ export function createGear(actor){
   s.name=side+' lower strap';group.add(s)
  }
  const sockets={head:anchor,clips};
- let hair=0,neck,wrist,earrings,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='',halo;
+ let fitTemples,hair=0,neck,wrist,earrings,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='',halo;
  function headItem(item){
   if(item.sku==='tidal-crown'){
    const piece=sovereign(T,female,far);
@@ -142,7 +142,8 @@ export function createGear(actor){
   if(halo)anchor.add(halo);
   if(id(look.glasses)!==priorGlasses){
    if(glasses)release(glasses);
-   glasses=look.glasses?headItem(look.glasses):null;priorGlasses=id(look.glasses)
+   glasses=look.glasses?headItem(look.glasses):null;priorGlasses=id(look.glasses);
+   fitTemples=glasses?seatTemples129(T,glasses,look.glasses,man,female):null
   }
   if(hair>=2){
    const name=(female?{2:'ponytail',3:'pigtails',4:'bubbles',5:'butterfly',6:'bob',7:'shag',8:'bow',9:'bun',10:'glossy',11:'boho',12:'locs',13:'afro',14:'pixie'}:[null,null,'mullet','taper','curly','fringe','curtains','quiff','slick','surfer','ripple','braids','twists','locks','round'])[hair];
@@ -199,5 +200,5 @@ export function createGear(actor){
   neck?.dispose();wrist?.dispose();earrings?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
   for(const c of Object.values(clips))release(c)
  }
- return {get scalpHat(){return hat},tintCut:s=>flow?.setColor?.(s.hairColor,s.skinColor),sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
+ return {get scalpHat(){return hat},tintCut(s){flow?.setColor?.(s.hairColor,s.skinColor);fitTemples?.()},sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
 }

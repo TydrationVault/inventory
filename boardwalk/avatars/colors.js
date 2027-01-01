@@ -127,8 +127,43 @@ function forehead111(far){
  return `
  varying vec3 temple111;
  float restored111=0.;
+ float brush129=0.;
  vec3 portrait111(vec3 c,inout vec4 m){
   vec3 p=temple111*1000.;
+  // Recover the side part's continuous hair pigment where the skin
+  // island below the helix bled into the rear hairline of the atlas.
+  if(p.y>1624.&&p.y<1679.&&p.z< -43.&&abs(p.x)>54.){
+   float root=smoothstep(54.,65.,abs(p.x))*smoothstep(1624.,1641.,p.y)
+     *(1.-smoothstep(1660.,1679.,p.y))*(1.-smoothstep(-55.,-43.,p.z));
+   float leak=root*smoothstep(.12,.39,c.r);
+   m=mix(m,vec4(0.,1.,0.,1.),leak);
+   c=mix(c,vec3(.065,.025,.012),leak);
+  }
+  // The fused hair and its extensions should keep the texture's
+  // original contrast and soft highlights even with dark dyes.
+  float crown=smoothstep(1663.,1702.,p.y);
+  float cap=max(crown,smoothstep(1593.,1654.,p.y)*(1.-smoothstep(-80.,-38.,p.z)));
+  brush129=max(smoothstep(1724.,1736.,p.y),cap*max(m.g,1.-smoothstep(.11,.24,c.r)));
+  ${far?'':`if(brush129>.01){
+   // The scan has coarse grooves and painted highlights. Keep the
+   // underlying variation, soften the baked ridges and use scene light.
+   vec3 soft=textureLod(map,vMapUv,2.16).rgb;
+   c=mix(c,soft,brush129*.72*(1.-smoothstep(.18,.42,soft.r)));
+  }`}
+  // The old scan baked a dark hair shadow directly into the UVs of
+  // the rear helix and classified that shadow as scalp hair. Repair
+  // its pigment on the immutable ear rim before applying any user dye.
+  if(p.y>1601.&&p.y<1667.&&abs(p.x)>62.&&p.z< -7.&&p.z> -48.){
+   float rear=1.-smoothstep(-35.,-26.,p.z);
+   float edge=smoothstep(68.-6.*rear,73.-4.*rear,abs(p.x))*smoothstep(1601.,1619.,p.y)
+     *(1.-smoothstep(1658.,1666.,p.y))*smoothstep(-46.,-41.,p.z)*(1.-smoothstep(-15.,-7.,p.z));
+   float arc=1.-smoothstep(2.,6.,abs(p.y-1663.+.025*(p.z+21.)*(p.z+21.)));
+   arc*=smoothstep(70.,77.,abs(p.x))*smoothstep(-40.,-30.,p.z)*(1.-smoothstep(-17.,-8.,p.z));
+   float shade=max(edge,arc)*(1.-smoothstep(.33,.79,c.r));
+   m=mix(m,vec4(1.,0.,0.,1.),shade);
+   restored111=shade*.94;
+   c=mix(c,vec3(.68,.255,.172)*(.87+.38*c.r),shade);
+  }
   if(p.y<1689.||p.y>1736.||p.z<13.||p.z>70.)return c;
   // The opposite side has two light slivers crossing the darker
   // temple strands. Match the neighbouring fibre before hair tint.
@@ -190,6 +225,7 @@ function shader(female,extension,detail,groom){
   ${female?'':'c=portrait111(c,m);'}`}
   float value=dot(c,vec3(.30,.60,.10));
   float sheen=clamp(sqrt(value/${hair}),.17,2.4);
+  ${female?'':`sheen=mix(sheen,clamp(sheen*(.94+.06*sheen),.21,2.59),${extension?'1.':'brush129'});`}
   ${extension?`
   return c+pigment705(c,tintHair705,sheen,1.);`:`
   // Skin, scalp hair, facial hair, inverse iris. Region boundaries are
@@ -259,7 +295,7 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
    if(!neutral)Object.assign(s.uniforms,uniforms);
    if(portrait){
     s.vertexShader='attribute vec3 groomRest737;varying vec3 temple111;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n temple111=groomRest737;');
-    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','vec3 natural111=normal;\n #include <normal_fragment_maps>\n if(restored111>0.)normal=normalize(mix(normal,natural111,restored111));')
+    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','vec3 natural111=normal;\n #include <normal_fragment_maps>\n float soften129=max(restored111,brush129*.43); if(soften129>0.)normal=normalize(mix(normal,natural111,soften129)); roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor*.89,.56,.77),brush129);')
    }
    if(!extension)s.vertexShader='varying vec3 tintRest705;\n'+s.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\n tintRest705=position;');
@@ -309,4 +345,34 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
   set(spec);
   return {set,dispose,mask123:mask?.texture}
  }catch(err){dispose();throw err}
+}
+// Brush only the extreme tips of the stock male crown into the
+// surrounding locks once at GLB decode. The side part is asymmetric.
+// Locked scalp vertices, UV splits and facial landmarks stay registered.
+export function groomCrown129(geometry){
+ const {position:p,normal:n,tangent:t}=geometry.attributes;
+ for(let i=0;i<p.count;i++){
+  const y=1000*p.getY(i);
+  if(y<=1718)continue;
+  const x=1000*p.getX(i)+3,z=1000*p.getZ(i)-5;
+  // Smooth lower limit keeps the comb off the face and prevents
+  // inversion along steep locks. All lengths are in scan millimetres.
+  const soft=59-.0058*x*x-.0037*z*z, w=Math.sqrt(soft*soft+24);
+  const peak=y-1718-.5*(soft+w);
+  if(peak<=0)continue;
+  const r=peak/(peak+12),slope=r*(2-r),edge=.5*(1+soft/w);
+  p.setY(i,.001*(y-r*peak));
+  // Inverse transpose of the local comb so the highlight follows the crest.
+  const gx=.0116*x*slope*edge,gz=.0074*z*slope*edge;
+  const Y=n.getY(i)/(1-slope),X=n.getX(i)+gx*Y,Z=n.getZ(i)+gz*Y;
+  const length=Math.sqrt(X*X+Y*Y+Z*Z)||1;
+  n.setXYZ(i,X/length,Y/length,Z/length);
+  if(t){
+   // Only the near GLB carries an explicit normal-map tangent frame.
+   const a=t.getX(i),c=t.getZ(i),b=(1-slope)*t.getY(i)-gx*a-gz*c;
+   const len=Math.sqrt(a*a+b*b+c*c)||1;
+   t.setXYZ(i,a/len,b/len,c/len)
+  }
+ }
+ geometry.setAttribute('groomRest737',p);
 }
