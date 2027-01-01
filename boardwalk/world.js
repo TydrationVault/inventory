@@ -2269,7 +2269,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   let skyMode27=null; // newyear27
   window.addEventListener('boardwalk-sky15',e=>{skyMode27=e.detail;water.setSky15(e.detail)},{signal});
   const lamps27=[];scene.traverse(l=>{if(l.isHemisphereLight||l.isDirectionalLight)lamps27.push(l)}); // newyear27
-  newyear27=newYearGate({scene,signal,light:prefs.light,phone:mobile(),lamps:lamps27,notice:notice173,audio:(t,inside)=>audio.newyear27?.(t,inside),sky:v=>water.setSky15(v),resumeSky:()=>water.setSky15(skyMode27)}); // newyear27
+  newyear27=newYearGate({scene,signal,owner:showOwner518,light:prefs.light,phone:mobile(),lamps:lamps27,notice:notice173,audio:(t,inside)=>audio.newyear27?.(t,inside),sky:v=>water.setSky15(v),resumeSky:()=>water.setSky15(skyMode27)}); // newyear27
   await yieldBuild39(signal);
   beach=sandBeach(scene);course=fishingTour(scene);
   town=neighborhood({scene,cam,signal,root,me:meId,m,others,views,player,changeRoom,street,audio,prefs,
@@ -2386,6 +2386,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   await yieldBuild39(signal);
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
+   newYearPreview:newyear27.preview,
    displayFault737:error=>reportFault713('mission',error,'receipt_display'),
    tech722,syncTech722,tools42,streetShop17,tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
