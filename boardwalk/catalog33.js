@@ -71,6 +71,12 @@ function navigation(shop,goods){
  }
  return {defs,keys,groupOf}
 }
+// Use the same grouping for a product reached from a rack, the grid or the cart.
+export function productCategory122(product){
+ if(product.bundle36||featuredSets33[product.sku])return 'Featured Sets';
+ const {defs,groupOf}=navigation(product.shop,[product]);
+ return defs.get(groupOf(product))?.title||'Collection'
+}
 function icon(name,city){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');

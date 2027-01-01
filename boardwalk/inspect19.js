@@ -454,7 +454,8 @@ function fallback39(kit,pics,finish){
 export function inspect19(stage,kit,p,o,getGear){
  let spin=0,zoom=1,tilt=0,frame=0,dead=false,version=0,actor=null,clean=null,buffer,stamp=0,queued;
  const label=make('span','stageMsg19','Loading…'),tray=make('div','zoom19');
- stage.append(label,tray);
+ stage.append(label);
+ (stage.parentElement?.querySelector('.controls122')||stage).append(tray);
  owner692?.();
  let renderer,canvas,watch,display=null,photo=null,timer=0,waiting=false;
  const pointers=new Map(),ac=new AbortController();let length=0;

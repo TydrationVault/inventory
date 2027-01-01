@@ -2,7 +2,7 @@ import {styleVisitor} from './visitor-closet24.js';
 import {aisles33} from './aisles33.js';
 import {displayPoints691} from './retail-floor19.js';
 import {featuredSets33} from './city-stock26.js';
-import {openCatalog33,catalogStyles33,warmDepartment39} from './catalog33.js';
+import {productCategory122,openCatalog33,catalogStyles33,warmDepartment39} from './catalog33.js';
 import {staff32} from './staff32.js';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import * as T from './three.js?v=18a1fb25';
@@ -134,6 +134,83 @@ const style=`
 #bw .s17 .cartNote19:has(.browse26){flex-wrap:wrap;justify-content:space-between}
 #bw .s17 .cartNote19:has(.browse26) button{padding:4px 7px}
 @media(max-width:700px){#bw .s17 .card17:has(.photo26){grid-template-columns:39px minmax(0,1fr) auto}}
+/* The product page uses the shop's real preview, cart and dye controls. */
+#bw .boutique17.product122{--trim122:#f5d59a;--cta122:#f5c97b;--ink122:#12243a;--paper122:#0d1d2e;--lit122:#3d6280;--panel122:#1a3047;--stroke122:#697784}
+#bw .product122.paws122{--trim122:#ffc1a0;--cta122:#ffb08a;--ink122:#083134;--paper122:#0b242e;--lit122:#367776;--panel122:#163b44;--stroke122:#699395}
+#bw .boutique17.product122 .bw-card{background:var(--paper122);width:min(100%,1080px);max-width:1080px;max-height:95dvh;border:2px solid var(--trim122);border-radius:23px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px #010c1d66;color:white}
+#bw .boutique17.product122 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:clamp(12px,2.6dvh,30px) clamp(16px,3vw,34px);background:linear-gradient(110deg,var(--panel122),var(--paper122));border:0;border-bottom:1px solid var(--trim122);flex:none}
+#bw .product122 .brand122{text-align:center;text-transform:uppercase;color:var(--trim122);display:grid;justify-items:center;gap:6px}
+#bw .product122 header .brand122 h2{color:inherit;letter-spacing:.02em;margin:0;font:bold clamp(28px,min(4.2vw,5.5dvh),48px)/1 Georgia,serif;white-space:nowrap;overflow:visible}
+#bw .product122 .brand122 h2::before,#bw .product122 .brand122 h2::after{content:'';display:inline-block;vertical-align:middle;width:.68em;height:.94em;background:repeating-conic-gradient(from 0deg,currentColor 0 2deg,transparent 2deg 20deg);mask-image:radial-gradient(ellipse at right,transparent 0 15%,black 25%,transparent 72%);opacity:.65;margin-right:.3em}
+#bw .product122 .brand122 h2::after{transform:scaleX(-1);margin:0 0 0 .3em}
+#bw .product122 .brand122 span{font:700 clamp(12px,1.8dvh,18px)/1.18 system-ui;letter-spacing:.08em}
+#bw .product122 header button,#bw .product122 .s17 :is(.controls122,.purchase122) button,#bw .product122 .choice19 button:not([data-hex]):not([data-zone]){cursor:pointer;border:1.5px solid var(--trim122);background:transparent;color:#fff;font:650 clamp(14px,1.95dvh,18px)/1.2 system-ui;border-radius:11px;min-width:0;min-height:44px;padding:8px 15px;position:static;max-width:none}
+#bw .product122 header button.back122{justify-self:start;white-space:nowrap}
+#bw .product122 header .back122::before{content:'←';margin-right:.48em}
+#bw .product122 header button[data-x]{display:grid;place-items:center;justify-self:end;height:46px;width:46px;padding:0;border-radius:50%;font-size:23px}
+#bw .product122 .bw-scroll{padding:clamp(16px,3dvh,32px) clamp(18px,3vw,34px);min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--stroke122) transparent}
+#bw .boutique17.product122 .s17.inspect19{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:clamp(16px,3vw,32px);font:500 15px/1.35 system-ui;align-items:stretch}
+#bw .product122 .s17.inspect19>:is(.details122,.image122){grid-column:auto;min-width:0;display:flex;flex-direction:column}
+#bw .product122 .image122{gap:clamp(9px,1.7dvh,18px)}
+#bw .product122 .s17.inspect19 .image122 .turntable{border:2px solid var(--trim122);border-radius:16px;min-height:290px;flex:1;height:auto;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,var(--lit122),var(--panel122) 91%);box-shadow:inset 0 0 32px #051e3038}
+#bw .product122 .controls122,#bw .product122 .controls122 .zoom19{display:flex;position:static;align-items:center;justify-content:flex-end;gap:clamp(6px,1vw,13px);margin:0}
+#bw .product122 .s17 .controls122 .zoom19 button{width:auto;min-width:45px;padding:5px 9px;font-size:22px}
+#bw .product122 .s17 .controls122 .zoom19 button:nth-child(2){font-size:16px;padding-inline:15px}
+#bw .product122 .zoom19 button:nth-child(2)::before{content:'⟳';margin-right:.42em}
+#bw .product122 .s17.inspect19 .controls122 .try19{margin-right:auto;background:var(--cta122);color:var(--ink122);font-weight:750}
+#bw .product122 .s17 .drag122{text-align:center;font-size:13px;line-height:1.3;color:#bdcddc}
+#bw .product122 .details122{gap:clamp(10px,1.8dvh,20px)}
+#bw .product122 .title122{color:white;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:0 0 clamp(12px,1.9dvh,22px);border-bottom:1px solid var(--trim122)}
+#bw .product122 .name122{display:flex;align-items:center;flex:1 1 204px;gap:7px;min-width:0}
+#bw .product122 .s17 .title122 h3,#bw .product122 .title122 .price,#bw .product122 .dyeName19{font:700 clamp(17px,2.25dvh,22px)/1.18 system-ui;letter-spacing:-.024em;overflow-wrap:anywhere}
+#bw .product122 .title122 .price{color:var(--trim122);white-space:nowrap}
+#bw .product122 .fit122{color:#ccddea;border:1px solid var(--stroke122);border-radius:2em;padding:4px 9px;white-space:nowrap;font-size:13px}
+#bw .product122 .s17 .choice19:not(:has(.zones115)),#bw .product122 .s17 .picker115{gap:clamp(9px,1.7dvh,19px);display:grid}
+#bw .product122 .choice19 .zones115{margin-bottom:10px}
+#bw .product122 .choice19 .zones115 [aria-pressed=true]{border-color:var(--trim122);color:var(--trim122)}
+#bw .product122 .choice19 .dyeName19{gap:10px}
+#bw .product122 .choice19 .dyeName19:before{height:19px;width:19px;border:1px solid white}
+#bw .product122 .s17 .swatches{gap:clamp(5px,1vw,11px);grid-template-columns:repeat(6,minmax(0,1fr))}
+#bw .product122 .s17 .swatches button{height:clamp(40px,min(6.2vw,7.85dvh),72px);padding:0;min-height:40px;box-shadow:inset 0 2px 4px #ffffff22,inset 0 -3px 4px #09192620;border:2px solid #ffffff26}
+#bw .product122 .s17 .swatches button[aria-pressed=true]{border:2px solid var(--trim122);box-shadow:inset 0 0 0 3px var(--paper122)}
+#bw .product122 .s17 .swatches button[aria-pressed=true]::after{content:'✓';color:#ffe2a3;text-shadow:0 1px 3px #0a1d32,0 0 3px #0a1d32;font-size:24px}
+#bw .product122 .s17 .hsv19{gap:5%;padding:clamp(11px,1.7dvh,19px);background:var(--panel122)}
+#bw .product122 .s17 .wheel19{width:clamp(84px,min(12vw,14.3dvh),144px);box-shadow:0 0 0 2px #ffffff24}
+#bw .product122 .s17 .rgb19 label{height:clamp(34px,4.5dvh,45px);color:white;font-size:15px;gap:9px}
+#bw .product122 .s17 .rgb19 input{background:transparent;border:0;padding:0}
+#bw .product122 .s17 .details122 .inspectBar19{font-size:14px;color:#bacbdd}
+#bw .product122 .s17 .purchase122{margin-top:auto;display:grid;grid-template-columns:auto 1fr;gap:13px;padding-top:clamp(5px,2dvh,25px)}
+#bw .product122 .s17 .purchase122 button{min-height:clamp(48px,6.55dvh,64px);padding-inline:clamp(12px,2.3vw,30px);font-size:clamp(15px,2.1dvh,20px)}
+#bw .product122 .s17 .purchase122 button.gold{background:var(--cta122);font-weight:800;color:var(--ink122)}
+#bw .product122 :is(header,.s17) button:focus-visible{outline:3px solid white;outline-offset:2px}
+@media(hover:hover){#bw .product122 :is(header,.s17) button:hover{filter:brightness(1.12);box-shadow:0 0 0 1px var(--trim122)}}
+@media(max-width:769px){
+ #bw .boutique17.product122 .bw-card{border-radius:17px;width:min(100%,548px);max-height:calc(98dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #bw .boutique17.product122 header{padding:10px;gap:5px}
+ #bw .product122 header .brand122 h2{font-size:clamp(17px,5.1vw,27px)}
+ #bw .product122 .brand122 h2::before,#bw .product122 .brand122 h2::after{display:none}
+ #bw .product122 .brand122 span{font-size:clamp(10px,2.8vw,13px);letter-spacing:.045em}
+ #bw .product122 header button.back122{padding:5px 8px;font-size:14px}
+ #bw .product122 header button[data-x]{width:44px;height:44px}
+ #bw .product122 .bw-scroll{padding:12px}
+ #bw .boutique17.product122 .s17.inspect19{grid-template-columns:minmax(0,1fr);gap:18px}
+ #bw .product122 .s17.inspect19 .image122 .turntable{height:clamp(196px,33dvh,340px);min-height:0;flex:none}
+ #bw .product122 .s17 .controls122 button,#bw .product122 .s17 .controls122 .zoom19 button:nth-child(2){font-size:14px;padding:4px 10px}
+ #bw .product122 .s17 .drag122{font-size:12px}
+ #bw .product122 .s17 .hsv19{gap:14px}
+ #bw .product122 .s17 .swatches button{height:clamp(40px,11.4vw,65px)}
+ #bw .product122 .s17 .rgb19 label{font-size:13px;gap:5px}
+ #bw .product122 .name122{flex-basis:146px}
+ #bw .product122 .fit122{font-size:12px;padding:3px 5px}
+ #bw .product122 .s17 .purchase122{gap:7px}
+}
+@media(max-width:365px){
+ #bw .product122 .back122::before,#bw .product122 .zoom19 button:nth-child(2)::before{display:none}
+ #bw .product122 .s17 .controls122 .zoom19 button{min-width:41px}
+ #bw .product122 .s17 .purchase122 button{padding-inline:7px}
+}
+#bw .product122 .s17 .title122 h3{text-transform:capitalize}
+
 `;
 const stock=[...aisles33,...extras,...mirrors,...desks];
 const use37={
@@ -596,24 +673,36 @@ export function shops17(o){
    if(back)return catalog({...back,notice:p.name+' added to cart'});
    w.close();notice(p.name+' added · '+items.length+' in cart · '+money(items.reduce((a,b)=>a+b.price,0))+' · Pay at the cashier')
   },'gold');
-  const line=make('div',items.length+' in cart · '+money(items.reduce((a,b)=>a+b.price,0)),'cartNote19');
-  const goBack=()=>previous?cart(shop):back?catalog(back):w.close();
-  line.replaceChildren(button('‹ '+(previous?'Cart':'Collection'),goBack,'browse26 active'));
-  line.firstChild.dataset.return148='';
-  if(!previous)line.append(button('Cart ('+items.length+')',()=>cart(shop)));
-  const actions=make('div',null,'add19');actions.append(button('Close',()=>w.close()),buy);
+  const goBack=()=>previous?cart(shop):catalog(back||savedView41[shop]||{shop});
+  const back122=button('Back',goBack,'back122');back122.dataset.return148='';
+  const actions=make('div',null,'purchase122');
+  actions.append(button('Cart ('+items.length+')',()=>cart(shop)),buy);
   const offer=featuredSets33[p.sku];
-  const hint=make('p',(p.trail37==='tent'?'Place this tent outdoors. Choose Use in Animal or Backpack to set it up.':p.trail37==='bumper'&&p.kind33==='rope'?'Equip in Toys & Fetch for Tug-of-War or Fetch.':p.trail37&&use37[p.slot]?use37[p.slot]:offer?'Sold as one set · '+offer.pieces.join(' + ')+'.':p.slot==='keychain'?'Clips onto your equipped bag. The preview uses a sample bag if needed. Bag sold separately.':p.area26==='wetsuit'?'Full-body surf suit · uses the outfit slot in Sets & Wetsuits.':p.slot==='apparel'&&[1,4,9,10,11,12].includes(p.style33)?'Built-in leash ring. Wear this jacket over your harness. Remove it to use the harness again.':p.cloth36&&p.slot==='set'?'Wear as a single outfit.':p.area26==='dresses'?'A coordinated top and skirt worn together.':(p.kind33||p.sku)==='rope'?'Equip in hand to play Tug-of-War.':desc[p.slot]||'Choose a shade and pay at the cashier.')+' Drag to spin. Pinch, scroll or use the right stick to zoom.','inspectBar19');
-  if(shop==='city'&&window.bwFits22)hint.prepend((p.fit26==='female'&&!window.bw70?.unisex731?.('city',p.sku)?'Female fit':window.bwFits22.label('city',p.sku))+' · ');
+  const hint=make('p',(p.trail37==='tent'?'Place this tent outdoors. Choose Use in Animal or Backpack to set it up.':p.trail37==='bumper'&&p.kind33==='rope'?'Equip in Toys & Fetch for Tug-of-War or Fetch.':p.trail37&&use37[p.slot]?use37[p.slot]:offer?'Sold as one set · '+offer.pieces.join(' + ')+'.':p.slot==='keychain'?'Clips onto your equipped bag. The preview uses a sample bag if needed. Bag sold separately.':p.area26==='wetsuit'?'Full-body surf suit · uses the outfit slot in Sets & Wetsuits.':p.slot==='apparel'&&[1,4,9,10,11,12].includes(p.style33)?'Built-in leash ring. Wear this jacket over your harness. Remove it to use the harness again.':p.cloth36&&p.slot==='set'?'Wear as a single outfit.':p.area26==='dresses'?'A coordinated top and skirt worn together.':(p.kind33||p.sku)==='rope'?'Equip in hand to play Tug-of-War.':desc[p.slot]||'Choose a shade and pay at the cashier.'),'inspectBar19');
+  const fit=shop==='city'?(window.bw70?.unisex731?.('city',p.sku)?'Unisex':
+    window.bwFits22?.label('city',p.sku)||({male:'Men',female:'Women'})[p.fit26]||'Unisex'):'';
   if(owned)hint.textContent='Preview and save free color changes.'+(copies.length>1?' Edit individual copies in Backpack.':'');
   if(window.bw70?.blocked(p)){hint.textContent=window.bw70.notice+('. You can wear it when it’s ready.');hint.classList.add('bw70note')}
-  node.append(strip(make('h3',p.name),make('b',owned?'Owned':money(p.price),'price')),stage,choice,hint,info,line,actions);
+  const image=make('div',null,'image122'),controls=make('div',null,'controls122');
+  image.append(stage,controls,make('p','Drag to spin · Pinch, scroll or use the right stick to zoom.','drag122'));
+  const details=make('div',null,'details122'),title=make('div',null,'title122');
+  const name=make('div',null,'name122');name.append(make('h3',p.name));
+  if(fit)name.append(make('span',fit,'fit122'));
+  if(owned)name.append(make('span','Owned','fit122'));
+  title.append(name,make('b',money(p.price),'price'));
+  details.append(title,choice,hint,info,actions);
+  node.append(image,details);
   const w=sheet(shop,stores[shop].name,node,()=>model?.end());if(!w)return;
+  w.el.classList.add('product122',shop==='city'?'surf122':'paws122');
+  const header=w.el.querySelector('header'),heading=header.querySelector('h2');
+  const brand=make('div',null,'brand122');
+  heading.before(brand);brand.append(heading,make('span',productCategory122(p)));
+  header.prepend(back122);
   model=inspect19(stage,kit,p,o,()=>gear(meId));
-  if(!window.bw70?.blocked(p)&&p.trail37!=='tent'){
+  if(!window.bw70?.blocked(p)&&p.trail37!=='tent'&&p.slot!=='groom'){
    const toggle=button('Try It On',()=>{
     trying=!trying;toggle.setAttribute('aria-pressed',String(trying));toggle.textContent=trying?'View item':'Try It On';model.dye(current,trying,[],zones)
-   },'try19');toggle.setAttribute('aria-pressed','false');stage.append(toggle)
+   },'try19');toggle.setAttribute('aria-pressed','false');controls.prepend(toggle)
   }
   dyePicker115(choice,p,previous||owned||p,(color,z={})=>{zones=z;current=color;info.textContent='';model.dye(color,trying,[],zones)})
  }
