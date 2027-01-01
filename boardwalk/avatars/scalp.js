@@ -199,6 +199,22 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
   link(a,b);link(b,a)
  }
  const border=coords.length/3;
+ // These hairstyles expose the donor cranium instead of the scanned
+ // ears. Traverse only its raised cartilage component, stopping at the
+ // groove behind the lobe. Keep all stitched face and neck indices fixed.
+ const ears117=new Uint8Array(cnt),frontier=[];
+ for(const i of donor.values()){
+  const x=Math.abs(coords[3*i]),y=coords[3*i+1],z=coords[3*i+2];
+  if(x>.09&&y>1.502&&y<1.554&&z>-.013&&z<.021)frontier.push(i)
+ }
+ for(const i of frontier){
+  if(i>=cnt||ears117[i])continue;
+  const x=Math.abs(coords[3*i]),y=coords[3*i+1],z=coords[3*i+2];
+  const root=.073+.009*sm(y,1.499,1.551);
+  if(x<=root||y<1.489||y>1.561||z<-.017||z>.031)continue;
+  ears117[i]=48+Math.max(1,Math.round(15*sm(x,root,root+.007)*sm(y,1.489,1.5)*(1-sm(y,1.554,1.561))));
+  for(const j of links.get(i)||[])if(j<cnt&&!ears117[j])frontier.push(j)
+ }
  const skinEnd=index.length;
  if(!jacket){
   let last;
@@ -293,7 +309,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
   const attr=geo.attributes.position;
   for(let i=0;i<coords.length;i+=3){
    if(state?.drag&&!state.face&&coords[i+1]>1.55)continue;
-   q.fromArray(coords,i);state?.map(q);
+   q.fromArray(coords,i);state?.map(q,null,ears117[i/3]);
    // Fade positive forehead projection back into the swept crown.
    // Keep the neutral profile and the lower brow fully editable.
    if(q.z>coords[i+2]&&q.y>1.590&&q.z>.060){

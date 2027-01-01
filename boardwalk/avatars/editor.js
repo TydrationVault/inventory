@@ -102,7 +102,7 @@ function slider(key,name,[low,high]=[]){
  return `<label class="e70-slider">${name} <output></output><input data-key="${key}" type="range" min="${key==='height'?48:detailKeys.includes(key)?0:-100}" step="1" max="${key==='height'?77:100}" aria-label="${name}"${low?' aria-describedby="bounds70-'+key+'"':''}>${ends}</label>`
 }
 let current;
-export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,signupOther,islandOnly=false,intro}){
+export function edit({body,avatar,city17,wear,save,light,deadzone,autoSave117=false,signup=false,signupOther,islandOnly=false,intro}){
  if(current)return current;
  const island=signup||islandOnly;
  if(island){
@@ -247,7 +247,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  current=new Promise(done=>resolve=done);
  const end=result=>{
   if(finished)return;
-  finished=true;seq++;pair?.close();pending?.abort();clearTimeout(watch);clearTimeout(restart);cancelAnimationFrame(dirty);clearTimeout(settleShape);cancel.abort();cancelAnimationFrame(frame);clearTimeout(settle);observer.disconnect();featureObserver.disconnect();
+  clearTimeout(clock117);document.removeEventListener('visibilitychange',hidden117);finished=true;seq++;pair?.close();pending?.abort();clearTimeout(watch);clearTimeout(restart);cancelAnimationFrame(dirty);clearTimeout(settleShape);cancel.abort();cancelAnimationFrame(frame);clearTimeout(settle);observer.disconnect();featureObserver.disconnect();
   if(actor)dispose(actor.group);
   if(renderer){renderer.dispose();renderer.forceContextLoss()}
   dlg.close();dlg.remove();current=null;resolve(result)
@@ -370,6 +370,8 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  }
  $('[data-key=glutes]').onfocus=profileView;
  function selectTab(key){
+  if(key!==tab&&automatic)flush117();
+
   if(autoProfile&&key!=='build'){
    if(spin===1.98)spin=0;
    autoProfile=false
@@ -381,6 +383,9 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    spin=previousSpin;previousSpin=undefined
   }
   tab=key==='beard'&&active!=='male'?'hair':key;manual=false;measuring=false;
+  const reset=$('[data-reset]');
+  reset.textContent='Reset '+(tabs.find(t=>t[0]===tab)?.[1]||'');
+  reset.hidden=tab==='gear'||active==='classic';
   for(const b of all('[data-tab]')){
    b.hidden=b.dataset.tab==='beard'&&active!=='male';
    b.setAttribute('aria-pressed',String(b.dataset.tab===tab))
@@ -430,7 +435,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   for(const b of all('[data-ear]'))b.setAttribute('aria-pressed',String(b.dataset.ear===o.earType));
   for(const b of all('[data-facial]'))b.setAttribute('aria-pressed',String(b.dataset.facial===o.facial));
   for(const b of all('[data-hair] button'))b.setAttribute('aria-pressed',String(+b.value===o.hair));
-  zoomBar.hidden=$('.e70-nav').hidden=$('[data-reset]').hidden=$('[data-tools]').hidden=classic;
+  zoomBar.hidden=$('.e70-nav').hidden=$('[data-tools]').hidden=classic;$('[data-reset]').hidden=classic||tab==='gear';
   undo.disabled=classic||!history[active].length;
   for(const b of all('[data-build]')){
    const preset=builds[b.dataset.build];
@@ -454,7 +459,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
     b.tabIndex=b===(selected||tones[0])?0:-1
    }
   }
-  $('.e70-help').textContent=signup?'Choose “Use this look” to return to signup. Create your account to save it.':islandOnly?'Save to update this look. Your items and outfits stay with you.':classic?'Your saved Classic outfit is safe. Change it in My Character.':'Your saved outfit stays available on Classic.';
+  $('.e70-help').textContent=signup?'Choose “Use this look” to return to signup. Create your account to save it.':automatic?'Changes save automatically. Reset affects only this tab.':islandOnly?'Save to update this look. Your items and outfits stay with you.':classic?'Your saved Classic outfit is safe. Change it in My Character.':'Your saved outfit stays available on Classic.';
  }
  let settleShape=0,dragging=false;
  function finishShape(){
@@ -485,7 +490,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
  const sameLook=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>a[k]===b[k]);
  function display(next){
   const reload=next.hair!==looks[active].hair;
-  looks[active]=next;
+  looks[active]=next;changed117();
   if(reload)load();else refresh()
  }
  function revise(next,input=null){
@@ -630,24 +635,68 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    if(!actor)restart=setTimeout(()=>{if(same()&&!saving)load(true)},1600)
   }
  }
+ // Account edits can be checkpointed. Signup and first-avatar acceptance
+ // have their own explicit confirmation transaction.
+ const automatic=autoSave117&&islandOnly&&!signup&&!intro;
+ let savedVoice=voice22,clock117,flight117,changed=false,wrote=false;
+ const snapshot=()=>({...looks[active],body:active});
+ let confirmed=snapshot();
+ function changed117(){
+  if(!automatic||finished)return;
+  changed=true;
+  if(!clock117)clock117=setTimeout(flush117,5000);
+  status.textContent=flight117?'Saving…':'Unsaved changes'
+ }
+ function hidden117(){if(document.hidden&&changed)flush117()}
+ function flush117(){
+  clearTimeout(clock117);clock117=0;
+  if(flight117)return flight117.then(ok=>ok&&changed?flush117():ok);
+  if(!changed||finished)return Promise.resolve(true);
+  const snap=snapshot(),choice={...snap};
+  changed=false;
+  if(sameLook(confirmed,snap)){status.textContent='Saved';return Promise.resolve(true)}
+  if(choice.voice22===savedVoice)delete choice.voice22;
+  status.textContent='Saving…';
+  flight117=Promise.resolve().then(()=>save(choice)).then(()=>{
+   confirmed=snap;savedVoice=snap.voice22;wrote=true;
+   status.textContent=changed?'Unsaved changes':'Saved';return true
+  }).catch(()=>{
+   changed=true;status.textContent='Couldn’t save. Retry with Done.';
+   if(!clock117&&!finished)clock117=setTimeout(flush117,5000);
+   return false
+  }).finally(()=>{flight117=null});
+  return flight117
+ }
+ if(automatic){
+  document.addEventListener('visibilitychange',hidden117);
+  $('[data-close]').textContent='Close';apply.textContent='Done'
+ }
+ const resetButton=$('[data-reset]');
+ Object.assign(resetButton.style,{flex:'1.75 1 auto',fontSize:'clamp(12px,2.8vw,14px)',paddingInline:'4px',lineHeight:'1.12',whiteSpace:'normal'});
  document.body.append(dlg);dlg.showModal();
- dlg.oncancel=e=>{e.preventDefault();if(!saving)end(false)};
- $('[data-close]').onclick=()=>{if(!saving)end(false)};
- apply.onclick=async()=>{
-  if(saving)return;
-  saving=true;dlg.inert=true;status.textContent='Saving…';
-  const choice={...looks[active],body:active};
-  // Avoid writing a stale preference when only the appearance changed.
-  if(choice.voice22===voice22)delete choice.voice22;
-  try{await save(choice);end(true)}
-  catch{
+ if(!signup)document.dispatchEvent(new Event('boardwalk:editing117'));
+ async function finish117(applyNow=false){
+  if(saving||finished)return;
+  if(!automatic&&!applyNow){end(false);return}
+  saving=true;dlg.inert=true;
+  try{
+   if(automatic){
+    if(!await flush117())throw Error('save');
+    end(wrote||applyNow);return
+   }
+   status.textContent='Saving…';
+   const choice=snapshot();
+   if(choice.voice22===voice22)delete choice.voice22;
+   await save(choice);end(true)
+  }catch{
    saving=false;dlg.inert=false;status.textContent='Couldn’t save. Check your connection and try again.';
-   // Browsers clear focus when the dialog turns inert. Keep A/Enter on the
-   // available recovery action, including Return after a newer save.
    if(dlg.open)(apply.disabled?$('[data-close]'):apply).focus()
   }
- };
- for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{single();if(b.value!==active){finishGesture();active=b.value;load()}};
+ }
+ dlg.oncancel=e=>{e.preventDefault();finish117()};
+ $('[data-close]').onclick=()=>finish117();
+ apply.onclick=()=>finish117(true);
+ for(const b of dlg.querySelectorAll('[data-body] button'))b.onclick=()=>{single();if(b.value!==active){finishGesture();active=b.value;changed117();load()}};
  for(const b of dlg.querySelectorAll('[data-hair] button'))b.onclick=()=>revise({...looks[active],hair:+b.value});
  for(const b of all('[data-voice]'))b.onclick=()=>revise({...looks[active],voice22:b.dataset.voice});
  for(const b of all('[data-ear]'))b.onclick=()=>revise({...looks[active],earType:b.dataset.ear});
@@ -691,7 +740,15 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
   row.querySelector('[data-original]').onclick=()=>{const next={...looks[active]};delete next[k];revise(next)};
   for(const b of row.querySelectorAll('[data-tone]'))b.onclick=()=>revise({...looks[active],[k]:b.dataset.tone})
  }
- $('[data-reset]').onclick=()=>{spin=0;manual=false;revise(active==='male'?{...fresh(),facial:'beard'}:fresh());selectTab(tab)};
+ $('[data-reset]').onclick=()=>{
+  if(tab==='gear'||active==='classic'||saving)return;
+  const next={...looks[active]},defaults=fresh();
+  if(active==='male')defaults.facial='beard';
+  const keys=tab==='build'?[...dimensions,'stature','voice22']:tab==='colors'?colors.map(c=>c[0]):
+    [...(sections[tab]||[]),...(colorsIn[tab]||[]),...({ears:['ears','earType'],hair:['hair'],beard:['facial'],skin:detailKeys}[tab]||[])];
+  for(const k of keys)if(Object.hasOwn(defaults,k))next[k]=defaults[k];else delete next[k];
+  revise(next);sync()
+ };
  const turnButtons=dlg.querySelectorAll('.e70-turn button');
  turnButtons.forEach((b,i)=>b.onclick=()=>turn(i?-.6:.6));
  $('[data-zoom=in]').onclick=()=>adjust(1.3);
@@ -792,7 +849,7 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,signup=false,s
    held=t+145
   }else held=t+420;
   prev=index;
-  if(index===1)return end(false);
+  if(index===1)return finish117();
   if(index===0){
    if(!island||dlg.contains(document.activeElement))return document.activeElement?.click();
    $('[data-body] [aria-pressed=true]')?.focus();return

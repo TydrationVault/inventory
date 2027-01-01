@@ -106,6 +106,48 @@ function busyHands20(a){
  const pose=a?.model?.group?.userData;
  return a?.kind||a?.ride518||a?.touring||onCar20(a)||a?.air?.flying||pose?.detector22||pose?.scan173||pose?.cycle682||pose?.tidalDoll||pose?.rushPose6816||pose?.sail25||pose?.tasting||pose?.cup149||pose?.missionPose
 }
+// A dog needs clearance for the snout and haunches even when it turns.
+// Project the desired heel point as well as each actual step. Use the same
+// walkable surface as the follower and search around blocked shop corners.
+export function separate117(q,owner,radius,near,footing,face){
+ const y=owner.y||0;
+ function clear(x,z){
+  for(const p of near){
+   if(Math.abs((p.y||0)-y)>.79)continue;
+   const dx=x-p.x,dz=z-p.z;
+   if(dx*dx+dz*dz<radius*radius-.00001)return false
+  }
+  return true
+ }
+ const ox=q.x,oz=q.z;
+ if(clear(ox,oz)&&footing(ox,oz,y))return true;
+ let x=ox,z=oz;
+ for(let n=0;n<3;n++){
+  for(const p of near){
+   if(Math.abs((p.y||0)-y)>.79)continue;
+   const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
+   if(d<radius){
+    x=p.x+(radius+.035)*(d>.001?dx/d:-Math.cos(face));
+    z=p.z+(radius+.035)*(d>.001?dz/d:-Math.sin(face))
+   }
+  }
+  if(clear(x,z)&&footing(x,z,y)){q.x=x;q.z=z;return true}
+ }
+ let best=Infinity;
+ const bearing=Math.atan2(oz-owner.z,ox-owner.x);
+ for(const span of [radius+.05,radius+.38,radius+.83,2.15]){
+  for(let j=0;j<20;j++){
+   const a=bearing+j*Math.PI/10,x=owner.x+Math.cos(a)*span,z=owner.z+Math.sin(a)*span;
+   const cost=(x-ox)**2+(z-oz)**2;
+   if(cost>=best||!clear(x,z)||!footing(x,z,y))continue;
+   let legal=true;
+   for(let t=.2;t<1;t+=.2)if(!footing(owner.x+(x-owner.x)*t,owner.z+(z-owner.z)*t,y)){legal=false;break}
+   if(legal){q.x=x;q.z=z;best=cost}
+  }
+  if(best<.4)break
+ }
+ return best<Infinity
+}
 export function companions({scene,audio,signal,me,m,others,valid,surface,street,player,cam},town){
  const dryPassage=(x,z)=>town.surf?.sea?.passage(x,z)?[0,'sand']:street.valid(x,z)?.[1]==='sand'?[0,'sand']:null;
  const solo=new Map(),pets=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -652,9 +694,16 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   if(Math.abs(v.z)>=1||Math.abs(v.x)>1||Math.abs(v.y)>1)return null;
   return {x:Math.min(83,Math.max(17,(v.x+1)*50)),y:Math.max(23,(1-v.y)*50)}
  }
+ const nearby117=[];
  function tick(t,dt){
   seconds=t;camp.tick(dt);updateAim22();
   const event22=busy22();
+  if(pets.has(me)&&town.petActivity117?.())town.dismiss117?.();
+  nearby117.length=0;
+  if(pets.size){
+   nearby117.push(m);
+   for(const [id,actor] of others)if(actor.position&&town.present(id))nearby117.push(actor.position)
+  }
   if(t>=gearPoll){
    gearPoll=t+.25;syncSolo(me);
    for(const id of others.keys())syncSolo(id)
@@ -739,6 +788,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     h65.x=o.x-.24*Math.sin(heading);h65.z=o.z+.24*Math.cos(heading)
    }
    const face=h65.face;
+   const gap117=p.key==='french_bulldog'?.66:.87;
    const s=Math.sin(face),c=Math.cos(face);
    let goal=peerTarget22(p.aim,t,footing),speed=0,r,sleeping=false;
    const deck=self&&!town.room&&player.car21?.dog;
@@ -811,9 +861,13 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     }
     if(p.kerb)goal={x:q.x,z:q.z,r:g.rotation.y};
     if(!footing(goal.x,goal.z,o.y))goal={x:o.x+.69*c-.55*s,z:o.z+.69*s+.55*c,r:Math.PI-face};
-    if(!footing(goal.x,goal.z,o.y))goal={x:o.x,z:o.z,r:Math.PI-face}
+    if(!footing(goal.x,goal.z,o.y))goal={x:o.x-.97*c,z:o.z-.97*s,r:Math.PI-face}
    }
    if(town.room&&!outside||self&&Math.abs(o.x+22.5)<11&&o.z< -27&&o.z> -45)goal=atHome(p,q,o,goal,face);
+   goal={...goal};
+   if(!separate117(goal,o,gap117,nearby117,footing,face)){
+    g.visible=false;p.kit.hide();continue
+   }
    const d=dist(q,goal),snap=!g.visible||d>9;
    r=goal.r;
    if(snap){q.x=goal.x;q.z=goal.z;g.rotation.y=r}
@@ -837,6 +891,16 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
     if(u>=1)p.release=null
    }else{q.y=ground;p.release=null}
    g.visible=true;
+   }
+   if(!bike&&!deck&&!p.boarded&&!p.rest&&!sleeping&&g.visible){
+    const x=q.x,z=q.z;
+    if(!separate117(q,o,gap117,nearby117,footing,face)){
+     g.visible=false;p.kit.hide();continue
+    }
+    if(x!==q.x||z!==q.z){
+     q.y=floor(q.x,q.z,q.y)?.[0]??q.y;
+     speed=Math.max(speed,Math.min(2.8,Math.hypot(q.x-x,q.z-z)/Math.max(dt,.001)))
+    }
    }
    const pose=sleeping?'lie':self?(p.fetch17?.praise22!=null?'sit':cmd):t<p.end?p.a:null,gait=speed>3.7?2:speed>.45?1:0;
    // Resolve the handler from the live owner on both clients. The spin is a
@@ -906,7 +970,14 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {tentPeer726:camp.peer,resetTents726:camp.reset,rejectTent726:camp.reject,
+ return {dismiss117(){
+   cancelAim22();cancelTug();cmd='';prior='';dot42=null;
+   const loc=town.local(m);
+   town.sendPet?.([loc.x,loc.y||0,loc.z,0,0],null,null,true);
+   const p=pets.get(me);
+   if(p){p.kit.hide();p.g.visible=false;remove(me)}
+   clearSolo(me)
+  },tentPeer726:camp.peer,resetTents726:camp.reset,rejectTent726:camp.reject,
   useTent41:camp.use,get tent41(){return camp.item},isTug41,get prefersTug41(){return prefersTug41()},
   laser42,resend22,gear20,syncToy40,try19,groom19,spaView19,toss,canToss,beginAim22,cancelAim22,get aiming22(){return !!aiming22},aimView22(pitch){if(aiming22)aiming22.pitch=pitch},tug,canTug,cancelTug,get tugging(){return !!pets.get(me)?.tug20},get throwing(){return !!pets.get(me)?.fetch17},stay,reward,get staying(){return !!pets.get(me)?.stay17},affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){dot42=null;camp.clear();cancelAim22();resend22();cmd='';for(const p of pets.values()){p.praise22=null;p.parked22=false;p.spa19?.dispose();p.kit.hide();p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
  dispose(){camp.reset();cancelAim22();for(const id of solo.keys())clearSolo(id);for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}

@@ -131,7 +131,7 @@ export function createEarrings(T,man,anchor,female,profile,wear,items){
     if(swept)o.position.set(s*.0825,1.504,.015);
     else if(female)o.position.set(s*.0785,1.506,.019);
     else o.position.set(s*.071,1.610,-.009);
-    bind?.map(o.position);
+    bind?.map(o.position,null,63);
     o.position.x+=s*(female?(name==='bighoops'?.004:.0033):.002);
     o.position.z+=female?.0036:.003;
     o.rotation.y=s*(female?(name==='bighoops'?.33:.125):.57);

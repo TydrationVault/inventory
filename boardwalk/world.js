@@ -1616,6 +1616,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   try{
    const sceneDelta=prev?Math.max(0,(now-prev)/1000):0,dt=Math.min(sceneDelta,.09);prev=now;time+=dt;
    if(fitting517&&hallBuffer517!==!!window.hall516?.inside)resizeDisplay();
+   if(town?.dogs?.mine&&town.petActivity117?.())town.dismiss117?.();
    vaultStation.begin();
    // Sample the dive clock before positioning the actor. On landing
    // the normal swim controller takes over on this same frame.
@@ -2339,6 +2340,16 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   mobility682=guardRide737(tandemSeats(roadOptions6812,quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812))),'mobility',sports674);
   tidal=tidalRush({...sports674,onFault:reportFault713,rushInput:input.rushInput,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   town.petBike22=id=>!room&&mobility682?.petBike22?.(id);
+  town.petActivity117=()=>{
+   const pose=player?.model?.group?.userData;
+   return !!(town.petStow22?.()||town.petHold22?.()||player?.kind==='sit'||pose?.bench||
+    player?.ride518||player?.car21?.carrier||player?.car21?.onTop||player?.touring||
+    mobility682?.busy()||town.petBike22?.(meId)||pose?.mount673||pose?.cycle682||pose?.ride518||
+    pose?.sail25||pose?.divePrep!=null||pose?.tidalDoll||pose?.rushPose6816||pose?.detector22||
+    pose?.scan173||pose?.missionPose||pose?.tasting||pose?.cup149||tools173.flying||
+    tools42?.key&&tools42.key!=='laser-pointer'||tools42?.towing()||watch518?.active||room?.deck20?.wet?.(m)||room?.deck20?.climbing||
+    surf?.wet&&!surf.sea?.lower||surf?.sea?.climbing||surf?.pose&&surf.pose!=='idle'&&!surf.sea?.lower)
+  };
   town.petStow22=()=>!!(board.active||board.coasting||current||tour||arcade||job||race?.competing||spin?.a===player||itemStage517?.packet()||
    tidal?.busy()||water673?.busy()||launch674?.busy()||vaultStation?.viewing22||town.amenities?.observing||
    isFishing(player?.kind)||tools173.scanning||surf?.voyage?.riding||surf?.patrol?.riding||

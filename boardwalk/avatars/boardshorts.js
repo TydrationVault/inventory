@@ -454,6 +454,25 @@ function garment(A,man,feet,female,item){
   const release=high?smooth(span[i],.790,.879):scallop?smooth(span[i],.749,.865):1;
   const pelvis=release*(hip+(1-hip)*(1-smooth(Math.abs(x),0,.105))*smooth(span[i],.712,.905));
   ids[4*i]=hips;ids[4*i+1]=f.up;w[4*i]=pelvis;w[4*i+1]=1-pelvis;
+  if(long&&h>=.728){
+   // The crotch is one floating gusset, even on cuts with duplicate
+   // left and right UV seams. Both sides share the same three joints
+   // at the centre, then smoothly release to their own thigh.
+   const a=Math.abs(x),middle=1-smooth(a,.002,.084);
+   const rise=smooth(h,.733,1.003),bridge=smooth(span[i],.717,.912);
+   const seat=smooth(-z,.014,.103),outer=smooth(a,.108,.209);
+   const panel=4*rise*(1-rise);
+   const hold=rise+(1-rise)*middle*bridge*.83;
+   const centre=hold+(1-hold)*middle*smooth(h,.728,.81)*.34;
+   const share=.5*middle*(1-smooth(a,.005,.047))*smooth(h,.728,.772);
+   const free=1-centre;
+   ids[4*i+2]=feet[+(x>=-.00001)].up;
+   w[4*i]=centre;w[4*i+1]=free*(1-share);w[4*i+2]=free*share;
+   const room=panel*(1-middle*.83);
+   p[3*i]+=s*room*.007*outer;
+   p[3*i+2]+=room*(.004*front-.010*seat);
+   p[3*i+1]-=.009*middle*panel*(1-seat)
+  }
   if(long&&h<.728){
    trouserLeg(i,f,x,h,z,p,ids,w,shade);
    if(long==='joggers'||long==='sweats'){
@@ -616,9 +635,29 @@ function bend745(shader,long,female,printedSeat){
    float h=cut703.y;
    mat3 X=mat3(bindMatrixInverse)*mat3(boneMatX)*mat3(bindMatrix);
    mat3 Y=mat3(bindMatrixInverse)*mat3(boneMatY)*mat3(bindMatrix);
+   ${long?`
+   if(h>=.728&&skinWeight.z>0.){
+    mat3 Z=mat3(bindMatrixInverse)*mat3(boneMatZ)*mat3(bindMatrix);
+    Y=Y*(1.-skinWeight.z/max(.00001,1.-skinWeight.x))+Z*(skinWeight.z/max(.00001,1.-skinWeight.x));
+   }`:''}
    vec3 a=X[1],b=Y[1];
    float fold=smoothstep(.10,.94,-dot(a,b));
-   ${long?'':`
+   ${long?`
+   // Recover volume lost to linear skinning during abduction and lunges.
+   // Push in the blended back normal and ease the inside crease into the fly.
+   if(h>=.728){
+    float t=1.-skinWeight.x;
+    float tension=smoothstep(.025,.86,1.-dot(a,b))*4.*t*(1.-t);
+    float flank=smoothstep(.038,.142,abs(cut703.x));
+    float seat=smoothstep(.018,.096,-cut703.z);
+    vec3 rear=mix(X[2],Y[2],t);
+    rear/=max(.4,length(rear));
+    transformed-=rear*tension*(.018*seat*(.52+.48*flank));
+    transformed-=a*tension*(.012*(1.-flank));
+    fold*=.56+.25*flank;
+   }else{
+    fold*=.64;
+   }`:`
    // Undo the pitch and roll of the thigh at the free edge only.
    // The hem follows the leg again as the wearer lifts a knee.
    float fall=(1.-smoothstep(.697,.823,h))*smoothstep(.92,.994,b.y);
@@ -626,7 +665,7 @@ function bend745(shader,long,female,printedSeat){
    transformed.y-=fall*(Y*(position-centre)).y;
    `}
    if(h>=.728&&fold>.001){
-    float t=skinWeight.y;
+    float t=${long?'1.-skinWeight.x':'skinWeight.y'};
     float arc=4.*t*(1.-t)*fold;
     float outer=smoothstep(.105,.174,abs(cut703.x));
     float dz=position.z+${female?'.016':'.031'};
@@ -669,7 +708,7 @@ function bend745(shader,long,female,printedSeat){
    ${long?`
    if(h>.38&&h<.713&&fold>.001){
     float k=skinWeight.x;
-    vec3 outDir=normalize(b-a);
+    vec3 outDir=(b-a)/max(.001,length(b-a));
     float depth=position.z+${female?'.005':'.025'};
     float arc=4.*k*(1.-k)*fold;
     vec3 tangent=(a+b)/max(.001,length(a+b));
