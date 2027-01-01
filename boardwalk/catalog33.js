@@ -272,7 +272,7 @@ export const catalogStyles33=`
 #bw .collection115{display:flex;align-items:center;justify-content:center;gap:.48em;color:#ffedcc;font:800 clamp(11px,min(2vw,3svh),26px)/1.25 system-ui;letter-spacing:.04em;text-shadow:none;text-transform:uppercase;margin-top:4px}
 #bw .collection115:before,#bw .collection115:after{content:'';height:1px;width:1.1em;background:var(--brand)}
 #bw .collection115 svg,#bw .catalog33 svg{width:1.23em;height:1.23em;stroke:var(--brand);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none;flex:none}
-#bw .boutique17 .catalog33{height:100%;display:grid;grid-template-columns:clamp(226px,19vw,279px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;line-height:1.25}
+#bw .boutique17 .catalog33{height:100%;display:grid;grid-template-columns:clamp(238px,19.3vw,292px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;line-height:1.25}
 #bw .catalog33 :is(nav,.rack33){overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#435a71 transparent;touch-action:pan-y}
 #bw .catalog33 nav{padding:0 10px 12px;background:#13273e;border-right:1px solid var(--line);grid-row:1/3}
 #bw .catalog33 nav button{width:100%;display:flex;gap:.6em;padding:5px 8px;align-items:center;text-align:left;white-space:nowrap;background:#13273e;border:1px solid transparent;min-height:clamp(30px,3.77svh,44px);font:550 clamp(13px,1.09vw,16px)/1.2 system-ui;color:#f2f5fa;border-radius:8px}
@@ -317,6 +317,20 @@ export const catalogStyles33=`
 }
 @media(max-width:1150px){#bw .catalog33 .rack33{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:950px){#bw .catalog33 .rack33{grid-template-columns:repeat(3,minmax(0,1fr))}#bw .catalog33 .filters33 span{font-size:12px}}
+
+/* Keep the shop's dense controls independent of the larger world action buttons. */
+#bw .boutique17 .catalog33 nav button[data-section]{
+ white-space:nowrap!important;overflow-wrap:normal;word-break:normal;flex-wrap:nowrap;
+ height:auto;min-width:0;min-height:clamp(34px,4.2svh,45px)!important;
+ font:550 clamp(13px,1.08vw,16px)/1.22 system-ui!important;
+ padding:6px 7px!important;gap:.48em;justify-content:flex-start
+}
+#bw .boutique17 .catalog33 .filters33 .fits81 button[data-fit]{
+ display:inline-flex;align-items:center;justify-content:center;
+ font:600 14px/1 system-ui!important;white-space:nowrap;
+ min-width:58px!important;min-height:32px!important;height:32px!important;
+ padding:0 clamp(11px,1.12vw,18px)!important;border-radius:999px;aspect-ratio:auto
+}
 @media(max-width:814px){
  #bw .boutique17 .catalog33{grid-template-columns:100%}
  #bw .catalog33 nav{display:none}

@@ -302,7 +302,7 @@ export function releasePreviews691(){
   job.warm=false;job.stop?.()
  }
 }
-for(const [i,p] of coast115.entries())sheets39[p.sku]=['city-shoes-115.webp',p.color,(i%5)*256,Math.floor(i/5)*232];
+for(const [i,p] of coast115.entries())sheets39[p.sku]=['city-shoes-119.webp',p.color,(i%5)*256,Math.floor(i/5)*232];
 function atlas39(row){
  const factory=lasts115.get(row.sku);
  if(factory&&((row.trim115&&row.trim115!==factory.trim115)||(row.sole115&&row.sole115!==factory.sole115)))return null;

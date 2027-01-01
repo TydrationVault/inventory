@@ -10,22 +10,23 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
  const k=p.last115,is=(...kinds)=>kinds.includes(k),trail=is('aqua','trail'),deck=k==='deck',high=is('high','reef','chelsea');
  const braid=is('braid'),slip=is('jute','spiral'),rubber=is('reef','chelsea'),open=p.open115;
  const pos=[],surface=[],faces=[],ids=[],wt=[],points=[[],[]];
- const pair=display?66:120,N=far?36:64,steps=far?10:20,cloth=weights115[p.fabric34];
- const thick=trail?28:open?19:slip||deck?20:24;
+ const pair=display?64:120,N=far?44:80,steps=far?10:20,cloth=weights115[p.fabric34];
+ const thick=({thong:17,slide:30,cork:22,braid:15,sport:23,high:24,canvas:25,reef:17,deck:19,trail:33,aqua:23,retro:32,chelsea:27,jute:20,spiral:19})[k];
  let side=0,sign=1;
  // Zone 0 upper, 1 trim, 2 outsole, 3 thread, 4 lining, 5 hardware,
  // 6 skin, 7 traction rubber, 8 undyed quarter insert.
  function vertex(pt,zone,grain,shade=1){
   const {x,y,z}=pt,id=pos.length/3,t=S(z,49,155),X=sign*(pair+x)*.001;
   pos.push(X,y*.001,(z+(display?sign*15:0))*.001);
-  surface.push(zone,grain,shade,sign*(64+x));
+  surface.push(zone,grain,shade,sign*(96+x));
   if(!display){
    ids.push(side,side+2,0,0);wt.push(1-t,t,0,0);
-   if(y<25&&zone!==6)points[side].push({v:V(X,y*.001,z*.001),toe:t})
+   if(y<8&&zone!==6)points[side].push({v:V(X,y*.001,z*.001),toe:t})
   }
   return id
  }
  function grid(m,n,fn,zone,g=cloth,shade=1,reverse=false){
+  if(far){m=m>8?Math.ceil(.72*m):m;n=n>7?Math.ceil(.63*n):n}
   const start=pos.length/3;
   for(let i=0;i<=m;i++)for(let j=0;j<=n;j++){
    const u=i/m,v=j/n,a=vertex(fn(u,v,i,j),zone,g,typeof shade==='function'?shade(u,v):shade);
@@ -40,7 +41,7 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
  // the panel tangent. Width and thickness are independent.
  function tape(path,w,h,zone,g=cloth,m=steps,up=V(0,1,0),tone=1,round=.7){
   let c,right,out;
-  grid(far?Math.max(3,Math.ceil(m*.72)):m,far?4:6,(u,v,i,j)=>{
+  grid(far?Math.max(3,Math.ceil(m*.72)):m,far?5:8,(u,v,i,j)=>{
    if(j===0){
     c=path(u);const t=path(min(1,u+.001)).sub(path(max(0,u-.001))).normalize();
     right=up.clone().cross(t);
@@ -52,222 +53,356 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
   },zone,g,tone)
  }
  function bind(path,r,zone=1,g=1,n=steps){tape(path,r,r,zone,g,n,V(0,1,0),1,1)}
- function seam(path,count,zone=3){
-  if(far)return;
-  for(let i=0;i<count;i++){
-   const a=path((i+.06)/count),b=path((i+.76)/count),v=b.clone().sub(a);
-   const n=V(a.x,a.y*.54,a.z-54).normalize();
-   const l=v.cross(n).normalize().multiplyScalar(.61);
-   grid(1,2,(u,t)=>a.clone().lerp(b,u).addScaledVector(l,2*t-1).addScaledVector(n,t===.5?.5:0),zone,2)
-  }
+ // Individual sole patterns measured along the medial axis. Each section
+ // gives the height of the crown, toe spring and fullness at the waist.
+ const [toe,back,ball,heel,waist,shape,spring]={
+  thong:[188,-69,55,44,43,.80,5], slide:[193,-76,59,50,51,.69,13],
+  cork:[191,-72,57,48,45,.75,9],sport:[192,-76,58,49,45,.76,13],
+  braid:[187,-69,53,43,42,.82,6], deck:[190,-75,55,45,46,.75,9],
+  high:[195,-78,55,44,47,.73,11], canvas:[199,-78,56,46,48,.76,12],
+  jute:[188,-74,53,45,44,.84,7],spiral:[192,-76,54,46,44,.78,9],
+  retro:[199,-79,60,50,53,.72,12],aqua:[194,-76,56,48,45,.78,19],
+  trail:[202,-82,60,51,49,.73,19],reef:[190,-70,53,42,42,.83,12],
+  chelsea:[197,-78,56,46,46,.78,12]
+ }[k];
+ const lift=z=>spring*pow(clamp((z-121)/(toe-121)),2)+4*pow(clamp((-z-32)/(-back-32)),2);
+ function outline(a,front=toe,rear=back,width=ball,h=heel,w=waist,n=shape){
+  const c=cos(a),s=sin(a),q=sp(c,.87);
+  const z=mix(rear,front,(q+1)/2);
+  // An asymmetric big toe, indented medial arch and a narrow heel.
+  const breadth=mix(mix(h,w,S(q,-.64,-.18)),width,S(q,-.18,.46));
+  const arch=(s<0?4:1)*(1-S(abs(q+.18),0,.45))*S(front,55,160);
+  return V(sp(s,n)*(breadth-arch)-9*S(q,.43,1)*S(front,65,178),0,z)
  }
- const lift=z=>.0023*max(z-131,0)**2+.003*max(-z-35,0)**2;
- function sole(a,r=1){
-  const u=cos(a),v=sin(a),z=56+130*r*sp(u,.855)-3*r*v*S(u,.45,1);
-  const width=(female?44:46)+10*S(z,42,132)-4*exp(-(((z-14)/31)**2))+(trail||is('retro')?4:open?0:2);
-  return V(r*width*sp(v,.77)+3*S(z,0,65)-9*S(z,113,187),lift(z),z)
+ const edge=(a,i=0)=>outline(a,toe+i,back-i,ball+i,heel+i,waist+i);
+ const deckY=z=>thick+lift(z)+(open?is('thong','cork')?4:2:trail?6:0)*(1-S(z,0,105));
+ // Interpolating splines avoid angular creases at the transition from
+ // vamp to shaft, while preserving the designed toe and topline heights.
+ function curve(rows,f){
+  let u=clamp(f)*(rows.length-1),i=min(rows.length-2,Math.floor(u)),t=u-i;
+  const A=rows[max(0,i-1)],B=rows[i],C=rows[i+1],D=rows[min(i+2,rows.length-1)];
+  return B.map((b,j)=>b+.5*t*(C[j]-A[j]+t*(2*A[j]-5*b+4*C[j]-D[j]+t*(3*(b-C[j])+D[j]-A[j]))))
  }
- function rim(a,y,r){const v=sole(a,r);v.y+=y;return v}
+ function seam(path,size=.58,zone=3,n=28,shade=.8){
+  if(!far)tape(path,size,size,zone,2,n,V(0,1,0),shade,1)
+ }
+ const rugged=is('chelsea','sport','trail','aqua');
  function bottom(){
-  const flat=is('slide'),boot=is('chelsea','reef'),gum=slip||is('cork');
-  // A low rolled toe, arch cutaway, contact rubber and compressed welt.
-  const rows=[[0,0],[.85,0],[.958,.028],[.99,.105],[1,.22],[.987,.255],[1,.31],[1,.64],[.997,.77],[.985,.83],[.991,.88],[.978,.99],[.93,1.045],[.875,1],[.73,1],[0,1]];
-  for(let i=1;i<rows.length;i++){
-   const [r0,h0]=rows[i-1],[r1,h1]=rows[i];
-   const gore=trail||boot;
-   const zone=flat?2:i<=5?7:i===9&&!gum&&!gore?4:i>=13&&!open?4:2;
-   grid(1,N,(u,v)=>{
-    const d=sole(TAU*v,mix(r0,r1,u)),h=mix(h0,h1,u);
-    d.y+=thick*h+(gore?6:2)*S(-d.z,-66,41)*h*(1-h)*4;
-    return d
-   },zone,i<6?9:slip?3:gum?10:flat?7:11,i===5?.55:i===9?.73:i===14?.77:1)
+  // All layers meet at a shared edge. Shape the outsole on the same
+  // sprung axis so lug tips, tread and footbed stay in vertical register.
+  const band=(a,t,inset=0)=>{
+   const r=edge(a,-inset),z=r.z;
+   r.y=mix(lift(z),deckY(z),t);
+   if(rugged)r.y+=(1-t)*3.5*S(z,-16,30)*(1-S(z,40,87));
+   if(trail)r.y+=sin(t*PI)*(1.55*sin(z*.095)+1.4*cos(z*.055));
+   return r
   }
-  if(!far){
-   // Tread channels and alternating lug shoulders sit above ground plane.
-   if(trail||boot||is('sport'))for(let j=0;j<32;j++)grid(3,4,(u,v)=>{
-    const a=(j+.14+.72*v+.16*u)*TAU/32;
-    return rim(a,.55+6.8*u,.957+.064*sin(PI*u)**.4)
-   },7,9);
-   if(slip)for(let j=0;j<3;j++)bind(t=>rim(t*TAU,7+j*4.2,1.001),1.58,2,3,88);
-   else if(is('canvas','high','retro','deck'))bind(t=>rim(t*TAU,thick*.72,1),.92,deck?1:4,11,76);
-   if(open&&!flat)seam(t=>rim(t*TAU,thick*1.06,.92),94)
+  const layers=k==='thong'?[[.18,0,7,7],[.34,0,0,1],[.43,.8,2,1],[.8,0,2,1],[.91,.7,0,1],[1,2,2,1]]:
+   k==='cork'?[[.23,0,7,7],[.3,.55,7,7],[.9,1,2,10],[1,1.5,2,5]]:
+   slip?[[.16,.4,7,7],[.23,0,2,3],[.83,0,2,3],[1,2,2,3]]:
+   k==='slide'?[[.16,.15,2,7],[.29,0,2,7],[.87,.5,2,7],[1,2,2,7]]:
+   k==='braid'?[[.23,0,7,7],[.41,0,0,1],[.8,.6,2,1],[1,1,2,1]]:
+   is('high','canvas')?[[.1,0,k==='high'?7:9,7],[.18,0,2,7],[.25,0,7,7],[.93,0,2,7],[1,1,2,7]]:
+   deck?[[.15,0,2,7],[.8,0,2,7],[.9,.1,0,1],[1,1,1,1]]:
+   k==='retro'?[[.14,0,2,7],[.27,.7,2,7],[.83,0,2,7],[1,2,2,7]]:
+   [[.26,0,k==='trail'?9:7,7],[.38,0,2,7],[.89,1,2,7],[1,2,2,7]];
+  let t0=rugged?.155:0,d0=2;
+  grid(N,3,(u,v)=>{const p=band(u*TAU,t0,d0);p.x*=v;p.z=mix(50,p.z,v);p.y=lift(p.z)+t0*thick;return p},k==='trail'?9:7,9,.8);
+  for(const [t,d,zone,gr]of layers){
+   grid(N,3,(u,v)=>band(u*TAU,mix(t0,t,v),mix(d0,d,v)-.35*sin(v*PI)),zone,gr,(u,v)=>.69+.27*S(v,0,.46));
+   t0=t;d0=d
+  }
+  if(rugged){
+   for(let i=0;i<17;i++){
+    const z=back+12+(toe-back-24)*i/16;
+    const a=Math.acos(sp((z-back)*2/(toe-back)-1,1/.87));
+    const L=edge(-a,-2).x,R=edge(a,-2).x;
+    for(const s of [-1,1])grid(6,9,(u,v)=>{
+     const x=mix(s*1.8,s>0?R:L,u),z1=z+5*(1-u)+6*sp(cos(v*TAU),.44);
+     return V(x,lift(z1)+thick*.131*(1+sp(sin(v*TAU),.46)),z1)
+    },k==='trail'?9:7,7,.83)
+   }
+  }
+  if(slip){
+   for(let j=0;j<3;j++)for(let w=0;w<2;w++){
+    const phase=w*PI;
+    tape(u=>band(u*TAU,.337+.25*j+.066*sin(u*TAU*52+phase),-.9-.8*cos(u*TAU*64+phase)),1.66,1.32,2,3,far?132:260,V(0,1,0),w?.95:1.14)
+   }
+  }
+  if(open){
+   const cup=k==='slide'?10:k==='cork'?7:k==='sport'?4:1;
+   const seat=(a,v)=>{
+    let r=edge(a,-d0);r.x*=v;r.z=mix(45,r.z,v);
+    r.y=deckY(r.z)+cup*S(v,.77,1)*(1-.64*S(r.z,0,116))+.012*r.x;
+    return r
+   }
+   grid(N,14,(u,v)=>seat(u*TAU,v),2,k==='cork'?5:k==='thong'?1:7,(u,v)=>1-.22*S(v,.7,.98)-.17*(1-S(abs(v-.82),.04,.19)));
+   grid(N,5,(u,v)=>seat(u*TAU,1).lerp(band(u*TAU,1,d0),v).addScaledVector(V(sin(u*TAU),0,cos(u*TAU)),1.4*sin(PI*v)),2,k==='cork'?10:7);
+   if(is('thong','braid'))seam(u=>seat(u*TAU,.94).add(V(0,.25,0)),.53,1,N*2,.7)
   }
  }
- // The upper rolls inwards from the outsole and opens around the ankle.
- // A flared, padded top edge encloses a separate dark counter and footbed.
- function shell(a,v,extra=0){
-  const d=sole(a,.945),front=max(cos(a),0),s=sin(a),f=front**3;
-  const H=({canvas:83,high:148,deck:78,reef:151,chelsea:164,aqua:88,trail:105,retro:102})[k]||78;
-  const throat=slip?53:deck?53:high?38:47;
-  const c=V((high?37:34)*sp(s,.91),H+(deck?4:high?3:11)*cos(2*a)+f*(rubber?0:8),-5+(cos(a)>0?throat:47)*cos(a));
-  const t=min(v*2,1),h=max(0,2*v-1),toe=S(cos(a),.28,.93);
-  const top=thick-2+lift(d.z),rise=slip?48:deck?50:trail?63:high?56:55;
-  // Tangent-continuous toe spring through the vamp and curved lacing throat.
-  const curve=(a,b,c,d,t)=>mix(mix(mix(a,b,t),mix(b,c,t),t),mix(mix(b,c,t),mix(c,d,t),t),t);
-  const crown=rise+4,delta=c.y-crown;
-  const z1=mix(d.z,c.z,.52),L=(d.z-c.z)*.31;
-  const z=mix(mix(d.z,c.z,v**1.84),v<=.5?curve(d.z,d.z,z1+L,z1,t):curve(z1,z1-L,c.z+2,c.z,h),toe);
-  const y=mix(mix(top,c.y,v**.86),v<=.5?curve(top,rise+3,crown-4,crown,t):curve(crown,crown+4,crown+delta*.62,c.y,h),toe);
-  const x=mix(d.x,c.x,v**(toe+1.85))*(1+.038*sin(v*TAU));
-  const normal=V(s,v*f*4+.22,cos(a)).normalize();
-  return V(x,y,z).addScaledVector(normal,extra)
+ // A rounded-edge ribbon with two faces and real thickness. The local
+ // normal follows the curved surface even around a heel or toe.
+ function leather(fn,m,n,th,zone,g=cloth,tone=1,edged=true){
+  function at(u,v,h){
+   const A=fn(min(1,u+.001),v).sub(fn(max(0,u-.001),v));
+   const B=fn(u,min(1,v+.001)).sub(fn(u,max(0,v-.001)));
+   return fn(u,v).addScaledVector(A.cross(B).normalize(),h)
+  }
+  for(const s of [-1,1])grid(m,n,(u,v)=>at(u,v,s*(th-.27*pow(abs(v*2-1),5))),zone,g,tone);
+  for(const j of [0,1]){
+   grid(m,2,(u,v)=>at(u,j,(2*v-1)*th),zone,g,tone*.66);
+   grid(n,2,(u,v)=>at(j,u,(2*v-1)*th),zone,g,tone*.69);
+   if(edged)bind(u=>fn(u,j),th*.99,zone,g,m)
+  }
+ }
+ const gap=female?-17.6:-19.4;
+ const footTop=z=>39+16*(1-S(z,62,133))+23*(1-S(z,10,72))+thick-17;
+ function openUpper(){
+  if(k==='thong'){
+   // One folded strip, with a short narrow web at the interdigital gap.
+   // Its ends turn down to meet the sole behind the ball of the foot.
+
+   leather((t,v)=>V(gap+.55*sin(t*PI),deckY(144)-1+t*23,143.8+(v-.5)*(6+2*t)-1.5*t),6,4,1.29,0,8,.85);
+   for(const s of [-1,1]){
+    // The outside piece travels farther across the metatarsals.
+    // Roll down around the ball before returning to the anchor slots.
+    const sections=s>0?
+     [[gap,41,142,14],[-7,43,130,21],[10,47,115,26],[27,51,97,29],[41,52,79,28],[48,42,66,26],[47,30,58,24],[43,18,53,22]]:
+     [[gap,41,142,14],[-26,43,132,21],[-34,46,116,25],[-41,50,98,27],[-45,52,78,26],[-45,43,66,25],[-44,30,57,24],[-40,18,52,22]];
+    const leaf=(t,v)=>{
+     const [x,y,z,w]=curve(sections,t),r=(v-.5)*w,fold=sin(PI*t);
+     return V(x+s*r*.56*fold,y-r*.19*fold+1.1*sin(PI*v)-(female?1.55:0)*fold,z+r*(1-.13*fold))
+    }
+    leather(leaf,30,7,2.08,0,1,s>0?1:.97);
+    for(const e of [.08,.92])seam(t=>leaf(t,e).add(V(1.95*s*S(t,.44,.78),2.04*(1-S(t,.51,.84)),0)),.42,1,29,.53)
+   }
+   return
+  }
+  function over(u,z,pad=0){
+   const a=PI*u,sz=S(z,36,100),toeCurve=S(z,132,182);
+   const r=mix(42,50,sz)-22*toeCurve;
+   const y0=deckY(z);
+   return V(-cos(a)*(r+pad)-12*toeCurve,y0+(footTop(z)-y0+pad+2.5)*pow(max(0,sin(a)),.64),z)
+  }
+  function band(z,width,zone,g,buckle=false,lean=0){
+   const strip=(u,v)=>over(u,z+(v-.5)*width+lean*cos(PI*u)+3.8*sin(PI*u),k==='slide'?5:2);
+   leather(strip,28,9,k==='slide'?4.2:2,zone,g);
+   if(k==='slide'){
+    for(let j=0;j<2;j++)bind(t=>over(.61+.29*t,z+9.5*sin(t*PI*2)+j*7,10),1.45,2,7,22)
+   }else for(const v of [.09,.91])seam(u=>over(u,z+(v-.5)*width+lean*cos(PI*u)+3.8*sin(PI*u),4),.55,zone,24,1.36);
+   if(buckle){
+    const hardware=k==='cork'?5:1;
+    bind(t=>over(.765+.097*sp(cos(TAU*t),.4),z+(width*.47+3)*sp(sin(TAU*t),.4)+3,6.6),2.25,hardware,1,30);
+    bind(t=>over(.67+t*.19,z+3,7.6),1.5,hardware,1,10)
+   }
+  }
+  if(k==='slide'){band(94,77,0,7);return}
+  if(k==='cork'){band(116,40,0,1,true,2);band(57,43,0,1,true,-4);return}
+  if(k==='sport'){
+   band(113,27,0,8,true,7);band(42,28,0,8,true,-9);
+   leather((u,v)=>V(-44*cos(PI*u),53+23*v+3*sin(u*PI),8-68*sin(u*PI)),30,4,2.6,0,8);
+   for(const s of [-1,1]){
+    leather((u,v)=>V(s*(40+3*sin(PI*u)),22+49*u,-24+21*u+23*v),12,4,2.8,0,8);
+    leather((u,v)=>V(s*(43+9*u),62-39*u+21*v,2+95*u),20,5,2,1,8)
+   }
+   return
+  }
+  // Closed heel and open sides. The two sets of strips have opposite
+  // phases at every crossing so the plait can be seen in silhouette.
+  leather((u,v)=>V(-42*cos(PI*u),deckY(-40)+v*(52-6*pow(abs(cos(PI*u)),3)),5-69*sin(PI*u)+6*v),30,6,2.4,0,1);
+  for(const s of [-1,1])for(let j=0;j<3;j++){
+   leather((u,v)=>V(s*(41+(6-4*j)*u+2*sin(PI*u)),22+j*13+8*v-1.8*j*u,-4+77*u),13,3,1.7,0,1,j===1?.78:1)
+  }
+  const weave=(a,b,dir)=>{
+   const z=62+11.4*b,u=.5+.09*a+.014*b;
+   return over(clamp(u),z,3+dir*1.96*cos(PI*a)*cos(PI*b))
+  };
+  for(let j=-5;j<=4;j++)leather((u,v)=>weave(j+.68*(v-.5),u*8.1,1),40,4,1.24,0,1,j%2?.94:1.08,false);
+  for(let j=0;j<9;j++)leather((u,v)=>weave((u-.5-.014*j)/.09,j+.67*(v-.5),-1),42,4,1.26,0,1,j%2?.75:1.17,false);
+  // Carry the lengthwise strips over the toe edge, leaving ventilation
+  // slots in front of the digits instead of closing the toe with a cap.
+  const wrap=(u,v)=>{
+   const start=over(u,149,3),a=(u-.5)*1.29;
+   const end=edge(a,-2.4);
+   end.y=deckY(end.z);
+   return start.lerp(end,v).add(V(0,6*sin(PI*v)*sin(PI*u),0))
+  };
+  for(let i=0;i<11;i++){
+   leather((u,v)=>wrap((i+.5+(v-.5)*.686)/11,u),11,3,1.6,0,1,i%2?.9:1.18,false)
+  }
+  for(let i=0;i<3;i++){
+   const path=t=>over(t,64+i*7,5.9+2.5*sin(PI*t));
+   tape(path,3.9,1.45,0,1,30,V(0,1,0),1.19)
+  }
+  bind(t=>over(t,151,6),1.63,1,1,26);
+  bind(t=>V(-42*cos(PI*t),deckY(-40)+52-6*pow(abs(cos(PI*t)),3),11-69*sin(PI*t)),1.9,1,1,36)
  }
  function closedUpper(){
-  const zipper=is('reef'),boot=is('chelsea');
-  const mat=is('aqua','trail')?4:cloth;
-  grid(far?12:24,N,(v,u)=>shell(TAU*u,v),0,mat,(v,u)=>.7+.3*S(v,0,.32));
-  grid(3,N,(v,u)=>{const c=shell(TAU*u,1);c.x*=.88-v*.2;c.z*=.90-v*.19;c.y=mix(c.y,thick,v);return c},4,2,.8,true);
-  const collar=trail||is('retro')?6.5:slip?2.5:4.1;
-  tape(t=>shell(TAU*t,1),collar,collar*.91,slip||deck||high?1:0,cloth,N);
-  if(!far)seam(t=>shell(t*TAU,.914,1.2),54,boot?1:3);
-  for(const s of [-1,1]){
-   const patch=(t,v)=>shell(s*mix(2.53,PI,t),mix(.045,.93,v),1.5);
-   grid(5,7,patch,trail||deck?1:0,cloth,.88);
-   bind(t=>patch(0,t),1.15,trail?1:0);
-   seam(t=>shell(s*2.6,.09+.79*t,2.4),10,boot?1:3);
-   if(boot){
-    const panel=(u,v)=>shell(s*(1.10+(.7+.27*u)*v+.18*(1-u)),.43+.56*u-.09*sin(PI*v)*(1-u),2);
-    grid(12,10,panel,1,8);
-    for(const end of [0,1])bind(t=>panel(t,end),1.5,0)
+  // Pattern stations, heel to crown. Front projection and elevation,
+  // metatarsal radius, rear projection, heel radius, throat radius,
+  // quarter elevation and back elevation (all in mm).
+  const stations={
+   high:[[193,45,54,-76,43,46,37,39],[183,54,51,-74,42,45,50,54],[151,59,48,-73,41,44,62,70],[114,62,44,-71,40,43,74,85],[76,71,41,-69,39,41,86,101],[49,89,39,-68,38,39,99,118],[39,116,37,-65,37,38,114,132],[34,145,36,-62,37,37,133,143],[32,164,36,-62,37,37,149,151]],
+   canvas:[[196,44,55,-77,45,47,36,38],[185,54,52,-76,45,47,44,53],[160,61,50,-75,44,46,52,65],[118,66,46,-74,44,45,61,77],[86,76,43,-73,43,44,68,85],[56,93,41,-71,42,43,75,91],[41,102,40,-67,41,41,80,93]],
+   reef:[[187,36,52,-69,41,42,30,35],[171,47,49,-66,40,42,45,49],[134,53,45,-65,39,41,56,69],[92,62,44,-63,39,40,71,88],[60,81,40,-60,38,39,90,100],[42,111,37,-57,37,37,109,115],[34,137,35,-55,36,36,133,133],[33,149,34,-55,35,35,144,144]],
+   deck:[[187,37,53,-73,44,45,33,35],[183,49,52,-73,44,45,45,45],[171,56,49,-72,43,44,56,58],[145,60,46,-71,43,44,64,71],[95,68,42,-70,42,43,70,80],[67,81,40,-68,40,42,73,84],[49,92,39,-66,39,40,76,87]],
+   jute:[[185,38,51,-73,44,44,34,39],[169,50,48,-72,43,43,44,56],[134,56,46,-71,42,42,54,69],[84,63,43,-70,42,42,62,78],[60,76,41,-69,41,41,66,83],[42,90,39,-67,40,40,69,87]],
+   spiral:[[190,41,53,-75,45,44,33,40],[174,53,50,-74,44,44,46,57],[133,58,46,-73,44,43,57,71],[89,68,44,-71,43,43,63,79],[58,82,41,-70,42,42,68,85],[40,94,39,-68,41,41,73,88]],
+   retro:[[197,55,58,-78,49,52,49,52],[184,67,56,-78,48,51,60,68],[149,73,54,-78,48,50,70,83],[115,79,51,-77,48,49,78,95],[88,89,49,-76,47,48,85,101],[61,106,47,-74,46,47,92,108],[44,116,46,-70,45,46,97,112]],
+   trail:[[198,60,58,-81,50,48,51,55],[184,70,55,-79,49,48,64,73],[149,74,52,-77,48,47,75,91],[110,79,49,-76,47,47,82,102],[79,91,47,-74,46,46,88,108],[56,111,44,-71,44,45,92,112],[42,122,43,-69,43,43,95,116]],
+   aqua:[[190,48,54,-74,47,45,41,43],[176,55,52,-72,46,45,54,61],[140,61,49,-71,45,44,65,76],[98,69,46,-70,44,43,73,87],[68,84,43,-68,43,43,79,94],[49,98,41,-66,41,42,84,100],[38,109,40,-64,41,41,88,106]],
+   chelsea:[[194,54,55,-76,45,45,45,51],[181,63,52,-75,44,44,62,73],[148,69,48,-74,43,43,75,92],[109,75,45,-72,42,42,90,109],[71,88,43,-70,41,41,103,125],[47,111,41,-67,40,40,118,139],[40,139,40,-66,40,40,139,153],[39,166,41,-66,41,41,163,168]]
+  }[k];
+  const rows=[[toe-2,deckY(toe)-1,ball-2,back+2,heel-2,waist-2,thick-1,deckY(back)-1],...stations];
+  const cache=new Map();
+  function shell(a,t,d=0){
+   let r=cache.get(t);if(!r){r=curve(rows,t);cache.set(t,r)}
+   const [front,fy,width,rear,h,w,sy,by]=r;
+   const q=cos(a),c=S(q,-.06,.96),b=S(-q,.02,.92);
+   const p=outline(a,front,rear,width,h,w,mix(shape,high?.96:.9,S(t,.24,1)));
+   p.y=sy+(fy-sy)*c+(by-sy)*b;
+   const vamp=S(t,.11,.34)*(1-S(t,high?.54:.79,high?.71:.99));
+   if(d){
+    const flat=vamp*max(0,q);
+    p.x+=sin(a)*d;p.y+=d*(.32+.68*flat);p.z+=q*d*(1-.72*flat)
    }
-   if(trail||is('retro','reef')){
-    // Layered saddle, swept quarter and mud guard.
-    for(const [a,b,z] of [[.52,1.49,1],[1.47,2.66,0]]){
-     const cut=(u,v)=>shell(s*mix(a,b,u),.11+.11*sin(u*PI)+.52*v+.14*u*v,2);
-     grid(12,8,cut,z,is('aqua')?6:cloth,z===0?.72:1);
-     bind(t=>cut(t,1),1.18,z);
-     seam(t=>shell(s*mix(a,b,t),.58+.11*sin(t*PI)+.14*t,2.75),12,zipper?0:3)
+   return p
+  }
+  const quarter=k==='retro',athletic=quarter||trail,ankle=k==='high';
+  const liner=slip?1:deck?1:quarter||k==='trail'?8:4;
+  grid(N,rows.length*(far?2:4),(u,v)=>shell(u*TAU,v),0,cloth,(u,v)=>.73+.27*S(v,.025,.18)-.15*S(v,.87,1));
+  // Rolled topline with recessed lining, no cap across the ankle aperture.
+  const lip=athletic?6.4:deck?4:slip?1.85:3.1;
+  grid(N,10,(u,v)=>{
+   const a=u*TAU,r=shell(a,1,-2*lip),p=shell(a,1,-6);
+   p.y=thick+1;return r.lerp(p,v)
+  },liner,cloth,(u,v)=>.56*(1-v)+.045);
+  grid(N,2,(u,v)=>{const p=shell(u*TAU,1,-6);p.y=thick+1;p.x*=v;p.z=mix(-7,p.z,v);return p},4,1);
+  grid(N,9,(u,v)=>{
+   const a=u*TAU,p=shell(a,1,-lip+lip*cos(v*PI));
+   p.y+=lip*sin(v*PI);return p
+  },deck||slip?1:quarter?8:0,cloth);
+  const patch=(a0,a1,lo,hi,zone,g=cloth,d=2.55,m=32,n=10,hem=false,tone=1)=>{
+   const at=(u,v,o=0)=>{
+    const a=mix(a0,a1,u),l=typeof lo==='function'?lo(a,u):lo,h=typeof hi==='function'?hi(a,u):hi;
+    return shell(a,mix(l,h,v),d+o)
+   }
+   grid(m,n,atSurface,zone,g,tone);
+   function atSurface(u,v){return at(u,v)}
+   for(const b of [0,1]){
+    grid(m,1,(u,v)=>at(u,b,-v*d),zone,g,tone*.67);
+    grid(n,1,(u,v)=>at(b,u,-v*d),zone,g,tone*.74)
+   }
+   if(hem)seam(t=>at(t,.965,.52),.57,hem===true?3:hem,m,.76);
+   return at
+  };
+  if(slip){
+   const rise=(a,u)=>.71+.27*pow(sin(PI*u),.7);
+   const vamp=patch(-1.26,1.26,.016,rise,0,cloth,1.75,44,19,1);
+   bind(u=>vamp(u,1,.45),1.2,1,2,42);
+   patch(PI-.31,PI+.31,.02,.983,0,3,2.3,10,15,1,.87);
+   seam(t=>shell(t*TAU,.055,2),.73,1,N);
+   return
+  }
+  if(deck){
+   patch(1.14,TAU-1.14,.66,.995,1,1,2,55,7,3);
+   const toeS=(a,u)=>.38+.34*pow(abs(2*u-1),1.8);
+   const moc=patch(-1.25,1.25,.02,toeS,0,1,2.9,48,13);
+   bind(u=>moc(u,1,1),1.75,0,1,46);seam(u=>moc(u,.96,1.75),.9,3,54);
+   const rope=u=>shell(mix(1,TAU-1,u),.82,4.2+1.7*cos(12*PI*u));
+   tape(rope,1.7,1.88,1,1,N,V(0,1,0),1.39);
+   for(let i=0;i<6;i++)for(const s of [-.029,.029])bind(t=>shell(mix(1,TAU-1,(i+.5)/6)+s+.063*cos(t*TAU),.82+.056*sin(t*TAU),4.8),1.15,5,1,12);
+  }
+  const loop=(front,zone,len=23)=>{
+   const a=front?0:PI,pt=shell(a,1);
+   tape(t=>V(0,pt.y-8+len*sin(PI*t),pt.z+(front?1:-1)*(.67+5*sin(PI*t)-3.5*cos(PI*t))),7,1.75,zone,8,22,V(0,0,1))
+  };
+  if(rubber){
+   if(k==='chelsea'){
+    for(const s of [1,-1]){
+     const lower=(a,u)=>.55+.19*pow(abs(2*u-1),2.7);
+     const gore=patch(s*.92,s*2.24,lower,.987,1,11,2.35,32,17);
+     bind(t=>gore(t,0,.3),1.1,0,6,30)
     }
-    grid(8,9,(u,v)=>shell(s*(1.77+.26*u+.11*sin(v*PI)),.20+.56*v,3.2),is('retro')?8:1,8,1.06)
+    loop(true,1,28);loop(false,1,32)
+   }else{
+    // Colour boundaries in the neoprene are evaluated on the skin in
+    // material coordinates. No second sheet lies on the same surface.
+    loop(false,0,32);
+    bind(t=>shell(t*TAU,.953,3.25),1.56,1,6,N);
+    patch(0,TAU,.823,.975,0,8,2.8,N,6,false,.82);
+    bind(t=>shell(t*TAU,.85,3.15),1.25,0,6,N)
+   }
+   return
+  }
+  if(ankle){
+   const cap=patch(-1.16,1.16,.012,(a,u)=>.02+.374*pow(sin(PI*u),.49),1,7,2.7,52,11);
+   bind(t=>cap(t,1,.3),.88,1,7,52);
+   const patchAt=(u,v)=>shell(1.796+.45*v*cos(TAU*u),.763+.122*v*sin(TAU*u),5.38);
+   grid(34,7,(u,v)=>patchAt(u,v),3,1);
+   bind(t=>patchAt(t,1),1.1,1,2,36)
+  }else if(!deck){
+   const mud=(a,u)=>.07+(quarter?.39:trail?.33:.28)*pow(sin(PI*u),.87);
+   patch(-1.39,1.39,.012,mud,quarter||k==='trail'?1:0,k==='aqua'?7:cloth,2.95,50,14,true,k==='aqua'?.55:1);
+   if(athletic)for(const s of [1,-1]){
+    const top=(a,u)=>.36+.38*pow(sin(PI*u),1.45)+.24*u;
+    patch(1.13*s,2.65*s,.016,top,k==='aqua'?1:8,k==='aqua'?7:5,2.3,34,18,3);
+    if(quarter||k==='trail'){
+     const q=patch(s*1.26,s*2.22,(a,u)=>.1+.38*u,(a,u)=>.38+.38*u,quarter?8:0,5,4.85,26,8,true);
+     bind(t=>q(t,0),.8,quarter?1:0,5,28)
+    }else{
+     for(let i=0;i<3;i++)bind(t=>shell(s*(1.38+.24*i+.2*t),.25+.27*t,5),1.95,2,7,11)
+    }
    }
   }
-  if(boot||zipper||trail||is('retro')){
-   const y=shell(PI,1).y;
-   tape(t=>V(0,y-32+51*sin(t*PI*.78),-53-13*sin(t*PI)+6*t),8,2,1,8,15,V(0,0,-1));
-   if(boot)tape(t=>V(0,shell(0,1).y-27+45*sin(t*PI*.82),35+13*sin(t*PI)-7*t),7,1.7,0,8,14,V(0,0,1))
+  if(!deck){
+   const top=(a,u)=>.32+(ankle?.22:.54)*pow(sin(PI*u),.88);
+   patch(2.16,TAU-2.16,.022,top,k==='trail'?1:0,cloth,3.46,38,18,true,.91);
+   if(ankle||k==='canvas')patch(PI-.176,PI+.176,.018,.986,0,cloth,4.65,9,20,true);
+   if(trail)loop(false,1,26)
   }
-  if(zipper){
-   const zip=t=>shell(1.9,.18+.84*t,3.3);
-   tape(zip,5,1.7,4,1,18,V(1,0,0));
-   if(!far)for(let j=0;j<29;j++)bind(t=>zip(j/29).add(V(1,0,6*t-3)),.85,5,1,2);
-   bind(t=>zip(.965).add(V(4+2*sin(t*TAU),-10+10*cos(t*TAU),3*sin(t*TAU))),1.7,1,6,14)
+  // Lace channel, tongue roll, two independently curved eyestays.
+  const base=ankle?.409:deck?.693:quarter?.51:.49;
+  const channel=k==='aqua'?.35:deck?.392:quarter?.49:.41;
+  const tongue=patch(-channel-.11,channel+.11,base-.044,.999,deck||quarter?1:0,cloth,2.58,24,24,false,.86);
+  tape(t=>tongue(t,1,1.5).add(V(0,3.2,0)),athletic?5:3,athletic?4:2.6,deck||quarter?1:0,cloth,23,V(0,0,1));
+  const notch=ankle?.982:.974;
+  function lace(s,f,r=0,d=0){
+   const a=s*(channel+.111+.036*sin(PI*f))+r;
+   return shell(a,mix(base,notch,f),6+d)
   }
-  if(slip||deck){
-   const edge=t=>shell((2*t-1)*1.22,.46+.37*abs(t*2-1),2);
-   bind(edge,slip?1.9:2.55,1,slip?3:1,46);
-   seam(t=>shell((2*t-1)*1.22,.39+.37*abs(t*2-1),2.3),42);
-   if(slip)for(const s of [-1,1])grid(6,7,(u,v)=>shell(s*(.98+.28*u*v),.62+v*.37,2.3),1,8)
-  }
-  if(boot||zipper||slip)return;
-  if(trail||is('retro')){
-   grid(8,22,(u,v)=>shell((v-.5)*1.90,.03+(.25+.1*abs(2*v-1))*u,1.45),is('trail')?1:0,5,.81);
-   seam(t=>shell((t-.5)*1.90,.265+.1*abs(2*t-1),2.15),22,3)
-  }
-  if(is('high')){
-   grid(9,22,(u,v)=>shell((v-.5)*1.31,.02+.37*u,1.4),1,11);
-   bind(t=>shell((t-.5)*1.31,.39,1.7),1.75,1,11);
-   const disc=(u,v)=>shell(1.97+u*.28*cos(TAU*v),.762+u*.09*sin(TAU*v),3.1);
-   grid(4,22,disc,1,2);bind(t=>disc(1,t),1.1,3,2,22)
-  }
-  if(deck)for(const s of [-1,1]){
-   bind(t=>shell(s*(1.05+2.08*t),.76+.025*sin(t*TAU*3),3),2.25,1,1,38);
-   for(const a of [1.36,2.11,2.68])bind(t=>shell(s*(a+.064*cos(t*TAU)),.76+.084*sin(t*TAU),3),1.48,5,1,12)
-  }
-  laces()
- }
- function laces(){
-  const rows=deck?3:high?8:is('retro')?6:5;
-  function tongue(x,t,lift=0){
-   return shell(x*(.46+.15*t),mix(deck?.78:.565,1.026,t),3+lift+3*(1-x*x))
-  }
-  grid(15,12,(u,v)=>tongue(v*2-1,u),deck?0:trail?1:0,cloth,.87);
+  const count=ankle?8:deck?3:k==='aqua'?5:6;
   for(const s of [-1,1]){
-   grid(14,4,(u,v)=>tongue(s*(.72+.43*v),u,3),deck?1:0,cloth);
-   seam(t=>tongue(s*1.109,t,4),17)
-  }
-  const eye=(s,i,d=0)=>tongue(s*.84,(i+.58)/(rows+.2),d);
-  const thread=deck?1:is('aqua')?4:3;
-  for(let i=0;i<rows;i++)for(const s of [-1,1]){
-   if(!far)bind(t=>tongue(s*(.85+.10*cos(t*TAU)),(i+.58+.19*sin(t*TAU))/(rows+.2),4.4),1.25,5,1,11);
-   if(i===rows-1&&s===-1)continue;
-   const start=eye(s,i,5),end=eye(-s,min(rows-1,i+1),5);
-   const path=t=>{
-    const q=tongue(s*(1-2*t)*.84,(i+.58+(i===rows-1?0:t))/(rows+.2),5+(s>0?4:2)*sin(PI*t));
-    return q.lerp(start.clone().lerp(end,t),.29)
-   };
-   tape(path,deck?1.65:2.8,1.45,thread,deck?1:2,far?5:11,V(0,.73,.66))
-  }
-  if(!far)for(const s of [-1,1]){
-   const anchor=eye(0,rows-1,9);
-   bind(t=>anchor.clone().add(V(s*28*sin(t*PI),6*sin(t*TAU),7*sin(t*TAU)+6*sin(PI*t))),1.82,thread,2,21);
-   bind(t=>anchor.clone().add(V(s*21*t,4*sin(t*PI)-9*t,19*t)),1.57,thread,2,11)
-  }
- }
- // Camber sampled along the instep. A ribbon has a lined inner face,
- // turned edges and its own stitch rows. Width follows the forefoot.
- function arch(u,z,r=0){
-  const a=PI*u,b=max(0,sin(a)),w=(female?39:41)+6.9*S(z,43,94);
-  const h=(female?85:89)-.394*(z-40);
-  return V(2.2-(w+5*b+r)*cos(a),16+pow(b,.64)*(h-16+r+3*cos(a)),z)
- }
- function strap(z,w,buckle=false,slide=false){
-  const at=(u,v,r)=>arch(u,z+w*(2*v-1)-5*sin(PI*u),r);
-  const sz=slide?6:4;
-  grid(steps,9,(u,v)=>at(u,v,sz+(slide?2*sin(v*PI):0)),0,cloth);
-  grid(steps,3,(u,v)=>at(u,v,0),0,cloth,.61,true);
-  for(const e of [0,1]){
-   grid(steps,2,(u,v)=>at(u,e,v*sz),0,cloth,.75);
-   bind(t=>at(t,e,sz*.76),1.45,slide?1:0);
-   if(!slide)seam(t=>at(t,e?.90:.10,sz+.54),26,k==='sport'?1:3)
-  }
-  if(slide){
-   for(let i=-1;i<=1;i++)bind(t=>at(.26+t*.48,.5+.10*i+.052*sin(TAU*t),8),1.35,1,7,20);
-   for(let i=0;i<5;i++)bind(t=>at(.79+.033*i,.18+.64*t,6.1),.74,0,7,8)
-  }
-  if(buckle){
-   for(const e of [0,1]){
-    bind(t=>at(.61+.15*e,-.04+1.08*t,7),2.1,1,1,12);
-    bind(t=>at(.61+.15*t,e?1.04:-.04,7),2.1,1,1,8)
+   const tab=patch(s*(channel-.044),s*(channel+.34),base-.028,notch,deck||quarter?1:k==='trail'?8:0,cloth,5,12,22,true);
+   seam(t=>tab(.9,t,.38),.66,3,23);
+   for(let i=0;i<count;i++){
+    const f=.028+.886*i/(count-1);
+    const ring=(u,v)=>lace(s,f+.049*v*sin(u*TAU),.076*v*cos(u*TAU),.7);
+    if(!far)grid(12,1,(u,v)=>ring(u,v),4,0);
+    bind(t=>ring(t,1),1.15,deck?5:10,1,14)
    }
-   bind(t=>at(.61+.11*t,.5,7.9),1.7,1,1,6);
-   if(!far)for(let i=0;i<3;i++)bind(t=>at(.41+i*.062+.007*cos(t*TAU),.5+.046*sin(t*TAU),4.2),.96,4,1,8)
   }
- }
- function openUpper(){
-  if(is('thong')){
-   const x=female?-17.6:-19.4;
-   const post=t=>V(x-.3*t,16+45*t,142-t);
-   bind(post,2.22,0,1,6);
-   for(const s of [-1,1]){
-    const path=t=>V(mix(x-.3,s*41+2,t)+s*12*sin(PI*t),61+(female?17:21)*sin(PI*t)**1.38-46*t**5,141-104*t);
-    tape(path,8.7,3.4,0,1,steps,V(0,1,.2));
-    for(const d of [-1,1])seam(t=>path(t).add(V(6.45*d,3.1,d*s*3)),21,1)
-   }
-   bind(t=>post(1).add(V(4*cos(TAU*t),3,4*sin(TAU*t))),1.55,1,1,14)
-  }else if(is('slide'))strap(83,32,false,true);
-  else if(is('cork')){strap(119,17,true);strap(60,18,true)}
-  else if(is('sport')){
-   strap(112,14,true);strap(51,13);
-   for(const s of [-1,1]){
-    const vel=t=>V(s*(35+4*sin(PI*t)),21+t*47,-19+51*t);
-    tape(vel,10,2.6,1,8,13,V(s,0,0))
-   }
-   tape(t=>V(37*cos(PI*t),62-9*sin(PI*t),30-88*sin(PI*t)),3,12,0,8,28);
-   tape(t=>V(0,91-16*t,36+62*t),6,2,1,8,10)
+  const laceColor=k==='aqua'||deck?1:3;
+  for(let i=0;i<count-1;i++)for(const s of [-1,1]){
+   const f=.028+.886*i/(count-1);
+   const a=lace(s,f,0,1),b=lace(-s,f+.886/(count-1),0,1);
+   tape(t=>{
+    const p=a.clone().lerp(b,t),face=shell((1-2*t)*s*(channel+.11),mix(base,notch,f+t*.886/(count-1)),6.8);
+    const bend=sin(t*PI)*(s>0?3.8:1.3);
+    return p.lerp(face,.96).add(V(0,bend,ankle&&i>=3?bend:1.5))
+   },deck?1.82:k==='aqua'?1.81:quarter?4.05:3.34,deck?1.4:1.45,laceColor,deck?1:2,15,V(0,1,ankle&&i>=3?3:.6),deck?1.57:1)
+  }
+  if(k==='aqua'){
+   const p=shell(0,.894,11);
+   tape(t=>p.clone().add(V(8*cos(t*TAU),5*sin(t*TAU),4*sin(t*TAU))),3,3,2,7,22)
   }else{
-   // Diagonal interlacing follows the vamp. Separate quarter straps
-   // cross above the lining, with openings along both sides.
-   const at=(u,z,d)=>arch(u,z,d+2.2*sin((z-50)*.33)*cos(u*PI*11));
-   for(let i=0;i<11;i++){
-    const surf=(u,v)=>at(u,46+9.4*i+v*7.9-9*sin(PI*u),4.3);
-    grid(steps,3,surf,0,1,i%2?.86:1);
-    for(const e of [0,1])bind(t=>surf(t,e),1.05,0,1)
+   const p=shell(0,.904,14);
+   for(const s of [-1,1]){
+    const path=t=>p.clone().add(V(31*s*sin(PI*t),4*sin(t*TAU)+4*sin(t*PI),9*sin(t*TAU)+3*sin(PI*t)));
+    tape(path,deck?1.54:2.41,1.26,laceColor,2,30,V(0,1,0),deck?1.65:.96);
+    bind(t=>p.clone().add(V(20*s*t,4*sin(PI*t)-8*t,23*t)),1.4,laceColor,2,16)
    }
-   for(let i=-4;i<=4;i++)grid(17,3,(u,v)=>at(.5+i*.084+.063*(v-.5)+.045*sin(PI*u),45+98*u,5.1+3*sin(u*10*PI+i*PI)),i%3?0:1,1);
-   grid(9,26,(u,v)=>shell((v-.5)*1.69,u*.48,3),0,1);
-   grid(10,23,(u,v)=>shell(PI+(v-.5)*2.52,.01+.96*u),0,1);
-   bind(t=>shell(PI+(t-.5)*2.52,.97),2,1);
-   for(const s of [-1,1])for(let i=0;i<3;i++)tape(t=>V(s*(42+3*sin(PI*t)),32+i*15+9*t,-26+82*t),5.5,1.94,i===1?1:0,1,13,V(s,0,0))
   }
  }
  for(side=0;side<2;side++){
@@ -283,15 +418,27 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
    // thong fits through that gap before either toe is flexed.
    const mid=female?-17.6:-19.4;
    if(k==='thong'){
-    const offset=x-mid;
-    x+=Math.sign(offset)*4.15*S(z,129,138)*(1-S(abs(offset),5,18))
+    const offset=x-mid-2.55*S(z,139,149);
+    x+=Math.sign(offset)*4.85*S(z,129,138)*(1-S(abs(offset),5,18))
    }
-   if(k==='braid'){z-=12*S(z,103,173);y-=6*S(z,98,144)*S(y,22,44)}
-   // Feather the arch into the fitted ankle inside the retained calf.
-   const join=S(y,64,102);x*=1-.31*join;z*=1-.26*join;
-   if(k==='thong')y-=2.6*S(z,80,120)*S(y,23,50);
-   x*=1-.062*S(z,57,89)*(1-S(z,116,133));
-   y=max(y,18.9+lift(z));
+   if(k==='braid')z-=14*S(z,103,173);
+   const join=S(y,54,104);x*=1-.44*join;z*=1-.39*join;
+   if(braid||k==='sport'){const heel=1-S(z,-25,4);x*=1-.13*heel;z+=7.1*heel}
+   const base=deckY(z);
+   const scale=1-.42*S(z,34,110);
+   y=mix(base+max(0,y-19)*scale,y,join);
+   if(k==='thong'){x*=1-.12*S(z,34,54)*(1-S(z,88,110));y-=3*S(z,77,123)*S(y,20,39);y-=7*S(z,42,78)*(1-S(z,95,125))*S(y,42,62)}
+   x*=1-.064*S(z,57,89)*(1-S(z,116,133));
+
+   if(k!=='thong'){
+    // Bound the loaded foot by the same inner arch as the straps. Keep
+    // the sole planted, easing the limit away from the throat and toes.
+    const t=S(z,8,30)*(1-S(z,braid?145:139,braid?167:154));
+    const r=39.5+8*S(z,36,100),f=x/r;
+    x=mix(x,min(.965,max(-.965,f))*r,t);
+    const cap=base+(footTop(z)-base-2.55)*pow(max(.01,1-(x/r)**2),.32);
+    y=mix(y,min(y,cap),t);
+   }
    vertex(V(x,y,z),6,0,.94)
   }
   for(const i of foot.ix)faces.push(start+i)
@@ -301,16 +448,59 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
  g.setIndex(faces);g.computeVertexNormals();
  return {g,item34:p,points,users:0}
 }
+// One shareable tile atlas. RG encodes micro normals, B occlusion and
+// A surface roughness. Dye is evaluated independently of material relief.
+let atlas;
+function materials119(){
+ if(atlas)return atlas;
+ const N=128,L=N*4,rgba=new Uint8Array(L*L*4),h=new Float32Array(N*N);
+ let seed=748123;
+ const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296-.5);
+ const at=(x,y)=>h[(y&127)*N+(x&127)],pack=n=>Math.round(255*clamp(n));
+ const rough=[.76,.51,.87,.93,.86,.96,.73,.79,.9,.9,.95,.82];
+ for(let m=0;m<12;m++){
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+   const a=x*TAU/N,b=y*TAU/N,f=noise(),twist=sin(7*b+1.5*sin(4*a)),mesh=cos(9*a)*cos(8*b);
+   let z=0;
+   switch(m){
+    case 1:z=.27*f+.095*cos(8*a+sin(11*b))+.064*twist;break;
+    case 2:z=.23*sin(19*a)*sin(18*b)+.13*f+.11*cos(36*b);break;
+    case 3:z=.35*sin(9*a+1.8*sin(6*b))+.21*cos(6*b)+.34*f;break;
+    case 4:z=-.84*S(mesh,.3,.72)+.18*f+.18*cos(32*a);break;
+    case 5:z=.61*f+.09*sin(5*a+1.5*cos(b*3))+.055*twist;break;
+    case 6:z=.17*f+.09*sin(22*a)*sin(22*b);break;
+    case 7:z=.11*f+.044*twist;break;
+    case 8:z=.24*cos(17*b)+.14*sin(21*a+cos(b*17))+.22*f;break;
+    case 9:z=-.4*S(cos(7*a+2*abs(sin(b))),.22,.45);break;
+    case 10:z=.73*f+.32*sin(11*a+sin(8*b))*cos(9*b)-.59*S(mesh,.64,.95);break;
+    case 11:z=.39*sin(16*a)+.19*f;break
+   }
+   h[y*N+x]=z
+  }
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+   const i=4*((Math.floor(m/4)*N+y)*L+(m%4)*N+x),z=at(x,y);
+   rgba[i]=pack(.5+.39*(at(x-1,y)-at(x+1,y)));
+   rgba[i+1]=pack(.5+.39*(at(x,y-1)-at(x,y+1)));
+   rgba[i+2]=pack(.84+z*(m===10?.86:m===4?.72:.46));
+   rgba[i+3]=pack(rough[m]+z*.14)
+  }
+ }
+ atlas=new T.DataTexture(rgba,L,L);
+ atlas.magFilter=T.LinearFilter;atlas.minFilter=T.LinearMipmapLinearFilter;
+ atlas.generateMipmaps=true;atlas.needsUpdate=true;
+ return atlas
+}
 const pigment=(v,d)=>new T.Color(/^#[0-9a-f]{6}$/i.test(v)?v:d);
 export function pair115(data,row,pose=''){
  const p=data.item34;
  const mat=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.79});
  const u=mat.uniforms={
-  upper115:{value:pigment(row.color,p.color)},edge115:{value:pigment(row.trim115,p.trim115)},
+  textile119:{value:materials119()},upper115:{value:pigment(row.color,p.color)},edge115:{value:pigment(row.trim115,p.trim115)},
   sole115:{value:pigment(row.sole115,p.sole115)},accent:{value:V(.87,.68,.5)},
   bones:{value:new Float32Array(336)},time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)}
  };
  if(pose){mat.defines.FLEX=1;mat.defaultAttributeValues={motion516:[0,0,0,0]}}
+ if(p.last115==='reef')mat.defines.DIVE119=1;
  if(p.last115==='spiral')mat.defines.TIEDYE115=1;
  if(p.last115==='slide')mat.defines.WAVE115=1;
  mat.customProgramCacheKey=()=>pose?'coast115-fit':'coast115-show';
@@ -320,7 +510,7 @@ export function pair115(data,row,pose=''){
    attribute vec4 zone115;
    varying vec3 place115,info115;varying float right115;
   `+shader.vertexShader.replace('#include <beginnormal_vertex>',`
-    place115=vec3(abs(zone115.w)-64.,position.y*1000.,position.z*1000.);
+    place115=vec3(abs(zone115.w)-96.,position.y*1000.,position.z*1000.);
     info115=zone115.xyz;right115=sign(zone115.w);
     #ifndef FLEX
      place115.z-=right115*15.;
@@ -330,47 +520,78 @@ export function pair115(data,row,pose=''){
   shader.fragmentShader=`
    uniform vec3 upper115,edge115,sole115,accent;
    varying vec3 place115,info115;varying float right115;
-   float grain115(vec2 v){
-    vec3 h=fract(v.xyx*vec3(.1031,.1030,.0973));h+=dot(h,h.yzx+33.33);
-    return fract((h.x+h.y)*h.z);
-   }
+   uniform sampler2D textile119;
   `+shader.fragmentShader.replace('#include <color_fragment>',`
     int zone=int(info115.x+.5),fabric=int(info115.y+.5);
     vec3 a=place115;
-    vec3 tint=zone==0?upper115:zone==1?edge115:zone==2?sole115:zone==3?vec3(.98,.903,.72):
-      zone==4?vec3(.035,.029,.026):zone==5?vec3(.81,.63,.407):
-      zone==6?sRGBTransferEOTF(vec4(accent,1.)).rgb:zone==7?sole115*.15:vec3(.86,.75,.53);
+    vec3 tint=zone==0?upper115:zone==1?edge115:zone==2?sole115:zone==3?vec3(.97,.91,.784):
+      zone==4?vec3(.027,.021,.017):zone==5?vec3(.56,.29,.104):
+      zone==6?sRGBTransferEOTF(vec4(accent,1.)).rgb:zone==7?sole115*.202:
+      zone==9?vec3(.29,.135,.046):zone==10?vec3(.71,.694,.64):vec3(.654,.482,.315);
     #ifdef WAVE115
-     if(right115<0. && zone==0)tint=edge115;
-     if(right115<0. && zone==2)tint=mix(edge115,sole115,.08);
-     if(right115<0. && zone==1)tint=upper115;
+     if(right115>0. && zone==0)tint=edge115;
+     if(right115>0. && zone==2)tint=mix(edge115,sole115,.045);
+     if(right115>0. && zone==1)tint=upper115;
     #endif
-    vec2 st=vec2(a.x+.89*a.z,a.y+.19*a.z-.2*a.x);
-    float scale=max(fwidth(st.x),fwidth(st.y));
-    float near115=1.-smoothstep(.38,1.9,scale);
-    float noise115=grain115(floor(st*2.))-.5;
-    float relief=0.;
-    if(fabric==1||fabric==5||fabric==6)relief=noise115*(fabric==5?.35:.16);
-    if(fabric==2||fabric==8)relief=.14*sin(st.x*6.3)*cos(st.y*5.5)+noise115*.18;
-    if(fabric==3)relief=.23*sin(st.y*3.4+sin(st.x*1.8))+.1*cos(st.x*3.4)+noise115*.29;
-    if(fabric==4)relief=-.61*smoothstep(.22,.86,cos(2.2*st.x)*cos(2.77*st.y));
-    if(fabric==10)relief=.46*noise115+.22*(grain115(floor(st*.65))-.5);
-    if(fabric==9)relief=-.5*smoothstep(.48,.75,cos(a.z*1.07+.25*abs(a.x)));
-    #ifdef TIEDYE115
-     if(zone==0){
-      vec2 q=(a.xz+vec2(3.,-116.))*.032;q.x+=sign(a.x)*max(0.,55.-a.y)*.023;
-      float r=length(q),theta=atan(q.y,q.x);
-      float spin=theta*2.+r*3.9+.21*sin(16.*r+3.*theta)+.11*sin(a.x*.87+a.z*.51)+.29*noise115*near115;
-      float ridge=pow(abs(cos(spin*1.5)),5.);
-      vec3 dye=mix(tint,edge115,.5-.5*cos(spin));
-      dye=mix(dye,vec3(1.,.69,.16),.75*pow(.5+.5*sin(spin),4.));
-      tint=mix(dye,vec3(1.,.965,.91),.1+.78*ridge);
+    #ifdef DIVE119
+     if(zone==0 && fabric==6){
+      float y=a.y,z=a.z;
+      float panel=abs(z-(98.-.91*y+15.*smoothstep(83.,118.,y)));
+      float stripe=(1.-smoothstep(8.,9.3,panel))*smoothstep(17.,24.,y)*(1.-smoothstep(112.,118.,y));
+      float flare=abs(y-(24.+.125*(z-73.)));
+      stripe=max(stripe,(1.-smoothstep(4.,5.,flare))*smoothstep(65.,79.,z)*(1.-smoothstep(89.,131.,z)));
+      stripe=max(stripe,smoothstep(129.,132.,y)*(1.-smoothstep(135.,137.,y)));
+      stripe=max(stripe,.74*smoothstep(6.,16.,y)*(1.-smoothstep(44.,52.,y))*(1.-smoothstep(3.,5.,abs(y*.77+z+4.))));
+      stripe*=smoothstep(19.,33.,abs(a.x));
+      float toeWrap=smoothstep(136.,139.,z+max(0.,43.-y)*.86);
+      float heelWrap=1.-smoothstep(-44.,-42.,z-.38*(67.-y));
+      float cuff=smoothstep(94.,98.,y);
+      float rand=clamp(max(toeWrap,heelWrap*(1.-cuff)),0.,1.);
+      tint=mix(tint,sole115*1.90,rand);
+      tint=mix(tint,edge115,stripe);
+      if(rand>.55)fabric=7;
+      float line=abs(z+max(0.,43.-y)*.86-134.);
+      tint*=.78+.22*smoothstep(.3,1.4,line);
      }
     #endif
-    diffuseColor.rgb=tint*info115.z*(1.+near115*relief);
+    // Millimetre projections are locked to bind space (including heels).
+    vec2 uv119=vec2(a.z+.36*a.x+.17*a.y,a.y+.55*a.x-.13*a.z);
+    if(fabric==11)uv119=vec2(a.z,a.y);
+    if(fabric==3)uv119=vec2(a.z+.61*a.x,a.y+.07*a.x);
+    float pitch119=fabric==11?31.:fabric==4?26.:fabric==10?32.:fabric==3?29.:fabric==2?19.:22.;
+    vec2 t119=uv119/pitch119;
+    vec2 cell=vec2(float(fabric%4),float(fabric/4));
+    vec2 dx119=dFdx(t119),dy119=dFdy(t119);
+    vec4 micro=textureGrad(textile119,(cell+.027+.946*fract(t119))*.25,dx119*.237,dy119*.237);
+    float detail119=1.-smoothstep(.048,.19,max(length(dx119),length(dy119)));
+    micro=mix(vec4(.5,.5,.84,.83),micro,detail119);
+    #ifdef TIEDYE115
+     if(zone==0){
+      vec2 q=vec2(a.x+.54*a.y-24.,a.z-119.)*.034;
+      float r=length(q);
+      float theta=atan(q.y,q.x)+r*.83;
+      float wash=.26*sin(q.x*4.+sin(q.y*7.))+.21*cos(q.y*6.+sin(q.x*5.))+.17*sin(a.z*.81+a.x*.52);
+      float s=theta*3.+wash+.49*sin(5.*theta+wash)+.64*cos(3.6*r);
+      vec3 pigment=mix(upper115,edge115,.5+.48*sin(s));
+      pigment=mix(pigment,vec3(.984,.766,.313),.69*pow(.5+.5*cos(s),2.));
+      pigment=mix(pigment,vec3(.556,.463,.848),.5*pow(.5-.5*cos(s),3.));
+      tint=mix(pigment,vec3(1.,.936,.81),.16+.43*pow(.5+.5*cos(s*2.+wash),2.));
+     }
+    #endif
+    float occlusion=micro.b/.843;
+    if(zone==6)occlusion*=.84+.16*smoothstep(21.,66.,a.y);
+    diffuseColor.rgb=tint*(info115.z*occlusion);
   `).replace('#include <roughnessmap_fragment>',`
-    float roughnessFactor=zone==5?.28:fabric==1?.51:fabric==7?.68:fabric==5?.95:.83;
-  `).replace('#include <metalnessmap_fragment>','float metalnessFactor=zone==5?.76:0.;')
+    float roughnessFactor=zone==5||zone==10?.34:micro.a;
+  `).replace('#include <metalnessmap_fragment>','float metalnessFactor=zone==5||zone==10?.62:0.;')
+    .replace('#include <normal_fragment_maps>',`
+     vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);
+     vec3 B1=cross(dp2,normal),B2=cross(normal,dp1);
+     vec3 U=B1*dx119.x+B2*dy119.x,V=B1*dx119.y+B2*dy119.y;
+     float inv=inversesqrt(max(1e-20,max(dot(U,U),dot(V,V))));
+     normal=normalize(normal+.68*inv*(U*(micro.r-.5)+V*(micro.g-.5)));
+    `)
+
  };
  const mesh=new T.Mesh(data.g,mat);mesh.name=p.sku;mesh.userData.item34={...p,...row};
  mesh.frustumCulled=!pose;return mesh

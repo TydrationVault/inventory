@@ -1,21 +1,21 @@
 // Immutable SKU and factory palette. A paid copy is still keyed by its
 // original primary dye, independent of subsequent free color changes.
 const designs=[
- ['tidethong','Tideline Leather Flip-Flops',1200,'thong','8f4b29','ebbe86','b57c4d','leather'],
- ['coastlow','Coastal Canvas Skate Lows',1800,'canvas','e6ab39','fff4de','f2ead4','canvas'],
- ['waveeva','Breaker Wave EVA Slides',1400,'slide','35d4c5','ff806c','45dfcc','eva'],
- ['reefzip','Reef Breaker Water Booties',2200,'reef','222e3d','10c6de','19212b','neoprene'],
- ['corkduo','Coastline Cork Two-Strap Sandals',2100,'cork','93512d','dcab61','c89861','leather'],
- ['pierdeck','Pier-Side Two-Tone Boat Shoes',2500,'deck','263c53','ad6a39','f0e5cf','leather'],
- ['walkhigh','Boardwalk High-Top Skates',2400,'high','e57969','f9efdb','f3e8d5','canvas'],
- ['dunejute','Dune Grass Woven Espadrilles',1600,'jute','dec697','f2e2c3','ba8b54','jute'],
- ['amphimesh','Amphibious Mesh Water Shoes',1950,'aqua','687885','ff7934','374555','mesh'],
- ['cabanabraid','Cabana Woven Huaraches',2300,'braid','ab5c30','df9551','aa6b3c','leather'],
- ['ripstrap','Ripcurrent Sport Sandals',1850,'sport','606c3f','252e28','3c4233','webbing'],
- ['sandtrail','Sandbar Suede Trail Runners',2800,'trail','66a79f','d28357','e2cba6','suede'],
- ['tidalspiral','Tidal Tie-Dye Espadrille Slip-ons',1750,'spiral','f19aac','76c8f1','dab67f','canvas'],
- ['breakboot','Breakwater Neoprene Chelsea Boots',2600,'chelsea','223853','13243b','1a222f','neoprene'],
- ['retrosuede','Retro 90s Suede Skate Lows',2200,'retro','bb7f42','45735a','ac6d35','suede']
+ ['tidethong','Tideline Leather Flip-Flops',1200,'thong','64361e','b98057','b78359','leather'],
+ ['coastlow','Coastal Canvas Skate Lows',1800,'canvas','c9953d','fbf5e9','f0e9d7','canvas'],
+ ['waveeva','Breaker Wave EVA Slides',1400,'slide','60c9c7','ef8676','58c8c2','eva'],
+ ['reefzip','Reef Breaker Water Booties',2200,'reef','23272d','24afc0','1c2025','neoprene'],
+ ['corkduo','Coastline Cork Two-Strap Sandals',2100,'cork','875033','c28f53','b98959','leather'],
+ ['pierdeck','Pier-Side Two-Tone Boat Shoes',2500,'deck','374a60','915637','f5efde','leather'],
+ ['walkhigh','Boardwalk High-Top Skates',2400,'high','cc726c','fdf6e7','f8f2e4','canvas'],
+ ['dunejute','Dune Grass Woven Espadrilles',1600,'jute','d5bd97','efdfbe','b79567','jute'],
+ ['amphimesh','Amphibious Mesh Water Shoes',1950,'aqua','818d92','e4783d','424b52','mesh'],
+ ['cabanabraid','Cabana Woven Huaraches',2300,'braid','955530','c38653','945932','leather'],
+ ['ripstrap','Ripcurrent Sport Sandals',1850,'sport','666e51','24291f','414437','webbing'],
+ ['sandtrail','Sandbar Suede Trail Runners',2800,'trail','7a998a','b06c4b','e6d6b9','suede'],
+ ['tidalspiral','Tidal Tie-Dye Espadrille Slip-ons',1750,'spiral','e6a2ac','85d4db','bf996a','canvas'],
+ ['breakboot','Breakwater Neoprene Chelsea Boots',2600,'chelsea','28394e','17253a','1e2939','neoprene'],
+ ['retrosuede','Retro 90s Suede Skate Lows',2200,'retro','b78047','365743','ad6e37','suede']
 ];
 export const coast115=designs.map(([sku,name,price,last115,upper,trim,sole,fabric34],i)=>{
  const open115=['thong','slide','braid','cork','sport'].includes(last115);
