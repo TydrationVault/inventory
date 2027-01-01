@@ -124,6 +124,7 @@ export function hangLights(kit){
   const b=kit.build('Shore Street • G40 '+index);b.caster(false);
   frame(b,rows.flat());
   garland(b,rows.map(q=>q[1]),index?58:84);
+  garland(b,index?rows.at(-1):rows[0],3);
   const front=rows.map(q=>q[0]);
   if(index)garland(b,[entryHooks[1],...front],64);
   else{
@@ -142,12 +143,9 @@ export function hangLights(kit){
  const right=rim.slice(0,rim.length/2),left=rim.slice(rim.length/2).reverse();
  for(const side of [0,1]){
   garland(pier,[entryHooks,...pierStrings,gate].map(q=>q[side]),38);
-  garland(plaza,[gate,...gameStrings].map(q=>q[side]),side?26:28)
+  const edge=gameStrings[side];
+  garland(plaza,[gate[side],...edge],side?37:42);
+  garland(plaza,[edge.at(-1),...(side?right:left)],18)
  }
- const last=gameStrings.at(-1);
- garland(plaza,[last[1],...right],16);
- // The two short runs on the west never cross the open Vault frame.
- garland(plaza,[last[0],...left.slice(0,2)],6);
- garland(plaza,left.slice(2),4);
  finish(pier,kit);finish(plaza,kit)
 }

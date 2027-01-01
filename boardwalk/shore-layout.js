@@ -1,3 +1,4 @@
+import {palms as tikiPalms} from './tiki-layout140.js';
 // One regulation-shaped court with expanded run-up space for 4v4.
 import {footprint} from './placement.js';
 import {beachAxis} from './garage-layout.js';
@@ -20,7 +21,7 @@ export const dunePalms=[
  [-246,17.3,1.2,.95],[-254.4,30,.2,1.02],[-232,9,-.48,.84],
  [-250,67,.62,1.11],[-253.1,65.5,-1.25,.92],[-232,80.9,-.6,.8],
  [-154,30,.77,1.14],[-158,28.5,2.1,.96],
- [12,10,-.64,1.04],[32,10,2.5,1.04],
+ [12,10,-.64,1.04],[32,10,2.5,1.04],...tikiPalms.map(([x,z,a,k])=>[22+x,11+z,a,k]),
  [9.12,23,.75,1],[34.88,23,2.39,1],
  [9.12,39.4,1.13,1.134],[34.88,39.4,2.01,1.134],
  [56,48,.3,1.08],[74,48,2.84,1.08],

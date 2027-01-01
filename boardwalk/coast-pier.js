@@ -129,8 +129,6 @@ function stairway(b,s,pierStairs){
    b.box(mid,top/2+H,Z,L+.02,cap?.095:.068,cap?.15:.074,cap?pine:oak,0,0,roll)
   }
   for(let i=0;i<=3;i++){const f=i/3;baluster(b,s*(from+(to-from-.08)*f),top*(1-f*(to-from-.08)/(to-from)),Z)}
-  b.box(s*(to-.08),1.03,Z,.17,.028,.17,amber);
-  b.box(s*from,top+1.03,Z,.17,.028,.17,amber)
  }
 }
 
@@ -243,9 +241,10 @@ function arcade(kit){
  for(const [x,z] of arcadePiles)pile(b,x,z);
  for(const s of sides){
   const front=s>0?redemption.x:pierPlan.front;
-  b.box(s*(front-.53),pierY+.008,81,.078,.016,29.92,gold);
-  b.box(s*(front-.63),pierY+.008,81,.064,.016,29.92,navy);
-  for(const z of [67,71,75,79,83,87,91,95]){
+  const start=s>0?popDeck.start:66,mid=(96+start)/2,run=96-start-.08;
+  b.box(s*(front-.53),pierY+.008,mid,.078,.016,run,gold);
+  b.box(s*(front-.63),pierY+.008,mid,.064,.016,run,navy);
+  for(let z=95;z>start+.4;z-=4){
    b.box(s*(front-.583),pierY+.019,z,.104,.01,.29,amber);
    b.box(s*(front-.583),pierY+.019,z-.261,.104,.01,.076,gold)
   }
@@ -313,7 +312,6 @@ function roundDeck(b){
   if(i===12||i>=23&&i<27)continue;
   baluster(b,x,pierY,z,-a);span(b,x,pierY,z,X,pierY,Z);
   if(i===11||i===46)baluster(b,X,pierY,Z,-t);
-  if(i%2===0)b.box(u,pierY+.988,v,.192,.07,.18,amber,0,-(a+t)/2)
  }
  for(const q of curvedSeats)b.repeat('Laminated oak seats',q.x,q.y,q.z,-q.arc,curvedBench);
  for(const [x,y,z] of planterPositions)b.repeat('Flower barrels',x,y,z,Math.atan2(x,z-centerZ),planter);

@@ -145,8 +145,8 @@ export const haunts={
  hoops:{at:[local(north,-1.93,3.88),local(north,-1.02,4.44)],face:[[north.x,north.z]],stay:[14,20],say:'watch'}
 };
 export const beaches={
- drink:{at:[[20.24,14.96],[19.33,15.35]],face:[[22.7,12.5],[22.1,12.5]],stay:[13,17],say:'drink'},
- castle:{at:[[12.9,7.5],[13.75,6.75]],face:[[13.75,6.75],[12.9,7.5]],stay:[16,24],say:'sand'},
+ drink:{at:[[20.32,14.66],[23.68,14.66]],face:[[22,12.5]],stay:[13,17],say:'drink'},
+ castle:{at:[[40.15,8.7],[41,7.95]],face:[[41,7.95],[40.15,8.7]],stay:[16,24],say:'sand'},
  cove:{at:[[-6.5,7.5],[-5.75,6.65],[-5.21,8.09],[-6.23,8.49]],face:[[-5.75,6.65],[-6.5,7.5],[-6.23,8.49],[-5.21,8.09]],stay:[16,24],say:'sand'}
 };
 export function excursion(route,booth,i,kind,slot){
@@ -158,7 +158,15 @@ export function excursion(route,booth,i,kind,slot){
  }else if(haunts[kind])steps=[route.walk(route.length),local(booth,offset*.8,3.58),[0,spot[1]],spot];
  else{
   from=route.route.find(p=>p.z===-4.85).d;const x=spot[0]>0?36:-8;
-  steps=[route.walk(from),[x+offset*.7,-3.3],[x+offset*.7,3.4],...(spot[0]>0?[[13+offset*.4,4.1]]:[]),[spot[0]>0?13+offset*.4:-7+offset*.3,spot[0]>0?9.4:5.4+offset*.3],...(kind==="drink"?[[13.1,15.55],[18.1,15.42]]:[]),spot]
+  const lane=x+offset*.7;
+  steps=[route.walk(from),[lane,-3.3],[lane,3.4]];
+  if(kind==='drink'){
+   // Use the wooden approach, climb the front steps side by side, then
+   // fan out on the deck. The exit replays this path in reverse.
+   const apron=17.56+offset*.53,door=22+(slot? .44:-.44);
+   steps.push([lane,apron],[door,apron],[door,16.16],[door,14.66])
+  }else if(kind==='cove')steps.push([-7+offset*.3,5.4+offset*.3]);
+  steps.push(spot)
  }
  const t=trail(steps);
  // Back from an outing they wait clear of the throw line, where the walk home starts.
@@ -542,7 +550,7 @@ function society(scene,parties,speech){
 }
 export function visitors(scene,signal,contact,audio,shoreTalk){
  const speech=overheard(scene,audio),crowd=[],social={requestVault:vaultTurns()};
- const extras=visitors16(scene,signal,speech,social.requestVault);
+ const extras=visitors16(scene,signal,speech,social.requestVault,audio);
  social.share=extras.share;
  const parties=[party(scene,signal,contact,speech,crowd,social,18.94,kiosks[0],[0,1]),party(scene,signal,contact,speech,crowd,social,-19.97,kiosks[2],[2,3,4]),party(scene,signal,contact,speech,crowd,social,-4.46,kiosks[1],[5,6,7,8])];
  Object.assign(social,society(scene,parties,speech));

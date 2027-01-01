@@ -1,7 +1,7 @@
 // The room clock selects a complete outing. Slot IDs never depend on which
 // guests are visible. Consecutive outings share an endpoint, so a late join
 // needs one small timetable, never a replay of the day's pedestrian traffic.
-import {wheelStand,itemWheelStand,vaultCenter} from './layout.js?v=0728212e06';
+import {kiosks,redemption,market149,wheelStand,itemWheelStand,vaultCenter} from './layout.js?v=0728212e06';
 export function ticket130(id,cycle){
  let state=(Math.imul(id+1,0x9e3779b1)^Math.imul(cycle,0x85ebca6b))>>>0;
  return ()=>{
@@ -33,11 +33,11 @@ const stops={
  tech:[-59,-15.66,3.14,"shop"],
  pier:[-0.8,24.3,1.6],
  view:[0.86,51.3,1.6],
- rings:[-1.11,67.55,-1.6,"watch"],
- prizes:[1.1,71.4,1.55,"shop"],
- cans:[-0.82,77,-1.57,"watch"],
- hoops:[-1.11,83.4,-1.4,"watch"],
- market:[2.4800000000000004,83.38,1.6,"shop"],
+ rings:[-1.11,kiosks[0].z,-1.57,"watch"],
+ prizes:[1.1,redemption.z+2.25,1.57,"shop"],
+ cans:[-.82,kiosks[1].z,-1.57,"watch"],
+ hoops:[-1.11,kiosks[2].z,-1.57,"watch"],
+ market:[2.48,market149.z+1.46,1.57,"shop"],
  neck:[0.11,97.42,-1],
  wheel:[6.398158588604603,106.02193575034634,1.6,"wheel"],
  item:[5.7781585886046045,113.05193575034635,1.6,"wheel"],
@@ -56,12 +56,12 @@ const stops={
  boats:[-51.5,72.35,0,"dock"],
  ferry:[-33.1,91.4,0,"dock"],
  dock:[-58.9,51.5,-1.2,"dock"],
- castle:[12.9,7.5,-1.6,"sand"],
- tiki:[21.28,15.82,3.14,"drink"],
+ castle:[39.55,10.7,-1.6,"sand"],
+ tiki:[20.32,14.66,2.48,"drink"],
  school:[36.52,17.83,3.14,"surf"],
  coast:[42.33,33.01,1.5,"surf"],
  surf:[39.62,43.43,0,"surf"],
- spray:[13.5,16.5,-1.6],
+ spray:[13.5,17.56,-1.6],
  sun:[9.15,32.5,1.6],
  water:[27.64,56.9,0],
  tide:[61.27,57.57,0],
@@ -92,9 +92,9 @@ const links=[
  ["view","rings"],
  ["rings","prizes"],
  ["prizes","cans"],
- ["cans","hoops"],
- ["hoops","market"],
- ["market","neck"],
+ ["cans","market"],
+ ["market","hoops"],
+ ["hoops","neck"],
  ["neck","wheel"],
  ["wheel","item"],
  ["item","hub"],
@@ -120,15 +120,15 @@ const links=[
  ["ferry","marina",[-42.8,91.4]],
  ["picnic","build",[-55,-3.8]],
  ["east","castle",[36,-3.8],[36,4.1]],
- ["castle","tiki",[19,17.56]],
- ["tiki","school"],
+ ["castle","school",[36,10.7]],
  ["school","coast"],
  ["coast","surf"],
  ["surf","board"],
  ["board","sun"],
  ["sun","spray",[4,21],[14,17.56]],
- ["spray","castle"],
- ["tiki","spray"],
+ ["spray","school",[22,17.56]],
+ ["tiki","spray",[22,14.66],[22,16.16],[22,17.56]],
+ ["tiki","school",[22,14.66],[22,16.16],[22,17.56]],
  ["sun","beachN",[10,34.96]],
  ["sun","water",[14,34.96],[10,47]],
  ["water","board",[33.71,44.7]],
@@ -137,7 +137,7 @@ const links=[
  ["sunset","coast"],
  ["water","tide",[56,58]],
  ["school","east",[36,-3.8]],
- ["gate","castle",[2,17.56],[10,17.56],[9,10.5]],
+ ["gate","spray",[1.5,17.56],[10,17.56]],
  ["gate","sand",[-8.65,-3.8]]
 ];
 const demos={wheel:[wheelStand,'prizeWheelDemo20'],item:[itemWheelStand,'itemWheelDemo20'],stage:[vaultCenter]};

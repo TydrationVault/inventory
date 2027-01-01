@@ -67,42 +67,32 @@ export function laserStand517(scene,k){
 export function laserCourt517(stand,player,cam,leave,share){
  if(!stand?.userData.laser||!player?.model)throw Error('The laser deck is not ready.');
  const rig=stand.userData.laser,body=add(stand,'Challenger'),focus=new T.Vector3(),corner=new T.Vector3();
- let last=0,done=false,air=null,crouched=0,orbit=0,tilt=0,magnify=1,shared=-Infinity;
+ let last=0,done=false,air=null,crouched=0,orbit=0,tilt=.28,magnify=1,shared=-Infinity;
  const fov=cam.fov,zoom=cam.zoom,originalAspect=cam.aspect;
  body.rotation.y=Math.PI;body.position.set(0,FLOOR,MARK);
  function view(dx=0,dy=0,dz=0,reset=false){
   if(done)return;
-  if(reset){orbit=tilt=0;magnify=1}
+  if(reset){orbit=0;tilt=.28;magnify=1}
   else{
-   const limit=cam.aspect<.9?.86:1.14;
-   orbit=clamp(orbit+dx,-limit,limit);
-   tilt=clamp(tilt+dy,-.28,.73);
-   magnify=clamp(magnify*Math.exp(dz),.68,cam.aspect<.9?1.33:1.50)
+   orbit+=dx;
+   tilt=clamp(tilt+dy,-.14,1.32);
+   magnify=clamp(magnify*Math.exp(dz),.46,2.4)
   }
-  last=0;
   frame()
  }
  function frame(dt=0){
   if(done)return;
-  if(last!==cam.aspect){
-   last=cam.aspect;
-   // Frame the rear emitter and near feet between the HUD and controls,
-   // leaving horizontal clearance for both feet during lateral dodges.
-   const desktop=unit((last-.67)/.65),y=5.60-1.34*desktop,z=3.1-.7*desktop;
-   const a=Math.atan((y-2.60)/(z-EMIT)),b=Math.atan((y-FLOOR)/(z+.32));
-   const pitch=(a+b)*.5-.018;
-   let tan=Math.max(Math.tan((b-a)/2)/.679,2.03/(Math.hypot(y-FLOOR,z+.40)*last));
-   const eye=Math.min(1.41,pitch+tilt),h=5*Math.cos(eye);
-   focus.set(0,y-5*Math.sin(pitch),z-5*Math.cos(pitch)-.95*Math.abs(Math.sin(orbit)));
-   cam.position.set(Math.sin(orbit)*h,focus.y+5*Math.sin(eye),focus.z+Math.cos(orbit)*h);
-   stand.localToWorld(focus);stand.localToWorld(cam.position);
-   cam.lookAt(focus);cam.updateMatrixWorld();
-   for(const x of [-HALF,HALF])for(const [y,z] of [[FLOOR,-.48],[FLOOR,-6.92],[3.87,-6.92]]){
-    stand.localToWorld(corner.set(x,y,z)).applyMatrix4(cam.matrixWorldInverse);
-    if(corner.z<-.3)tan=Math.max(tan,Math.abs(corner.x)/(last*-.94*corner.z),Math.abs(corner.y)/(-(y>3?.73:.90)*corner.z));
-   }
-   cam.zoom=magnify;cam.fov=360/Math.PI*Math.atan(tan);
-   cam.updateProjectionMatrix()
+  const base=cam.aspect<.9?4.35:3.95,r=clamp(base/magnify,1.65,9);
+  const h=r*Math.cos(tilt);
+  // Use walking eye height and zoom. Keep the boom clear of the backstop.
+  focus.set(body.position.x,FLOOR+1.23+.43*(body.position.y-FLOOR)-.31*crouched,body.position.z);
+  const dz=h*Math.cos(orbit),k=dz<0?Math.min(1,(-6.41-focus.z)/dz):1;
+  cam.position.set(focus.x+h*Math.sin(orbit)*k,Math.max(FLOOR+.32,focus.y+r*Math.sin(tilt)*k),focus.z+dz*k);
+  stand.localToWorld(focus);stand.localToWorld(cam.position);
+  cam.lookAt(focus);cam.updateMatrixWorld();
+  const optical=clamp(Math.pow(base/r,.26),.855,1.095);
+  if(last!==cam.aspect||cam.zoom!==optical){
+   last=cam.aspect;cam.zoom=optical;cam.fov=originalAspect===cam.aspect?fov:(cam.aspect<1?64:54);cam.updateProjectionMatrix()
   }
   if(player.model.group.parent!==body)body.add(player.model.group);
   player.pivot.visible=false;
@@ -145,7 +135,7 @@ export function laserCourt517(stand,player,cam,leave,share){
  }
  try{rig.active(true);cam.userData.activeBooth='laser';frame()}
  catch(error){try{dispose()}catch(e){console.warn('Laser release',e)}throw error}
- return {frame,state:null,gait14,pose,dispose,view,cam,score:rig.score}
+ return {frame,state:null,gait14,pose,dispose,view,cam,relative:(x,z)=>[x*Math.cos(orbit)+z*Math.sin(orbit),z*Math.cos(orbit)-x*Math.sin(orbit)],score:rig.score}
 }
 
 export const LASER_TICK=20;
@@ -173,7 +163,7 @@ export function laserSweep661(seed,n,start){
 }
 export function laserContact661(s,w,t){
  const beamZ=-6650+Math.floor(5850*(t-w.start)/w.duration);
- return Math.abs(beamZ-s.z)<=185&&bodyHit(s,w,t)
+ return Math.abs(beamZ-s.z)<=315&&bodyHit(s,w,t)
 }
 
 // The avatar and the replay both use metre coordinates. No reaction cue
@@ -229,13 +219,13 @@ function bodyHit(s,w,t){
   // Two rods in each blocked lane. Both remain solid above jump height.
   for(let lane=-1;lane<=1;lane++)if(lane!==w.lane){
    const dx=Math.abs(Math.round(x*1000)-lane*(s.free?1240:920));
-   if(Math.abs(dx-(s.free?230:200))<=270)return true
+   if(Math.abs(dx-(s.free?230:200))<=(s.free?320:270))return true
   }
   return false
  }
  const soles=Math.round(lift*1000),top=soles+1830-Math.round(450*low);
  const beam=Math.round(w.height*1000);
- return soles<=beam+32&&top>=beam-32
+ return soles<=beam+(s.free?52:32)&&top>=beam-32
 }
 const styles=`
 :host{position:absolute;inset:0;display:block;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:600 15px/1.35 system-ui,sans-serif;color:#f8fcff;container-type:size}
@@ -268,7 +258,7 @@ header b{font:800 clamp(15px,4.6cqw,22px)/1.2 Georgia,serif;color:var(--gold)}
 #leaderboard li[aria-current]{color:var(--mint)}#leaderboard li span{overflow-wrap:anywhere}
 #leaderboard li:first-child img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid #c89e69;vertical-align:middle;margin-right:8px}
 #look{font-size:12px;text-align:center;padding:4px 8px;background:var(--navy);border:var(--edge);border-radius:11px;justify-self:center;pointer-events:none}
-main[data-look]{cursor:grab}main[data-look="free"]{cursor:crosshair}
+main[data-look]{cursor:default}main[data-look="free"]{cursor:none}
 #score{font-size:22px;line-height:1.15;color:var(--mint);display:block;text-align:center}
 @media(prefers-reduced-motion:no-preference){#score.bonus{animation:pulse .45s ease-out}@keyframes pulse{35%{color:var(--gold);transform:scale(1.45)}}}
 small{display:block;font-weight:800;font-size:10px;line-height:1.25;letter-spacing:.11em;text-transform:uppercase;color:#99d7ea}
@@ -330,7 +320,17 @@ main[data-free] #buttons button{width:min(27cqw,calc(90px * var(--panel691,1)))}
 
 `;
 const arrow=(d)=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
-const html=`<style>${styles}</style>
+const html=`<style>${styles}
+#view,#look{display:none!important}
+main:has(footer:not([hidden])) header{top:calc(env(safe-area-inset-top) + max(64px, 68px * var(--panel691,1)));width:min(56%,480px);gap:6px}
+@container(max-width:540px){
+ main:has(footer:not([hidden])) #laserTitle{display:none}
+ main:has(footer:not([hidden])) header{padding:4px 7px;width:calc(100% - 140px * var(--panel691,1));min-width:148px}
+ main:has(footer:not([hidden])) #stage{font-size:12px;line-height:1.2}
+ main:has(footer:not([hidden])) header small{display:none}
+ main:has(footer:not([hidden])) #laserGoal26{font-size:11px;flex-wrap:wrap}
+}
+</style>
 <main aria-label="Laser Challenger">
 <header><div><b id="laserTitle">Laser Challenger</b><div id="laserGoal26" hidden>Quest · Finish one run<span>0/1</span></div>
 <div id="laserProgress26" hidden role="progressbar" aria-label="Quest · Finish one run of Laser Challenger" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><i></i></div><span id="stage">60 waves · 3 lanes</span></div>
@@ -398,6 +398,17 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
  const status=s=>{if(!dead())put(note,String(s))};
  const receipt=s=>{if(!dead())put(result,String(s))};
  function event(a,ms,change){
+  // Inputs outpace the fixed 20 ms replay clock. Only the final vector
+  // on a sample drives the next integration. Keep jump/duck events intact.
+  if(a==='M'){
+   let i=log.length-1;
+   while(i>=0&&log[i].a!=='M')i--;
+   if(i>=0&&log[i].ms===ms){
+    log.splice(i--,1);
+    while(i>=0&&log[i].a!=='M')i--
+   }
+   if((log[i]?.x??0)===change.x&&(log[i]?.z??0)===change.z){onShot?.(log);return}
+  }
   log.push({a,ms,...change});onShot?.(log)
  }
  const waveAt=(n,t)=>state.free?laserSweep661(seed,n,t):laserWave517(seed,n,t,pace);
@@ -451,7 +462,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
   showGoal(!!(q?.game==='laser'&&q.metric==='round'&&onFinish&&!practice));
   note.textContent=d.note||'';score.textContent='0';score.classList.remove('bonus');
   put(stage,practice?'Practice · No tickets':state.free?'60 waves · Free movement':'60 waves · 3 lanes');
-  sheet.hidden=true;footer.hidden=false;rank.hidden=true;clearHeld();
+  sheet.hidden=true;container.closest('.bw513-live')?.setAttribute('data-playing140','');footer.hidden=false;rank.hidden=true;clearHeld();
   court.pose(state,null,0);
   go=performance.now()+3000;mode='counting';
   if(document.hidden)pause=performance.now();
@@ -459,7 +470,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
  }
  const finish=guard737(finish737);
  async function finish737(w,hit,t){
-  mode='saving';footer.hidden=count.hidden=true;
+  mode='saving';container.closest('.bw513-live')?.removeAttribute('data-playing140');footer.hidden=count.hidden=true;
   event('E',t);court.pose(state,w,t);clearHeld();
   sound(hit?'miss':'finish');
   best=Math.max(best,state.score);
@@ -622,8 +633,9 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
    if(state.free&&mode==='play'){
     const down=(a,b)=>Number(directions.has(a)||directions.has(b));
     const x=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z=down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
-    const axis=v=>v?Math.sign(v)*Math.max(1,Math.round(Math.abs(clamp(v,-1,1))*4)):0;
-    const dx=axis(x||stickX||padX),dz=axis(z||stickZ||padZ);
+    const axis=v=>Math.abs(v)>.025?Math.sign(v)*Math.max(1,Math.round(Math.abs(clamp(v,-1,1))*4)):0;
+    const [side,forward]=court.relative?.(x||stickX||padX,z||stickZ||padZ)||[x||stickX||padX,z||stickZ||padZ];
+   const dx=axis(side),dz=axis(forward);
     if(dx!==state.dx||dz!==state.dz){state.dx=dx;state.dz=dz;event('M',sample-LASER_TICK,{x:dx,z:dz})}
    }
    if(mode==='play')view(t)
@@ -671,13 +683,27 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
  for(const k of ['pointerup','pointercancel','lostpointercapture'])listen(stick,k,e=>{
   if(stickId!==e.pointerId)return;stickId=null;stickX=stickZ=0;stick.style.removeProperty('--x');stick.style.removeProperty('--y')
  });
+ const fingers140=new Map();let separation140=0;
+ const span140=()=>{const [a,b]=fingers140.values();return Math.hypot(b.x-a.x,b.y-a.y)};
+ listen(surface,'pointerdown',e=>{
+  if(e.target!==surface||e.pointerType!=='touch')return;
+  fingers140.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(fingers140.size===2){drag=null;separation140=span140();surface.setPointerCapture?.(e.pointerId)}
+ });
+ listen(surface,'pointermove',e=>{
+  if(!fingers140.has(e.pointerId))return;
+  fingers140.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(fingers140.size!==2)return;
+  const next=span140();if(separation140>8&&next>8)aimView(0,0,Math.log(next/separation140));separation140=next
+ });
+ for(const kind of ['pointerup','pointercancel','lostpointercapture'])listen(surface,kind,e=>fingers140.delete(e.pointerId));
  listen(surface,'contextmenu',e=>{if(e.target===surface)e.preventDefault()});
  listen(surface,'pointerdown',e=>{
   if(e.target!==surface||document.hidden)return;
   if(e.pointerType==='mouse'&&e.button===2){
    e.preventDefault();freeLook=!freeLook;surface.dataset.look=freeLook?'free':'ready';return
   }
-  if(e.button!==0||drag)return;
+  if(e.button!==0||drag||fingers140.size>1)return;
   e.preventDefault();surface.setPointerCapture?.(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType!=='mouse'}
  });

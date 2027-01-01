@@ -14,12 +14,11 @@ import {marinaDeck,marinaFloors,fishingDeck,charterDeck,deckLevel,mooringLimits,
 import {centerZ,radius,walkRadius,hubStringSolids} from './dock.js?v=7f56554600';
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
 import {driftwood,duneLogs} from './shore-layout.js';
-import {tikiSpot,onHubWalk,beachToys,paths,sandClearings} from './hub-layout.js';
+import {onHubWalk,beachToys,paths,sandClearings} from './hub-layout.js';
 import {railBlocks,railSupport,balanceOnRail672} from './public-rails.js';
 export {railBlocks,railSupport};
-const barX=tikiSpot.x,barZ=tikiSpot.z;
-const barDeck=[barX-4.05,barX+4.05,barZ-3.04,barZ+3.04];
-const barRamp=[barX-.94,barX+.94,barZ+3.04,barZ+5.16];
+import {tikiFloor,tikiCeiling,deck as barDeck} from './tiki-layout140.js';
+const barRamp=[20.57,23.43,15.21,16.16];
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75],[0,-3.85],[-1.42,-3.85],[1.42,-3.85]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export {risers,flights,promenadeY,underpassStart};
@@ -108,8 +107,8 @@ export function surface(x,z,level=0){
   return [0,'sand'];
  if(z>=-1.4&&((Math.abs(x)<=edge&&z<=centerZ)||arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=ring**2)))return [rampHeight(z),'wood'];
  if(z>-.63&&z<60.15+coastRise689(x)&&Math.abs(x)>edge){
-  if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
-  if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.12,'wood'];
+  const bar=tikiFloor(x,z,level);
+  if(bar!=null)return [bar,'wood'];
   if(onHubWalk(x,z))return [.027,'wood'];
   return [logFloor(x,z),'sand']
  }
@@ -145,6 +144,7 @@ export function headroom(x,z,feet=0){
  const g=walkSurface(x,z,feet)||railSupport(x,z,feet);if(!g)return 0;
  if(x<Math.min(bermEdge,roofWest22))return Infinity;
  let h=z>=underpassStart&&z<60.15&&Math.abs(x)<=entranceWidth(z)+.24&&g[0]<.3?rampHeight(z)-.43:Infinity;
+ h=Math.min(h,tikiCeiling(x,z,g[0]));
  for(const [l,r,t,b,y] of roofs)if(x>l-.32&&x<r+.32&&z>t-.32&&z<b+.32)h=Math.min(h,y-g[0]);
  return h
 }
@@ -254,6 +254,7 @@ export function recoverShore150(p){
  // At the overhead track's lip a height-free walk probe would look
  // below the bridge and move a dismounted rider off the deck.
  if(p.x<bermEdge&&p.y>=2.72&&onTrack62(p.x,p.z)&&valid(p.x,p.z,p.y))return p;
+ if(p.y>1.7&&tikiFloor(p.x,p.z,p.y)>1.6&&valid(p.x,p.z,p.y))return p;
  if(valid(p.x,p.z)||railSupport(p.x,p.z,p.y)&&valid(p.x,p.z,p.y))return p;
  // A saved position on the old 16 m apron may now lie beyond the
  // waterline, further than the general search radius. Keep its bearing
@@ -448,7 +449,7 @@ const axes=[['x',0],['z',2],['y',4]];
 // Use the lower layer here, even where the deck is directly overhead.
 const shoreBoxes=boxes.filter(b=>b[3]>-.7&&b[2]<60.2&&b[4]<1.95);
 const stairs=flights;
-const platform=[post689.stairs,barDeck,barRamp,[-44.6,-41,54,61],
+const platform=[post689.stairs,barDeck,barRamp,[30.38,34.19,11.52,15.65],[14.46,16.31,15.21,16.06],[27.59,29.45,15.21,16.06],[-44.6,-41,54,61],
  ...stairPairs.flatMap(({from,to,z,half})=>[[from,to,z-half,z+half],[-to,-from,z-half,z+half]])];
 // The rescue pilot probes thousands of positions when a rider leaves the
 // marked route. Index the same static shore geometry once with a full ATV

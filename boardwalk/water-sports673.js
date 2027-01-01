@@ -4,10 +4,11 @@ import {batch as boatBatch688} from './tackle.js?v=2612271115';
 import {vehicleBody as vehicleBody688} from './coast-vehicles.js';
 import {cannonY} from './cannon-zone673.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
-import {aim673,inside673} from './cannon-zone673.js';
+import {Vector3} from './three.js?v=18a1fb25';
+import {aim673,inside673,throw673,fromView140,cannonPitch140} from './cannon-zone673.js';
 import {cannonArt673} from './cannon-art673.js';
 import {soaked673,sprayPoint673} from './soaked673.js';
-import {parasailArt673,frameSail673} from './parasail-art673.js';
+import {parasailArt673} from './parasail-art673.js';
 import {tubeArt675} from './tube-art675.js';
 import {roomTime518,waterHeight} from './waves518.js';
 import {mooredFleet} from './fishing-route5166.js?v=18cdd21ccb';
@@ -135,6 +136,26 @@ const css=`
  .ws673 .live.sail6810 .steer675 button{height:45px;width:44px}
  .ws673 .live.sail6810 .cluster{padding:6px}
  .ws673 .live.sail6810 .leave{padding:7px;font-size:13px;max-width:76px}
+}
+/* Reuse the same bottom row as the harness. Buttons stay out of the
+   player's chat, navigation and camera drag regions. */
+#bw .ws673 .live.waterAim140 .action{
+ position:static;flex:none;min-width:0;min-height:46px;padding:8px 14px;
+ font-size:var(--caption691,15px);border-radius:14px
+}
+#bw .ws673 .waterAim140 .detail span{white-space:nowrap}
+#bw .ws673 .waterAim140 .detail{justify-content:center}
+#bw .ws673 .waterAim140 .detail i{display:none}
+#bw .ws673 .waterAim140 .cluster{display:flex;align-items:center;min-width:0}
+#bw .ws673 .waterAim140 .hint{width:max-content;max-width:min(88vw,520px);white-space:normal}
+#bw .ws673 .waterAim140 .cluster strong{display:none}
+#bw .ws673>.dot{pointer-events:none;background:transparent;width:26px;height:26px}
+#bw .ws673>.dot::after{inset:9px}
+#bw:has(.ws673 .live.sail6810:not([hidden])) .camera63{bottom:calc(188px + env(safe-area-inset-bottom))}
+@media(max-width:650px){
+ #bw.tidy18 .ws673 .live.waterAim140 .action{min-width:54px;max-width:27vw;min-height:var(--tourKey136,46px);padding:6px;font-size:14px}
+ #bw.tidy18 .ws673 .live.waterAim140 .hint{max-width:100%}
+ #bw.tidy18 .ws673 .live.waterAim140 .cluster{flex-direction:column}
 }
 `;
 
@@ -299,6 +320,8 @@ export function waterSports673(opts){
  root.append(div);document.head.append(style);
  const get=sel=>div.querySelector(sel);
  const open=get('.open'),live=get('.live'),trigger=get('.action'),leave=get('.leave'),surface=get('.aim'),hint=get('.hint'),detail=get('.detail'),dot=get('.dot');
+ // The impact marker is in viewport space, outside the status strip.
+ dot.hidden=true;div.append(dot);
  const states={},keys=new Set(),undo=[];
  let local=null,pending=null,pendingAt=0,mount=null,drag=null,flight,orbit=0,pitch=.28,fireAt=0,aimAt=0,lastPad=false,lastBack=false,hitUntil=0,prevUI='',syncAt=0,dirty=false;
  let invitation=null,requested=null,coastUntil=0,ambientAfter=0,tubeAfter=0;
@@ -359,7 +382,7 @@ export function waterSports673(opts){
   }catch(error){fail(error)}
   // A held stick or radial selection must return to centre before walking.
   attempt737(()=>BWPad.finishWheel((prefs.deadzone||0)/100),fail);
-  delete states[side];live.hidden=true;
+  delete states[side];live.hidden=dot.hidden=true;
   attempt737(releaseControls,fail);attempt737(()=>lock(false),fail);
   notice(interrupted?'Activity interrupted. Please try again.':isTour(side)?'Back on the beach':manual?'Cannon released':'Turn complete')
  };
@@ -509,7 +532,7 @@ export function waterSports673(opts){
   }
   if(closed(side))return true;
   const panel=document.createElement('div');panel.className='rent673';
-  panel.innerHTML='<div class="price">10 · Day pass first · 6 bursts · 30 seconds</div><div>Turn a full circle and spray up to 55 m. Mini-games and quest conversations are protected. A hit gives 30 seconds of immunity.</div><div>One turn per minute. Wait 20 seconds after firing to parasail.</div><button class="gold" data-primary654>Pay 10 Tickets · Start</button><button>Cancel</button>';
+  panel.innerHTML='<div class="price">10 · Day pass first · 6 bursts · 30 seconds</div><div>Turn a full circle and spray up to '+throw673+' m. Mini-games and quest conversations are protected. A hit gives 30 seconds of immunity.</div><div>One turn per minute. Wait 20 seconds after firing to parasail.</div><button class="gold" data-primary654>Pay 10 Tickets · Start</button><button>Cancel</button>';
   const win=openWin({title:'Water cannon',node:panel});
   if(!win)return false;
   const [yes,no]=panel.querySelectorAll('button');
@@ -519,13 +542,14 @@ export function waterSports673(opts){
  }
  function enter(s){
   if(active()||s.until<=Date.now())return;
-  local=s.side;
+  local=s.side;lastYaw140=lastPitch140=null;
   orbit=0;pitch=local===3?.23:.28;hitUntil=0;aimAt=0;fireAt=0;airPeak=0;dirty=false;prevUI='';
   sendAt=heldAt=sent=0;releaseControls();
   live.hidden=false;trigger.hidden=local===0;dot.hidden=isTour(local);open.hidden=steering.hidden=true;
   live.classList.toggle('ride675',isTour(local));
-  live.classList.toggle('sail6810',local===0);
-  surface.hidden=local===0;
+  live.classList.toggle('sail6810',local!==3);
+  live.classList.toggle('waterAim140',!isTour(local));
+  surface.hidden=local!==3;
   get('strong').textContent=s.guest?(local===3?'InnerTube duo':'Tandem flight'):label(local);
   entry673.copy(player.pivot.position);lock(true);document.activeElement?.blur?.();
   if(local===3){
@@ -539,7 +563,8 @@ export function waterSports673(opts){
    detail.textContent='Fitting harness';leave.textContent='End tour';
   }else{
    detail.innerHTML='<span></span>'+('<i></i>'.repeat(6));leave.textContent='Exit';
-   s.target=aimPoint(local,Math.atan2(s.target.z-29,local*s.target.x-2.4),Math.hypot(s.target.z-29,local*s.target.x-2.4))
+   s.target=aimPoint(local,Math.atan2(s.target.z-29,local*s.target.x-2.4),Math.hypot(s.target.z-29,local*s.target.x-2.4));
+   opts.align140?.(Math.atan2(s.target.x-2.4*local,29-s.target.z),cannonPitch140(s.target.range))
   }
  }
  function receive(msg){
@@ -647,8 +672,29 @@ export function waterSports673(opts){
   if(!active()||!ready(true))return;
   if(local===0)return;
   if(isTour(local)){orbit-=dx;pitch=clamp(pitch+dy*.65,-.09,.92);return}
-  const s=states[local],t=s.target;
-  s.target=aimPoint(local,t.angle+local*dx,t.range-dy*18);dirty=true
+  opts.pan140?.(dx,dy*.34)
+ }
+ const normal140=()=>active()&&local!==3;
+ let lastYaw140,lastPitch140;
+ const projected=new Vector3();
+ function target140(yaw,angle){
+  if(!active()||isTour(local)||!ready(true))return;
+  if(yaw===lastYaw140&&lastPitch140===angle)return;
+  lastYaw140=yaw;lastPitch140=angle;
+  const s=states[local],q=fromView140(local,yaw,angle);
+  if(Math.hypot(q.x-s.target.x,q.z-s.target.z)<.001)return;
+  q.y=sprayPoint673(q.x,q.z).y;
+  s.target=q;dirty=true
+ }
+ function project140(cam){
+  if(!normal140())return;
+  art.view?.(cam,local||null);
+  if(!local)return;
+  const q=states[local].target;
+  projected.set(q.x,q.y,q.z).project(cam);
+  const x=(projected.x+1)*50,y=(1-projected.y)*50;
+  dot.hidden=!(projected.z>=-1&&projected.z<=1&&x>=4&&x<=96&&y>=6&&y<=92);
+  if(!dot.hidden){dot.style.left=x+'%';dot.style.top=y+'%'}
  }
  on(open,'click',ask);
  on(leave,'click',()=>close(true));on(trigger,'click',fire);
@@ -665,10 +711,25 @@ export function waterSports673(opts){
  on(trigger,'pointerdown',e=>{
   if(e.pointerType==='touch'&&!trigger.disabled){e.preventDefault();fire()}
  });
+ // A left click fires. A drag remains exclusively the ordinary orbit
+ // gesture, including when it ends back at the original pixel.
+ if(opts.canvas){
+  let tap;
+  on(opts.canvas,'pointerdown',e=>{
+   tap=normal140()&&local&&e.button===0&&e.pointerType==='mouse'?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
+  });
+  on(opts.canvas,'pointermove',e=>{
+   if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>5)tap=null
+  });
+  on(opts.canvas,'pointercancel',()=>{tap=null});
+  on(opts.canvas,'pointerup',e=>{
+   if(tap&&e.pointerId===tap.id&&normal140()&&local)fire();
+   tap=null
+  })
+ }
  on(surface,'pointerdown',e=>{
   if(!active()||e.button!==0)return;
   e.preventDefault();surface.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};
-  if(e.pointerType==='mouse'&&!isTour(local))fire()
  });
  on(surface,'pointermove',e=>{
   if(!active()||e.pointerType!=='mouse'&&drag?.id!==e.pointerId)return;
@@ -703,7 +764,7 @@ export function waterSports673(opts){
    if(!s.side)ambientAfter=roomTime518()+8
   }
   const pad=BWPad.current(),gp=BWPad.mode()==='pad',touch=BWPad.mode()==='touch'||!gp&&matchMedia('(pointer:coarse)').matches;
-  const pressed=!!pad&&BWPad.pressed('zoomout',pad),padJump=!!pad&&BWPad.pressed('jump',pad),back=!!pad&&BWPad.pressed('back',pad);
+  const pressed=!!pad&&BWPad.pressed('jump',pad),padJump=!!pad&&BWPad.pressed('jump',pad),back=!!pad&&BWPad.pressed('back',pad);
   mount=near();open.hidden=!mount;
   if(mount){
    const s=states[mount],ui=(s?s.id===meId?'Resume':'In use':'10 tickets')+'|'+(gp?BWPad.prompt('interact'):touch?'':'E');
@@ -717,7 +778,7 @@ export function waterSports673(opts){
    const key=(a,b)=>+(keys.has('Key'+a)||keys.has('Arrow'+b));
    const axis=i=>{const v=pad?.axes?.[i]||0,d=prefs.deadzone/100;return Math.abs(v)>d?Math.sign(v)*(Math.abs(v)-d)/(1-d):0};
    const turn=key('D','Right')-key('A','Left');
-   const dx=(isTour(local)?0:turn)+axis(2),dy=key('S','Down')-key('W','Up')+axis(3);
+   const dx=local===3?axis(2):turn,dy=key('S','Down')-key('W','Up')+(local===3?axis(3):0);
    if(isTour(local)){
     let input=turn+axis(0);
     for(const direction of pointers.values())input+=direction;
@@ -744,12 +805,12 @@ export function waterSports673(opts){
     live.classList.toggle('touch675',touch);
     leave.textContent=(onTrip?(s.guest?'Leave':'End')+(onTube?' ride':' tour'):'Exit')+(backKey?' · '+backKey:'');
     steering.hidden=!onTrip||!touch;
-    hint.hidden=onTrip&&left<(onTube?131:141);
-    hint.textContent=!onTrip?(gp?'Right stick to aim · '+BWPad.prompt('zoomout',pad)+' to fire':touch?'Drag to aim · Tap Fire':'Mouse or WASD to aim · Click or Space to fire'):
-     !local?(gp?'Left stick to steer · '+BWPad.prompt('zoomin',pad)+' / '+BWPad.prompt('zoomout',pad)+' zoom':touch?'Hold arrows to steer · Pinch to zoom':'A / D to steer · Scroll to zoom'):
+    hint.hidden=onTrip?left<(onTube?131:141):left<24;
+    hint.textContent=!onTrip?(gp?'Right stick to aim · '+BWPad.prompt('jump',pad)+' to fire':touch?'Drag to aim · Look up for range · Tap Fire':'Drag or WASD to aim · Click or Space to fire'):
+     !local?(gp?'Left stick to steer · Right stick to look':touch?'Hold arrows to steer · Drag to look · Pinch to zoom':'A / D to steer · Drag to look · Scroll to zoom'):
      gp?'Left stick to steer · Right stick to look around':touch?'Hold arrows to steer · Drag to look around':'A / D to steer · Mouse to look around';
     if(!onTrip){
-     trigger.textContent=s.left===0?'Empty':now<fireAt?'Refilling':'Fire'+(gp?' · '+BWPad.prompt('zoomout',pad):'');
+     trigger.textContent=s.left===0?'Empty':now<fireAt?'Refilling':'Fire'+(gp?' · '+BWPad.prompt('jump',pad):'');
      trigger.disabled=s.left===0||now<fireAt;
      detail.querySelector('span').textContent=Math.round(s.target.range)+' m · '+s.left+' / 6';
      detail.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('empty',i>=s.left));
@@ -847,22 +908,14 @@ export function waterSports673(opts){
     const off=id===s.id?flight.seat:-flight.seat,span=off*Math.cos(r.bank);
     p.position.set(r.x+span*Math.cos(r.yaw),r.y+off*Math.sin(r.bank),r.z-span*Math.sin(r.yaw));
     p.rotation.set(0,r.yaw,r.bank,'YXZ');a.spot.visible=false;easeIn673(p,old,rotation.y,ageOf(s,Date.now()),id===meId);
-    if(local===0&&id===meId){
-     frameSail673(cam,flight,radius)
-    }
    }else{
     const {side,target:t}=s,dx=t.x-2.4*side,dz=t.z-29,d=Math.hypot(dx,dz);
     const u=d>.0001?dx/d:side,v=d>.0001?dz/d:0;
     // Walk up to the grips first. The gun answers from the first frame.
     if(!a.stage14||a.stage14.there){p.position.set(2.4*side-.93*u,cannonY,29-.93*v);p.rotation.set(0,Math.atan2(dx,dz),0)}
-    if(local===side){
-     const offset=cam.aspect<.9?.45+.3*Math.max(0,1-(d-2.6)/5):.72;
-     cam.position.set(2.4*side-1.99*u-offset*v,cannonY+2.33+Math.max(0,10-d)*.345,29-1.99*v+offset*u);
-     cam.lookAt(t.x,t.y,t.z);cam.updateMatrixWorld()
-    }
    }
   }
-  art.view?.(cam,isTour(local)?null:local);return active()
+  if(!normal140())art.view?.(cam,null);return active()
  }
  function restore(){unwind737(undo,opts,'water')}
  function recover737(){
@@ -870,5 +923,5 @@ export function waterSports673(opts){
   else if(invitation||pending!=null){clearOffer();notice('Activity interrupted. Please try again.')}
  }
  on(signal,'abort',()=>{if(local===0)audio.tour674?.(false,0);if(local===3)audio.tube675?.(false,0);restore();div.remove();style.remove()});
- return {recover737,update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay,fare)=>isTour(side)&&start(side,guest,pay,false,fare),parasailing:()=>local===0,bookTour:(side=0,trial46=false,fare)=>isTour(side)&&start(side,null,null,trial46,fare),busy:()=>pending!=null||active()}
+ return {recover737,update,receive,pose,place,restore,ask,active,normal140,target140,project140,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay,fare)=>isTour(side)&&start(side,guest,pay,false,fare),parasailing:()=>local===0,bookTour:(side=0,trial46=false,fare)=>isTour(side)&&start(side,null,null,trial46,fare),busy:()=>pending!=null||active()}
 }

@@ -139,18 +139,11 @@ function rotor(kit,face,pegs,p,item){
  }
  for(let i=0;i<pegs.length;i++){
   const a=pegs[i],x=Math.sin(a),y=Math.cos(a);
-  // Closely paired pins mark the two edges of the 1.8° gold wedge.
-  if(i===0||i===pegs.length-1){
-   const px=x*pegRadius,py=y*pegRadius;
-   b.tube(px,py,.007,px,py,.156,.016,.013,p.edge,8);
-   b.tube(px,py,.156,px,py,.165,.016,.016,lit,8)
-  }else b.repeat('Metal stop pins',x*pegRadius,y*pegRadius,0,0,peg);
+  b.repeat('Metal stop pins',x*pegRadius,y*pegRadius,0,0,peg);
   // Low raised seams, matching the exact sectors on the illustrated face.
   const edge=(r,w,d)=>[x*r+y*w*.53,y*r-x*w*.53,d];
   b.quad(edge(.359,-.006,.004),edge(1.158,-.006,.004),edge(1.158,.006,.004),edge(.359,.006,.004),p.rim);
   const span=(pegs[i+1]??pegs[0]+tau)-a;
-  // Only the 0.5% sector is too narrow for another bulb between its pegs.
-  if(span<.2)continue;
   const n=item?5:4;
   for(let j=1;j<n;j++){
    const angle=a+span*j/n;
@@ -187,34 +180,30 @@ function pointer(kit,face,pegs,p){
  b.tri([-.013,-.091,.042],[.013,-.091,.042],[0,-.234,.042],lit);
  const tab=b.finish();
  const quiet=matchMedia('(prefers-reduced-motion: reduce)');
- const travel=pegs.map((a,i)=>{
-  const previous=i===0?pegs[pegs.length-1]-tau:pegs[i-1];
-  return Math.min(.186,(a-previous)*.468)
- });
- // Evaluate contact from the absolute angle, independent of frame rate.
- // The leading edge starts lifting the arm just before crossing twelve
- // o'clock. Spring travel ends before the next wedge centre, even on the
- // narrow gold sector. Late joins and replays use identical deflection.
+ // A pin pushes the tapered leather tab right, then clears it. The spring
+ // rebounds in time, even as the wheel slows. Track skipped contacts at high speed.
+ let lastAngle,lastTime,released=-Infinity;
+ const pitch=tau/pegs.length;
  face.userData.turn=(angle,reduced=quiet.matches)=>{
   face.rotation.z=-angle;
+  const now=performance.now(),phase=angle+pegs[0],d=phase-pitch*Math.round(phase/pitch);
   let swing=0;
-  if(!reduced)for(let i=0;i<pegs.length;i++){
-   const phase=angle+pegs[i],d=phase-tau*Math.round(phase/tau);
-   const span=travel[i];
-   const lead=i===pegs.length-1?.012:.043;
-   if(d< -lead||d>=span)continue;
-   const rise=span*.287;
-   if(d<rise){
-    const t=(d+lead)/(rise+lead);
-    swing=.472*t*t*(3-2*t)
-   }else{
-    const t=(d-rise)/(span-rise);
-    swing=.472*(1-t)**2*Math.cos(6.65*t)
+  if(!reduced){
+   const delta=angle-lastAngle;
+   if(delta>0&&delta<Math.PI&&Math.floor((phase-.088)/pitch)!==Math.floor((phase-delta-.088)/pitch)){
+    const past=(phase-.088)-pitch*Math.floor((phase-.088)/pitch);
+    released=now-Math.min(24,(now-lastTime)*past/delta)
    }
-   break
-  }
-  tab.rotation.z=swing
+   const age=(now-released)*.001;
+   if(age<.155)swing=.65*Math.exp(-25*age)*Math.cos(63*age);
+   if(d>=-.045&&d<=.088){
+    const t=(d+.045)/.133;
+    swing=Math.max(swing,.65*t*t*(3-2*t))
+   }
+  }else released=-Infinity;
+  lastAngle=angle;lastTime=now;tab.rotation.z=swing
  }
+
 }
 export function dressWheel(root,face,pegs,item,signal){
  const kit=coastalKit(root,signal),p=item?moonstone:carnival;

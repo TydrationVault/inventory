@@ -54,11 +54,12 @@ export function balances43(v) {
  }
  function accepted(name,p,d,stamp,retry=false){
   if(!d?.ok||!live()||(!retry&&(d.replay||d.replayed)))return
-  const round=name==='game_finish'||name==='bw_laser_finish661'
+  const round=name==='game_finish'||name==='bw_laser_finish661'||name==='bw_dunk140'
   const id=p.p_req||p.p_request||p.p_round
   let reward
   switch(name){
    case 'game_finish':case 'bw_laser_finish661':reward=d.tickets;break
+   case 'bw_dunk140':reward=d.paid;break
    case 'bw_wheel516':if((d.fresh||retry)&&p.p_req)reward=d.paid;break
    case 'bw_claim38':case 'surf_step':case 'premium_ticket_redeem':case 'premium_ticket_batch':reward=d.paid;break
    case 'bw_detect173':if(p.p_action==='sell')reward=d.value;break

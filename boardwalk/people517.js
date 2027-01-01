@@ -1,6 +1,6 @@
 import {fishingT} from './fishing-pier25.js';
 import {baitApproach} from './dock.js';
-import {dotApproach} from './layout.js';
+import {dotApproach,kiosks} from './layout.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 // What the visitors say, and what they know about this player. Words only: no network, no AI service, nothing leaves this page.
 // The page passes on results it already has (BWPeople.rpc) and events (BWPeople.note). visitors5165.js decides who reacts.
@@ -41,9 +41,9 @@ export const lines={
 };
 // Only things this page KNOWS the player has not done yet. near = where the line makes sense ([x,z,within metres]).
 const hints=[
- ['cans','You haven’t tried Can Knockdown yet. It’s right over there!',[-1.8,77,17]],
- ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-1.8,85,17]],
- ['rings','You haven’t tried Ring Toss yet. It’s right over there!',[-1.8,69,17]],
+ ['cans','You haven’t tried Can Knockdown yet. It’s right over there!',[-1.8,kiosks[1].z,17]],
+ ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-1.8,kiosks[2].z,17]],
+ ['rings','You haven’t tried Ring Toss yet. It’s right over there!',[-1.8,kiosks[0].z,17]],
  ['wheel','Your free Ticket Wheel spin is waiting!',[6.755,105.1,12]],
  ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[0,fishingT.center,14]],
  ['sell','You can sell your fish at the bait counter.',[...baitApproach,14]],

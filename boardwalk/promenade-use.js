@@ -1,3 +1,4 @@
+import {tikiStage} from './tiki-layout140.js';
 import {telescope} from './telescope518.js';
 import {seatPoseAt} from './seat-layout.js';
 import {seatMotion} from './seat-motion.js';
@@ -26,9 +27,9 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,valid=
   available:q=>ready()&&!player.kind&&nextAmenity(m)===q&&activeScope(q)});
  function near(){
   if(signal.aborted||!ready())return;
-  const q=indoor()?indoor().deck20?.seatAt(m):nextAmenity(m);
+  const q=indoor()?indoor().deck20?.seatAt(m):tikiStage(m)||nextAmenity(m);
   if(!q||q.kind==='scope'&&!activeScope(q))return;
-  const label=lens.active?'Exit telescope':q.kind==='bench'&&player.kind==='sit'?'Stand up':
+  const label=q.kind==='dance'&&player.kind==='dance'?'Stop dancing':lens.active?'Exit telescope':q.kind==='bench'&&player.kind==='sit'?'Stand up':
    q.kind==='bin'&&wrapper?'Toss wrapper':q.label;
   return {town:true,id:'amenity',label,name:label,fixture:q}
  }
@@ -60,8 +61,10 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,valid=
     if(player.kind)return say('Finish your action first.');
     clearSnack();
     return lens.open(q);
+   case 'dance':
    case 'bench':{
-    const emote=player.kind==='sit'?null:'sit';
+    const action=q.kind==='dance'?'dance':'sit';
+    const emote=player.kind===action?null:action;
     clearSnack();
     if(act(player.id,emote,0)&&send({t:'act',k:emote})===false){
      act(player.id,null);say('Waiting for a connection.')

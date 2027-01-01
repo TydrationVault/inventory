@@ -1,3 +1,4 @@
+import {viewpoint140} from './booth-look140.js';
 // The player's place at Balloon Pop: camera over the shoulder, the rifle in
 // both hands, and the exact ray from the sights to the balloons.
 import * as T from './three.js?v=18a1fb25';
@@ -19,18 +20,19 @@ export function popCourt(stand,player,cam,leave){
  const shy=V(.15,-.34,-.42);if(!hold)stance.visible=false;
  const focus=V(),corner=V(),eye=V(),ray=V(),target=V(0,1.9,PLANE),smooth=V(0,1.9,PLANE),muzzle=V(),pocket=V(),d=V(),right=V(),up=V(),m=new T.Matrix4(),aimQ=new T.Quaternion(),gunP=V(),gunQ=new T.Quaternion(),inv=new T.Quaternion();
  let phase='take',clock=0,kick=0,breath=0;
+ const look140=viewpoint140(cam,()=>{last=0;view()});
  function view(){
   if(last===cam.aspect)return;last=cam.aspect;
   const tallView=last<.9,rise=clamp(head-1.76,-.1,.24);
   cam.position.set(tallView?.36:.50,(tallView?2.28:2.10)+rise,tallView?2.62:2.05);focus.set(tallView?.02:.04,tallView?1.20:1.88,PLANE);
-  stand.localToWorld(cam.position);stand.localToWorld(focus);cam.lookAt(focus);cam.updateMatrixWorld();
+  cam.zoom=1;look140.apply(focus);stand.localToWorld(cam.position);stand.localToWorld(focus);cam.lookAt(focus);cam.updateMatrixWorld();
   // Fit the whole board between the score strip and the controls.
   let tan=.2;const high=tallView?.74:.76,low=tallView?.60:.80;
   for(const x of [-1.42,1.42])for(const y of [BOARD.low/1000-.02,BOARD.high/1000+.05]){
    stand.localToWorld(corner.set(x,y,PLANE)).applyMatrix4(cam.matrixWorldInverse);
    tan=Math.max(tan,Math.abs(corner.x)/(-corner.z*last*.965),Math.abs(corner.y)/(-corner.z*(corner.y>0?high:low)))
   }
-  cam.zoom=1;cam.fov=360/Math.PI*Math.atan(tan);cam.updateProjectionMatrix()
+  cam.fov=360/Math.PI*Math.atan(tan);cam.updateProjectionMatrix()
  }
  // Screen position (-1..1) to whole millimetres on the balloon plane, and back.
  function pick(x,y,out){
@@ -72,7 +74,7 @@ export function popCourt(stand,player,cam,leave){
   }
   rig.effects(dt,FLIGHT/1000)
  }
- const api={cam,frame,state:{id:'cans'},pick,project,rig,tick:null,rested:null,
+ const api={look140,cam,frame,state:{id:'cans'},pick,project,rig,tick:null,rested:null,
   get ready(){return phase==='ready'},get phase(){return phase},
   aim(x,y){target.set(clamp(x,-1900,1900)/1000,clamp(y,700,3300)/1000,PLANE)},
   // The BB leaves the real muzzle and lands where the rules say it does.

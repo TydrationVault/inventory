@@ -1,3 +1,4 @@
+import {bindLook140} from './booth-look140.js';
 // Balloon Pop: three 30-second rounds with 30 BBs each, from the counter.
 // FREE PLAY ONLY for now. Tickets must come from the server; see SERVER.md.
 // Turn this on once the server knows game "balloons". With it off, nothing is
@@ -51,10 +52,18 @@ main #go,main #back{min-height:var(--row691,48px);font-size:var(--copy691,17px)}
 `;
 const star='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 23 12 34 14 26 22 28 33 18 27 8 33 10 22 2 14 13 12Z"/></svg>';
 const icon=(a,b,mark='')=>'<svg viewBox="0 0 34 38" aria-hidden="true"><defs><radialGradient id="'+a.slice(1)+'" cx=".35" cy=".3" r=".8"><stop stop-color="'+b+'"/><stop offset="1" stop-color="'+a+'"/></radialGradient></defs><path d="M17 5C26 5 30 12 30 19s-5 15-13 15S4 26 4 19 8 5 17 5Z" fill="url(#'+a.slice(1)+')"/><path d="M14 1h6l-2 4h-2Z" fill="'+a+'"/><ellipse cx="11.5" cy="13.500" rx="2.600" ry="4.200" fill="#fff" opacity=".75" transform="rotate(24 11.500 13.500)"/>'+mark+'</svg>';
-export function playPop({container,close,cue,court}){
+export function playPop({container,close,cue,court,setting}){
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),ac=new AbortController();
  host.style.cssText='position:absolute;inset:0;pointer-events:auto';container.append(host);
- root.innerHTML='<style>'+css+`</style><main role="application" aria-label="Balloon Pop"><div id="stage" tabindex="-1"></div>
+ root.innerHTML='<style>'+css+`main.play #hud{top:calc(env(safe-area-inset-top) + max(64px, 68px * var(--panel691,1)));max-width:calc(100% - 146px * var(--panel691,1))}
+@container(max-width:600px){
+ main.play header>div:first-child{display:none}
+ main.play header{grid-template-columns:1fr 1fr auto;gap:4px;padding:5px}
+ main.play header small{font-size:10px}
+ main.play #ammo{flex-wrap:wrap;justify-content:center}
+ main.play #pips{display:none}
+}
+</style><main role="application" aria-label="Balloon Pop"><div id="stage" tabindex="-1"></div>
  <div id="aim" hidden><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="13"/><path d="M22 3v8M22 33v8M3 22h8M33 22h8"/><circle cx="22" cy="22" r="1.700" fill="#ff5a2c" stroke="none"/></svg></div>
  <div id="hud"><header><div><h1>Balloon Pop</h1><div id="phase">Free play</div></div><div><small>Time</small><b id="time">30</b></div><div><small>Score</small><b id="score">0</b></div>
  <button id="close" aria-label="Leave game"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="m6 6 12 12M6 18 18 6"/></svg></button></header>
@@ -103,7 +112,7 @@ export function playPop({container,close,cue,court}){
  }
  function start(){
   if(dead()||mode!=='intro'&&mode!=='over')return;
-  seed=1+Math.floor(Math.random()*2147483000);total=shown=hits=shotCount=streak=0;log=[];card.hidden=true;
+  seed=1+Math.floor(Math.random()*2147483000);total=shown=hits=shotCount=streak=0;log=[];card.hidden=true;container.closest('.bw513-live')?.setAttribute('data-playing140','');
   court.take();aimAt(0,2015);newRound(0);sound('woodHit');stage.focus({preventScroll:true})
  }
  function trigger(snap){
@@ -138,21 +147,23 @@ export function playPop({container,close,cue,court}){
  function results(){
   mode='over';const n=stars(total),old=best;
   if(total>best){best=total;try{localStorage.setItem(bestKey,String(best))}catch{}}
-  $('#intro').hidden=true;$('#done').hidden=false;card.hidden=false;
+  $('#intro').hidden=true;$('#done').hidden=false;card.hidden=false;container.closest('.bw513-live')?.removeAttribute('data-playing140');
   [...$('#stars').children].forEach((el,i)=>el.classList.toggle('won',i<n));$('#stars').setAttribute('role','img');$('#stars').setAttribute('aria-label',n+' of 3 stars');
   put($('#total'),total.toLocaleString('en-US'));put($('#record'),total>old?'New personal best!':'Your best: '+best.toLocaleString('en-US'));
   put($('#acc'),(shotCount?Math.round(100*hits/shotCount):0)+'%');put($('#popped'),hits);put($('#streak'),streak);put($('#phase'),'Free play');put(go,'Play again');go.focus({preventScroll:true})
  }
+ const camera140=bindLook140(stage,court,ac.signal,setting,()=>card.hidden,()=>{drag=null});
  let sway=0;
  function pad(dt){
   const g=window.BWPad?.current?.(),down=i=>!!g?.buttons[i]?.pressed,axis=i=>{const v=g?.axes[i]||0;return Math.abs(v)>.16?v*Math.abs(v):0};
+  camera140(g,dt);
   const a=down(0)||down(7),b=down(1);main.classList.toggle('pad',!!g&&window.BWPad?.mode?.()==='pad');
   if(g&&b&&!backHeld){backHeld=true;leave();return}
   if(g&&a&&!padHeld){if(!card.hidden){if(root.activeElement===$('#back')){padHeld=true;leave();return}start()}else trigger()}
   if(g&&!card.hidden&&Math.abs(g.axes[1]||0)>.6)(g.axes[1]>0?$('#back'):go).focus();
   padHeld=a;backHeld=b;
   const k=(m,n)=>keys.has(m)||keys.has(n)?1:0;
-  const dx=axis(0)+axis(2)+Number(down(15))-Number(down(14))+k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),dy=axis(1)+axis(3)+Number(down(13))-Number(down(12))+k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
+  const dx=axis(0)+Number(down(15))-Number(down(14))+k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),dy=axis(1)+Number(down(13))-Number(down(12))+k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
   if((dx||dy)&&card.hidden){carry.x+=clamp(dx,-1,1)*dt*1500;carry.y-=clamp(dy,-1,1)*dt*1500;const X=Math.trunc(carry.x),Y=Math.trunc(carry.y);carry.x-=X;carry.y-=Y;aimAt(aim.x+X,aim.y+Y)}
  }
  const carry={x:0,y:0};

@@ -12,7 +12,7 @@ import {coastRise689,route62,tables} from './terrain518.js'
 import {lightStation,missionSea,flags,sloops,houseboat} from './ocean-layout.js'
 import {counter,bayPoints} from './dock.js?v=7f56554600'
 import {marinaFloors,moor} from './fishing-route5166.js'
-import {wheelStand,itemWheelStand,vaultCenter,market149,redemption} from './layout.js'
+import {wheelStand,itemWheelStand,vaultCenter,market149,redemption,kiosks,popStand,laserStand,dunkStand} from './layout.js'
 const pages=[
  ['All',[-264,-57,451,345],[
   ['welcome','Welcome Guide',21,10],['arena','Arena',87,10],
@@ -22,11 +22,11 @@ const pages=[
   ['atvTrack64','ATV track',15,24],['light64','Lighthouse',47,91]
  ]],
  ['Pier',[-33,58,66,94],[
-  ['rings','Ring Toss',18,10],['prizes','Prize Shop',75,9],['dotGuide','Dot',86,19],
-  ['cans','Can Knockdown',18,24],['market','Pier Supply',78,32],
-  ['hoops','Hoop Shot',18,38],['bait','Bait & Tackle',19,84],
-  ['laser','Laser Challenger',18,52],['dunk','Dunk Tank',76,46],
-  ['wheel516','Ticket Wheel',79,66],['itemwheel517','Prize Wheel',79,80],['vaultlive','The Vault',18,66],['bay1','Fishing pier',79,93]
+  ['rings','Ring Toss',18,8],['balloons','Balloon Pop',18,20],['prizes','Prize Shop',75,9],['dotGuide','Dot',86,19],
+  ['cans','Can Knockdown',18,32],['market','Pier Supply',78,32],
+  ['hoops','Hoop Shot',18,44],['bait','Bait & Tackle',19,84],
+  ['laser','Laser Challenger',18,56],['dunk','Dunk Tank',76,46],
+  ['wheel516','Ticket Wheel',79,66],['itemwheel517','Prize Wheel',79,80],['vaultlive','The Vault',18,68],['bay1','Fishing pier',79,93]
  ]],
  ['Beach',[-98,-9,285,121],[
   ['atvShop','ATV Rentals',15,11],['sand','Sand contest',41,12],['tiki','Tiki Bar',64,11],
@@ -49,13 +49,13 @@ const pages=[
  ]]
 ]
 const directory=[
- ['Pier & games',['rings','cans','hoops','dunk','laser','prizes','market','dotGuide','wheel516','itemwheel517','vaultlive','bait','compassRose','jumpSpot','pierMiddle',...bayPoints.flatMap(({retired},i)=>retired?[]:['bay'+(i+1)])]],
+ ['Pier & games',['rings','balloons','cans','hoops','dunk','laser','prizes','market','dotGuide','wheel516','itemwheel517','vaultlive','bait','compassRose','jumpSpot','pierMiddle',...bayPoints.flatMap(({retired},i)=>retired?[]:['bay'+(i+1)])]],
  ['Beach & ocean',['rentals','marina','atvShop','surfSchool','kaiGuide','mackGuide','tidal','sand','tiki','coconut64','volley64','quad','skiLaunch','surfWest','surfLaunch','kayakLaunch','mooredBoat','sailboat','beachEast','beachWest','beachFarWest','buoy1','redBoat','beacon','pierBack','westMark','gearEast','gearMid','gearFar']],
  ['Shore Street & promenade',['welcome','trainer','ebike','tydeTech','arena','saltyPaws','citySurf','beach_house','cottage','starter','juniperGuide','snacks64','souvenirs64','telescope64']],
  ['Rides & tours',['tidal','ebike','atvTrack64','rentals','light64','atvShop','marina','quad','skiLaunch','redBoat']]
 ]
 const names={
- dunk:'Dunk Tank',
+ balloons:'Balloon Pop',dunk:'Dunk Tank',
  tydeTech:'Tyde Tech',saltyPaws:'Salty Paws',citySurf:'City N Surf',
  tidal:'TYDAL RUSH',beachEast:'East beach',beachWest:'Mack’s beach',beachFarWest:'Far west beach',bait:'Bait & Tackle · Marlow',market:'Pier Supply · Pip',
  trainer:'Salty Paws · Pet Trainer',tiki:'Tiki Bar · Coco',arena:'The Arena · Coach Rook',ebike:'E-Bike Rentals · Shore Street',marina:'Marina · Jet skis & boats',
@@ -85,7 +85,7 @@ function atlas(box){
  '<g transform="translate(-59,-34)"><rect x="-6" y="-6" width="12" height="11.5" rx=".45" fill="#112642" stroke="#21f6ff" stroke-width=".7"/><path fill="#68ffff" d="M1-5L-3 1H0L-1 4L3-1H0Z"/></g>'+
  '<g transform="translate(-43,-34)"><path d="M-8 6V-4H-3V-6H3V-4H8V6Z" fill="#393248" stroke="#ffc95b" stroke-width=".65"/><path fill="#ffd873" d="M-6-3H6V0H-6ZM-5 1h1v4h-1zM4 1h1v4H4Z"/><path d="M-2 2H2L3 8H-3Z" fill="#c23a30"/></g>'+
  [-27.6,-17.4].map((x,i)=>'<g transform="translate('+x+' -34)"><rect x="-4.9" y="-4" width="9.8" height="9.5" rx=".7" fill="#fff4d9"/><path d="M-5 -1L-4 -6H4L5 -1Z" fill="'+(i?'#5956bc':'#21857c')+'"/><path d="M-1.5 0h3v5.5h-3Z" fill="#214969"/></g>').join('')+
- '<g stroke="#8f5c36" stroke-width=".5" fill="url(#plank64)"><path d="M-2-4H2V59H3V66H8.35V96H3V101H-3V96H-8.35V66H-3V59H-2Z"/><circle cx="0" cy="109" r="10"/><path d="M-2 118.5H2V'+fishingT.back+'H'+fishingT.half+'V'+fishingT.front+'H-'+fishingT.half+'V'+fishingT.back+'H-2Z"/>'+
+ '<g stroke="#8f5c36" stroke-width=".5" fill="url(#plank64)"><path d="M-2-4H2V59H3V60.2H8.35V89.9H9.5V96H3V101H-3V96H-8.35V95.6H-12.85V90.6H-8.35V66H-3V59H-2Z"/><circle cx="0" cy="109" r="10"/><path d="M-2 118.5H2V'+fishingT.back+'H'+fishingT.half+'V'+fishingT.front+'H-'+fishingT.half+'V'+fishingT.back+'H-2Z"/>'+
  fishingT.xs.map(x=>'<circle cx="'+x+'" cy="'+fishingT.bays+'" r=".78" fill="#214b5e" stroke="#ffde88" stroke-width=".31"/>').join('')+
  '<path d="M-.55 '+fishingT.front+'v1.5m1.1 0v-1.5m0 .44h-1.1m0 .68h1.1" stroke="#f6f8ed" stroke-width=".26" fill="none"/>'+
  marinaFloors.map(deck).join('')+
@@ -101,10 +101,12 @@ function atlas(box){
  sloops.map(([,x,z,yaw])=>boat(x,z,'#2782ac',yaw)).join('')+
  flags.map(([x,z])=>'<path transform="translate('+x+' '+z+')" fill="#e63732" stroke="#fff3cc" stroke-width=".53" d="M0 0V-5H4L3-3.5 4-2H0Z"/>').join('')+
  '<circle cx="0" cy="109" r="4" fill="#f3d78c" stroke="#765331" stroke-width=".65"/>'+
- [[-8.1,69,2.5,4.8,'#ba504b'],[-8.1,77,2.5,4.8,'#168e86'],[-8.1,85,2.5,4.8,'#31528e'],[-12.6,93,7,4.4,'#654983'],[5.6,93,2.6,3.5,'#c8453c'],
-  [redemption.x,redemption.z,redemption.depth,redemption.width,'#ab4770'],[market149.x,market149.z,market149.depth,market149.width,'#196566'],
-  [counter.x-2.5,counter.z,2.5,2.85,'#9f6745']].map(([x,z,w,h,c])=>'<rect x="'+x+'" y="'+(z-h/2)+'" width="'+w+'" height="'+h+'" rx=".55" fill="'+c+'" stroke="#fff4c7" stroke-width=".4"/>').join('')+
- [[garage.x,garage.z],[-49.1,58.65],[post689.x,post689.z-2.2],[rentals.x,rentals.z],[22,11],[schoolSpot.x,schoolSpot.z]].map(([x,z])=>house(x,z)).join('')+
+ [[kiosks[0],'#ba504b'],[popStand,'#e09635'],[kiosks[1],'#168e86'],[kiosks[2],'#31528e'],
+  [laserStand,'#654983'],[dunkStand,'#c8453c'],[redemption,'#ab4770'],[market149,'#196566']]
+  .map(([k,color])=>[Math.min(k.x,k.at(0,-(k.depth??2.5))[0]),k.z,k.depth??2.5,k.width??4.5,color]).concat([
+  [counter.x-2.5,counter.z,2.5,2.85,'#9f6745']]).map(([x,z,w,h,c])=>'<rect x="'+x+'" y="'+(z-h/2)+'" width="'+w+'" height="'+h+'" rx=".55" fill="'+c+'" stroke="#fff4c7" stroke-width=".4"/>').join('')+
+ '<use href="#house64" transform="translate(22,11) scale(.9375,.58333)"/>'+
+ [[garage.x,garage.z],[-49.1,58.65],[post689.x,post689.z-2.2],[rentals.x,rentals.z],[schoolSpot.x,schoolSpot.z]].map(([x,z])=>house(x,z)).join('')+
  dunePalms.map(([x,z])=>'<use href="#palm64" x="'+x+'" y="'+z+'"/>').join('')+
  '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+trace(approach,false)+'" stroke="#9a6345" stroke-width="4.95"/><path d="'+trace(approach,false)+'" stroke="#fff1bd" stroke-width=".56" stroke-dasharray="1.3 1.5"/><path d="'+trace(dirt)+'" stroke="#9a6345" stroke-width="9"/><path d="'+trace(dirt)+'" stroke="#ffd17d" stroke-width=".9" stroke-dasharray="3 3"/><path d="M-133 37L-115 23" stroke="#663f30" stroke-width="8"/><path d="M-133 37L-115 23" stroke="#e6ad64" stroke-width="6"/>'+
  '<path d="M44 81q24 4 45 0M44 98q27 4 50 0M43 116q27 4 55 0" stroke="#b1ffef" stroke-width="1.3"/></g>'+

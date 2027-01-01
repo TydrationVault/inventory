@@ -1,7 +1,7 @@
 import {pierY} from './promenade-layout.js';
 import {letter} from './label-art.js';
 // Prize Wheel · the server selects the award. Every surface uses the same
-// angular boundaries, including the narrow gold grand-prize sector.
+// angular boundaries, including the gold grand-prize sector.
 import {mountWheel516,board688} from './wheel516.js?v=2612271115';
 import {itemWheelStand as stand} from './layout.js?v=0728212e06';
 import {wheelMark} from './stage-walk.js';
@@ -59,7 +59,10 @@ function faceArt(canvas){
   g.beginPath();g.moveTo(0,0);g.arc(0,0,334,-tau/4-w,-tau/4+w);g.closePath();
   g.fillStyle=f;g.fill();g.strokeStyle='#ffe2a1';g.lineWidth=2;g.stroke();
   if(special){
-   g.fillStyle='#fff9a4';g.fillRect(-2,-333,4,203);
+   g.fillStyle=gold(-333,-112);g.fill();g.strokeStyle='#fff9a4';g.stroke();
+   if(item.complete&&item.naturalWidth)g.drawImage(item,-32,-302,64,64);else star(22,0,-270);
+   g.textAlign='center';g.textBaseline='middle';g.font='900 19px Arial';
+   g.fillStyle='#552803';g.fillText('GOLD',0,-217,53);g.fillText('0.5%',0,-190,45);
   }else{
    g.fillStyle='#ffffff20';g.beginPath();g.moveTo(0,-108);g.lineTo(-42,-308);g.lineTo(42,-308);g.fill();
    if(item.complete&&item.naturalWidth){
@@ -71,9 +74,8 @@ function faceArt(canvas){
    g.fillStyle='#fffadd';g.fillText(labels[i],0,-195,48);
   }
   g.rotate(-w);
-  if(i===0||special)disk(5,'#fffce5',0,-352);
-  else{disk(15,'#68321a',0,-347);disk(13,'#ffbd48',0,-351);disk(8,'#fff9ca',0,-355)}
-  if(!special)for(let j=0;j<4;j++){g.rotate(step/5);disk(6,'#fff6ac',0,-354)}
+  {disk(15,'#68321a',0,-347);disk(13,'#ffbd48',0,-351);disk(8,'#fff9ca',0,-355)}
+  for(let j=0;j<4;j++){g.rotate(step/5);disk(6,'#fff6ac',0,-354)}
   g.restore()
  }
  disk(104,'#6a3824');disk(99,gold(-100,100));disk(86,'#0b2943');disk(76,'#116179');disk(71,'#0c3951');
@@ -120,13 +122,13 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   const from=wrap(-face.rotation.z),land=wrap(-middle(event.slot));
   // As the player approaches, index the nearest metal peg to a
   // reachable pull height. Preserve the server's landing angle and
-  // duration even when the previous prize was the narrow gold wedge.
+  // duration even when the previous prize was the gold wedge.
   const home=7*Math.PI/12;
   const pin=edges.map(e=>wrap(from+e)).reduce((a,b)=>Math.abs(b-home)<Math.abs(a-home)?b:a);
   spin.index=home-pin;
   spin.from=from;spin.distance=tau*5+wrap(land-from)-spin.index;spin.previous=from;
   show(spin);
-  if(event.local)send688?.({t:'itemSpin688',slot:event.slot})
+  if(event.local&&!event.view?.preview)send688?.({t:'itemSpin688',slot:event.slot})
  }
  function end(){
   const current=spin;
@@ -158,7 +160,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   })
  }
  function packet(){
-  if(!spin?.local||spin.landed||!onPier())return null;
+  if(!spin?.local||spin.view?.preview||spin.landed||!onPier())return null;
   return {slot:spin.slot,age:Math.min(duration,Math.max(0,Math.round(performance.now()-spin.start)))}
  }
  function frame(){
@@ -178,7 +180,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   const angle=spin.from+spin.index*(spin.quiet?1:smooth(t/.083))+rotation173(t,spin.distance,spin.quiet);
   face.userData.turn(angle,spin.quiet);
   if(spin.view)spin.view.frameAt=now;
-  // Peg boundaries, including the two sides of the thin gold slice.
+  // Peg boundaries, including the two sides of the gold slice.
   // A dropped frame emits at most one tick instead of a burst.
   if(angle>spin.previous&&closeTo(9)){
    const crossed=edges.some(edge=>Math.floor((spin.previous+edge)/tau)!==Math.floor((angle+edge)/tau));
@@ -209,7 +211,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   return mark
  }
  function camera(){
-  if(!onPier()||!spin?.local||spin.quiet)return false;
+  if(!onPier()||!spin?.local )return false;
   if(spin.view)spin.view.cameraAt=performance.now();
   const range=2.50*cam.zoom/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72;
   const sky=spin.salute?smooth((performance.now()-spin.salute)/1550):0;
@@ -217,7 +219,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   cam.position.set(wx,pierY+3.05+sky*.74,wz);cam.lookAt(tx,pierY+2.14+sky*1.68,tz);cam.updateMatrixWorld();
   return true
  }
- return {play,frame,pose,camera,packet,near}
+ return {play,frame,pose,camera,packet,near,active140:()=>!!spin||!!queue.length}
 }
 
 // The same art, slot order and odds are shown before spending a spin.
@@ -234,7 +236,7 @@ export function openItemWheel517(A,bag,closed){
   const img=node('img');img.alt='';img.src=item.icon;return img
  }
  const root=node('div','wh516 iw517'),art=node('div','wh516-art'),canvas=faceArt(node('canvas'));
- const pin=node('span','wh516-pin'),intro=node('div','wh516-intro','One free spin every 3 hours');
+ const pin=node('span','wh516-pin'),intro=node('div','wh516-intro','Free every 3 hours · Slice sizes don’t reflect odds');
  const result=node('div','wh516-note','Checking your spin…'),detail=node('div','wh516-info','Only available at this wheel');
  const spin=button('Checking…',action,'bw-b wh516-btn'),view=button('View all 21 prizes and odds',toggle,'bw-b iw517-more');
  const replay=button('Replay last spin',replayLast,'bw-b iw517-more');
@@ -283,7 +285,7 @@ export function openItemWheel517(A,bag,closed){
   bag.celebrate10({kind:item===crown?'Prize Wheel · Grand prize':'Prize Wheel exclusive',title:item.name,art:item.key,tryOn:item.key,
     detail:duplicate?'Another copy was added to your bag.':'Saved to your bag. You can try it on now.',
     next:item===crown?{key:prizes[1].key,name:prizes[1].name,goal:'Return for another chance at wheel exclusives.'}:
-      {key:crown.key,name:crown.name,goal:'Land on the gold sliver to win the grand prize.'}})
+      {key:crown.key,name:crown.name,goal:'Land on the gold section to win the grand prize.'}})
  }
  function tick(){
   if(busy||!valid()||mode!=='wait')return;
@@ -292,60 +294,19 @@ export function openItemWheel517(A,bag,closed){
   const txt='Free in '+[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map((n,i)=>String(n).padStart(2,'0')+'hms'[i]).join(' ');
   if(spin.textContent!==txt)spin.textContent=txt
  }
- function present173(slot,preview=false){
+ async function present173(slot,preview=false){
   if(!list.hidden)toggle();
-  win.body.scrollTop=0;view.hidden=replay.hidden=true;
-  art.style.cursor='';
-  const from=angle,travel=tau*5+wrap(-middle(slot)-from),quiet=reduced.matches;
-  const begin=performance.now();
-  return new Promise(resolve=>{
-   let raf,ended=false,prior=-1;
-   const state={start:begin,cameraAt:-Infinity,frameAt:-Infinity,queued:false,finish};
-   function finish(){
-    if(ended)return;
-    ended=true;cancelAnimationFrame(raf);
-    win.el.classList.remove('rolling517');
-    view.hidden=false;
-    angle=wrap(-middle(slot));canvas.style.transform='rotate('+angle+'rad)';
-    resolve()
-   }
-   // Do not hide the menu unless a 3D frame actually used the cabinet
-   // camera. A stalled or unavailable world keeps its own visible dial.
-   function draw(){
-    if(ended)return;
-    if(!valid())return finish();
-    const now=performance.now();
-    if(state.queued){
-     if(now-begin<7350){
-      result.textContent='Your spin is up next';
-      raf=requestAnimationFrame(draw);return
-     }
-     state.queued=false;state.start=now
-    }
-    const t=unit((now-state.start)/duration);
-    const onStage=now-state.cameraAt<350&&now-state.frameAt<350;
-    win.el.classList.toggle('rolling517',onStage);
-    if(!onStage){
-     const n=rotation173(t,travel,quiet);
-     canvas.style.transform='rotate('+(from+n)+'rad)';
-     const beat=Math.floor(n/step);
-     if(now-state.frameAt>350&&beat>0&&beat!==prior&&t<1)w.wheel516?.(0);
-     prior=beat;
-     const status=preview?'Replay · No new prize':'Spinning…';
-     if(result.textContent!==status)result.textContent=status
-    }
-    if(t>=1&&(!onStage||slot!==grand||now-state.start>=duration+3950)){
-     if(now-state.frameAt>350)w.wheel516?.(slot===grand?100:50);
-     return finish()
-    }
-    raf=requestAnimationFrame(draw)
-   }
-   if(!preview){
-    try{w.itemSpin517?.(null,slot,0,'',state)?.catch?.(()=>{})}
-    catch(_){/* The award is settled. Finish on the menu dial. */}
-   }
-   draw()
-  })
+  win.body.scrollTop=0;view.hidden=replay.hidden=true;art.style.cursor='';
+  win.el.classList.add('rolling517');
+  let timer;
+  try{
+   // Only the physical cabinet animates. Replays neither claim nor broadcast.
+   await Promise.race([Promise.resolve(w.itemSpin517(null,slot,0,'',{preview})),
+     new Promise(done=>{timer=setTimeout(done,24000)})])
+  }catch{}finally{
+   clearTimeout(timer);win.el.classList.remove('rolling517');
+   view.hidden=false;angle=wrap(-middle(slot));canvas.style.transform='rotate('+angle+'rad)'
+  }
  }
  async function replayLast(){
   if(busy||!valid()||mode!=='wait'||!slotOK(lastSlot))return;

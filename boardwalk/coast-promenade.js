@@ -4,7 +4,7 @@ import * as T from './three.js?v=18a1fb25';
 import {coastInk} from './coast-finish.js';
 import {marquee} from './beach.js?v=7f56554600';
 import {flights,risers,promenadeY as y,curbZ,promenadeBack,rails,boothX45,welcomeArc45} from './promenade-layout.js';
-import {cedar,pine,navy,gold,amber,dark,baluster,rail,span} from './harbor518.js';
+import {cedar,pine,navy,gold,dark,baluster,rail,span} from './harbor518.js';
 const sides=[-1,1],tau=2*Math.PI;
 const stains=['wood:#d59a64','wood:#dea367','wood:#dc995a','wood:#e7a968','wood:#d59459','wood:#d89760'];
 const stone=['stone:#ead8ba','stone:#decdb6','stone:#e7d5b9'];
@@ -59,11 +59,6 @@ function run(kit,left,right,seed){
   for(const [a,c] of [[lo,Math.min(west,hi)],[Math.max(east,lo),hi]]){
    if(c<=a)continue;
    rail(b,a,-1.102,c,-1.102,y);
-   const n=Math.ceil((c-a)/2.75);
-   for(let i=0;i<=n;i++)if(!(i%2)){
-    const x=a+(c-a)*i/n;
-    b.box(x,y+1.032,-1.102,.138,.027,.144,amber)
-   }
   }
   if(lo<west&&hi>east){
    const x=overlookX;
@@ -88,7 +83,6 @@ function run(kit,left,right,seed){
    span(b,x,y,z,X,y,Z);
    if(i%5===0&&i<run.length-1){
     baluster(b,X,y,Z,-Math.atan2(Z-z,X-x));
-    b.box(X,y+1.032,Z,.14,.023,.14,amber)
    }
   }
  }
@@ -134,8 +128,6 @@ function stairs(kit){
    const pitch=Math.atan2(y,c-a);
    b.box(x,y/2-.036,(c+a)/2,.155,.138,Math.hypot(c-a,y),navy,pitch);
    rail(b,x,a,x,c,y,0);baluster(b,x,y/2,(a+c)/2);
-   b.box(x,1.032,c,.161,.028,.164,amber);
-   b.box(x,y+1.032,a,.161,.028,.164,amber);
 
   }
  }

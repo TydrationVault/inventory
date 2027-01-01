@@ -46,9 +46,11 @@ export function styleVisitor(base,id,role='walk',shift=Math.floor(roomTime518()/
  const tops=fem?['wtees','wknit','wjackets','wtees']:['mtees','mshirts','mknit','mjackets'];
  const tee=fem?'wtees':'mtees';
  const outer=role==='fishing'?'mknit':fixed||sport||junior||role==='seats'?tee:pick(tops,n);
- const shirt=pick(pool(outer,r=>junior?r.cut==='tee':!sport||r.cut==='tee'||r.cut==='tank'),n)||pick(pool(tee),n);
+ // These two runner rigs also play the four-a-side court. Use a
+ // sleeveless athletic cut and shorts at every wardrobe rotation.
+ const shirt=runner?stock.find(p=>p.sku===(fem?'cvreed':'cvswell')):pick(pool(outer,r=>junior?r.cut==='tee':!sport||r.cut==='tee'||r.cut==='tank'),n)||pick(pool(tee),n);
  const pants=fem?'wbottoms':casual||water||!fixed&&n%4<2?'mshorts':'mpants';
- const trunk=pick(pool(pants,r=>!(water||casual)||r.cut==='shorts'),n+id*3)||pick(pool(pants),n);
+ const trunk=runner?stock.find(p=>p.sku===(fem?'cvstrand':'cvrunnel')):pick(pool(pants,r=>!(water||casual)||r.cut==='shorts'),n+id*3)||pick(pool(pants),n);
  const upp=put(shirt,fixed&&base.topColor||colors.top),low=put(trunk,fixed&&base.bottomColor||colors.bottom);
  const shoes=put(stock.find(r=>r.sku===(runner?'sandtrail':junior?pick(['coastlow','retrosuede','sandtrail'],n):water&&role!=='boat'?pick(['tidethong','ripstrap','waveeva'],n):role==='atv'?'sandtrail':colors.shoe)));
  const hat=fixed?!!base.hat||['trainer','fishing','boat'].includes(role):!sport&&role!=='seats'&&n%5===2;

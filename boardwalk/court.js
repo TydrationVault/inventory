@@ -1,3 +1,4 @@
+import {viewpoint140} from './booth-look140.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 // A station owns only its live targets. Reuse the visit's camera, renderer,
 // avatar, lighting and pier. The server still sees the player at the counter.
@@ -24,6 +25,7 @@ export function enterCourt(id,stand,player,cam,leave,share){
  // stand 6.75 and 7.85 court metres from the rim, up from four.
  // The dunk tank is thrown at from one line, four metres out.
  let step=dunk?1.86:0;
+ const look140=viewpoint140(cam,()=>{lastAspect=0;frame()});
  function setRange(line){
   step=dunk?1.86:line?(hoop?(line===1?6.75:7.85)*scale-2.60:line*.88):0;
   lastAspect=0;frame()
@@ -56,7 +58,7 @@ export function enterCourt(id,stand,player,cam,leave,share){
     target.set(0,focus,-1.24);
     cam.zoom=(dunk?1:1+.075*step)*d/requested;cam.fov=portrait?56:dunk?48:hoop?39:41
    }
-   stand.localToWorld(cam.position);stand.localToWorld(target);
+   look140.apply(target);stand.localToWorld(cam.position);stand.localToWorld(target);
    cam.updateProjectionMatrix();
    cam.lookAt(target);cam.updateMatrixWorld();
   }
@@ -90,5 +92,5 @@ export function enterCourt(id,stand,player,cam,leave,share){
  }
  try{frame();pose(state);dunk?.active(true);cam.userData.activeBooth=id}
  catch(error){try{dispose()}catch(e){console.warn('Court release',e)}throw error}
- return {dunk,root,cam,pose,hand,dispose,frame,setRange,plate:stand.userData.plate,get state(){return state}}
+ return {look140,dunk,root,cam,pose,hand,dispose,frame,setRange,plate:stand.userData.plate,get state(){return state}}
 }

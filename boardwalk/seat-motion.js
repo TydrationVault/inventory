@@ -38,7 +38,7 @@ export function seatMotion({m,player,valid}){
    // Prefer the side the player came from. A post or the neighbouring
    // lounger can occupy it, in which case walk around the foot end.
    const half=q.recline?.17:.12,edge=q.recline?.19:.165,deep=q.recline?0:.02;
-   const close=half+scale*(seatFoot(edge,scale)+.042),reach=max(close,(q.seatHeight===.446?.365:q.recline?.333:.285)+.31);
+   const close=half+scale*(seatFoot(edge,scale)+.042),reach=max(close,(q.tucked??(q.seatHeight===.446?.365:q.recline?.333:.285))+.31);
    const own=u<0?-1:1,round=max(.714,reach);
    // Try each side with the walk that leads to it.
    const free=list=>{

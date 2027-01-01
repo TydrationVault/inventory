@@ -15,9 +15,9 @@ function service(x,z,yaw){
 export const trainerDeck=Object.freeze({start:89.9,end:96,edge:9.50,front:6.15});
 export const pierPlan=Object.freeze({
  stem:3.10,front:5.60,depth:2.50,edge:8.35,laserEdge:12.85,
- lamp:2.65,pile:2.62,bench:7.48,rail:3,railEdge:8.23,railLaser:12.73,railTrainer:trainerDeck.edge-.12
+ lamp:2.65,pile:2.62,bench:5.18,rail:3,railEdge:8.23,railLaser:12.73,railTrainer:trainerDeck.edge-.12
 });
-// Balloon Pop: a bay on the water side of the gateway, before the Prize Shop.
+// The original Balloon Pop deck is now the approach to the shop row.
 export const popDeck=Object.freeze({start:60.2,end:66,rail:60.32});
 const {front,rail,railEdge:e,railLaser:l,railTrainer:t}=pierPlan;
 // Continuous outer rail, broken only for the neck.
@@ -38,14 +38,18 @@ export const arcadePiles=[
 ];
 export const approachLamps=[11.02,19.02,27.02,37.02,43.12,48.32,62.02];
 const west=Math.PI/2,east=-west;
-// Shared dimensions also define the public interaction strip. The third
-// seat is between Hoop Shot and the laser deck, away from both counters.
-// Both shops are built 12.6 m long and fitted to this length, which leaves
-// the end of the row to the dunk tank, opposite the laser gallery.
+// Split the games side into four equal bays between the gate return
+// and the step out to Laser Challenger. Keep the three original game
+// IDs in their saved order, independent of the physical lineup.
+const gameBay=i=>66.1+(i+.5)*(90.7-66.1)/4;
+// Use all the opposite deck up to the dunk tank. The three equal gaps
+// give the slatted seats clearance at both ends and between the awnings.
 export const shopBuilt=12.6;
-const counterBay=z=>({...service(4.45,z,east),width:11.5,depth:3.55,reach:5.63});
-export const arcadeSeats=[[-pierPlan.bench,73,west],[-pierPlan.bench,81,west],[-pierPlan.bench,89,west]];
-export const market149=counterBay(84.85),trainer149={
+const shopWidth=11.5,gap=(trainerDeck.start-popDeck.rail-2*shopWidth)/3;
+const shopBay=i=>popDeck.rail+gap+shopWidth/2+i*(shopWidth+gap);
+const counterBay=z=>({...service(4.45,z,east),width:shopWidth,depth:3.55,reach:5.63});
+export const arcadeSeats=[0,1,2].map(i=>[pierPlan.bench,popDeck.rail+gap/2+i*(shopWidth+gap),east]);
+export const market149=counterBay(shopBay(1)),trainer149={
  ...service(-27.6,-42.45,0),
  near(m,width,range){
   return Math.abs(m.y)<.7&&Math.abs(m.x-this.x)<Math.min(width,1.35)&&m.z>this.z-.65&&m.z<this.z+Math.min(2.45,range)
@@ -72,14 +76,14 @@ function attraction(id,name,label,x,z,yaw,width,depth){
 export const laserStand=attraction('laser','Laser Challenger','Play Laser Challenger',-front,93,west,3.95,7);
 // At the end of the shop row, straight across from the laser gallery.
 export const dunkStand=attraction('dunk','Dunk Tank','Dunk the Clown',front,93,east,3.54,2.60);
-export const popStand=attraction('balloons','Balloon Pop','Play Balloon Pop',front,63.1,east,4.5,2.5);
+export const popStand=attraction('balloons','Balloon Pop','Play Balloon Pop',-front,gameBay(1),west,4.5,2.5);
 export const wheelStand=attraction('wheel516','Ticket Wheel','Free Ticket Wheel',...wheelDatum(-1),3.68,1.64);
 export const itemWheelStand=attraction('itemwheel517','Prize Wheel','Spin the Prize Wheel',...wheelDatum(1),3.68,1.64);
 export const kiosks=[
- ['rings','Ring Toss',69,0xb2453e,0xef7154],
- ['cans','Can Knockdown',77,0x106762,0x27b6a4],
- ['hoops','Hoop Shot',85,0x2c5388,0x4b91ce],
- ['prizes','Prize Shop',72.6,0x753953,0xce6075]
+ ['rings','Ring Toss',gameBay(0),0xb2453e,0xef7154],
+ ['cans','Can Knockdown',gameBay(2),0x106762,0x27b6a4],
+ ['hoops','Hoop Shot',gameBay(3),0x2c5388,0x4b91ce],
+ ['prizes','Prize Shop',shopBay(0),0x753953,0xce6075]
 ].map(([id,name,z,paint,trim])=>({id,name,paint,trim,...(id==='prizes'?counterBay(z):service(-front,z,west))}));
 export const redemption=kiosks.find(k=>k.id==='prizes');
 export const dotStand=redemption.at(0,-1.16);

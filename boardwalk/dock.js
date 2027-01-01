@@ -7,7 +7,9 @@ export const railR=radius-.19, steps=50, turn=2*Math.PI/steps;
 // Globe garlands attach to slim wooden uprights along the outside rail.
 // The centre stays open above the compass and the left ladder exit.
 // Place the posts between cabinets, clear of the ladder and behind the new vault.
-const anchors=[6.1,11,14,22.4,27.6,33.35,41.65,46];
+// Tight chords along the circular guard. Keep the swimming ladder and
+// the fishing pier opening clear. The two vault posts hug its outer rim.
+const anchors=[3,6.1,8.5,11,14,16.85,19.5,22.4,27.6,30.5,33.35,35.35,39.65,41.65,44.45,47];
 export const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
 // Six positions on the outside of the fishing T. Keep the two retired
 // IDs as aliases so saved quests and in-flight receipts remain valid.
@@ -19,7 +21,7 @@ export const bayNumbers=[1,2,3,3,4,4,5,6],activeBays=[0,1,3,4,6,7];
 export const bayPoints=bayNumbers.map((number,id)=>({
  x:fishingT.xs[number-1],z:fishingT.bays,yaw:Math.PI,number,retired:!activeBays.includes(id)
 }));
-export const stringAnchors=anchors.map(i=>polar(railR,i*turn,pierY+5.89));
+export const stringAnchors=anchors.map(i=>polar(i===35.35||i===39.65?9.88:railR,i*turn,pierY+5.89));
 // Centres, end angles and radii shared by the curved timber benches,
 // close collision slices, the planters and their seated emote targets.
 const rad=Math.PI/180;

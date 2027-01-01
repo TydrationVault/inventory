@@ -62,7 +62,7 @@ export const tourStops=[
   'Find the Prize Wheel left of the compass, past the swim ladder. Spin for free every three hours. The gold slice wins the Gold Prize Cape. Every spin is random and repeats are possible.',
   shot(itemWheelStand.x,pierY+2.04,itemWheelStand.z,itemWheelStand.yaw,6.4,.46,6.2),'0.5% grand prize'),
  stop('wheel516','Ticket Wheel','A free spin every three hours',
-  'Face the fishing pier. The Ticket Wheel is on your left, before the swim ladder. Win up to 100 Tickets. Gold also awards a title (0.5%). Excess Tickets become stamps. Check the countdown for your next turn.',
+  'Face the fishing pier. The Ticket Wheel is on your left, before the swim ladder. Win up to 250 Tickets. Gold also awards a title (0.5%). Excess Tickets become stamps. Check the countdown for your next turn.',
   shot(wheelStand.x,pierY+2.04,wheelStand.z,wheelStand.yaw,6.4,.46,6.2),'Free spin'),
  stop('prizes','Prize Shop','Climb seven prize levels',
   'Spend tickets on prizes in order or choose individual outfits. Open Skill capes to see each challenge and what you still need to earn.',

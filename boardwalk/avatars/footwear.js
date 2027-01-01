@@ -753,7 +753,7 @@ function support(actor,g,f){
   // Preserve the original planted sole plane, including when the foot rolls onto the toes.
   if(f.floor115&&!actor.group.userData.tide14&&old<0&&old>-.018)old=0;
   const shift=(old-now)*(1-T.MathUtils.smoothstep(old,.06,.135));
-  x[13]+=shift;z[13]+=shift
+  x[13]+=shift;z[13]+=shift;return now+shift
  }
 }
 function send(dst,offset,matrix){
@@ -884,6 +884,7 @@ export function fitFootwear(actor,items,starter){
     mesh.material.uniforms.glow516.value[1]=time;
     mesh.material.uniforms.time516.value[0]=time
    }
+   let sole140=Infinity;
    inverseRoot.copy(group.matrixWorld).invert();
    for(let i=0;i<feet.length;i++){
     const f=feet[i];
@@ -892,9 +893,12 @@ export function fitFootwear(actor,items,starter){
     rigidSocket(f.matrix.copy(inverseRoot).multiply(f.foot.matrixWorld)).multiply(f.invBind).multiply(f.socket);
     rigidSocket(f.toeMatrix.copy(inverseRoot).multiply(f.toeBone.matrixWorld)).multiply(f.toeIBM).multiply(f.socket);
     rigidSocket(f.matrix,f.scale);rigidSocket(f.toeMatrix,f.scale);
-    f.correct(inverseRoot);
+    sole140=Math.min(sole140,f.correct(inverseRoot)??Infinity);
     send(matrices,i*12,f.matrix);send(matrices,24+i*12,f.toeMatrix)
    }
+   // The shoe fitter can clamp the source sole to floor level. Report
+   // the actual replacement contact without a second geometry scan.
+   return sole140
   }
   function setSkin(spec){
    if(!row.open)return;

@@ -9,14 +9,12 @@ import {sprintStride671} from './visitor-launch667.js';
 import {prepare123 as prepareRig} from './crowd123.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
-import {coastAtlas} from './coast-atlas.js';
-import {coastalKit} from './coast-kit.js';
-import {itineraries,hubTrips,sandWalks673,benches,courts,courtBenches,onCourt,motionAt,rally,rallyPlayer} from './crowd16.js';
+import {MeshStandardMaterial} from './coast-pbr.js';
+import {itineraries,hubTrips,sandWalks673,benches,courts,courtBenches,onCourt,motionAt,rally,rallyPlayer,rallyLength} from './crowd16.js';
 import {surface,valid} from './land.js?v=2612271115';
 
 import {roomTime518} from './waves518.js';
 const pi=Math.PI,cos=Math.cos,sin=Math.sin;
-const white='fabric:#fff7df';
 const promenade=benches.length-courtBenches.length;
 const stops=[...benches.map(([x,z,angle],i)=>({x,z,angle,y:0,seatHeight:i<promenade?.48:.465})),
  ...pierBenches.filter((_,i)=>i%2===1).map(([x,z,angle])=>({x,z,angle,y:pierY,seatHeight:.525})),
@@ -27,17 +25,72 @@ const families64=[[0,.75],[5,.98,.71],[17,1.02,.76,.65],[19,.83],[24,.75,.82],[2
 const count=itineraries.length+hubTrips.length+stops.length+8*courts.length+families64.reduce((n,f)=>n+f.length-1,0)+sandWalks673.length;
 const choices=[0,1,2,4,5,6,3,7,8];
 
-function volleyball(b){
- b.ball(0,0,0,.128,.128,.128,white,14);
- for(let j=0;j<3;j++){
-  const a=2*pi*j/3;
-  const p=t=>[.129*sin(t)*cos(a+.76*sin(t)),.129*cos(t),.129*sin(t)*sin(a+.76*sin(t))];
-  for(let i=0;i<12;i++)b.tube(...p(i*pi/12),...p((i+1)*pi/12),.013,.013,j===1?'paint:#115d85':'paint:#ffb726',6)
+// Eighteen individual leather panels. Project alternating strips using
+// equal-area cube directions. The rolled edges meet below the inflated
+// crown, with shared end coordinates and separate seam tangents.
+function volleyball(){
+ const pos=[],uv=[],index=[],r=.107;
+ const across=[0,.012,.039,.124,.31,.5,.69,.876,.961,.988,1];
+ const along=[0,.005,.016,.058,.132,.205,.28,.355,.43,.5,.57,.645,.72,.795,.868,.942,.984,.995,1];
+ const n=across.length;
+ for(let axis=0;axis<3;axis++)for(const sign of [-1,1])for(let strip=0;strip<3;strip++){
+  const offset=pos.length/3;
+  const lane=strip===1?0:axis===2&&sign>0&&strip===0?3:(strip/2+axis+(sign<0?1:0))%2+1;
+  for(const v of along)for(const u of across){
+   const p=[0,0,0],a=(axis+1)%3,b=(axis+2)%3;
+   p[axis]=sign;p[a]=(strip+u)*2/3-1;p[b]=v*2-1;
+   const edge=Math.min(u,1-u,v*3,(1-v)*3);
+   const t=Math.min(1,edge/.044);
+   const depth=r-.00135*(1-t)**2+.00048*sin(pi*u)*sin(pi*v);
+   for(let j=0;j<3;j++){
+    const x=p[(j+1)%3]**2,y=p[(j+2)%3]**2;
+    pos.push(depth*p[j]*Math.sqrt(1-.5*(x+y)+x*y/3))
+   }
+   uv.push((lane*128+1+126*u)/512,(1+510*v)/512)
+  }
+  for(let j=0;j<along.length-1;j++)for(let i=0;i<n-1;i++){
+   const a=offset+j*n+i,b=a+n;
+   if(sign>0)index.push(a,a+1,b,b,a+1,b+1);else index.push(a,b,a+1,b,b+1,a+1)
+  }
  }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
+ g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+ g.setIndex(index);g.computeVertexNormals();
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+ const c=canvas.getContext('2d');
+ for(let i=0;i<4;i++){
+  c.save();c.translate(i*128,0);c.beginPath();c.rect(0,0,128,512);c.clip();
+  c.fillStyle=i?'#fff9e8':'#ffbf15';c.fillRect(0,0,128,512);
+  if(i){
+   for(const [w,color] of [[55,'#05b8b5'],[31,'#124476']]){
+    c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(141,467-i*19);
+    c.bezierCurveTo(8,324,35,211,-32,72+i*16);c.stroke()
+   }
+  }
+  c.lineJoin='round';c.lineWidth=5;c.strokeStyle='rgba(43,31,19,.55)';c.strokeRect(1,1,126,510);
+  c.lineWidth=2;c.setLineDash([5,5]);c.strokeStyle='rgba(68,51,33,.42)';c.strokeRect(5,5,118,502);
+  if(i===3){
+   c.fillStyle='#565651';c.beginPath();c.arc(65,120,8,0,2*pi);c.fill();
+   c.fillStyle='#18181c';c.beginPath();c.arc(65,120,3,0,2*pi);c.fill()
+  }
+  c.restore()
+ }
+ // Pebbling in the printed leather. One mipmapped atlas, no downloads.
+ const pixels=c.getImageData(0,0,512,512),d=pixels.data;
+ let seed=5113;
+ for(let j=0;j<d.length;j+=4){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const delta=(seed>>>28)-8;
+  d[j]+=delta;d[j+1]+=delta;d[j+2]+=delta
+ }
+ c.putImageData(pixels,0,0);
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+ const material=new MeshStandardMaterial({map,roughness:.62,metalness:0});
+ return {g,material,map}
 }
-export function visitors16(scene,signal,speech,requestVault){
- const kit=scene[Symbol.for('boardwalk.shoreKit')]||coastalKit(scene);
- const atlas=coastAtlas(),draws=[],all=[],model=new T.Group();
+export function visitors16(scene,signal,speech,requestVault,audio){
+ const draws=[],all=[],model=new T.Group();
  const styles=new Map();
  function pool(name,geo,mat,total=count){
   const obj=new InstancedMesh(geo,mat,total);
@@ -45,8 +98,8 @@ export function visitors16(scene,signal,speech,requestVault){
   obj.visible=false;scene.add(obj);draws.push(obj);
   if(name.includes(' / '))obj.addEventListener('dispose',()=>{const index=draws.indexOf(obj);if(index>=0)draws.splice(index,1)});return obj
  }
- const ball=kit.build('',0,0,0,true);volleyball(ball);
- const balls=pool('Day visitors • beach volleyballs',ball.finish(),atlas.material,courts.length);
+ const ball=volleyball();
+ const balls=pool('Day visitors • beach volleyballs',ball.g,ball.material,courts.length);
  const contact=new T.ShaderMaterial({transparent:true,depthWrite:false,
   vertexShader:'varying vec2 xy;void main(){xy=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec2 xy;void main(){gl_FragColor=vec4(.065,.052,.093,.42*(1.-smoothstep(.009,.25,dot(xy,xy))));}'});
@@ -75,7 +128,7 @@ export function visitors16(scene,signal,speech,requestVault){
  });
  signal.addEventListener('abort',()=>{
   for(const mesh of draws){if(mesh.userData.wardrobe17==null){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose()}}
-  contact.dispose();styles.clear()
+  ball.map.dispose();ball.material.dispose();contact.dispose();styles.clear()
  },{once:true});
  function submit(mesh,x,y,z,rx,ry,rz,s,w=s,h=s){
   model.position.set(x,y,z);model.rotation.set(rx,ry,rz,'YXZ');model.scale.set(s,w,h);model.updateMatrix();
@@ -220,13 +273,24 @@ export function visitors16(scene,signal,speech,requestVault){
    const {ball,x,z}=game;
    // Give a real entrant the whole court. Do not send a fake join or
    // reserve a player's turn. Keep the rally clock running while hidden.
-   const enter=locals.some(p=>p&&Math.abs(p.y)<1.2&&Math.abs(p.x-x)<10.65&&Math.abs(p.z-z)<5.7);
+   const enter=locals.some(p=>p&&Math.abs(p.y)<1.2&&Math.abs(p.x-x)<12.63&&Math.abs(p.z-z)<5.9);
    if(enter)ball.clearUntil139=now+1.8;
    ball.busy139=enter||now<ball.clearUntil139;
    if(ball.busy139)continue;
    onCourt(rally(now,i,ball),x,z);
+   // Only new contacts in earshot. Joining, unmuting or recovering
+   // from an interrupted frame must not replay an earlier hit.
+   const event=ball.n*2+(ball.point139>=0?1:0);
+   if(event!==ball.heard140){
+    const elapsed=ball.point139>=0?ball.point139:ball.sec;
+    if(ball.heard140!=null&&elapsed<.143&&!quiet&&me){
+     const d=Math.hypot(ball.x-me.x,ball.z-me.z);
+     if(d<28)audio?.volley140?.(ball.point139>=0?'sand':ball.kind140,(1-d/28)**1.6)
+    }
+    ball.heard140=event
+   }
    if(visible(v.set(ball.x,ball.y,ball.z),cam,range+5)){
-    submit(balls,ball.x,ball.y,ball.z,now*3.3,now*2.5,.6,1);
+    submit(balls,ball.x,ball.y,ball.z,ball.spin140,.49*sin(ball.time687*2*pi*16/rallyLength),.42,1);
     shade(ball.x,0,ball.z,.35+ball.y*.038)
    }
   }
@@ -254,7 +318,11 @@ export function visitors16(scene,signal,speech,requestVault){
    }
    if(ball){
     if(!volley||ball.busy139)continue;
-    onCourt(rallyPlayer(ball,g.team,m),g.x,g.z)
+    const wardrobe=styles.get(g.style);
+    if(!wardrobe)continue;
+    const c=g.palette123||wardrobe123(2048+g.id,0);
+    m.courtHeight140=wardrobe.height*g.s*(1+(c.stature-5)*.006);
+    onCourt(rallyPlayer(ball,g.team,m,m.courtHeight140),g.x,g.z)
    }
    if(g.bench){
     const active=g.topic==='volley'&&volley&&!games[0].ball.busy139;
@@ -295,13 +363,15 @@ export function visitors16(scene,signal,speech,requestVault){
    const jump=m.jump||0;
    const d=cam.position.distanceTo(p)/Math.max(1,.59*cam.projectionMatrix.elements[5]);
    const mesh=wardrobe.dress(g,t,d);
-   const size=g.s*wardrobe.rig.scale,soleY=p.y+jump+g.s*wardrobe.rig.floorY;
+   const size=g.s*wardrobe.rig.scale;
+   const leg=1+(g.palette123.stature-5)*.006;
+   const soleY=p.y+jump+g.s*wardrobe.rig.floorY+(ball?(m.sole140||0)*leg:0);
    if(g.punchReturn667&&g.crownLocal671){
     const h=g.crownLocal671,s=sin(m.yaw),c=cos(m.yaw);
     (g.crown671??=new T.Vector3()).set(p.x+size*(h.x*c+h.z*s),soleY+size*h.y,p.z+size*(h.z*c-h.x*s))
    }
    const build123=g.palette123.build;
-   submit(mesh,p.x,soleY,p.z,0,m.yaw,0,size*(1+build123*.003),size*(1+(g.palette123.stature-5)*.006),size*(1+build123*.002));
+   submit(mesh,p.x,soleY,p.z,0,m.yaw,0,size*(1+build123*.003),size*leg,size*(1+build123*.002));
    if(!g.bench&&!m.swim667&&jump<2.6)shade(p.x,p.y,p.z,.87-jump*.23);
    if(!quiet&&!g.punchReturn667&&me&&Math.abs(p.y-me.y)<1.86&&(p.x-me.x)**2+(p.z-me.z)**2<60){
     g.model.height=wardrobe.height+jump-(m.crouch||0)-(g.bench?.29:0);
@@ -325,7 +395,7 @@ export function visitors16(scene,signal,speech,requestVault){
     island70:{...appearance.island70,skinColor:c.skin,hairColor:c.hair,browColor:c.hair,beardColor:c.hair},
     city17:appearance.city17.map((item,i)=>i>1?item:{...item,color:i?c.bottom:c.top})}
   }
-  prepareRig(avatar,id,capacity,pool,atlas,signal,value=>styles.set(id,value))
+  prepareRig(avatar,id,capacity,pool,null,signal,value=>styles.set(id,value))
  };
  return tick
 }

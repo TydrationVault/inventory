@@ -1,3 +1,4 @@
+import {tikiSeats} from './tiki-layout140.js';
 import {pierY} from './promenade-layout.js';
 // The frame is the same one used to bake each chair in coast-hub,
 // shore-games and coast-pier. Interaction and remote emotes share it.
@@ -12,7 +13,7 @@ const anchor=([x,z,angle],y,label,seatHeight,half,recline=false)=>
 export const beachBeds=[beds[0],beds[3]].map(b=>({...anchor(b,0,'Recline',.418,0,true),dz:-.271}));
 export const loungers=beds.filter((_,i)=>i!==0&&i!==3).map(b=>anchor(b,0,'Recline',.418,0,true));
 export const sidewalkSeats=[-32,16.5,32.5].map(x=>anchor([x,-17,0],0,'Sit by the sea',.45,.476));
-export const seatAnchors=[...loungers,...sidewalkSeats,
+export const seatAnchors=[...tikiSeats,...loungers,...sidewalkSeats,
  ...courtBenches.map(b=>anchor(b,0,'Watch volleyball',.465,.825)),
  ...pierBenches.map(b=>anchor(b,pierY,'Sit on the pier',.525,.344))];
 
@@ -25,7 +26,7 @@ export function outdoorSeat(p){
   const u=Math.abs(c*x-s*z),v=s*x+c*z;
   // Loungers can be approached from the foot or either side, never
   // through the backrest. Benches only offer seats from their front.
-  if(q.recline ? u>1.08||v<-.38||v>1.98 : u>q.half+.41||v<.39||v>1.53)continue;
+  if(q.tucked ? u>1.06||v<-.36||v>.57 : q.recline ? u>1.08||v<-.38||v>1.98 : u>q.half+.41||v<.39||v>1.53)continue;
   const score=u*u+v*v;
   if(score<d){d=score;best=q}
  }

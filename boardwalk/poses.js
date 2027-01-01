@@ -23,7 +23,7 @@ export function actions(v,r,group){
  const W=v.W, pos=n=>at(W,r.i[n]);
  // Ankle-to-toe slope of a flat sole on each of the supplied rigs.
  const flat23=!v.body.island709?.47:v.body.url==='board-fem'?.92:.78;
- let swimPower=0;
+ let swimPower=0,balanceDrive140=0;
  let step14=0,shot=null,kind=null,time=0,strength=0,active=false;
  function act(name,seconds){
   shot=name?.phase ? name : null;
@@ -146,12 +146,17 @@ export function actions(v,r,group){
     const origin=pos(upper),elbow=pos(lower),wrist=pos(hand);
     const span=norm(sub(elbow,origin))+norm(sub(wrist,elbow));
     const steer=stroke.steer||0,flex=Math.abs(steer),duck=stroke.duck30||0;
-    const drift=.044*sin(surfTime*2.3+g);
-    const axis=unit([g*(g>0?.39:.63)-.16*steer+drift,
-     (g>0?-.29:-.43)+.14*steer*g+.18*duck+.055*sin(surfTime*2.7),
-     g*(g>0?.84:.68)+.09*steer]);
-    const target=plus(origin,mul(axis,span*((g>0?.922:.953)-.049*flex-.071*duck)));
-    reach(upper,lower,hand,target,[.20*g,-1,g>0?-.26:-.55]);
+    const drive=balanceDrive140,lead=g>0;
+    const drift=.032*sin(surfTime*2.3+g);
+    const axis=unit([g*((lead?.42:.52)+.12*drive)-.14*steer+drift,
+     (lead?-.91:-1.02)+.42*drive+.14*steer*g+.12*duck+.041*sin(surfTime*2.7),
+     g*((lead?.60:.45)+.23*drive)+.065*steer]);
+    // An outward/back elbow pole keeps the forearm in line with the
+    // rider's shoulder. Shortening the reach from here crumples the
+    // elbow on the trailing arm, especially at the apex of a carve.
+    const reachRatio=cos((19+3*drive+4*flex+5*duck)*Math.PI/360);
+    const target=plus(origin,mul(axis,span*reachRatio));
+    reach(upper,lower,hand,target,lead?[.68,-.62,-.64]:[-.24,-.69,-.97]);
     const fore=unit(sub(pos(hand),pos(lower)));
     const aim=unit(plus(fore,[0,-.083,0]));
     direct(hand,hand+'Middle4',aim);
@@ -1543,6 +1548,65 @@ export function actions(v,r,group){
       k*=smooth(v/.19)*smooth((1-v)/.23);
       arm('Right',[-.234,1.19+Math.sin(v*6.28)*.37,.279+.318*sin(v*3.14159)],[.31,-.21,1],.17)
      }
+    }else if(m.court140){
+     const kind=m.shot140,rdy=m.ready,tap=m.tap,low=kind==='dig';
+     const lift=m.jump,serve=kind==='serve',soft=kind==='tip',roll=kind==='roll';
+     const h=(v.body.url==='board-fem'?1.70:1.80)/m.courtHeight140;
+     const follow=Math.max(-1,Math.min(1,-tap*(soft?3.2:roll?4.6:5.4)));
+     const pull=serve?smooth((tap-.36)/.49):0;
+     // Staggered feet under bent knees. Keep the original step during
+     // the approach, then transfer weight to the lead leg before contact.
+     const stride=Math.min(1,1.26*m.walk),plant=1-stride;
+     const spread=(.17+(low?.149:.026)*rdy)*plant;
+     if(m.crouch)crouch(m.crouch);
+     for(const [s,g] of both){
+      const ankle=s+'Foot',p=pos(ankle);
+      if(plant>.001){
+       const z=(.059+(low?.097:.016)*rdy)*g-.027;
+       reach(s+'UpLeg',s+'Leg',ankle,[p[0]*stride+spread*g,p[1]*stride+.094*plant,p[2]*stride+z*plant],[g*.26,.03,1]);
+       k=plant;direct(ankle,s+'ToeBase',[.14*g,-flat23,1]);k=1
+      }
+      if(lift>0){
+       rot(s+'UpLeg',X,-lift*(.34+.13*g));
+       rot(s+'Leg',X,.76*lift);rot(ankle,X,.39*lift)
+      }
+     }
+     body(.123*(1-rdy),0,0,-.126);
+     // Watch the other side over relaxed hands between touches. Blend
+     // from a normal step into the selected contact, then follow through.
+     k=plant*(1-rdy);
+     if(k>.001)for(const [s,g] of both)
+      arm(s,[.169*g,.998,.357],[.03*g,.12,1],.28);
+     if(rdy<.001)return;
+     k=rdy;
+     if(m.setter){
+      const reverse=kind==='backset';
+      body(-.088-.123*(reverse?Math.max(0,follow):0),.057*follow,0,-.17);
+      for(const [s,g] of both){
+       const push=reverse?-.19:.14;
+       arm(s,[g*(.109+.033*follow),(1.795+.146*follow)*h,.236+push*follow],[-g*.52,.91,.29+push*follow],.18,[-g,.35,.21]);
+      }
+     }else if(m.spike){
+      const whip=(soft?.49:roll?.81:1)*follow;
+      body(-.033+.185*whip,.17*whip,.085,-.29);
+      rot('LeftShoulder',Z,.29);
+      // Open the hitting shoulder, reach high and wrap the wrist over
+      // the ball. A tip stays high and a roll follows the cross-court line.
+      arm('Left',[.184-(roll?.156:.071)*follow,2.08-.44*whip*whip,.197+.692*whip],
+       [roll?-.25:0,.93-.82*whip,.31+whip],soft?.12:.21,[-1,.08,.013]);
+      arm('Right',[-.32,1.56-.35*follow,.387],[-.29,.55-follow,.92],.18)
+     }else if(serve){
+      body(.087+.52*pull,-.09-.15*follow,0,.18*pull);
+      arm('Right',[-.182,(.835+.296*follow-.552*pull)*h,.44+.246*follow-.21*follow*follow+.28*pull],
+       [.12,.12+.49*follow-.53*pull,1],.54);
+      arm('Left',[.115,1.189-.51*pull,.393+.127*pull],[.08,-.13-.47*pull,1],.25)
+     }else{
+      body(low?.307:.212,.025*follow,low?-.082:0,-.149);
+      for(const [s,g] of both){
+       const y=(low?.542:.91)+.217*follow;
+       arm(s,[.052*g,y*h,(low?.49:.546)+.061*follow],[-.19*g,-.17+.56*follow,1],.66,[-g,.11,-.14]);
+      }
+     }
     }else if(m.ready||m.crouch||m.jump){
      if(m.crouch)crouch(m.crouch);
      if(m.jump>0)for(const [s,g] of both){
@@ -1699,6 +1763,10 @@ export function actions(v,r,group){
     const h=ride?.hand61||0;
     if(h>=.97){k=1-smooth(ride.stow||0);if(k)holdRail();return}
     const bank=ride?.bank||0,drive=Math.min(1,Math.abs(ride?.speed??speed)/4.4);
+    // Ease the balance response even when a remote speed jumps in a
+    // single update. Advance this clock once per rider, not once per hand.
+    if(ride?.sovereign130)
+     balanceDrive140+=(smooth(Math.abs(ride.speed||0)/7)-balanceDrive140)*(1-Math.exp(-dt*9));
     const upright=v.boardUpright651,paddle=1-upright;
     // Load the rear leg on the rail, compress into the bottom turn, then
     // extend back up the face. Both feet stay anchored in board space.

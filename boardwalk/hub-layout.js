@@ -7,7 +7,8 @@ import {shoreSolid,boundaryStrips,dunePalms,grassIslands688} from './shore-layou
 export {sandClearings,duneCenters,duneTrees,duneLogs} from './shore-layout.js';
 // East beach hangout. Shared by the scenery, movement, treasure mask and
 // camera. The main path starts at the foot of the 36 m stairway.
-export const tikiSpot={x:22,z:11};
+import {tikiOrigin as tikiSpot,solids as barSolids,roofs as barCanopies} from './tiki-layout140.js';
+export {tikiSpot};
 export {schoolSpot};
 // The tread axis turns only once from the stair landing to the bar.
 // A single straight walk joins Coco’s ramp to Beach Rentals. The outer walk ends at Surf School.
@@ -41,7 +42,7 @@ for(const [bounds,vertical] of straight){
  const [lo,hi,from,to]=vertical?[l,r,t,b]:[t,b,l,r];
  const links=[];
  const cuts=new Set([from,to]);
- for(const q of [...resortPaths,...courtStraights,[21.06,22.94,14.04,16.16]]){
+ for(const q of [...resortPaths,...courtStraights,[20.57,23.43,15.21,16.16]]){
   if(q===bounds)continue;
   const [a,d,c,e]=vertical?q:[q[2],q[3],q[0],q[1]];
   if(!(Math.abs(a-hi)<.001||Math.abs(d-lo)<.001)||!ends(from,to,c,e))continue;
@@ -104,24 +105,8 @@ export const pathLamps=[
 ];
 for(const [x,z] of pathLamps)hubBoxes.push([x-.085,x+.085,z-.085,z+.085,0,1.892]);
 const point=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z+v*Math.cos(a)-u*Math.sin(a)];
-const {x:t,z:d}=tikiSpot;
-// Match the built Tiki bar piece by piece. The deck, the gaps between
-// stools and the space behind the counter are traversable from either side.
-const barPart=(x,z,w,l,h,top)=>[t+x-w/2,t+x+w/2,d+z-l/2,d+z+l/2,.45,h,top];
-hubBoxes.push(...schoolSolids,
- barPart(0,1.912,6.11,1.108,1.546,'wood'),
- barPart(0,-2.604,4.56,.646,3.55),
- barPart(0,1.19,.61,.51,2.72)
-);
-for(const side of [-1,1]){
- hubBoxes.push(barPart(side*2.704,.311,.704,2.101,1.545,'wood'));
- for(const z of [-2.85,0,2.85])hubBoxes.push(barPart(side*3.85,z,.348,.348,4.38));
- for(const [x,z] of [[2.4,2.78],[.9,2.78],[3.4,1.4]])
-  hubBoxes.push(barPart(side*x,z,.354,.354,1.203,'wood'))
-}
-// The roof beam starts above the counter. The old menu-height ceiling
-// spanned the entire building, cancelling jumps under open thatch.
-hubRoofs.push(...schoolRoof,[t-4.55,t+4.55,d-3.68,d+3.68,4.14,5.97]);
+hubBoxes.push(...schoolSolids,...barSolids);
+hubRoofs.push(...schoolRoof,...barCanopies);
 for(const [x,z,a,k] of cabins){
  for(const s of [-1,1]){
   seats.push([...point(x,z,a,s*.714,0),a]);

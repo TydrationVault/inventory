@@ -1,8 +1,8 @@
-// Both cabinets use the same 1/200 sector as the server's draw.
+// Display sectors are equal for readability. The server weights the results independently.
 import * as T from './three.js?v=18a1fb25';
 export const goldChance=.005;
 export function sectors(count){
- const tau=Math.PI*2,gap=goldChance*tau,step=(tau-gap)/count;
+ const tau=Math.PI*2,gap=tau/(count+1),step=(tau-gap)/count;
  const edges=Array.from({length:count+1},(_,i)=>gap/2+i*step);
  return {edges,gap,step,middle:slot=>slot===count?0:edges[slot]+step/2}
 }

@@ -298,8 +298,8 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   const {v}=s,w=v.world,arena=hall(),inside=!!s.town.room
   const free=arena?(!arena.fighting&&!arena.menuOpen&&!v.win&&!v.menu):(A.hudFree22?.()??A.free())||chatting
   const inGame=!!(v.win?.el?.matches('.bw512-tour,.bw513-live,.bw511-arcade')&&!v.menu&&!v.door149&&!v.padText&&!v.read149&&!v.award10)
-  const riding=!!(w?.mobility682?.busy()||w?.water673?.busy()||w?.launch674?.busy()||w?.tidal?.busy())
-  const compact=inGame||w?.tidal?.busy()||w?.launch674?.busy()||w?.water673?.busy()&&!w.water673.parasailing()
+  const riding=!!(w?.mobility682?.busy()||w?.water673?.busy()&&!w.water673.normal140?.()||w?.launch674?.busy()||w?.tidal?.busy())
+  const compact=inGame&&!v.win?.el?.hasAttribute("data-playing140")||w?.tidal?.busy()||w?.launch674?.busy()||w?.water673?.busy()&&!w.water673.normal140?.()
   shell.classList.toggle('game22',inGame)
   const busy=!!find('.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan,#hall516 .hcard:not([hidden])')
   const hidestatus39=!!(!free||busy||riding)

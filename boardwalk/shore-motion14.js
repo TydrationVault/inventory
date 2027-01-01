@@ -1,3 +1,4 @@
+import {tikiFloor} from './tiki-layout140.js';
 // Render-only contact for local players and observers. Network coordinates
 // retain their established meaning: feet on the shallows, hips at sea level.
 import * as T from './three.js?v=18a1fb25';
@@ -119,6 +120,8 @@ function shoeFloor707(x,z){
    const r=Math.hypot(x,z-centerZ);
    if(r<3.55)y+=r<.68?.032:r>=2.92?.020:.011
   }
+  const bar=tikiFloor(x,z,this.base707,true);
+  if(bar!=null)return bar-this.base707;
   const st=stepsAt(x,z)||stepsAt(x-Math.sign(x)*.003,z);
   if(st){
    const i=max(0,min(st.risers-1,Math.floor((abs(x)-st.from-.003)*st.risers/(st.to-st.from))));

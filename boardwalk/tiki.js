@@ -1,3 +1,4 @@
+import {fireLight} from './tiki-beach140.js';
 import {bindHead24} from './nameplates24.js';
 import {signCanvas} from './sign-resolution.js';
 // Local +Z is the ramp to the beach walk.
@@ -74,7 +75,7 @@ function barSigns(root){
   const band=(x,y,W,H,k)=>{g.fillStyle=k;g.fillRect(x,y,W,H)};
   band(16,front?211:189,w-32,5,'#f5b665');
   g.textAlign='center';g.textBaseline='middle';
-  const ratio=w/h*(front?1.31/6.13:1.746/3.31);
+  const ratio=w/h*(front?1.08/6.13:1.06/2.06);
   function text(v,x,y,font,fill,max,shadow='#071c23',drop=5){
    g.save();g.font=font;
    const fit=Math.min(1,max/Math.max(1,ratio*g.measureText(v).width));
@@ -114,12 +115,12 @@ function barSigns(root){
  }
  const frontInk=paint(true),sideInk=paint(false);
  for(const dir of [0,-1,1]){
-  const front=dir===0,w=front?6.13:3.31,h=front?1.31:1.746;
+  const front=dir===0,w=front?6.13:2.06,h=front?1.08:1.06;
   const stand=new T.Group(),carve=batch();
   stand.name='Tiki menu • '+(front?'ocean':dir<0?'pier':'beach');
-  // Keep side menus aligned with the open walkway between the
-  // lounge parasols and the cabanas, supported by the eave.
-  stand.position.set(dir*4.59,front?4.14:3.94,front?3.91:(dir>0?-.96:-1.36));
+  // Keep menus tucked under the eaves. The upper stair passes
+  // outside the west posts and must stay clear of hanging signs.
+  stand.position.set(dir*3.29,front?3.362:3.316,front?3.801:-1.494);
   stand.rotation.y=dir*pi/2;root.add(stand);
   const face=new T.Mesh(new T.PlaneGeometry(w,h),front?frontInk:sideInk);
   face.position.z=.065;stand.add(face);
@@ -134,7 +135,7 @@ function barSigns(root){
     carve.tube(x,y,.11,x,y,.142,.05,.044,amber,8)
    }
    const x=s*(w*.5-.24);
-   carve.tube(x,h*.5,-.015,x,4.74-stand.position.y,-.29,.033,.033,0xbd8748,7);
+   carve.tube(x,h*.5,-.015,x,4.025-stand.position.y,-.29,.033,.033,0xbd8748,7);
    for(let j=0;j<3;j++)carve.tube(x,h*.5+.077+j*.041,-.056,x,h*.5+.111+j*.041,-.07,.048,.05,0xe2be78,7);
    if(front){
     flower(carve,s*(w*.5+.033),.43,.151,.197);
@@ -146,7 +147,7 @@ function barSigns(root){
 }
 function barArt(root){
  const b=batch();
- for(let i=0;i<3;i++)cup(b,Object.keys(colors)[i],1.16+.4*i,1.73,2.07,1.31);
+ for(let i=0;i<3;i++)cup(b,Object.keys(colors)[i],1.16+.43*i,1.726,2.07,1.31);
  barSigns(root);
  b.mesh(root);
  weather(root,'wood')
@@ -204,7 +205,8 @@ function bartender(root,scene){
 }
 export function tiki({scene,player,m,me,others,views,audio}){
  const root=new T.Group();root.name="Coco’s Tiki Bar";root.position.set(tikiSpot.x,0,tikiSpot.z);scene.add(root);
- barArt(root);const coco=bartender(root,scene);
+ barArt(root);const coco=bartender(root,scene),flame=fireLight(root);
+ coco.animate(0,0,m);
  let glass=null,until=0,prev=null,held=null;
  // Only the owner receives a receipt. Viewers receive the color of a held cup
  // and the end of a high-jump window. A late response cannot resurrect a cup.
@@ -296,7 +298,7 @@ export function tiki({scene,player,m,me,others,views,audio}){
   const b=batch();cup(b,key);glass=weather(b.mesh(scene),'glass');glass.visible=false;glass.name='Coco '+key;held=key
  }
  function tick(t,dt,busy){
-  peersTick();
+  peersTick();flame(t);
   if(root.position.distanceToSquared(player.pivot.position)<32*32)coco.animate(t,dt,m);
   const rig=player.model?.group;
   if(prev&&rig!==prev){prev.userData.cup149=false;prev.userData.sip150=0}

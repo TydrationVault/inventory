@@ -140,7 +140,9 @@ function benchFade131(scene,signal,focus){
  }
 }
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
-const GRAVITY=13.4,TAKEOFF=7.35;
+// Apex is proportional to launch speed squared. Lower the ordinary
+// rise by 15% while preserving the boost ratio and shuttle clearance.
+const GRAVITY=13.4,TAKEOFF=7.35*Math.sqrt(.85);
 const GLIDE=1.524,GLIDE_TIME=2*TAKEOFF/GRAVITY;
 const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Tidal Sovereign Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(name)?name:false;
 function hasCape(wear){return !!cloth152(wear?.back)||wear?.back==='Cape of Stars'}
@@ -1149,7 +1151,7 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
       !(Math.hypot(a.target.x-wheelStand.x,a.target.z-wheelStand.z)<5))return;
    a.nextWheel11=now+20000
   }
-  const event={a,slot,start:now-age,last:0};
+  const event={a,slot,start:now-age,last:0,quiet140:matchMedia('(prefers-reduced-motion: reduce)').matches};
   return new Promise(resolve=>{event.done=resolve;if(!spin)spin=event;else if(local)spinQueue.unshift(event);else spinQueue.push(event)})
  }
  function perform517(){
@@ -1169,7 +1171,8 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
   const f=clamp((seconds-1.12)/6.5,0,1),pull=clamp((seconds-.78)/.34,0,1);
   const tau=Math.PI*2,delta=(-spinDial6810.middle(slot)-spin.from)%tau;
   const end=tau*6+(delta+tau)%tau;
-  const angle=spin.from+.81*pull*pull+(end-.81)*(1-(1-f)**3);
+  const angle=spin.quiet140?spin.from+(tau+(delta+tau)%tau)*Math.floor(f*8)/8:
+   spin.from+.81*pull*pull+(end-.81)*(1-(1-f)**3);
   wheel516.userData.turn(angle);
   if(!room&&Math.hypot(m.x-wheelStand.x,m.z-wheelStand.z)<9&&
       spinDial6810.edges.some(e=>Math.floor((angle+e)/tau)!==Math.floor((spin.last+e)/tau)))audio.wheel516(0);
@@ -1660,7 +1663,7 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
  // Avoid submitting a full boardwalk scene on every refresh behind an
  // idle dialog. Input, catalog thumbnails and UI use independent loops.
  function idleMenu39(){
-  if(!hostPaused||watch518?.active||current||tour||arcade||job||spin||itemStage517?.packet()||
+  if(!hostPaused||watch518?.active||current||tour||arcade||job||spin||itemStage517?.active140()||
      vaultStation.viewing22||player.air.flying||player.kind||town.entering||tools173.flying||tools173.scanning||
      race.competing||tidal.busy()||water673.busy()||launch674.busy()||mobility682.busy()||
      board.active||board.coasting||surf.wet||surf.patrol.riding||surf.voyage.riding||
@@ -1889,7 +1892,7 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
    const plaza516=!room&&m.x>-55&&m.x<-11&&m.z< -11;
    const centralWalk=!surf.wet&&Math.abs(m.x)<23;
    const outerPier674=centralWalk&&m.z>91;
-   const lookUp=!surf.patrol.riding&&!room&&(centralWalk||plaza516||newyear27?.live||!surf.wet&&pitch<-.14);
+   const lookUp=!surf.patrol.riding&&!room&&(water673?.normal140()||centralWalk||plaza516||newyear27?.live||!surf.wet&&pitch<-.14);
    const arcadeView=!room&&!surf.wet&&m.z>=65.9&&m.z<=96&&Math.abs(m.x)<8.5;
    pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?(outerPier674?-1.45:-1.21):-.14,arcadeView?1.32:.96+.44*rail);
    const s=Math.sin(yaw),c=Math.cos(yaw);let ax=x*c-z*s,az=x*s+z*c;
@@ -2089,6 +2092,14 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
     layoutSpeech(crowd,width,height,[])
     if(cam.userData.activeBooth==='laser')tags(true);
    }else{
+   // Install the real rider before tracing the ordinary camera boom.
+   // This moves the rendered pose only. Multiplayer and the landing
+   // point stay under the existing ride controller.
+   const rideView140=water673?.normal140()&&!room&&!window.hall516?.inside;
+   if(rideView140){
+    water673.target140(yaw,pitch);
+    water673.place(cam,false,radius)
+   }
    D.copy(p);
    const seated=player.model?.group.userData.bench;
    if(seated){
@@ -2165,7 +2176,7 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
    // Prefer the shoulder away from the Bait & Tackle sign. A nearby
    // tent or lamp can occupy that lane at the outside marks. Compare
    // camera clearance before shifting the focus, never move the player.
-   let shoulder516=0;
+   let shoulder516=rideView140&&!water673.parasailing()?Math.min(.62,radius*cam.aspect*.32):0;
    if(has(fishing,player.kind)){
     const reach=Math.min(1.12,radius*cam.aspect*.28);
     const preferred=Math.abs(p.z-shop.z)<5&&(p.z-shop.z)*s<0?-reach:reach;
@@ -2291,6 +2302,8 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(!room&&mobility682?.place(cam,yaw,pitch,radius)){
     mountView(dt);player.pivot.visible=true;tags();bubbles();regularView22=true
+   }else if(rideView140){
+    water673.project140(cam);tags();bubbles();regularView22=true
    }else if((water673?.place(cam,!!room||!!window.hall516?.inside,radius)|launch674?.place(cam,!!room||!!window.hall516?.inside))){
     player.pivot.visible=true;tags();bubbles()
    }else if(tools173.camera()){
@@ -2439,7 +2452,7 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
   refreshQuality=()=>{if(!dead){size();water?.setLight(prefs.light)}};
   input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>tools42?.reserved(button)||board.active&&button===6||!tidal?.canZoom()&&(nudge25?.holds(button)||
     button===(window.BWPad?.button("zoomout")??7)&&!!(town?.dogs?.canToss()||town?.dogs?.throwing||town?.dogs?.tugging)),
-    ()=>!paused&&(water673?.parasailing()||tidal?.canZoom()),()=>town?.tug20?.());audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
+    ()=>!paused&&(water673?.normal140()||tidal?.canZoom()),()=>town?.tug20?.(),()=>!paused&&!!water673?.normal140());audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
    // Before the spawn is confirmed the camera can paint, but movement
    // must not run invisibly behind the loading overlay.
    if(waitForEntry138)input.pause(true);
@@ -2558,7 +2571,10 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
     !window.hall516?.inside&&!town.entering&&!town.amenities?.observing&&!player.air.flying&&!player.punchCatch672&&!player.punchRecoil669&&
     !surf.wet&&!surf.patrol.riding&&!surf.voyage?.riding&&(mounted||!m.crouching&&!player.kind&&!window.bwActionPose&&!player.model?.group?.userData?.missionPose)
   };
-  water673=guardRide737(waterSports673({...sports674,safe676:()=>!!protected676(),ready:mounted=>!launch674?.busy()&&sports674.ready(mounted)}),'water',sports674);
+  water673=guardRide737(waterSports673({...sports674,canvas,
+   align140:(heading,angle)=>{yaw=heading;pitch=angle},
+   pan140:(horizontal,vertical)=>{yaw+=horizontal;pitch+=vertical},
+   safe676:()=>!!protected676(),ready:mounted=>!launch674?.busy()&&sports674.ready(mounted)}),'water',sports674);
   launch674=guardRide737(launcher674({...sports674,blocked22:()=>paused,ready:()=>!water673.busy()&&sports674.ready(false),land:landRide682}),'launch',sports674);
   function landRide682(at){
    if(at.wet){

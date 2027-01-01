@@ -72,7 +72,7 @@ export function anchorTouchActions(hud,actor,camera,point,hall=false){
   if(target.style.getPropertyValue('--head-y690')!==y)target.style.setProperty('--head-y690',y)
  }
 }
-export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved=()=>false,followZoom=()=>false,tug20=()=>false){
+export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved=()=>false,followZoom=()=>false,tug20=()=>false,lookHeld140=()=>false){
  let paused=false,blurred=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),atvKeys=new Set(),atvButtons=new Set(),stick=document.createElement('div');
  let onAtv=false,noBoost=false,atvRevision=atvBindingsVersion();
@@ -272,9 +272,9 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    lockedHere=true
   }else if(lockedHere)releaseLook()
  });
- on(canvas,'contextmenu',e=>{if(!paused||freeLook)e.preventDefault()});
+ on(canvas,'contextmenu',e=>{if(!paused||freeLook||lookHeld140())e.preventDefault()});
  on(canvas,'mousedown',e=>{
-  if(e.button!==2||onAtv&&atvMouse(e.button)||paused||blurred||document.hidden)return;
+  if(e.button!==2||onAtv&&atvMouse(e.button)||paused&&!lookHeld140()||blurred||document.hidden)return;
   e.preventDefault();
   if(freeLook){releaseLook();return}
   if(tug20())return;
@@ -282,7 +282,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{}
  });
  on(document,'mousemove',e=>{
-  if(!freeLook||paused||blurred||document.hidden||document.pointerLockElement!==canvas&&e.target!==canvas)return;
+  if(!freeLook||paused&&!lookHeld140()||blurred||document.hidden||document.pointerLockElement!==canvas&&e.target!==canvas)return;
   const factor=.004*amount(s.mouse);
   rx+=(e.movementX||0)*factor;ry+=(e.movementY||0)*factor
  });
@@ -419,7 +419,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    }
    return
   }
-  if(paused)return; // During a flight only the two-finger branch above is live.
+  if(paused&&!lookHeld140())return;
   if(thumb?.id===e.pointerId){
    if(thumb.stop){
     if(Math.hypot(e.clientX-thumb.stopX,e.clientY-thumb.stopY)<4)return;
@@ -464,7 +464,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   e.currentTarget.setPointerCapture(e.pointerId);shift(e)
  }
  on(canvas,'pointerdown',e=>{
-  if((paused&&(!followZoom()||e.pointerType!=='touch'))||e.button!==0||onAtv&&e.pointerType==='mouse'&&atvMouse(e.button))return;
+  if((paused&&!lookHeld140()&&(!followZoom()||e.pointerType!=='touch'))||e.button!==0||onAtv&&e.pointerType==='mouse'&&atvMouse(e.button))return;
   const t=e.pointerType!=='mouse';
   if(freeLook){if(!t)return;releaseLook()}
   if(t){touch=true;show()}
@@ -568,6 +568,18 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
     }
    }
    menu=b;padHeld=south;jogHeld=j;crouchHeld=low
+  }
+  // On the harness or gun only the ordinary camera remains active.
+  // Leave movement, running and jumping locked until dismount.
+  if(paused&&lookHeld140()&&!obscured){
+   if(pad){
+    const a=BWPad.movementAxes(pad);
+    const d=Number.isFinite(s.deadzone)?clamp(s.deadzone,0,40)/100:.16;
+    const [u,v]=radial(a[2],a[3],d);
+    rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick)
+   }
+   const result=[0,0,clamp(rx,-1,1),clamp(ry,-1,1)*(s.invertY?-1:1),0,0];
+   rx=ry=0;return result
   }
   if(blocked||paused){if(thumb||autoRun||holdStart!==null)cancelRun();jump=boostTap=boostPad=false;return [0,0,0,0,0,0]}
   const fine=onFoot&&!vehicle&&!racing&&!crouch;

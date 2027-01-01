@@ -505,30 +505,28 @@ function deformBodyPoint(q,p,x,y,z,profile,code){
    z-=front*release*((f?.036:.023)*drop-.002*fold);
   }
   if(z<-.037){
-   // A broad upper curve carries the yoke into each side. The lower
-   // edge turns in nearer the middle and releases toward the outseam.
-   // Leave the original one-piece coat and the waistband clear.
+   // Carry both the cut and the facing through the same rounded section.
+   // Shape the lower curve toward the thigh instead of stacking extra
+   // depth on top of the yoke. Keep the waistband and the coat hem fixed.
    const back=ramp(-z,.037,.121);
-   const strength=(f?1:.42)*(stock?.75*(1-ramp(h,.784,.852))*(1-ramp(ax,.175,.221)):1);
    const side=ramp(ax,.043,.157);
-   const arc=hill(h,.689,.833,.965);
-   const crown=hill(ax,0,.101,.186);
-   const seam=1-ramp(ax,0,.044);
-   const fullness=Math.max(0,p.hip+Math.max(0,p.glutes)*.27);
-   const line=.744+.014*side;
-   const lower=hill(h,line-.048,line-.020,line+.006);
-   const tuck=hill(h,.61,line-.040,line+.012);
-   z+=strength*back*(.018*seam*hill(h,.712,.831,.934)
-     -(.026-.029*fullness)*crown*arc-.0018*lower*hill(ax,.017,.086,.187)+.004*tuck);
-   // At high settings the hip width and projection controls both
-   // add depth at the pocket opening. Carry part of that projection
-   // lower around the curve instead of leaving a corner at the rim.
+   const arc=hill(h,.671,.815,.958);
+   const crown=hill(ax,0,.083,.196);
+   const seam=1-ramp(ax,0,.058);
+   const lower=hill(h,.66,.777+.015*side,.871)*hill(ax,.012,.094,.204);
+   const lift=hill(h,.641,.734,.820)*hill(ax,.03,.108,.186);
+   // A fitted seat and a loose panel need different drape at the join.
+   const ease=brief?1:board?.76:.87;
+   const strength=(f?1:.62)*(stock?.72*(1-ramp(h,.778,.852))*(1-ramp(ax,.175,.221)):1);
+   const fullness=Math.max(0,p.hip+.20*Math.max(0,p.glutes));
+   z+=strength*back*(.017*seam*hill(h,.712,.823,.944)
+    -(.025-.019*fullness)*crown*arc-.009*ease*lower+.003*lift);
    if(p.glutes>0){
-    const carry=p.glutes*(.006+.016*Math.max(0,p.hip));
-    z+=strength*back*carry*hill(ax,0,.078,.172)*
-     (hill(h,.812,.867,.935)-.42*hill(h,.717,.790,.845))
+    const carry=p.glutes*(.007+.013*Math.max(0,p.hip));
+    z+=strength*back*carry*hill(ax,0,.078,.179)*
+     (hill(h,.812,.867,.948)-.42*hill(h,.713,.786,.845))
    }
-   x+=strength*(x<0?-1:1)*.003*side*arc*ramp(-z,.04,.100);
+   x+=strength*(x<0?-1:1)*.005*side*arc*ramp(-z,.04,.100);
   }
  }
  if(p.onlyFace117){

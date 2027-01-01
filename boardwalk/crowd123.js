@@ -85,7 +85,7 @@ async function geometry(a,sources,cell,capacity,signal){
    (mesh.userData.item34?.slot==='glasses'||mesh.parent?.name==='Head mounts'||mesh.parent?.parent?.name==='Head mounts');
   const source=g.index.array,remap=new Int32Array(attr.position.count).fill(-1),cells=new Map();
   const seams=k===1?new Map():null;
-  const leg=k===4&&attr.cut703&&!/skirt|dress/.test(mesh.name);
+  const leg=k===4&&!/skirt|dress/.test(mesh.name);
   // Stored along with the baked buffers only while reducing clothing.
   const refine=cell>.015&&(k===1||k===3||k===4||k===6);
   const samples=refine?new Map():null;
@@ -120,7 +120,9 @@ async function geometry(a,sources,cell,capacity,signal){
    const yoke=cell>.015&&sleeveless&&(k===6||k===3)&&p.y>chest-(k===3?.066:0)&&Math.abs(p.x)<.170;
    // Never quantize a shaped rise and a moving leg as one plane.
    // Keep closer spacing only on the rear panel and the chest.
-   const rise=samples&&leg&&p.y>.685&&p.y<.935&&p.z<-.042;
+   // Preserve the arc on both cuts and their moving upper thigh. A
+   // material without the optional cut mask still has a rear panel.
+   const rise=samples&&leg&&p.y>.674&&p.y<.935&&p.z<-.042;
    const front=samples&&k===3&&p.y>chest-.195&&p.y<chest+.055&&p.z>.012&&Math.abs(p.x)<.172;
    // The far grid is wider than a wrist. Collapsing the two sides of
    // the arm onto the same line leaves slivers of disconnected skin.
@@ -133,7 +135,7 @@ async function geometry(a,sources,cell,capacity,signal){
    const local=hand ? (far ? .012 : .009)
     : limb ? (far ? (k===6 ? .029 : .026) : .021)
     : edge||collar ? (far ? .032 : .023) : 0;
-   const space=local|| (rise?(far?.052:.032):front&&!yoke?Math.min(cell,.057):yoke?Math.min(k===3?.026:.042,cell*spacing):stitched||cell<.015&&(k===1||head&&!glasses)?0:cell*spacing);
+   const space=local|| (rise?(far?.041:.023):front&&!yoke?Math.min(cell,.057):yoke?Math.min(k===3?.026:.042,cell*spacing):stitched||cell<.015&&(k===1||head&&!glasses)?0:cell*spacing);
    let original=v;
    if(space){
     const x=Math.round(p.x/space),y=Math.round(p.y/space),z=Math.round(p.z/space);
@@ -276,10 +278,25 @@ const clean139=`
 function summer(a,parts,texture,look){
  const female=a.man.name==='BoardwalkFemale';
  const mat=new MeshStandardMaterial({map:a.man.material.map,side:T.DoubleSide,roughness:.91,metalness:0});
- mat.name='Boardwalk • crowd';mat.customProgramCacheKey=()=> 'crowd-139'+female;
+ // Four printed shirt numbers share a single atlas on the two athletic
+ // silhouettes only. The stride uses entire texture rows, leaving the
+ // fractional part of the row index free for a team number.
+ const sport=look.visitor123?.role==='walk'&&[2,6].includes(look.visitor123.id);
+ let numbers;
+ if(sport){
+  const page=document.createElement('canvas');page.width=512;page.height=128;
+  const c=page.getContext('2d');c.textAlign='center';c.textBaseline='middle';
+  c.font='900 114px sans-serif';c.lineWidth=7;c.strokeStyle='#0a2540';c.fillStyle='#fffbea';
+  for(let i=0;i<4;i++){c.strokeText(i+1,64+i*128,69);c.fillText(i+1,64+i*128,69)}
+  numbers=new T.CanvasTexture(page);
+  mat.addEventListener('dispose',()=>numbers.dispose())
+ }
+ mat.name='Boardwalk • crowd';mat.customProgramCacheKey=()=> 'crowd-140'+female+sport;
  mat.onBeforeCompile=program=>{
   Object.assign(program.uniforms,{clean139:{value:look.island70?.facial==='none'},pose123:{value:texture},face123:{value:a.mask123||mat.map},strand123:{value:parts.mapHair||mat.map}});
-  const vars='varying vec3 tone123,root123,hairTint123; varying float piece123,rim128;\n';
+  if(sport)program.uniforms.numerals140={value:numbers};
+  const vars='varying vec3 tone123,root123,hairTint123; varying float piece123,rim128;\n'+
+   (sport?'varying float number140;\n':'');
   program.vertexShader=vars+`
    uniform highp sampler2D pose123;
    attribute vec4 joint123,weight123;
@@ -297,11 +314,12 @@ function summer(a,parts,texture,look){
     if(weight123.z>0.)m123+=at123(joint123.z)*weight123.z;
     if(weight123.w>0.)m123+=at123(joint123.w)*weight123.w;
     vec3 objectNormal=mat3(m123)*normal;
+    ${sport?'number140=fract(guestIndex)*8.;':''}
     piece123=layer123;hairTint123=hair123;root123=position;
     rim128=layer123==1.?tint123.r:0.;
     tone123=layer123==1.?skin123:tint123*(layer123==6.||layer123==7.?skin123:layer123==3.?top123:layer123==4.?bottom123:vec3(1.));
    `).replace('#include <begin_vertex>','vec3 transformed=(m123*vec4(position,1.)).xyz;');
-  program.fragmentShader=vars+(female?'':clean139)+'uniform sampler2D face123,strand123;\n'+program.fragmentShader.replace('#include <map_fragment>',`
+  program.fragmentShader=vars+(sport?'uniform sampler2D numerals140;\n':'')+(female?'':clean139)+'uniform sampler2D face123,strand123;\n'+program.fragmentShader.replace('#include <map_fragment>',`
     float layer=floor(piece123+.5);vec3 cloth=tone123;
     if(layer==1.){
      vec3 original=texture2D(map,vMapUv).rgb;
@@ -334,6 +352,23 @@ function summer(a,parts,texture,look){
      float fibre=dot(texture2D(strand123,vMapUv).rgb,vec3(.3,.6,.1));
      cloth=min(vec3(1.),hairTint123*clamp(sqrt(fibre/.105),.5,2.));
     }
+    ${sport?`if(number140>.5&&(layer==3.||layer==4.)){
+     vec3 p=root123;
+     float side=abs(p.x);
+     float tape=1.-smoothstep(.003,.009,abs(abs(p.z+.017)-.022));
+     float panel=smoothstep(.117,.158,side)*(1.-smoothstep(.8,1.345,p.y)*smoothstep(.174,.215,side));
+     cloth=mix(cloth,vec3(.96,.94,.84),tape*panel*.93);
+     if(layer==3.){
+      vec2 q=vec2(p.x,p.y-${female?'1.201':'1.294'});
+      q.x*=p.z>0.?1.:-1.;
+      q*=p.z>0.?6.9:4.9;
+      q+=.5;
+      if(min(q.x,q.y)>0.&&max(q.x,q.y)<1.){
+       vec4 dye=texture2D(numerals140,vec2((number140-1.+q.x)*.25,q.y));
+       cloth=mix(cloth,dye.rgb,dye.a);
+      }
+     }
+    }`:''}
     diffuseColor.rgb=cloth;
   `)
  };
@@ -454,11 +489,12 @@ async function fitBatch(look,id,capacity,pool,signal,complete,standPoses,source)
    const pigment=seat.palette123;
    const at=mesh.count,tag=mesh.userData.slots??=[];
    if(tag[at]!==seat){
-    const team=g.teamDye==null?null:wardrobe123(3000+g.teamDye,0);
+    const team=g.ball?(g.team<4?{top:'#085993',bottom:'#0a2c50'}:{top:'#d64531',bottom:'#432438'}):
+     g.teamDye==null?null:wardrobe123(3000+g.teamDye,0);
     for(const [name,value] of [['top123',team?.top||pigment.top],['bottom123',team?.bottom||pigment.bottom],['skin123',pigment.skin],['hair123',pigment.hair]]){
      col.set(value).toArray(attrs[name].array,at*3);attrs[name].needsUpdate=true
     }
-    attrs.guestIndex.array[at]=index;attrs.guestIndex.needsUpdate=true;tag[at]=seat
+    attrs.guestIndex.array[at]=index+(g.ball?((g.team%4)+1)*.125:0);attrs.guestIndex.needsUpdate=true;tag[at]=seat
    }
    return mesh
   }

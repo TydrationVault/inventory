@@ -161,6 +161,11 @@ export function soundscape(signal,settings,ctx,places=null){
   // Beach sound fades in from the edge of Coco's stools. Keep the
   // approach to the stairs and the other counters on their own tracks.
   add('tiki-reggae',19.5,6.3,1.65,3.18);
+  // Tiki 140 · keep the same loop across the balcony, dining decks and stage.
+  add('tiki-reggae',22,11,3.8,5.65);
+  add('tiki-reggae',15.44,10.65,2.6,4.73);
+  add('tiki-reggae',28.15,10.65,2.6,4.73);
+  add('tiki-reggae',32.29,13.2,1.77,3.36);
   add('pet-lesson',...petArc.at(0,.90),.65,1.37);
   for(const k of kiosks)if(k.id!=='prizes')add('pier-'+k.id,k.x+k.s*1.03,k.z+k.c*1.03,.53,1.24)
  }
@@ -980,6 +985,29 @@ export function soundscape(signal,settings,ctx,places=null){
    return end
   })
  }
+ // Use the existing effects bus and cached pressure pulses. Lower
+ // catches have less palm attack than a driven overhand spike.
+ let courtRetry140=0;
+ function volley140(kind,near){
+  if(dead||signal.aborted||document.hidden||settings.muted||!settings.master||!settings.effects||ac.state!=='running')return;
+  const hit=kind==='spike',soft=kind==='set'||kind==='backset'||kind==='tip',sand=kind==='sand';
+  const layer=(key,rate,level)=>{
+   const name='game-'+key,buf=clips[name] ||= renderImpact(ac,key);
+   play(name,feet,0,buf.duration,.001,.017,rate*(.974+.052*Math.random()),level*near)
+  };
+  // Warm the existing spectator recording only on the first audible
+  // court contact. A late download must not applaud the next rally.
+  if(!clips.applause516&&ac.currentTime>=courtRetry140){
+   courtRetry140=ac.currentTime+45;warmHost('applause516')
+  }
+  if(sand){
+   layer('thud',.75,.74);layer('swish',1.22,.28);
+   if(clips.applause516)play('applause516',feet,.35+Math.random()*4.6,1.95,.245,.62,.98+.04*Math.random(),near*.51);
+   return
+  }
+  layer('bounce',hit?1.42:soft?1.63:1.27,hit?.99:soft?.50:.74);
+  layer('thud',hit?1.71:soft?1.40:1.21,hit?.65:soft?.22:.41)
+ }
  function fairCue(key){
   if(dead||settings.muted||document.hidden||ac.state!=='running'||!Object.hasOwn(impacts,key))return;
   if(ac.currentTime-(lastImpact.get(key)??-10)<.045)return;
@@ -1156,7 +1184,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {motor134,newyear27,questGreeting,thanks26,preparePraise22,tidal,cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {volley140,motor134,newyear27,questGreeting,thanks26,preparePraise22,tidal,cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

@@ -1,8 +1,8 @@
 import {fishingT} from './fishing-pier25.js';
 // Lights use exactly the same deck coordinates as collision. Reserve the full
 // roof and sign envelopes before solving any railing run, in either direction.
-import {pierY,promenadeBack,promenadeY,rampHeight,flights} from './promenade-layout.js';
-import {approachLamps,pierPlan,market149,redemption,arcadeSeats,fairSolids,vaultCenter} from './layout.js?v=0728212e06';
+import {pierY,beachWidth,promenadeBack,promenadeY,rampHeight,flights} from './promenade-layout.js';
+import {approachLamps,pierPlan,arcadeRails,kiosks,popStand,market149,redemption,arcadeSeats,fairSolids,vaultCenter} from './layout.js?v=0728212e06';
 import {amenitySolids,amenityRoofs,viewers,pierScopes} from './amenity-layout.js';
 import {welcome,sandSign,marquee} from './beach.js?v=7f56554600';
 import {swimLadders} from './courses518.js';
@@ -26,8 +26,8 @@ export const keepOpen=[
  footprint(sandSign[0],sandSign[1],0,marquee.width/2+1.38,3.4,marquee.y+marquee.height/2+.27),
  footprint(vaultCenter.x,vaultCenter.z,pierY,3.81,2.38,6.75),
  // Canopy valances extend past the solid back corners.
- ...[69,77,85].map(z=>footprint(-pierPlan.front-1.3,z,pierY,1.65,2.502,5.4)),
- footprint(-pierPlan.front-3.5,93,pierY,3.79,2.502,5.4),footprint(pierPlan.front+1.3,93,pierY,1.65,1.95,5.4),
+ ...[kiosks[0],popStand,kiosks[1],kiosks[2]].map(({z})=>footprint(-pierPlan.front-1.3,z,pierY,1.65,2.502,5.4)),
+ footprint(-pierPlan.front-3.5,93,pierY,3.79,2.1,5.4),footprint(pierPlan.front+1.3,93,pierY,1.65,1.95,5.4),
  ...[redemption,market149].map(k=>footprint(k.x+k.depth/2,k.z,pierY,k.depth/2+.42,k.width/2+.088,5.8))
 ];
 reserved.place('Structures, signs and pedestrian access',keepOpen);
@@ -39,20 +39,28 @@ const curb=x=>reserve('Curb '+x,d=>x+d>=-123.8&&x+d<=89.8&&[x+d,promenadeBack(x+
 // throat of the promenade now shares its first posts with the pier.
 export const westStrings=[
  [front(-123.67),curb(-123.67)],[front(-102),curb(-102)],
- [front(-80),curb(-82)],[front(-61.2),curb(-59.4)],
+ [front(-80),curb(-88)],[front(-61.2),curb(-59.4)],
  [front(-38.75),curb(-35.4)],[front(-23.58),curb(-10.35)]
 ];
 export const eastStrings=[
  [front(26.1),curb(10.92)],[front(46.48),curb(36.52)],
- [front(65.14),curb(62.5)],[front(89.68),curb(89.68)]
+ [front(65.14),curb(66)],[front(89.68),curb(89.68)]
 ];
-export const entryHooks=[-1,1].map(s=>[s*4.36,.08,promenadeY,5.96]);
-export const pierStrings=[13,25.5,39.5,46.7].map(z=>
- [-1,1].map(s=>[s*2.96,z,rampHeight(z),rampHeight(z)+5.26]));
-const fair=(s,z,x=pierPlan.edge-.31)=>reserve('Carnival '+s+' '+z,d=>z+d>=66.217&&z+d<=99.156&&[s*x,z+d,pierY,pierY+6.26],3);
-export const gameStrings=[
- [fair(-1,66.326),fair(1,66.326)],
- [fair(-1,81),fair(1,78.725)],
- [fair(-1,97.3,2.84),fair(1,97.3,2.84)]
-];
+const rampHooks=z=>[-1,1].map(s=>[s*(beachWidth(z)-.1),z,rampHeight(z),rampHeight(z)+5.26]);
+export const entryHooks=[-1,1].map(s=>[s*(beachWidth(-1)-.1),-1.102,promenadeY,5.96]);
+export const pierStrings=[1,7,15,25.5,39.5,46.7].map(rampHooks);
+// Follow the same ordered line segments as the timber handrails. A
+// corner always gets a hanger. Only straight runs can share a span.
+// Stop at the neck where the radial posts take over on the round deck.
+export const gameStrings=[-1,1].map(sign=>{
+ const path=[];
+ const post=(x,z)=>path.push([x,z,pierY,pierY+6.26]);
+ for(const [x,z,X,Z] of arcadeRails){
+  if(sign*x<=0||Z>99.5)continue;
+  if(!path.length)post(x,z);
+  if(Z-z>15)post(x,(z+Z)/2);
+  post(X,Z)
+ }
+ return path
+});
 export const stringSolids=[...westStrings,...eastStrings,entryHooks,...pierStrings,...gameStrings].flat().map(poleBox);

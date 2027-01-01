@@ -1,3 +1,4 @@
+import {bindLook140} from './booth-look140.js';
 import {court737} from './activity-recovery737.js';
 // Ring Toss ends on the second miss or ninth throw. Other games last five throws. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
@@ -10,8 +11,8 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
 const names={rings:'Ring Toss',cans:'Can Knockdown',hoops:'Hoop Shot',dunk:'Dunk Tank'};
 const tiers={rings:[1,4,8],cans:[3,6,10],hoops:[2,6,8],dunk:[1,3,5]};
-const rules={rings:'Gold scores once · Two misses end it · All 9 for +15.',cans:'Aim low. Knock down 10 cans for three stars.',hoops:'Lead the moving basket. Each shot is worth 2.',dunk:'Hit the bullseye to dunk the clown.'};
-const prizes={cans:'5 / 10 / 15',hoops:'7 / 15 / 22',rings:'10 / 20 / 30',dunk:''};
+const rules={rings:'Gold scores once · Two misses end it · All 9 for +15.',cans:'Aim low. Knock down 10 cans for three stars.',hoops:'Lead the moving basket. Each shot is worth 2.',dunk:'Lead the swaying sight. Release in gold.'};
+const prizes={cans:'5 / 10 / 15',hoops:'7 / 15 / 22',rings:'10 / 20 / 30',dunk:'10'};
 // The bullseye in the booth's target frame, in whole micrometres like the other games.
 const eye79=[Math.round(bull.x*1e6),Math.round((bull.y-1.045)*1e6)],plane79=bull.z+1.24+.02;
 const mesh79=bath.right+.06;
@@ -102,7 +103,7 @@ footer p{font-size:clamp(15px,3.7cqw,18px);text-align:center;text-wrap:balance}
 #pay{display:grid;flex:1;color:#ffe69f;text-align:center;gap:1px;font-size:14px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
 #pay small{font-size:11px;color:#d1e7ef;letter-spacing:0;text-transform:none}
 #throw{padding:0 12px;min-width:138px;white-space:nowrap}
-.flick #throw{cursor:grab}
+.flick #throw{cursor:pointer}
 #skill{position:absolute;width:clamp(196px,62cqw,294px);pointer-events:none;user-select:none;display:grid;place-items:center;gap:7px;
  transform:translate(-50%,-100%);color:#fff;font-size:13px;font-weight:800;line-height:1.1;letter-spacing:.025em;
  padding:8px 13px 11px;border-radius:14px;background:linear-gradient(#133751f8,#03182cf5);border:1.5px solid #d5efffaa;
@@ -287,7 +288,17 @@ main:not(.twin) #readout :is(header,#tip){position:relative;inset:auto;transform
 @container(max-height:535px){#goal26{font-size:12px;gap:4px}#goal26 .rail{height:4px}}
 /* Inherit the Boardwalk scale inside the arcade shadow root. */
 main #again,main #back,main:not(.twin) #throw{min-height:var(--row691,46px);font-size:var(--copy691,16px);white-space:normal}
-main #lines button{min-height:var(--row691,46px);font-size:var(--caption691,13px);overflow-wrap:anywhere}
+main #lines{gap:8px}
+main #lines button{min-height:var(--row691,46px);font-size:var(--caption691,13px);overflow-wrap:normal;word-break:normal;line-height:1.2;white-space:normal;padding:10px 5px}
+main #lines button:first-child{grid-column:1/-1}
+main #lines button span{white-space:normal;text-wrap:balance}
+main #over article{width:min(100%,420px);min-width:0}
+main #over article h2{line-height:1.12;text-wrap:balance;font-size:clamp(22px,6.5cqw,30px)}
+main #lines button:not(:first-child){white-space:nowrap}
+main #lines button:not(:first-child) span{white-space:normal}
+main #lines{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container(max-width:355px){main #lines{grid-template-columns:minmax(0,1fr)}main #lines button{display:flex;justify-content:space-between;padding:9px 12px;align-items:center;gap:7px}}
+main #feat140:not([hidden]){display:block;line-height:1.3;color:#ffe79f;margin:7px 0;font-size:var(--caption691,13px)}
 main #lines button span{font-size:.88em}
 main :is(#lineNote,#pay,#caption,#note){font-size:var(--caption691,13px)}
 main #readout #tip,main footer p,main #receipt,main #result{font-size:var(--copy691,15px)}
@@ -299,19 +310,31 @@ main #over article{overscroll-behavior:contain;touch-action:pan-y}
 @container(max-width:490px){
  main #readout #note.wallet{font-size:calc(11px * var(--panel691,1));white-space:normal}
  main.twin #pay{font-size:calc(11px * var(--panel691,1))}
- main #lines button{font-size:calc(11.5px * var(--panel691,1))}
+ main #lines button{font-size:var(--caption691,13px)}
 }
 
 `;
-export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,light=false,lines=null}){
+export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,setting,light=false,lines=null}){
  if(id==='laser')return playLaser517(arguments[0]);
  if(id==='balloons')return playPop(arguments[0]);
  if(!Object.hasOwn(names,id))throw new Error('Unknown midway game');
- // Dunk Tank is free play until the account service has a round for it.
- if(id==='dunk')onStart=onFinish=onShot=lines=null;
+ if(id==='dunk')lines=null;
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),ac=new AbortController();
  container.append(host);
- root.innerHTML=`<style>${css}</style><main class="${id}" role="application" aria-label="${names[id]}">
+ root.innerHTML=`<style>${css}
+main{--top:calc(env(safe-area-inset-top) + max(64px, 68px * var(--panel691,1)))}
+main :is(header,#tip){max-width:calc(100% - 146px * var(--panel691,1))}
+main #over{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+main:has(#over:not([hidden])) #readout{visibility:hidden}
+@container(max-width:650px){
+ main header{gap:5px;padding:4px 5px 4px 8px}
+ main header h1,main header #note{display:none}
+ main header aside{flex:1;justify-content:space-evenly}
+ main header aside div{min-width:0}
+ main #tip{font-size:var(--caption691,13px)}
+ main.twin #skill{max-width:calc(100% - 146px * var(--panel691,1))}
+}
+</style><main class="${id}" role="application" aria-label="${names[id]}">
  <div id="stage" tabindex="-1"></div><div id="aim" hidden></div>
  <div id="readout"><header><div><h1>${names[id]}</h1><div id="note"></div></div><aside><div><small>Score</small><b id="score">0</b></div><div><small>Throw</small><b id="round"></b></div></aside>
  <button id="close" aria-label="Leave game"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="m6 6 12 12M6 18 18 6"/></svg></button>
@@ -342,6 +365,37 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  // Only the server can select the earlier rule for an in-progress round.
  let missLimit=2,line=0,gold=0,level79=0,round79=0;
  const capeGoal=()=>hoops?'5 threes':cans?(9+3*line)+' cans':(6+line)+' rings';
+ // Rotating, optional skill goals. Keep the account's official score, line, stars and prizes independent.
+ let series=0,trial=null,record140=0;
+ const recap=document.createElement('strong');recap.id='feat140';recap.hidden=true;$('#receipt').before(recap);
+ function beginSkill(){
+  recap.hidden=true;trial=null;
+  if(tank||quest||classic)return;
+  const index=(series++)%3;
+  const goals=hoops?[['Sink 3 in a row',3],['Swish 2 through the center',2],['Score on both sides',2]]:
+   cans?[['Drop 4 in one throw',4],['Clear 2 stacks',2],['Knock cans down 4 throws in a row',4]]:
+   [['Land 3 in a row',3],['Land on all 3 rows',3],['Catch 3 corners',3]];
+  trial={label:goals[index][0],goal:goals[index][1],index,streak:0,progress:0,targets:new Set()}
+ }
+ function sideGoal(h){
+  const t=trial;if(!t||t.won)return false;
+  const streak=t.streak=h.points?t.streak+1:0;
+  if(t.index===(cans?2:0))t.progress=Math.max(t.progress,streak);
+  else if(h.points){
+   if(cans){
+    if(!t.index)t.progress=Math.max(t.progress,h.points);
+    else if(standing.every((up,i)=>!up||h.fall.includes(i)))t.progress++
+   }else if(hoops&&t.index===1){
+    if(Math.hypot(h.x-h.u,h.z)<.08)t.progress++
+   }else{
+    if(hoops){if(Math.abs(h.u-offset)>.18)t.targets.add(Math.sign(h.u-offset))}
+    else if(t.index===1)t.targets.add(h.v);
+    else if(Math.abs(h.u-offset)>.4&&Math.abs(h.v)>.4)t.targets.add(h.u+':'+h.v);
+    t.progress=t.targets.size
+   }
+  }
+  return t.won=t.progress>=t.goal
+ }
  const rangeTip=()=>!line?rules[id]:'Challenge '+line+' · '+(hoops?'Sink all five 3-pointers.':cans?'Drop '+capeGoal()+'. Aim between cans.':'Land '+capeGoal()+' before two misses.');
  function balance(n,detail=''){
   const note=$('#note');
@@ -352,6 +406,26 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  const outOfRings=()=>shots.length>=shotsPerRound||(rings&&shots.length-landed>=missLimit);
  let landed=0,replayDeadline=0,classic=false,roundOrigin=0;
  const skill=$('#skill'),caption=$('#caption'),pip=$('#pip');
+
+ // Read rendered bounds, including the player's HUD scale and safe area.
+ const hud140=host.closest('#bw'),rail140=hud140?.querySelector('.quick63'),
+       tools140=hud140?.querySelector('.tools65'),fps140=hud140?.querySelector('.fps652'),
+       score140=$('header'),bar140=$('footer');
+ function placeMeter140(rect,x,y,top,half,h,gap){
+  const a=rail140?.getBoundingClientRect(),b=tools140?.getBoundingClientRect(),f=fps140?.getBoundingClientRect();
+  const l=Math.max(rect.left,a?.right||0,f?.right||0)-rect.left,
+        r=rect.right-(b?.width?b.left:rect.right);
+  const inset=Math.min(Math.max(l,r,0)+8,Math.max(0,rect.width/2-half));
+  const lo=Math.max(score140.getBoundingClientRect().bottom,tip.hidden?0:tip.getBoundingClientRect().bottom)-rect.top+8+h;
+  const hi=(bar140.hidden?rect.bottom:bar140.getBoundingClientRect().top)-rect.top-8;
+  const bottom=Math.min(y-gap,top);
+  // Prefer the original placement. Below the pointer is clearer than hiding
+  // the target when there's no room for a gauge between it and the score.
+  const below=y+gap+h;
+  const useBelow=bottom<lo&&y>lo-h-10&&y<lo+10&&below<=hi;
+  skill.style.left=clamp(x,half+inset,rect.width-half-inset)+'px';
+  skill.style.top=clamp(useBelow?below:bottom,Math.min(lo,hi),hi)+'px'
+ }
  const elapsed=()=>Math.max(0,Math.floor(performance.now()-roundOrigin));
  function moveRim(ms){if(net&&!classic)net.g.position.x=hoopX(ms,line)+offset}
  // Follow the actual input in local screen coordinates. A touch needs more
@@ -384,10 +458,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   const half=skill.offsetWidth/2,h=skill.offsetHeight;
   const x=e?e.clientX-rect.left:aim.offsetLeft,y=e?e.clientY-rect.top:aim.offsetTop;
   const gap=e?.pointerType==='touch'?70:52;
-  skill.style.left=clamp(x,half+7,rect.width-half-7)+'px';
   const top=cans?(1-stage.screen(V(0,1.37,0)).y)*rect.height/2-12:y-gap;
-  const lower=quest?banner.getBoundingClientRect().bottom-rect.top+16:6;
-  skill.style.top=clamp(Math.min(y-gap,top),h+lower,rect.height-6)+'px'
+  placeMeter140(rect,x,y,top,half,h,gap)
  }
  // Keep touch identity separate from the throw. Lifting the aiming thumb
  // parks the sight. Only a second gesture can submit a shot.
@@ -404,6 +476,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  }
  function payHelp(){
   if(loading)return;
+  if(tank){$('#pay small').textContent='Per dunk';$('#pay span').textContent='10 tickets';return}
   const values=classic?'10 / 17 / 24':prizes[id],label='Tickets for 1 / 2 / 3 stars';
   if(mode!=='touch'){
    $('#pay small').textContent=label;$('#pay span').textContent=values;
@@ -637,7 +710,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   loading=true;offset=0;mouse=ringGoal=null;useGold(false);resetCans();for(const m of rings3d)m.visible=false;
   if(net){net.g.position.x=0;net.pivot.scale.setScalar(1);net.pivot.rotation.set(0,0,0)}
   over.querySelector('.confetti')?.remove();over.classList.remove('intro');
-  over.hidden=true;$('footer').hidden=false;tip.hidden=false;view.focus({preventScroll:true});hint('Setting up…');help();
+  container.closest('.bw513-live')?.setAttribute('data-playing140','');over.hidden=true;$('footer').hidden=false;tip.hidden=false;view.focus({preventScroll:true});hint('Setting up…');help();
   $('#score').textContent='0';$('#round').textContent='1 / '+shotsPerRound;
   $('#note').textContent='';button.disabled=true;aim.hidden=true;bar.style.left='0%';
   started=Promise.resolve().then(()=>onStart?.(message=>{if(turn===epoch&&!dead)hint(message)})).catch(()=>false);
@@ -645,7 +718,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   classic=options?.arcade===145;
   line=!classic&&[1,2].includes(options?.range168)?options.range168:0;
   court.setRange?.(line);
-  if(tank){level79=round79++?level79:0;court.dunk.setLevel(level79)}
+  if(tank){round79++;level79=Number.isInteger(options?.level140)?options.level140:level79;court.dunk.setLevel(level79)}
   gold=hoops?.085/(1+line/3):cans?.12*(1-line*.115)/(1+line*.25):.08/(1+line*.25);
   $('#track').style.setProperty('--span',100*gold+'%');
   missLimit=options?.missLimit===1?1:2;
@@ -683,8 +756,9 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
     $('#round').textContent=shots.length+' / '+shotsPerRound;$('footer').hidden=true;finish();return
    }
   }
+  beginSkill();
   const firstTip=quest?(rings?'Gold scores 3 once per round. '+(missLimit===1?'One miss ends the round.':'Two misses end the round.'):hoops?'Lead the moving hoop. Release in gold.':'Aim low and release in gold.'):classic&&hoops?'Aim at the basket and release in gold.':classic&&cans?'Knock down 14 cans for three stars.':rangeTip();
-  hint(options?.restored?'Round restored · Throw '+(shots.length+1)+' of '+shotsPerRound:firstTip);ready();
+  hint(options?.restored?'Round restored · Throw '+(shots.length+1)+' of '+shotsPerRound:trial?trial.label:firstTip);ready();
  }
  function ready(){
   if(rings&&shots.length>landed)$('h1').textContent=line&&!quest?capeGoal()+' · Last':'Last chance';
@@ -699,9 +773,13 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  const finish=guard737(finish737);
  async function finish737(){
   resetHands();resultDir=false;resultReady=false;over.classList.toggle('pad',mode==='pad');
-  const turn=epoch;ended=true;over.hidden=false;aim.hidden=true;projectile.visible=false;tip.hidden=true;
+  container.closest('.bw513-live')?.removeAttribute('data-playing140');const turn=epoch;ended=true;over.hidden=false;aim.hidden=true;projectile.visible=false;tip.hidden=true;
   banner.hidden=true;main.classList.remove('quest26');
   const targets=thresholds();
+  if(trial){
+   recap.hidden=false;record140=Math.max(record140,score);
+   recap.textContent=(trial.won?'✓ ':trial.progress+'/'+trial.goal+' · ')+trial.label+' · Best this visit '+record140
+  }
   function show(total,stars,confirmed=false,hitCount=landed){
    if(stars===3&&confirmed&&!light&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     const shower=celebration??=document.createElement('div');shower.className='confetti';shower.setAttribute('aria-hidden','true');
@@ -737,7 +815,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   let outcome;
   try{await started;if(turn!==epoch)return;outcome=await onFinish(shots.map(s=>({...s})),message=>{if(turn===epoch&&!dead)receipt.textContent=message},!!quest)}catch{}
   if(turn!==epoch||dead)return;
-  if(Number.isInteger(outcome?.score)&&Number.isInteger(outcome?.stars))show(outcome.score,clamp(outcome.stars,0,3),true,outcome.landed);
+  if(tank&&Number.isInteger(outcome?.score))show(outcome.score,targets.filter(n=>outcome.score>=n).length,true);
+  else if(Number.isInteger(outcome?.score)&&Number.isInteger(outcome?.stars))show(outcome.score,clamp(outcome.stars,0,3),true,outcome.landed);
   else $('#result').textContent=localStars+' of 3 stars · Local score';
   receiptGoal(outcome);
   if(Number.isSafeInteger(outcome?.balance))balance(outcome.balance);
@@ -800,6 +879,9 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   const h=judge(id,shots.length,shot,standing,offset,line,goldUsed);
   h.wall=h.z<-.89;h.z=clamp(h.z,-.89,1.13);return h
  }
+ function sway140(power){
+  return ringShot(position,pitch,power,performance.now()*.001,(mode==='touch'?1.36:1.55)+level79*.08,true)
+ }
  function power(){
   const f=(performance.now()-(charge?.t??cycle))/1180%2;
   return f<=1?f:2-f
@@ -808,11 +890,11 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(!charge||charge.source!==source||dead)return;
   const timing=rings&&source==='pad'?.5:power();
   const same=!event||event.clientX===charge.clientX&&event.clientY===charge.clientY;
-  const shot=source==='twin'?charge.sample:rings?(same&&charge.sample||sampleRing(event,timing)):shotFor(id,position,pitch,timing);
+  const shot=source==='twin'?charge.sample:tank?(charge.sample||sway140(timing)):rings?(same&&charge.sample||sampleRing(event,timing)):shotFor(id,position,pitch,timing);
   if(!shot){cancel();hint(mode==='touch'?'Swipe up. A tap keeps your ring.':'Release near the bottles to toss.');return}
   if(hoops&&!classic)shot.ms=elapsed();
   shown=null;skill.hidden=true;charge=null;main.classList.remove('tracking');button.classList.remove('held');button.disabled=true;button.textContent='In flight';aim.hidden=true;
-  const h=rings?(ringGoal=ringImpact(shot)):judge(id,shots.length,shot,standing,offset,tank?level79:line);shots.push(shot);onShot?.(shots);
+  const h=rings?(ringGoal=ringImpact(shot)):judge(id,shots.length,shot,standing,offset,tank?level79:line);shots.push(shot);if(!tank)onShot?.(shots);
   bar.style.left=(rings?shot.p:timing)*100+'%';
   // Each shot begins in the live rig's hand. The launch point is sampled at
   // the release keyframe, so no screen-space approximation drives the throw.
@@ -829,6 +911,10 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  function mark(f){
   if(f.marked)return;
   const h=f.hit;f.marked=true;if(rings&&h.points===3)useGold(true);if(rings&&h.points)landed++;score+=h.points;$('#score').textContent=score;tip.hidden=false;progress();
+  if(sideGoal(h)){play('finish');hint('✓ '+trial.label+' · +'+h.points,true);return}
+  if(trial&&h.points&&!trial.won){
+   play('point');hint('+'+h.points+' · '+trial.label+' · '+trial.progress+'/'+trial.goal,true);return
+  }
   let miss='Missed it. Try again.';
   if(rings){
    if(h.spent)miss='Gold already hit · Aim for a teal bottle.';
@@ -900,6 +986,12 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   const h=f.hit;
   f.impact=true;
   if(tank){
+   const turn=epoch;
+   onShot?.(shots,res=>{
+    if(dead||epoch!==turn||ended)return;
+    if(res)balance(res.balance,res.left?res.paid?'+'+res.paid+' tickets':res.left+' left today':'Daily limit reached');
+    else balance(null,'Reconnect to check your tickets')
+   });
    const sweep=h.points&&score===4&&shots.length===5;
    court.dunk.result(!!h.points,h.kind,sweep);
    if(h.points){play('metal');vel.set((h.x-bull.x)*2.4+.5,.7,1.5)}
@@ -1022,6 +1114,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  // Controller Ring Toss uses a stable sight. Apply one radial dead zone,
  // ease into the first few millimetres and cap diagonal travel. No inertia.
  let ringPadReady=false,ringOwner=null;
+ const camera140=bindLook140(view,court,ac.signal,setting,()=>!ended&&!loading,()=>{resetHands();cancel()});
  function padAim(g,pressed,dt){
   const x=clamp(+g.axes?.[0]||0,-1,1),y=clamp(+g.axes?.[1]||0,-1,1);
   const d=Math.hypot(x,y),t=clamp((d-.22)/.78,0,1);
@@ -1072,6 +1165,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
    target(position+left.dx*step,pitch+(rings?1:-1)*left.dy*step)
   }
   const k=(c,n)=>keys.has(c)||keys.has(n)?1:0;
+  camera140(g,dt);
   const dx=axis(0)+Number(pressed(15))-Number(pressed(14))+k('KeyD','ArrowRight')-k('KeyA','ArrowLeft');
   const dy=axis(1)+Number(pressed(13))-Number(pressed(12))+k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
   if(currentMode()==='pad'&&g&&mode!=='pad'&&!keys.size&&!left&&!right&&!charge?.direct){if(rings)mouse=null;mode='pad';if(!flight&&!ended)help()}
@@ -1125,7 +1219,10 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
    else {
     moveRim(elapsed());
     const twin=mode==='touch',timing=charge||twin&&!rings?power():.5;
-    if(twin&&!rings)shown=shotFor(id,position,pitch,timing);
+    if(tank){
+     shown=sway140(timing);
+     if(charge)charge.sample=shown
+    }else if(twin&&!rings)shown=shotFor(id,position,pitch,timing);
     if(rings){
      const e=mouse;
      const shot=sampleRing(e,timing);
@@ -1141,7 +1238,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
     }
     aim.hidden=rings&&!ringGoal;
     if(!aim.hidden){
-     const p=rings?V(ringGoal.x,ringGoal.y,ringGoal.z):V(position,pitch,aimZ),s=stage.screen(p);
+     const p=rings?V(ringGoal.x,ringGoal.y,ringGoal.z):tank?V(shown.x,shown.y,aimZ):V(position,pitch,aimZ),s=stage.screen(p);
      aim.style.left=(s.x+1)*50+'%';aim.style.top=(1-s.y)*50+'%'
     }
     if(charge||twin)meter(timing);

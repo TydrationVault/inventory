@@ -253,6 +253,9 @@ function harborLights(scene,night,legacy,signal,torches){
   for(let i=0;i<o.count;i++)pool(v[16*i+12],v[16*i+14],4.7,.158)
  });
  for(const [x,z] of pathLamps)pool(x,z,3.02,.87);
+ // Tiki 140 · under the eaves, woven pendants, beach fire and music stage.
+ for(const x of [15.18,19.42,24.58,28.05])for(const z of [8.6,13])pool(x,z,4.63,.63);
+ pool(11.52,13.35,3.14,.98);pool(32.29,13.15,3.56,.81);
  for(const [x,z] of pathStuds)pool(x,z,1.76,.15);
  for(const {at} of [wheelStand,itemWheelStand,vaultCenter])pool(...at(0,1.82),4.72,.84);
  pool(...popStand.at(0,.7),4.3,.62);
@@ -454,7 +457,10 @@ export async function coast(scene,renderer,signal){
  scene.userData.scopes23=buildAmenities(shore);buildRest(shore);
  scene[Symbol.for('boardwalk.shoreKit')]=shore; signal?.addEventListener('abort',()=>delete scene[Symbol.for('boardwalk.shoreKit')],{once:true});
  await yieldBuild39(signal);
- buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
+ buildServices(shore);buildRescue(shore);await yieldBuild39(signal);
+ await buildTiki(shore,yieldBuild39);
+ await yieldBuild39(signal);
+ buildSchool(shore);
  const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);attachLaser(scene,shore);
  uniform.torches688={value:0};
  const flames688=torchFire688(scene,uniform,signal);

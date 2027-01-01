@@ -19,9 +19,10 @@ export function shotFor(id,x,y,power){
 
 // Gentle hand movement in metres at the bottles. The clocks run throughout
 // the round, including between attempts. No adjustment on release.
-export function ringShot(x,y,power,seconds,gain=1){
+export function ringShot(x,y,power,seconds,gain=1,tank=false){
  const dx=.136*Math.sin(seconds*.83)+.037*Math.sin(seconds*1.31+.9);
  const dz=.149*Math.sin(seconds*.71+1.27)+.041*Math.sin(seconds*1.06-.32);
+ if(tank)return shotFor('dunk',clamp(x+gain*dx,-1.4,1.68),clamp(y+gain*dz,.12,1.75),power);
  return shotFor('rings',clamp(x+gain*dx,-.88,.88),clamp(y+gain*dz,-.89,.89),power)
 }
 

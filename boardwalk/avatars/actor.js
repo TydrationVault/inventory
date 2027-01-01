@@ -527,7 +527,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
  const data=group.userData;
  const stride27={pace:0,last:0,lead:.02,walk:0,run:0};
  let phase=0,time=0,current='',previous=0,fade=0,outgoing=null;
- let cross=.14,leap='jump',arc=0,plant711;
+ let spring140,cross=.14,leap='jump',arc=0,plant711;
  // Capture the actually displayed pose, including interrupted blends.
  const frozen=base.map(([b])=>[b,b.quaternion.clone()]),origin=V();
  const armRows=base.flatMap(([b],i)=>/^(Left|Right)(Arm|ForeArm|Hand)/.test(b.name)?[i]:[]);
@@ -820,6 +820,8 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
    bones.Hips.position.lerp(origin,1-mix)
   }
   poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action==='clap'?'gesture':action,p,blend27&&action==='walk'?1-walk27:0);
+  if(action==='jump'&&!drop731&&!riding&&air?.tidalFlare==null)
+   (spring140??=jumpSwing140(T,bones,group))(p*1.60);
   const step={time,dt,speed,action,progress:p,shoulders,hair,items,tech:data.tech42};
   const tide=data.tide14;
   if(tide||ground707){
@@ -1039,7 +1041,14 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   }
   group.updateMatrixWorld(true);
   if(gear&&(pack737||items.length>3))gear.update({time:when,dt:1/60,speed:g.speed||0,action,progress:p,shoulders,hair,items});
-  pair?.update()
+  const sole140=pair?.update();
+  // Crowd poses bypass the walker floor solver. Use the actual sneaker
+  // minimum, or the original outsole if the replacement is unavailable.
+  // Release the constraint above the sand during a jump.
+  if(m.court140){
+   const lift=Number.isFinite(sole140)?-sole140*group.scale.y:measure711().lift;
+   m.sole140=lift*(1-T.MathUtils.smoothstep(m.jump,0,.10))
+  }
  }
  const actor={group,bones,man,dispose,setMastery,crowdPose123,mask123:tint?.mask123,get height(){return height*shape.scale},get clearance(){return height*shape.scale+.095*group.scale.x*data.headFit},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
   setBody(next,drag=false){
@@ -1106,4 +1115,56 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
  };
  update(0,0);
  return actor
+}
+
+// Standing countermovement jump. Shoulder swing, elbow flexion and palm
+// roll follow separate arcs. Times use the pose clock so a low ceiling,
+// the last step onto a bench and a boosted takeoff retime together.
+// seconds, upper/forearm pitch from down, lateral flare, palm roll
+const swingKeys140=[
+ [0,   0,12,17,11, 0],
+ [.11,-28,-9,21,15, 4],
+ [.21,-11,30,21,11, 0],
+ [.45, 51,116,24, 5, 8],
+ [.64, 59,112,32,13,22],
+ [.94, 27,66,43,37,41],
+ [1.21,-5,21,33,28,36],
+ [1.38,-20,3,22,18,18],
+ [1.6, 0,12,17,11,0]
+];
+function jumpSwing140(T,bones,group){
+ const rot=()=>new T.Quaternion(),vec=()=>new T.Vector3();
+ const root=rot(),base=rot(),up=rot(),lo=rot(),d=rot(),zero=rot();
+ const axis=vec(),target=vec(),rad=Math.PI/180;
+ const pairs=['Left','Right'].map((s,i)=>[i?-1:1,bones[s+'Arm'],bones[s+'ForeArm'],bones[s+'Hand']]);
+ function point(q,tip,pitch,flare){
+  const a=pitch*rad,b=flare*rad,c=Math.cos(b);
+  target.set(Math.sin(b),-Math.cos(a)*c,Math.sin(a)*c).applyQuaternion(base);
+  axis.copy(tip.position).normalize().applyQuaternion(q);
+  q.premultiply(d.setFromUnitVectors(axis,target))
+ }
+ const k=swingKeys140;
+ return time=>{
+  const gain=T.MathUtils.smoothstep(time,0,.105)*(1-T.MathUtils.smoothstep(time,1.34,1.60));
+  if(!gain)return;
+  group.getWorldQuaternion(root);
+  for(const [g,arm,fore,hand] of pairs){
+   const t=time+g*.014*gain;
+   let i=1;while(i<k.length-1&&k[i][0]<t)i++;
+   const a=k[i-1],b=k[i],prev=k[Math.max(0,i-2)],next=k[Math.min(k.length-1,i+1)];
+   const h=b[0]-a[0],u=(t-a[0])/h,v=1-u;
+   const value=j=>a[j]*v*v*(1+2*u)+b[j]*u*u*(1+2*v)+h*u*v*(
+    v*(b[j]-prev[j])/(b[0]-prev[0])-u*(next[j]-a[j])/(next[0]-a[0]));
+   arm.parent.getWorldQuaternion(base).invert().multiply(root);
+   up.copy(arm.quaternion);
+   point(up,fore,value(1)+g*3,g*value(3));
+   lo.multiplyQuaternions(up,fore.quaternion);
+   point(lo,hand,value(2)+g*5,g*value(4));
+   // Share the turn through the forearm. Do not swivel at the wrist.
+   lo.multiply(d.setFromAxisAngle(axis.copy(hand.position).normalize(),g*value(5)*rad));
+   arm.quaternion.slerp(up,gain);
+   fore.quaternion.slerp(lo.premultiply(up.invert()),gain);
+   hand.quaternion.slerp(zero,.49*gain)
+  }
+ }
 }
