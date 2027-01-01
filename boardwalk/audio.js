@@ -5,7 +5,6 @@ import {waterline} from './shore-depth20.js';
 import {coastRise689} from './terrain518.js';
 import {tidalSound} from './tidal-sound.js';
 import {GATE} from './tidal-sim.js';
-import {voiceLines64,conversation40} from './conversation64.js';
 import {voiceBank,voiceDirector} from './visitor-chatter20.js';
 import {centerZ,radius} from './dock.js?v=7f56554600';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
@@ -67,7 +66,7 @@ export function soundscape(signal,settings,ctx,places=null){
   return hostReady.get(key)
  }
  for(const [key] of Object.values(hosts))warmHost(key);
- for(const name of ['surf','wood','sand','trainer','bob516','fish-cast5166','fish-hook5166','fish-crank5166','fish-land5166','jet516','atv516','prize516',...Array.from({length:4},(_,i)=>'mack515-'+(i+1)),voiceBank])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','trainer','bob516','fish-cast5166','fish-hook5166','fish-crank5166','fish-land5166','jet516','atv516','prize516',...Array.from({length:4},(_,i)=>'mack515-'+(i+1))])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  // One short clip for the whole visit. If the first receipt beats
  // decoding, let that receipt ring only while it is still on screen.
  const bark24=load('happy-dog24').catch(()=>{});
@@ -1113,33 +1112,42 @@ export function soundscape(signal,settings,ctx,places=null){
   return eq
  }
  const reaction=voiceDirector(),hostTone=tone(feet);
- const line64=voiceLines64(),context40=conversation40(),pending64=new Set();
- const unavailable64=new Set();
+ // Fetch one small bank only when a visitor is close enough to hear.
+ // Recheck the scene and candidate on the next tick before playing it.
+ let speech139,loading139=false,retry139=0;
+ const cached139=[],failed139=new Map();
  function passerby64(voice,volume,topic='hello'){
-  if(!visitorOpen||dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
-     ac.state!=='running'||focusKey||arenaMode||ac.currentTime<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat))return false;
-  let cue=context40(voice,topic);
-  if(cue&&unavailable64.has(cue.key))cue=null;
-  const key=cue?.key||line64(voice);
-  if(!key)return false;
-  if(!clips[key]){
-   if(unavailable64.has(key)){line64(voice,true);context40(voice,topic,true);return false}
-   if(!pending64.has(key)){
-    pending64.add(key);
-    load(key).catch(()=>unavailable64.add(key)).finally(()=>pending64.delete(key))
-   }
+  if(!visitorOpen||dead||loading139||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
+     ac.state!=='running'||focusKey||arenaMode||ac.currentTime<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat,retry139))return false;
+  if(!speech139){
+   loading139=true;
+   import('./visitor-lines139.js').then(m=>{
+    if(!dead&&!signal.aborted)speech139=m.listening139(signal)
+   }).catch(()=>{retry139=ac.currentTime+60}).finally(()=>{loading139=false});
    return false
   }
-  visitorEnd=play(key,visitors,cue?.offset??0,cue?.length??clips[key].duration,.018,.045,cue?.rate??1,volume);
-  if(!cue)line64(voice,true);
-  context40(voice,topic,true);nextChat=visitorEnd+2;
+  const cue=speech139.select(voice,topic,k=>failed139.get(k)>ac.currentTime);
+  if(!cue)return false;
+  const {key,offset,length}=cue;
+  if(!clips[key]){
+   loading139=true;
+   load(key).then(()=>{
+    if(dead||signal.aborted)return;
+    cached139.push(key);
+    if(cached139.length>2)delete clips[cached139.shift()]
+   }).catch(()=>failed139.set(key,ac.currentTime+90)).finally(()=>{loading139=false});
+   return false
+  }
+  visitorEnd=play(key,visitors,offset,length,.011,.032,1,volume);
+  speech139.heard(cue);nextChat=visitorEnd+2;
   return true
  }
  let nextChat=0;
  function chatter(id,volume=.58,guest=false,topic=''){
-  if(guest||!clips[voiceBank]||dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
+  if(guest||dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
      ac.state!=='running'||focusKey||arenaMode==='fight'||
      ac.currentTime<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat))return;
+  if(!clips[voiceBank]){warmHost(voiceBank);return}
   const cue=reaction(id,topic,ac.currentTime,guest);
   if(!cue)return;
   const bus=hostTone;

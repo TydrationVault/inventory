@@ -201,7 +201,7 @@ async function geometry(a,sources,cell,capacity,signal){
     const ch=Math.round(attr.zone115.getX(v)),u=mat.uniforms;
     rgb.copy((ch===0?u.upper115:ch===2?u.sole115:u.edge115).value);
     if(ch===3||ch===4)rgb.set('#e6e3db')
-   }else if(k===1)rgb.setRGB(join||(sleeveless&&p.y>1.18&&attr.cuffPigment?-attr.cuffPigment.getX(v):0),0,0); // reuse the portrait's unused dye channel
+   }else if(k===1)rgb.setRGB(join||(p.y>1.15&&Math.abs(p.x)<.245&&attr.cuffPigment?-attr.cuffPigment.getX(v):0),0,0); // reuse the portrait's unused dye channel
    else if(layer===3&&k===7)rgb.setRGB(1,1,1);
    else if((k===0||k===7||k===6&&mesh.userData.open129)&&attr.color)rgb.fromBufferAttribute(attr.color,v);
    else if(k===0&&mat.color)rgb.copy(mat.color);
@@ -237,12 +237,48 @@ async function geometry(a,sources,cell,capacity,signal){
   g.setAttribute(name,new InstancedBufferAttribute(new Float32Array(capacity*size),size));
  return g
 }
-function summer(a,parts,texture){
+// The instanced material bypasses a wearer's pigment shader. In the
+// stock atlas the beard itself is painted into the skin. Restore the
+// underlying cheek and chin for clean-shaven male rigs, including every
+// boy, using the same portrait landmarks and skin reference as colors.js.
+const clean139=`
+ uniform bool clean139;
+ float band139(float v,float a,float b,float c,float d){
+  return smoothstep(a,b,v)*(1.-smoothstep(c,d,v));
+ }
+ vec3 bare139(vec3 cloth){
+  vec3 p=root123*1000.;
+  float x=abs(p.x),y=p.y,z=p.z;
+  if(x>74.||y<1523.||y>1646.||z< -25.)return cloth;
+  float root=smoothstep(-21.,-10.,z)*(1.-smoothstep(1610.,1619.,y)*smoothstep(52.,63.,x)*(1.-smoothstep(9.,15.,z)));
+  root*=smoothstep(1528.,1537.,y);
+  float cheek=smoothstep(14.,27.,x)*(1.-smoothstep(1606.+.82*(x-37.),1627.+.63*(x-37.),y));
+  float under=(1.-smoothstep(1583.,1593.,y))*smoothstep(2.,24.,z);
+  float upper=band139(y+max(0.,x-12.)*.15,1598.,1601.,1612.,1619.)*(1.-smoothstep(35.,45.,x))*smoothstep(40.,56.,z);
+  upper*=1.-smoothstep(1610.,1616.,y)*(1.-smoothstep(12.,19.,x));
+  float region=max(min(root,cheek),max(under,upper));
+  float beside=smoothstep(18.,33.,x)*band139(y,1582.,1591.,1608.,1624.)*(1.-smoothstep(45.,53.,x));
+  float cover=max(region,beside)*band139(y,1523.,1541.,1634.,1646.);
+  cover*=1.-smoothstep(62.,71.,x)*(1.-smoothstep(-7.,2.,z));
+  cover*=1.-smoothstep(71.,74.,x);
+  float lip=1.-smoothstep(.84,1.19,length(vec2(x/34.,(y-1594.5)/7.55)));
+  cover*=1.-lip*(1.-smoothstep(20.,33.,x)*smoothstep(1593.,1598.,y));
+  float jaw=smoothstep(1529.,1566.,y);
+  float shade=1.-.10*(1.-smoothstep(14.,48.,z))-.12*(1.-smoothstep(1540.,1556.,y));
+  shade-=.15*band139(x,29.,33.,35.,43.)*band139(y,1583.,1597.,1599.,1610.);
+  shade-=.24*band139(y,1573.,1582.,1585.,1589.)*(1.-smoothstep(0.,19.,x));
+  shade-=.14*band139(y,1599.,1604.,1615.,1619.)*(1.-smoothstep(3.,17.,x));
+  vec3 bare=mix(vec3(.795,.353,.215),vec3(.884,.423,.275),jaw)*shade;
+  vec3 tone=mix(vec3(dot(bare,vec3(.30,.60,.10))/.515),bare/vec3(.866,.384,.249),.56);
+  return mix(cloth,min(vec3(1.),tone123*tone),cover);
+ }
+`;
+function summer(a,parts,texture,look){
  const female=a.man.name==='BoardwalkFemale';
  const mat=new MeshStandardMaterial({map:a.man.material.map,side:T.DoubleSide,roughness:.91,metalness:0});
- mat.name='Boardwalk • crowd';mat.customProgramCacheKey=()=> 'crowd-128'+female;
+ mat.name='Boardwalk • crowd';mat.customProgramCacheKey=()=> 'crowd-139'+female;
  mat.onBeforeCompile=program=>{
-  Object.assign(program.uniforms,{pose123:{value:texture},face123:{value:a.mask123||mat.map},strand123:{value:parts.mapHair||mat.map}});
+  Object.assign(program.uniforms,{clean139:{value:look.island70?.facial==='none'},pose123:{value:texture},face123:{value:a.mask123||mat.map},strand123:{value:parts.mapHair||mat.map}});
   const vars='varying vec3 tone123,root123,hairTint123; varying float piece123,rim128;\n';
   program.vertexShader=vars+`
    uniform highp sampler2D pose123;
@@ -265,7 +301,7 @@ function summer(a,parts,texture){
     rim128=layer123==1.?tint123.r:0.;
     tone123=layer123==1.?skin123:tint123*(layer123==6.||layer123==7.?skin123:layer123==3.?top123:layer123==4.?bottom123:vec3(1.));
    `).replace('#include <begin_vertex>','vec3 transformed=(m123*vec4(position,1.)).xyz;');
-  program.fragmentShader=vars+'uniform sampler2D face123,strand123;\n'+program.fragmentShader.replace('#include <map_fragment>',`
+  program.fragmentShader=vars+(female?'':clean139)+'uniform sampler2D face123,strand123;\n'+program.fragmentShader.replace('#include <map_fragment>',`
     float layer=floor(piece123+.5);vec3 cloth=tone123;
     if(layer==1.){
      vec3 original=texture2D(map,vMapUv).rgb;
@@ -284,6 +320,7 @@ function summer(a,parts,texture){
      cloth=mix(original,dyed,mask123.r);
      if(root123.y<1.26)cloth=tone123*clamp(sqrt(l/.48),.76,1.22);
      if(root123.y>1.34)cloth=mix(cloth,min(vec3(1.),hairTint123*clamp(sqrt(l/.062),.16,2.2)),max(mask123.g,mask123.b));
+     ${female?'':'if(clean139)cloth=bare139(cloth);'}
      // The body shader tints the old collar pixels in the wearer's skin.
      // Mirror that under the open binding in the shared crowd material.
      if(rim128<0.)cloth=mix(cloth,tone123*vec3(.827,.96,.92)*(.78+.22*smoothstep(${female?'1.255,1.405':'1.385,1.548'},root123.y)),-rim128);
@@ -372,7 +409,7 @@ async function fitBatch(look,id,capacity,pool,signal,complete,standPoses,source)
   if(signal.aborted){a.dispose();return}
   const stands=standPoses>0,phone=mobile(),rows=standPoses||capacity;
   const data=new Float32Array(rows*row*4),tex=new T.DataTexture(data,row,rows,1023,1015);
-  const parts=collect(a,look),mat=summer(a,parts,tex),write=cache(a,parts,tex),levels=[];
+  const parts=collect(a,look),mat=summer(a,parts,tex,look),write=cache(a,parts,tex),levels=[];
   // Keep the private rigid attachments and shoe transforms. The skinned
   // vertices all refer to the identical bind-space joint indices.
   if(source){

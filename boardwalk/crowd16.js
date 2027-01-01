@@ -13,7 +13,12 @@ const step=1/60;
 export const roles687=['Bumper','Bumper','Setter','Spiker'];
 const taps=[];
 let clock687=0;
-for(let r=0;r<12;r++){
+// Series have different winners, rally lengths and contact positions.
+// End a point with a real ground contact and diminishing bounces. No
+// simulated result is submitted to a game, inventory, or leaderboard.
+const points=[3,8,12,14,19,23,27,30,34,37,43,46,51,53,57,60];
+const between=3.7;
+for(let r=0;r<60;r++){
  const side=r%2,sgn=side?1:-1,player=side*4;
  const back=(Math.floor(r/2)+side)%2;
  const put=(id,x,y,z,flight)=>{
@@ -23,15 +28,38 @@ for(let r=0;r<12;r++){
  put(back,7.64+.47*Math.sin(r*2.1),1.10,(back-.5)*5.1+.64*Math.cos(2.6*r),1.19+.035*back);
  put(2,2.65,2.065,-sgn*2.12+.48*Math.sin(2.57*r),1.27+.08*Math.cos(2.5*r));
  put(3,1.29,2.81,sgn*2.84+.48*Math.cos(r*1.63),.94+.07*Math.sin(r))
+ if(points.includes(r+1)){
+  taps[taps.length-1].scored=true;
+  clock687+=between
+ }
 }
 export const rallyLength=clock687;
 export function rally(t,index,out={}){
  const time=((t+index*2.14)%rallyLength+rallyLength)%rallyLength;
- let n=0;
- while(n<taps.length-1&&time>=taps[n+1].start)n++;
- const a=taps[n],b=taps[(n+1)%taps.length],sec=time-a.start,u=sec/a.flight;
- out.x=a.x+(b.x-a.x)*u;out.z=a.z+(b.z-a.z)*u;
- out.y=a.y+(b.y-a.y)*u+4.905*sec*(a.flight-sec);
+ let lo=0,hi=taps.length;
+ while(lo+1<hi){
+  const mid=(lo+hi)>>>1;
+  if(taps[mid].start<=time)lo=mid;else hi=mid;
+ }
+ const n=lo,a=taps[n],b=taps[(n+1)%taps.length],sec=time-a.start;
+ const point=!!a.scored,age=sec-a.flight,flight=Math.min(sec,a.flight),u=flight/a.flight;
+ const roll=point?ease(Math.min(1,Math.max(0,age)/1.05)):1;
+ // A wide first bounce comes to rest beside the receiving passer.
+ const side=Math.sign(b.x),jx=point?b.x-side*.65*(1-roll):b.x;
+ const jz=point?b.z-Math.sign(b.z)*.24*(1-roll):b.z;
+ out.x=a.x+(jx-a.x)*u;out.z=a.z+(jz-a.z)*u;
+ out.y=a.y+((point?.131:b.y)-a.y)*u+4.905*flight*(a.flight-flight);
+ if(point&&age>0){
+  let w=age;
+  for(const period of [.57,.25,.112]){
+   if(w<=period){out.y+=4.905*w*(period-w);break}
+   w-=period
+  }
+  out.y+=(b.y-.131)*ease((age-between+.49)/.49)
+ }
+ out.restart139=point?between-age:0;
+ out.point139=point&&age>=0?age:-1;
+ out.winner139=point?a.id>>2:-1;
  out.n=n;out.sec=sec;out.flight=a.flight;out.time687=time;
  out.localX=out.x;out.localZ=out.z;
  return out
@@ -41,7 +69,9 @@ export function rallyPlayer(ball,id,out={}){
  const spike=role==='Spiker',setter=role==='Setter';
  const now=ball.time687,a=taps[ball.n],b=taps[(ball.n+1)%taps.length];
  const target=id===a.id?a:id===b.id?b:null;
- const t=id===a.id?-ball.sec:id===b.id?a.flight-ball.sec:4;
+ const t=id===a.id?-ball.sec:id===b.id?(a.scored?ball.restart139:a.flight-ball.sec):4;
+ const reaction=ball.point139-.18-.112*slot;
+ out.celebrate=ball.winner139===(id>>2)&&reaction>=0&&reaction<1.88?reaction:-1;
  const approach=target?ease((.86-Math.abs(t))/.70):0;
  const ready=target?ease((.63-Math.abs(t))/.49):0;
  // Get underneath the ball, with the arm contact point in front of
@@ -56,6 +86,9 @@ export function rallyPlayer(ball,id,out={}){
  out.yaw=-side*pi*.5+side*(1-approach)*.075*(ball.localZ-homeZ);
  out.jump=spike?Math.max(0,.71-4.905*t*t):0;
  out.crouch=spike?.14*ease((.17-Math.abs(Math.abs(t)-.45))/.12):setter?.10*ease((.25-Math.abs(t-.22))/.23):.21*ready;
+ if(a.scored&&id===b.id&&t<.9){
+  out.crouch+=.22*ease((.42-Math.abs(t-.48))/.38)
+ }
  out.spike=spike;out.setter=setter;out.role687=role;out.ready=ready;out.tap=t;
  out.walk=.10+.49*Math.sin(pi*approach);out.phase=now*turn*48/rallyLength+id;
  return out

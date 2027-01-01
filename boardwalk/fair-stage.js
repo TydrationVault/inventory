@@ -291,7 +291,12 @@ function scoreBoard(scene,id){
 }
 export function dressCounter(display,id){
  const root=new T.Group();root.position.set(0,1.045,-1.24);root.scale.setScalar(scaleAt[id]);display.add(root);
- const {projectile}=makeStage({root},id,true);
+ const {projectile,displayHit139}=makeStage({root},id,true);
+ // The practice projectile borrows the counter's existing geometry, print
+ // and materials. It is a child of Display, hidden whenever a player aims.
+ const flight=projectile.clone(false);
+ flight.name='Practice throw';flight.visible=false;root.add(flight);
+ display.practice139={root,flight,hit:displayHit139};
  const trays=[],factor=scaleAt[id],r=id==='hoops'?.189:id==='rings'?.183:.115;
  for(const sign of [-1,1]){
   const ball=new T.Group();
@@ -355,6 +360,7 @@ export function makeStage(court,id,idle=false){
   m.ring(0,.015,0,.174,.009,0xffca60,0,idle?24:40,5);projectile=m.mesh('rubber')
  }
  if(id==='dunk')projectile.scale.setScalar(.62);
+ let displayHit139=null;
  const ballShadow=idle?null:shadow(.46),cans3d=[],rings3d=[],updates=[];
  if(!idle)scene.add(ballShadow,projectile);
  if(cans){
@@ -366,13 +372,44 @@ export function makeStage(court,id,idle=false){
    return m
   });
   if(idle)shadows(scene,poses.slice(0,3),.77);
-  updates.push(repeat(scene,can(idle),poses,!idle))
+  const syncCans=repeat(scene,can(idle),poses,!idle);
+  updates.push(syncCans);
+  if(idle){
+   // Only the untouched display has these six poses. A player always
+   // gets a fresh stage with independent targets and a separate score.
+   let previous=0;
+   displayHit139=(mask=0,t=0,spin=0)=>{
+    if(!mask&&!previous)return;
+    previous=mask;
+    for(let i=0;i<poses.length;i++){
+     const p=poses[i],[x,y]=stack[i],hit=mask&(1<<i);
+     p.position.set(x,y,0);p.rotation.set(0,0,0);
+     if(!hit)continue;
+     // Unsupported rows begin to fall a fraction later. Slide away from
+     // impact and roll up against the tray. Preserve the tin's radius.
+     const age=Math.max(0,t-(i>2?(i===5?.088:.041):0));
+     const roll=Math.min(1,age*3.7),sign=i%2?-1:1;
+     const r=Math.min(1,age*1.47),dist=r*(2-r);
+     const angle=roll*Math.PI*.5;
+     const floor=.22*Math.cos(angle)+.163*Math.sin(angle);
+     p.position.x+=dist*(x*.64+spin*.17+sign*.09);
+     p.position.y=Math.max(floor,y+.59*age-4.9*age*age);
+     p.position.z=-(.41+.105*i)*dist;
+     p.rotation.set(-angle,sign*dist*.38,dist*2.31,'YXZ')
+    }
+    syncCans()
+   }
+  }
  }
  if(rings&&!idle){
   for(let i=0;i<9;i++){const m=new T.Group();m.visible=false;rings3d.push(m)}
   updates.push(repeat(scene,projectile,rings3d,true))
  }
  const net=hoops?goal():null;if(net)scene.add(net.g);
+ if(hoops&&idle)displayHit139=(mask=0,t=0,spin=0)=>{
+  const sway=mask?Math.sin(14*t)*Math.exp(-4*t):0;
+  net.pivot.rotation.set(.28*sway,0,.15*spin*sway)
+ };
  const display=idle?null:scoreBoard(scene,id);display?.('0');
  function sync(score){
   display?.(score);for(const update of updates)update()
@@ -393,7 +430,7 @@ export function makeStage(court,id,idle=false){
   for(const item of garbage)item.dispose();
   court.dispose()
  }
- return {V,sync,ballShadow,bottles,goldSpent(used){goldBottle?.material.color.setHex(used?0x525e73:0xffffff)},screen,atZ,atY,ball,projectile,cans3d,rings3d,net,destroy}
+ return {V,sync,displayHit139,ballShadow,bottles,goldSpent(used){goldBottle?.material.color.setHex(used?0x525e73:0xffffff)},screen,atZ,atY,ball,projectile,cans3d,rings3d,net,destroy}
 }
 
 // One draw call for hundreds of warm lamps. Billboards keep the halo soft

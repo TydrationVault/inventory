@@ -1,16 +1,21 @@
 import {visitorCues40} from './visitor-cues40.js';
 // A passerby is eligible once per encounter. Pick one nearby adult at the
 // end of the frame, after both the instanced and individual rigs have moved.
+import {roomTime518} from './waves518.js';
 import {visitorKey} from './visitor-vault22.js';
 const masculine=new Set([1,2,5,7,9,11]);
 export function actorVoice(g){
  const id=g.id||0;
+ if(g.s<.87)return -1;
  if(g.voiceKey)return ({shore3:0,shore4:3,shore5:1,shore6:2})[g.voiceKey];
  const look=g.style??id;
- if(g.s<.87)return -1;
+ // One performer for the whole outing. New arrivals on later
+ // shuttles can use the full cast, even on the smaller mobile roster.
+ const cast=g.arrival139??(g.cast139??=Math.floor(roomTime518()/21600));
  const low=g.model?.voice153?g.model.voice153==='male':masculine.has(look);
- return (low?0:1)+2*((Math.floor(id/6)+look+(g.style==null?1:0))%2)
+ return (low?0:1)+2*((cast+Math.floor(id/3)+look)%(low?3:4))
 }
+const spoken139=new Set(['ringsWin','ringsLoss','cansWin','cansLoss','hoopsWin','hoopsLoss','volley','game','talk','fish','photo','scoop','drink','gull','jog','beach','pier','shop','bench','sand','dog','ride']);
 export function overheard(scene,audio){
  let now=0,me,withDog=false,quiet=true,next=2,previous=-1,best=null,score=Infinity;
  const history=new Map();
@@ -32,11 +37,11 @@ export function overheard(scene,audio){
   if(now-h.near>5)h.played=false;
   h.near=now;
   if(h.played||now<next||now-h.spoke<70)return false;
-  const rank=d2+(voice===previous?30:0)-(urgent?4:0);
+  const rank=d2+(voice===previous?10:0)-(urgent?8:0)-(spoken139.has(topic)?14:0);
   if(rank>=score)return false;
   const game=['volley','playBall','wheel','stage','watch','round','vault'].includes(topic);
-  const context=withDog&&Math.random()<.38?'dog':game?'game':
-   p.x>75&&p.z>5?'rush':p.z>65?'pier':p.z< -9?'shop':
+  const context=spoken139.has(topic)?topic:topic==='playBall'?'volley':withDog?'dog':game?'game':
+   p.x>75&&p.z>5?'ride':p.z>65?'pier':p.z< -9?'shop':
    p.z>0&&(p.x< -30||p.x>35)?'ride':p.z>6?'beach':'hello';
   score=rank;best={voice,h,d2,context};
   return true
@@ -48,7 +53,7 @@ export function overheard(scene,audio){
   const ok=audio?.passerby64?.(voice,.83-.072*Math.sqrt(d2),context);
   if(ok){
    h.played=true;h.spoke=now;previous=voice;
-   next=now+10+Math.random()*8
+   next=now+61
   }else next=now+.32;
   best=null
  }

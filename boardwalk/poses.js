@@ -1494,6 +1494,16 @@ export function actions(v,r,group){
   if(group.userData.beachPose){
    k=1;
    const {role,age:t}=group.userData.beachPose;
+   if(role==='photo139'){
+    // Frame the view with a portrait phone. One hand carries it by
+    // the right edge, thumb on the shutter, then lowers it to review.
+    const lift=group.userData.beachPose.lift,press=group.userData.beachPose.press;
+    const y=pos('RightArm')[1]-.35+.413*lift;
+    body(.044-.026*lift,-.026,.009,.158*(1-lift)+.04*lift);
+    arm('Right',[-.25+.16*lift,y,.245+.168*lift],[.13,.11,1],1.27,Y);
+    rot('RightHand',X,.032*press);
+    return
+   }
    if(role==='day'){
     const m=group.userData.beachPose.motion;
     if(m.seat){
@@ -1504,6 +1514,30 @@ export function actions(v,r,group){
      // wheel or vault action gets a reach and a follow-through.
      body(.027+.016*sin(.89*t),.074*sin(.72*t),-.013,.053+.035*sin(1.17*t));
      rot('Neck',Y,.164*sin(t*.83));
+     const visit=m.activity;
+     if(!m.pull&&visit&&Number.isFinite(visit.elapsed139)){
+      const {topic,destination,elapsed139:u}=visit;
+      const beat=(u%8.7),signal=smooth((beat-.85)/.7)*smooth((3.75-beat)/.77);
+      if(topic==='talk'){
+       // Each guest alternates a small explaining gesture with listening.
+       const side=Math.floor(u/8.7)%2?'Left':'Right',sign=side==='Left'?1:-1;
+       rot('Neck',X,.068*sin(5.7*u)*signal);
+       if(signal>.001){
+        k*=signal;
+        arm(side,[sign*.28,1.19+.075*sin(5*u),.30+.03*sin(2.8*u)],[sign*.18,.46,.81],.19)
+       }
+      }else if((topic==='sand'||destination==='build')&&destination!=='dune'){
+       const dig=smooth(u/1.06)*smooth((visit.duration139-u)/1.2);
+       if(Number.isFinite(dig)&&dig>.001){
+        k*=dig;crouch(.38*k,.024*k);body(.55,.067*sin(3*u),0,.28);
+        arm('Right',[-.25,.36+.066*sin(3.15*u),.39+.12*cos(3.15*u)],[0,-.83,.47],.55);
+        arm('Left',[.24,.57,.255],[.2,-1,.1],.2)
+       }
+      }else if(signal>.001&&['view','watch','shop','volley'].includes(topic)){
+       k*=signal;
+       arm('Right',[-.25,1.33+.1*sin(.88*u),.56],[.08,.1,.95],.27)
+      }
+     }
      if(m.pull){
       const v=m.pull;
       k*=smooth(v/.19)*smooth((1-v)/.23);
@@ -1577,7 +1611,8 @@ export function actions(v,r,group){
     restOnSeat(group.userData.beachPose.seat,t);
    }else if(role==='builder'){
     const scoop=.5+.5*sin(2.4*t),pat=.5+.5*sin(5.6*t);
-    crouch(.57+.052*scoop,.018);
+    k=smooth(group.userData.beachPose.dig139??1);
+    crouch((.477+.052*scoop)*k,.018*k);
     body(.86+.29*scoop,.14*cos(2.4*t),-.046,.29);
     arm('Left',[.265,.43,.44],[.16,-.69,.7],.12);
     arm('Right',[-.204+.14*pat,.35-.212*scoop+.06*pat,.68-.24*scoop],[.2,-.61,.81],.19)
@@ -1871,6 +1906,18 @@ export function actions(v,r,group){
   }
   if(cup){
    const sample=group.userData.tasting;
+   if(sample?.visit139){
+    // Visitor servings use the actual straw length and shrinking scoop.
+    // Leave the avatar's ordinary food and drink poses unchanged.
+    const female=v.body.url==='board-fem',drink=sample.visit139==='drink';
+    const lift=sample.lift;
+    k=1;body(.081*lift,-.021*lift,0,.13*lift);
+    const x=drink?-.162:-.087,z=drink?(female?.175:.149):(female?.171:.163);
+    const y=drink?(female?1.198:1.337):(female?1.295:1.427)+.19*(.70-sample.amount);
+    arm('Right',[-.289+(x+.289)*lift,1.15+(y-1.15)*lift,.282+(z-.282)*lift],[.44+.13*lift,.11+.21*lift,1],1.32);
+    group.userData.showCup149=drink;
+    return
+   }
    if(sample){
     const bite=Math.pow(.5-.5*cos(sample*3.04),2);
     k=1;body(.062*bite,0,0,.142*bite);

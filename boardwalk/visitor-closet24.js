@@ -35,27 +35,32 @@ export function styleVisitor(base,id,role='walk',shift=Math.floor(roomTime518()/
  if(fixed)shift=0;
  const serial=(roles.indexOf(role)+1)*128+id,n=wheel(serial+shift*4096),colors=wardrobe123(serial,shift);
  const fem=base.body==='fem',body=fem?'female':'male';
- const water=['shore','surf','guard','boat','court'].includes(role),sport=role==='atv'||role==='arena'||water;
+ // Walk slots feed both the small social parties and the shared rigs
+ // of background visitors. The same assignment holds after a shift.
+ const junior=role==='walk'&&[1,4,7,8].includes(id);
+ const runner=role==='walk'&&(id===2||id===6);
+ const casual=junior||runner;
+ const water=['shore','surf','guard','boat','court'].includes(role),sport=runner||role==='atv'||role==='arena'||water;
  const pool=(d,match=()=>true)=>stock.filter(p=>p.department33===d&&(!p.fit26||p.fit26==='unisex'||p.fit26===body)&&match(p));
  const city17=[],put=(row,color)=>{if(row)city17.push({sku:row.sku,color:color||row.color});return row};
  const tops=fem?['wtees','wknit','wjackets','wtees']:['mtees','mshirts','mknit','mjackets'];
  const tee=fem?'wtees':'mtees';
- const outer=role==='fishing'?'mknit':fixed||sport||role==='seats'?tee:pick(tops,n);
- const shirt=pick(pool(outer,r=>!sport||r.cut==='tee'||r.cut==='tank'),n)||pick(pool(tee),n);
- const pants=fem?'wbottoms':water||!fixed&&n%4<2?'mshorts':'mpants';
- const trunk=pick(pool(pants,r=>!water||r.cut==='shorts'),n+id*3)||pick(pool(pants),n);
+ const outer=role==='fishing'?'mknit':fixed||sport||junior||role==='seats'?tee:pick(tops,n);
+ const shirt=pick(pool(outer,r=>junior?r.cut==='tee':!sport||r.cut==='tee'||r.cut==='tank'),n)||pick(pool(tee),n);
+ const pants=fem?'wbottoms':casual||water||!fixed&&n%4<2?'mshorts':'mpants';
+ const trunk=pick(pool(pants,r=>!(water||casual)||r.cut==='shorts'),n+id*3)||pick(pool(pants),n);
  const upp=put(shirt,fixed&&base.topColor||colors.top),low=put(trunk,fixed&&base.bottomColor||colors.bottom);
- const shoes=put(stock.find(r=>r.sku===(water&&role!=='boat'?pick(['tidethong','ripstrap','waveeva'],n):role==='atv'?'sandtrail':colors.shoe)));
+ const shoes=put(stock.find(r=>r.sku===(runner?'sandtrail':junior?pick(['coastlow','retrosuede','sandtrail'],n):water&&role!=='boat'?pick(['tidethong','ripstrap','waveeva'],n):role==='atv'?'sandtrail':colors.shoe)));
  const hat=fixed?!!base.hat||['trainer','fishing','boat'].includes(role):!sport&&role!=='seats'&&n%5===2;
  if(hat)put(pick(pool('head',r=>['dad','trucker'].includes(r.cut)),n),fixed&&base.hatColor||colors.trim);
- if(fixed?base.glasses&&base.glasses!=='none':water&&n%3===0||role==='walk'&&n%6===1)put(pick(pool('glasses'),n),'#303b47');
- if(role==='walk'&&n%4===1)put(pick(pool('bags'),n),colors.trim);
+ if(fixed?base.glasses&&base.glasses!=='none':water&&n%3===0||role==='walk'&&!casual&&n%6===1)put(pick(pool('glasses'),n),'#303b47');
+ if(role==='walk'&&!casual&&n%4===1)put(pick(pool('bags'),n),colors.trim);
  const hairColor=fixed&&base.hairColor||colors.hair;
  const build=fixed?({slim:-25,broad:22,athletic:11,curvy:15})[base.build]||0:colors.build;
- const island70={body,build,shoulders:0,muscle:sport?19:mod(n,22),stature:(fem?61:66)+(fixed?5:colors.stature),
+ const island70={body,build,shoulders:0,muscle:junior?0:sport?19:mod(n,22),stature:(fem?61:66)+(fixed?5:colors.stature),
   hair:fixed?({ponytail:4,wavy:2,bob:3,short:0,quiff:1})[base.hair]||0:pick(fem?[0,2,3,4,6,7,9,11,13]:[0,1,2,3,5,6,7,9,10,12,14],n),
   skinColor:fixed&&base.skin||colors.skin,hairColor,browColor:hairColor,beardColor:hairColor,eyeColor:base.eyeColor||pick(['#584333','#4c6268','#596746','#654832'],n),
-  facial:fem||base.facial==='none'?'none':pick(['none','stubble','beard','none','trimmed'],n)};
+  facial:junior||fem||base.facial==='none'?'none':pick(['none','stubble','beard','none','trimmed'],n)};
  return {...base,hat:'none',glasses:'none',neck:'none',wear:{},city17,island70,
   top:upp?.cut,bottom:low?.cut,shoes:shoes?.cut,topColor:city17[0]?.color,bottomColor:city17[1]?.color,shoeColor:shoes?.color,
   visitor123:{serial,id,role,shift,fixed,base}}

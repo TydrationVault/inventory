@@ -167,58 +167,85 @@ function returnTree(home){
  return {next,distance}
 }
 const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>(n=clamp(n),n*n*(3-2*n));
-function outing(id,home,goal,round,tree,period,pace){
- const random=ticket130(id,round),visited=new Set([home]),way=[];
- let point=home,distance=0,previous=null;
- const budget=period*pace*.77;
- function follow(edge){
-  way.push(edge);visited.add(edge.b);distance+=edge.length;previous=point;point=edge.b
+// A visit has a purpose at each stop. Estimate the time for a conversation,
+// a purchase or a rally separately from the walking time between them.
+const interests={
+ west:'photo',post:'pier',picnic:'snack',east:'pier',overlook:'photo',ocean:'beach',
+ pier:'pier',view:'photo',beach:'beach',beachN:'photo',dune:'beach',sun:'beach',
+ sand:'sand',spray:'beach',water:'beach',tide:'photo',sunset:'photo',fish:'fish',fishR:'fish'
+};
+const interest=k=>interests[k]||stops[k][3];
+const goals=nodes.filter(interest);
+const dwell={shop:21,snack:18,drink:18,watch:20,photo:12,stage:18,wheel:14,
+ fish:34,sand:28,volley:26,surf:19,beach:15,dock:20,talk:22,view:10};
+const runners=new Set([2,10,18,22,31,35,38]);
+function outing(id,home,goal,round,period,pace,jog){
+ const random=ticket130(id,round),from=trees.get(home),to=trees.get(goal);
+ // Choose a different destination on the way to the next timed rendezvous.
+ // Both legs follow shortest paths. Reversing direction is possible only
+ // after the visitor has actually reached their chosen destination.
+ const budget=(period-(jog?34:55))*pace;
+ let via,score=Infinity;
+ for(const k of goals){
+  const a=from.distance.get(k),b=to.distance.get(k),total=a+b;
+  if(a<7||b<7||total>(period-25)*pace)continue;
+  const value=Math.abs(total-budget)+Math.abs(a-b)*.13+random()*66+
+    (interest(home)===interest(k)||interest(k)===interest(goal)?24:0);
+  if(value<score){via=k;score=value}
  }
- // Try unworn paths first. Leave room for the walk back, even after a
- // long detour. Only reverse at a dead end or when a loop is complete.
- for(let i=0;i<18;i++){
-  let best=null,score=-Infinity;
-  for(const edge of roads.get(point)){
-   if(edge.b===previous&&roads.get(point).length>1)continue;
-   const roundTrip=distance+edge.length+tree.distance.get(edge.b);
-   if(roundTrip>budget+38)continue;
-   const weight=random()-(visited.has(edge.b)?1.1:0);
-   if(weight>score){best=edge;score=weight}
+ const way=[];
+ let point=home,distance=0;
+ function leg(dest){
+  const tree=trees.get(dest);
+  while(point!==dest){
+   const e=tree.next.get(point);
+   way.push(e);distance+=e.length;point=e.b
   }
-  if(!best)break;
-  follow(best);
-  if(distance+tree.distance.get(point)>budget-16&&way.length>=5)break;
-  if(point===home&&distance>budget*.7)break
  }
- while(point!==goal)follow(tree.next.get(point));
- const pauses=way.map(({b},i)=>{
-  if(demos[b])return b==='stage'?13:9;
-  if(i===way.length-1||way[i+1]?.b===way[i].a||stops[b][3])return 6+random()*5;
-  return random()>.46?2.5+random()*3.5:0
- });
- const total=pauses.reduce((a,b)=>a+b,0);
- const rest=clamp(1-distance/(period*pace))*period;
- const target=Math.max(Math.min(period*.35,Math.max(25,rest)),Math.min(52,total));
- const dwells=pauses.map((pause,i)=>{
-  const k=way[i].b,min=k==='stage'?11:demos[k]?7.5:0;
-  return Math.max(min,Math.min(15,pause*target/total))
- });
- const pauseTime=dwells.reduce((a,b)=>a+b,0);
- const speed=distance/(period-pauseTime);
- const agenda=[];let time=0;
+ if(via)leg(via);
+ leg(goal);
+ const marks=new Set([home,goal,via]);
+ const pauses=new Map(),optional=[];
+ let traversed=0;
+ for(const [i,e] of way.entries()){
+  traversed+=e.length;
+  const name=e.b;
+  if(name===via||i===way.length-1)pauses.set(i,traversed);
+  else if(interest(name)&&!marks.has(name)){
+   optional.push({name,i,d:traversed,rank:random()});
+   marks.add(name)
+  }
+ }
+ const rest=period-distance/pace;
+ for(const o of optional.sort((a,b)=>a.rank-b.rank)){
+  if(pauses.size>=Math.min(jog?3:5,Math.max(2,Math.round(rest/20))))break;
+  if(o.d<10||[...pauses.values()].some(d=>Math.abs(o.d-d)<10))continue;
+  pauses.set(o.i,o.d)
+ }
+ let time=0,total=0;
+ const visits=new Map();
+ for(const i of pauses.keys()){
+  const topic=interest(way[i].b)||'view';
+  const w=(dwell[topic]||15)*(.77+random()*.46);
+  visits.set(i,{topic,w});total+=w
+ }
+ const maxTime=period-distance/(jog?2.74:1.66);
+ const minTime=period-distance/(jog?1.88:1.12);
+ const stay=Math.min(maxTime,Math.max(minTime,rest*.65+total*.35));
+ const speed=distance/(period-stay),agenda=[];
  for(const [i,e] of way.entries()){
   for(const part of e.path){
-   const start=time;
-   time+=part.length/speed;
+   const start=time;time+=part.length/speed;
    agenda.push({part,start,end:time,rest:0})
   }
-  if(!pauses[i])continue;
-  const stop=stops[e.b], [x,z,look,topic='view']=stop;
-  const [stand,key]=demos[e.b]||[];
-  const rest=dwells[i],start=time;
-  time+=rest;
+  const visit=visits.get(i);
+  if(!visit)continue;
+  const {topic,w}=visit,stop=stops[e.b],[x,z,look]=stop,[stand,key]=demos[e.b]||[];
+  const duration139=w*stay/total,start=time;
+  time+=duration139;
   const yaw=stand?Math.atan2(stand.x-x,stand.z-z):look;
-  agenda.push({x,z,yaw,travelYaw:e.path.at(-1).heading,start,end:time,rest,activity:{stop,stand,key,topic,destination:e.b}})
+  agenda.push({x,z,yaw,travelYaw:e.path.at(-1).heading,start,end:time,rest:duration139,
+    activity:{stop,stand,key,topic,destination:e.b,duration139,elapsed139:0,won139:random()<.42}})
  }
  return {agenda,speed}
 }
@@ -226,24 +253,26 @@ function outing(id,home,goal,round,tree,period,pace){
 // anchors are neighbors on a broad walk around the coast. Detours in
 // between are independent for each walker, and never depend on page age.
 const promenade=('west post tech arena paws city bench palm chat snacks picnic build team volley beach beachN dune marina boats ferry dock sand spray sun board water tide sunset coast surf school tiki castle ocean overlook gifts east gate pier view rings prizes cans hoops market neck wheel item hub fishR fish stage neck market rings view pier gate snacks').split(' ');
-const trees=new Map(promenade.map(k=>[k,returnTree(k)]));
+const trees=new Map(nodes.map(k=>[k,returnTree(k)]));
 function tour(start,id){
- const period=219+id%7*7,pace=1.24+.07*(id%5);
+ const jog139=runners.has(id),period=159+id%7*3,pace=jog139?2.21+.05*(id%4):1.26+.06*(id%5);
  const offset=promenade.indexOf(start),direction=id%2?1:-1;
- const anchor=lap=>promenade[((offset+lap*direction)%promenade.length+promenade.length)%promenade.length];
+ const anchor=lap=>promenade[((offset+(3*lap+Math.floor(lap/2))*direction)%promenade.length+promenade.length)%promenade.length];
  let round,agenda,index=0;
- return {topic:'view',pace,circuit:true,sand673:id>=37,interval:period,at(t,m){
+ return {topic:'view',jog139,pace,circuit:true,sand673:id>=37,interval:period,at(t,m){
   const clock=t+id*117.432,lap=Math.floor(clock/period),sec=clock-lap*period;
   if(round!==lap){
    round=lap;
    const home=anchor(lap),goal=anchor(lap+1);
-   const trip=outing(id,home,goal,lap,trees.get(goal),period,pace);
+   const trip=outing(id,home,goal,lap,period,pace,jog139);
    agenda=trip.agenda;this.pace=trip.speed;index=0
   }
   if(sec<agenda[index].start)index=0;
   while(index<agenda.length-1&&sec>=agenda[index].end)index++;
   const a=agenda[index],elapsed=sec-a.start;
   m.activity=a.activity;m.remaining=a.end-sec;
+  if(a.activity)a.activity.elapsed139=elapsed;
+  m.jog139=jog139&&!a.rest;
   m.travelYaw=a.rest?a.travelYaw:a.part.heading;
   if(!a.rest&&index&&elapsed<.65){
    const before=agenda[index-1],angle=before.rest?before.travelYaw:before.part.heading;

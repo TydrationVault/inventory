@@ -1,3 +1,5 @@
+import {roster139,follow139,visit139,topic139,bend139,pierLane139,together139,serve139} from './background139.js';
+import {mobile} from './coast-performance.js';
 import {wardrobe123} from './visitor-closet24.js';
 import {pierY} from './promenade-layout.js';
 import {curvedSeats} from './dock.js?v=7f56554600';
@@ -24,7 +26,7 @@ const stops=[...benches.map(([x,z,angle],i)=>({x,z,angle,y:0,seatHeight:i<promen
 const families64=[[0,.75],[5,.98,.71],[17,1.02,.76,.65],[19,.83],[24,.75,.82],[28,.98]];
 const count=itineraries.length+hubTrips.length+stops.length+8*courts.length+families64.reduce((n,f)=>n+f.length-1,0)+sandWalks673.length;
 const choices=[0,1,2,4,5,6,3,7,8];
-const capacity=Math.ceil(count/choices.length);
+
 function volleyball(b){
  b.ball(0,0,0,.128,.128,.128,white,14);
  for(let j=0;j<3;j++){
@@ -57,9 +59,9 @@ export function visitors16(scene,signal,speech,requestVault){
   all.push(g);return g
  }
  const moving=[...itineraries,...hubTrips];
- moving.forEach(route=>actor({route,topic:route.topic}));
+ moving.forEach((route,route139)=>actor({route,route139,topic:route.topic}));
  stops.forEach((q,i)=>{
-  const g=actor({bench:true,topic:i>=promenade&&i<benches.length?'volley':'sit'}),m=g.motion;
+  const g=actor({bench:true,seat139:i,topic:i>=promenade&&i<benches.length?'volley':'sit'}),m=g.motion;
   const pose=seatPoseAt(q,q.x,q.z),offset=i<benches.length?(i%2?.375:-.375):0;
   m.x=q.x+offset*cos(pose.angle)+pose.dz*sin(pose.angle);
   m.z=q.z-offset*sin(pose.angle)+pose.dz*cos(pose.angle);
@@ -86,30 +88,26 @@ export function visitors16(scene,signal,speech,requestVault){
  // Each companion steers through the same collision checks as other guests.
  for(const [route,...scales] of families64){
   const host=all[route];host.family64=route+1;
-  const familyLooks=new Set([host.style]);
+  host.companions139=[];
+  host.guardian139=scales.some(s=>s<.87);
   scales.forEach((s,i)=>{
-   const slot=actor({route:host.route,topic:host.topic,host,family64:route+1,s});
-   // Reserve an unused cut in this family. Move the pose row with
-   // its template so the swap cannot overrun an instance buffer.
-   if(familyLooks.has(slot.style)){
-    const spare=all.find(g=>g.bench&&!familyLooks.has(g.style));
-    if(spare){
-     [slot.style,spare.style]=[spare.style,slot.style];
-     [slot.slot17,spare.slot17]=[spare.slot17,slot.slot17]
-    }
-   }
-   familyLooks.add(slot.style);
+   const slot=actor({route:host.route,topic:host.topic,host,family64:route+1,s,rank139:i});
+   host.companions139.push(slot);
    slot.side64=[.94,-.13,.85][i];slot.trail64=[.18,1.06,1.24][i]
   })
  }
  // Append, never insert ahead of existing visitor or companion slots.
- for(const route of sandWalks673)actor({route,topic:'view'});
+ sandWalks673.forEach((route,i)=>actor({route,route139:moving.length+i,topic:'view'}));
+ const capacity=roster139(all,mobile());
+ const roster=all.filter(g=>g.present139);
+ const moving139=roster.filter(g=>g.route);
+ for(const g of roster)if(g.ball)g.celebrate658={kind:g.team%2?'clap':'cheer'};
  const v=new T.Vector3(),visible=(sample,cam,reach)=>{
   sample.applyMatrix4(cam.matrixWorldInverse);
   const d=-sample.z;return sample.lengthSq()<100||d>-.2&&d<reach&&Math.abs(sample.x)<d/cam.projectionMatrix.elements[0]+1.27&&Math.abs(sample.y)<d/cam.projectionMatrix.elements[5]+1.74
  };
  const walkers=all.filter(g=>!g.ball);
- for(const g of walkers)if(g.route){
+ for(const g of moving139){
   g.position=new T.Vector3();g.previous=new T.Vector3();g.stride=0;g.task=0;g.activity=0
  }
  // Simulate walking even off camera so passing a post or spinning the
@@ -117,23 +115,21 @@ export function visitors16(scene,signal,speech,requestVault){
  function advance(t,dt,locals,traffic,quiet,self,cam,room=roomTime518(),resume=false){
   // The render pass interpolates root.position. Restore all reservations
   // before the first walker looks at its neighbors, not one at a time.
-  for(const g of walkers)if(g.route&&g.placed)g.root.position.copy(g.position);
-  for(const g of walkers){
+  for(const g of moving139)if(g.placed)g.root.position.copy(g.position);
+  for(const g of moving139){
    const {route,root,motion:m}=g;if(!route)continue;
    if(g.host){
-    const h=g.host;if(!h.placed)continue;
-    // Family placement follows the shared itinerary, including the
-    // approach direction at a stop. A member knocked off course by a
-    // player never pulls the rest of the group toward a wall.
-    const center=h.motion,a=center.travelYaw;
-    m.x=center.x+cos(a)*g.side64-sin(a)*g.trail64;
-    m.z=center.z-sin(a)*g.side64-cos(a)*g.trail64;
-    if(!valid(m.x,m.z)){m.x=center.x;m.z=center.z}
-    m.yaw=center.yaw;m.browse=center.browse;m.travelYaw=center.travelYaw
-   }else motionAt(route,room,m,g.a,g.b);
+    if(!g.host.placed){g.placed=false;continue}
+    follow139(g,m,dt,valid)
+   }else{
+    motionAt(route,room,m,g.a,g.b);
+    pierLane139(g,m,dt,valid);
+    serve139(g,m,moving139,valid);
+    visit139(g,m)
+   }
    // If somebody is watching from our mark, use a free place beside
    // them. Keep the chosen side for this visit when the onlooker leaves.
-   if(m.activity?.topic==='stage'){
+   if(!g.host&&m.activity?.topic==='stage'){
     const blocked=([x,z])=>!valid(x,z)||locals.some(p=>p&&Math.abs(p.y-pierY)<1.2&&Math.hypot(p.x-x,p.z-z)<1.01);
     if(!g.mark||blocked(g.mark)){
      const v=m.activity.stand;
@@ -173,15 +169,18 @@ export function visitors16(scene,signal,speech,requestVault){
    // Recover a delayed crossing by briefly jogging after clearing it.
    const gap2=(X-g.position.x)**2+(Z-g.position.z)**2;
    const catchup=was&&gap2>.81?Math.min(.85,(gap2-.81)*.53):0;
-   const speed=stepVisitor(g,X,Z,m.yaw,dt,traffic,locals,route.pace+.36+catchup);
+   const corner=bend139(g,X,Z,dt,valid);
+   if(corner){X=corner.x;Z=corner.z}
+   const limit=together139(g,m,route.pace+.36+catchup);
+   const speed=stepVisitor(g,X,Z,m.yaw,dt,traffic,locals,m.jog139?Math.max(limit,2.62):limit);
    if(!g.placed)continue;
    g.position.copy(root.position);
    if(!was){g.previous.copy(g.position);g.before=g.heading}
-   const run=(catchup||g.recover130||g.punchReturn667&&!g.punchReturn667.swim)?Math.max(0,Math.min(1,(speed-1.82)/2.2)):0;
+   const run=g.run139=(m.jog139||catchup||g.recover130||g.punchReturn667&&!g.punchReturn667.swim)?Math.max(0,Math.min(1,(speed-1.68)/(m.jog139?.98:2.2))):0;
    g.stride+=speed*dt*2*pi/((1.54+(sprintStride671-1.54)*run)*Math.max(.73,g.s));
    const stopped=speed<.08&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<.17;
    g.activity+=((stopped?m.browse:0)-g.activity)*(1-Math.exp(-9*dt));
-   g.gait=(g.gait||0)+(Math.min(1,speed/route.pace)-(g.gait||0))*(1-Math.exp(-13*dt));
+   g.gait=(g.gait||0)+(Math.min(1,speed/Math.max(.1,route.pace))-(g.gait||0))*(1-Math.exp(-13*dt));
    if(g.host){g.topic=g.host.topic;continue}
    if(!route.circuit)continue;
    const activity=m.activity,me=locals[0];
@@ -218,19 +217,26 @@ export function visitors16(scene,signal,speech,requestVault){
   // NPC matches share the room clock. Reopening resumes the live rally.
   const volley=globalThis.BWActivities?.open('volley')!==false;
   if(volley)for(const [i,game] of games.entries()){
-   const {ball,x,z}=game;onCourt(rally(now,i,ball),x,z);
+   const {ball,x,z}=game;
+   // Give a real entrant the whole court. Do not send a fake join or
+   // reserve a player's turn. Keep the rally clock running while hidden.
+   const enter=locals.some(p=>p&&Math.abs(p.y)<1.2&&Math.abs(p.x-x)<10.65&&Math.abs(p.z-z)<5.7);
+   if(enter)ball.clearUntil139=now+1.8;
+   ball.busy139=enter||now<ball.clearUntil139;
+   if(ball.busy139)continue;
+   onCourt(rally(now,i,ball),x,z);
    if(visible(v.set(ball.x,ball.y,ball.z),cam,range+5)){
     submit(balls,ball.x,ball.y,ball.z,now*3.3,now*2.5,.6,1);
     shade(ball.x,0,ball.z,.35+ball.y*.038)
    }
   }
 
-  for(const g of all){
+  for(const g of roster){
    const {route,root,motion:m,sample,ball}=g;
    root.visible=false;
    if(g.punchReturn667?.place)continue;
    if(route){
-    if(!g.placed)continue;
+    if(!g.placed||g.host&&(!g.host.root.visible||!styles.has(g.host.style)))continue;
     root.position.copy(g.previous).lerp(g.position,alpha);
     m.x=root.position.x;m.z=root.position.z;
     m.yaw=g.before+alpha*(g.heading-g.before);m.phase=g.stride;
@@ -238,12 +244,24 @@ export function visitors16(scene,signal,speech,requestVault){
     m.jump=g.nudge25?.lift||0;
     m.swim667=!!g.punchReturn667?.swim;
     m.chaseAir671=g.punchReturn667?.air?g.punchReturn667:null;
-    m.run669=(g.recover130||g.punchReturn667)&&!m.swim667?Math.max(0,Math.min(1,(g.speed-1.82)/2.2)):0;
+    if(m.talk139&&m.activity){
+     const chat=g.chat139??={topic:'talk'};
+     chat.elapsed139=(m.activity.elapsed139||0)+(g.host?4.35:0);
+     m.activity=chat
+    }
+    m.run669=m.swim667?0:g.run139||0;
     m.celebrate=g.celebrate658&&t<g.celebrate658.end?t-g.celebrate658.start:-1
    }
    if(ball){
-    if(!volley)continue;
+    if(!volley||ball.busy139)continue;
     onCourt(rallyPlayer(ball,g.team,m),g.x,g.z)
+   }
+   if(g.bench){
+    const active=g.topic==='volley'&&volley&&!games[0].ball.busy139;
+    const ball=games[0].ball;
+    const delay=active?ball.point139-.22-.07*(g.id%4):-1;
+    m.cheer18=delay>0&&delay<2.1&&ball.winner139===(g.seat139%2)?
+      Math.min(1,delay*3.5,(2.1-delay)*2.3):0;
    }
    const x=m.x,z=m.z;
    if(cam.userData.activeBooth&&Math.abs(x)<6.4&&z>65&&z<98)continue;
@@ -255,11 +273,19 @@ export function visitors16(scene,signal,speech,requestVault){
    if(!visible(sample.set(x,floorY+.93,z),cam,range))continue;
 
    const p=root.position;
-   if(g.bench&&seated&&me){
+   if(g.bench){
     // Reserve the spectator's place along the actual bench, even after
     // rotating the court. Check the seat width in its local frame.
-    const dx=me.x-p.x,dz=me.z-p.z,c=cos(m.yaw),s=sin(m.yaw);
-    if(Math.abs(c*dx-s*dz)<1.62&&Math.abs(s*dx+c*dz)<.76)continue
+    const c=cos(m.yaw),s=sin(m.yaw);
+    let reserved=false;
+    for(const q of locals){
+     if(!q||Math.abs(q.y-p.y)>.81)continue;
+     const dx=q.x-p.x,dz=q.z-p.z;
+     if(Math.abs(c*dx-s*dz)<1.62&&Math.abs(s*dx+c*dz)<(seated?.92:.78)){
+      reserved=true;break
+     }
+    }
+    if(reserved)continue
    }
    // Walking groups already avoid players in stepVisitor. A camera ray
    // through a passerby is not grounds for removing their entire body.
@@ -279,7 +305,7 @@ export function visitors16(scene,signal,speech,requestVault){
    if(!g.bench&&!m.swim667&&jump<2.6)shade(p.x,p.y,p.z,.87-jump*.23);
    if(!quiet&&!g.punchReturn667&&me&&Math.abs(p.y-me.y)<1.86&&(p.x-me.x)**2+(p.z-me.z)**2<60){
     g.model.height=wardrobe.height+jump-(m.crouch||0)-(g.bench?.29:0);
-    if(!ball||m.tap>-.21&&m.tap<.5)speech.say(g,!volley&&g.topic==='volley'?'sit':g.topic)
+    if(!ball||m.tap>-.21&&m.tap<.5)speech.say(g,!volley&&g.topic==='volley'?'bench':topic139(g),!!m.activity||!!ball)
    }
   }
   for(const mesh of draws){
@@ -289,8 +315,8 @@ export function visitors16(scene,signal,speech,requestVault){
  }
  tick.walkers=walkers;tick.advance=advance;
  tick.share=(id,avatar,appearance)=>{
-  if(!choices.includes(id)||signal.aborted)return;
-  for(const g of walkers)if(g.style===id){
+  if(!choices.includes(id)||signal.aborted||!roster.some(g=>g.style===id))return;
+  for(const g of moving139)if(g.style===id){
    // An indoor chase borrows this guest's dyes and hair, not the model
    // who supplied the shared walking pose.
    const c=g.palette123=wardrobe123(2048+g.id,appearance.visitor123.shift);

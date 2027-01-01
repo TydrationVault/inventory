@@ -103,11 +103,37 @@ function returnLane(g,n,X,Z){
  if(mark&&((p.x-mark.x)**2+(p.z-mark.z)**2>.4||goalDist>1))return mark;
  g.recover130=null
 }
+// In a narrow lane two stationary neighbours can block every forward
+// heading at once. After a genuine standstill, pick a short walking target
+// in the nearest open gap, including over the shoulder. Never teleport a
+// guest or ignore the normal floor, turning, and separation tests.
+const yieldAngles139=[.97,-.97,1.42,-1.42,1.83,-1.83,2.17,-2.17,2.57,-2.57,Math.PI];
+function stepAside139(g,p,X,Z,crowd,locals){
+ collect(g,p,crowd,locals);
+ const angle=Math.atan2(X-p.x,Z-p.z);
+ for(const length of [1.14,.61]){
+  for(const turn of yieldAngles139){
+   const u=Math.sin(angle+turn),v=Math.cos(angle+turn);
+   let free=true;
+   for(const q of neighbors){
+    // Test the closest approach along the entire segment. If a player
+    // stepped into the guest, only allow a step away from that player.
+    const along=clamp(u*q.x+v*q.z,0,length);
+    if(along>0&&(q.x-u*along)**2+(q.z-v*along)**2<q.gap*q.gap){free=false;break}
+   }
+   if(!free)continue;
+   const x=p.x+length*u,z=p.z+length*v,floor=valid(x,z);
+   if(!floor)continue;
+   const n={x,z,y:floor[0],time:1.74};
+   if(corridor130(p,n))return n
+  }
+ }
+}
 export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
  const p=g.root.position;
  if(!g.placed){
   const floor=valid(X,Z);if(!floor)return 0;
-  g.recover130=null;
+  g.recover130=null;g.aside139=null;g.wait139=0;
   p.set(X,floor[0],Z);collect(g,p,crowd,locals);
   if(!clear(0,0)){
    let placed=false;
@@ -188,6 +214,24 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
    g.speed=speed;g.vx=g.vz=0;return speed
   }
   X=goal.x;Z=goal.z;limit=chaseSpeed670
+ }
+ if(chase||g.recover130||!(limit>.1)){
+  g.aside139=null;g.wait139=0
+ }else{
+  if(!g.aside139){
+   const blocked=g.speed<.12&&(X-p.x)**2+(Z-p.z)**2>1;
+   g.wait139=blocked?(g.wait139||0)+dt:0;
+   if(g.wait139>.56){
+    g.wait139=0;
+    g.aside139=stepAside139(g,p,X,Z,crowd,locals)
+   }
+  }
+  const n=g.aside139;
+  if(n){
+   if((n.time-=dt)>0&&(n.x-p.x)**2+(n.z-p.z)**2>.045){
+    X=n.x;Z=n.z;limit=Math.min(limit,1.58)
+   }else g.aside139=null
+  }
  }
  const dx=X-p.x,dz=Z-p.z,d=Math.hypot(dx,dz);
  // Align before starting a step. Slow at a destination and face the
