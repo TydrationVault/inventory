@@ -2,9 +2,9 @@
 import {coast115} from './collection115.js';
 export const accessories36=[...coast115];
 function stock(slot,area26,department33,lines){
- for(const [index,[sku,name,cut,color,price,fabric34,edition35]] of lines.entries()){
+ for(const [index,[sku,name,cut,color,price,fabric34,edition35,frame126]] of lines.entries()){
   accessories36.push({sku,name,slot,cut,color:'#'+color,price,fabric34,edition35,area26,department33,
-   design:index+1,shop:'city',accessory36:true,custom35:true,fit26:'unisex',rail35:slot==='keychain'?[3.5,5.5,7.5,9.5,11.5,13.5][index]:index+1})
+   ...(frame126?{frame126:sku}:{}),design:index+1,shop:'city',accessory36:true,custom35:true,fit26:'unisex',rail35:slot==='keychain'?[3.5,5.5,7.5,9.5,11.5,13.5][index]:index+1})
  }
 }
 stock('hat','head','head',[
@@ -41,7 +41,15 @@ stock('glasses','accessory','glasses',[
  ['indigoray','Polar night aviators','aviator','36496a',8000,'chrome','tide'],
  ['cypresslens','Coast trail polarized sport','sport','3d4d43',4900,'black','flare'],
  ['eveningsky','Carbon shell square frames','way','343636',5400,'black','polar'],
- ['blufflens','Chestnut sunset keyholes','keyhole','945848',3650,'black','plum']
+ ['blufflens','Chestnut sunset keyholes','keyhole','945848',3650,'black','plum'],
+ // Dedicated lens and frame profiles. Earlier design numbers stay stable.
+ ['walkclassic', 'Boardwalk Classics', 'classic', '151719', 1350, 'black', 'smoke', true],
+ ['cobaltsport', 'Cobalt Coast Sport Shades', 'sport', '202733', 1600, 'black', 'polar', true],
+ ['tidalslate', 'Tidal Slate Rectangles', 'rectangle', '252933', 1450, 'black', 'mist', true],
+ ['anchorsquare', 'Anchor Matte Square Shades', 'square', '222525', 1500, 'black', 'moss', true],
+ ['driftround', 'Driftwood Tortoise Rounds', 'round', '824329', 1750, 'black', 'cedar', true],
+ ['pierkeyhole', 'Pier-Side Keyhole Rounds', 'keyhole', '15171b', 1550, 'black', 'smoke', true],
+ ['ripchunky', 'Ripcurrent Chunky Blacks', 'chunky', '191b20', 1650, 'black', 'polar', true]
 ]);
 stock('back','back','bags',[
  ['riptidepack','Ripstop canvas backpack','canvas','476f67',4250,'cotton','stone'],

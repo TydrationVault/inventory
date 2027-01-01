@@ -1,3 +1,4 @@
+import {accessories36 as frames126} from './accessories36.js';
 import {lasts115,coast115} from './collection115.js';
 import {display115} from './last115.js';
 import {twoSlotCity} from './avatars/fits.js';
@@ -170,7 +171,7 @@ function studio(){
   if(!obj||!w||!h)return;
   if(canvas.width!==w||canvas.height!==h)renderer.setSize(w,h,false);
   cam.aspect=w/h;
-  const fit=Math.max(height+radius*.24,(radius+.06*height)/cam.aspect,.04);
+  const fit=Math.max(height+radius*.24,obj.userData.frame126?radius*.71:0,(radius+.06*height)/cam.aspect,.04);
   const d=fit*2.19/zoom;
   cam.position.set(d*Math.sin(rotation)*Math.cos(tilt),cy+d*Math.sin(tilt),d*Math.cos(rotation)*Math.cos(tilt));cam.lookAt(0,cy,0);
   cam.updateProjectionMatrix();
@@ -241,6 +242,13 @@ function packRelief692(mat){
  }
 }
 function product(kit,p){
+ // Optical lenses and metal hinges have their own materials. Do not
+ // apply fabric relief, vertex packing or the apparel shader to them.
+ if(p.frame126){
+  const product=displayCity19(p.sku,p.color);
+  product.userData.frame126=true;
+  return product
+ }
  if(p.last115)return display115(p);
  let obj;
  if(p.sku==='charm')obj=diamond20(p.color);
@@ -275,6 +283,11 @@ function angle35(r){
  if(r.slot==='charm')return [-.21,.06];
  if(r.shop==='paws')return [-.75,.43];
  if(r.slot==='back')return [.34,.16];
+ if(r.frame126){
+  if(r.sku==='walkclassic'||r.sku==='pierkeyhole')return [0,.114];
+  if(r.sku==='driftround'||r.sku==='ripchunky')return [.64,.33];
+  return [.56,.29]
+ }
  if(r.slot==='glasses')return [.41,.22];
  if(r.slot==='hat')return r.shop==='city'?[.40,r.cut==='straw'?.245:.16]:[.32,.24];
  if(r.last115)return [-.98,.415];
@@ -303,6 +316,7 @@ export function releasePreviews691(){
  }
 }
 for(const [i,p] of coast115.entries())sheets39[p.sku]=['city-shoes-119.webp',p.color,(i%5)*256,Math.floor(i/5)*232];
+for(const [i,p] of frames126.filter(p=>p.frame126).entries())sheets39[p.sku]=['city-glasses-126.webp',p.color,256*(i%4),232*Math.floor(i/4)];
 function atlas39(row){
  const factory=lasts115.get(row.sku);
  if(factory&&((row.trim115&&row.trim115!==factory.trim115)||(row.sole115&&row.sole115!==factory.sole115)))return null;
@@ -439,7 +453,7 @@ function fallback39(kit,pics,finish){
    if(!box.isConnected){if(pics.length)requestAnimationFrame(next);else end39();return}
    if(owner692){pics.unshift(pair);requestAnimationFrame(next);return}
    renderer??=studio();renderer.set(obj);
-   const [a,t]=angle35(r);renderer.draw(304,276,a,r.shop==='city'&&r.slot==='hat'?.94:1.07,t);
+   const [a,t]=angle35(r);renderer.draw(304,276,a,r.frame126?.846:r.shop==='city'&&r.slot==='hat'?.94:1.07,t);
    copy(renderer.canvas,box,r);
    // Cache detached copies only. A connected canvas retains the entire
    // old menu and its event callbacks after the player leaves the shop.
@@ -533,6 +547,7 @@ export function inspect19(stage,kit,p,o,getGear){
   if(tryOn&&strapItem){spin=p.trail37==='treat'?2.35:-2.35;tilt=.03}
   if(!tryOn)[spin,tilt]=angle35(p);
   if(!tryOn&&p.shop==='city'&&p.slot==='hat')zoom=.923;
+  if(!tryOn&&p.frame126)zoom=.816;
   if(p.last115){zoom=tryOn?.95:.733;if(tryOn){spin=-.7;tilt=.23}}
   draw()
  }
@@ -612,7 +627,9 @@ export function inspect19(stage,kit,p,o,getGear){
      }
     });
     model.update(.02,0,0);
-    const h=Math.max(model.height,model.clearance||0);bounds=row.last115?[h*.082,h*.228,h*.298]:row.shop==='city'&&row.slot==='hat'?[model.height*.905,model.height*.323,model.height*.334]:strapItem?[model.height*.60,model.height*.35,model.height*.4]:row.slot==='keychain'?[h*.66,h*.52,h*.39]:[h*.5,h,h*.52]
+    const h=Math.max(model.height,model.clearance||0);// Aim at the eye line for these frames. Hat clearance and hair
+    // height are intentionally excluded from the facial landmark.
+    bounds=row.frame126?[model.height*.917,model.height*.179,model.height*.215]:row.last115?[h*.082,h*.228,h*.298]:row.shop==='city'&&row.slot==='hat'?[model.height*.905,model.height*.323,model.height*.334]:strapItem?[model.height*.60,model.height*.35,model.height*.4]:row.slot==='keychain'?[h*.66,h*.52,h*.39]:[h*.5,h,h*.52]
    }else if(tryOn){
     const dog=o.town?.dogs?.try19?.(row);if(!dog)throw Error('Bring your dog to preview this item');
     release=()=>dog.dispose();await dog.ready;if(dead||own!==version)return release();

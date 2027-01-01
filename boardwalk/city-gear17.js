@@ -1,3 +1,4 @@
+import {seasideOptics126} from './seaside-optics126.js';
 import {tailorHat} from './avatars/millinery.js';
 // City N Surf. These are reversible visual layers over the account's saved
 // outfit. A preview, local actor and peer are dressed from the same recipe.
@@ -964,6 +965,7 @@ export {loom,millinery,palette};
 // Display the actual dye, print and accessory geometry on product cards,
 // receipts and the interactive turntable, without making a character rig.
 export function display26(p,color,standard){
+ if(p.frame126)return seasideOptics126(T,p,color||p.color);
  if(p.bundle36)return display36(p,color);
  const {slot,area26:area,cut,design}=p,d=palette(p.sku,color),b=loom();
  const root=new T.Group();

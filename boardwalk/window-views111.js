@@ -128,7 +128,7 @@ export function windowView111({scene,signal,m,cam},name,X,half){
    dressed.add(mat);reveal(mat,detail,true)
   })
  }
- function load(){image.src=new URL(name==='city'?'./windows-city115.webp':'./windows-tech111.webp',import.meta.url).href}
+ function load(){image.src=new URL(name==='city'?'./windows-city126.webp':'./windows-tech111.webp',import.meta.url).href}
  image.decoding='async';
  image.onerror=()=>{if(!signal.aborted)retry=setTimeout(load,10000)};
  image.onload=()=>{

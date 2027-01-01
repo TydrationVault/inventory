@@ -377,7 +377,7 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
  }
  const shelves={
   head:['sagecap','spraymesh','strayhat','watchknit'],
-  glasses:['lookingglass','amberway','pilotblue','surfshield'],
+  glasses:['lookingglass','amberway','pilotblue','surfshield',...stock36.filter(p=>p.frame126).map(p=>p.sku)],
   shoes:stock36.filter(p=>p.last115).map(p=>p.sku),
   bags:['riptidepack','terrasling','turtletag','shakatag','seafoamroll','canyonday']
  };
@@ -389,15 +389,18 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   const label=short[key]||sect.banner;
   hanging(s,z,label,Math.min(w-.072,Math.max(.89,.157*label.length+.21)));
   if(shelves[key]){
-   const ids=shelves[key],cols=key==='shoes'?3:2,rows=ids.length/cols;
+   const eyewear=key==='glasses',ids=shelves[key],cols=key==='shoes'||eyewear?3:2,rows=Math.ceil(ids.length/cols);
    for(let i=0;i<rows;i++){
+    // Centre a partial final row over the same interaction bay. Retain all
+    // four existing frames alongside the new collection, with no repeat SKU.
+    const count=Math.min(cols,ids.length-i*cols);
     const y=.375+1.96/rows*i;
     shelf(s,y,z,w-.154);
-    for(let j=0;j<cols;j++){
-     const p=entry[ids[i*cols+j]],u=z+(j-(cols-1)/2)*(cols===3?.45:.654);
-     const f=figure(p,0,0,0,yaw+(cols===3?.48:(j-.5)*.43),1);
+    for(let j=0;j<count;j++){
+     const offset=j-(count-1)/2,p=entry[ids[i*cols+j]],u=z+offset*(cols===3?.45:.654);
+     const f=figure(p,0,0,0,yaw+(eyewear?offset*.12:cols===3?.48:(j-.5)*.43),1);
      const charm=p.slot==='keychain';
-     place(f,s*4.223,y+.008,u,.713,charm?.39:1.96/rows-.128,cols===3?.403:.587);
+     place(f,s*(eyewear?4.075:4.223),y+.008,u,.713,charm?.39:1.96/rows-.128,cols===3?.403:.587);
      if(charm)tube(4.32*s,y,u,4.32*s,y+.4,u,.01,.01,gold,8)
     }
    }
@@ -560,7 +563,7 @@ export function batchMerch19(scene,models,signal){
    f.userData.load34=()=>swap34(f,sku,{signal});
    loose.push(f);continue
   }
-  if(sku?.last115||f.material?.transparent||f.userData.clock20){loose.push(f);continue}
+  if(sku?.frame126||sku?.last115||f.material?.transparent||f.userData.clock20){loose.push(f);continue}
   const key=(x< -22.5?'paws':'city')+' / '+Math.round((x+22.5)/3.3)+' / '+(z< -36.17?'back':'front');
   let bin=chunks.get(key);
   if(!bin){bin={parts:[],count:0,faces:0};chunks.set(key,bin)}

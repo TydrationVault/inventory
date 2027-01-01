@@ -1,3 +1,4 @@
+import {seasideOptics126} from '../seaside-optics126.js';
 import {rigidSocket} from './socket-fit.js';
 import {tailorHat} from './millinery.js';
 // No profile state is written here. Only the equipped catalogue rows are
@@ -34,6 +35,10 @@ export function createGear(actor){
  function headItem(item){
   if(item.sku==='tidal-crown'){
    const piece=sovereign(T,female,far);
+   anchor.add(piece);return piece
+  }
+  if(item.frame126){
+   const piece=seasideOptics126(T,item,item.color,female?'female':'male',far);
    anchor.add(piece);return piece
   }
   if(item.basic){
