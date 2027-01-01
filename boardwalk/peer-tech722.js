@@ -333,8 +333,15 @@ export function peerTech722({scene,player,signal,audio}){
   }
   if(s.key===rc&&s.goal){
    const mix=v.visible?1-Math.exp(-23*dt):1;
+   const {x,y,z}=v.position,turn=delta(Math.PI-s.yaw,v.rotation.y)*mix;
    v.position.lerp(s.goal,mix);
-   v.rotation.y+=delta(Math.PI-s.yaw,v.rotation.y)*mix;
+   v.rotation.y+=turn;
+   // Animate replicated travel directly from existing aim packets. The
+   // first visibility snap must never be mistaken for a huge acceleration.
+   if(v.visible&&dt>0){
+    const d=(v.position.x-x)*Math.sin(s.yaw)-(v.position.z-z)*Math.cos(s.yaw);
+    v.remote130(dt,d/dt,-turn/dt,(v.position.y-y)/dt)
+   }
    v.visible=true
   }
   if(!a.model?.hand25){s.held.visible=false;return}

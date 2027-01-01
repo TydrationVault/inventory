@@ -1,9 +1,11 @@
 import * as T from './three.js';
+import {warmJetty130} from './jetty-130.js';
+import {jettyState130,jettyStep130,jump130,pressure130} from './jetty-motion130.js';
 import {BWPad} from './pad.js';
 import {gadget42} from './tech-art42.js';
 import {peerTech722,placeHand722,gadgetFX722,span722} from './peer-tech722.js';
 import {techItems42,techItem42,techIcon42} from './tech-items42.js';
-import {nearTech42,techFixtures42} from './tech-layout42.js';
+import {nearTech42,techFixtures42,tech42 as shop130} from './tech-layout42.js';
 
 function el(t,c='',label){
  const n=document.createElement(t);n.className=c;if(label!=null)n.textContent=label;return n
@@ -21,12 +23,17 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  const peers=peerTech722({scene,player,signal,audio});
  const hint=button('browse42','',ask),hud=el('div','hand42'),use=button('fire42','',activate),stowBtn=button('pack42','Pack',()=>pack());
  const title=el('span'),glyph=el('kbd'),keyHint=el('small'),bar=el('i');
+ const hopKey130=el('kbd'),hop130=button('jump130','',()=>{if(canUse())jump130(car)});
+ hop130.append(hopKey130,el('span','','Jump'));hop130.hidden=true;
+ const pedals130=el('div','pedals130'),gasKey130=el('kbd'),brakeKey130=el('kbd'),gas130=el('span'),brake130=el('span');
+ gas130.append(gasKey130,'Drive');brake130.append(brakeKey130,'Brake / Rev');
+ pedals130.append(gas130,brake130);pedals130.hidden=true;
  const promptKey=el('kbd'),promptName=el('span');
  hint.append(promptKey,promptName);
- use.append(glyph,title,keyHint,bar);hud.append(use,stowBtn);hint.hidden=hud.hidden=true;root.append(hint,hud);
+ use.append(glyph,title,keyHint,bar);hud.append(pedals130,use,hop130,stowBtn);hint.hidden=hud.hidden=true;root.append(hint,hud);
  const storage='bw.tech42.orders.'+meId;
  const active=()=>!signal.aborted&&typeof BWK!=='undefined'&&BWK._?.S?.id===meId;
- let loaded128=false,item,held,vehicle,car,rig,expires=0,started=0,readyAt=0,roll=0,wnd,busy=false,recovering=false,restoreAt=now()+2;
+ let warmed130=false,loaded128=false,item,held,vehicle,car,rig,expires=0,started=0,readyAt=0,roll=0,wnd,busy=false,recovering=false,restoreAt=now()+2;
  const inventory=new Set(),cooling=new Map(),state={kind:'',use:0,swing:0},chassis={steer:0,crank:0};
  const getKey=()=>item?.key;
  function sync(rows){
@@ -115,7 +122,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(!w)return false;wnd=w;
   const live=()=>active()&&wnd===w;
   status.role='status';balance.textContent='Checking balance…';body.append(balance,tabs,status,grid);
-  const img=row=>{const p=el('img');p.decoding='async';p.src=techIcon42(row.key);p.alt=row.name;return p};
+  const img=row=>{const p=el('img');p.decoding='async';p.dataset.key=row.key;p.src=techIcon42(row.key);p.alt=row.name;return p};
   function paint(){
    tabs.hidden=false;tabs.replaceChildren();grid.className='catalog42';grid.replaceChildren();
    for(const key of ['All','Play','Devices','Rides']){
@@ -165,7 +172,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
     fresh=true;status.textContent='';
     if(grid.className==='catalog42'){
      for(const b of grid.children)if(owned.has(b.dataset.sku))b.lastChild.textContent='✓ Owned'
-    }else detail(techItem42(grid.querySelector('img').src.split('/').pop().split('.')[0]))
+    }else detail(techItem42(grid.querySelector('img').dataset.key))
    }catch(e){if(live())status.replaceChildren(el('p','',e.message),button('','Check balance',load))}
   }
   paint();
@@ -210,7 +217,10 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(key===rc&&(!f||Math.abs(f[0]-m.y)>.33||f[2]))return notice('Face a clear stretch of ground first.');
   pack();item=next;readyAt=cooling.get(key)||0;state.kind=key;state.swing=state.use=0;
   if(key===rc||key===bike){stop();vehicle=gadget42(key);scene.add(vehicle);roll=chassis.crank=0}
-  if(key===rc)car={x,z,y:f[0],heading:m.yaw,jump:0,speed:0,homeX:m.x,homeZ:m.z};
+  if(key===rc){
+   car=jettyState130(x,f[0],z,m);
+   vehicle.position.set(x,car.y+.002,z);vehicle.rotation.y=Math.PI-car.heading
+  }
   if(key!==bike){held=gadget42(key===rc?'remote':key);scene.add(held);held.visible=false}
   due722=0;send722(snapshot722());
   title.textContent=item.action;use.setAttribute('aria-label',item.name+' · '+item.action);
@@ -218,6 +228,27 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  }
  function updateHud(){
   if(!item)return;
+  if(car){
+   const g=BWPad.current(),mode=car.padPressure&&g?'pad':BWPad.mode();
+   const ps=g&&BWPad.prompt(0,g)==='✕';
+   const label=i=>ps?['X','○','□'][i]:(['Ⓐ','Ⓑ','Ⓧ'].includes(BWPad.prompt(i,g))?BWPad.label(i):BWPad.prompt(i,g));
+   // Update the hints only on a device change, never every animation frame.
+   if(hud.dataset.jetty130!==mode||hud.deviceId!==g?.id){
+    const pad=mode==='pad',touch=mode==='touch';
+    hud.dataset.jetty130=mode;hud.deviceId=g?.id;
+    hop130.hidden=pedals130.hidden=touch;
+    hopKey130.textContent=pad?label(0):'Space';
+    glyph.textContent=pad?label(1):touch?'':'Shift';
+    gasKey130.textContent=pad?BWPad.prompt(7,g):'W';
+    brakeKey130.textContent=pad?BWPad.prompt(6,g):'S';
+    keyHint.textContent='';
+    stowBtn.textContent=pad?label(2)+' · Pack':touch?'Pack':'Pack · ⌫'
+   }
+   hud.hidden=!canUse();return
+  }
+  if(hud.dataset.jetty130){
+   delete hud.dataset.jetty130;hop130.hidden=pedals130.hidden=true
+  }
   const mode=BWPad.mode(),pad=BWPad.prompt('zoomout'),label=mode==='touch'?(item.key===sub?'Hold':'Tap'):mode==='pad'?'Use':'Left click';
   if(glyph.textContent!==pad)glyph.textContent=pad;
   if(keyHint.textContent!==label)keyHint.textContent=label;
@@ -234,32 +265,36 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   expires=t+span722(key);
   use722(key);
   if(key==='bubble-jet')localFX.spray(held);
-  if(car)car.jump=.46;
   return true
  }
- // RC input owns the movement axes exclusively. Steps sample the same solid
- // land mesh as walking. No collision queries against other people.
+ // Physical face buttons are dedicated in drive mode. Consume both
+ // triggers before generic back, use and zoom handlers can see them.
+ function drivePad130(edge){
+  if(!car||!canUse())return false;
+  if(edge(2))return pack();
+  const jump=edge(0),boost=edge(1);
+  if(jump)jump130(car);
+  if(boost)activate('pad');
+  return jump||boost||edge(6)||edge(7)||edge(BWPad.button('back'))||edge(BWPad.button('zoomout'))
+ }
  function steer(dt,x,z,yaw,jump){
-  if(!car)return;
-  if(paused())return;
-  if(!paused()&&jump)activate();
+  if(!car||paused())return;
   const c=car;
   if(Math.hypot(c.homeX-m.x,c.homeZ-m.z)>.76)return pack();
-  const magnitude=Math.min(1,Math.hypot(x,z));
-  if(magnitude>.03)c.heading=yaw+Math.atan2(x,-z);
-  c.speed+=(magnitude*(expires>now()?10:6)-c.speed)*(1-Math.exp(-dt*15));
-  c.jump=Math.max(0,c.jump-dt);
-  const u=Math.sin(c.heading),v=-Math.cos(c.heading),len=dt*c.speed,n=Math.max(1,Math.ceil(len/.12));
-  for(let j=0;j<n;j++){
-   const a=c.x+u*len/n,b=c.z+v*len/n;
-   if(Math.hypot(a-m.x,b-m.z)>16)return pack('RC packed · out of range');
-   const f=valid(a,b,c.y,.26);
-   if(!f){if(!water(a,b))break;return pack('RC packed · water ahead')}
-   if(f[2]&&water(a,b))return pack('RC packed · water ahead');
-   if(f[2]||Math.abs(f[0]-c.y)>.23||b< -27.33)break;
-   c.x=a;c.z=b;c.y=f[0]
+  if(jump)jump130(c);
+  // Some browsers do not mark a half-pulled trigger as "pressed".
+  // Read continuous values even before the first digital press event.
+  const g=BWPad.current(),right=pressure130(g?.buttons?.[7]),left=pressure130(g?.buttons?.[6]);
+  c.padPressure=!!(right||left);
+  const pad=g&&(c.padPressure||BWPad.mode()==='pad');
+  let gas=pad?right:Math.max(0,-z),brake=pad?left:Math.max(0,z);
+  if(!pad&&BWPad.mode()==='keyboard'){
+   gas=+!!gas;brake=+!!brake;x=Math.sign(x)
   }
-  vehicle.position.set(c.x,c.y+.008+.43*Math.sin(Math.PI*c.jump/.46),c.z);vehicle.rotation.y=Math.PI-c.heading
+  const reason=jettyStep130(c,dt,gas,brake,x,expires>now(),yaw,m,valid,water);
+  if(reason)return pack(reason);
+  vehicle.position.set(c.x,c.y+.002+c.air,c.z);vehicle.rotation.y=Math.PI-c.heading;
+  vehicle.ride130(c.travel,c.wheelTurn,c.pitch,c.bank,c.lift,c.air,c.slope,c.camber)
  }
  // One edge per accepted action. Continuous packets only carry the part
  // that cannot be derived from the peer's normal position and hand pose.
@@ -279,8 +314,8 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  }
  function axes722(key){
   if(key===rc&&car){
-   const {x,y,z,jump,heading}=car;
-   return {x:mm722(x),y:mm722(y+.008+.43*Math.sin(Math.PI*jump/.46)),z:mm722(z),r:mm722(Math.atan2(Math.sin(heading),Math.cos(heading)))}
+   const {x,y,z,air,heading}=car;
+   return {x:mm722(x),y:mm722(y+.002+air),z:mm722(z),r:mm722(Math.atan2(Math.sin(heading),Math.cos(heading)))}
   }
   if(key===sub)return {p:mm722(power)};
   if(key==='laser-pointer')return light722&&now()<expires?
@@ -348,6 +383,9 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   effects(dt,yaw,pitch)
  }
  function syncHint691(free=!paused()&&!blocked()){
+  if(!warmed130&&free&&(inventory.has(rc)||Math.abs(m.x-shop130.x)<17&&Math.abs(m.z-shop130.z)<20)){
+   warmed130=true;warmJetty130(signal)
+  }
   const near=free&&!car&&nearTech42(m.x,m.z);
   hint.hidden=!near;
   if(near){
@@ -373,8 +411,9 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  }
  function place(yaw,pitch){
   if(!car||paused())return false;
-  const range=3.64,angle=Math.min(.95,Math.max(.29,pitch+.21));
-  origin.copy(vehicle.position);origin.y+=.26;
+  yaw=car.view;
+  const narrow=cam.aspect<.78,range=(narrow?2.42:1.79)+.067*Math.abs(car.speed),angle=Math.min(.95,Math.max(.26,pitch+.16));
+  origin.copy(vehicle.position);origin.y+=.20-.47*car.air;
   target.set(-Math.sin(yaw)*range*Math.cos(angle),range*Math.sin(angle),Math.cos(yaw)*range*Math.cos(angle)).add(origin);
   cam.position.copy(origin).lerp(target,Math.min(1,Math.max(.13,fraction(origin,target,.085)-.015)));
   cam.lookAt(origin);cam.updateMatrixWorld();return true
@@ -392,15 +431,18 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  }
  window.addEventListener('pointerdown',down,{capture:true,signal});
  window.addEventListener('keydown',e=>{
+  if(car&&(e.code==='ShiftLeft'||e.code==='ShiftRight')&&!e.repeat&&canUse()&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input,textarea,[contenteditable=true]')){
+   e.stopImmediatePropagation();activate('keyboard');return
+  }
   if(item&&e.code==='Backspace'&&!e.repeat&&canUse()&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input,textarea,[contenteditable=true]')){
    e.preventDefault();e.stopImmediatePropagation();pack()
   }
  },{capture:true,signal});
  const api={get loaded128(){return loaded128},available128:()=>techItems42.filter(r=>inventory.has(r.key)),snapshot722,peer722:peers.peer722,pre722:peers.pre722,pose722:peers.pose722,drop722:peers.drop722,impact722:peers.impact722,
-  ask,sync,syncHint691,tick,towing,place,prepare,pose,equip,pack,activate,speed,receipt,item:techItem42,icon:techIcon42,
+  ask,sync,syncHint691,tick,towing,place,drivePad130,prepare,pose,equip,pack,activate,speed,receipt,item:techItem42,icon:techIcon42,
   get towPower(){return item?.key===sub&&water()&&canUse()?power:0},
   get key(){return getKey()},get driving(){return !!car},get car(){return car&&{...car}},
-  sold:k=>{inventory.delete(k);if(k===getKey())pack()},reserved:b=>!!item&&b===BWPad.button('zoomout')};
+  sold:k=>{inventory.delete(k);if(k===getKey())pack()},reserved:b=>car?(b===0||b===1||b===2||b===6||b===7||b===BWPad.button('jump')):!!item&&b===BWPad.button('zoomout')};
  globalThis.BWTech42=api;
  signal.addEventListener('abort',()=>{
   if(globalThis.BWTech42===api)delete globalThis.BWTech42;

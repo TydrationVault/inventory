@@ -1,6 +1,5 @@
 import {wardrobe123} from './visitor-closet24.js';
 import {pierY} from './promenade-layout.js';
-import {exchangeVisitors} from './visitor-vault22.js';
 import {curvedSeats} from './dock.js?v=7f56554600';
 import {pierBenches,seatPoseAt} from './seat-layout.js';
 import {stepVisitor} from './visitor-motion20.js';
@@ -10,7 +9,7 @@ import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {coastAtlas} from './coast-atlas.js';
 import {coastalKit} from './coast-kit.js';
-import {itineraries,hubTrips,benches,courts,courtBenches,onCourt,motionAt,rally,rallyPlayer} from './crowd16.js';
+import {itineraries,hubTrips,sandWalks673,benches,courts,courtBenches,onCourt,motionAt,rally,rallyPlayer} from './crowd16.js';
 import {surface,valid} from './land.js?v=2612271115';
 
 import {roomTime518} from './waves518.js';
@@ -23,21 +22,6 @@ const stops=[...benches.map(([x,z,angle],i)=>({x,z,angle,y:0,seatHeight:i<promen
 // Each row is one existing walker and the heights of the companions.
 // These wide promenades leave room for pairs to step around other guests.
 const families64=[[0,.75],[5,.98,.71],[17,1.02,.76,.65],[19,.83],[24,.75,.82],[28,.98]];
-// Keep two walkers in each open stretch of sand. Use the room clock so a
-// late arrival sees the same people in the spray area, even on a slow phone.
-// Each walker still uses normal crowd avoidance, terrain and hit reactions.
-const sandWalks673=[
- [-13.5,22,3.9,3,19,0],[-16.2,34,2.8,6.2,-25,1.3],
- [13.5,16.5,2.05,2.16,-12,.8],[9.15,32.5,2.3,4.4,19,2.5]
-].map(([cx,cz,a,b,period,offset])=>{
- const w=2*pi/period;
- return {sand673:true,pace:Math.abs(w)*Math.max(a,b),at(t,m){
-  const u=w*(t%period)+offset;
-  m.x=cx+a*cos(u);m.z=cz+b*sin(u);
-  m.yaw=Math.atan2(-w*a*sin(u),w*b*cos(u));
-  m.walk=1;m.browse=0;m.phase=u
- }}
-});
 const count=itineraries.length+hubTrips.length+stops.length+8*courts.length+families64.reduce((n,f)=>n+f.length-1,0)+sandWalks673.length;
 const choices=[0,1,2,4,5,6,3,7,8];
 const capacity=Math.ceil(count/choices.length);
@@ -125,24 +109,28 @@ export function visitors16(scene,signal,speech,requestVault){
   const d=-sample.z;return sample.lengthSq()<100||d>-.2&&d<reach&&Math.abs(sample.x)<d/cam.projectionMatrix.elements[0]+1.27&&Math.abs(sample.y)<d/cam.projectionMatrix.elements[5]+1.74
  };
  const walkers=all.filter(g=>!g.ball);
- const exchange=exchangeVisitors(walkers.filter(g=>!g.family64&&!g.route?.sand673));
  for(const g of walkers)if(g.route){
   g.position=new T.Vector3();g.previous=new T.Vector3();g.stride=0;g.task=0;g.activity=0
  }
  // Simulate walking even off camera so passing a post or spinning the
  // camera cannot change a reservation. Rendering interpolates a copy.
- function advance(t,dt,locals,traffic,quiet,self,cam){
-  const sandTime=roomTime518();
+ function advance(t,dt,locals,traffic,quiet,self,cam,room=roomTime518(),resume=false){
+  // The render pass interpolates root.position. Restore all reservations
+  // before the first walker looks at its neighbors, not one at a time.
+  for(const g of walkers)if(g.route&&g.placed)g.root.position.copy(g.position);
   for(const g of walkers){
    const {route,root,motion:m}=g;if(!route)continue;
    if(g.host){
     const h=g.host;if(!h.placed)continue;
-    const a=h.familyYaw64??h.heading;
-    m.x=h.position.x+cos(a)*g.side64-sin(a)*g.trail64;
-    m.z=h.position.z-sin(a)*g.side64-cos(a)*g.trail64;
-    if(!valid(m.x,m.z)){m.x=h.previous.x;m.z=h.previous.z}
-    m.yaw=h.heading;m.browse=h.activity
-   }else motionAt(route,route.sand673?sandTime:t,m,g.a,g.b);
+    // Family placement follows the shared itinerary, including the
+    // approach direction at a stop. A member knocked off course by a
+    // player never pulls the rest of the group toward a wall.
+    const center=h.motion,a=center.travelYaw;
+    m.x=center.x+cos(a)*g.side64-sin(a)*g.trail64;
+    m.z=center.z-sin(a)*g.side64-cos(a)*g.trail64;
+    if(!valid(m.x,m.z)){m.x=center.x;m.z=center.z}
+    m.yaw=center.yaw;m.browse=center.browse
+   }else motionAt(route,room,m,g.a,g.b);
    // If somebody is watching from our mark, use a free place beside
    // them. Keep the chosen side for this visit when the onlooker leaves.
    if(m.activity?.topic==='stage'){
@@ -154,24 +142,19 @@ export function visitors16(scene,signal,speech,requestVault){
     if(g.mark)[m.x,m.z]=g.mark;
     m.yaw=Math.atan2(m.activity.stand.x-m.x,m.activity.stand.z-m.z)
    }else if(route.circuit)g.mark=null;
+   if(resume&&!g.nudge25&&!g.punchWindup&&!g.punchReturn667)g.placed=false;
    const was=g.placed;
-   root.position.copy(g.position);g.previous.copy(g.position);g.before=g.heading;
+   g.previous.copy(g.position);g.before=g.heading;
    const speed=stepVisitor(g,m.x,m.z,m.yaw,dt,traffic,locals,route.pace+.36);
    if(!g.placed)continue;
    g.position.copy(root.position);
    if(!was){g.previous.copy(g.position);g.before=g.heading}
-   if(g.family64&&!g.host){
-    if(g.familyYaw64==null)g.familyYaw64=g.heading;
-    if(speed>.24){
-     const delta=g.heading-g.familyYaw64;
-     g.familyYaw64+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-3.2*dt))
-    }
-   }
-   const run=g.punchReturn667&&!g.punchReturn667.swim?Math.max(0,Math.min(1,(speed-1.82)/2.2)):0;
+   const run=(g.recover130||g.punchReturn667&&!g.punchReturn667.swim)?Math.max(0,Math.min(1,(speed-1.82)/2.2)):0;
    g.stride+=speed*dt*2*pi/((1.54+(sprintStride671-1.54)*run)*Math.max(.73,g.s));
    const stopped=speed<.08&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<.17;
    g.activity+=((stopped?m.browse:0)-g.activity)*(1-Math.exp(-9*dt));
    g.gait=(g.gait||0)+(Math.min(1,speed/route.pace)-(g.gait||0))*(1-Math.exp(-13*dt));
+   if(g.host){g.topic=g.host.topic;continue}
    if(!route.circuit)continue;
    const activity=m.activity,me=locals[0];
    if(g.at!==activity){
@@ -182,10 +165,7 @@ export function visitors16(scene,signal,speech,requestVault){
    if(!activity)continue;
    const {stand,stop:[x,z],key}=activity;
    const engaged=stopped&&g.activity>.6&&Math.hypot((g.mark?.[0]??x)-g.position.x,(g.mark?.[1]??z)-g.position.z)<.21;
-   if(!stand){
-    if(engaged&&!g.visit.changed)g.visit.changed=exchange(g,cam,me);
-    continue
-   }
+   if(!stand)continue;
    if(!key){
     if(engaged&&styles.has(g.style)&&Math.cos(g.heading-m.yaw)>.92)
      requestVault?.(g,g.visit,t,m.remaining,self,quiet,me);
@@ -230,7 +210,7 @@ export function visitors16(scene,signal,speech,requestVault){
     m.jump=g.nudge25?.lift||0;
     m.swim667=!!g.punchReturn667?.swim;
     m.chaseAir671=g.punchReturn667?.air?g.punchReturn667:null;
-    m.run669=g.punchReturn667&&!m.swim667?Math.max(0,Math.min(1,(g.speed-1.82)/2.2)):0;
+    m.run669=(g.recover130||g.punchReturn667)&&!m.swim667?Math.max(0,Math.min(1,(g.speed-1.82)/2.2)):0;
     m.celebrate=g.celebrate658&&t<g.celebrate658.end?t-g.celebrate658.start:-1
    }
    if(ball){
@@ -240,10 +220,11 @@ export function visitors16(scene,signal,speech,requestVault){
    const x=m.x,z=m.z;
    if(cam.userData.activeBooth&&Math.abs(x)<6.4&&z>65&&z<98)continue;
    if(Math.abs(x-cam.position.x)>range+2||Math.abs(z-cam.position.z)>range+2)continue;
-   const deck=(g.nudge25?.launch||g.punchReturn667)?[root.position.y]:surface(x,z);
-   if(!deck)continue;
-   root.position.set(x,deck[0],z);
-   if(!visible(sample.set(x,deck[0]+.93,z),cam,range))continue;
+   // Walker interpolation already carries the validated Y coordinate.
+   const floorY=route?root.position.y:surface(x,z)?.[0];
+   if(floorY==null)continue;
+   root.position.set(x,floorY,z);
+   if(!visible(sample.set(x,floorY+.93,z),cam,range))continue;
 
    const p=root.position;
    if(g.bench&&seated&&me){

@@ -283,7 +283,7 @@ export function createSovereignArt(T,scene){
   if(!root.visible){materialized=0;return}
   if(s.active){
    root.position.set(s.x,s.y,s.z);
-   root.rotation.y=s.yaw
+   root.rotation.set(s.pitch||0,s.yaw,s.bank||0,'YXZ')
   }
   materialized=Math.min(1,Math.max(0,materialized+dt*(s.active?5.4:-7.5)));
   scan.value=-1.02+2.45*materialized;

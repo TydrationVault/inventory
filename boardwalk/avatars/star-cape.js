@@ -60,6 +60,7 @@ function drape(mesh,src,u){
  return (time,walk,run,lift,low,water,name,rush)=>{
   const n0=u.rear737.value,x0=u.across737.value;
   const settling=1-smooth(Edge[8].y,.85,1.18),spread=walk*(.5+.5*run);
+  const wind=u.wind130.value,flow=wind.x;
   for(let j=0;j<2;j++){
    const k=j*4,o=badge[j];
    o.copy(B[k]).add(B[k+1]).add(B[k+2]).add(B[k+3]).multiplyScalar(.25);
@@ -92,7 +93,11 @@ function drape(mesh,src,u){
     const {a,x,l,w,d,h,fall,grow,bias}=p;
     edge.copy(Edge[l]).lerp(Edge[l+1],w);seam.copy(Seam[l]).lerp(Seam[l+1],w);
     const f=Math.sin(12*x+h*3+time*2),wave=time*4-h*5+x*2;
-    const billow=rush*fall,trail=.10+.36*spread+.56*lift+.28*low+.046*Math.sin(wave)*h+billow*.45;
+    const phase=time*7.65-8.15*h+.92*x+.44*Math.sin(time*2.7+x);
+    const bend=Math.sin(phase)+.34*Math.sin(1.83*phase+2.72*x);
+    let free=h*fall;
+    const billow=rush*fall,trail=Math.min(1.55,.10+.29*spread+.53*lift+.28*low+.046*Math.sin(wave)*h+billow*.45+
+     flow*(.39+.38*smooth(h,0,.73)+.081*bend+.044*x*x)+.11*wind.z*h);
     const sway=.013*f+.019*Math.sin(wave)*h;
     const drag=Math.max(-.008,n.copy(seam).sub(edge).dot(n0))*smooth(d,0,.115);
     const floor=u.floor737.value-edge.dot(n0);
@@ -124,6 +129,8 @@ function drape(mesh,src,u){
      const sprint=smooth(spread,.52,.95),clear=smooth(u.reach737.value-q.dot(n0),.13,.40)*(1-settling);
      let sweep=Math.max(1.51*clear,.27+.31*spread+.77*sprint+.52*lift+.31*billow+.22*low);
      sweep=Math.min(1.52,sweep)+.046*sprint-(.18+.55*sprint)*loose*loose+.023*Math.sin(wave);
+     free=smooth(loose,0,.51);
+     sweep+=flow*free*(.108*bend-.074);
      sweep+=(.146-sweep)*settling;
      const fan=smooth(loose,0,.49),gathered=(.24+.76*smooth(loose,.28,.50))*settling;
      const targetX=a*.89*scale*(1-settling+gathered)+.019*h*h*Math.sin(wave*.64);
@@ -132,6 +139,8 @@ function drape(mesh,src,u){
      q.y-=loose*Math.cos(sweep)+fan*.035*x*x;
      q.addScaledVector(n0,Math.max(0,u.floor737.value+.037-q.dot(n0))*(1-settling)*smooth(loose,0,.096));
     }
+    q.addScaledVector(x0,free*free*(wind.y+.042*flow*Math.sin(phase*.61)));
+    q.y+=flow*free*(.011*Math.sin(1.36*phase+3.1*x)+.018*x*bend);
     const ground=.020+.005*Math.sin(17*x)+.005*Math.cos(10*x),end=Math.max(0,ground-q.y);
     q.addScaledVector(n0,end*.95);
     q.y=Math.max(ground+.007*Math.sin(end*26)*smooth(end,0,.08),q.y);

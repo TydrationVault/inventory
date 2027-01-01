@@ -1,3 +1,4 @@
+import {champions130} from './champions130.js';
 import {signCanvas,signTexture,printLayer} from './sign-resolution.js';
 import {letter} from './label-art.js';
 // All dimensions are in arena metres. The stage and hall crowd still own
@@ -99,38 +100,13 @@ function medallion(b){
   for(let j=0;j<2;j++)b.box(s*.428,10.037+j*.151,.671,.51,.048,.046,gold,0,0,s*.469)
  }
 }
-// Victory figures on the two plinths. One shared statuette mesh, including
-// the gloves, stepped base, championship belt and its enamel medallion.
-function champion42(b){
- const bronze='metal:#ca812c',gilt='metal:#ffcb58',pale='metal:#ffe497';
- const {box,ball,tube}=b;
+// Retain the Arena's existing plinths, with the casts mounted separately.
+function plinth130({box}){
+ const bronze='metal:#ca812c',gilt='metal:#ffcb58';
  box(0,.113,0,.97,.226,.78,navy);box(0,.235,0,1.01,.062,.826,brass);
  box(0,.432,0,.842,.332,.684,slate);box(0,.631,0,.93,.082,.77,bronze);
  box(0,.414,.352,.472,.18,.036,brass);box(0,.674,0,.904,.04,.74,gilt);
- for(const s of sides){
-  const x=s*.186,z=s*.101;
-  ball(x,.76,.092+z,.113,.101,.171,bronze);
-  tube(x,.798,z,x*1.04,1.216,z,.074,.119,gilt);
-  ball(x*1.04,1.202,z,.12,.12,.123,gilt);
-  tube(x,1.207,z,s*.107,1.608,0,.108,.145,gilt);
-  tube(x*.983,1.393,z*.54,s*.113,1.631,0,.165,.17,bronze);
-  tube(x*.983,1.39,z*.54,x*.965,1.42,z*.51,.168,.166,pale);
-  ball(s*.271,2.094,.004,.157,.142,.145,gilt);
-  tube(s*.26,2.042,.01,s*.472,2.231,.014,.138,.105,gilt);
-  ball(s*.475,2.227,.017,.113,.112,.115,bronze);
-  tube(s*.473,2.243,.011,s*.556,2.516,.136,.11,.074,gilt);
-  tube(s*.541,2.459,.114,s*.562,2.518,.135,.101,.1,pale);
-  ball(s*.559,2.627,.142,.137,.172,.121,gilt);
-  ball(s*.467,2.573,.221,.068,.112,.074,bronze);
-  ball(s*.112,2.036,.111,.161,.115,.091,gilt)
- }
- tube(0,1.583,0,0,2.111,0,.177,.292,gilt,12);
- tube(0,1.576,0,0,1.71,0,.214,.217,bronze,12);
- ball(0,1.643,.212,.1,.087,.033,pale);
- tube(0,2.105,0,0,2.286,0,.11,.088,bronze);
- ball(0,2.389,.023,.153,.199,.163,gilt,12);
- ball(0,2.474,0,.161,.137,.167,bronze);
- tube(0,2.336,.178,0,2.407,.156,.026,.041,pale,6)
+
 }
 function gala42(b){
  const warm='glow:#ffe3a1',golden='metal:#f5b84a',claret='fabric:#891533',velvet='fabric:#c52a3a';
@@ -148,7 +124,7 @@ function gala42(b){
   }
   const link=j=>[s*2.61,.895-.215*Math.sin(j*pi/8),1.301+.893*j/8];
   for(let i=0;i<8;i++)tube(...link(i),...link(i+1),.044,.044,claret);
-  b.repeat('Gilded champions',s*7.613,0,.968,-s*.29,champion42);
+  b.repeat('Arena plinths',s*7.613,0,1.127,-s*.29,plinth130);
   // Deep-set burgundy standards with a chevron hem and embroidered star.
   const x=6.299*s;
   box(x,6.94,.702,1.375,3.623,.12,claret);
@@ -265,7 +241,7 @@ export function arenaFront(parent){
   for(let i=-8;i<=8;i++)b.box(i*.519,4.717,.317,.391,.172,.211,i%2?brass:iron);
   gala42(b);
   b.repeat('Marquee crest',0,-1.975,1.107,0,medallion);
-  return b.finish()
+  const front=b.finish();champions130(front);return front
  }}
 }
 

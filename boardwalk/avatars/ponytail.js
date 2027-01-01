@@ -47,6 +47,7 @@ const seams=[
 function groom(T,far,hat,spectacles,pack,variation){
  const V=(...p)=>new T.Vector3(...p),seamsToJoin=[],po=[],idx=[],uv=[],pigment=[],wind=[],bounce=[],curl=[],tiltY=[],tiltZ=[];
  const covered=hat&&!hat.userData.earcups, knit=!!hat?.userData.knit703&&!hat.userData.crown108;
+ const hanging=variation?.gravity;
  const tieY=covered?(knit?1512:1543):1621;
  const lift=covered?(knit?1543:1569):0;
 
@@ -82,7 +83,7 @@ function groom(T,far,hat,spectacles,pack,variation){
   const arm=(y-(loose?1621:tieY))*.001*trail,reach=(z+(variation?76:125))*.001*trail;
   const fall=loose&&trail?ease((1516-y)/68)*ease((trail-.019)/.29):0;
   tiltY.push(0,-reach,arm-.028*fall);tiltZ.push(0,-arm,-reach-(pack?.507:.295)*fall);
-  if(far)return;
+  if(far&&!hanging)return;
   wind.push(.065*swing,.006*swing,.007*swing);
   bounce.push(.001*swing,.030*swing,-.052*swing);
   curl.push(.018*lag+.006*face,.003*face,-.016*lag-.003*face)
@@ -144,6 +145,12 @@ function groom(T,far,hat,spectacles,pack,variation){
     }
    }
    if(variation?.comb)variation.comb(v,a,t,covered,knit);
+   if(covered&&hanging&&v.z< -110){
+    // Bury the old single tie in the occipital curve. The two gathered
+    // tails emerge from their own roots on either side of the cap.
+    const band=knit?17:23;
+    v.z=-110-band*Math.tanh((-110-v.z)/band)
+   }
    if(!covered){
     const edge=1-ease(t/.125),brow=1-ease((b-.16)/.174);
     v.z+=edge*brow*(2.4+1.7*part);
@@ -186,7 +193,7 @@ function groom(T,far,hat,spectacles,pack,variation){
    b.crossVectors(tangent,axis).normalize();
    const startDark=(opt.face&&t<.36?.98:.85)+.19*ease(t/.2);
    const fade=opt.fly?ease((t-.09)/.91):0;
-   const wave=fade*(.28+.72*t)*(opt.flex||1),lag=fade*sin(t*6.5+seed);
+   const wave=fade*(.28+.72*t)*(opt.flex||1),lag=fade*sin(t*6.5+(hanging?.28*seed:seed));
    for(let k=0;k<=sides;k++){
     const u=k/sides,a=u*tau+twist;
     const profile=1-.065*cos(a*3+seed)-.045*cos(a*5-.8*t);
@@ -358,7 +365,7 @@ function groom(T,far,hat,spectacles,pack,variation){
   normal.setXYZ(i,a.x,a.y,a.z);normal.setXYZ(j,a.x,a.y,a.z)
  }
  g.morphTargetsRelative=true;
- const shapes=far?[tiltY,tiltZ]:[tiltY,tiltZ,wind,bounce,curl];
+ const shapes=far&&!hanging?[tiltY,tiltZ]:[tiltY,tiltZ,wind,bounce,curl];
  g.morphAttributes.position=shapes.map(x=>new T.Float32BufferAttribute(x,3))
  return g
 }
@@ -399,6 +406,8 @@ export function ponytail(T,anchor,group,far,{hat,glasses,back,profile}={},variat
  const inv=new T.Matrix4(),p=new T.Vector3(),last=p.clone(),velocity=p.clone(),prior=p.clone();
  const wave=mesh.morphTargetInfluences,v=[0,0,0],target=[0,0,0];
  const hips=group.getObjectByName('Hips'),point=new T.Vector3();
+ const hanging=variation?.gravity;
+ const vertical=hanging?new T.Vector3():null;
  let tilt=0;
  let first=true;
  function update({dt,action,progress}){
@@ -406,11 +415,21 @@ export function ponytail(T,anchor,group,far,{hat,glasses,back,profile}={},variat
    point.setFromMatrixPosition(hips.matrixWorld).applyMatrix4(inv.copy(anchor.matrixWorld).invert());
    const pitch=Math.atan2(-(point.z+.021),max(.25,1.504-point.y));
    const sit=action==='sit'?ease(((progress||0)-.08)*3):0;
-   const target=max(0,min(.97,(pitch-.022)*1.08+.235*sit));
+   // Resolve gravity in the head frame. Let a bowed head release the
+   // tails toward vertical, retaining clearance for the shoulders.
+   if(hanging)vertical.set(0,-1,0).transformDirection(inv);
+   const natural=hanging?-Math.atan2(vertical.z,-vertical.y):0;
+   const target=hanging?max(-.054,min(.97,max(natural,pitch-.097)+.17*sit)):max(0,min(.97,(pitch-.022)*1.08+.235*sit));
    tilt=first||!(dt>0)||dt>.14?target:max(target-.085,mix(tilt,target,1-Math.exp(-18*dt)));
    wave[0]=sin(tilt);wave[1]=1-cos(tilt)
   }
-  if(far){first=false;return}
+  if(far){
+   if(hanging){
+    const a=(progress||0)*tau,drive=action==='run'?1:action==='walk'?.42:0;
+    wave[2]=.39*drive*sin(a-.75);wave[3]=drive*(.41+.18*cos(2*a-.65));wave[4]=.32*drive*cos(a)
+   }
+   first=false;return
+  }
   inv.copy(group.matrixWorld).invert();
   p.setFromMatrixPosition(anchor.parent.matrixWorld).applyMatrix4(inv);
   if(!Number.isFinite(dt)||dt<=0||dt>.14||p.distanceTo(last)>.17||first){
@@ -422,6 +441,10 @@ export function ponytail(T,anchor,group,far,{hat,glasses,back,profile}={},variat
   target[0]=-.0031*(velocity.x-prior.x)/dt+.47*drive*sin(a);
   target[1]=-.006*(velocity.y-prior.y)/dt+drive*(.33+.22*cos(2*a))+(back?.24:0);
   target[2]=drive*.55*cos(a+.41)+wave[2]*.37;
+  if(hanging){
+   target[0]+=.78*max(-.48,min(.48,vertical.x));
+   target[1]+=.19*drive-(back?.19:0)
+  }
   last.copy(p);prior.copy(velocity);
   const n=Math.ceil(dt*120),h=dt/n;
   for(let j=0;j<n;j++)for(let i=0;i<3;i++){

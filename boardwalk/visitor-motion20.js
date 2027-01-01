@@ -2,7 +2,7 @@
 // individually rigged walkers. Steering uses simulation positions, never a
 // projected position, render visibility or the player's camera swing.
 import {valid,surface} from './land.js?v=2612271115';
-import {chaseSpeed670,flightSeconds,swimSpeed670} from './visitor-launch667.js';
+import {chaseSpeed670,flightSeconds,swimSpeed670,corridor130} from './visitor-launch667.js';
 import {stepTrail671} from './visitor-trail671.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -42,10 +42,72 @@ function collect(g,p,others,locals){
   }
  }
 }
+// The scripted target keeps walking while its actor is knocked down.
+// Record bends as they pass, then jog back through the verified launch lane
+// and the missed turns. No chase across walls and no full world path search.
+function detour130(p,mark){
+ const angle=Math.atan2(mark.x-p.x,mark.z-p.z);
+ let best,score=Infinity;
+ for(const radius of [.84,1.74,3.25,5.4]){
+  for(const turn of [1.22,-1.22,1.72,-1.72,.78,-.78,2.15,-2.15,2.64,-2.64]){
+   const x=p.x+radius*Math.sin(angle+turn),z=p.z+radius*Math.cos(angle+turn);
+   const ground=valid(x,z);
+   if(!ground||Math.abs(ground[0]-p.y)>.8)continue;
+   const value=radius+Math.hypot(x-mark.x,z-mark.z);
+   if(value>score)continue;
+   const point={x,z,y:ground[0]};
+   if(corridor130(p,point)&&corridor130(point,mark)){score=value;best=point}
+  }
+  if(best)return best
+ }
+}
+function returnLane(g,n,X,Z){
+ let r=g.recover130;
+ if(n&&n!==r?.hit){
+  const {from,launch}=n;
+  const count=Math.max(1,Math.ceil(Math.hypot(from.x-launch.x,from.z-launch.z)/1.8));
+  r=g.recover130={hit:n,points:[],index:0};
+  for(let i=1;i<=count;i++){
+   const x=launch.x+(from.x-launch.x)*i/count,z=launch.z+(from.z-launch.z)*i/count;
+   const floor=valid(x,z);
+   if(floor)r.points.push({x,z,y:floor[0]})
+  }
+ }
+ const p=g.root.position,last=r.points.at(-1);
+ if((!last||(X-last.x)**2+(Z-last.z)**2>.31)&&r.points.length<128){
+  const ground=valid(X,Z);
+  if(ground)r.points.push({x:X,z:Z,y:ground[0]})
+ }
+ if(n)return;
+ if(r.index>=16){r.points.splice(0,r.index);r.index=0}
+ const goalDist=(p.x-X)**2+(p.z-Z)**2;
+ // Look a few steps ahead so a guest following another down the pier can
+ // overtake, rather than orbiting a breadcrumb occupied by that person.
+ let mark=r.points[r.index];
+ if(mark&&(!r.until||((p.x-mark.x)**2+(p.z-mark.z)**2<1.3&&r.until<9))){
+  r.until=12;
+  if(!corridor130(p,mark)&&!(r.defer>0)){
+   r.defer=28;
+   const around=detour130(p,mark);
+   if(around){r.points.splice(r.index,0,around);return around}
+  }
+  if(goalDist<6.25&&last&&corridor130(p,last)){g.recover130=null;return}
+  for(let j=Math.min(r.points.length-1,r.index+6);j>r.index;j--){
+   const q=r.points[j];
+   if((p.x-q.x)**2+(p.z-q.z)**2<19&&corridor130(p,q)){
+    r.index=j;mark=q;break
+   }
+  }
+ }
+ r.until--;if(r.defer>0)r.defer--;
+ if(mark&&((p.x-mark.x)**2+(p.z-mark.z)**2>.4||goalDist>1))return mark;
+ g.recover130=null
+}
 export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
  const p=g.root.position;
  if(!g.placed){
-  const floor=surface(X,Z);if(!floor)return 0;
+  const floor=valid(X,Z);if(!floor)return 0;
+  g.recover130=null;
   p.set(X,floor[0],Z);collect(g,p,crowd,locals);
   if(!clear(0,0)){
    let placed=false;
@@ -76,6 +138,7 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
  const n=g.nudge25;
  if(n&&!followsThrough){
   if(n.launch){
+   returnLane(g,n,X,Z);
    const u=clamp(n.age/flightSeconds,0,1);
    const dx=n.launch.x-n.from.x,dz=n.launch.z-n.from.z;
    const x=n.from.x+dx*u,z=n.from.z+dz*u;
@@ -104,6 +167,10 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
   g.speed=g.vx=g.vz=0;return 0
  }
  const chase=!!g.punchReturn667;
+ if(!chase&&g.recover130){
+  const point=returnLane(g,null,X,Z);
+  if(point){X=point.x;Z=point.z;limit=3.85}
+ }
  if(chase){
   const route=g.punchReturn667,{goal}=route;
   if(!goal){g.speed=g.vx=g.vz=0;return 0}
@@ -127,7 +194,7 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
  // counter only after the last planted foot, even on a reversed route.
  const heading=g.heading,aim=d>.022?Math.atan2(dx,dz):look;
  const speed=Math.min(limit,Math.sqrt((chase?24:10)*d),d/dt,g.speed+dt*(chase?15:6.2));
- let desired=aim,travel=0;
+ let desired=aim,travel=0,chosenFloor=null;
  if(d>.022){
   collect(g,p,crowd,locals);
   let best=Infinity;
@@ -152,20 +219,22 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
     const risk=Math.max(0,gap+.18-Math.hypot(ax,az));
     score+=risk*risk*9
    }
-   if(score<best){best=score;desired=dir}
+   if(score<best){best=score;desired=dir;chosenFloor=floor}
    if(best<.001)break
   }
   if(Number.isFinite(best))travel=speed
  }
  const turn=delta(desired,heading);
- const turnStep=(chase?11:4.95)*dt;
+ const turnStep=(chase?11:g.recover130?7.6:4.95)*dt;
  g.heading=heading+clamp(turn,-turnStep,turnStep);
  // The body travels where its feet face. Abrupt changes of course or a
  // blocked tangent become a pivot in place, never a lateral glide.
  const step=travel*dt*clamp(1.48-Math.abs(turn),0,1);
  let x=Math.sin(g.heading)*step,z=Math.cos(g.heading)*step;
  if(step>0){
-  const floor=valid(p.x+x,p.z+z);
+  // Usually the chosen candidate and the planted step are identical.
+  // Recheck only if the turn limit changed the direction or speed.
+  const floor=desired===g.heading&&step===travel*dt?chosenFloor:valid(p.x+x,p.z+z);
   let blocked=!floor||Math.abs(floor[0]-p.y)>.29;
   for(let i=0;!blocked&&i<neighbors.length;i++){
    const q=neighbors[i],next=(q.x-x)**2+(q.z-z)**2;

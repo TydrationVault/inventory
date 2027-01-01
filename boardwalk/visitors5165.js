@@ -3,6 +3,7 @@ import {pierY} from './promenade-layout.js';
 import {vaultTurns,visitorKey} from './visitor-vault22.js';
 import {stepVisitor} from './visitor-motion20.js';
 import {visitors16} from './guests16.js';
+import {ticket130} from './visitor-tours130.js';
 import {roomTime518} from './waves518.js';
 import {paceRider} from './riders518.js';
 // Local visitors follow complete trips. They share player rigs and the
@@ -78,8 +79,8 @@ function visible(g,cam,dt,radius=.47,d=120){
 }
 function animate(g,t,walk,motion,stage=''){
  const p=g.root.position,model=g.model,dt=g.fresh?.03:Math.min(.143,g.age);
- const dist=walk&&!g.fresh?Math.min((g.punchReturn667?8.65:2.2)*dt,g.last.distanceTo(p)/g.s):0;
- model.group.userData.chaseRun671=!!g.punchReturn667&&!g.punchReturn667.swim;
+ const dist=walk&&!g.fresh?Math.min((g.punchReturn667?8.65:g.recover130?4.1:2.2)*dt,g.last.distanceTo(p)/g.s):0;
+ model.group.userData.chaseRun671=!!g.recover130||!!g.punchReturn667&&!g.punchReturn667.swim;
  model.surf(g.punchWindup?'':stage,t);model.act(motion?.kind||null,motion?.t||0);
  const route=g.punchReturn667;
  const air=route?.air?{flying:true,age:route.airAge,lift:.75,v:route.up}:undefined;
@@ -111,7 +112,9 @@ export function itinerary(stop,booth,i){
  // Keep the same side of the steps at each landing. Friends fan out
  // when they reach the planks, then form a semicircle at the booth.
  const entry=stop+.54;
- const shore=stop>0?5.43:stop<-10?-19.36:-3.66;
+ // Use the open stair aisle east of the snack stand. The old centerline
+ // at -19.36 crossed the counter before reaching the promenade.
+ const shore=stop>0?5.43:stop<-10?-15.6:-3.66;
  const centre=stop>0?.97:stop<-10?-.81:.04;
  const x=centre+offset*.57;
  const steps=[[entry,-18.72],[entry,-17.12],[entry+offset*.55,-15.66],[entry+offset*.55,-9.72],
@@ -142,7 +145,7 @@ function steering(g,base,yaw,dt,locals,crowd){
  return speed>.08
 }
 // What people do on the round dock and by the stairs besides playing. Every spot is off the shooting lanes, shop counters,
-// fishing bays and doors. 'taken' keeps two groups from choosing the same one.
+// fishing bays and doors.
 const west=kiosks[1],south=kiosks[0],north=kiosks[2];
 export const haunts={
  stage:{at:[vaultCenter.at(-2.17,3.14),vaultCenter.at(2.17,3.14),vaultCenter.at(-2.95,3.49),vaultCenter.at(2.95,3.49)],face:[[vaultCenter.x,vaultCenter.z]],stay:[16,25],say:'stage'},
@@ -157,9 +160,8 @@ export const haunts={
 export const beaches={
  drink:{at:[[22.5,14.85],[21.5,15.25]],face:[[22.7,12.5],[22.1,12.5]],stay:[13,17],say:'drink'},
  castle:{at:[[12.9,7.5],[13.75,6.75]],face:[[13.75,6.75],[12.9,7.5]],stay:[16,24],say:'sand'},
- cove:{at:[[-6.5,7.5],[-5.75,6.65]],face:[[-5.75,6.65],[-6.5,7.5]],stay:[16,24],say:'sand'}
+ cove:{at:[[-6.5,7.5],[-5.75,6.65],[-5.21,8.09],[-6.23,8.49]],face:[[-5.75,6.65],[-6.5,7.5],[-6.23,8.49],[-5.21,8.09]],stay:[16,24],say:'sand'}
 };
-const taken=new Set();
 export function excursion(route,booth,i,kind,slot){
  const place=haunts[kind]||beaches[kind],spot=place.at[slot],face=place.face[slot%place.face.length],offset=i===0?0:i===1?.83:i===2?-.86:1.54;
  let steps,from=route.length;
@@ -172,53 +174,98 @@ export function excursion(route,booth,i,kind,slot){
  // Back from an outing they wait clear of the throw line, where the walk home starts.
  return {...t,kind,spot,face,from,hub:haunts[kind]?t.route[1].d:0}
 }
-const pick=(a,b)=>a+(b-a)*Math.random();
-function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state='arrive',age=0){
- const size=members.length,group=new T.Group(),ball=projectile(group,booth.id),start=new T.Vector3();
- group.name='Visitors • '+booth.name;scene.add(group);
- const people=members.map((id,i)=>{
-  const g=character(group,signal,id,contact,social.share);g.route=itinerary(stop,booth,i);g.lag=0;g.from=g.route.length;g.to=0;crowd.push(g);return g
+function party(scene,signal,contact,speech,crowd,social,stop,startBooth,members){
+ const size=members.length,group=new T.Group(),start=new T.Vector3();
+ const games=kiosks.slice(0,3),base=games.indexOf(startBooth),props=new Map();
+ const shuttle={period:40,opening:0,delay:0};
+ scene.add(group);
+ const people=members.map(id=>{
+  const g=character(group,signal,id,contact,social.share);
+  crowd.push(g);return g
  });
- // Two rounds, with a teammate taking the second turn. Use the same shot
- // counts as the games. The clock advances independently of camera culling.
- const pace=1.58,cycle=4.7,shots=booth.id==='rings'?9:5;
- const roundLength=cycle*shots,breakTime=2.1,playLength=2*roundLength+breakTime;
- const journey=Math.max(...people.map((g,i)=>g.route.length/pace+i*.76))+.37;
- let hold=0,clearing=0,watching=0,retire=false,beach='',claims=[],ready=false;
- const free=()=>{for(const k of claims)taken.delete(k);claims=[]};
- // Split into pairs. Each pair finds its own thing to do, then everybody meets at the booth again.
- function plan(table,names){
-  free();
-  for(let n=0;n<size;n+=2){
-   const open=names.filter(k=>k!==booth.id&&!taken.has(k)&&table[k].at.length>1);
-   const kind=open.length?open[Math.floor(Math.random()*open.length)]:null;
-   if(kind){taken.add(kind);claims.push(kind)}
-   for(const i of [n,n+1])if(people[i]){
-    const g=people[i];g.trip=kind?excursion(g.route,booth,i,kind,i-n):null;
-    if(g.trip){g.trip.stay=pick(...table[kind].stay);g.trip.say=table[kind].say}
+ // A shuttle tour is a multiple of the timetable. Each group gets a
+ // different slot at the booths and a different sequence every outing.
+ // Rejoining the room reconstructs just this trip at its current stop.
+ const pace=1.58,cycle=4.7,breakTime=2.1;
+ let state,age,booth,ball,roundLength,shots,hold=0,clearing=0,lap,schedule;
+ function plan(n){
+  const random=ticket130(200+size,n);
+  booth=games[(base+n%3+3)%3];
+  if(ball)ball.visible=false;
+  if(!props.has(booth.id))props.set(booth.id,projectile(group,booth.id));
+  ball=props.get(booth.id);group.name='Visitors • '+booth.name;
+  shots=booth.id==='rings'?9:5;roundLength=cycle*shots;
+  const open=Object.keys(haunts).filter(k=>k!==booth.id);
+  // Reserve a location per pair. The shared random stream runs only at
+  // plan time, never on a camera-dependent draw, conversation or throw.
+  const beach=stop>0?(random()<.5?'castle':'drink'):stop>-10?'cove':null;
+  let outing=0,journey=0,toBeach=0,shore=0,home=0,kind,stay;
+  for(const [i,g] of people.entries()){
+   const route=g.route=itinerary(stop,booth,i);
+   if(i%2===0){
+    kind=open.splice(Math.floor(random()*open.length),1)[0];
+    const [min,max]=haunts[kind].stay;stay=min+random()*(max-min)
+   }
+   const trip=g.outing=excursion(route,booth,i,kind,i%2);
+   trip.stay=stay;trip.say=haunts[kind].say;
+   const pier=g.pier=route.route.at(-2).d,entry=g.entry=route.route.find(p=>p.z===-4.85).d;
+   journey=Math.max(journey,route.length/pace+i*.76);
+   outing=Math.max(outing,(2*trip.length-trip.hub)/pace+i*.7+stay);
+   const leave=(size-1-i)*.77;
+   toBeach=Math.max(toBeach,leave+(pier-entry)/pace);
+   home=Math.max(home,leave+(entry-1.72-i*.995)/pace);
+   g.beach=null;
+   if(beach&&i<beaches[beach].at.length){
+    const away=g.beach=excursion(route,booth,i,beach,i);
+    away.stay=beaches[beach].stay[0]+(n%5);away.say=beaches[beach].say;
+    shore=Math.max(shore,2*away.length/pace+away.stay+i*.7)
    }
   }
-  // The odd one out of three stays with the first pair when the place has room.
-  if(size===3&&people[0].trip?.kind==='stage'&&people[2].trip){taken.delete(people[2].trip.kind);claims=claims.filter(k=>k!==people[2].trip.kind);people[2].trip={...excursion(people[2].route,booth,2,'stage',2),stay:people[0].trip.stay,say:'stage'}}
- }
- function change(next){
-  const prior=state;state=next;age=0;ready=false;group.userData.state=state;
-  for(const g of people){g.lag=0;g.sat=0}
-  if(next==='wait'){retire=false;free()}
-  if(next==='outing')plan(haunts,Object.keys(haunts));
-  if(next==='beach')plan(beaches,[beach]);
-  if(next==='back')for(const g of people){
-   if(prior==='outing'){
-    if(!beach){const side=stop>0?['drink','castle']:stop>-10?['cove']:[],n=Math.floor(Math.random()*(side.length+.7));beach=side[n]&&!taken.has(side[n])?side[n]:'none'}
-    g.from=g.route.route.at(-2).d;g.to=beach==='none'?0:g.route.route.find(p=>p.z===-4.85).d
-   }else{g.from=g.to||g.route.length;g.to=0;beach='none'}
+  schedule=[];let elapsed=0;
+  function add(name,seconds,leg){
+   schedule.push({name,start:elapsed,end:elapsed+seconds,leg});elapsed+=seconds
   }
-  if(next==='arrive'||next==='wait')beach='';
-  if(next==='play'){watching=0;retire=false;for(const g of people)g.released=-1}
+  add('out',journey+2.1);
+  add('play',2*roundLength+breakTime);
+  add('outing',outing+1);
+  const visit=beach&&elapsed+toBeach+shore+home+6<8*shuttle.period;
+  if(visit){
+   add('back',toBeach+1,1);
+   add('beach',shore+1)
+  }
+  add('back',home+(visit?0:toBeach)+2,visit?2:0);
+  // Walk through the doors of the next shuttle, with a short wait on
+  // the sidewalk, then stay out of the scene until the next visit.
+  add('wait',Math.ceil((elapsed+2)/shuttle.period)*shuttle.period-elapsed);
+  add('board',size*.76+.52);
+  add('arrive',Infinity);
+  lap=n;state=null;hold=clearing=0
  }
- function serve(){if(state==='arrive'||state==='wait')change(state==='arrive'?'out':'board')}
- group.userData.state=state;
- function tick(t,dt,cam,locals,quiet,self,paint=true){
+ function timetable(now){
+  const span=9*shuttle.period;
+  const clock=now-shuttle.opening-(size-2)*3*shuttle.period;
+  let n=Math.floor(clock/span),sec=clock-n*span;
+  // Preserve a locally delayed door opening without resetting a whole
+  // outing. Once on the walkway, return to the shared target.
+  if(shuttle.delay&&sec<shuttle.delay+5){
+   sec-=shuttle.delay;
+   if(sec<0){n--;sec+=span}
+  }
+  if(lap!==n)plan(n);
+  const when=schedule.find(s=>sec<s.end);
+  age=sec-when.start;
+  if(state!==when.name){
+   state=when.name;group.userData.state=state;
+   for(const g of people){
+    g.lag=g.sat=0;g.released=-1;
+    g.trip=state==='outing'?g.outing:state==='beach'?g.beach:null;
+    g.from=when.leg===2?g.entry:g.pier;
+    g.to=when.leg===1||state==='beach'?g.entry:0
+   }
+  }
+ }
+ function tick(t,dt,cam,locals,quiet,self,paint=true,room=roomTime518()){
+  timetable(room);
   // The whole group steps to the wings before someone reaches the throw
   // line. A short hold prevents circling players from starting a new shot.
   const active=cam.userData.activeBooth===booth.id;
@@ -227,33 +274,15 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
    const dx=p.x-booth.x,dz=p.z-booth.z,side=dx*booth.c-dz*booth.s,front=dx*booth.s+dz*booth.c;
    return Math.abs(side)<2.54&&front>-.32&&front<((i===0&&quiet)?5.15:3.55)
   });
-  if(state==='play'&&active)retire=true;
-  hold=occupied||retire?2.5:Math.max(0,hold-dt);
+  hold=occupied?2.5:Math.max(0,hold-dt);
   clearing=clamp(clearing+(hold?1:-1)*dt,0,2.16);
   const yielding=hold>0||clearing>0;
-  if(state==='play'&&yielding){
-   watching+=dt;
-   // Once a ball is airborne finish the arc. Rewind an interrupted
-   // wind-up to its starting pose so the next shot begins in the hand.
-   const time=age>=roundLength+breakTime?age-roundLength-breakTime:age;
-   const stage=time%cycle;
-   if(time<roundLength){
-    if(stage<.94)age-=Math.max(0,stage-.0001);
-    else if(stage<1.86)age+=dt
-   }
-  }
-  else age+=dt;
-  if(state==='out'&&age>=journey&&(ready||age>journey+14))change('play');
-  if(state==='play'&&(age>=playLength||watching>(retire?1.86:8.8)))change('outing');
-  if((state==='outing'||state==='beach')&&(ready||age>150))change('back');
-  if(state==='back'&&age>.5&&(ready||age>journey+20))change(people[0].to?'beach':'wait');
-  if(state==='board'&&age>=size*.76+.41)change('arrive');
   const home=state==='back'||state==='wait'||state==='board';
   const second=age>=roundLength+breakTime,roundTime=second?age-roundLength-breakTime:age;
   const playing=state==='play'&&!yielding&&roundTime<roundLength;
   const phase=roundTime%cycle,turn=Math.floor(roundTime/cycle)+(second?shots:0),shooter=second?1:0;
   group.userData.round=playing?(second?2:1):0;
-  ball.visible=false;let settled=true;
+  ball.visible=false;
   const [targetX,targetZ]=local(booth,booth.id==='rings'?(turn%3-1)*.64:0,booth.id==='rings'?-.92:-1.55);
   const targetY=pierY+(booth.id==='hoops'?1.81:booth.id==='rings'?1.26:1.61);
   for(const [i,g] of people.entries()){
@@ -273,13 +302,11 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
     state==='back'?Math.max(g.to||queue,g.from-pace*Math.max(0,age-(size-1-i)*.77-g.lag)):
     state==='wait'?queue:state==='board'?clamp(queue-pace*age,0,queue):len;
    const base=g.route.walk(progress),look=g.route.walk(progress+(home?-.77:.75));
-   if(state==='out'&&progress<len||state==='back'&&progress>(g.to||queue)+.01)settled=false;
    // On an outing: walk there, stay a while, walk back.
    const away=(state==='outing'||state==='beach')&&g.trip;let since=-1;
    if(state==='beach'&&!away){const p=g.route.walk(g.to);base[0]=p[0];base[1]=p[1]}
    if(away){
     const u=age-i*.7-g.lag,there=away.length/pace;since=u-there;
-    if(u<2*there+away.stay)settled=false;
     const d=u<there?Math.max(0,u*pace):since<away.stay?away.length:Math.max(away.hub,away.length-(since-away.stay)*pace);
     const a=away.walk(d),b=away.walk(d+(since<0?.75:-.75));
     base[0]=a[0];base[1]=a[1];look[0]=b[0];look[1]=b[1];
@@ -291,7 +318,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
    const side=i===0||i===2?-1:1;
    // Teammates notice the player a fraction of a second apart. Stay
    // outside the throwing lane all the way to the return path.
-   const retreat=active||retire,d=len-progress;
+   const retreat=active,d=len-progress;
    const blend=smooth((clearing-.22-.13*i)/1.49)*smooth(retreat?(10-d)/6:1-d/5.4);
    if(blend>0&&state!=='outing'&&state!=='beach'){
     // Walk around the camera before merging back into the plaza,
@@ -307,7 +334,6 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
    const moving=steering(g,base,yaw,dt,locals,social.walkers);
    if(!g.placed){root.visible=false;continue}
    const arrived=Math.hypot(root.position.x-base[0],root.position.z-base[1])<.26&&!moving&&Math.abs(around(yaw,g.heading))<.32;
-   if(!arrived&&state==='out')settled=false;
    g.duck=away||state==='beach'?0:smooth(1-progress/1.27);
    g.still=!moving&&!busy&&(since>=0||state==='play'||state==='wait');
    if(since>=0&&arrived&&!r&&away.kind==='stage'&&g.model)
@@ -365,9 +391,8 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
    }else if(state==='back'&&!i)speech.say(g,g.root.position.z>24?'home':'leave');
    else if(state==='wait'&&i===1)speech.say(g,'leave')
   }
-  ready=settled;
  }
- return {size,stop,tick,serve,people,get ready(){return state==='arrive'||state==='wait'}}
+ return {size,stop,tick,shuttle,people}
 }
 // These four actors are the existing beach visitors. They only draw when
 // near the camera. Riding the same fixed-step pilot lap never consumes a
@@ -466,8 +491,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
  const speech=overheard(scene,audio),crowd=[],social={glass:()=>false,requestVault:vaultTurns()};
  const extras=visitors16(scene,signal,speech,social.requestVault);
  social.share=extras.share;
- taken.clear();
- const parties=[party(scene,signal,contact,speech,crowd,social,18.94,kiosks[0],[0,1]),party(scene,signal,contact,speech,crowd,social,-19.97,kiosks[2],[2,3,4],'out',25.11),party(scene,signal,contact,speech,crowd,social,-4.46,kiosks[1],[5,6,7,8],'play')];
+ const parties=[party(scene,signal,contact,speech,crowd,social,18.94,kiosks[0],[0,1]),party(scene,signal,contact,speech,crowd,social,-19.97,kiosks[2],[2,3,4]),party(scene,signal,contact,speech,crowd,social,-4.46,kiosks[1],[5,6,7,8])];
  Object.assign(social,society(scene,parties,speech));
  const walkers=social.walkers=[...crowd,...extras.walkers];
  // Quest characters are created separately by the harbor story system.
@@ -509,16 +533,17 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   }
  }
  const delta=1/60;
- let remainder=0;
+ let remainder=0,lastRoom,lastTick;
  // Keep a short pair of simulation samples for rendering at 90/120/240 Hz.
  for(const g of crowd){g.src=new T.Vector3();g.dest=new T.Vector3()}
  const advance=(time,dt,cam,me,others,quiet,self)=>{
-  const locals=[me];
+  const room=roomTime518(),locals=[me];
   if(others)for(const a of others.values())if(a.pivot?.visible!==false&&a.pivot?.position)locals.push(a.pivot.position);
   self?.nudge25?.attach(walkers);
   speech.start(time,quiet,cam,self?!!self.busy||!!self.nudge25?.reacting:quiet,me,self?.dog);
   drive(dt,me,others,time);
   social.tick(time,dt,cam,me,quiet,self);
+  let resume=lastRoom!=null&&(room-lastRoom>2||room<lastRoom-.5);
   remainder+=dt;
   if(remainder>=delta-1e-8)for(const g of crowd)if(g.placed){
    g.root.position.copy(g.dest);g.root.rotation.y=g.ry
@@ -526,10 +551,17 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   while(remainder>=delta-1e-8){
    remainder=Math.max(0,remainder-delta);
    for(const g of crowd){
+    if(resume&&!g.nudge25&&!g.punchWindup&&!g.punchReturn667){g.placed=false;g.fresh=true}
     g.showing=g.placed;g.src.copy(g.root.position);g.py=g.root.rotation.y
    }
-   extras.advance(time-remainder,delta,locals,walkers,quiet,self,cam);
-   for(const party of parties)party.tick(time-remainder,delta,cam,locals,quiet,self,remainder<delta-1e-8);
+   // Quantize once at the start of the step. Millisecond clock jitter
+   // must not send clients to opposite sides of a passing pedestrian.
+   const observed=Math.round((room-remainder)*60);
+   const frame=lastTick!=null&&Math.abs(observed-lastTick-1)<=1?lastTick+1:observed;
+   lastTick=frame;
+   extras.advance(time-remainder,delta,locals,walkers,quiet,self,cam,frame/60,resume);
+   for(const party of parties)party.tick(time-remainder,delta,cam,locals,quiet,self,remainder<delta-1e-8,frame/60);
+   lastRoom=room;resume=false;
    for(const g of crowd)if(g.placed){g.dest.copy(g.root.position);g.ry=g.root.rotation.y}
   }
   const alpha=remainder/delta;

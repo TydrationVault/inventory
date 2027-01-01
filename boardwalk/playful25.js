@@ -1,6 +1,6 @@
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry} from './three.js?v=18a1fb25';
-import {findLaunch,flightSeconds,landing} from './visitor-launch667.js';
+import {findLaunch,flightSeconds,landing,corridor130} from './visitor-launch667.js';
 
 const key='bw.punch.controls';
 const defaults={code:'KeyF',pad:11};
@@ -247,14 +247,14 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   if(!canWatch()||location(player)||!actor||actor.removed||remote.has(actor)||!Array.isArray(v)||v.length!==9||!v.every(Number.isFinite)||!Number.isInteger(v[0]))return;
   const [slot,x,y,z,dx,dz]=v,g=walkers[slot];
   if(g?.superPunch668!==true||!g.model||!g.placed||!g.route||g.s<.87||g.nudge25||g===active?.g)return;
-  const floor=valid(x,z,y);
+  const floor=valid(x,z);
   if(!floor||Math.abs(floor[0]-y)>.20)return;
   const span=Math.hypot(dx,dz);
   if(span<.94||span>1.06)return;
   const p=actor.target;
   if(!p||Math.hypot(p.x-x,p.z-z)>3.1)return;
   const facing=Math.atan2(dx,dz),view={punch:true,age:0,side:0,facing};
-  const launch=landing(v[6],v[8]);if(!launch||launch.swim)return;
+  const launch=landing(v[6],v[8]);if(!launch||launch.swim||!corridor130(launch,{x,z,y:floor[0]}))return;
   actor.punchPose667=view;
   remote.set(actor,{g,slot,time:clock(),view,x,y:floor[0],z,dx:dx/span,dz:dz/span,hit:false,launch})
  }

@@ -287,10 +287,15 @@ function crease703(x,y,z){
               +4.9*roll(c-82+2*s,20)*bell(a-99,78)
               +3.1*roll(b-711-.14*a+4*s,24)*bell(a-148,71)
               +3.8*roll(a-79-.13*(b-749),23)*bell(b-734,73);
- const back=5*roll(b-792+.24*a+6*s,22)*bell(a-105,99)
-              +3.4*roll(b-757-.21*a-7*s,15)*bell(a-103,63);
+ // Keep the gathered folds soft where the back panel is in tension.
+ // A deep crease here became a second sharp ridge in side view.
+ const back=1.7*roll(b-792+.24*a+6*s,26)*bell(a-105,99)
+              +1.6*roll(b-757-.21*a-7*s,19)*bell(a-103,63);
  const fwd=side*(2.8*outer+front*tension+(1-front)*back);
- return [fwd*(2*front-1)*.001,side*s*.001*(3.4*outer+.30*fwd),1+Math.min(.07,.027*fwd)-.19*bell(b-856,35)-.17*bell(a,23)*bell(b-807,104)]
+ // Soft occlusion follows the turn under each seat, rising toward
+ // the inseam. Leave the original fly and front shading intact.
+ const fold=front*.19*bell(b-856,35)+(1-front)*.122*bell(b-800-.005*(a-97)*(a-97),39)*side;
+ return [fwd*(2*front-1)*.001,side*s*.001*(3.4*outer+.30*fwd),1+Math.min(.07,.027*fwd)-fold-.17*bell(a,23)*bell(b-807,104)]
 }
 
 // Fit the actual Classic leg panel in millimetres along the two bind
@@ -364,6 +369,7 @@ function shortPanels(p,uv,sku){
 function panels745(A,long,print,sku,female){
  const p=A.pos,n=p.length/3,arc=new Float32Array(n),uv=print?A.uv.slice():A.uv;
  const rows=long?46:28,span=new Float32Array(n);
+ let fitted;
  // Keep the shared Classic print and the shop preview untouched.
  if(n<2*rows*32){
   if(print&&!long&&n===534&&['N009','N010','N083','N087'].includes(sku))shortPanels(p,uv,sku);
@@ -409,7 +415,7 @@ function panels745(A,long,print,sku,female){
   for(let i=start+rows*32;i<(side<0?split:n);i++){
    const x=Math.abs(p[3*i]),h=p[3*i+1],front=p[3*i+2]>0;
    span[i]=h;
-   let r=1;
+   let r=1,surface=0;
    while(r<rows-1&&span[start+32*r]>h)r++;
    const j=start+32*r,t=T.MathUtils.clamp((span[j-32]-h)/Math.max(.001,span[j-32]-span[j]),0,1);
    for(const k of [j-32,j]){
@@ -419,23 +425,34 @@ function panels745(A,long,print,sku,female){
     const b=a+step,left=Math.abs(p[3*a]),u=T.MathUtils.clamp((x-left)/Math.max(.00001,Math.abs(p[3*b])-left),0,1);
     const f=k===j?t:1-t;
     arc[i]+=f*(arc[a]+(arc[b]-arc[a])*u);
+    if(!front)surface+=f*(p[3*a+2]+(p[3*b+2]-p[3*a+2])*u);
     if(print){
      uv[2*i]=(k===j?uv[2*i]:0)+f*(uv[2*a]+(uv[2*b]-uv[2*a])*u);
      uv[2*i+1]=(1.065-h)*240/256
     }
    }
+   // Lay the pocket and its bound edge against that same surface.
+   // Keep the opening proud, tapering to a thin sewn seam below it.
+   // Never modify shared catalogue data or the turned-under facing.
+   if(p[3*i+2]<-.049&&h>.79&&h<.973){
+    const lift=surface-p[3*i+2];
+    if(lift>0&&lift<.025){
+     fitted??=new Float32Array(n);
+     fitted[i]=surface-Math.min(lift,.0008+.13*lift+.0016*smooth(h,.894,.939))
+    }
+   }
   }
  }
- return {uv,arc,span}
+ return {uv,arc,span,fitted}
 }
 function garment(A,man,feet,female,item){
  if(A.swim)return A.swim.briefs(T,A,man,feet,female,panels745(A,false,false,item.sku,female));
  const high=item.shape36==='cutoffs'||item.shape36==='linen'||item.shape36==='romper',scallop=item.shape36==='scallop';
- const long=item.cut,{uv,arc,span}=panels745(A,long,item.source==='vault'||item.sku==='laserline-joggers',item.sku,female);
+ const long=item.cut,{uv,arc,span,fitted}=panels745(A,long,item.source==='vault'||item.sku==='laserline-joggers',item.sku,female);
  const n=A.pos.length/3,shade=new Float32Array(n),p=new Float32Array(n*3),ids=new Uint16Array(n*4),w=new Float32Array(n*4);
  const hips=man.skeleton.bones.findIndex(b=>b.name==='Hips');
  for(let i=0;i<n;i++){
-  const x=A.pos[3*i],h=A.pos[3*i+1],z=A.pos[3*i+2];
+  const x=A.pos[3*i],h=A.pos[3*i+1],z=fitted?.[i]||A.pos[3*i+2];
   const f=feet[+(x<-.00001)],hip=smooth(h,.836,1.004),turn=1-smooth(h,.712,.866);
   const y=(female?.624:.596)+(h-.656)*(female?.881:.942);
   const belt=smooth(h,item.cityBottom&&!female?.991:.94,1.042),s=(x<0?-1:1);
@@ -452,7 +469,11 @@ function garment(A,man,feet,female,item){
   // Keep a raised hem on the moving thigh instead of transferring
   // the inseam to the pelvis as it would be on a full-length panel.
   const release=high?smooth(span[i],.790,.879):scallop?smooth(span[i],.749,.865):1;
-  const pelvis=release*(hip+(1-hip)*(1-smooth(Math.abs(x),0,.105))*smooth(span[i],.712,.905));
+  const centreHold=release*(hip+(1-hip)*(1-smooth(Math.abs(x),0,.105))*smooth(span[i],.712,.905));
+  // A high rear panel bridges the pelvis and the moving thigh.
+  // Keep the yoke stable while the hem follows a raised knee.
+  const yoke=high?.79*smooth(-z,.018,.084)*smooth(span[i],.766,.953):0;
+  const pelvis=centreHold+(1-centreHold)*yoke;
   ids[4*i]=hips;ids[4*i+1]=f.up;w[4*i]=pelvis;w[4*i+1]=1-pelvis;
   if(long&&h>=.728){
    // The crotch is one floating gusset, even on cuts with duplicate
@@ -536,7 +557,15 @@ function distantPockets(g,item){
    if(item.swim){grid(28,32,[0,1,4,7,8,10,12,14,17,19,21,22,24,25,27],Array.from({length:32},(_,k)=>k));continue}
    const rows=short?[0,3,6,7,8,10,12,14,16,18,20,22,24,25,27]:
     [0,3,6,7,8,10,12,15,18,21,24,26,29,31,33,35,37,39,41,43,44,45];
+   // A single chord across the seat cuts through the shaped pocket
+   // and turns the underside of the hem into a sharp corner. Retain
+   // the intervening samples only on the curved part of these rows.
+   const top=start;
    grid(short?28:46,32,rows,[0,3,6,8,10,12,14,16,18,20,22,24,26,29]);
+   for(let j=3;j<=12;j++)for(let c=18;c<=28;c++){
+    const i=top+32*j+c;
+    redirect[i]=c>26?i-c+26:i
+   }
    if(work){
     patch(12,17,[0,1,3,4,6,7,8,10,11],[0,2,4,6,8,10,12,14,16]);
     stud();stud()

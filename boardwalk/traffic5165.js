@@ -226,13 +226,14 @@ function streetClearance(cars){
 // pull-out for each shuttle. There is slack outside the playable street
 // so vehicles with different cruise speeds retain the same order.
 const end=118,ramp=2.4;
+const arrivalTime=car=>(end+car.dir*car.party.stop)/car.cruise+ramp/2;
 function timetable(car,now){
  const {cruise:v,party,dir,period,phase}=car;
  const loop=Math.floor((now+phase)/period);
  const t=now+phase-loop*period;
  let travel=t,atStop=-1;
  if(party){
-  const arrival=(end+dir*party.stop)/v+ramp/2;
+  const arrival=arrivalTime(car);
   const dwell=1.80+party.size*.76,delta=t-arrival;
   if(delta>=dwell+ramp)travel=t-dwell-ramp;
   else if(delta> -ramp){
@@ -256,8 +257,10 @@ export function transport(scene,contact,parties){
    const model=automobile(scene,type,c,contact),group=model.group;
    const lane=-22-dir*1.92;
    group.position.set(-end*dir,-.02,lane);group.rotation.y=dir>0?0:Math.PI;
-   return {model,group,dir,lane,cruise,party,phase,period:dir>0?32:40,off:true,speed:cruise,
-    wait:0,cycle:null,dock:-1,served:null}
+   const car={model,group,dir,lane,cruise,party,phase,period:dir>0?32:40,off:true,speed:cruise,
+    wait:0,cycle:null,dock:-1};
+   if(party?.shuttle)Object.assign(party.shuttle,{period:car.period,opening:arrivalTime(car)+.56-phase});
+   return car
  });
  const street=streetClearance(cars);
  streetTraffic.set(scene,street);
@@ -338,11 +341,9 @@ export function transport(scene,contact,parties){
     const inset=smooth(1-Math.abs(dist)/(dist<0?7.8:9.48));
     p.z=lane+.933*inset;
     group.rotation.y=Math.PI-.16*inset*(1-inset)*4*(dist<0?-1:1);
+    if(party.shuttle)party.shuttle.delay=car.wait;
     const j=car.dock,close=1.12+party.size*.76;
     if(j>=0){
-     if(j>=.56&&j<.56+Math.max(.18,dt)&&car.served!==car.cycle&&party.ready){
-      car.served=car.cycle;party.serve()
-     }
      open=smooth(j/.49)*smooth((close+.59-j)/.56)
     }
    }

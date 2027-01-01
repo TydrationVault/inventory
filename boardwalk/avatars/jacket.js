@@ -219,14 +219,23 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false,short,hooded=f
   p.fromArray(old,i*3);shade[i]=drape(p,amount,hooded);
   const {x,y,z}=p,waist=smooth((1.18-y)/.21),collar=smooth((y-1.36)/.13);
   if(female){
+   // No depth step across the side seam. A narrow projection at the
+   // centre of the pattern made every print, zip and placket stand
+   // away from the ribcage, especially in profile.
    const front=Math.exp(-(((y-1.30)/.17)**2));
+   const wrap=smooth((z+.020)/.130);
+   const ease=short==='tank'?.022:.010-.008*smooth((.100-Math.abs(x))/.108);
    q.set(x*(.78+.17*waist-.058*collar),
     .862+1.046*(y-.970),
-    z*(.90+.122*waist-.06*collar)+(z>0?.023:0)*front-.012+.013*front)
+    z*(.90+.122*waist-.06*collar)+wrap*ease*front-.012+.013*front)
   }else{
    q.set(x*(1.043-.061*waist-.088*collar),
     .903+1.166*(y-.970),
-    z*(1.088-.028*waist-.16*collar)-.039-.007*collar)
+    z*(1.088-.028*waist-.16*collar)-.039-.007*collar);
+   // Release the front over the sternum into the lower ribcage.
+   // Work on the pattern before loading the sleeves or trim.
+   const front=smooth((z-.025)/.101)*smooth((y-1.211)/.131)*smooth((1.457-y)/.102);
+   q.z-=(short==='tank'?.003:.0165)*front
   }
   // Follow the raised nape on the stock rig. Keep the front opening and cords
   // at their original heights, with the turned back edge folded over the lining.
@@ -395,6 +404,13 @@ function fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit=false,short,hooded=f
      q.y-=first?.001:.044;
     }
    }
+  }
+  if(female&&shorts&&!amount&&q.y<.950&&q.z<-.019){
+   // The shirttail clears the curved yoke and the thickness of
+   // both pocket bags even when the hips turn during a stride.
+   const flare=smooth((.950-q.y)/.073)*smooth((-.019-q.z)/.069);
+   q.z-=flare*(.007+.014*smooth((Math.abs(q.x)-.016)/.058));
+   q.x*=1+.024*flare
   }
   q.toArray(positions,i*3)
  }

@@ -10,7 +10,8 @@
 import {valid,surface,headroom,fraction,clamp,airClear671,railSupport,entranceWidth,underpassStart} from './land.js?v=2612271115';
 import {sandRise} from './coast-tide.js';
 import {onSea,swimLane24} from './seas.js?v=2612271115';
-import {waterHeight,roomTime518} from './waves518.js';
+import {boardWater25} from './board-water25.js';
+import {waterHeight,roomTime518,surfFace,bankMin,bankMax} from './waves518.js';
 import {tables,bridgeJump,C,S,width62,bermEdge} from './terrain518.js';
 import {waterline} from './shore-depth20.js';
 import {pierY,rampHeight,rampEnd,promenadeY,stairPairs} from './promenade-layout.js';
@@ -63,7 +64,23 @@ export function belowPier30(x,z,y,f=surface(x,z,y)){
    f?.[1]==='wood'&&f[0]>=pierY-.01)
 }
 
+// Both local and remote boards track the same break. Fade to neutral on
+// a jump or as the crest fades, never tilting at a pier or a land ramp.
+export function trimSovereign130(stance,p,yaw,dt,flying){
+ let pitch=0,bank=0;
+ if(!flying&&p.z>61&&p.z<160&&p.x>bankMin&&p.x<bankMax){
+  const water=boardWater25(p.x,p.z,yaw,roomTime518()%86400,stance.water??={});
+  const weight=clamp((water.y-.08)*2.8,0,1)*clamp((water.y+1.15-p.y)*2.5,0,1)*.81;
+  pitch=clamp(water.pitch*weight,-.36,.36);
+  bank=clamp(water.bank*weight,-.29,.29)
+ }
+ const follow=1-Math.exp(-dt*13);
+ stance.pitch+=(pitch-stance.pitch)*follow;
+ stance.bank+=(bank-stance.bank)*follow
+}
 export function createSovereignMotion(){
+ const face={};
+ let freeUntil=0;
  const state={mount,step,coast,dismount,reset,pause};
  const from={x:0,y:0,z:0},to={...from};
  let vx,vz,spring,clearance,ground,trickTime,boostHeld,ahead,hold,fall;
@@ -125,7 +142,7 @@ export function createSovereignMotion(){
  }
  const bed={},probe={};
  function reset(){
-  fall=gravity;state.under=false;
+  fall=gravity;state.under=false;state.surfing=false;freeUntil=0;
   state.active=state.wet=state.coasting=state.tookOff=state.landed=false;
   state.boost=state.boostStarted=boostHeld=false;
   state.rechargeLeft=state.boostLeft=state.speed=state.progress=trickTime=vx=vz=spring=ground=hold=0;
@@ -170,6 +187,7 @@ export function createSovereignMotion(){
   return true
  }
  function dismount(m,air){
+  state.surfing=false;freeUntil=0;
   if(!state.active)return state.speed;
   state.active=state.boost=state.boostStarted=boostHeld=false;
   if(state.boostLeft)state.rechargeLeft=3;
@@ -256,7 +274,26 @@ export function createSovereignMotion(){
    const h=Math.min(left,boosting?state.boostLeft:Infinity,.09/Math.max(11,state.speed,boosting?surge:0));
    left-=h;
    const rate=decay(boosting?17:air.flying?6.5:12,h);
-   if(state.active){
+   // Use the very same moving crest as the rental surfboards. A lip can
+   // pick up a rider coasting or cutting across its leading face. Steer
+   // offshore, jump or boost to peel away. Preserve lateral control.
+   freeUntil=Math.max(0,freeUntil-h);
+   const breakWater=state.active&&state.wet&&!state.under&&m.x>bankMin&&m.x<bankMax&&m.z>61&&m.z<160;
+   if(!breakWater||boosting||air.flying||az>.23){
+    if(state.surfing)freeUntil=.56;
+    state.surfing=false
+   }else if(!freeUntil){
+    surfFace(m.x,m.z,time-left-h,face);
+    state.surfing=face.height>(state.surfing ? .18 : .48)&&
+     face.offset>(state.surfing?-4.8:-3.72)&&face.offset<(state.surfing?1.3:.44)&&
+     (state.surfing||vz<1.2)
+   }
+   if(state.surfing){
+    vx+=(cruise*ax/Math.max(1,stick)-vx)*rate;
+    const offset=-1.70+1.07*Math.min(0,az);
+    const trim=face.slope*vx-face.speed+clamp(2.55*(offset-face.offset),-2.5,2.5);
+    vz+=(trim-vz)*decay(10,h)
+   }else if(state.active){
     if(stick>.001||boosting){
      const u=stick>.001?ax/stick:state.speed>.01?vx/state.speed:Math.sin(m.yaw);
      const w=stick>.001?az/stick:state.speed>.01?vz/state.speed:-Math.cos(m.yaw);

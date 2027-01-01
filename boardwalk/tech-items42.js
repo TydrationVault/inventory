@@ -7,9 +7,9 @@ export const techItems42=[
  ['slate-tablet','Seaglass Tablet',4500,'Devices','Read',1.1,'Lift your tablet to browse a glowing sea chart.'],
  ['pulse-saber','Pulse Lightsaber',7500,'Play','Swing',.62,'Swing a glowing blade. Friends can turn off harmless hits in Settings.'],
  ['sea-scooter','Underwater Scooter',12000,'Rides','Hold to tow',2.4,'Walk into the sea. Hold the action button to spin both propellers and tow yourself forward. Release to coast.'],
- ['rc-car','Jetty RC Car',12500,'Play','Boost + hop',1.25,'Drive with movement controls. Your avatar stays put. Packs up at 16 m or in deep water.'],
+ ['rc-car','Jetty RC Car',12500,'Play','Boost',1.25,'Steer with the stick or A/D. Drive and brake with triggers, touch stick or W/S. Hold brake to reverse. Packs up at 16 m or in deep water.'],
  ['volt-bike','Volt Electric Bike',18000,'Rides','Boost',3.8,'Cruise on dry paths. Press for a short burst of speed.'],
  ['tydal-sovereign','The Tydal Sovereign',45000,'Rides','Ride now',0,'Glide over land and water with Hyper-Boost, ollies and kickflips.']
 ].map(([key,name,tickets,section,action,cool,description])=>({key,name,tickets,section,action,cool,description}));
 export const techItem42=k=>techItems42.find(i=>i.key===k);
-export const techIcon42=k=>techItem42(k)?'boardwalk/previews43/'+k+'.webp':'';
+export const techIcon42=k=>techItem42(k)?'boardwalk/previews43/'+(k==='rc-car'?'rc-car130':k)+'.webp':'';

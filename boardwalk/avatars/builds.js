@@ -407,11 +407,15 @@ function anatomy(q,p,x,y,z,code){
   const pec=hill(y,ym+.018,yc+.031,ys+.084);
   const backZ=(z+.027)*hip*(.68+.51*back)-.012*(beltLine?p.h:0)*back;
   const waistZ=(z+.029)*(waist?p.waist:p.baseWaist)*(.71+.25*front);
-  const chestZ=(z+.031)*(bust?p.chest:p.baseChest)*(.80+.36*front);
+  // Width, muscle and the chest slider all contribute to the same
+  // ribcage. Keep their lateral effect but avoid adding full depth
+  // three times at the sternum. Keep the upper back unchanged.
+  const ribSize=bust?p.chest:p.baseChest;
+  const chestZ=(z+.031)*ribSize*(.80+(ribSize>0?.086:.36)*front);
   const torsoZ=mix(mix(mix(backZ,waistZ,mid),chestZ,rib),(z+.032)*p.shoulder,shoulder);
   const center=1-.43*ramp(ax,.04,.165);
   const stomach=.031*p.full-.008*p.lean+.011*p.soft-.004*p.strong+.012*(waist?p.w:0);
-  const chest=.012*p.strong+.009*(bust?p.c:0)+.005*p.bulk;
+  const chest=.004*p.strong+(bust?Math.min(.009*p.c,.006*p.c):0)+Math.min(.005*p.bulk,.003*p.bulk);
   const trunkX=ax*(sideWidth+.03*p.strong*hill(y,ym,1.31,ys+.084))*(1-neck);
   const trunkY=(.012*p.strong+.005*p.bulk)*shoulder*(1-neck);
   const trunkZ=(torsoZ+front*center*(belly*stomach+pec*chest)-back*pec*.009*p.strong)*(1-neck);
@@ -501,19 +505,30 @@ function deformBodyPoint(q,p,x,y,z,profile,code){
    z-=front*release*((f?.036:.023)*drop-.002*fold);
   }
   if(z<-.037){
-   // A continuous arc on each side of the centre seam, then release
-   // under the seat. Keep the waistband and side joins stationary.
-   const back=ramp(-z,.037,.138);
-   // On the original one-piece outfit the jacket overlaps the rise.
-   // Release below it to avoid pulling the coat up with the trousers.
-   const strength=(f?1:.43)*(stock?.75*(1-ramp(h,.784,.852))*(1-ramp(ax,.175,.221)):1);
-   const arc=hill(h,.706,.805,.948);
-   const fold=hill(h,.61,.696,.779);
-   const cheek=hill(ax,.001,.079,.183);
-   const centre=1-ramp(ax,.002,.049);
+   // A broad upper curve carries the yoke into each side. The lower
+   // edge turns in nearer the middle and releases toward the outseam.
+   // Leave the original one-piece coat and the waistband clear.
+   const back=ramp(-z,.037,.121);
+   const strength=(f?1:.42)*(stock?.75*(1-ramp(h,.784,.852))*(1-ramp(ax,.175,.221)):1);
+   const side=ramp(ax,.043,.157);
+   const arc=hill(h,.689,.833,.965);
+   const crown=hill(ax,0,.101,.186);
+   const seam=1-ramp(ax,0,.044);
    const fullness=Math.max(0,p.hip+Math.max(0,p.glutes)*.27);
-   const under=hill(h,.708,.776,.847);
-   z+=strength*back*((.013*centre-(.014-.009*fullness)*cheek)*arc+.007*fold-.008*cheek*under);
+   const line=.744+.014*side;
+   const lower=hill(h,line-.048,line-.020,line+.006);
+   const tuck=hill(h,.61,line-.040,line+.012);
+   z+=strength*back*(.018*seam*hill(h,.712,.831,.934)
+     -(.026-.029*fullness)*crown*arc-.0018*lower*hill(ax,.017,.086,.187)+.004*tuck);
+   // At high settings the hip width and projection controls both
+   // add depth at the pocket opening. Carry part of that projection
+   // lower around the curve instead of leaving a corner at the rim.
+   if(p.glutes>0){
+    const carry=p.glutes*(.006+.016*Math.max(0,p.hip));
+    z+=strength*back*carry*hill(ax,0,.078,.172)*
+     (hill(h,.812,.867,.935)-.42*hill(h,.717,.790,.845))
+   }
+   x+=strength*(x<0?-1:1)*.003*side*arc*ramp(-z,.04,.100);
   }
  }
  if(p.onlyFace117){

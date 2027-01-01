@@ -1,3 +1,4 @@
+import {jettyTruck} from './jetty-130.js';
 import * as T from './three.js';
 import {createCycle682} from './cycle-art682.js';
 import {createSovereignArt} from './sovereign-art29.js';
@@ -189,6 +190,7 @@ function glass(g,key,w,h,dispose){
  dispose.push(()=>{tex.dispose();geo.dispose();mat.dispose()})
 }
 export function gadget42(key){
+ if(key==='rc-car')return jettyTruck();
  const g=new T.Group(),batch=batch42(),parts=new Map(),m=new T.Object3D(),dispose=[];
  g.name=key;
  const extra=[];
@@ -253,58 +255,6 @@ export function gadget42(key){
     const t=-.79+i*.157;return [s*.031,.342+.367*Math.cos(t),.499+.367*Math.sin(t)]
    }))
   }
- }else if(key==='rc-car'){
-  // Swept race shell, flared front fenders and smoke-glass cockpit.
-  // The skin follows a continuous section from sill to hood centerline.
-  box(carbon,0,.076,0,.245,.047,.423);
-  function fairing(c,shape){
-   batch.grid(c,28,shape.length-1,(u,v,i,j)=>{
-    const [z,w,h,low]=shape[j],a=u*tau;
-    return [w*Math.sign(Math.cos(a))*Math.abs(Math.cos(a))**.63,
-      (h+low)*.5+(h-low)*.5*Math.sign(Math.sin(a))*Math.abs(Math.sin(a))**.68,z]
-   },true)
-  }
-  fairing(orange,[[.235,.001,.105,.103],[.232,.105,.129,.082],[.207,.135,.144,.082],
-   [.135,.138,.158,.092],[.076,.124,.157,.071],[-.048,.129,.152,.067],[-.135,.138,.154,.082],
-   [-.20,.13,.147,.078],[-.213,.113,.136,.079],[-.217,.001,.116,.115]]);
-  fairing(glassBlue,[[.108,.109,.15,.128],[.093,.108,.162,.135],[.026,.092,.204,.136],
-   [-.048,.092,.207,.136],[-.112,.112,.173,.136],[-.13,.104,.14,.129]]);
-  fairing(orange,[[.047,.084,.198,.195],[.024,.094,.21,.195],[-.053,.093,.214,.195],[-.081,.079,.2,.195]]);
-  box(ink,0,.104,.233,.175,.038,.009,-.03);
-  box(ink,0,.075,.225,.256,.013,.047);
-  for(let j=-4;j<=4;j++)box(metal,j*.015,.104,.239,.003,.025,.002);
-  for(const s of sides){
-   box(slate,s*.123,.092,-.002,.028,.031,.126,.025);
-   box(ice,s*.098,.123,.225,.048,.013,.016,-.12,s*.21);
-   box(sun,s*.036,.152,.16,.015,.004,.112,.115);
-   box(ink,s*.065,.19,-.168,.01,.09,.02,-.35);
-   box(orange,s*.136,.235,-.186,.008,.043,.069,.22);
-   box(orange,s*.095,.164,.038,.012,.013,.124,.56);
-   box(orange,s*.107,.168,-.066,.011,.068,.012,-.11,0,s*.196);
-   box(ink,s*.125,.171,.048,.023,.009,.018,-.08);
-   box(0xff241a,s*.085,.113,-.211,.065,.015,.01);
-   for(let i=-1;i<=1;i++)box(carbon,s*.071,.155,.126+i*.011,.03,.005,.006,.05);
-   for(const z of [-.148,.148]){
-    rod(carbon,s*.136,.069,z,.069,.07,.069,0,0,q);
-    rod(slate,s*.17,.069,z,.048,.008,.048,0,0,q);
-    rod(orange,s*.176,.069,z,.02,.006,.02,0,0,q);
-    rod(carbon,s*.175,.069,z,.041,.005,.041,0,0,q);
-    trim(brass,s*.177,.069,z,.042,.003,0,q);
-    for(let j=0;j<6;j++){
-     const a=tau*j/6;
-     box(metal,s*.179,.069+.025*Math.cos(a),z+.025*Math.sin(a),.005,.035,.006,a+.22);
-     rod(brass,s*.181,.069+.011*Math.cos(a),z+.011*Math.sin(a),.002,.005,.002,0,0,q)
-    }
-    for(let j=0;j<20;j++){
-     const r=j*tau/20;
-     // Tire lugs share a single low-cost bevel-free batch.
-     box(0x232b32,s*.136,.069+.067*Math.cos(r),z+.067*Math.sin(r),.069,.008,.012,r,.23*(j%2?1:-1))
-    }
-   }
-  }
-  box(ink,0,.226,-.19,.274,.012,.06,.19);
-  box(brass,0,.232,-.216,.269,.008,.009,.19);
-  rod(ink,.066,.226,-.102,.003,.118,.003);orb(ice,.066,.287,-.102,.007,.007,.007)
  }else if(key==='pocket-phone'||key==='slate-tablet'){
   const tablet=key==='slate-tablet',w=tablet?.25:.091,h=tablet?.172:.18;
   const gx=-w*.5+.0215,gy=.05+h*.5-.022;

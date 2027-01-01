@@ -117,6 +117,7 @@ export function sovereign29(T,scene,root,signal,{available,paused,toggle,preflig
   if(!art){art=createSovereignArt(T,scene);actors.set(a,art)}
   const p=a.position;
   art.update(dt,{active:on,x:p.x,y:p.y+.105,z:p.z,yaw:a.pivot.rotation.y,
+   pitch:a.stance29?.pitch||0,bank:a.stance29?.bank||0,
    boost:self?motion.boost:!!sample?.[1],speed:self?motion.speed:a.speed,
    trick:self?motion.trick:tricks[sample?.[2]],progress:self?motion.progress:(sample?.[3]||0)/1000});
   if(!visible)art.root.visible=false

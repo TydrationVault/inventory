@@ -47,7 +47,7 @@ export function streamFrame124(scene){
  }
 }
 export async function warmVisitor124(model,signal){
- await warmWorld(model,signal);
+ if(world)await warm(model,{...world,signal,visitor:true,limit:3400});
  if(!signal.aborted)await stage124(model,signal)
 }
 // Get a new outfit ready while the old one is still on screen. Shader programs
@@ -88,7 +88,33 @@ function shadows(root,renderer,scene,camera){
   return [...renderer.compile({traverse(fn){casts.forEach(fn)},traverseVisible(){}},camera,scene)]
  }finally{renderer.setRenderTarget(target)}
 }
-export async function warm(model,{renderer,scene,camera,signal,limit=1400}={}){
+// Concurrent nearby visitors can share the same 2K maps. Never let a
+// second cold upload pile up behind the first. Wait for the driver to
+// finish in the background, yielding to movement and input between maps.
+let uploads130=Promise.resolve();
+async function upload130(renderer,t,live){
+ const ready=()=>renderer.properties.get(t).__version===t.version;
+ if(ready())return;
+ const job=uploads130.then(async()=>{
+  if(!live()||ready()||document.hidden)return;
+  renderer.initTexture(t);
+  const gl=renderer.getContext();
+  const fence=gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  try{
+   if(fence)gl.flush();
+   // Even a fast upload yields a paint. Use a timer as well because
+   // hidden and suspended tabs can stop receiving animation callbacks.
+   await new Promise(resolve=>{
+    const id=requestAnimationFrame(()=>{clearTimeout(timer);resolve()});
+    const timer=setTimeout(()=>{cancelAnimationFrame(id);resolve()},90)
+   });
+   while(fence&&live()&&!document.hidden&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)await rest(8)
+  }finally{if(fence&&!gl.isContextLost())gl.deleteSync(fence)}
+ });
+ uploads130=job.catch(()=>{});
+ await job
+}
+export async function warm(model,{renderer,scene,camera,signal,limit=1400,visitor=false}={}){
  const root=model?.group||model;
  if(!root||!renderer||signal?.aborted||document.hidden)return;
  const end=performance.now()+limit;
@@ -106,6 +132,10 @@ export async function warm(model,{renderer,scene,camera,signal,limit=1400}={}){
   }
   for(const t of textures){
    if(!live())return;
+   if(visitor&&t.image.width*t.image.height>=1024*1024){
+    await upload130(renderer,t,live);
+    continue
+   }
    const at=performance.now();
    renderer.initTexture(t);
    if(performance.now()-at>1.5)await rest(0)

@@ -26,31 +26,3 @@ export function vaultTurns(){
   }
  }
 }
-
-// The same visitors that explore the beach can take their turn on the
-// hub circuit. At the pier neck exchange the offstage walking assignments.
-// Keep the entire outfit, ID, skinning row, voice and proportions together.
-// Never change anyone on screen, nearby, or while the telescope is up.
-export function exchangeVisitors(walkers){
- let cursor=0;
- return (g,eye,me)=>{
-  if(!me||!eye||eye.userData.telescope518)return;
-  function backstage(actor){
-   if(!actor.placed||actor.root.visible)return false;
-   const p=actor.position;
-   return Math.hypot(p.x-me.x,p.z-me.z)>12&&
-    (Math.hypot(p.x-eye.position.x,p.z-eye.position.z)>56||
-     (p.x-eye.position.x)*eye.matrixWorld.elements[8]+(p.z-eye.position.z)*eye.matrixWorld.elements[10]>2.8)
-  }
-  if(!backstage(g))return;
-  for(let i=0;i<walkers.length;i++){
-   const other=walkers[cursor++%walkers.length];
-   if(!other.route||other.route.circuit||!backstage(other))continue;
-   for(const prop of ['id','s','style','slot17','appearance671']){
-    const value=g[prop];g[prop]=other[prop];other[prop]=value
-   }
-   g.frame17=other.frame17=-1;
-   return true
-  }
- }
-}

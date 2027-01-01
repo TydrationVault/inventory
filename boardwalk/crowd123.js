@@ -46,6 +46,9 @@ async function geometry(a,sources,cell,capacity,signal){
    (mesh.userData.item34?.slot==='glasses'||mesh.parent?.name==='Head mounts'||mesh.parent?.parent?.name==='Head mounts');
   const source=g.index.array,remap=new Int32Array(attr.position.count).fill(-1),cells=new Map();
   const seams=k===1?new Map():null;
+  const leg=k===4&&attr.cut703&&!/skirt|dress/.test(mesh.name);
+  // Stored along with the baked buffers only while reducing clothing.
+  const samples=cell>.015&&(leg||k===3)?new Map():null;
   const fn=(v)=>{
    if(remap[v]!==-1)return remap[v];
    p.fromBufferAttribute(attr.position,v).applyMatrix4(bind);
@@ -65,12 +68,17 @@ async function geometry(a,sources,cell,capacity,signal){
    // and merge the armpit with a moving arm. Preserve those silhouettes
    // locally without raising the resolution of the whole figure.
    const yoke=cell>.015&&sleeveless&&(k===6||k===3)&&p.y>chest-(k===3?.066:0)&&Math.abs(p.x)<.170;
-   const space=yoke?Math.min(k===3?.026:.042,cell*spacing):stitched||cell<.015&&(k===1||head&&!glasses)?0:cell*spacing;
+   // Never quantize a shaped rise and a moving leg as one plane.
+   // Keep closer spacing only on the rear panel and the chest.
+   const rise=samples&&leg&&p.y>.685&&p.y<.935&&p.z<-.042;
+   const front=samples&&k===3&&p.y>chest-.195&&p.y<chest+.055&&p.z>.012&&Math.abs(p.x)<.172;
+   const space=rise?(far?.052:.032):front&&!yoke?Math.min(cell,.057):yoke?Math.min(k===3?.026:.042,cell*spacing):stitched||cell<.015&&(k===1||head&&!glasses)?0:cell*spacing;
    let original=v;
    if(space){
     const x=Math.round(p.x/space),y=Math.round(p.y/space),z=Math.round(p.z/space);
     let key=(x*4096+y)*4096+z+(cut&&v>=cut.end?2e11:head?1e11:0);
     if(yoke)key+=3e11;
+    else if(rise||front)key+=4e11;
     // Share one position and skin weights across a reduced cell, even
     // when separate UV islands need different vertices for their dyes.
     // Otherwise those UV borders pull apart into holes as the head turns.
@@ -84,7 +92,22 @@ async function geometry(a,sources,cell,capacity,signal){
     }
     // Retain the portrait's UV islands and finger joints across cuts.
     if(k===1&&attr.uv&&(cell<.05||p.y>1.26))key=key*64+Math.floor(attr.uv.getX(v)*7)*8+Math.floor(attr.uv.getY(v)*7);
-    const other=cells.get(key);if(other!=null)return remap[v]=other;
+    const other=cells.get(key);
+    if(other!=null){
+     // Average the patch, independent of triangle order. Retain the
+     // binding on the first layer across turnbacks and pocket seams.
+     if(samples&&(rise||front)){
+      const j=3*other;
+      n.fromBufferAttribute(attr.normal,v).transformDirection(bind);
+      if(n.x*norm[j]+n.y*norm[j+1]+n.z*norm[j+2]>.35){
+       const count=(samples.get(other)||1)+1;
+       samples.set(other,count);
+       xyz[j]+=(p.x-xyz[j])/count;xyz[j+1]+=(p.y-xyz[j+1])/count;xyz[j+2]+=(p.z-xyz[j+2])/count;
+       norm[j]+=(n.x-norm[j])/count;norm[j+1]+=(n.y-norm[j+1])/count;norm[j+2]+=(n.z-norm[j+2])/count
+      }
+     }
+     return remap[v]=other
+    }
     cells.set(key,kind.length)
    }
    const index=kind.length;
@@ -138,6 +161,7 @@ async function geometry(a,sources,cell,capacity,signal){
    }
    indices.push(u,v,w)
   }
+  if(samples)for(const id of samples.keys())n.fromArray(norm,3*id).normalize().toArray(norm,3*id)
  }
  const g=new T.BufferGeometry();
  for(const [name,arr,size] of [['position',xyz,3],['normal',norm,3],['uv',uv,2],['joint123',ids,4],['weight123',weights,4],['layer123',kind,1],['tint123',color,3]])

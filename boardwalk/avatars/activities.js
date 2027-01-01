@@ -242,10 +242,12 @@ export function activityRig(group,bones,body,base){
    const floor=floorY+.105*(1-off)+.037*Math.sin(Math.PI*off);
    const heel=tip*adrift*((1-roll)*-1.3*fallStance+roll*.66),lay=Math.max(lowBoard,tip);
    const plunge=wipe?.26*Math.sin(Math.PI*Math.min(1,fell/1.05)):0;
-   group.rotation.set(rock,0,heel);
+   if(ride?.sovereign130)group.rotation.set(ride.pitch||0,0,ride.bank||0,'YXZ');
+   else group.rotation.set(rock,0,heel,'XYZ');
    // Hang the body from its hips, whichever way it leans.
    group.position.set(.93*spill+hip*Math.sin(heel),mix(floor+hip,seat,lay)-hip*Math.cos(heel)*Math.cos(rock)-.29*spill-plunge,
     .045*(1-off)-.15*lowBoard*sit-hip*Math.cos(heel)*Math.sin(rock));
+   if(ride?.sovereign130)group.position.set(0,.105,0);
    standing173=true
   }else if(standing173){
    standing173=false;group.rotation.set(0,0,0);group.position.set(0,floorY,0);group.userData.boardBank173=0

@@ -136,6 +136,31 @@ export function actions(v,r,group){
   // Plant on the outside rail, hold a cupped palm below the water through
   // the power phase, then recover with the elbow leading above the rail.
   function paddleArm65(side,g,stroke,upright=0,balance=null){
+   if(stroke?.sovereign130&&upright>.99&&balance){
+    // Place both wrists relative to this rider's actual shoulder and arm
+    // span. Fixed world targets hit full extension, then snap into flexion
+    // as the rider leans or ducks. Keep a soft elbow throughout the turn.
+    const upper=side+'Arm',lower=side+'ForeArm',hand=side+'Hand';
+    const origin=pos(upper),elbow=pos(lower),wrist=pos(hand);
+    const span=norm(sub(elbow,origin))+norm(sub(wrist,elbow));
+    const steer=stroke.steer||0,flex=Math.abs(steer),duck=stroke.duck30||0;
+    const drift=.044*sin(surfTime*2.3+g);
+    const axis=unit([g*(g>0?.39:.63)-.16*steer+drift,
+     (g>0?-.29:-.43)+.14*steer*g+.18*duck+.055*sin(surfTime*2.7),
+     g*(g>0?.84:.68)+.09*steer]);
+    const target=plus(origin,mul(axis,span*((g>0?.922:.953)-.049*flex-.071*duck)));
+    reach(upper,lower,hand,target,[.20*g,-1,g>0?-.26:-.55]);
+    const fore=unit(sub(pos(hand),pos(lower)));
+    const aim=unit(plus(fore,[0,-.083,0]));
+    direct(hand,hand+'Middle4',aim);
+    // Thumb points forward, palm down. Rotate around the solved forearm
+    // instead of inheriting an arbitrary twist from the idle animation.
+    const j=r.i[hand]*16,thumb=[W[j+8],W[j+9],W[j+10]];
+    const a=cross(aim,thumb),b=cross(aim,[-g*aim[2],.27,g*aim[0]]);
+    rot(hand,aim,Math.atan2(dot(aim,cross(a,b)),dot(a,b)));
+    v.fingers[g===-1?0:1]=.13;
+    return
+   }
    const sit=group.userData.straddle651||0;
    const pull=(stroke?.effort65||0)*(1-sit);
    const t=((stroke?.stroke65||0)+(g>0?.5:0))%1;
@@ -221,6 +246,14 @@ export function actions(v,r,group){
    const floor=v.deckFloor651;
    const y=(.105+.24*scale)*(1-plant)+(floor+sole*scale)*plant;
    const z=.045+scale*(-.881*(1-plant)+(front?.30:-.34)*plant);
+   // The Sovereign's whole mount is already in the deck frame. Solving
+   // again against world up would raise one foot through every bank.
+   if(group.userData.ride518?.sovereign130){
+    const reachZ=(front?.30:-.28)*Math.min(1,scale);
+    reach(side+'UpLeg',side+'Leg',side+'Foot',[x/group.scale.x,sole+(front?.003:.008),reachZ/scale],[-.84,.05,front?.57:.18]);
+    direct(side+'Foot',side+'ToeBase',[-.8,-flat23*(front?.98:.80),front?.56:.06]);
+    return
+   }
    const ankle=local(x,(y-group.position.y)/scale,(z-group.position.z)/scale);
    const bend=front?.73-1.57*smooth((u-.23)/.65):-.84;
    reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,local(bend,.31*(1-u)+.05,front?.42+.15*smooth((u-.1)/.35):-.23+.41*u));

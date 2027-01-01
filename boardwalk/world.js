@@ -20,7 +20,7 @@ import { atvPad,atvCommand,atvPrompt,atvKey } from './atv-input655.js';
 export { bindAtv655,atvHint655 } from './atv-input655.js';
 import {stroke65,waterHeight,roomTime518} from './waves518.js';
 import {pierY,rampHeight} from './promenade-layout.js';
-import {belowPier30} from './sovereign-motion29.js';
+import {belowPier30,trimSovereign130} from './sovereign-motion29.js';
 import {shoreDepth,shoreSpeed,swimDepth} from './shore-depth20.js';
 import {camera123,holdVisitors124,visitorWork124} from './visitor-model123.js';
 import * as harborUI18 from './harbor-ui18.js';
@@ -1369,10 +1369,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     data.dive517=approach(data.dive517||0,target,1-Math.exp(-dt*11))
    }
   }
-  // Share the standing surf IK only. No rental gear, session clock or waves.
+  // The hover deck and rider use the same gradient on both clients.
   const rig29=a.model?.group?.userData;
   if(rig29&&on29){
-   const stance=a.stance29??={mode:1,stance:1};
+   const stance=a.stance29??={mode:1,stance:1,sovereign130:true,pitch:0,bank:0};
+   trimSovereign130(stance,p,a.pivot.rotation.y,dt,a.air.flying);
    stance.speed=self?board.speed:a.speed;
    stance.steer=clamp(delta(a.face,t.yaw),-.8,.8);
    stance.lean=stance.steer*.4;

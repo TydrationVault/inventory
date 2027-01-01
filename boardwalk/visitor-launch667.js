@@ -17,19 +17,40 @@ export function landing(x,z){
  if(ground)return {x,y:ground[0],z};
  if(z>=60.18&&!land.surface(x,z)&&swimLane24(x,z))return {x,y:tide,z,swim:true}
 }
+// Use the same floor selector that the pedestrian will use after standing
+// up. Passing the last feet height here permits some rail, underpass and
+// raised prop transitions that a normal walker cannot traverse in reverse.
+export function corridor130(from,to){
+ let y=from.y;
+ const dx=to.x-from.x,dz=to.z-from.z;
+ const steps=Math.ceil(Math.hypot(dx,dz)/.045);
+ for(let i=1;i<=steps;i++){
+  const floor=land.valid(from.x+dx*i/steps,from.z+dz*i/steps);
+  if(!floor||Math.abs(floor[0]-y)>.24)return false;
+  y=floor[0]
+ }
+ return Math.abs(y-to.y)<.25
+}
 export function findLaunch(from,yaw){
- // Preserve the big launch but give the walker a continuous path back to
- // its routine. Never strand it in the ocean or on a disconnected rooftop.
  let best,range=0;
  for(const offset of [0,.5,-.5,1,-1,1.6,-1.6,Math.PI]){
   const dx=Math.sin(yaw+offset),dz=Math.cos(yaw+offset);
-  let y=from.y;
-  for(let i=1;i<=210;i++){
-   const d=i*.2,x=from.x+d*dx,z=from.z+d*dz;
-   const ground=land.valid(x,z,y);
-   if(!ground||Math.abs(ground[0]-y)>.24||Math.abs(ground[0]-from.y)>3.95)break;
-   y=ground[0];
-   if(d>range&&d>=.4){best={x,y,z};range=d}
+  let y=from.y,reach=0;
+  for(let i=1;i<=280;i++){
+   const d=i*.15,x=from.x+d*dx,z=from.z+d*dz;
+   const ground=land.valid(x,z);
+   if(!ground||z< -17.33&&from.z>=-17.33||Math.abs(ground[0]-y)>.24||Math.abs(ground[0]-from.y)>3.95)break;
+   y=ground[0];reach=d
+  }
+  // Leave enough extra space to lie down and turn before a wall or edge.
+  for(let d=reach-.9;d>range&&d>=.6;d-=.3){
+   const x=from.x+d*dx,z=from.z+d*dz,ground=land.valid(x,z);
+   if(!ground)continue;
+   const clear=(u,v)=>Math.abs((land.valid(x+u,z+v)?.[0]??Infinity)-ground[0])<=.24;
+   if(!clear(.32,0)||!clear(-.32,0)||!clear(0,.32)||!clear(0,-.32))continue;
+   const spot={x,y:ground[0],z};
+   if(!corridor130(spot,from))continue;
+   best=spot;range=d;break
   }
   if(range>=8)return best
  }

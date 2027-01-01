@@ -87,6 +87,7 @@ const vertex737=`
  uniform float reach737;
  #endif
  uniform vec3 edge737[17], seam737[17], across737, rear737;
+ uniform vec3 wind130;
  uniform float floor737, clock, spread, flying, fold, rush, extent737;
  varying vec2 st;
  varying float shade;
@@ -100,20 +101,37 @@ const vertex737=`
   float len=mix(1.07-.13*w*w-.018*cos(8.*x),.146-.041*w*w,collar)*extent737;
   float d=len*v,fall=smoothstep(.014,.41,d);
   float billow=rush*fall*(1.-collar);
-  float trail=.082+.36*spread+.56*flying+.28*fold+.046*sin(a)*v;
+  // The hem lags the yoke. Two out-of-phase travelling bends lift
+  // different portions of the fabric as each stride feeds air under it.
+  float flow=wind130.x*(1.-collar);
+  float bend=clock*7.65-8.15*v+.92*x+.44*sin(clock*2.7+x);
+  float roll=sin(bend)+.34*sin(1.83*bend+2.72*x);
+  float trail=.082+.29*spread+.53*flying+.28*fold+.046*sin(a)*v;
+
   trail+=billow*(.45+.067*sin(12.*clock-7.*v));
+  // Integrate the fabric tangent along the drop. The samples share
+  // an arc length, so a crest can pass through without folding the end
+  // over itself or stretching the embroidery.
+  vec3 at=v*vec3(.112702,.5,.887298);
+  vec3 phase=vec3(bend+8.15*v)-8.15*at;
+  vec3 angle=trail+flow*(.368+.52*smoothstep(vec3(0.),vec3(.63),at)
+    +.287*sin(phase)+.084*sin(1.83*phase+2.72*x)+.04*x*x)+.11*wind130.z*at;
+  angle=clamp(angle,vec3(.016),vec3(1.64));
+  const vec3 weights=vec3(.277778,.444444,.277778);
   float grow=.145*smoothstep(0.,.84,d)+d*(.038*spread+.217*flying+.13*billow);
   float ripple=(.009+.009*flying)*f+.019*sin(a)*v;
   ripple+=billow*.032*sin(7.*x+11.*clock-6.*v);
+  ripple+=flow*(.017*f+.023*v*roll);
   float under=dot(seam-edge,rear737);
   float drape=max(-.008,under)*smoothstep(0.,.115,d);
   float clearance=floor737-dot(edge,rear737);
   float settling=1.-smoothstep(.85,1.18,edge737[8].y);
   drape=mix(drape,max(drape,clearance),smoothstep(mix(.058,-.012,settling),mix(.318,.145,settling),d));
-  float depth=.004+.021*smoothstep(.0,.042,d)+d*sin(trail)+drape-fall*ripple;
+  float depth=.004+.021*smoothstep(.0,.042,d)+d*dot(weights,sin(angle))+drape-fall*ripple;
   depth+=collar*(.002+.006*v);
   vec3 q=edge+rear737*depth+across737*(x*grow+.021*v*v*sin(a*.64)*fall);
-  q.y-=d*cos(trail);
+  q.y-=d*dot(weights,cos(angle));
+  float free130=v*fall*(1.-collar);
   #ifdef PACK737
   // Tuck the yoke under the moving pack, drawing the two sides inward
   // between its waist anchors. Release the train from the padded lower
@@ -142,7 +160,8 @@ const vertex737=`
   float clear=smoothstep(.13,.40,heel)*(1.-settling);
   sweep=max(sweep,1.51*clear);
   sweep=min(1.52,sweep)+.046*sprint-(.18+.55*sprint)*loose*loose;
-  sweep+=.023*sin(a);
+  free130=smoothstep(.0,.51,loose)*(1.-collar);
+  sweep+=.023*sin(a)+flow*free130*(.108*roll-.074);
   sweep=mix(sweep,.146,settling);
   float fan=smoothstep(0.,.49,loose);
   float edgeWidth=dot(edge-edge737[8],across737)+x*grow;
@@ -156,6 +175,8 @@ const vertex737=`
   float hip=max(0.,floor737+.037-dot(q,rear737))*(1.-settling);
   q+=rear737*hip*slack;
   #endif
+  q+=across737*free130*free130*(wind130.y+.042*flow*sin(bend*.61));
+  q.y+=flow*free130*(.011*sin(1.36*bend+3.1*x)+.018*x*roll);
   // At ground level the hem falls into soft folds behind the seated body.
   float rest=.012+.005*sin(17.*x)+.005*cos(10.*x);
   float grounded=max(0.,rest-q.y);
@@ -163,6 +184,7 @@ const vertex737=`
   q.y=max(rest+.009*sin(grounded*26.)*smoothstep(0.,.08,grounded),q.y);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
   shade=.915+.089*f+.021*cos(20.*x+v*2.);
+  shade+=free130*flow*(.072*cos(bend)+.034*cos(2.*bend+3.*x));
   st=uv;
  }`;
 export function fitCape737({man,group,body,name,far,dye,pack,cut}){
@@ -221,7 +243,7 @@ export function fitCape737({man,group,body,name,far,dye,pack,cut}){
   }
  })():null;
  const assign=()=>Object.assign(u,{
-  edge737:{value:points.slice(0,17).map(t=>t.p)},seam737:{value:points.slice(17,34).map(t=>t.p)},
+  wind130:{value:V()},edge737:{value:points.slice(0,17).map(t=>t.p)},seam737:{value:points.slice(17,34).map(t=>t.p)},
   across737:{value:V()},rear737:{value:V()},floor737:{value:0},extent737:{value:female?.938:1},
   badge737:{value:points.slice(40,anchors.length).map(t=>t.p)}
  });
@@ -259,9 +281,10 @@ export function fitCape737({man,group,body,name,far,dye,pack,cut}){
  Object.assign(mat.uniforms,u)
  }
  group.add(holder);
- let version=-1,flare=0;
+ let version=-1,flare=0,yaw130;
+ const travel=V();
  function update(step,air,low,hidden){
-  if(hidden){move(null);return}
+  if(hidden){move(null);yaw130=undefined;u.wind130.value.set(0,0,0);return}
   if(shape&&shape.version!==version){
    for(const t of points)for(const l of t.links)shape.map(l.q.copy(l.rest));
    version=shape.version
@@ -298,6 +321,14 @@ export function fitCape737({man,group,body,name,far,dye,pack,cut}){
   const smooth=T.MathUtils.smoothstep,target=group.userData.tidalDoll?0:(air?.tidalFlare||0);
   flare+=(target-flare)*(1-Math.exp(-step.dt*(target>flare?29:16)));
   const lift=air?.flying?smooth(Math.min(air.age/.145,air.lift/.38)||0,0,1):0;
+  const wind=u.wind130.value,dt=Math.min(.1,Math.max(.001,step.dt||0));
+  travel.copy(n).transformDirection(group.matrixWorld);
+  const yaw=Math.atan2(travel.x,travel.z),turn=yaw130==null?0:Math.sin(yaw-yaw130)/dt;
+  yaw130=yaw;
+  const flow=Math.max(smooth(step.speed,1.43,5.28),lift*.52,flare*.5)*(1-settling);
+  wind.x+=(flow-wind.x)*(1-Math.exp(-dt*(flow>wind.x?7.5:3.85)));
+  wind.y+=(-.032*T.MathUtils.clamp(turn,-5,5)*wind.x-wind.y)*(1-Math.exp(-dt*6));
+  wind.z+=(wind.x-flow-wind.z)*(1-Math.exp(-dt*8));
   move(identity,step.time,smooth(step.speed,0,1.9),smooth(step.speed,1.9,5.31),lift,low||0,false,name,flare)
  }
  function dispose(){
