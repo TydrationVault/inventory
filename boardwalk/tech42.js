@@ -1,3 +1,4 @@
+import {techMarket134} from './tech-market134.js';
 import {rampLift} from './sovereign-motion29.js';
 import {surface as ground131} from './land.js?v=2612271115';
 import * as T from './three.js';
@@ -8,7 +9,7 @@ import {tricks133,turbo133,ink133,nextInk133,inkAt133,tintBeam133,spin133,airLef
 import {gadget42} from './tech-art42.js';
 import {peerTech722,placeHand722,gadgetFX722,span722} from './peer-tech722.js';
 import {techItems42,techItem42,techIcon42} from './tech-items42.js';
-import {nearTech42,techFixtures42,tech42 as shop130} from './tech-layout42.js';
+import {nearTech42,tech42 as shop130} from './tech-layout42.js';
 
 function el(t,c='',label){
  const n=document.createElement(t);n.className=c;if(label!=null)n.textContent=label;return n
@@ -21,7 +22,7 @@ const board='tydal-sovereign',rc='rc-car',bike='volt-bike',sub='sea-scooter';
 const now=()=>performance.now()/1000;
 // Tech ownership, controls and gameplay stay local to this authenticated
 // visit. Peers get cosmetic state. The room decides all blade contacts.
-export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,openWin,notice,valid,fraction,water,blocked,paused,stop,emit722}){
+export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,openWin,notice,valid,fraction,water,blocked,paused,stop,emit722,onFault}){
  const target=new T.Vector3(),origin=new T.Vector3(),localFX=gadgetFX722(scene);
  const peers=peerTech722({scene,player,signal,audio});
  const hint=button('browse42','',ask),hud=el('div','hand42'),use=button('fire42','',e=>{
@@ -43,8 +44,8 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  use.append(glyph,title,keyHint,bar);hud.append(pedals130,use,hop130,trick,extra,stowBtn);hint.hidden=hud.hidden=true;root.append(hint,hud);
  const storage='bw.tech42.orders.'+meId;
  const active=()=>!signal.aborted&&typeof BWK!=='undefined'&&BWK._?.S?.id===meId;
- let warmed130=false,loaded128=false,item,held,vehicle,car,rig,expires=0,started=0,readyAt=0,roll=0,wnd,busy=false,recovering=false,restoreAt=now()+2;
- const inventory=new Set(),cooling=new Map(),state={kind:'',use:0,swing:0},chassis={steer:0,crank:0};
+ let warmed130=false,loaded128=false,item,held,vehicle,car,rig,expires=0,started=0,readyAt=0,roll=0,recovering=false,restoreAt=now()+2;
+ const inventory=new Set(),cooling=new Map(),state={kind:'',use:0,swing:0},chassis={steer:0,crank:0,portable134:true,speed:0,air:false,wheelie134:0};
  const getKey=()=>item?.key;
  function sync(rows){
   if(!active()||!Array.isArray(rows))return;
@@ -54,7 +55,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   loaded128=true;
   if(root.closest('#bw')?.hasAttribute('data-items128'))window.dispatchEvent(new Event('bw:gear128'))
  }
- let motorOn722=false,motorCue722=0;
+ let fxFault134=false,motorOn722=false,motorCue722=0;
  let pointer=null,padHeld=false,fan=0,power=0,heldByKey=false;
  let firedAt133=-1e6,hold133=null,wheel133=null,trickAt133=0,turbo=0,swirl133=0,shutter133=null,tilt133=0,lift133=0,far133=0,spot133=null;
  const beams133=[];
@@ -78,6 +79,12 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  // Steering input still takes precedence, and swim collision remains authoritative.
  function towing(){return !!(item?.key===sub&&power>.025&&water()&&canUse())}
  function begin(e){
+  // A second finger on the screen has no synthetic click on iOS.
+  // Use the actual pointer while the other thumb continues steering.
+  if(e.pointerType==='touch'&&e.button===0&&(car||item?.key===bike)&&canUse()){
+   e.preventDefault();e.stopPropagation();firedAt133=performance.now();
+   activate('touch');return
+  }
   if(e.button===0&&item&&item.key!==sub&&tricks133[item.key]?.hold&&canUse()){
    // First press acts at once. tick() repeats it after each recovery.
    hold133=e.pointerId;firedAt133=performance.now();activate();return
@@ -93,9 +100,33 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  }
  trick.addEventListener('pointerdown',e=>{
   if(e.button!==0||!tricks133[item?.key]?.held||!canUse())return;
-  e.preventDefault();wheel133=e.pointerId
+  e.preventDefault();wheel133=e.pointerId;
+  try{trick.setPointerCapture(e.pointerId)}catch{}
  },{signal});
  trick.addEventListener('contextmenu',e=>e.preventDefault(),{signal});
+ trick.style.touchAction='none';
+ // Holding the movement stick makes a second thumb non-primary. Those
+ // touches do not generate click. Let ordinary taps use the normal path.
+ for(const [button,run] of [[extra,extra133],[stowBtn,pack]]){
+  button.style.touchAction='none';
+  button.addEventListener('pointerup',e=>{
+   if(item?.key!==bike||e.pointerType!=='touch'||e.isPrimary||!canUse())return;
+   const box=button.getBoundingClientRect();
+   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)return;
+   e.preventDefault();e.stopPropagation();run()
+  },{signal})
+ }
+ // A focused hold button should also respond to Space or Enter.
+ trick.addEventListener('keydown',e=>{
+  if(item?.key!==bike||!['Space','Enter'].includes(e.code)||!canUse())return;
+  e.preventDefault();e.stopPropagation();if(!e.repeat)focused134=true
+ },{signal});
+ const unhold134=()=>{focused134=false};
+ trick.addEventListener('keyup',unhold134,{signal});
+ trick.addEventListener('blur',unhold134,{signal});
+ window.addEventListener('blur',unhold134,{signal});
+ document.addEventListener('visibilitychange',()=>{unhold134();keyTrick133=padTrick133=false},{signal});
+ use.style.touchAction='none';
  use.addEventListener('pointerdown',begin,{signal});
  for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,end,{capture:true,signal});
  for(const type of ['blur','pagehide'])window.addEventListener(type,release,{signal});
@@ -109,6 +140,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  }
  function receipt(key,id,paid){
   const row=techItem42(key);if(!active()||!row||!globalThis.bwReceipts19)return false;
+  if(market134.collect(key,id))return true;
   globalThis.bwReceipts19.record({id:'bw_purchase:'+id,total:paid,detail:money(paid)+' · Backpack → Gear & Outfits',rows:[{name:row.name,art:key,qty:1}]});
   remember(key,null);return true
  }
@@ -116,10 +148,10 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   recovering=true;restoreAt=now()+25;
   try{
    for(const [key,order] of Object.entries(read())){
-    if(!active()||busy||paused()||blocked())break;
+    if(!active()||market134.busy||paused()||blocked())break;
     if(!techItem42(key)||Date.now()-order.at>48*3600000){remember(key,null);continue}
     const res=await BWBag.rpc('bw_tech_receipt42',{p_key:key,p_req:order.id});
-    if(!active()||busy||paused()||blocked()||read()[key]?.id!==order.id)break;
+    if(!active()||market134.busy||paused()||blocked()||read()[key]?.id!==order.id)break;
     if(res.order){
      const data=await BWBag.state();
      if(!active()||paused()||blocked())break;
@@ -131,81 +163,12 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   }catch{}finally{recovering=false}
  }
  const viewed=()=>techItem42(cam?.userData.techFocus691);
+ const market134=techMarket134({active,openWin,equip,getKey,notice,remember,read,
+  inside:()=>Math.abs(m.y)<=.8&&nearTech42(m.x,m.z)});
  function ask(){
   const at=nearTech42(m.x,m.z);
-  if(!at||wnd||paused()||blocked()||Math.abs(m.y)>.8||car)return false;
-  const body=el('div','shopTech42'),tabs=el('nav'),balance=el('b'),grid=el('div','catalog42'),status=el('div','status42');
-  // Use the same product as the View prompt, or the nearest stand in
-  // this fixture when the player is between targets.
-  const shelf=techFixtures42.find(t=>t.x===at.x&&t.z===at.z);
-  const keys=shelf?.keys;
-  const focus=viewed()||techItem42(keys?.[m.z<at.z?keys.length-1:0]);
-  const stock=techItems42.slice(),start=stock.indexOf(focus);
-  if(start>0)stock.push(...stock.splice(0,start));
-  let section='All',scroll=0,owned=new Set(),fresh=false,serial=0;
-  const w=openWin({title:'Tyde Tech',cls:'techWin42',node:body,onClose:()=>{if(wnd===w)wnd=null}});
-  if(!w)return false;wnd=w;
-  const live=()=>active()&&wnd===w;
-  status.role='status';balance.textContent='Checking balance…';body.append(balance,tabs,status,grid);
-  const img=row=>{const p=el('img');p.decoding='async';p.dataset.key=row.key;p.src=techIcon42(row.key);p.alt=row.name;return p};
-  function paint(){
-   tabs.hidden=false;tabs.replaceChildren();grid.className='catalog42';grid.replaceChildren();
-   for(const key of ['All','Play','Devices','Rides']){
-    const b=button('',key,()=>{section=key;paint();tabs.querySelector('[aria-pressed=true]')?.focus()});
-    b.setAttribute('aria-pressed',String(section===key));tabs.append(b)
-   }
-   for(const row of section==='All'?stock:techItems42){
-    if(section!=='All'&&row.section!==section)continue;
-    const b=button('listing42','',()=>detail(row));b.dataset.sku=row.key;
-    b.append(img(row),el('strong','',row.name),el('small','',owned.has(row.key)?'✓ Owned':money(row.tickets)));grid.append(b)
-   }
-  }
-  function detail(row){
-   const {key,name,tickets}=row,have=owned.has(key),using=item?.key===key;
-   const panel=body.closest('.bw-scroll');
-   if(grid.classList.contains('catalog42'))scroll=panel?.scrollTop||0;
-   const back=button('','‹ '+section,()=>{
-    paint();grid.querySelector('[data-sku="'+key+'"]')?.focus({preventScroll:true});
-    if(panel)panel.scrollTop=scroll
-   });
-   back.dataset.return148="";
-   const order=button('buy42',have?(using?'Pack away':key===board?'Ride now':'Equip now'):'Buy for '+money(tickets),async()=>{
-    if(!live()||busy||!fresh)return;
-    if(have){w.close();equip(key);return}
-    if(!order.dataset.confirm){order.dataset.confirm='1';order.textContent='Confirm · '+money(tickets);return}
-    busy=true;back.disabled=order.disabled=true;order.textContent='Checking purchase…';
-    const req=read()[key]?.id||crypto.randomUUID();remember(key,{id:req,at:Date.now()});
-    try{
-     await BWBag.rpc('bw_purchase',{p_key:key,p_req:req,p_currency:'tickets',p_packs:1,p_cost:tickets});
-     if(live())w.close()
-    }catch(e){
-     if(!['network','server','signin'].includes(e.why))remember(key,null);
-     if(live()){status.textContent=e.message;back.disabled=order.disabled=false;order.textContent='Retry · '+money(tickets);delete order.dataset.confirm}
-    }finally{busy=false}
-   });
-   order.disabled=!fresh||busy;
-   const copy=el('div');copy.append(back,el('h3','',name),el('p','',row.description),order);
-   if([bike,rc,board].includes(key))copy.append(el('p','','Equip outside from Backpack → Gear & Outfits.'));
-   if(have)copy.append(button('','Backpack → Gear & Outfits',()=>{w.close();BWBag.open({tab:'Gear'})}));
-   tabs.hidden=true;grid.className='detail42';grid.replaceChildren(img(row),copy);back.focus()
-  }
-  async function load(){
-   const i=++serial;
-   try{
-    const data=await BWBag.state();if(!live()||i!==serial)return;
-    balance.textContent=money(data.tickets);owned=new Set(data.items.filter(x=>x.qty>0).map(x=>x.key));
-    fresh=true;status.textContent='';
-    if(grid.className==='catalog42'){
-     for(const b of grid.children)if(owned.has(b.dataset.sku))b.lastChild.textContent='✓ Owned'
-    }else detail(techItem42(grid.querySelector('img').dataset.key))
-   }catch(e){if(live())status.replaceChildren(el('p','',e.message),button('','Check balance',load))}
-  }
-  paint();
-  if(focus){
-   grid.firstElementChild.dataset.primary654='';
-   grid.firstElementChild.focus({preventScroll:true})
-  }
-  load();return true
+  if(!at||paused()||blocked()||Math.abs(m.y)>.8||car)return false;
+  return market134.open(at.section,viewed())
  }
  // Only the backpack's authenticated snapshot or a confirmed order may equip.
  const canUse=()=>!paused()&&!blocked()&&!town.dogs?.throwing&&!town.dogs?.tugging&&!town.dogs?.aiming22;
@@ -215,15 +178,62 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(rig.userData.cycle682===chassis)delete rig.userData.cycle682;
   rig=null
  }
- function pack(message){
-  level133();
+ // A packed Volt ceases to be equipment immediately. Keep its already
+ // rendered frame under the rider only until the hands let go. Never
+ // keep an inventory entry, an input binding or a second active ride.
+ let parked134=null;
+ // Three registers GPU-buffer cleanup on each rendered geometry. Drop those
+ // handles while the old context is lost. CPU attributes remain available
+ // to upload on restore, and packing later cannot delete stale handles.
+ canvas.addEventListener('webglcontextlost',()=>{
+  const geometry=new Set();
+  for(const prop of [held,vehicle,parked134?.bike])prop?.traverse(obj=>{
+   if(obj.geometry?.isBufferGeometry)geometry.add(obj.geometry)
+  });
+  for(const g of geometry)clean134(()=>g.dispose())
+ },{signal});
+ function clearParked134(){
+  if(parked134){
+   const {bike}=parked134;parked134=null;
+   clean134(()=>{bike.removeFromParent();bike.dispose42()})
+  }
+ }
+ function releaseBike134(dt){
+  const held=parked134;if(!held)return;
+  const group=player.model?.group;
+  if(group!==held.group||group.userData.mounting!=='off'||blocked()||water()||
+     (held.age+=dt)>.235){clearParked134();return}
+  const frame=held.bike;
+  frame.position.copy(player.position);
+  frame.rotation.set(0,Math.PI-player.face,0);
+  if(held.lift){
+   // Match the lowering body and keep the tyre tangent to the ground.
+   lean133.setFromAxisAngle(side133,-held.lift*(1-T.MathUtils.smoothstep(held.age-dt,0,.48)));
+   frame.position.add(origin.copy(axle133).applyQuaternion(lean133).sub(axle133).negate().applyQuaternion(frame.quaternion));
+   frame.quaternion.multiply(lean133)
+  }
+ }
+ function clean134(fn){
+  try{fn()}catch(error){onFault?.('mission',error,'tech_cleanup')}
+ }
+ function pack(message,interrupted=false){
+  audio.motor134?.(null);
+  clean134(level133);
+  clearParked134();
+  if(!interrupted&&item?.key===bike&&vehicle&&rig&&!signal.aborted&&!blocked()&&!water()&&!rig.userData.mounting){
+   parked134={bike:vehicle,group:rig,lift:tilt133,age:0};vehicle=null
+  }
   if(!item)return false;
   const drove=!!car||item.key===bike;
+  focused134=false;cadence134=liftRate134=chassis.wheelie134=0;rolling133=-9;
   send722({key:item.key,op:'pack'});light722=null;previous722='';
-  release();motorOn722=false;fan=power=0;clearRig();
-  turbo=swirl133=tilt133=far133=trickAt133=0;shutter133=null;keyTrick133=padTrick133=false;chain.clear();held?.dispose42();vehicle?.dispose42();held=vehicle=car=item=null;
-  for(const mat of beams133.splice(0))mat.dispose();
-  expires=started=readyAt=0;state.kind='';hud.hidden=true;localFX.resetFx();town.dogs?.laser42?.(null);
+  touchThrust134=0;release();motorOn722=false;fan=power=0;clean134(clearRig);
+  turbo=swirl133=tilt133=far133=trickAt133=0;shutter133=null;keyTrick133=padTrick133=false;
+  const old=[held,vehicle];held=vehicle=car=item=null;
+  clean134(()=>chain.clear());
+  for(const prop of old)if(prop)clean134(()=>{prop.removeFromParent();prop.dispose42()});
+  for(const mat of beams133.splice(0))clean134(()=>mat.dispose());
+  expires=started=readyAt=0;state.kind='';hud.hidden=true;clean134(()=>localFX.resetFx());clean134(()=>town.dogs?.laser42?.(null));
   if(drove)stop();
   if(message)notice(message);return true
  }
@@ -256,6 +266,14 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   send722(snapshot722())
  }
  function equip(key){
+  try{return equipOwned134(key)}
+  catch(error){
+   onFault?.('mission',error,'tech_equip');
+   pack(null,true);
+   notice('Couldn’t load this item. Try again from Items.')
+  }
+ }
+ function equipOwned134(key){
   if(!active())return;
   const next=techItem42(key);if(!next)return;
   if(key===board){BWBag.ride29();return}
@@ -270,7 +288,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(key===bike&&m.z< -27.33||(key===bike||key===rc)&&player.air?.flying)return notice('Stand on solid ground to use this.');
   const start=key===rc&&launch131();
   if(key===rc&&!start)return notice('Move to a clear stretch of ground first.');
-  pack();item=next;readyAt=cooling.get(key)||0;state.kind=key;state.swing=state.use=0;
+  pack();clearParked134();fxFault134=false;item=next;readyAt=cooling.get(key)||0;state.kind=key;state.swing=state.use=0;
   if(key===rc||key===bike){stop();vehicle=gadget42(key);scene.add(vehicle);roll=chassis.crank=0}
   if(key===rc){
    const {x,y,z,heading}=start;
@@ -324,6 +342,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(stowBtn.textContent!==packLabel)stowBtn.textContent=packLabel;
   hud.hidden=!canUse()
  }
+ let touchThrust134=0;
  function activate(source){
   if(!item||!canUse())return false;
   const t=now(),key=item.key;
@@ -331,6 +350,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(t<readyAt)return true;
   readyAt=t+item.cool;cooling.set(key,readyAt);started=t;
   expires=t+span722(key);
+  if(car)touchThrust134=source==='touch'?expires:0;
   use722(key);
   if(key==='bubble-jet')localFX.spray(held);
   if(key==='pocket-phone')shutter133={at:t+.62,selfie:true};
@@ -362,7 +382,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  function extra133(){
   if(!item||!canUse()||!tricks133[item.key]?.extra)return false;
   const t=now();if(t<extraAt133)return true;
-  extraAt133=t+.45;audio.launch674?.(item.key===rc?'dunk-honk':'dunk-ping',car||m,true);
+  extraAt133=t+.45;audio.launch674?.(item.key===rc?'jetty-horn134':'dunk-ping',car||m,true);
   return true
  }
  let extraAt133=0;
@@ -418,9 +438,15 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(!pad)padTrick133=false;
   // A kerb or one slow frame must not drop the front wheel.
   if(player.speed>3.2)rolling133=now();
-  const on=(wheel133!==null||pad||keyTrick133)&&canUse()&&now()-rolling133<.45&&!player.air?.flying;
-  tilt133+=((on?.46:0)-tilt133)*(1-Math.exp(-dt*(on?7:10)));
-  if(!on&&tilt133<.003)tilt133=0;
+  const on=(wheel133!==null||pad||keyTrick133||focused134)&&canUse()&&now()-rolling133<.45&&!player.air?.flying&&!rig.userData.mounting;
+  // Analytic critically damped response. A change of input during lift or
+  // landing retains angular velocity even at a low frame rate.
+  const target=on?Math.PI/3:0,omega=on?10:13,error=tilt133-target;
+  const decay=Math.exp(-omega*dt),velocity=liftRate134+omega*error;
+  tilt133=target+(error+velocity*dt)*decay;
+  liftRate134=(liftRate134-omega*velocity*dt)*decay;
+  if(!on&&tilt133<.001&&Math.abs(liftRate134)<.015)tilt133=liftRate134=0;
+  chassis.wheelie134=tilt133;
   if(tilt133>.2&&on)far133+=player.speed*dt;
   else if(!on&&far133){if(far133>=5)chain.distance('wheelie','Wheelie',Math.round(far133));far133=0}
   if(!tilt133)return;
@@ -434,7 +460,8 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   vehicle.position.add(shift);vehicle.quaternion.multiply(lean133);
   body.updateMatrixWorld(true)
  }
- const lean133=new T.Quaternion(),side133=new T.Vector3(1,0,0),axle133=new T.Vector3(0,0,-.54);
+ const lean133=new T.Quaternion(),side133=new T.Vector3(1,0,0),axle133=new T.Vector3(0,.342,-.543);
+ let cadence134=0,liftRate134=0,focused134=false;
  function level133(){
   if(!spot133)return;
   spot133.body.position.copy(spot133.p);spot133.body.quaternion.copy(spot133.q);spot133=null
@@ -475,7 +502,11 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(!pad&&BWPad.mode()==='keyboard'){
    gas=+!!gas;brake=+!!brake;x=Math.sign(x)
   }
-  const reason=jettyStep130(c,dt,gas,brake,x,expires>now(),yaw,m,valid,water,rampLift,ground131);
+  const t=now(),boost=expires>t;
+  if(brake||pad||c.speed<-.08)touchThrust134=0;
+  if(boost&&touchThrust134>t)gas=1;
+  audio.motor134?.(rc,c.speed,gas,boost,c.air>0);
+  const reason=jettyStep130(c,dt,gas,brake,x,boost,yaw,m,valid,water,rampLift,ground131);
   if(reason)return recover131();
   flying133(c,dt);
   vehicle.position.set(c.x,c.y+.002+c.air,c.z);vehicle.rotation.set(0,Math.PI-c.heading,0);
@@ -494,7 +525,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   }
  }
  function use722(key){
-  audio.launch674?.(key,m,true);
+  try{audio.launch674?.(key,m,true)}catch(error){onFault?.('mission',error,'tech_sound')}
   n722=n722%0x3fffffff+1;due722=0;
   send722({key,op:'use',n:n722})
  }
@@ -545,7 +576,11 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
    if(f&&!f[2]&&Math.abs(f[0]-m.y)<.86){target.y=f[0]+.025;light722=target}
    town.dogs?.laser42?.(light722)
   }else if(light722){light722=null;town.dogs?.laser42?.(null)}
-  localFX.effects(dt,key,held,on,key===sub&&water()?power:0,light722);
+  if(!fxFault134)try{localFX.effects(dt,key,held,on,key===sub&&water()?power:0,light722)}
+  catch(error){
+   // Particles are cosmetic. Keep the scooter, its input and swimming live.
+   fxFault134=true;onFault?.('mission',error,'tech_fx');clean134(()=>localFX.resetFx())
+  }
   aim722(key,t,on)
  }
  function prepare(){
@@ -555,12 +590,16 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(group!==rig)clearRig();
   if(!item||!group)return;
   rig=group;const t=now();
-  if(item.key===bike){rig.userData.cycle682=chassis;return}
+  if(item.key===bike){
+   chassis.speed=Math.abs(player.speed||0);chassis.air=!!player.air?.flying;
+   rig.userData.cycle682=chassis;return
+  }
   state.use=item.key===sub?power:Math.max(0,Math.min(1,(expires-t)*7,(t-started)*8));
   state.swing=t<expires?(t-started)/(expires-started):0;rig.userData.tech42=state
  }
  function pose(dt,yaw,pitch){
   peers.pose722(player,dt);
+  if(parked134)releaseBike134(dt);
   if(!item||!rig||!player.model?.hand25)return;
   if(item.key===bike){
    // The leg solver already used this crank angle. Draw the same
@@ -568,7 +607,12 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
    roll+=player.speed*dt/.342;
    vehicle.position.copy(player.position);vehicle.rotation.set(0,Math.PI-player.face,0);
    vehicle.animate42({x:0,y:0,z:0,yaw:Math.PI,roll,crank:chassis.crank},false,rig.userData.stature716);
-   chassis.crank=roll*.46;wheelie133(dt);return
+   // Electric assist decouples the crank from wheel RPM. Ease into a
+   // comfortable cadence and coast with the front wheel up or in the air.
+   const spin=Math.min(8.35,chassis.speed*1.35)*(chassis.air?0:1-Math.min(1,tilt133/.75));
+   cadence134+=(spin-cadence134)*(1-Math.exp(-dt*7));
+   chassis.crank=(chassis.crank+dt*cadence134)%(2*Math.PI);
+   wheelie133(dt);return
   }
   placeHand722(player,held,item.key,state,dt);
   effects(dt,yaw,pitch)
@@ -589,11 +633,13 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  function tick(dt,x,z,jump,yaw){
   peers.tick722();
   const t=now(),free=!paused()&&!blocked();
-  if(t>=restoreAt&&free&&!busy&&!recovering&&active())recover();
+  if(t>=restoreAt&&free&&!market134.busy&&!recovering&&active())recover();
   syncHint691(free);
   if(!item)return false;
   const key=item.key;
   if(blocked()||key!==sub&&water()||key===bike&&m.z< -27.33||town.dogs?.throwing||town.dogs?.tugging||town.dogs?.aiming22){pack();return false}
+  if(!free){touchThrust134=0;audio.motor134?.(null)}
+  else if(key===bike)audio.motor134?.(bike,player.speed,0,t<expires,player.air?.flying);
   if(key===sub)motor(dt);
   if(hold133!==null&&canUse()&&t>=readyAt&&(key!=='laser-pointer'||t>expires-.3))activate();
   updateHud();

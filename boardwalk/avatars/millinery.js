@@ -4,9 +4,13 @@ const {sin,cos,atan2,pow,abs,hypot,sqrt,min,max,PI}=Math,TAU=PI*2;
 const smooth=t=>(t=min(1,max(0,t)),t*t*(3-2*t));
 export function rimProfile(f,cut){
  const knit=cut==='beanie', wide=cut==='straw'||cut==='bucket';
- const x=f?97:86, z=f?115:105;
- return {x,z,bill:cut==='dad'||cut==='trucker',brim:cut==='bucket'?.047:cut==='straw'?.018:0,cy:(f?1609:1708)+(knit?-4:wide?4:2),cz:f?-10:-16,
-  lift:knit?19:wide?18:17,top:knit?105:cut==='trucker'?113:wide?109:100}
+ // Forehead contact at y=1608 / 1707 is z=97 / 63, measured on the
+ // two GLBs. The men's scan carries more volume behind the ear, not in
+ // front of the brow. Seat the turn-up lower than a projecting bill.
+ const x=(f?93:79)+(knit?0:wide?3:2),z=f?115:knit?97:99;
+ return {x,z,bill:cut==='dad'||cut==='trucker',brim:cut==='bucket'?.047:cut==='straw'?.018:0,
+  cy:(f?1595:1694)+(knit?0:wide?11:7),cz:f?-10:-25,
+  lift:knit?13:wide?17:15,top:knit?107:cut==='trucker'?113:wide?109:100}
 }
 export function tailorHat(T,item,f=false,far=false,display=false,light=false){
  const {cut,edition35:style,sku}=item;
@@ -87,7 +91,7 @@ export function tailorHat(T,item,f=false,far=false,display=false,light=false){
  // The inside sweatband turns into a smaller opening at the temples.
  const extra=knit?10:4;
  panel(n,5,0,(u,t)=>t<.55?dark:yarn,(u,v)=>{
-  const a=TAU*(u-.5),r=[-12,-11,-9,-6,0,extra][Math.round(v*5)];
+  const a=TAU*(u-.5),r=[-17,-15,-11,-6,0,extra][Math.round(v*5)];
   return oval(a,W+r,D+r,rim(a)+[9,1,-2,-3,-3,-.5][Math.round(v*5)])
  },true);
  // Project embroidery onto the actual front triangles. This also

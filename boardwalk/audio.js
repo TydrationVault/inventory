@@ -1,3 +1,4 @@
+import {motors134} from './motors134.js';
 import {sunline26} from './sunline26.js';
 import {waterline} from './shore-depth20.js';
 import {coastRise689} from './terrain518.js';
@@ -136,6 +137,7 @@ export function soundscape(signal,settings,ctx,places=null){
  const last={wood:-1,sand:-1};
  let wave=0;
  const playlist=sunline26(ac,music,signal);
+ const motor134=motors134(ac,feet,signal,settings);
  const playing=new Set();
  let speaker=null;
  function play(key,bus,offset,len,fadeIn,fadeOut,rate=1,volume=1,who=null){
@@ -432,7 +434,12 @@ export function soundscape(signal,settings,ctx,places=null){
   if(cue==='pocket-phone'){tone('triangle',1720,230,.036,.035);tone('triangle',1340,160,.031,.029,.074)}
   if(cue==='slate-tablet')tone('sine',765,355,.072,.025);
   if(cue==='glow-wand'){tone('sine',497,1049,.28,.021);tone('sine',1038,662,.31,.013,.14)}
-  if(cue==='rc-car'){tone('triangle',264,982,.3,.026);tone('sine',115,57,.1,.034,.44)}
+  if(cue==='rc-car'&&!self){tone('triangle',127,273,.32,.021);tone('sine',115,72,.18,.012,.22)}
+  if(cue==='jetty-horn134'){
+   // A single short dual-diaphragm horn with a gentle attack and release.
+   tone('triangle',402,396,.233,.064);tone('sine',506,501,.222,.046,.008);
+   tone('sine',804,792,.18,.011,.003)
+  }
   if(cue==='volt-bike'){tone('sine',112,264,.49,.033);tone('triangle',232,505,.39,.012,.11)}
   if(cue==='sea-scooter'){tone('sine',81,191,.42,.037);tone('triangle',162,375,.36,.011)}
   // Dunk tank. Bulb horn, slide whistle, bell, splash body and a wet pop.
@@ -721,7 +728,7 @@ export function soundscape(signal,settings,ctx,places=null){
     bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(0,t)
    }
   }else{
-   music.gain.setTargetAtTime(level*(1-theme)*duck,t,u?.072:level?.54:.12);
+   music.gain.setTargetAtTime(.8*level*(1-theme)*duck,t,u?.072:level?.54:.12);
    arcade.gain.setTargetAtTime(level,t,u?.072:.12)
   }
   exclusive=full;
@@ -746,7 +753,7 @@ export function soundscape(signal,settings,ctx,places=null){
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ac.suspend().catch(()=>{});else resume()},{signal});
  function destroy(){
-  if(dead)return;stopOcean727(ac.currentTime);playlist.stop();tidal.destroy();cycleSound684(null);wing684(0,0);silenceMotor();dead=true;updatePunch676();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
+  if(dead)return;motor134(null);stopOcean727(ac.currentTime);playlist.stop();tidal.destroy();cycleSound684(null);wing684(0,0);silenceMotor();dead=true;updatePunch676();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
   setTimeout(()=>{for(const s of playing)s.stop();master.disconnect();if(!ctx)ac.close().catch(()=>{})},90)
  }
  // Short nonmusical water and line cues on the same effects bus as footsteps.
@@ -1113,7 +1120,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {newyear27,questGreeting,thanks26,preparePraise22,tidal,cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {motor134,newyear27,questGreeting,thanks26,preparePraise22,tidal,cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

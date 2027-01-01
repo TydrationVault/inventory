@@ -38,21 +38,25 @@ export function styleHair(T,man,head,group,female){
     ${female?'':`
     // Fold outer strands down and out under the sweatband. The brow
     // and temples inside the skull envelope retain the original shape.
-    float lock=smoothstep(.878,1.037,radius)*smoothstep(-.046,-.004,h)
+    // Classify strands against the skull, independently of the new rim.
+    // Otherwise a snugger band pulls the wearer's forehead down with them.
+    float outer=length((p.xz+vec2(0.,.016))/vec2(.086,.105));
+    float lock=smoothstep(.878,1.037,outer)*smoothstep(-.046,-.004,h)
              *(1.-smoothstep(.032,.081,h))*smoothstep(-.48,.44,front);
     float fall=min(max(0.,p.y-1.688),lock*(.029+.004*cos(74.*p.x-6.*front)));
     // The curved bill dips lower at both ends. Keep those strands
     // swept along its underside, leaving the center fringe longer.
     if(rim108.w>.5&&front>.40){
-     float apex=smoothstep(.858,1.01,radius)*smoothstep(.4,.78,front);
+     float apex=smoothstep(.858,1.01,outer)*smoothstep(.4,.78,front);
      float end=apex*(1.-smoothstep(.001,.042,h-fall));
-     float bill=1.717-.018*pow(clamp(abs(p.x)/.070,0.,1.),2.);
+     float bill=crown70.x+rim108.x-.010-.018*pow(clamp(abs(p.x)/.070,0.,1.),2.);
      fall+=max(0.,p.y-fall-bill)*end;
     }
     p.y-=fall;
     h-=fall;
-    offset.x+=.007*lock*sign(p.x);
-    p.x+=.007*lock*sign(p.x);
+    float sweep=lock*smoothstep(.36,.85,front);
+    p.z-=.016*sweep;
+    offset.y-=.016*sweep;
     radius=max(length(offset/crown70.yz),.0001);
     `}
     // A downturned brim has a lower outer edge. Taper the outer locks
@@ -65,7 +69,16 @@ export function styleHair(T,man,head,group,female){
      p.y-=slide*(h-below);
      h=mix(h,below,slide);
     }
-    float tuck=smoothstep(-.018-.85*drop,.001,h);
+    // A cap sits higher over the rear waves than a knit cuff. Keep the
+    // broader tuck for caps only, leaving the ears and fringe alone.
+    float looseLock=rim108.w*smoothstep(.985,1.20,radius)*(1.-smoothstep(.15,.8,front));
+    float tuck=smoothstep(-.018-.85*drop-.027*looseLock,.001,h);
+    // Press outer waves behind the crescent of a visor. Pulling these
+    // points down instead can stretch a long triangle across the bill.
+    if(rim108.w>.5){
+     float visor=smoothstep(.18,.51,front)*smoothstep(.98,1.05,radius);
+     tuck=max(tuck,visor*smoothstep(-.049,-.019,h));
+    }
     float limit=max(.14,.947-.62*pow(clamp((h+.006)/rim108.y,0.,1.),2.1));
     p.xz-=offset*tuck*max(0.,1.-limit/radius);
     p.y-=.66*max(0.,h-rim108.y*.54);
@@ -114,12 +127,13 @@ export function styleHair(T,man,head,group,female){
   material.customProgramCacheKey=()=>key+'/tuck703/'+Number(female)
  }
  let original,mat;
+ function fit(rim){uniforms.crown70.value.set(rim.cy*.001,rim.x*.001,rim.z*.001,rim.cz*.001)}
  function set({hair,hat,glasses,back,hairOnly=false}){
   const c=uniforms.crown70.value;
   uniforms.milliner.value=hat?.userData.earcups?1:hat?.userData.lowDome&&!hat?.userData.knit703?2:0;
   const rim=hat?.userData.crown108;
   uniforms.rim108.value.set(rim?.lift*.001||0,rim?.top*.001||0,rim?.brim||0,rim?.bill?1:0);
-  if(rim)c.set(rim.cy*.001,rim.x*.001,rim.z*.001,rim.cz*.001);
+  if(rim)fit(rim);
   else if(hat?.userData.knit703)female?c.set(1.568,.096,.111,-.018):c.set(1.665,.080,.097,-.021);
   else if(hat&&!hat.userData.earcups)female?c.set(1.592,.105,.133,-.016):c.set(1.684,.094,.112,-.021);
   else c.set(0,0,0,0);
@@ -156,5 +170,5 @@ export function styleHair(T,man,head,group,female){
   }
  }
  function dispose(){if(mat){man.material=original;mat.dispose()}}
- return {set,patch,update,dispose}
+ return {set,fit,patch,update,dispose}
 }

@@ -21,6 +21,8 @@ export function mountStep({group,bones}){
  const end=()=>({hip:V(),hipQ:Q(),foot:[V(),V()],footQ:[Q(),Q()],hand:[V(),V()],handQ:[Q(),Q()]});
  const kept=end(),from=end(),live=end();
  let key,seen=0,phase='',ride='',on=false,time=0,length=0,side=1,moved=false,fresh=false,level=null,climb=null,pace=0,walked=0,total=0,near=0;
+ let centered=false,portable=false,grasp,interrupted=false;
+ const origin=V(),heading=Q();
  const path=[V(),V(),V()];let turn0=0,turn1=0;
 
  function ends(out,frame){
@@ -99,20 +101,21 @@ export function mountStep({group,bones}){
    pastHip.copy(bones.Hips.position);frameTime=dt
   }
   const prior=key;key=next;
+  if(next)portable=!!data.cycle682?.portable134;
   if(next===null){if(phase)stop();return}
   if(prior!==undefined&&prior!==null&&prior!==next&&(!prior||!next)&&seen<=2){
-   hold();
+   interrupted=!!phase;hold();
    phase='hold';ride=next||prior;on=!!next;time=0;fixed.copy(shown);
    data.mounting=on?'on':'off'
   }
   if(!phase||phase==='hold')return;
   // Never leave the rider behind a vehicle that is already pulling away.
   const v0=Math.abs(on?speed:0);
-  time+=dt*(on?1+Math.max(0,v0-.35)*2.6:1+Math.min(1,speed*.35))
+  time+=dt*(centered?1+Math.min(.85,v0*.12):on?1+Math.min(3,Math.max(0,v0-.35)*2.6):1+Math.min(1,speed*.35))
  }
  const walking=()=>phase==='walk';
  function start(){
-  phase='step';time=0;level=climb=null;length=on?1:.92
+  phase='step';time=0;level=climb=null;length=centered?(on?.56:.48):on?1:.92
  }
  function bezier(out,p,o,r,t){
   const f=1-t;
@@ -170,6 +173,9 @@ export function mountStep({group,bones}){
    }
    return
   }
+  // On exit the ride speed is gone. Use the actual walking speed
+  // from the clip, so a running start clears the saddle sooner.
+  if(!on&&!centered)time+=dt*Math.min(.6,Math.abs(speed||0)*.12);
   const u=Math.min(1,time/length);
   if(u>=1)return stop();
   const pivot=group.parent;
@@ -177,8 +183,17 @@ export function mountStep({group,bones}){
   // The solved pose of this frame is the live endpoint.
   inv.copy(pivot.matrixWorld).invert();
   ends(live,inv);
-  if(!on)rel.multiplyMatrices(inv,fixed);
-  rel.decompose(toP,toQ,size);
+  // Portable gear moves with the player. Pinning a removed vehicle in
+  // world space drags a rider backward if they start walking mid-step.
+  if(!on&&!centered){
+   rel.multiplyMatrices(inv,fixed).decompose(toP,toQ,size);
+   // Retain the planted foot for small shifts of the pivot. Once walking
+   // away, follow the player instead of stretching back to a stale seat.
+   const away=toP.distanceTo(origin),yaw=toQ.angleTo(heading);
+   if(away>.16)toP.lerp(origin,1-.16/away);
+   if(yaw>.27)toQ.slerp(heading,1-.27/yaw);
+   rel.compose(toP,toQ,size)
+  }else rel.decompose(toP,toQ,size);
   from.hip.copy(kept.hip).applyMatrix4(rel);from.hipQ.copy(toQ).multiply(kept.hipQ);
   for(let i=0;i<2;i++){
    from.foot[i].copy(kept.foot[i]).applyMatrix4(rel);from.footQ[i].copy(toQ).multiply(kept.footQ[i]);
@@ -203,6 +218,37 @@ export function mountStep({group,bones}){
   // A short rider steps on the pedal first. A tall one straddles the frame.
   // Decide once. Breathing moves the hips across the line.
   const step=climb??=!ride.startsWith('bike')||A.hip.y<B.hip.y;
+  // A frame spawned around the rider has no seat to swing over. Step
+  // straight between the two pedals and the floor, one foot at a time.
+  // This also covers a passenger whose vehicle disappeared at their feet.
+  if(centered){
+   const k=span(r,0,1),back=on?1-k:k;
+   group.position.lerp(toP,back);group.quaternion.slerp(toQ,back);moved=true;
+   // Keep the hands with the grips while the feet take the weight.
+   if(!grasp){
+    const reach=new Set();
+    for(const name of sides)bones[name+'Arm'].traverse(b=>reach.add(b));
+    grasp=all.map(b=>reach.has(b))
+   }
+   const grip=span(r,.13,.57);
+   for(let i=0;i<all.length;i++)all[i].quaternion.slerp(held[i],grasp[i]?(on?1-grip:grip):back);
+   bones.Hips.position.lerp(hipP,back);
+   // Compress slightly as the first foot takes the weight.
+   bones.Hips.position.y-=.032*Math.sin(PI*r)*span(1-r,.40,.65);
+   group.updateWorldMatrix(false,true);pivot.getWorldQuaternion(hipQ);
+   for(let i=0;i<2;i++){
+    const t=i?span(r,.03,.82):span(r,.18,.97),name=sides[i],g=i?-1:1;
+    goal.copy(A.foot[i]).lerp(B.foot[i],t);
+    const arc=Math.sin(PI*t);
+    goal.x+=g*.047*arc;goal.z+=.048*arc;
+    pivot.localToWorld(goal);
+    hipD.copy(Z).addScaledVector(X,g*.16).applyQuaternion(hipQ);
+    limb(bones[name+'UpLeg'],bones[name+'Leg'],bones[name+'Foot'],goal,hipD);
+    anchorQ.copy(A.footQ[i]).slerp(B.footQ[i],t).premultiply(hipQ);
+    face(bones[name+'Foot'],anchorQ)
+   }
+   return
+  }
   const hips=step?span(r,.15,.84):span(r,.14,.74);
   const swing=step?span(r,.26,.82):span(r,.08,.66),plant=step?span(r,.03,.31):span(r,.64,.98);
   const blend=span(r,.08,.92),arch=Math.sin(PI*hips),busy=Math.sin(PI*r);
@@ -260,7 +306,7 @@ export function mountStep({group,bones}){
   }
   group.updateWorldMatrix(false,true)
  }
- const anchorQ=Q();
+ const anchorQ=Q(),hipD=V();
  // Called once every pivot has its final transform for the frame.
  function place(){
   seen=0;
@@ -274,8 +320,10 @@ export function mountStep({group,bones}){
    // when there is no preference.
    const across=on?toP.x:-V1.copy(toP).applyQuaternion(q.copy(toQ).invert()).x;
    side=across<-.12?-1:1;fresh=true;
+   origin.copy(toP);heading.copy(toQ);
+   centered=portable||interrupted||Math.hypot(toP.x,toP.z)<.34&&Math.abs(toP.y)<.48;
    const stand=beside[ride],d=Math.hypot(toP.x-side*stand,toP.z-(ride.endsWith('2')?-.45:.02));
-   if(on&&d>.30&&Math.hypot(toP.x,toP.z)>.35&&(ride==='ski'?toP.y>.4&&Math.abs(toP.x)>stand-.1:Math.abs(toP.y)<.5)){
+   if(on&&!centered&&d>.30&&Math.hypot(toP.x,toP.z)>.35&&(ride==='ski'?toP.y>.4&&Math.abs(toP.x)>stand-.1:Math.abs(toP.y)<.5)){
     path[0].copy(toP);path[2].set(side*stand,ride==='ski'?toP.y:0,ride.endsWith('2')?-.45:.02);
     path[1].copy(path[0]).lerp(path[2],.5);
     // Round the nose or tail instead of cutting a corner of the vehicle.

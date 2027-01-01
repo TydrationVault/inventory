@@ -546,8 +546,11 @@ export function actions(v,r,group){
     }
     return
    }
-   body(.37+pushed+.34*fit+(.09+.30*fit)*Math.abs(steer)+.063*Math.min(1,Math.abs(cycle.speed||0)/13.5),
-     steer*(sized716?1.29-.35*short716:.88),-lean*.18,-.132);
+   // Pitch the torso toward the bars during lift, with the neck keeping
+   // the rider's gaze on the path. Solve both wrists after this weight shift.
+   const wheelie=cycle.wheelie134||0;
+   body(.37+pushed+.34*fit+(.09+.30*fit)*Math.abs(steer)+.063*Math.min(1,Math.abs(cycle.speed||0)/13.5)+wheelie*(.34-.17*fit),
+     steer*(sized716?1.29-.35*short716:.88),-lean*.18,-.132+wheelie*(.70+.07*fit));
    for(const [side,g] of both){
     const foot=side+'Foot';
     const ankle=local(g*.16,.345+g*radius716*cos(phase)+.107*scale.y+tread716(side),.016+g*radius716*sin(phase)-.072*scale.z);
@@ -566,8 +569,9 @@ export function actions(v,r,group){
     const toward=unit(sub(grip,pos(side+'Arm')));
     const forward=sized716?unit([sin(steer),-.49-.15*steer*g/.49+.42*short716,cos(steer)]):toward,thumb=[-g*cos(steer),0,g*sin(steer)];
     const wrist=sub(grip,mul(forward,.09/scale.x));
-    arm(side,wrist,forward,1.38,thumb);
-    arm(side,plus(wrist,sub(grip,palm(side))),forward,1.38,thumb);
+    const elbow=wheelie?[g*(.62+.38*wheelie),-1+.50*wheelie,-.55-.93*wheelie]:null;
+    arm(side,wrist,forward,1.38,thumb,null,elbow);
+    arm(side,plus(wrist,sub(grip,palm(side))),forward,1.38,thumb,null,elbow);
     settleGrip716(side,grip)
    }
    return

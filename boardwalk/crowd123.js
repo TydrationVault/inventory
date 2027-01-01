@@ -35,11 +35,50 @@ function collect(a,look){
  if((joints.length+4+rigid.length)*3>row)throw Error('Unexpected crowd rig');
  return {parts,rigid,shoe,mapHair}
 }
+// The combined crowd material bypasses the wearer's comb70 shader. Bake
+// the cap tuck into each reduced bind mesh once instead of animating the
+// full hair shader for every passer-by. Keep the donor geometry intact.
+function capTuck(parts,female){
+ const rim=parts.find(o=>o.mesh.userData.crown108)?.mesh.userData.crown108;
+ if(!rim)return;
+ const w=rim.x*.001,d=rim.z*.001,z=rim.cz*.001,y=rim.cy*.001;
+ const lift=rim.lift*.001,top=rim.top*.001;
+ const ease=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+ return p=>{
+  if(p.y<y-.066)return;
+  const side=p.x/w,depth=(p.z-z)/d;
+  let radius=Math.max(.0001,Math.sqrt(side*side+depth*depth));
+  const front=depth/radius;
+  let h=p.y-y-lift*front+.0033*(1-front*front);
+  if(!female){
+   const outer=Math.hypot(p.x/.086,(p.z+.016)/.105);
+   const lock=ease(outer,.878,1.037)*ease(h,-.046,-.004)*(1-ease(h,.032,.081))*ease(front,-.48,.44);
+   let fall=Math.min(Math.max(0,p.y-1.688),lock*(.029+.004*Math.cos(74*p.x-6*front)));
+   if(rim.bill&&front>.40){
+    const under=ease(outer,.858,1.01)*ease(front,.4,.78)*(1-ease(h-fall,.001,.042));
+    const lip=y+lift-.010-.018*Math.min(1,Math.abs(p.x)/.070)**2;
+    fall+=Math.max(0,p.y-fall-lip)*under
+   }
+   p.y-=fall;h-=fall;
+   p.z-=.016*lock*ease(front,.36,.85);
+   radius=Math.max(.0001,Math.hypot(side,(p.z-z)/d))
+  }
+  const loose=ease(radius,.985,1.20)*(1-ease(front,.15,.8));
+  const visor=rim.bill?ease(front,.18,.51)*ease(radius,.98,1.05)*ease(h,-.049,-.019):0;
+  const tuck=Math.max(visor,ease(h,-.018-.027*loose,.001));
+  if(!tuck)return;
+  const limit=Math.max(.14,.94-.62*Math.pow(Math.min(1,Math.max(0,(h+.006)/top)),2.1));
+  const amount=tuck*Math.max(0,1-limit/radius);
+  p.x-=p.x*amount;p.z-=(p.z-z)*amount;
+  p.y-=.66*Math.max(0,h-top*.54)
+ }
+}
 async function geometry(a,sources,cell,capacity,signal){
  let deadline=performance.now()+3;
  const xyz=[],norm=[],uv=[],ids=[],weights=[],kind=[],color=[],indices=[];
  const p=V(),n=V(),rgb=new T.Color();
  const sleeveless=sources.parts.some(p=>p.mesh.userData.open129),chest=a.man.name==='BoardwalkFemale'?1.312:1.389;
+ const tuck=capTuck(sources.parts,a.man.name==='BoardwalkFemale');
  for(const part of sources.parts){
   const {mesh,g,attr,skinned,foot,bind,joint}=part,k=part.kind,mat=mesh.material;
   const triangles=new Set(),cut=g.userData.portrait128,glasses=!skinned&&!foot&&k===0&&
@@ -99,6 +138,9 @@ async function geometry(a,sources,cell,capacity,signal){
    if(space){
     const x=Math.round(p.x/space),y=Math.round(p.y/space),z=Math.round(p.z/space);
     let key=(x*4096+y)*4096+z+(cut&&v>=cut.end?2e11:head?1e11:0);
+    // The underside and top of the bill are only 1.65 mm apart.
+    // Welding opposite faces leaves dark streaks in distant caps.
+    if(attr.thread108&&attr.normal.getY(v)<-.5)key+=8e11;
     if(local)key+=hand?5e11:limb?6e11:collar?8e11:7e11;
     else if(yoke)key+=3e11;
     else if(rise||front)key+=4e11;
@@ -134,6 +176,7 @@ async function geometry(a,sources,cell,capacity,signal){
     cells.set(key,kind.length)
    }
    const index=kind.length;
+   if(tuck&&(k===1||k===2||k===7))tuck(p);
    n.fromBufferAttribute(attr.normal,v).transformDirection(bind);
    xyz.push(p.x,p.y,p.z);norm.push(n.x,n.y,n.z);
    uv.push(attr.uv?.getX(v)||0,attr.uv?.getY(v)||0);

@@ -1,3 +1,4 @@
+import {phoneHud134} from './phone-hud134.js';
 import {guardRide737} from './activity-recovery737.js';
 import {colorSource} from './dropper.js';
 import {loadAppearance} from './avatars/load702.js';
@@ -377,19 +378,18 @@ function wardrobePrize658(fitting,signal){
 }
 
 // Wait for Three.js to restore the context before offering a retry.
-function watchGraphics517(canvas,signal,fail,resume,shop,gl,timeout=10000){
- let pending=false,timer=0;
+function watchGraphics517(canvas,signal,fault,resume,shop,gl,timeout=10000){
+ let pending=false,timer=0,resizeTimer=0;
  const note=document.createElement('div');
  note.setAttribute('role','status');note.textContent='Restoring graphics…';
  note.style.cssText='position:absolute;inset:0;z-index:55;display:grid;place-items:center;align-content:center;text-align:center;padding:20px;gap:12px;background:#0d2035;color:white;font-size:var(--button691,16px)';
  function clear(){
-  clearTimeout(timer);pending=false;note.remove();note.textContent='Restoring graphics…'
+  clearTimeout(timer);clearTimeout(resizeTimer);pending=false;note.remove();note.textContent='Restoring graphics…'
  }
  function arm(){
   clearTimeout(timer);
-  if(pending&&!document.hidden)timer=setTimeout(()=>{
-   if(!pending)return;
-   if(!recoveringCity){clear();fail(Error('Graphics context lost. Please retry.'));return}
+  if(pending&&!document.hidden&&gl.isContextLost())timer=setTimeout(()=>{
+   if(!pending||!gl.isContextLost())return;
    // Keep the world and live socket intact. Losing a context is not
    // proof of a failed session. Only the browser can grant restoration.
    note.textContent='Waiting for graphics to recover. Your game is still open.';
@@ -399,12 +399,13 @@ function watchGraphics517(canvas,signal,fail,resume,shop,gl,timeout=10000){
    note.append(retry)
   },timeout)
  }
- let recoveringCity=false;
+ let attempt134=0;
  const extension=gl.getExtension('WEBGL_lose_context');
  canvas.addEventListener('webglcontextlost',e=>{
-  e.preventDefault();if(pending)return;
-  pending=true;recoveringCity=!!shop()?.drawingCity691();
-  if(recoveringCity){
+  e.preventDefault();if(pending){arm();return}
+  pending=true;attempt134=0;clearTimeout(resizeTimer);
+  fault(new Error('Graphics context interrupted'),'graphics_lost');
+  if(shop()?.drawingCity691()){
    try{shop().recoverCity691()}catch(e){console.warn('City N Surf recovery',e)}
    console.warn('City N Surf: graphics context lost')
   }
@@ -412,8 +413,16 @@ function watchGraphics517(canvas,signal,fail,resume,shop,gl,timeout=10000){
  },{signal});
  canvas.addEventListener('webglcontextrestored',()=>{
   if(!pending)return;
-  clear();
-  try{resume()}catch(error){fail(error)}
+  clearTimeout(timer);clearTimeout(resizeTimer);
+  function resize(){
+   if(signal.aborted||!pending||gl.isContextLost())return;
+   try{resume();clear()}
+   catch(error){
+    fault(error,'graphics_resume');
+    clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,Math.min(3000,125*2**Math.min(attempt134++,5)))
+   }
+  }
+  resize()
  },{signal});
  document.addEventListener('visibilitychange',arm,{signal});
  signal.addEventListener('abort',clear,{once:true});
@@ -698,7 +707,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   release(()=>renderer?.dispose());release(()=>renderer?.forceContextLoss());
   root.remove();others.clear();clearWardrobe()
  }
- function fail(e){if(dead)return;destroy();onError(e)}
+
  mounts23.set(container,destroy);
  outside?.addEventListener('abort',destroy,{once:true});
  function label(){
@@ -1683,17 +1692,52 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  let ready134=null,drawn134=0;
  function draw124(){
     const releaseBuffers=streamFrame124(scene);
-    const at134=performance.now();
-    ready134??=player?.model&&streetShop17?readyWorld134({renderer,scene,cam,signal,at:()=>m,extra:(me,range)=>room?[]:streetShop17?.rooms134(me,range)||[]}):null;
-    const releaseReady=releaseBuffers||current?null:ready134?.frame((at134-drawn134)/1000);drawn134=at134;
-    tools42?.capture133(renderer);
-    try{renderer.render(scene,cam)}
+    let releaseReady;
+    try{
+     const at134=performance.now();
+     if(ready134!==false&&!releaseBuffers&&!current)try{
+      ready134??=player?.model&&streetShop17?readyWorld134({renderer,scene,cam,signal,at:()=>m,extra:(me,range)=>room?[]:streetShop17?.rooms134(me,range)||[]}):null;
+      releaseReady=ready134?.frame((at134-drawn134)/1000)
+     }catch(e){ready134=false;reportFault713('mission',e,'prepare_view')}
+     drawn134=at134;
+     try{tools42?.capture133(renderer)}catch(e){reportFault713('mission',e,'photo');renderer.resetState()}
+     renderer.render(scene,cam)
+    }
     catch(error){
      if(!streetShop17?.drawingCity691())throw error;
      console.warn('City N Surf frame',error);
      try{renderer.resetState()}catch{}
      streetShop17.recoverCity691()
-    }finally{releaseReady?.();releaseBuffers?.()}
+    }finally{try{releaseReady?.()}finally{releaseBuffers?.()}}
+ }
+ // A temporary frame failure must not tear down the room, account, or
+ // inventory. Isolate the active gadget before retrying a repeated failure.
+ let misses134=0,retry134=0,screen134=null,shopRetry134=0;
+ function clearRetry134(){
+  clearTimeout(retry134);retry134=0;screen134?.remove();screen134=null;misses134=0
+ }
+ signal.addEventListener('abort',clearRetry134,{once:true});
+ function retryFrame134(error){
+  if(dead||signal.aborted)return;
+  if(recovering517?.())return schedule23();
+  misses134++;
+  reportFault713('mission',error,'world_frame');
+  try{renderer.resetState()}catch{}
+  const equipmentFault=/\b(?:tech42|peer-tech722|tech-art42|tech-tricks133|jetty-motion130|grips|jetty-130)\.js\b/.test(String(error?.stack||''));
+  if(misses134===2&&equipmentFault&&tools42?.key){
+   try{tools42.pack('Equipment put away. You can use it again from Items.',true)}
+   catch(e){reportFault713('mission',e,'equipment_reset')}
+  }
+  if(misses134>2&&!screen134){
+   const panel=screen134=document.createElement('div');
+   panel.style.cssText='position:absolute;inset:0;z-index:55;pointer-events:auto;display:grid;place-items:center;align-content:center;gap:14px;background:#0c1c2f;color:#fff;font:600 var(--button691,16px) system-ui';
+   panel.setAttribute('role','status');panel.textContent='Resuming your game…';
+   const retry=document.createElement('button');retry.className='bw-b';retry.type='button';
+   retry.textContent='Retry now';retry.onclick=()=>{clearTimeout(retry134);retry134=0;prev=0;schedule23()};
+   panel.append(retry);root.append(panel)
+  }
+  const delay=misses134<=2?0:Math.min(4000,200*2**Math.min(5,misses134-3));
+  clearTimeout(retry134);retry134=setTimeout(()=>{retry134=0;prev=0;schedule23()},delay)
  }
  function tick(now){
   frame=null;
@@ -1716,6 +1760,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   if(paintInterval&&now+.35<nextPaint)return schedule23();
   nextPaint=(now-nextPaint>paintInterval?now:nextPaint)+paintInterval;
   if(recovering517?.()){prev=now;return schedule23()}
+  if(misses134)prev=now-1000/60;
   try{
    // Mouse, keyboard, controller and chat stay on their own input clocks.
    // Keep water and timed effects at 60 Hz. A paused, stationary view can
@@ -2260,10 +2305,14 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }
    // Use this frame's camera to evict the previous view and resolve products.
    const focus691=cam.userData.techFocus691;
-   try{streetShop17?.tick(dt)}
+   // A failed display must not stall movement, a running checkout or
+   // another attraction. Give the display time to retry between frames.
+   if(now>=shopRetry134)try{streetShop17?.tick(dt);shopRetry134=0}
    catch(error){
-    if(!streetShop17?.drawingCity691())throw error;
-    console.warn('City N Surf display',error);streetShop17.recoverCity691()
+    reportFault713('mission',error,'shop_display');
+    cam.userData.techFocus691=null;
+    shopRetry134=now+(shopRetry134?2000:250);
+    if(streetShop17?.drawingCity691())streetShop17.recoverCity691()
    }
    if(cam.userData.techFocus691!==focus691)tools42?.syncHint691();
    if(sky683&&!sky683(cam,width,height,skyView&&!sailing,!!launch674?.active(),labels))sky683=null;
@@ -2293,10 +2342,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(!arcade){previewFrames.flush();vaultStation.frame();nudge25?.draw(cam);beach?.face(cam);if(!facade516?.tick?.(time,dt)){
     draw124()
    }}
-  }finally{restoreFrame712()}
+  }finally{restoreFrame712();if(misses134&&frame!==null)clearRetry134()}
    if(prefs.showFps)countFrame(now);
+   if(misses134)clearRetry134();
    schedule23()
-  }catch(e){console.error('[Boardwalk] World frame',e);fail(e)}
+  }catch(e){retryFrame134(e)}
  }
  try{
   container.append(root);report(.03);signal.throwIfAborted();
@@ -2310,9 +2360,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    fitting517=previewFrames;
   const canvas=renderer.domElement;canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none';root.append(canvas);
   colorSource(renderer,scene,cam,'Around me');
-  if(mobile()||fitting517)
-   recovering517=watchGraphics517(canvas,signal,fail,()=>size(true),()=>streetShop17,renderer.getContext());
-  else canvas.addEventListener('webglcontextlost',()=>fail(Error('Graphics context lost. Please retry.')),{signal});
+  phoneHud134(container.closest('#bw'),signal);
+  recovering517=watchGraphics517(canvas,signal,(e,phase)=>reportFault713('mission',e,phase),
+   ()=>{renderer.resetState();ready134?.lost?.();size(true);prev=performance.now()},()=>streetShop17,renderer.getContext());
   const size=resizeDisplay=(restored=false)=>{
    const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
    // Native resolution through 1440p and bounded supersampling on high-DPI
@@ -2382,7 +2432,19 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   });
   [water,ambient]=await Promise.all([task(coast(scene,renderer,signal),.31),
    task(life(scene,signal,audio).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(firstBody702(),.40),
-   loadInteriors(signal)]);
+   (async()=>{
+    // The protected room bundle is shared by every interior. A transient
+    // request or decode error should retry here, while the same join is live.
+    for(const delay of [0,350,1200]){
+     if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+     signal.throwIfAborted();
+     try{await loadInteriors(signal);return}
+     catch(error){
+      signal.throwIfAborted();
+      if(delay===1200)throw error
+     }
+    }
+   })()]);
   signal.throwIfAborted();water.setLight(prefs.light);
   benchFade131(scene,signal,benchDepth131);
   startVisitors124();
@@ -2521,6 +2583,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   return {
    newYearPreview:newyear27.preview,
    displayFault737:error=>reportFault713('mission',error,'receipt_display'),
+   joinFault135:error=>reportFault713('mission',error,'join_display'),
    tech722,syncTech722,tools42,streetShop17,tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    checkpoint737,

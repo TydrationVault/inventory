@@ -2,6 +2,7 @@ import {savedPack131} from './gear-stock131.js';
 import {seasideOptics126} from '../seaside-optics126.js';
 import {rigidSocket} from './socket-fit.js';
 import {tailorHat} from './millinery.js';
+import {buildState} from './builds.js';
 // No profile state is written here. Only the equipped catalogue rows are
 // resolved. Runtime sockets stay attached even when the bag is swapped.
 import {gearStock,gearStatus,twoSlotCity} from './fits.js';
@@ -19,6 +20,28 @@ import {savedFrames,fitFrames,seatTemples129} from './optics.js';
 import {sovereign} from './crown.js';
 
 const id=p=>p?p.sku+'@'+p.color:'';
+// Body and head scale already travel with the rigid socket. Follow the
+// remaining forehead displacement in bind space, keeping the nape still.
+// Evaluate once per fitting or live editor change, never in the frame loop.
+function fitCrown(T,man,female,hat,style){
+ const rim=hat?.userData.crown108,state=buildState(man);
+ if(!rim||!state)return;
+ const {cz,z}=rim,back=(cz-z)*.001,front=female?.097:.063;
+ const at=new T.Vector3(),base=hat.scale.z,offset=hat.position.z;
+ function refresh(){
+  at.set(0,female?1.608:1.707,front);
+  // The full-strength forehead patch of the face rig (region 11).
+  state.map(at,null,(11<<4)|15);
+  const delta=Math.max(-4,Math.min(4,(at.z-front)*500));
+  rim.z=z+delta;rim.cz=cz+delta;
+  const ratio=rim.z/z;
+  hat.scale.z=base*ratio;
+  hat.position.z=offset+back*(1-ratio);
+  style.fit(rim)
+ }
+ refresh();
+ return refresh
+}
 export function createGear(actor){
  const {THREE:T,bones,body,man,group,far}=actor;
  const female=body==='female',head=bones.Head,clips={},grip=grips(actor);
@@ -32,7 +55,7 @@ export function createGear(actor){
   s.name=side+' lower strap';group.add(s)
  }
  const sockets={head:anchor,clips};
- let fitTemples,hair=0,neck,wrist,earrings,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='',halo;
+ let refitCrown,fitTemples,hair=0,neck,wrist,earrings,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='',halo;
  function headItem(item){
   if(item.sku==='tidal-crown'){
    const piece=sovereign(T,female,far);
@@ -149,6 +172,7 @@ export function createGear(actor){
    if(look.hat?.create){
     hat=look.hat.create();anchor.add(hat)
    }else hat=look.hat?headItem(look.hat):null;
+   refitCrown=fitCrown(T,man,female,hat,style);
    priorHead=id(look.hat)
   }
   if(halo)release(halo);
@@ -225,5 +249,5 @@ export function createGear(actor){
   earrings?.dispose();wrist?.dispose();neck?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
   for(const c of Object.values(clips))release(c)
  }
- return {get scalpHat(){return hat?.userData.ornament111?null:hat},tintCut(s){flow?.setColor?.(s.hairColor,s.skinColor);fitTemples?.()},sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
+ return {get scalpHat(){return hat?.userData.ornament111?null:hat},tintCut(s){flow?.setColor?.(s.hairColor,s.skinColor);fitTemples?.();refitCrown?.()},sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
 }

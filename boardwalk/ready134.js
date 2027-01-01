@@ -34,7 +34,8 @@ export function readyWorld134({renderer,scene,cam,at,signal,extra=()=>[]}){
   sessionStorage.setItem(LIVE,'1');
   signal.addEventListener('abort',()=>{try{sessionStorage.removeItem(LIVE)}catch{}},{once:true})
  }catch{}
- const sent=new WeakSet(),built=new WeakMap(),watched=new WeakSet(),p=new Vector3(),blank=new MeshBasicMaterial({visible:false});
+ let sent=new WeakSet(),built=new WeakMap();
+ const watched=new WeakSet(),p=new Vector3(),blank=new MeshBasicMaterial({visible:false});
  let queue=[],waiting=[],lights=[],scan=0,skip=0,stats={programs:0,textures:0,buffers:0};
  const forget=e=>sent.delete(e.target);
  signal.addEventListener('abort',()=>{queue=[];waiting=[];blank.dispose()},{once:true});
@@ -121,5 +122,9 @@ export function readyWorld134({renderer,scene,cam,at,signal,extra=()=>[]}){
   if(!carriers?.length)return;
   for(const c of carriers)scene.add(c);
   return ()=>{for(const c of carriers)c.removeFromParent()}
- },lost(){for(const o of queue)sent.delete(o.geometry);scan=0}}
+ },lost(){
+  // The restored context owns a new set of programs, textures and buffers.
+  // Never poll a program handle left behind by the previous context.
+  waiting=[];queue=[];lights=[];sent=new WeakSet();built=new WeakMap();scan=0
+ }}
 }
