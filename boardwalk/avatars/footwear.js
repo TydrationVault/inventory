@@ -632,6 +632,31 @@ function sockets(actor,female,shared){
   return {fit,inverse,socket,sign,index:idx,invBind,scale,angle,origin,points,original,foot:bones[side+'Foot'],matrix:M(),toeBone,toeIBM,toeMatrix:M()}
  })
 }
+// The shoe mesh is shared across actors. Pack contacts only once, and
+// avoid evaluating the other joint for the rigid forefoot and heel.
+// The blended zone keeps the exact foot/toe interpolation of the shader.
+const soleCache124=new WeakMap();
+function sole124(points){
+ let sample=soleCache124.get(points);
+ if(sample)return sample;
+ let heel=0,tip=0;
+ for(const {toe} of points){
+  if(toe===0)heel+=3;
+  else if(toe===1)tip+=3
+ }
+ const data=new Float64Array(heel+tip+4*(points.length-(heel+tip)/3));
+ let back=0,front=heel,flex=heel+tip;
+ for(const {v,toe} of points){
+  let i;
+  if(toe===0){i=back;back+=3}
+  else if(toe===1){i=front;front+=3}
+  else{i=flex;flex+=4;data[i+3]=toe}
+  data[i]=v.x;data[i+1]=v.y;data[i+2]=v.z
+ }
+ sample={data,heel,ball:heel+tip};
+ soleCache124.set(points,sample);
+ return sample
+}
 // Prebind the original sole vertices to their actual influencing joints.
 // At draw time each row supplies only the vertical projection for this frame.
 function support(actor,g,f){
@@ -649,6 +674,7 @@ function support(actor,g,f){
  }
  const bones=Array.from(parts.keys(),i=>sk.bones[i]);
  const projection=new Float64Array(4*bones.length),local=M();
+ const {data,heel,ball}=sole124(f.points);
  return inverse=>{
   for(let i=0;i<bones.length;i++){
    const m=local.multiplyMatrices(inverse,bones[i].matrixWorld).elements;
@@ -663,10 +689,22 @@ function support(actor,g,f){
    }
    if(y<old)old=y
   }
+  // Above the roll-off height the contact weight is exactly zero.
+  if(old>=.135)return;
   const x=f.matrix.elements,z=f.toeMatrix.elements;
-  for(let i=0;i<f.points.length;i++){
-   const {v,toe:t}=f.points[i];
-   const y=(1-t)*(x[1]*v.x+x[5]*v.y+x[9]*v.z+x[13])+t*(z[1]*v.x+z[5]*v.y+z[9]*v.z+z[13]);
+  const a=x[1],b=x[5],c=x[9],d=x[13],e=z[1],h=z[5],k=z[9],l=z[13];
+  let i=0;
+  for(;i<heel;i+=3){
+   const y=a*data[i]+b*data[i+1]+c*data[i+2]+d;
+   if(y<now)now=y
+  }
+  for(;i<ball;i+=3){
+   const y=e*data[i]+h*data[i+1]+k*data[i+2]+l;
+   if(y<now)now=y
+  }
+  for(;i<data.length;i+=4){
+   const u=data[i],v=data[i+1],w=data[i+2],t=data[i+3];
+   const y=(1-t)*(a*u+b*v+c*w+d)+t*(e*u+h*v+k*w+l);
    if(y<now)now=y
   }
   // Preserve the original planted sole plane, including when the foot rolls onto the toes.

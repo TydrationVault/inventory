@@ -1,3 +1,55 @@
+import {Mesh,MeshBasicMaterial} from '../three.js?v=18a1fb25';
+// The installed renderer visits a Mesh's buffers before checking its
+// material's visibility. Upload immutable attributes on the normal render
+// pass, with no shader or draw call, no duplicate geometry or texture.
+const transfers124=[];
+let blank124;
+function stage124(model,signal){
+ if(!world?.streamBuffers124||document.hidden||signal?.aborted)return;
+ const host=world,seen=new Set(),list=[];
+ model.group.traverseVisible(object=>{
+  const g=object.geometry;
+  if(!object.isMesh||!g?.isBufferGeometry||seen.has(g)||!g.attributes.position)return;
+  seen.add(g);
+  let bytes=0;
+  for(const a of Object.values(g.attributes))bytes+=a.array?.byteLength||0;
+  list.push({g,bytes});
+ });
+ if(!list.length)return;
+ return new Promise(resolve=>{
+  const job={list,finish};let timer;
+  function finish(){
+   clearTimeout(timer);signal?.removeEventListener('abort',finish);host.signal.removeEventListener('abort',finish);
+   const index=transfers124.indexOf(job);if(index!==-1)transfers124.splice(index,1);
+   resolve()
+  }
+  transfers124.push(job);
+  timer=setTimeout(finish,1250);
+  signal?.addEventListener('abort',finish,{once:true});host.signal.addEventListener('abort',finish,{once:true})
+ })
+}
+export function streamFrame124(scene){
+ if(!transfers124.length||world?.scene!==scene)return;
+ const job=transfers124[0],temporary=[];
+ let bytes=0;
+ blank124??=new MeshBasicMaterial({visible:false});
+ // Never split or copy a buffer. A large standalone attribute goes alone.
+ while(job.list.length&&temporary.length<10){
+  const next=job.list[job.list.length-1];
+  if(bytes&&bytes+next.bytes>768*1024)break;
+  job.list.pop();bytes+=next.bytes;
+  const carrier=new Mesh(next.g,blank124);carrier.frustumCulled=false;
+  temporary.push(carrier);scene.add(carrier)
+ }
+ return ()=>{
+  for(const c of temporary)c.removeFromParent();
+  if(!job.list.length)job.finish()
+ }
+}
+export async function warmVisitor124(model,signal){
+ await warmWorld(model,signal);
+ if(!signal.aborted)await stage124(model,signal)
+}
 // Get a new outfit ready while the old one is still on screen. Shader programs
 // are built by the driver in the background and textures go up a few at a
 // time, so the swap itself is an ordinary frame. Every wait has an end: an
@@ -63,6 +115,22 @@ export async function warm(model,{renderer,scene,camera,signal,limit=1400}={}){
   const programs=new Set(materials.map(m=>renderer.properties.get(m).currentProgram).filter(Boolean));
   if(renderer.extensions.has('KHR_parallel_shader_compile'))
    while(live()&&[...programs].some(p=>!p.isReady()))await rest(12);
+  // Uniform introspection synchronously drains pending texture uploads on
+  // some drivers, even with parallel shader compilation. Poll a GPU fence
+  // without waiting on the main thread. Do not query after the soft deadline.
+  const gl=renderer.getContext();
+  if(programs.size&&live()&&gl.fenceSync&&gl.clientWaitSync){
+   const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+   if(fence)try{
+    gl.flush();
+    while(live()){
+     const state=gl.clientWaitSync(fence,0,0);
+     if(state===gl.WAIT_FAILED)return;
+     if(state!==gl.TIMEOUT_EXPIRED)break;
+     await rest(8)
+    }
+   }finally{if(!gl.isContextLost())gl.deleteSync(fence)}
+  }
   for(const p of programs){
    if(!live())return;
    const at=performance.now();

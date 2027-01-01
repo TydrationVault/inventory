@@ -255,6 +255,36 @@ function dyePicker115(node,item,start,change){
  focus('color')
 }
 const sameDye115=(row,color,z)=>row.color===color&&(!row.last115||row.trim115===z.trim115&&row.sole115===z.sole115);
+const valid44=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/.test(c);
+const expired=row=>row.until&&row.until<=Date.now();
+// The same row and dye rules apply before the shop scene exists and after it opens.
+function gearRows124(id,list){
+ return list.filter(v=>v.uid===id&&Object.hasOwn(entry,v.sku)&&/^#[a-f0-9]{6}$/i.test(v.color)).map(v=>({...entry[v.sku],...v,original44:v.color.toLowerCase(),color:valid44(v.dye44)?v.dye44:v.color.toLowerCase()}));
+}
+export function worn124(id,list){
+ return gearRows124(id,list).filter(r=>r.worn&&!expired(r))
+}
+// Start this read while the renderer is starting. A missing reply is never an
+// empty wardrobe. The existing join retry screen handles prolonged outages.
+export async function readGear124(id,rpc,signal){
+ if(id?.length!==36)return [];
+ for(let attempt=0;attempt<3&&!signal.aborted;attempt++){
+  let timer,wake;
+  try{
+   const timeout=new Promise(resolve=>{
+    wake=resolve;timer=setTimeout(resolve,6500);
+    signal.addEventListener('abort',wake,{once:true})
+   });
+   const reply=await Promise.race([rpc('bw_shop17_list',{p_people:[id]}),timeout]);
+   if(!reply?.error&&Array.isArray(reply?.data))return reply.data
+  }catch{}finally{
+   clearTimeout(timer);
+   if(wake)signal.removeEventListener('abort',wake)
+  }
+  if(!signal.aborted&&attempt<2)await new Promise(resolve=>setTimeout(resolve,400*2**attempt))
+ }
+ return null
+}
 export function shops17(o){
  const {scene,cam,canvas,root,signal,player,m,meId,others,attach,openWin,notice,send,ready,rpc}=o;
  const kit=scene[Symbol.for('boardwalk.shoreKit')],doors=storesArt({...o,afterCity691:releasePreviews691,beforeCity691:()=>{releasePreviews691();o.beforeCity691?.()}}),data=new Map(),pending=new Set(),revision=new Map(),loading=new Set();
@@ -405,12 +435,35 @@ export function shops17(o){
  window.addEventListener('online',recheck,{signal});
  window.addEventListener('pageshow',recheck,{signal});
  const redraw41=new Set(),shown723=new Map();
- const expired=row=>row.until&&row.until<=Date.now();
+ // Peer rows arrive in a single batch. Admit new rigs one by one instead of
+ // piling every first-time fit and shader compile onto the next animation frame.
+ const firstFits124=new Set();
+ let busy124=false;
+ function nextFit124(){
+  if(signal.aborted||busy124||!firstFits124.size)return;
+  busy124=true;
+  const run=()=>{
+   if(signal.aborted)return;
+   const id=firstFits124.values().next().value;
+   firstFits124.delete(id);
+   const actor=others.get(id);
+   const advance=()=>{busy124=false;nextFit124()};
+   if(!actor||actor.model||actor.lookJob702||shown723.get(id)?.owner!==actor)return advance();
+   // Yield the queue if the first person's files are slow to arrive.
+   let timer;
+   const gate=new Promise(done=>{timer=setTimeout(done,600)});
+   Promise.race([Promise.resolve().then(()=>attach(actor,{})),gate]).catch(()=>{}).then(()=>{
+    clearTimeout(timer);advance()
+   })
+  };
+  if(globalThis.requestIdleCallback)requestIdleCallback(run,{timeout:220});
+  else requestAnimationFrame(()=>setTimeout(run,0))
+ }
  const rows=id=>(data.get(id)||empty).filter(r=>!expired(r));
  const owner723=id=>id===meId?player:others.get(id);
  const gear=id=>shown723.get(id)?.owner===owner723(id)?data.get(id)?.filter(r=>r.worn&&!expired(r))||empty:empty;
  function apply(id,list,changed=false){
-  const next=list.filter(v=>v.uid===id&&Object.hasOwn(entry,v.sku)&&/^#[a-f0-9]{6}$/i.test(v.color)).map(v=>({...entry[v.sku],...v,original44:v.color.toLowerCase(),color:valid44(v.dye44)?v.dye44:v.color.toLowerCase()}));
+  const next=gearRows124(id,list);
   if(id===meId)for(const row of next)if(read39.has(stamp39(row)))row.unread=false;
   data.set(id,next);
   syncLook723(id,next,changed);
@@ -433,13 +486,15 @@ export function shops17(o){
   if(dogs!==paws||camp&&!next.some(r=>same44(r,camp)&&r.color===camp.color))o.town?.dogs?.gear20?.(id);
   // Paint the confirmed receipt before building a potentially expensive rig.
   // Merge simultaneous wardrobe changes and ignore unrelated badge updates.
-  if(before!==city&&!redraw41.has(id)){
+  if((before!==city||id!==meId&&prior?.owner!==owner)&&!redraw41.has(id)){
    redraw41.add(id);
    requestAnimationFrame(()=>setTimeout(()=>{
     redraw41.delete(id);
     if(signal.aborted)return;
     const actor=id===meId?player:others.get(id);
-    if(actor)attach(actor,{}).catch(()=>{})
+    if(actor&&id!==meId&&!actor.model&&!actor.lookJob702){
+     firstFits124.add(id);nextFit124()
+    }else if(actor)attach(actor,{}).catch(()=>{})
    },0))
   }
  }
@@ -490,7 +545,6 @@ export function shops17(o){
  // builders. Recolor, wear, badges and resale all select the original copy.
  const origin44=r=>r.original44||r.color;
  const eligible44=r=>!!r&&['paws','city'].includes(r.shop)&&r.slot!=='groom'&&r.until==null;
- const valid44=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/.test(c);
  const same44=(a,b)=>!!a&&!!b&&a.sku===b.sku&&origin44(a)===origin44(b);
  const changing44=new Set();
  async function recolor44(row,color,zones={}){
@@ -946,6 +1000,9 @@ export function shops17(o){
   }
  }
  const api={
+  // Distinguish a confirmed empty wardrobe from an actor still awaiting rows.
+  hasGear124:id=>!!owner723(id)&&shown723.get(id)?.owner===owner723(id),
+  require124(id){if(!pending.has(id)){pending.add(id);refresh=0}},
   pack43,
   sold40(list){
    if(signal.aborted||!Array.isArray(list))return;
@@ -968,6 +1025,7 @@ export function shops17(o){
    }
   },
   stowToy22,feedback,open:inventory,recheck,gear,owns:sku=>rows(meId).some(i=>i.sku===sku),ask,receive,tick};
+ if(o.entry124)apply(meId,o.entry124);
  globalThis.bwStreet17=api;
  signal.addEventListener('abort',()=>{if(globalThis.bwStreet17===api)delete globalThis.bwStreet17;css.remove();hint.remove();guide.remove();for(const o of Object.values(orders)){clearTimeout(o.check);clearTimeout(o.deadline)}},{once:true});
  return api

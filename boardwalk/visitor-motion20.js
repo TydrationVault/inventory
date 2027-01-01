@@ -7,6 +7,9 @@ import {stepTrail671} from './visitor-trail671.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const fan=[0,.25,-.25,.55,-.55,.92,-.92,1.29,-1.29,1.64,-1.64];
+// Steering penalties are constant per heading. A candidate whose
+// minimum cost already exceeds the best route needs no trigonometry.
+const penalty=fan.map(offset=>.58*(1-Math.cos(offset)));
 const neighbors=[],slots23=[];
 function clear(x,z){
  for(const a of neighbors){
@@ -16,16 +19,28 @@ function clear(x,z){
 }
 function collect(g,p,others,locals){
  neighbors.length=0;
- const add=(q,s,vx=0,vz=0)=>{
-  if(!q||Math.abs(q.y-p.y)>1.15)return;
-  const x=q.x-p.x,z=q.z-p.z;
+ // The reservation order is unchanged. Reject the many distant
+ // walkers before loading body size and velocity for a near encounter.
+ const px=p.x,py=p.y,pz=p.z;
+ for(let i=0;i<others.length;i++){
+  const a=others[i];
+  if(a===g||!a.placed)continue;
+  const q=a.root.position,x=q.x-px;
+  if(Math.abs(x)>=3)continue;
+  const z=q.z-pz;
+  if(x*x+z*z<9&&Math.abs(q.y-py)<=1.15){
+   const slot=slots23[neighbors.length]??={};
+   slot.x=x;slot.z=z;slot.gap=.35*(a.s+g.s);slot.vx=a.vx??0;slot.vz=a.vz??0;neighbors.push(slot)
+  }
+ }
+ for(const q of locals){
+  if(!q||Math.abs(q.y-py)>1.15)continue;
+  const x=q.x-px,z=q.z-pz;
   if(x*x+z*z<9){
    const slot=slots23[neighbors.length]??={};
-   slot.x=x;slot.z=z;slot.gap=.35*(s+g.s);slot.vx=vx;slot.vz=vz;neighbors.push(slot)
+   slot.x=x;slot.z=z;slot.gap=.35*(1.18+g.s);slot.vx=slot.vz=0;neighbors.push(slot)
   }
- };
- for(const a of others)if(a!==g&&a.placed)add(a.root.position,a.s,a.vx,a.vz);
- for(const q of locals)add(q,1.18)
+ }
 }
 export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
  const p=g.root.position;
@@ -116,10 +131,12 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
  if(d>.022){
   collect(g,p,crowd,locals);
   let best=Infinity;
-  for(const offset of fan){
+  for(let candidate=0;candidate<fan.length;candidate++){
+   if(penalty[candidate]>=best)continue;
+   const offset=fan[candidate];
    const dir=aim+offset,u=Math.sin(dir),v=Math.cos(dir);
    const turn=delta(dir,heading);
-   let score=.58*(1-Math.cos(offset))+.17*(1-Math.cos(turn))+(offset<0?.043:0);
+   let score=penalty[candidate]+.17*(1-Math.cos(turn))+(offset<0?.043:0);
    if(score>=best)continue;
    const step=dt*speed;
    const floor=valid(p.x+u*step,p.z+v*step);
@@ -130,7 +147,9 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
     if(next<gap*gap&&next<dist2){score=Infinity;break}
     const a=u*speed-vx,b=v*speed-vz;
     const t=clamp((x*a+z*b)/(a*a+b*b+.001),0,.66);
-    const risk=Math.max(0,gap+.18-Math.hypot(x-a*t,z-b*t));
+    const ax=x-a*t,az=z-b*t;
+    if(ax*ax+az*az>(gap+.18)**2+.000001)continue;
+    const risk=Math.max(0,gap+.18-Math.hypot(ax,az));
     score+=risk*risk*9
    }
    if(score<best){best=score;desired=dir}
@@ -147,10 +166,12 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
  let x=Math.sin(g.heading)*step,z=Math.cos(g.heading)*step;
  if(step>0){
   const floor=valid(p.x+x,p.z+z);
-  if(!floor||Math.abs(floor[0]-p.y)>.29||neighbors.some(q=>{
-   const next=(q.x-x)**2+(q.z-z)**2;
-   return next<q.gap*q.gap&&next<q.x*q.x+q.z*q.z
-  }))x=z=0;
+  let blocked=!floor||Math.abs(floor[0]-p.y)>.29;
+  for(let i=0;!blocked&&i<neighbors.length;i++){
+   const q=neighbors[i],next=(q.x-x)**2+(q.z-z)**2;
+   blocked=next<q.gap*q.gap&&next<q.x*q.x+q.z*q.z
+  }
+  if(blocked)x=z=0;
   else p.set(p.x+x,floor[0],p.z+z)
  }
  g.vx=x/dt;g.vz=z/dt;g.speed=Math.hypot(g.vx,g.vz);

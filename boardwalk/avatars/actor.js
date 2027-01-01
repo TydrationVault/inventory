@@ -423,9 +423,16 @@ function plain70(look,slot){
  if(look[slot]||look.wear?.[slot]||!look.plain70?.includes(slot))return null;
  return slot==='top'?savedHoodie734({top:'tee',topColor:'#ffffff',accent:'#ffffff'}):savedShorts728({bottom:'shorts'})
 }
-export async function createAvatar(avatar,signal){
+export async function createAvatar(avatar,signal,{pause124,sampler124=false}={}){
  const spec=avatar.island70,body=spec.body==='female'?'female':'male',far=!!avatar.far70;
  const {group,bones,man,anim,release}=await acquire(body,far,signal,!!avatar.edit705);
+ // Only background visitors opt in. Player spawns, closet, previews and
+ // saved looks keep the direct path. Acquired assets are still released
+ // when a world exits between two asynchronous fitting phases.
+ if(pause124){
+  await pause124();
+  if(signal?.aborted){man.skeleton.dispose();release();signal.throwIfAborted()}
+ }
  if(avatar.light70)man.castShadow=false;
  const savedBottom=avatar.welcome70||avatar.city17?.some(r=>['bottom','set'].includes(clothing728[r?.sku]?.slot))?null:savedShorts728(avatar)||plain70(avatar,'bottom');
  const savedTop=avatar.welcome70||avatar.city17?.some(r=>['top','set'].includes(clothing728[r?.sku]?.slot))?null:savedHoodie734(avatar)||plain70(avatar,'top');
@@ -474,6 +481,8 @@ export async function createAvatar(avatar,signal){
  let underhair,gear,pair,shorts,jacket,tint,pinna,closed=false;
  const hair=Number.isInteger(spec.hair)&&spec.hair>0&&spec.hair<=14?spec.hair:0,items=avatar.city17||[];
  const pack737=items.map(gearStock).find(i=>i?.slot==='back');
+ // Straps are made from the clothed shoulders of this exact sampler.
+ if(pack737)sampler124=false;
  // Keep the back slot exclusive for outfits that have no pack frame.
  const packed737=items.some(i=>i?.sku==='spacewalk'||clothing728[i?.sku]?.slot==='back'&&gearStock(i)?.slot!=='back');
  let award737,cloth737;
@@ -506,35 +515,40 @@ export async function createAvatar(avatar,signal){
      const {openLast}=await part('open-footwear',()=>import('./open-footwear.js'));
      open=await openLast(body,starter,far);signal?.throwIfAborted?.()
     }
+    if(pause124){await pause124();signal?.throwIfAborted()}
     pair=await fitFootwear({body,group,man,bones,far,open,spec},items,starter);
     signal?.throwIfAborted?.()
    }
    // City sends the effective colours of worn rows, including restored outfits.
    // Layer the supported pieces after footwear, and unwind the same stack on abort.
    let tailor;
-   if(garment&&far){
+   if(!sampler124&&garment&&far){
     try{({tailor}=await part('far-clothes',()=>import('./far-clothes.js')))}
     catch(error){console.warn('[Boardwalk] Using original garment cut',error)}
     signal?.throwIfAborted?.()
    }
    const setRow=items.find(r=>garmentSlot703(r?.sku)==='set');
    const shortsRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='bottom')||savedBottom;
-   if(shortsRow){
+   if(!sampler124&&shortsRow){
     const {addShorts}=await part('boardshorts',()=>import('./boardshorts.js'));
     signal?.throwIfAborted?.();
+    if(pause124){await pause124();signal?.throwIfAborted()}
     shorts=await addShorts({THREE:T,man,group,body,avatar,bones,far,tailor,signal,shod:!!pair},shortsRow);
     signal?.throwIfAborted?.();
     if(!shorts)throw Error('Unable to fit '+shortsRow.sku)
    }
    const jacketRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='top')||savedTop;
-   if(jacketRow){
+   if(!sampler124&&jacketRow){
     const {addJacket}=await part('jacket',()=>import('./jacket.js'));
     signal?.throwIfAborted?.();
+    if(pause124){await pause124();signal?.throwIfAborted()}
     jacket=await addJacket({THREE:T,man,group,body,avatar,bones,far,tailor,signal},jacketRow);
     signal?.throwIfAborted?.();
     if(!jacket)throw Error('Unable to fit '+jacketRow.sku)
    }
-   if(garment)shape.dress([man,...shorts?.layers||[],...jacket?.layers||[]],jacket?.shell,shorts?.layers,clothing728[shortsRow?.sku]||shortsRow);
+   if(pause124){await pause124();signal?.throwIfAborted()}
+   if(!sampler124&&garment)shape.dress([man,...shorts?.layers||[],...jacket?.layers||[]],jacket?.shell,shorts?.layers,clothing728[shortsRow?.sku]||shortsRow);
+   if(pause124){await pause124();signal?.throwIfAborted()}
    await gear.setLook({hair,items,wear:avatar.wear||{},shoulders,profile:avatar,signal});
    signal?.throwIfAborted?.();
   }
@@ -549,7 +563,9 @@ export async function createAvatar(avatar,signal){
    underhair=await scalp(T,man,far,spec,signal,gear?.scalpHat,jacket);
    signal?.throwIfAborted?.()
   }
+  if(pause124){await pause124();signal?.throwIfAborted()}
   tint=await applyColors({THREE:T,man,group,body,far,signal,edit705:!!avatar.edit705,texture},spec);
+  if(pause124)await pause124();
   signal?.throwIfAborted?.()
  }catch(err){dispose();throw err}
  const restHead=bones.Head.scale.clone(),stand=standingPose(T,bones,body==='female');

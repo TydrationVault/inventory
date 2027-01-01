@@ -185,12 +185,12 @@ export function reserved22(root,signal){
  const sizes=new ResizeObserver(()=>{dirty=true});
  const changes=new MutationObserver(list=>{
   if(dirty)return;
-  for(const {target,type,addedNodes,removedNodes} of list){
-   if(type==='attributes'&&(target===host||observed.has(target))){dirty=true;break}
+  for(const {target,type,addedNodes,removedNodes,attributeName,oldValue} of list){
+   if(type==='attributes'&&(target===host||observed.has(target))&&target.getAttribute(attributeName)!==oldValue){dirty=true;break}
    if(type==='childList'&&([...addedNodes,...removedNodes].some(n=>n.nodeType===1&&(n.matches(controls)||n.querySelector(controls))))){dirty=true;break}
   }
  });
- changes.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','open','aria-expanded']});
+ changes.observe(host,{childList:true,subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','class','open','aria-expanded']});
  signal.addEventListener('abort',()=>{changes.disconnect();sizes.disconnect()},{once:true});
  return (w,h)=>{
   if(!dirty)return boxes;

@@ -7,13 +7,26 @@ function actorModule702(){
  });
  return pending702
 }
+// Fetch just the saved outfit's fitting modules while its body and texture
+// files are in flight. These imports share the module cache with actor.js.
+// All mesh construction and failure recovery still belong to createAvatar.
+async function prepareOutfit124(avatar,signal){
+ const {shoe70,garmentSlot703,savedSneakers,savedShorts728,savedHoodie734}=await import('./fits.js');
+ if(signal.aborted)return;
+ const items=avatar.city17||[],slots=items.map(r=>garmentSlot703(r.sku));
+ const jobs=[import('./gear.js')];
+ if(items.some(r=>shoe70(r.sku))||savedSneakers(avatar))jobs.push(import('./footwear.js'));
+ if(slots.includes('bottom')||slots.includes('set')||savedShorts728(avatar)||avatar.plain70?.includes('bottom'))jobs.push(import('./boardshorts.js'));
+ if(slots.includes('top')||slots.includes('set')||savedHoodie734(avatar)||avatar.plain70?.includes('top'))jobs.push(import('./jacket.js'));
+ await Promise.allSettled(jobs)
+}
 async function selectedBody(appearance,signal){
  const module=await actorModule702();
  return module.createAvatar(appearance,signal)
 }
 // A saved character is authoritative. Keep its first usable model visible while
 // streaming the close view. Stop a superseded job, never the world or account.
-export function loadAppearance({avatar,signal,request=selectedBody,install,hasModel,local,notice,warm=warmWorld}){
+export function loadAppearance({avatar,signal,request=selectedBody,install,hasModel,local,notice,completeOnly124=false,warm=warmWorld}){
  const life=new AbortController(),tier=avatar.far70?'far':'near';
  let first,done=false,shown=false;
  const ready=new Promise(resolve=>{first=resolve});
@@ -47,7 +60,7 @@ export function loadAppearance({avatar,signal,request=selectedBody,install,hasMo
     if(done||preview&&shown){model.dispose();return}
     if(model.group?.userData?.avatar70!==avatar.island70.body||!!model.far70!==(kind==='far'))throw Error('Requested character unavailable');
     // The current outfit stays on until the next one can be drawn at once.
-    if(hasModel()){
+    if(hasModel()||completeOnly124&&!local){
      await warm(model,life.signal);
      if(done||preview&&shown){model.dispose();return}
     }
@@ -64,21 +77,20 @@ export function loadAppearance({avatar,signal,request=selectedBody,install,hasMo
     if(local&&n===1&&!preview){
      try{notice('Still loading your avatar. Retrying automatically.')}catch{}
     }
-    // A broken optional accessory must not block the base character.
-    if(kind==='far'&&!hasModel()){
-     try{
-      model=await request({...avatar,far70:true,welcome70:true},life.signal);
-      if(done||hasModel()){model.dispose();if(done)return}
-      else{try{install(model);first()}catch(err){model.dispose();throw err}}
-     }catch(e){if(n===1&&!done)console.warn('[Boardwalk] light avatar retry',e)}
-    }
+    // Never install the stripped-down welcome model on a failed garment.
+    // A lasting local entry fault returns to the join screen's Retry action.
+    // Already-visible characters retain their last complete look and retry.
+    if(completeOnly124&&local&&!hasModel()&&n>=5){stop();return}
     if(!local||hasModel())first();
     await pause(Math.min(15000,600*2**Math.min(n-1,5))+Math.random()*180)
    }
   }
  }
  tryTier(tier,false);
- if(tier==='near')tryTier('far',true);
+ if(completeOnly124&&local&&request===selectedBody)prepareOutfit124(avatar,life.signal).catch(()=>{});
+ // A world actor starts at the requested distance tier, with all its gear.
+ // Building a simultaneous second rig here used to keep the CPU busy at entry.
+ if(tier==='near'&&!completeOnly124)tryTier('far',true);
  // A remote asset fetch must never hold up entry for the local player.
  if(!local){const timer=setTimeout(first,2000);ready.then(()=>clearTimeout(timer))}
  return {ready,stop}

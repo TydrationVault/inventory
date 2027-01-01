@@ -7,7 +7,8 @@ import {techFloor42} from './tech-layout42.js';
 import {onSea} from './seas.js';
 import {sovereign29} from './sovereign29.js';
 import {whatsNew20} from './whats-new20.js';
-import {shops17} from './shops17.js';
+import {shops17,worn124,readGear124} from './shops17.js';
+import {entry as products124} from './store-layout6817.js';
 import {tidalRush} from './tidal-runtime.js';
 import {signBounds32} from './signs32.js';
 import {buildSky683,introSky95} from './sky683.js';
@@ -21,10 +22,10 @@ import {stroke65,waterHeight,roomTime518} from './waves518.js';
 import {pierY,rampHeight} from './promenade-layout.js';
 import {belowPier30} from './sovereign-motion29.js';
 import {shoreDepth,shoreSpeed,swimDepth} from './shore-depth20.js';
-import {camera123} from './visitor-model123.js';
+import {camera123,holdVisitors124,visitorWork124} from './visitor-model123.js';
 import * as harborUI18 from './harbor-ui18.js';
 import {shoreMotion} from './shore-motion14.js';
-import {quiet,warmHost} from './avatars/warm.js';
+import {quiet,warmHost,streamFrame124} from './avatars/warm.js';
 import {stands as promenadeCounters} from './amenity-layout.js';
 import {signRenderer} from './sign-resolution.js';
 import {bridgeUV,coastRise689} from './terrain518.js';
@@ -157,7 +158,7 @@ function integrateJump(air,dt,floor,ceiling){
  if(air.lift>0||dt===0||air.v>0&&floor-air.y<.09)return false;
  air.y=floor;air.v=0;air.flying=false;air.land=.055;return true
 }
-export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:100,music:10,ocean:20,effects:65,footsteps:50,muted:false,light:false,showFps:false,saberHits722:true});
+export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:100,music:10,ocean:20,effects:65,footsteps:50,muted:false,light:false,showFps:false,limit240:true,saberHits722:true});
 const approach=(a,b,k)=>a+(b-a)*k;
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // The orbit belongs to this camera, never the networked rider or throttle.
@@ -413,6 +414,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),shoreline=shoreMotion(scene,signal),cam=new T.PerspectiveCamera(56,1,.045,sightRange(mobile())),others=new Map();
  camera123(cam,signal);
+ const startVisitors124=holdVisitors124(signal);
  let current=null,tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,course,dead=false,time=0,prev=0,paused=false,delay=0;
  let town,surf,race,facade516,vaultStation,room=null,adaptive=1,lag=0,easy=0;
  let mobileDisplay=false;
@@ -423,6 +425,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  const advance=(...p)=>(room||street).advance(...p);
  const support=(x,z,y)=>room?room.valid(x,z,y):street.support(x,z,y);
  const meId=idOf(me),m=prepare(me);m.moving=false;
+ const initialGear124=readGear124(meId,shopRpc17,signal);
  m.jump=validJump(me.jump)?me.jump:0;
  m.y=support(m.x,m.z,m.y)[0];
  let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
@@ -697,8 +700,32 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const wear=rec.wear={...(p.wear??p.avatar?.wear??rec.wear??{})};
   rec.bubble=wear.bubble;rec.striped=wear.rodskin==='Striped Rod';
   nameplate(rec);paintSpeech(rec);
-  const city17=streetShop17?.gear(rec.id).filter(item=>item.shop==='city').map(({sku,color,trim115,sole115})=>({sku,color,trim115,sole115}))||[];
-  const modelWear={...wear};rec.pack17=city17.some(i=>streetShop17.entry26(i.sku)?.slot==='back');
+  // Joins, latest appearance packets and updated dyes can cross. Keep the
+  // newest look on the record and build only after the owner has real rows.
+  if(rec.self70&&!streetShop17||rec.view){
+   if(!rec.entry124){
+    if(rec.waitGear124)return rec.waitGear124;
+    const read=rec.self70?initialGear124:readGear124(rec.id,shopRpc17,signal);
+    return rec.load=rec.waitGear124=read.then(list=>{
+     rec.waitGear124=null;
+     if(dead||signal.aborted||rec.removed)return;
+     if(!list){
+      if(rec.self70)throw Error('Wardrobe unavailable');
+      rec.retryGear124=true;return
+     }
+     rec.entry124=list;
+     return attach(rec,{})
+    })
+   }
+  }else if(!rec.self70&&rec.id.length===36&&!streetShop17?.hasGear124(rec.id)){
+   // Shop refresh batches every new peer. Its first response re-enters
+   // attach even for players who have no equipped City N Surf items.
+   streetShop17?.require124(rec.id);
+   return rec.load??=Promise.resolve()
+  }
+  const worn=rec.view||!streetShop17?worn124(rec.id,rec.entry124):streetShop17.gear(rec.id);
+  const city17=worn.filter(item=>item.shop==='city').map(({sku,color,trim115,sole115})=>({sku,color,trim115,sole115}));
+  const modelWear={...wear};rec.pack17=city17.some(i=>products124[i.sku]?.slot==='back');
   if(rec.pack17)delete modelWear.back;
   // Classic renders the star cape as a regular wearable. Only the new
   // bodies anchor its cloth to their fitted shoulder seams.
@@ -720,7 +747,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(prior)dispose(prior.group)
   };
   if(['male','female'].includes(avatar.island70?.body)){
-   rec.lookJob702=loadAppearance({avatar,signal,install,local:rec.self70,hasModel:()=>!!rec.model,notice:notice173});
+   rec.lookJob702=loadAppearance({avatar,signal,install,local:rec.self70,completeOnly124:true,hasModel:()=>!!rec.model,notice:notice173});
    return rec.load=rec.lookJob702.ready
   }
   return rec.load=person(avatar,signal).then(install).catch(err=>{
@@ -731,10 +758,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  function actor(p,self=false,view=false){
   const target=self?m:view?{...p}:room&&!room.preview?{...(valid(p.x,p.z,p.y)?p:room.spawn),moving:!!p.moving,yaw:angle(p.yaw)}:prepare(p),pivot=new T.Group(),spot=shadow();
   scene.add(pivot);pivot.add(spot);
-  const a={self70:self,id:idOf(p),position:pivot.position,target,pivot,spot,username:String(p.username||'').slice(0,36),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
+  const a={self70:self,view,id:idOf(p),position:pivot.position,target,pivot,spot,username:String(p.username||'').slice(0,36),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
   pivot.position.set(target.x,(support(target.x,target.z,target.y)||street.surface(target.x,target.z)||[0])[0],target.z);
   a.air=jumpState(pivot.position.y);
   a.counter=validJump(p.jump)?p.jump:null;
+  if(!self)pivot.visible=false;
   attach(a,p);return a
  }
  // Secondary figures are visual only. Keep them away from collision, nearby
@@ -756,12 +784,13 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    a=actor(p,false,true);a.load.catch(()=>{});views.set(p.id,a);
    a.view=true;a.pivot.visible=false
   }
+  if(a.retryGear124){a.retryGear124=false;attach(a,p).catch(()=>{})}
   a.target={...p};a.timeLeft=p.zone==='rail'?.10:.24;
  }
  function projectViews(dt){
   for(const [id,a] of views){
    const t=a.target,p=a.position,rail=t.zone==='rail';
-   if(town?.entering||room&&room.tier!==3||others.has(id)&&!others.get(id).touring||
+   if(!a.model||town?.entering||room&&room.tier!==3||others.has(id)&&!others.get(id).touring||
        !rail&&(!room||room.preview)||current||tour){a.pivot.visible=false;a.tag.style.display='none';continue}
    const foot=rail?null:street.support(t.x,t.z);
    if(!rail&&!foot){a.pivot.visible=false;a.tag.style.display='none';continue}
@@ -1151,6 +1180,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    // The last metres of a wade arrive after the dry packet does.
    !self&&!room&&time-a.shore23<.8?(x,z,y)=>support(x,z,y)||seaFloor(x,z):support;
   if(!self){
+   if(!a.model){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';return}
    if(!present(a)){deck.remove(a);a.pivot.visible=false;if(a.tag)a.tag.style.display='none';if(a.speech)clearSpeech(a);return}
    if(!footing(p.x,p.z,p.y)&&!(a.walk?.busy&&a.sea==='swim'&&support(p.x,p.z,p.y))){p.x=t.x;p.z=t.z}
    if(!footing(t.x,t.z,a.deckY518)){deck.remove(a);a.pivot.visible=false;if(a.tag)a.tag.style.display='none';return}
@@ -1192,6 +1222,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   return gap>0?clamp(a.climbV*dt,0,gap):clamp(a.climbV*dt,gap,0)
  };
  function body(a,dt,self){
+  if(self&&a.model?.group?.userData?.arenaLocal124)return false;
   const p=a.position,t=a.target;
   const on29=!room&&(self?board.active:a.h29?.[0]===1);
   const motion29=on29||!room&&(self?board.coasting:a.h29?.[0]===2);
@@ -1402,7 +1433,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(talking!==!!a.talking){a.talking=talking;nameplate(a)}
    a.anchor=null;const tag=a.tag,p=a.pivot.position;
    if(!tag)continue;
-   if(window.hall516?.inside){tag.style.display='none';continue}
+   if(!a.model||window.hall516?.inside){tag.style.display='none';continue}
    B.copy(p);B.y+=1.1;B.applyMatrix4(cam.matrixWorldInverse);
    if(a!==player)a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
@@ -1537,8 +1568,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  // A computer paints on every refresh of its monitor. Phones stay at 60.
  // Let requestAnimationFrame schedule paints. Carry the fractional
  // refresh interval forward so e.g. 90Hz does not round down to 45.
- const worldInterval=mobile()?1000/60:0;
- let nextPaint=-Infinity,lastMenuPaint39=-Infinity;
+ const mobile124=mobile();
+ let nextPaint=-Infinity,lastInterval124=-1,lastMenuTick124=-Infinity;
  // Avoid submitting a full boardwalk scene on every refresh behind an
  // idle dialog. Input, catalog thumbnails and UI use independent loops.
  function idleMenu39(){
@@ -1547,7 +1578,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      race.competing||tidal.busy()||water673.busy()||launch674.busy()||mobility682.busy()||
      board.active||board.coasting||surf.wet||surf.patrol.riding||surf.voyage.riding||
      window.hall516?.inside||previewFrames.queued())return false;
-  return !!container.parentNode?.querySelector('.bw-pan')
+  return !room
  }
  let latestPickup12=0,velocityZoom12=0,eye518=0;
  const view651={until:0,orbit:0};
@@ -1605,20 +1636,43 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const undo=restore517;restore517=null;
   try{undo?.()}catch(e){reportFault713('mission',e,'activity_restore')}
  }
+ function draw124(){
+    const releaseBuffers=streamFrame124(scene);
+    try{renderer.render(scene,cam)}
+    catch(error){
+     if(!streetShop17?.drawingCity691())throw error;
+     console.warn('City N Surf frame',error);
+     try{renderer.resetState()}catch{}
+     streetShop17.recoverCity691()
+    }finally{releaseBuffers?.()}
+ }
  function tick(now){
   frame=null;
   if(dead||signal.aborted)return;
   try{
   // Allow high-refresh phones to draw every active course frame. The
   // fixed-step runner still advances at 120 Hz on slower displays.
-  const paintInterval=tidal?.running()&&worldInterval<5?0:tidal?.running()||mobility682?.cycling22()?Math.min(worldInterval,1000/120):worldInterval;
+  const menuOpen124=hostPaused&&(chatOnly44||!!container.parentNode?.querySelector('.bw-pan,.bw-win,.bw-modal'));
+  const menu39=menuOpen124&&idleMenu39();
+  const paintInterval=menuOpen124?1000/60:mobile124?1000/(tidal?.running()||mobility682?.cycling22()?120:60):prefs.limit240?1000/240:0;
+  // Keep the fractional remainder across refreshes (including 144/165 Hz).
+  // A menu transition must never delay the first gameplay frame.
+  if(lastInterval124!==paintInterval){lastInterval124=paintInterval;nextPaint=now}
   if(paintInterval&&now+.35<nextPaint)return schedule23();
-  const menu39=idleMenu39();
-  if(menu39&&now+.35<lastMenuPaint39+50)return schedule23();
-  lastMenuPaint39=menu39?now:-Infinity;
   nextPaint=(now-nextPaint>paintInterval?now:nextPaint)+paintInterval;
   if(recovering517?.()){prev=now;return schedule23()}
   try{
+   // Mouse, keyboard, controller and chat stay on their own input clocks.
+   // Keep water and timed effects at 60 Hz. A paused, stationary view can
+   // reuse the previous transforms between full simulation updates.
+   if(menu39&&now+.35<lastMenuTick124+1000/30){
+    water(time+(now-prev)/1000,false);
+    newyear27?.(cam,height*(renderer.getPixelRatio?.()||1),{inside:false});
+    draw124();
+    if(prefs.showFps)countFrame(now);
+    return schedule23()
+   }
+   lastMenuTick124=menu39?now:-Infinity;
    const sceneDelta=prev?Math.max(0,(now-prev)/1000):0,dt=Math.min(sceneDelta,.09);prev=now;time+=dt;
    if(fitting517&&hallBuffer517!==!!window.hall516?.inside)resizeDisplay();
    if(town?.dogs?.mine&&town.petActivity117?.())town.dismiss117?.();
@@ -2177,13 +2231,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    newBadges20?.(cam,time,allow22,local22?m:null,width,height,labels,sky683?.bounds22);
    audio.listenerView674?.(cam);
    if(!arcade){previewFrames.flush();vaultStation.frame();nudge25?.draw(cam);beach?.face(cam);if(!facade516?.tick?.(time,dt)){
-    try{renderer.render(scene,cam)}
-    catch(error){
-     if(!streetShop17?.drawingCity691())throw error;
-     console.warn('City N Surf frame',error);
-     try{renderer.resetState()}catch{}
-     streetShop17.recoverCity691()
-    }
+    draw124()
    }}
   }finally{restoreFrame712()}
    if(prefs.showFps)countFrame(now);
@@ -2195,7 +2243,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   // Native MSAA covers cables, railings and rooflines in the default
   // framebuffer without a second full-resolution colour/depth target.
   renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
-  quiet(renderer);warmHost({renderer,scene,camera:cam,signal});
+  quiet(renderer);warmHost({renderer,scene,camera:cam,signal,streamBuffers124:true});
   signRenderer(renderer);
   previewFrames=fittingFrames517(renderer,signal);
   if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))
@@ -2243,10 +2291,11 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    signal.addEventListener("abort",()=>{if(window.bwPraise22===praise22)delete window.bwPraise22},{once:true});
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
+  player=actor(me,true);
+  player.load.catch(()=>{}); // firstBody702 checks the current job below
   await yieldBuild39(signal);
   wheel516=mountWheel516(scene,{signal});
   fair=fairground(scene,prefs);
-  player=actor(me,true);
   scene.userData.find25=()=>supplies25('treasure');
   tools173=shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,send518,landAvatar14,
    available:flying=>!dead&&!mobility682?.busy()&&!tidal?.busy()&&!water673?.busy()&&!launch674?.busy()&&!watch518?.active&&!town?.amenities?.observing&&!paused&&!current&&!tour&&!room&&(!job||job.action==="dig")&&!arcade&&!player.air.flying&&!player.kind&&(surf?.sea.lower||!surf?.wet&&surf?.pose==='idle'||flying&&surf?.sea.wet&&!surf.sea.diving&&!surf.sea.climbing&&surf.sea.depth<.05)&&!town?.entering&&!window.hall516?.inside});
@@ -2264,11 +2313,18 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    signal.throwIfAborted();
    if(!player.model)throw Error('Character entry cancelled')
   }
-  const all=Array.from(others.values());
-  [water,ambient,stall]=await Promise.all([task(coast(scene,renderer,signal),.31),
-   task(life(scene,signal,audio).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(firstBody702(),all.length ? .26 : .46),
-   loadInteriors(signal),...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
+  // The counter and shop signs mount synchronously. The keeper's rig is
+  // scenery, never a dependency of the local player's first walkable frame.
+  let keeper124;
+  stall=(...args)=>keeper124?.(...args);
+  pier(scene,signal).then(tick=>{if(!signal.aborted)keeper124=tick},e=>{
+   if(!signal.aborted)console.warn('Pier keeper',e.message)
+  });
+  [water,ambient]=await Promise.all([task(coast(scene,renderer,signal),.31),
+   task(life(scene,signal,audio).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(firstBody702(),.40),
+   loadInteriors(signal)]);
   signal.throwIfAborted();water.setLight(prefs.light);
+  startVisitors124();
   water.setSky15(window.bwSky15||'auto');
   let skyMode27=null; // newyear27
   window.addEventListener('boardwalk-sky15',e=>{skyMode27=e.detail;water.setSky15(e.detail)},{signal});
@@ -2362,7 +2418,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    isFishing(player?.kind)||tools173.scanning||surf?.voyage?.riding||surf?.patrol?.riding||
    window.hall516?.inside||facade516?.entrySpeed||mobility682?.riding(player)&&!town.petBike22(meId));
   report(.03);await yieldBuild39(signal);
-  streetShop17=shops17({...sports674,town,attach,canvas,cam,beforeCity691:previewFrames.discardPrepared,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
+  streetShop17=shops17({...sports674,entry124:player.entry124,town,attach,canvas,cam,beforeCity691:previewFrames.discardPrepared,rpc:shopRpc17,ready:()=>!room&&!window.hall516?.inside&&!hostPaused&&!tidal?.busy()&&!mobility682?.busy()&&!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   report(.03);await yieldBuild39(signal);
   tools42=buildTech42({...sports674,emit722,town,canvas,cam,valid,fraction,stop:()=>{stop();input.stand();input.cancelRun?.()},
    water:(x,z)=>x==null?!!(surf.sea.swim()||surf.sea.diving):z>59.9+coastRise689(x),
@@ -2388,7 +2444,19 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   position(player,0,true,false);for(const a of others.values())position(a,0,false);
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=support(m.x,m.z,m.y)?.[0]??m.y;
   await yieldBuild39(signal);
-  onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
+  onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(.06);
+  // Let the first visible materials upload and present before releasing the
+  // loading overlay. Bound the wait even on a consistently slow device.
+  const presented124=performance.now();
+  let stamp124=presented124,stable124=0;
+  while(stable124<3&&performance.now()-presented124<1300&&!document.hidden){
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+   signal.throwIfAborted();
+   const now=performance.now();
+   stable124=now-stamp124<45&&visitorWork124().detail===0?stable124+1:0;
+   stamp124=now
+  }
+  report(1);signal.throwIfAborted();
   return {
    newYearPreview:newyear27.preview,
    displayFault737:error=>reportFault713('mission',error,'receipt_display'),
@@ -2466,7 +2534,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    usesAtvKey656:code=>surf.patrol.vehicle==='atv'&&atvKey(code),
    atvCommand656:button=>surf.patrol.vehicle==='atv'?atvCommand('pad',button):null,atvPrompt656:atvPrompt,
    vaultCheer654:tier=>ambient?.vaultCheer654?.(player.pivot.position,tier,prefs),
-   wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
+   wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear??player.wear??{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
    correctHome:at=>!!room&&!room.preview&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&relocate(town.world({x:at.x,y:at.y,z:at.z,yaw:at.r})),
    // A network correction moves the board. It does not take it away, and
    // it works above water, where there is no ground to stand on.

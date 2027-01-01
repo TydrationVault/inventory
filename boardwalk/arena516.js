@@ -1,4 +1,6 @@
 import {styleVisitor} from './visitor-closet24.js';
+import {turn124} from './visitor-model123.js';
+import {warm} from './avatars/warm.js';
 import {seatSections} from './arena-crowd18.js';
 import {arenaWalk24} from './arena-walk24.js';
 import {goldLine24} from './gold-line24.js';
@@ -390,7 +392,7 @@ function cameraSolids(){
 // A continuous mezzanine bridges the entrance. The accessible promenade
 // follows each bevel, with four flights to the floor. Seating blocks are
 // split by illuminated step aisles which continue through numbered portals.
-function grandstand(room,steel,led,fans,rnd,fit,details){
+function* grandstand(room,steel,led,fans,rnd,fit,details){
  const V=upperX,N=rowZ,S=entry,C=cornerCut,corner=Math.SQRT2-1;
  const endpoints=d=>[[V-C+d*corner,-N-d],[V+d,-N+C-d*corner],[V+d,S-C+d*corner],
   [V-C+d*corner,S+d],[-V+C-d*corner,S+d],[-V-d,S-C+d*corner],[-V-d,-N+C-d*corner],[-V+C-d*corner,-N-d]];
@@ -399,6 +401,7 @@ function grandstand(room,steel,led,fans,rnd,fit,details){
   return [(x+u)/2+(u-x)*t/len,h,(z+v)/2+(v-z)*t/len]
  };
  for(let i=0;i<8;i++){
+  yield;
   const P=(d,t,h)=>point(i,d,t,h),span=d=>Math.hypot(...endpoints(d)[i].map((c,j)=>c-endpoints(d)[(i+1)%8][j]))/2;
   const yaw=-(i+1)*pi/4,blue=i<4,accent=blue?0x76cee2:0xefbc72;
   const aisle=i%2===0?[0]:i===1||i===5?[-7.25,0,7.25]:[-6,6];
@@ -683,18 +686,22 @@ function houseFinish(mesh,map,key){
  return mesh
 }
 
-function bowl(){
- const fit=finishes();
- const room=new T.Scene();room.background=new T.Color(0x0e1326);
+// Build the same hall in short turns on approach. No half-built scene is
+// attached, and a reconnect can finish a pending build synchronously.
+function* bowl(job){
+ const fit=finishes();job.map=fit.map;
+ const room=job.room=new T.Scene();room.background=new T.Color(0x0e1326);
  const light=new T.HemisphereLight(0xd6ecff,0x847e95,1.58),key=new T.DirectionalLight(0xffe5c1,1.39);
  key.position.set(-4,12,6);room.add(light,key);
  const steel=batch(),led=batch(),masks=group(room),details=arenaDeck(room,compactHall);
+ yield;
  const ring=group(room,0,.96,0),floor=batch(),frame=group(room);
  // The ring, ropes, corner pads and canvas are one assembly. Preserve the
  // human height of the hardware when stretching the two horizontal axes.
  const apron=batch();
  ring.scale.set(ringX/7.3,1,ringZ/6.5);frame.scale.copy(ring.scale);masks.scale.copy(ring.scale);
  const markAisle=groundPaint(room,ring,fit.map);
+ yield;
  for(const side of [-1,1]){
   steel.box((halfX-.3)*side,8,0,.42,16,2*halfZ,midnight);steel.box(0,8,(halfZ-.5)*side,2*halfX,16,.4,midnight);
   for(let i=-5;i<=5;i++){
@@ -730,28 +737,37 @@ function bowl(){
   apron.box(edge*7.318,y,0,.046,.036,13.071,tint)
  }
 
+ yield;
  finishBatch(apron,frame,'glow');const gate=corners(frame,masks);
+ yield;
  finishBatch(floor,ring,'fabric');
  
  for(let k of [-1,1]){
   if(k>0)board(room,0,11.33,k*(halfZ-1.64),14.8,2.84,'THE ARENA','T Y D R A T I O N     /     S H O R E   S T R E E T',k>0?pi:0);
   board(room,(halfX-1.67)*k,11.56,0,12.6,2.53,k>0?'EAST STAND':'WEST STAND','R I N G S I D E',-k*pi/2);
  }
- furnishing(room,steel,led,fit);
+ yield* furnishing(room,steel,led,fit);
  const rank=board(room,0,9.47,1-rowZ,8.1,2.15,'LEADERS','TODAY');
  for(let i of [-1,1])steel.tube(i*3.43,10.49,.89-rowZ,i*3.43,15.55,.89-rowZ,.051,.051,metal);
  board(room,0,3.79,28.45,5.17,.58,'SHORE STREET','',pi);
- const fans=seatSections(room,details);
+ const fans=job.fans=seatSections(room,details);
  let seed=51860;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- grandstand(room,steel,led,fans,rnd,fit,details);
+ yield* grandstand(room,steel,led,fans,rnd,fit,details);
+ yield;
  joinSignage(room,'Boxing pennants',3);
  joinSignage(room,'Section signs',4);
  joinSignage(frame,'Apron lettering',1);
+ yield;
  const lamps=lighting(room,steel,led,fit.halos);
- for(const kind of ['oak','leather','brass','stone'])houseFinish(fit[kind].mesh(room),fit.map,kind);
- finishBatch(steel,room,'metal');finishBatch(led,room,'glow');
- fans.build();
- return {room,rank,masks,gate,score:details.finish(),releaseFans:fans.dispose,anim(t,on,cheer,camera){
+ for(const kind of ['oak','leather','brass','stone']){
+  yield;houseFinish(fit[kind].mesh(room),fit.map,kind)
+ }
+ yield;finishBatch(steel,room,'metal');
+ yield;finishBatch(led,room,'glow');
+ yield;
+ let populated=false;
+ return {room,rank,masks,gate,score:details.finish(),releaseFans:fans.dispose,
+  populate(){if(!populated){populated=true;fans.build()}},anim(t,on,cheer,camera){
   light.intensity=on?.93:1.38;key.intensity=on?1.85:1.43;
   lamps(cheer,on);markAisle(camera?.aspect||1.6);
   details.cull(camera);fans.animate(t,cheer,camera)
@@ -788,8 +804,9 @@ function painted(parent,at,w,h,yaw,bake,dims=[1024,256],flat=false,transparent=f
  mesh.position.set(...at);mesh.rotation.y=yaw;if(flat)mesh.rotateX(-pi/2);
  parent.add(mesh);return mesh
 }
-function furnishing(room,steel,led,fit){
+function* furnishing(room,steel,led,fit){
  for(const side of [-1,1]){
+  yield;
   const desk=side*counterX,oak=0x704133;
   // Box seats are individual upholstered chairs, with piping, arms and brass feet.
   for(let i=0;i<5;i++){
@@ -1409,7 +1426,7 @@ function spectator(hall,api,camera){
   });
   magic12(d,dt,performance.now());
  }
- return {draw,clear}
+ return {draw,clear,dispose(){clear();mount.removeFromParent()}}
 }
 // Keep the crowd on a continuously running clock, even between hits and
 // across missed packets. Crossfade just the steady middle of the recording.
@@ -1664,6 +1681,118 @@ export function arenaFacade(env){
   safely737(()=>env.notice?.('The Arena was interrupted. You can try again.'));
   return false
  }
+ // One short-lived venue per facade. Only the static room and instanced
+ // spectators may survive an exit. Never cache clients, matches or names.
+ let visit124=0,pending124=null,spare124=null,expiry124=0,waiting124=null,staff124=null;
+ function discard124(){
+  clearTimeout(expiry124);
+  const job=pending124,saved=spare124;
+  pending124=spare124=null;
+  if(job){
+   job.steps.return();job.fans?.dispose();job.map?.dispose();
+   if(job.room)free(job.room)
+  }
+  if(saved){saved.prewarm124?.abort();saved.releaseFans();free(saved.room)}
+ }
+ function reserve124(){
+  if(!pending124){
+   const job=pending124={};job.steps=bowl(job)
+  }
+  return pending124
+ }
+ function step124(job){
+  const result=job.steps.next();
+  if(result.done){
+   pending124=null;spare124=result.value;
+   expiry124=setTimeout(discard124,compactHall?12000:25000)
+  }
+ }
+ function preheat124(){
+  if(!api?.H||pending124||spare124||ended||signal.aborted)return;
+  const job=reserve124();
+  (async()=>{
+   while(pending124===job){
+    await turn124();
+    if(pending124!==job||ended||signal.aborted)return;
+    step124(job)
+    if(spare124&&renderer.compile){
+     // Prime the venue shader variants and textures while the exterior
+     // camera still owns the screen. This never gates play on GPU fences.
+     const saved=spare124;
+     await turn124();
+     if(spare124===saved&&!signal.aborted){
+      const token=saved.prewarm124=new AbortController();
+      const materials=new Set(),objects=[];
+      saved.room.traverseVisible(node=>{
+       if(!node.material||materials.has(node.material))return;
+       materials.add(node.material);objects.push(node)
+      });
+      // Program preparation is per material. Avoid handing the driver a
+      // whole arena's shaders, signs and maps in one browser task.
+      const until=performance.now()+750;
+      for(let i=0;i<objects.length&&performance.now()<until;i+=10){
+       if(token.signal.aborted||signal.aborted||saved!==spare124)break;
+       const batch=objects.slice(i,i+10);
+       const root={traverse:fn=>batch.forEach(fn),traverseVisible(){}};
+       await warm(root,{renderer,scene:saved.room,camera,signal:token.signal,limit:80});
+       await turn124()
+      }
+     }
+    }
+   }
+  })().catch(error=>{
+   if(pending124===job){discard124();report737(error,'prewarm')}
+  })
+ }
+ function take124(){
+  try{
+   while(!spare124)step124(reserve124());
+   clearTimeout(expiry124);
+   const ready=spare124;spare124=null;ready.prewarm124?.abort();return ready
+  }catch(error){discard124();throw error}
+ }
+ // The exterior avatar is already fitted and uploaded. Move its actual
+ // group to the indoor pivot. world.body skips it while the hall owns pose.
+ // An appearance update can replace player.model between any two frames.
+ function returnLocal124(){
+  const model=local?.model;
+  if(!model)return;
+  const g=model.group,data=g.userData;
+  delete data.arenaLocal124;
+  if(g.parent===local.pivot)g.removeFromParent();
+  if(model===player.model){
+   if(local.restY!=null)g.position.y=local.restY;
+   delete data.bench;delete data.recoil669;
+   data.cup149=false;data.sip150=0;
+   player.pivot.add(g);model.act(null,0)
+  }
+  local.model=null;delete local.restY
+ }
+ function syncLocal124(){
+  if(!local||local.model===player.model)return;
+  returnLocal124();
+  const model=player.model;
+  if(!model)return;
+  local.model=model;model.group.userData.arenaLocal124=true;
+  local.pivot.add(model.group)
+ }
+ function clearRoom124(reuse){
+  staff124?.abort();staff124=null;
+  returnLocal124();
+  stage?.dispose();
+  for(const entry of models.values()){
+   entry.talk?.remove();
+   if(entry.coachLabel)free(entry.coachLabel);
+   free(entry.pivot)
+  }
+  models.clear();
+  if(!hall)return;
+  if(reuse&&!ended&&!signal.aborted){
+   hall.line24?.hide();hall.salute?.(null,scale,deck);
+   hall.rank.draw('LEADERS','TODAY');
+   spare124=hall;expiry124=setTimeout(discard124,compactHall?12000:25000)
+  }else{hall.releaseFans();free(hall.room)}
+ }
  function leave(force=false){
   if(!inside||(!force&&(fighting||observer)))return;
   refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
@@ -1671,9 +1800,9 @@ export function arenaFacade(env){
   safely737(release);safely737(clearCup657);sipStart657=0;
   safely737(()=>stands?.close());stands=null;safely737(()=>env.audio?.arena516?.(''));
   doc.classList.remove('ah516','acombat516');
-  safely737(()=>api.leave());layer?.remove();safely737(()=>stage?.clear());
-  safely737(()=>hall.releaseFans());safely737(()=>env.discover22?.release?.());
-  safely737(()=>free(hall.room));models.clear();
+  safely737(()=>api.leave());layer?.remove();
+  safely737(()=>env.discover22?.release?.());
+  safely737(()=>clearRoom124(!force));
   window.dispatchEvent(new CustomEvent('boardwalk-hall-change',{detail:{inside:false}}));
   // The stage closure owns the mount and its entire parent scene.
   stage=local=hall=null;calls++
@@ -1824,14 +1953,14 @@ export function arenaFacade(env){
   menu.reboard=update;update();scores()
  }
  async function scores(){
-  const session=hall;if(!inside)return;
+  const session=hall,visit=visit124;if(!inside)return;
   try{
-   const r=await api.board();if(!inside||session!==hall||!r)return;ranking=r;
+   const r=await api.board();if(!inside||visit!==visit124||session!==hall||!r)return;ranking=r;
    if(menu.querySelector('.hboards'))menu.reboard();
    const daily=r.daily?.[0],life=r.lifetime?.[0];
    hall.rank.draw(daily?daily.name+'  ·  '+daily.today+' TODAY':'FIRST WIN OPEN',life?'ALL TIME    /    '+life.name+'   ·   '+life.lifetime+' WINS':'DUELS   /   DAILY & ALL TIME')
-  }catch{if(session===hall&&hall)hall.rank.draw('CHAMPIONS','RECONNECTING')}
-  if(inside&&session===hall){clearTimeout(rankLoop);rankLoop=setTimeout(scores,cut((ranking?.next||Infinity)-Date.now()+150,1500,14000))}
+  }catch{if(visit===visit124&&session===hall&&hall)hall.rank.draw('CHAMPIONS','RECONNECTING')}
+  if(inside&&visit===visit124&&session===hall){clearTimeout(rankLoop);rankLoop=setTimeout(scores,cut((ranking?.next||Infinity)-Date.now()+150,1500,14000))}
  }
  async function trainer(){
   if(!inside||fighting)return;
@@ -2221,6 +2350,7 @@ export function arenaFacade(env){
   shade.position.set(0,.016,0);shade.rotation.x=-pi/2;pivot.add(shade);o.shade=shade;
   const wear={...(rec.wear??rec.avatar?.wear)},cape=/Mastery Cape|^(Manta|Eclipse|Phoenix|Tidefinder|Gold Prize) Cape$/.test(wear.back)?wear.back:null;
   if(cape)delete wear.back;for(const k of ['bubble','rodskin','title'])delete wear[k];
+  if(id==='local')return o;
   function attach(model){
    if(models.get(id)!==o){free(model.group);return}
    pivot.add(model.group);o.model=model;
@@ -2238,7 +2368,21 @@ export function arenaFacade(env){
   if(selected703(appearance)&&rec.serial){
    try{appearance.city17=JSON.parse(rec.serial).city17||appearance.city17}catch{}
   }
-  person(appearance,signal,()=>models.get(id)===o).then(attach).catch(error=>{
+  // Keep full staff materials but split fittings across the same turns as
+  // visitors. A quick exit cancels queued work before it can repopulate a room.
+  const worker=id.startsWith('npc')&&selected703(appearance)?staff124?.signal:null;
+  const load=()=>person(appearance,signal,()=>models.get(id)===o);
+  const staff=async()=>{
+   await turn124();
+   worker.throwIfAborted();
+   const {createAvatar}=await import('./avatars/actor.js');
+   worker.throwIfAborted();
+   return createAvatar({...appearance,far70:false},worker,()=>turn124())
+  };
+  (worker?staff().catch(e=>{
+   if(worker.aborted||models.get(id)!==o)throw e;
+   return load()
+  }):load()).then(attach).catch(error=>{
    if(models.get(id)!==o||signal.aborted)return;
    console.warn('[Boardwalk] Arena character',error);
    if(selected703(appearance)||o.model)return;
@@ -2268,6 +2412,7 @@ export function arenaFacade(env){
  function approach(dt){
   const p=env.m;
   const open=!!arrival||(p.z<(opening?-21.85:-22.85)&&Math.abs(p.x+43)<(opening?4.8:4.05)&&p.z>-28.2);
+  if((arrival||open)&&!opening)preheat124();
   if(open!==opening){opening=open;mechanism(open)}
   const next=cut(aperture+(open?1:-1)*dt/.575,0,1);
   if(next!==aperture)building.userData.door.position(aperture=next);
@@ -2285,13 +2430,25 @@ export function arenaFacade(env){
   }
  }
  function start(){
-  if(observer||inside||ended||!api||arrival)return;
+  if(observer||inside||ended||!api||arrival||waiting124)return;
+  // Reconnect can arrive before the first exterior actor is installed.
+  // Stay in the playable exterior until the saved look is actually ready.
+  if(!player.model){
+   if(!player.load)return;
+   const request=waiting124=player.load;
+   request.then(()=>{
+    if(waiting124!==request)return;
+    waiting124=null;
+    if(player.model||player.load!==request)start()
+   },()=>{if(waiting124===request)waiting124=null});
+   return
+  }
   // Reconnect and duel returns have no exterior walk-in.
   if(env.m.z>=-22||Math.abs(env.m.x+43)>4.2)return enterHall();
   if(globalThis.BWActivities?.deny('arena',line=>typeof BWK!=='undefined'&&BWK.api?.say?.(line)))return;
   const origin=player.pivot.position.clone(),distance=Math.hypot(origin.x+43,origin.z+28.685);
   arrival={origin,distance,duration:cut(distance/5,.41,1.248),t:0,speed:0,yaw:player.pivot.rotation.y};
-  holdDoor(true)
+  holdDoor(true);preheat124()
  }
  function enterHall(){
   if(inside||ended||!api)return;
@@ -2299,10 +2456,11 @@ export function arenaFacade(env){
  }
  function buildHall737(){
   if(!api.H)throw new Error('Arena renderer unavailable');
-  mood=0;lastBeat='';actedAt=0;hall=bowl();inside=true;build();api.start();doc.classList.add('ah516');
+  mood=0;lastBeat='';actedAt=0;hall=take124();inside=true;visit124++;lastMode=null;stopped=false;build();api.start();doc.classList.add('ah516');
   stage=spectator(hall,api,camera);
   window.dispatchEvent(new CustomEvent('boardwalk-hall-change',{detail:{inside:true}}));
-  local=add('local',player);localPos(0,0,spawnZ,pi);pose='walk';viewId='';angle=0;
+  local=add('local',player);syncLocal124();localPos(0,0,spawnZ,pi);pose='walk';viewId='';angle=0;
+  staff124=new AbortController();
   for(const sign of [-1,1]){
    const who=add('npc'+sign,{avatar:styleVisitor(sign<0?{body:'masc',skin:'#a56846',hair:'short',build:'athletic'}:{body:'fem',hair:'wavy'},44+sign,'arena')});
    who.pivot.position.set(sign*counterX,0,counterZ+.73);who.pivot.rotation.y=pi
@@ -2452,7 +2610,7 @@ export function arenaFacade(env){
  function observe(id,orbit){
   if(observer||!canObserve(id)||inside&&(!menu.hidden||air.flying))return false;
   if(!inside){
-   try{hall=bowl();stage=spectator(hall,api,camera);
+   try{hall=take124();stage=spectator(hall,api,camera);
     const sound=api.sound12?.();if(sound)stands=standsAudio12(sound[0],prefs,sound[1],sound[2])
    }
    catch{hall?.releaseFans();free(hall?.room);hall=stage=null;return false}
@@ -2464,7 +2622,7 @@ export function arenaFacade(env){
   if(!observer)return;
   viewId=observer.viewId;observer=null;boom=0;padIndex=null;release();
   if(!inside){
-   stands?.close();stands=null;stage.clear();hall.releaseFans();env.discover22?.release?.();free(hall.room);models.clear();hall=stage=null
+   stands?.close();stands=null;env.discover22?.release?.();clearRoom124(false);hall=stage=null
   }
  }
  function follow(p,dt){
@@ -2512,7 +2670,7 @@ export function arenaFacade(env){
    if(a?.pivot){a.pivot.visible=false;if(a.tag)a.tag.style.display='none'}
   }
   if(!inside&&!observer){building.userData.tick(time,env.cam);approach(dt);if(!inside)return false}
-  if(inside){roster12(now);refreshDuel?.(now)}
+  if(inside){syncLocal124();roster12(now);refreshDuel?.(now)}
   if(fighting&&!api.run)ground()
 
   const streams=fighting?[]:live(),target=observer&&peers.get(observer.id);
@@ -2616,12 +2774,14 @@ export function arenaFacade(env){
   env.discover22?.(hall.room,camera,time,inside&&!observer?local?.pivot.position:null,
    inside&&!observer&&!fighting&&!podium&&pose==='walk'&&menu.hidden&&!mounted(),models,...env.viewport22());
   env.renderer.render(hall.room,camera);
+  // First input and draw always precede the four queued seat fittings.
+  hall.populate();
   if(inside&&!observer&&!fighting&&menu.hidden&&touchHall.matches)
    anchorTouchActions(layer.parentElement,local,camera,voicePoint,true);
   if(!observer)for(const [id,o] of models)if(!id.startsWith('npc'))talkBadge(id,o);
   return true
  }
- function dispose(){ended=true;stopObserving();if(arrival){arrival=null;holdDoor(false)}leave(true);active.abort();free(building);if(window.openArena516===start){delete window.openArena516;delete window.hall516}}
+ function dispose(){ended=true;waiting124=null;discard124();stopObserving();if(arrival){arrival=null;holdDoor(false)}leave(true);active.abort();free(building);if(window.openArena516===start){delete window.openArena516;delete window.hall516}}
  try{
   const k='arenaResume516:'+api?.user, r=JSON.parse(sessionStorage.getItem(k));if(r)sessionStorage.removeItem(k);
   if(r&&Date.now()-r.time<1800000)setTimeout(async()=>{

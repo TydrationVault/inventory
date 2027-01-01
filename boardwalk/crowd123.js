@@ -2,7 +2,7 @@ import * as T from './three.js?v=18a1fb25';
 import {MeshStandardMaterial} from './coast-pbr.js';
 import {InstancedBufferAttribute} from './coast-instances.js';
 import {wardrobe123,incoming123} from './visitor-closet24.js';
-import {fit123} from './visitor-model123.js';
+import {fit123,turn124} from './visitor-model123.js';
 import {mobile} from './coast-performance.js';
 
 // Each wardrobe contributes one instanced draw per occupied distance band.
@@ -10,7 +10,7 @@ import {mobile} from './coast-performance.js';
 // person (never per pose), so two people reacting together retain their looks.
 const M=()=>new T.Matrix4(),V=()=>new T.Vector3();
 const row=240;
-const idle=()=>new Promise(ok=>globalThis.requestIdleCallback?requestIdleCallback(ok,{timeout:110}):setTimeout(ok,14));
+
 function collect(a,look){
  const {man,group}=a,parts=[],joints=man.skeleton.bones,rigid=[];
  
@@ -35,7 +35,8 @@ function collect(a,look){
  if((joints.length+4+rigid.length)*3>row)throw Error('Unexpected crowd rig');
  return {parts,rigid,shoe,mapHair}
 }
-function geometry(a,sources,cell,capacity){
+async function geometry(a,sources,cell,capacity,signal){
+ let deadline=performance.now()+3;
  const xyz=[],norm=[],uv=[],ids=[],weights=[],kind=[],color=[],indices=[];
  const p=V(),n=V(),rgb=new T.Color();
  for(const part of sources.parts){
@@ -88,6 +89,9 @@ function geometry(a,sources,cell,capacity){
    return remap[v]=index
   };
   for(let j=0;j<source.length;j+=3){
+   if((j&511)===0&&performance.now()>=deadline){
+    await turn124();signal.throwIfAborted();deadline=performance.now()+3
+   }
    const u=fn(source[j]),v=fn(source[j+1]),w=fn(source[j+2]);
    if(u===v||v===w||w===u)continue;
    if(cell>.015){
@@ -179,7 +183,7 @@ export async function prepare123(avatar,id,capacity,pool,atlas,signal,complete,s
  let look={...avatar.look123},next=0,loading=true,current,pending;
  // Fit the new shift in the idle queue. Retire the outgoing batch only
  // when all its replacements are ready, including every distance band.
- function stage(replacement){
+ function stage(replacement,source){
   loading=true;
   const life=pending=new AbortController(),meshes=[];
   fitBatch(replacement,id,capacity,(...args)=>{
@@ -198,7 +202,7 @@ export async function prepare123(avatar,id,capacity,pool,atlas,signal,complete,s
      return current.result.dress(g,t,d,seat)
     }})
    }
-  },standPoses).catch(e=>{
+  },standPoses,source).catch(e=>{
    life.abort();loading=false;
    if(!signal.aborted)console.warn('Visitor fit deferred',e.message)
   });
@@ -209,26 +213,40 @@ export async function prepare123(avatar,id,capacity,pool,atlas,signal,complete,s
  let installed=false;
  if(signal.aborted)return;
  signal.addEventListener('abort',()=>{current?.life.abort();pending?.abort()},{once:true});
- stage(look)
+ // The nine street leaders have already had every garment fitted by
+ // the time they register here. Save the cut surfaces, not their pose.
+ // Arena templates and future shifts without a leader still fit in full.
+ const source=avatar.fitted124;
+ stage(look,source?.group.visible?collect(source,look).parts.map(p=>p.skinned?p:null):null)
 }
-async function fitBatch(look,id,capacity,pool,signal,complete,standPoses){
+async function fitBatch(look,id,capacity,pool,signal,complete,standPoses,source){
  let a;
  try{
   for(let retry=0;!a;retry++){
-   try{a=await fit123(look,signal)}
+   try{a=await fit123(look,signal,true,false,{sampler:!!source})}
    catch(e){if(signal.aborted||retry>2)throw e;await new Promise(done=>setTimeout(done,700*(retry+1)))}
   }
   if(signal.aborted){a.dispose();return}
   const stands=standPoses>0,phone=mobile(),rows=standPoses||capacity;
   const data=new Float32Array(rows*row*4),tex=new T.DataTexture(data,row,rows,1023,1015);
   const parts=collect(a,look),mat=summer(a,parts,tex),write=cache(a,parts,tex),levels=[];
+  // Keep the private rigid attachments and shoe transforms. The skinned
+  // vertices all refer to the identical bind-space joint indices.
+  if(source){
+   const attachments=parts.parts.filter(p=>!p.skinned);
+   let i=0;
+   parts.parts=source.map(p=>p||attachments[i++])
+  }
   signal.addEventListener('abort',()=>{a.dispose();tex.dispose();mat.dispose()},{once:true});
   for(const size of [.011,.037,.084]){
-   await idle();if(signal.aborted)return;
-   const geo=geometry(a,parts,size,capacity);
+   await turn124();if(signal.aborted)return;
+   const geo=await geometry(a,parts,size,capacity,signal);
+   if(signal.aborted)return;
    const mesh=pool('Day visitors • '+id+' / '+levels.length,geo,mat,capacity);
    mesh.userData.wardrobe17=id;levels.push(mesh)
   }
+  // The baked LOD buffers are now independent from the donor's clothes.
+  source=null;parts.parts.length=0;
   const rig={scale:1,floorY:0},col=new T.Color();
   function dress(g,t,distance,seat=g){
    const m=g.motion,index=g.slot17;
