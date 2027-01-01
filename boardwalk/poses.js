@@ -23,6 +23,7 @@ export function actions(v,r,group){
  const W=v.W, pos=n=>at(W,r.i[n]);
  // Ankle-to-toe slope of a flat sole on each of the supplied rigs.
  const flat23=!v.body.island709?.47:v.body.url==='board-fem'?.92:.78;
+ let swimPower=0;
  let step14=0,shot=null,kind=null,time=0,strength=0,active=false;
  function act(name,seconds){
   shot=name?.phase ? name : null;
@@ -52,6 +53,7 @@ export function actions(v,r,group){
   const prep=group.userData.divePrep;
   const climbing=group.userData.climbProgress;
   const tide=group.userData.tide14;
+  if(surfStage!=='swim'||!tide?.active)swimPower=0;
   const nudge25=group.userData.recoil669||group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
   const mount=group.userData.mount673;
   const tech=group.userData.tech42;
@@ -102,7 +104,7 @@ export function actions(v,r,group){
   }
   // Keep a high elbow from the catch through recovery. Normalizing the
   // reach to the arm avoids locking a shorter swimmer's elbow on pull.
-  function swimArm(side,g,drive,stroke,lead,target){
+  function swimArm(side,g,drive,stroke,lead,target,glide){
    const upper=side+'Arm',elbow=side+'ForeArm',hand=side+'Hand';
    const a=pos(upper),b=pos(elbow),c=pos(hand),span=norm(sub(a,b))+norm(sub(b,c));
    const recover=smooth(-stroke*2.3),rise=Math.max(0,-stroke),pull=Math.max(0,stroke);
@@ -113,7 +115,7 @@ export function actions(v,r,group){
    const dst=plus(a,mul([g*x,forward,deep],span));
    const h=smooth(drive);
    for(let n=0;n<3;n++)target[n]+=(dst[n]-target[n])*h;
-   const pole=[g*(1-.28*h-.59*recover*h),-.36+h*(.65+.39*pull),-.84-.226*h];
+   const pole=[g*(1-.28*h-.59*recover*h),-.36+h*(.65+.39*pull)-.69*glide,-.84-.226*h];
    reach(upper,elbow,hand,target,pole);
    const line=unit(sub(pos(hand),pos(elbow)));
    // The hand and forearm push as a pair. Keep the thumb in and
@@ -1820,29 +1822,43 @@ export function actions(v,r,group){
    }
    const swim=surfStage==='swim'||!!tide?.weight;
    const floating=swim&&tide?.active;
-   const drive=floating?tide.drive:Math.min(1,Math.max(0,speed*.65));
-   const scull=floating?1-drive:0;
+   // Depth keeps the body horizontal even at rest. Only actual travel
+   // (including a dive or ascent) powers a stroke. Ease through a short
+   // glide on release and ignore the tail of peer interpolation.
+   const pitch=floating?tide.drive:Math.min(1,Math.max(0,speed*.65));
+   let drive=pitch;
+   if(floating&&surfStage==='swim'){
+    const effort=Math.min(1,Math.max(0,(speed-.06)/1.5));
+    swimPower+=Math.max(-dt/.48,Math.min(dt/.36,effort-swimPower));
+    drive=Math.min(pitch,smooth(swimPower))
+   }
+   const scull=floating?1-pitch:0,glide=pitch-drive;
+   const drift=surfTime*1.64;
    if(floating)k=tide.weight;
    const cycle=surfTime*(floating?5.28:swim?4.7+.65*drive:4.45);
    if(scooter)body(-.105+.033*scull,.05*sin(cycle)*drive,0,-.8+.63*scull);
-   else body(swim?-.34+.24*scull:-.265,(swim?.36:.12)*Math.sin(cycle)*drive,0,-.87+.68*scull);
+   else body(swim?-.34+.24*scull+glide*(.124+.016*cos(drift)):-.265,
+    (swim?.36:.12)*sin(cycle)*drive+.031*glide*sin(drift),0,-.87+.68*scull+.17*glide);
    for(const [side,g] of both){
     const a=cycle+(g>0?Math.PI:0),stroke=sin(a),lead=cos(a);
     const base=side+'Arm',hand=side+'Hand';
-    const x=g*((swim?.32:.40)+.13*Math.abs(stroke)+.06*(1-drive));
-    const y=1.29+drive*.63*lead+scull*(-.12+.08*lead);
-    const z=.19+drive*((swim?.415:.34)*stroke-.157)+.24*scull*stroke;
+    // Relax the elbows below the shoulders. The palms sweep out slowly
+    // and return with a small offset between the two sides.
+    const sweep=drift+.32*g;
+    const x=g*((swim?.32:.40)+.13*Math.abs(stroke)*(1-glide)+.06*scull+glide*(.084*sin(sweep)-.055));
+    const y=1.29+drive*.63*lead+scull*(-.12+.08*lead)+glide*(.306+.041*cos(sweep));
+    const z=.19+drive*((swim?.415:.34)*stroke-.157)+.24*scull*stroke+glide*(.02-.035*cos(sweep));
     if(!scooter){
-     if(swim&&v.body.island709)swimArm(side,g,drive,stroke,lead,[x,y,z]);
+     if(swim&&v.body.island709)swimArm(side,g,drive,stroke,lead,[x,y,z],glide);
      else{
       reach(base,side+'ForeArm',hand,[x,y,z],[g,-.36,-.84]);
       direct(hand,hand+'Middle4',[.12*g,.85*lead*drive,.98-.44*stroke])
      }
     }
     const kick=g*sin(cycle*2);
-    rot(side+'UpLeg',X,swim?.23*kick*drive-.085+scull*(.20*g*sin(cycle)-.23):.075+.052*kick);
-    rot(side+'Leg',X,swim?.18+.18*g*sin(cycle*2-.82)*drive+scull*(.30-.24*g*sin(cycle-.62)):.09);
-    rot(side+'Foot',X,.86)
+    rot(side+'UpLeg',X,swim?.23*kick*drive-.085+scull*(.20*g*sin(cycle)-.23)+glide*(.062*g*sin(drift)-.073):.075+.052*kick);
+    rot(side+'Leg',X,swim?.18+.18*g*sin(cycle*2-.82)*drive+scull*(.30-.24*g*sin(cycle-.62))+glide*(.196-.074*g*sin(drift-.84)):.09);
+    rot(side+'Foot',X,.86-glide*(.075+.035*g*sin(drift-1.44)))
    }
    if(scooter)pairedGrip42(false,true);
    if(group.userData.guestSwim667){

@@ -652,6 +652,14 @@ export function waterSports673(opts){
  }
  on(open,'click',ask);
  on(leave,'click',()=>close(true));on(trigger,'click',fire);
+ // A second thumb while steering does not produce a synthetic click.
+ // Release inside the button to end the trip. A cancelled drag does nothing.
+ on(leave,'pointerup',e=>{
+  if(e.pointerType!=='touch'||e.isPrimary||leave.disabled||!active())return;
+  const b=leave.getBoundingClientRect();
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)return;
+  e.preventDefault();e.stopPropagation();close(true)
+ });
  // A touch that ends a pan can suppress the next synthetic click on iOS.
  // Fire at contact, with fireAt deduplicating the subsequent click.
  on(trigger,'pointerdown',e=>{

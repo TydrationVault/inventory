@@ -52,6 +52,7 @@ function coinGeometry(){
 function enamel(tint,path){
  const c=document.createElement('canvas');c.width=c.height=192;
  const g=c.getContext('2d');
+ if(!g){c.width=c.height=0;return null}
  const ring=g.createLinearGradient(35,6,146,180);
  ['#fffadc','#ffc656','#fff7ab','#e58722','#78420e'].forEach((col,i)=>ring.addColorStop(i*.25,col));
  g.fillStyle=ring;g.fillRect(0,0,192,192);
@@ -124,9 +125,7 @@ export function buildSky683(root,signal,scene,sailing=false,guide=null){
  const markers=(sailing?airPlaces:places).map(([name,x,y,z,tint,path],n)=>{
   const tag=document.createElement('div');tag.hidden=true;tag.className='beacon683';
   tag.innerHTML='<span>'+name+'</span><em></em>';layer.append(tag);
-  const coin=new T.Mesh(geo,enamel(tint,path));coin.visible=false;coin.name=name;coin.renderOrder=801;
-  beacons.add(coin);
-  return {tag,coin,n,stem:tag.lastElementChild,x,y,z,half:0,px:-1,py:-1}
+  return {tag,coin:null,tint,path,name,n,stem:tag.lastElementChild,x,y,z,half:0,px:-1,py:-1}
  });
  root.append(layer);
  // Measure only when the HUD changes size. The pinned quest and side
@@ -135,15 +134,20 @@ export function buildSky683(root,signal,scene,sailing=false,guide=null){
  let edge=0,top=0,track=0,layout=true,wallet;
  const observer=new ResizeObserver(()=>layout=true);
  const tracker=hud.querySelector('.tracker18'),tile=hud.querySelector('.quick63 button'),ride=hud.querySelector('.mob682');
- for(const el of [layer,tracker,tile,ride])if(el)observer.observe(el);
+ const flightHUD=sailing?[...hud.querySelectorAll('.quick63 button,.shell18 button,.tools65 button,.owner20,.mic5164,.chat515,.fps652,.ws673 .live,.ws673 .hint')]:[];
+ const reserved=[];
+ for(const el of [layer,tracker,tile,ride,...flightHUD])if(el)observer.observe(el);
  const dispose=()=>{observer.disconnect();layer.remove();beacons.removeFromParent();geo.dispose();
-  for(const {coin} of markers){coin.material.map.dispose();coin.material.dispose()}
+  for(const {coin} of markers)if(coin){
+   const map=coin.material.map;map.dispose();coin.material.dispose();
+   map.image.width=map.image.height=0
+  }
   signal.removeEventListener('abort',dispose)};
  signal.addEventListener('abort',dispose,{once:true});
  const p=new Vector3(),used=[];
  // A roof line is a poor pointer if the viewer is on the opposite side
  // of a nearer hut. Reuse a short list of major building silhouettes.
- let start;
+ let start,paintAfter=0;
  const bounds22=[];
  const draw=(cam,w,h,show,gliding=false,labels=[])=>{
   bounds22.length=0;
@@ -171,6 +175,17 @@ export function buildSky683(root,signal,scene,sailing=false,guide=null){
    if(rental?.width&&rental.top<h*.25){
     top=Math.max(top,Math.ceil(rental.bottom)+10);track=Math.max(track,rental.width/2)
    }
+   if(sailing){
+    // Projected markers and their tethers share the HUD coordinate space.
+    // Read its occupied rectangles once when the controls change size.
+    reserved.length=0;
+    const area=layer.getBoundingClientRect();
+    for(const el of flightHUD){
+     const b=el.getBoundingClientRect();
+     if(b.width&&b.height&&getComputedStyle(el).visibility!=='hidden')
+      reserved.push({px:b.left-area.left+b.width/2,safe:b.width/2+4,py:b.top-area.top-4,tip:b.bottom-area.top+4})
+    }
+   }
    // One measurement per resize, including the actual typeface.
    for(const b of markers)b.tag.hidden=false;
    for(const b of markers)b.half=Math.ceil(b.tag.firstElementChild.offsetWidth*.5)+2;
@@ -180,7 +195,7 @@ export function buildSky683(root,signal,scene,sailing=false,guide=null){
   used.length=0;
   // Nameplates, speech and physical signs have priority in both views.
   for(const {l,r,t,b} of labels)used.push({px:(l+r)/2,safe:(r-l)/2,py:t,tip:b});
-  if(sailing)used.push({px:w*.5,safe:Math.min(w*.105,h*.12),py:h*.38,tip:h*.62});
+  if(sailing)used.push(...reserved,{px:w*.5,safe:Math.min(w*.105,h*.12),py:h*.38,tip:h*.62});
   // Each icon is tethered to the *projected roof*, not the projection
   // of a point high in the air. Pitch and camera roll otherwise introduce
   // substantial parallax. Only the compact flight labels can fan out.
@@ -199,7 +214,7 @@ export function buildSky683(root,signal,scene,sailing=false,guide=null){
    while(j&&markers[j-1].rank>mark.rank){markers[j]=markers[j-1];j--}
    markers[j]=mark
   }
-  let shown=0;
+  let shown=0,painted=false;
   for(const mark of markers){
    const {tag,stem,half,tip,depth}=mark;
    let px=mark.sx;
@@ -250,17 +265,30 @@ export function buildSky683(root,signal,scene,sailing=false,guide=null){
     }
    }
    if(tag.hidden===visible)tag.hidden=!visible;
-   const coin=mark.coin;
-   coin.visible=visible;
+   if(mark.coin)mark.coin.visible=visible;
    if(!visible)continue;
+   // Route text stays useful even if WebKit cannot allocate a decal.
+   // Build only the visible medallions, at most one per animation frame.
+   if(!mark.coin&&!painted&&now>=paintAfter){
+    painted=true;
+    let material;
+    try{material=enamel(mark.tint,mark.path)}catch{}
+    if(material){
+     const badge=mark.coin=new T.Mesh(geo,material);
+     badge.name=mark.name;badge.renderOrder=801;beacons.add(badge)
+    }else paintAfter=now+2000
+   }
    // Keep the 3D face at the destination depth. Use its projected size
    // to maintain legibility at every zoom and portrait aspect ratio.
    const d=Math.max(cam.near*2,Math.min(cam.far*.92,cam.projectionMatrix.elements[14]/(depth+cam.projectionMatrix.elements[10])));
    const scale=d/(h*cam.projectionMatrix.elements[5]),phase=still.matches?0:now*.0016+mark.n*1.71;
-   coin.position.set((2*px-w)*d/(w*cam.projectionMatrix.elements[0]),(h-2*py-diameter)*scale,-d).applyQuaternion(cam.quaternion).add(cam.position);
-   coin.scale.setScalar(diameter*scale);coin.quaternion.copy(cam.quaternion);
-   coin.rotateY(.48*Math.sin(phase));coin.rotateX(.13*Math.cos(phase*.75));
-   coin.material.opacity=alpha;
+   const coin=mark.coin;
+   if(coin){
+    coin.position.set((2*px-w)*d/(w*cam.projectionMatrix.elements[0]),(h-2*py-diameter)*scale,-d).applyQuaternion(cam.quaternion).add(cam.position);
+    coin.scale.setScalar(diameter*scale);coin.quaternion.copy(cam.quaternion);
+    coin.rotateY(.48*Math.sin(phase));coin.rotateX(.13*Math.cos(phase*.75));
+    coin.material.opacity=alpha
+   }
    if(px!==mark.px||py!==mark.py){mark.px=px;mark.py=py;tag.style.transform='translate3d('+px+'px,'+(py+diameter+2)+'px,0)'}
    const len=sailing?Math.max(0,Math.hypot(px-mark.sx,tip-py-head)-5):tip-py-head;
    if(len!==mark.len){stem.style.height=len+'px';mark.len=len}

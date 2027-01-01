@@ -1,11 +1,11 @@
 import {Mesh,MeshBasicMaterial,Vector3} from './three.js';
 import {mobile} from './coast-performance.js';
+import {trimOutside691} from './retail-memory691.js';
 // Everything close to the player is handed to the graphics chip a little at
 // a time, before the camera first turns to it. Without this, the first look
 // around a shop built its shaders and sent every texture in the same frame.
 //
-// Phones with plenty of memory keep what they have already loaded. Safari
-// does not report memory, so go by the screens of iPhone 14 Pro and later.
+// Phones reporting ample memory keep a larger preparation radius.
 //
 // If the phone ever closes the page for using too much, the note below is
 // still there when it comes back, and that phone goes back to the careful way.
@@ -21,11 +21,11 @@ if(mobile())try{
 export function roomy134(){
  if(!mobile())return true;
  if(tight)return false;
- const nav=globalThis.navigator,s=globalThis.screen;
+ const nav=globalThis.navigator;
  if(nav?.deviceMemory)return nav.deviceMemory>=6;
- if(!/iPhone/i.test(nav?.userAgent||''))return false;
- const w=Math.min(s?.width||0,s?.height||0),h=Math.max(s?.width||0,s?.height||0);
- return w>=393&&h>=852&&w!==414&&w!==428
+ // Screen dimensions say nothing about the available tab memory. On
+ // WebKit only prepare nearby scenery, keeping all assets at full detail.
+ return false
 }
 const BUFFER=640*1024;
 export function readyWorld134({renderer,scene,cam,at,signal,extra=()=>[]}){
@@ -122,6 +122,11 @@ export function readyWorld134({renderer,scene,cam,at,signal,extra=()=>[]}){
   if(!carriers?.length)return;
   for(const c of carriers)scene.add(c);
   return ()=>{for(const c of carriers)c.removeFromParent()}
+ },travel(){
+  // Cancel only speculative uploads. Never dispose the renderer or any
+  // player model. Rebuildable off-camera scenery uploads again on demand.
+  queue=[];lights=[];scan=performance.now()+800;
+  trimOutside691(scene,cam)
  },lost(){
   // The restored context owns a new set of programs, textures and buffers.
   // Never poll a program handle left behind by the previous context.

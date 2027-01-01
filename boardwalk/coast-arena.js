@@ -361,10 +361,22 @@ function scoreFrame(b){
   b.box(s*3.443,1.127,-.177,.173,.371,.188,bronze)
  }
 }
-function scores(room,small){
- const c=signCanvas(768,156);
- const g=c.getContext('2d');
- if(!g)return ()=>{};
+function scores(room,small,retry=false){
+ let c,g;
+ try{c=signCanvas(768,156);g=c.getContext('2d')}catch{}
+ if(!g){
+  if(c)c.width=c.height=0;
+  if(retry)return null;
+  // Only an active hall polls the scoreboard. Wait between attempts so
+  // failing to obtain a 2D canvas doesn't compete with play or the crowd.
+  let resume,after=performance.now()+1800;
+  return (t,event,api)=>{
+   if(!resume&&performance.now()>=after){
+    after=performance.now()+5000;resume=scores(room,small,true)
+   }
+   resume?.(t,event,api)
+  }
+ }
  const geo=new T.PlaneGeometry(8.1,1.653),ink=coastInk(c,{bumpScale:0,emissiveIntensity:.61});
  for(const s of sides){
   const m=new T.Mesh(geo,ink);m.position.set(0,7.28,s>0?20.6:-18.172);
@@ -449,13 +461,16 @@ export function arenaDeck(room,small){
 // their world transforms once. The live standings and scoreboard remain
 // outside this path so score changes never upload the static lettering.
 export function joinSignage(room,name,columns){
- const panels=room.children.filter(m=>m.name===name);
+ // A failed decal has no canvas yet. Leave its mesh in the room so
+ // it can repaint later without cancelling entry or the other panels.
+ const panels=room.children.filter(m=>m.name===name&&m.material?.map?.image?.width&&m.material.map.image.height);
  if(panels.length<2)return;
  const {width:w,height:h}=panels[0].material.map.image;
  const rows=Math.ceil(panels.length/columns),c=document.createElement('canvas');
  c.width=w*columns;c.height=h*rows;
- const g=c.getContext('2d');
- if(!g)return;
+ let g;
+ try{g=c.getContext('2d')}catch{}
+ if(!g){c.width=c.height=0;return}
  const positions=[],uv=[],index=[],v=new T.Vector3();
  for(const [i,panel] of panels.entries()){
   const col=i%columns,row=Math.floor(i/columns),start=positions.length/3;

@@ -107,10 +107,13 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  trick.style.touchAction='none';
  // Holding the movement stick makes a second thumb non-primary. Those
  // touches do not generate click. Let ordinary taps use the normal path.
- for(const [button,run] of [[extra,extra133],[stowBtn,pack]]){
+ for(const [button,run] of [[extra,extra133],[stowBtn,pack],[trick,trick133]]){
   button.style.touchAction='none';
   button.addEventListener('pointerup',e=>{
-   if(item?.key!==bike||e.pointerType!=='touch'||e.isPrimary||!canUse())return;
+   if(e.pointerType!=='touch'||e.isPrimary||button.disabled||button.hidden||!canUse())return;
+   // Wheelies are continuous (pointerdown above), scooter Turbo is a tap.
+   const key=item?.key;
+   if(!((key===bike&&button!==trick)||(key===sub&&button!==extra)))return;
    const box=button.getBoundingClientRect();
    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)return;
    e.preventDefault();e.stopPropagation();run()
@@ -376,7 +379,10 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   }else if(key==='bubble-jet'){localFX.giant(held);audio.launch674?.('bubble-giant133',m,true)}
   else if(key==='pocket-phone')shoot133(false);
   else if(key==='slate-tablet')openPanel133(()=>globalThis.BWPlayers125?.open());
-  else if(key===sub){turbo=t+turbo133.seconds;audio.launch674?.('volt-bike',m,true)}
+  else if(key===sub){
+   turbo=t+turbo133.seconds;
+   try{audio.launch674?.('volt-bike',m,true)}catch(error){onFault?.('mission',error,'tech_sound')}
+  }
   return true
  }
  function extra133(){

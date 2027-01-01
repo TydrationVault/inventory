@@ -1,4 +1,5 @@
 import {motors134} from './motors134.js';
+import {mobile} from './coast-performance.js';
 import {sunline26} from './sunline26.js';
 import {waterline} from './shore-depth20.js';
 import {coastRise689} from './terrain518.js';
@@ -201,6 +202,13 @@ export function soundscape(signal,settings,ctx,places=null){
   if(menu&&!settings.muted&&settings.music)resume()
  }
  const loops=new Map(),loading=new Set(),retryAt=new Map();
+ // Keep only playing or fading attraction tracks on a phone. The
+ // original asset remains in the browser cache at its original quality.
+ const portable136=mobile();
+ let requested136=null;
+ function releaseTheme136(id){
+  if(portable136&&id!==requested136&&!loops.has(id))delete clips[id]
+ }
  const hallTheme='breakwater5165',atvTheme='atv-course662';
  const tidal=tidalSound(ac,master,settings,signal);
  let arenaMode='',resumeHall=0,exclusive=false;
@@ -214,7 +222,8 @@ export function soundscape(signal,settings,ctx,places=null){
   for(const bus of [music,arcade,surf]){
    bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(0,t)
   }
-  for(const l of loops.values())l.src.stop();
+  requested136=null;
+  for(const [id,l] of loops){l.src.stop();if(portable136)delete clips[id]}
   loops.clear();
   if(mode==='hall')resume()
  }
@@ -456,9 +465,14 @@ export function soundscape(signal,settings,ctx,places=null){
   setTimeout(()=>{bus.disconnect();out.disconnect()},3000)
  }
  function mix(key,volume,t){
+  requested136=key;
   if(key&&!clips[key]&&!loading.has(key)&&t>=(retryAt.get(key)||0)){
-   loading.add(key);
-   load(key).catch(()=>retryAt.set(key,t+20)).finally(()=>loading.delete(key))
+   // key becomes null while the request is pending. Keep a stable ID
+   // for completion, retries, and dropping late arrivals after departure.
+   const id=key;loading.add(id);
+   load(id).catch(()=>retryAt.set(id,t+20)).finally(()=>{
+    loading.delete(id);releaseTheme136(id)
+   })
   }
   // Stay on the map mix while a download is pending. A response for
   // an attraction we've left can only fill its cache, never start music.
@@ -478,7 +492,7 @@ export function soundscape(signal,settings,ctx,places=null){
     l.bus.gain.setTargetAtTime(target,t,.54);
     if(!target)l.until=t+5.5
    }
-   if(!target&&t>=l.until){loops.delete(id);l.src.stop()}
+   if(!target&&t>=l.until){loops.delete(id);l.src.stop();releaseTheme136(id)}
   }
   return key?volume:0
  }
@@ -555,32 +569,42 @@ export function soundscape(signal,settings,ctx,places=null){
  function stopOcean727(t){
   const old=deep727;if(!old)return;
   deep727=null;
-  for(const g of [old.sea,old.drive])g.gain.setTargetAtTime(0,t,.024);
-  for(const s of old.sources)s.stop(t+.15)
+  for(const g of [old.sea,old.drive])if(g)try{g.gain.setTargetAtTime(0,t,.024)}catch{}
+  for(const s of old.sources)try{s.stop(t+.15)}catch{try{s.disconnect()}catch{}}
  }
  function oceanMix727(depth,under,power,t){
   const listen=!settings.muted&&!arenaMode&&!document.hidden&&settings.master>0;
   const sea=listen&&under?settings.ocean*.01*(.11+.04*Math.min(1,depth/4)):0;
   const drive=listen&&power>0?Math.min(power,1)*settings.effects*.00042:0;
   if(!sea&&!drive&&!deep727)return;
-  if(!deep727){
-   if(ac.state!=='running'||!ac.createBufferSource||!ac.createOscillator)return;
-   const bed=gain(master,0),motor=gain(master,0),harmonic=gain(motor,.21);
-   const wash=ac.createBufferSource(),wheel=ac.createOscillator(),blade=ac.createOscillator();
-   wash.buffer=clips.current727??=current727();wash.loop=true;wash.connect(bed);
-   wheel.type=blade.type='sine';wheel.frequency.value=68;blade.frequency.value=137;
-   wheel.connect(motor);blade.connect(harmonic);
-   const sources=[wash,wheel,blade];
-   for(const s of sources){s.onended=()=>s.disconnect();s.start(t)}
-   deep727={sea:bed,drive:motor,wheel,blade,sources,last:t}
-  }
-  const q=deep727;
+  if(ac.state!=='running'||!ac.createBufferSource||!ac.createOscillator)return;
+  const q=deep727??={sources:[],last:t};
   if(sea||drive)q.last=t;
   if(t-q.last>1.8){stopOcean727(t);return}
-  if(sea!==q.wash){
+  // First tow at the surface needs only the motor. Do not synthesize
+  // eight seconds of stereo currents until the listener actually dives.
+  if(sea&&!q.sea){
+   const buffer=clips.current727??=current727();
+   const wash=ac.createBufferSource();
+   wash.buffer=buffer;wash.loop=true;
+   const bed=q.sea=gain(master,0);
+   wash.connect(bed);q.sources.push(wash);
+   wash.onended=()=>{wash.disconnect();bed.disconnect()};wash.start(t)
+  }
+  if(drive&&!q.drive){
+   const wheel=q.wheel=ac.createOscillator(),blade=q.blade=ac.createOscillator();
+   const motor=q.drive=gain(master,0),harmonic=gain(motor,.21);
+   wheel.type=blade.type='sine';wheel.frequency.value=68;blade.frequency.value=137;
+   wheel.connect(motor);blade.connect(harmonic);
+   q.sources.push(wheel,blade);
+   wheel.onended=()=>{wheel.disconnect();motor.disconnect()};
+   blade.onended=()=>{blade.disconnect();harmonic.disconnect()};
+   wheel.start(t);blade.start(t)
+  }
+  if(q.sea&&sea!==q.wash){
    q.sea.gain.setTargetAtTime(sea,t,sea?.4:.29);q.wash=sea
   }
-  if(drive!==q.level||power!==q.spin){
+  if(q.drive&&(drive!==q.level||power!==q.spin)){
    q.drive.gain.setTargetAtTime(drive,t,drive?.12:.09);
    const hz=68+44*power;
    q.wheel.frequency.setTargetAtTime(hz,t,.11);
@@ -672,7 +696,7 @@ export function soundscape(signal,settings,ctx,places=null){
   return true
  }
 
- let submersed=false,nextBreath=0;
+ let submersed=false,nextBreath=0,retryDepth136=0;
  function depthMix(depth,gear,t,power){
   const under=depth>(submersed?.31:.42)&&!arenaMode;
   oceanMix727(depth,under,power,t);
@@ -696,7 +720,11 @@ export function soundscape(signal,settings,ctx,places=null){
   const set=(g,v)=>g.gain.setTargetAtTime(v,t,.12);
   set(master,settings.muted||document.hidden?0:settings.master/100);
   updatePunch676();
-  depthMix(depth,gear,t,power);
+  if(t>=retryDepth136)try{depthMix(depth,gear,t,power)}
+  catch{
+   // Refused audio nodes must not interrupt a swim or move the player.
+   stopOcean727(t);retryDepth136=t+1
+  }
   if(arenaMode){
    reefMix(t,0);
    const level=arenaMode==='hall'&&!party27.on&&!settings.muted&&t>=resumeHall?baseTrim63*settings.music/100:0;

@@ -380,6 +380,30 @@ function wardrobePrize658(fitting,signal){
 // Wait for Three.js to restore the context before offering a retry.
 function watchGraphics517(canvas,signal,fault,resume,shop,gl,timeout=10000){
  let pending=false,timer=0,resizeTimer=0;
+ // Three retains disposal callbacks on cached geometries after a context
+ // loss. Those callbacks can outlive the room. A restored WebGL context
+ // rejects deletion of handles from the previous one. Limit the guard to
+ // this renderer after its first loss, never the WebGL prototype.
+ let handles136=null;
+ function resetHandles136(){
+  if(handles136){handles136=new WeakSet();return}
+  handles136=new WeakSet();
+  for(const kind of ['Buffer','VertexArray','Texture','Program','Shader','Framebuffer','Renderbuffer','Sync']){
+   const make=kind==='Sync'?'fenceSync':'create'+kind,drop='delete'+kind;
+   const create=gl[make],destroy=gl[drop];
+   if(!create||!destroy)continue;
+   try{
+    gl[make]=function(...args){
+     const handle=create.apply(this,args);
+     if(handle)handles136.add(handle);
+     return handle
+    };
+    gl[drop]=function(handle){
+     if(!handle||handles136.has(handle))return destroy.call(this,handle)
+    }
+   }catch{}
+  }
+ }
  const note=document.createElement('div');
  note.setAttribute('role','status');note.textContent='Restoring graphics…';
  note.style.cssText='position:absolute;inset:0;z-index:55;display:grid;place-items:center;align-content:center;text-align:center;padding:20px;gap:12px;background:#0d2035;color:white;font-size:var(--button691,16px)';
@@ -403,6 +427,7 @@ function watchGraphics517(canvas,signal,fault,resume,shop,gl,timeout=10000){
  const extension=gl.getExtension('WEBGL_lose_context');
  canvas.addEventListener('webglcontextlost',e=>{
   e.preventDefault();if(pending){arm();return}
+  resetHandles136();
   pending=true;attempt134=0;clearTimeout(resizeTimer);
   fault(new Error('Graphics context interrupted'),'graphics_lost');
   if(shop()?.drawingCity691()){
@@ -1269,6 +1294,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   a.climbV=approach(a.climbV||0,v,1-Math.exp(-dt*16));
   return gap>0?clamp(a.climbV*dt,0,gap):clamp(a.climbV*dt,gap,0)
  };
+ let retrySound136=0;
  function body(a,dt,self){
   if(self&&a.model?.group?.userData?.arenaLocal124)return false;
   const p=a.position,t=a.target;
@@ -1461,11 +1487,15 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   if(self){
    m.y=p.y;
    if(landed&&a.car21?.carrier)input.cancelRun?.();
-   if(landed&&wet)audio.splash?.();
-   if(!motion29&&!tidal?.running()&&!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
-   const ride=surf?.patrol;
-   const activity=!room&&!tour&&(ride?.vehicle==='atv'||ride?.vehicle==='surfboard'&&!ride.state?.boardStep)?ride.vehicle:null;
-   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,tidal?.busy()?'tidal':activity,tools42?.towPower||0);
+   // A temporary audio allocation failure is local to the mixer. In
+   // particular, it must not restart a ride or block the next input frame.
+   if(time>=retrySound136)try{
+    if(landed&&wet)audio.splash?.();
+    if(!motion29&&!tidal?.running()&&!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
+    const ride=surf?.patrol;
+    const activity=!room&&!tour&&(ride?.vehicle==='atv'||ride?.vehicle==='surfboard'&&!ride.state?.boardStep)?ride.vehicle:null;
+    audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,tidal?.busy()?'tidal':activity,tools42?.towPower||0);
+   }catch(error){retrySound136=time+1;reportFault713('mission',error,'sound_mix')}
   }
   return landed
  }
@@ -1689,7 +1719,13 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const undo=restore517;restore517=null;
   try{undo?.()}catch(e){reportFault713('mission',e,'activity_restore')}
  }
- let ready134=null,drawn134=0;
+ let ready134=null,drawn134=0,waterView136=false,travelAt136=-Infinity,eyeX136=0,eyeZ136=0;
+ function travel136(){
+  if(!mobileDisplay||!ready134||performance.now()-travelAt136<5000)return;
+  travelAt136=performance.now();eyeX136=cam.position.x;eyeZ136=cam.position.z;
+  try{previewFrames.discardPrepared();ready134.travel()}
+  catch(error){reportFault713('mission',error,'prepare_view')}
+ }
  function draw124(){
     const releaseBuffers=streamFrame124(scene);
     let releaseReady;
@@ -2303,6 +2339,14 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     cam.updateMatrixWorld();
     reserveSigns32(cam,width,height,labels)
    }
+   const waterView=!!(sailing||water673?.flying()||launch674?.active()||surf?.sea.swim());
+   if(mobileDisplay&&skyView){
+    // A tour can cross the entire map before it lands. Retire cold
+    // scenery after a long leg, never on every turn of the camera.
+    if(waterView!==waterView136||waterView&&performance.now()-travelAt136>12000&&
+       Math.hypot(cam.position.x-eyeX136,cam.position.z-eyeZ136)>90)travel136();
+   }
+   waterView136=waterView;
    // Use this frame's camera to evict the previous view and resolve products.
    const focus691=cam.userData.techFocus691;
    // A failed display must not stall movement, a running checkout or
@@ -2559,7 +2603,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     reportFault713('atv',error,'race');
     notice173(back?'Race interrupted. Back at pickup with the same rental.':'Race interrupted. Try again at the start.')
    },onRaceSync:(error,phase='resync')=>reportFault713('atv',error,phase)});
-  facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,
+  facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,travel136,
    onFault:reportFault713,notice:notice173,endObserver737:()=>watch518?.end(),drawChase:nudge25.drawArena,discover22:newBadges20.indoor,viewport22:()=>[width,height]});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,onFault:reportFault713,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});
   watch518=watchPlayers({root,cam,others,signal,owner:showOwner518,authorize:owner173,freeze:freeze518,notice:notice173,

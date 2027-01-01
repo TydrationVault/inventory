@@ -54,6 +54,100 @@ export function phoneHud134(root,signal){
  #bw.tidy18:has(.hand42:not([hidden])){
   --floor691:calc(var(--talkFoot134) + var(--talkH134) + max(var(--gearH691,0px),calc(2 * var(--talkH134) + 15px)) + 12px)
  }
+ /* The usual meter position is occupied by the equipment controls. */
+ html body #bw.tidy18:has(.hand42:not([hidden]),.ws673 .sail6810:not([hidden])) .fps652{
+  left:auto!important;right:var(--right65,8px)!important;transform:none!important;
+  bottom:calc(var(--talkFoot134) + (var(--talkH134) - 16px)/2)!important
+ }
+ /* The parasail status shares a row with both arrows and End tour.
+    Let the status wrap instead of applying the water cannon's 244px minimum. */
+ #bw.tidy18:has(.ws673 .sail6810:not([hidden])){
+  --tourFoot136:calc(var(--talkFoot134) + var(--talkH134) + 12px);
+  --tourH136:max(56px,calc(60px * var(--panel691)));
+  --tourKey136:clamp(44px,min(14vw,48px * var(--panel691)),60px)
+ }
+ #bw.tidy18 .ws673 .live.sail6810:not([hidden]){
+  bottom:var(--tourFoot136);height:var(--tourH136);gap:6px;
+  width:min(444px,100% - var(--left65) - var(--right65))
+ }
+ #bw.tidy18 .ws673 .live.sail6810 .cluster{
+  min-width:0;flex:1 1 0;display:flex;flex-flow:column nowrap;align-items:center;
+  gap:2px;padding:4px;text-align:center;line-height:1.12
+ }
+ #bw.tidy18 .ws673 .live.sail6810 .cluster strong{display:none}
+ #bw.tidy18 .ws673 .live.sail6810 .detail{white-space:normal;text-wrap:balance}
+ #bw.tidy18 .ws673 .live.sail6810 .steer675{gap:5px}
+ #bw.tidy18 .ws673 .live.sail6810 .steer675 button{width:var(--tourKey136);height:var(--tourKey136)}
+ #bw.tidy18 .ws673 .live.sail6810 .leave{
+  width:min(26vw,calc(98px * var(--panel691)));max-width:none;padding:4px;min-height:var(--tourKey136)
+ }
+ #bw.tidy18 .ws673 .live.sail6810 .hint{
+  max-width:100%;bottom:calc(100% + 6px);padding:5px 8px;font-size:min(3.9vw,var(--caption691))
+ }
+ #bw.tidy18 .sky683.fly21 small{
+  bottom:calc(var(--tourFoot136) + var(--tourH136) + 6px + var(--tourTip136,0px));
+  width:max-content;max-width:88vw;text-align:center;font-size:var(--caption691)
+ }
+ #bw.tidy18:has(.ws673 .sail6810:not([hidden]) .hint:not([hidden])) .sky683.fly21 small{
+  --tourTip136:calc(20px + 1.4 * var(--caption691))
+ }
+ /* Share the bottom row between communication and the three camera
+    controls. Reserve both end buttons before sizing either text label. */
+ html.ah516 #bw.tidy18{
+  --orbitButton136:clamp(44px,min(13vw,48px * var(--ui63)),58px);
+  --orbitW136:calc(2 * var(--orbitButton136) + 8px + clamp(56px,100vw - 274px,86px))
+ }
+ html.ah516 body #bw.tidy18:has(.shell18) button.mic5164{
+  max-width:min(35vw,100vw - var(--left65) - var(--right65) - var(--talkH134) - var(--orbitW136) - 12px);
+  min-width:0;padding-inline:4px;gap:2px;font-size:min(3.5vw,calc(12px * var(--ui63)))
+ }
+ html.ah516 body #bw.tidy18 #hall516{
+  --seatFloor691:calc(var(--talkFoot134) + var(--talkH134) + 10px);
+  --stick691:min(36vw,calc(118px * var(--ui63)));
+  --actionW136:min(39vw,calc(162px * var(--ui63)));
+  --jump136:min(23vw,calc(74px * var(--ui63)));
+  --right136:max(12px,var(--right65))
+ }
+ html.ah516 body #bw.tidy18 #hall516 .hOrbit:not([hidden]){
+  left:auto!important;right:var(--right65)!important;bottom:var(--talkFoot134)!important;top:auto!important;
+  width:var(--orbitW136);max-width:none;display:flex;gap:4px;transform:none!important
+ }
+ html.ah516 body #bw.tidy18 #hall516 .hOrbit button{
+  box-sizing:border-box;width:var(--orbitButton136);min-width:0;flex:none;
+  min-height:44px;height:var(--talkH134);padding:1px;border-color:#72bdcf;
+  font:800 calc(21px * var(--ui63))/1 system-ui;touch-action:manipulation
+ }
+ html.ah516 body #bw.tidy18 #hall516 .hOrbit button:nth-child(2){
+  width:auto;flex:1 1 0;font:700 min(3.7vw,calc(13px * var(--ui63)))/1.07 system-ui;white-space:normal
+ }
+ html.ah516 body #bw.tidy18 #hall516 .hdock{
+  width:var(--actionW136);right:var(--right136);left:auto;align-items:flex-end;
+  bottom:var(--seatFloor691);gap:7px
+ }
+ html.ah516 body #bw.tidy18 #hall516 .hdock button{
+  max-width:100%;padding:4px 10px;font:750 calc(14px * var(--ui63))/1.1 system-ui
+ }
+ html.ah516 body #bw.tidy18 #hall516 .hdock button.hJump{
+  border-radius:50%;box-sizing:border-box;padding:0;width:var(--jump136);height:var(--jump136);
+  min-height:var(--jump136)!important;min-width:0
+ }
+ /* Use the Watch position when a seat or other interaction replaces
+    that action. Keep it off the avatar at every camera distance. */
+ html.ah516 body #bw.tidy18 #hall516 button.hContext{
+  left:auto!important;right:var(--right136)!important;top:auto!important;bottom:var(--seatFloor691)!important;
+  transform:none!important;max-width:var(--actionW136)!important;min-height:var(--talkH134)!important;
+  padding:5px 9px!important;border-radius:15px!important;font:750 calc(14px * var(--ui63))/1.14 system-ui!important
+ }
+ html.ah516 body #bw.tidy18 #hall516:has(.hJump:not([hidden])) button.hContext{
+  bottom:calc(var(--seatFloor691) + var(--jump136) + 7px)!important
+ }
+ html.ah516 body #bw.tidy18 #hall516 :is(.hmsg,.hscore){
+  position:relative;top:auto!important;bottom:auto;left:auto;transform:none;
+  max-width:calc(100% - 2 * var(--side691));margin:6px auto 0;padding:5px;
+  font-size:calc(13px * var(--ui63))
+ }
+ html.ah516 body #bw.tidy18 #hall516{padding-top:calc(var(--scoreTop691) + var(--talkH134))}
+ #bw.tidy18:has(.bws-chat:not([hidden])) #hall516 :is(.hOrbit,.hscore,.hmsg){visibility:hidden!important}
  #bw.tidy18:has(.hand42:not([hidden])) .quick63{
   max-height:calc((100dvh - var(--floor691) - var(--joyDia691) - var(--base691) - 8px) / var(--ui63));
   overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y
@@ -102,8 +196,9 @@ export function phoneHud134(root,signal){
  document.head.append(style);signal.addEventListener('abort',()=>style.remove(),{once:true});
  // A keyboard dismissal can move the button between touch-down and click.
  // Take the touch on the button, then invoke its existing close action once.
- let pending=null;
+ let pending=null,closedTouch;
  root.addEventListener('pointerdown',e=>{
+  closedTouch=null;
   const button=e.target.closest?.('.bws-chat [aria-label="Minimize chat"]');
   if(!button||e.pointerType!=='touch')return;
   e.preventDefault();pending={button,id:e.pointerId};
@@ -113,6 +208,19 @@ export function phoneHud134(root,signal){
  window.addEventListener('pointerup',e=>{
   if(e.pointerId!==pending?.id)return;
   const {button}=pending;pending=null;
-  if(button.isConnected&&button.closest('.bws-chat:not([hidden])')){e.preventDefault();button.click()}
+  if(button.isConnected&&button.closest('.bws-chat:not([hidden])')){
+   e.preventDefault();
+   closedTouch={x:e.clientX,y:e.clientY,at:performance.now()};
+   button.click()
+  }
+ },{capture:true,signal});
+ // Chrome can retarget the trailing native click to a newly revealed
+ // control, including Exit. Leave keyboard clicks and new taps alone.
+ root.addEventListener('click',e=>{
+  if(!closedTouch||!e.isTrusted||!e.detail)return;
+  const {x,y,at}=closedTouch;closedTouch=null;
+  if(performance.now()-at<600&&Math.hypot(e.clientX-x,e.clientY-y)<24){
+   e.preventDefault();e.stopImmediatePropagation()
+  }
  },{capture:true,signal});
 }

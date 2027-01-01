@@ -59,18 +59,43 @@ function flatMap517(...rgba){
  const map=new T.DataTexture(new Uint8Array(rgba),1,1);
  map.needsUpdate=true;return map
 }
+function retryInk136(mesh,paint,onReady){
+  const ink=mesh.material;
+  // Retry the original art after transient canvas pressure. Do not keep
+  // the venue alive or resurrect resources after its geometry is freed.
+  let attempts=0,task;
+  const cancel=()=>{clearTimeout(task);mesh.geometry.removeEventListener('dispose',cancel)};
+  const retry=()=>{
+   if(!mesh.parent||mesh.material!==ink)return cancel();
+   let replacement;
+   try{replacement=paint()}catch{}
+   if(replacement){
+    replacement.side=ink.side;mesh.material=replacement;ink.dispose();cancel();onReady?.()
+   }else if(++attempts<3)task=setTimeout(retry,2000*attempts);
+   else cancel()
+  };
+  mesh.geometry.addEventListener('dispose',cancel);
+  task=setTimeout(retry,1200+(mesh.id%37)*45)
+ }
 function board(p,x,y,z,w,h,title,sub='',yaw=0,color='#ffca67',size=1024,raised=false){
  const W=size,H=Math.round(size*h/w);
- const c=size===384?document.createElement('canvas'):signCanvas(W,H,size>1024);
- if(size===384){c.width=W;c.height=H}
- const g=inkContext517(c);
- const plate=new T.Mesh(new T.PlaneGeometry(w,h),g?coastInk(c,{emissiveIntensity:.54,bumpScale:.002}):new MeshStandardMaterial({color:midnight}));
+ let c,g;
+ function paint(){
+  c=size===384?document.createElement('canvas'):signCanvas(W,H,size>1024);
+  if(size===384){c.width=W;c.height=H}
+  g=inkContext517(c);
+  if(!g)return null;
+  const ink=coastInk(c,{emissiveIntensity:.54,bumpScale:.002});
+  if(raised)ink.polygonOffsetFactor=0;
+  return ink
+ }
+ const plate=new T.Mesh(new T.PlaneGeometry(w,h),paint()||new MeshStandardMaterial({color:midnight}));
  // The raised facade letters already stand proud of the timber.
  // Keep the face bias constant when looking up from under the lintel.
- if(raised)plate.material.polygonOffsetFactor=0;
+ if(!g)retryInk136(plate,paint,()=>draw(title,sub));
  plate.position.set(x,y,z);plate.rotation.y=yaw;p.add(plate);
  function draw(t,l){
-  if(!g)return;
+  if(!g){title=t;sub=l;return}
   const grad=g.createLinearGradient(0,0,W,H);
   grad.addColorStop(0,'#08131e');grad.addColorStop(.48,'#1e364e');grad.addColorStop(1,'#03111d');
   g.fillStyle=grad;g.fillRect(0,0,W,H);
@@ -104,7 +129,7 @@ function board(p,x,y,z,w,h,title,sub='',yaw=0,color='#ffca67',size=1024,raised=f
   }
   plate.material.map.needsUpdate=true
  }
- draw(title,sub);return {plate,g,c,draw}
+ draw(title,sub);return {plate,get g(){return g},get c(){return c},draw}
 }
 // The sky beams are feathered, transparent volumes. They do not add
 // shadow passes to every mesh in the outdoor world.
@@ -791,17 +816,20 @@ function crest(g,x,y,r,ink){
 function painted(parent,at,w,h,yaw,bake,dims=[1024,256],flat=false,transparent=false){
  const lettering=!flat&&(dims[1]===128||dims[1]===774||dims[1]===80);
  const density=!lettering&&compactHall&&Math.max(...dims)>512?.5:1;
- const c=lettering?signCanvas(...dims,dims[0]>1024):document.createElement('canvas');
- if(!lettering){c.width=Math.ceil(dims[0]*density);c.height=Math.ceil(dims[1]*density)}
- const g=inkContext517(c);
- if(g){g.scale(density,density);bake(g,...dims)}
- const ink=g?coastInk(c,{transparent,depthWrite:!transparent,bumpScale:flat?.016:.003,emissiveIntensity:flat?.12:.26}):
-  new MeshStandardMaterial({color:midnight,visible:!transparent});
- // Floor wayfinding and apron decals need the same coverage as vertical
- // signs but keep their native, aspect-correct arena canvas dimensions.
- if(g&&flat){signTexture(ink.map);printLayer(ink)}
+ function paint(){
+  const c=lettering?signCanvas(...dims,dims[0]>1024):document.createElement('canvas');
+  if(!lettering){c.width=Math.ceil(dims[0]*density);c.height=Math.ceil(dims[1]*density)}
+  const g=inkContext517(c);
+  if(!g)return null;
+  g.scale(density,density);bake(g,...dims);
+  const ink=coastInk(c,{transparent,depthWrite:!transparent,bumpScale:flat?.016:.003,emissiveIntensity:flat?.12:.26});
+  if(flat){signTexture(ink.map);printLayer(ink)}
+  return ink
+ }
+ const ink=paint()||new MeshStandardMaterial({color:midnight,visible:!transparent});
  const segments=flat&&w>12||h>w*1.35?12:1;
  const mesh=new T.Mesh(new T.PlaneGeometry(w,h,segments,segments),ink);
+ if(!ink.map)retryInk136(mesh,paint);
  mesh.position.set(...at);mesh.rotation.y=yaw;if(flat)mesh.rotateX(-pi/2);
  parent.add(mesh);return mesh
 }
@@ -1710,6 +1738,7 @@ export function arenaFacade(env){
  }
  function preheat124(){
   if(!api?.H||pending124||spare124||ended||signal.aborted)return;
+  env.travel136?.();
   const job=reserve124();
   (async()=>{
    while(pending124===job){
@@ -1747,6 +1776,7 @@ export function arenaFacade(env){
  }
  function take124(){
   try{
+   if(!spare124&&!pending124)env.travel136?.();
    while(!spare124)step124(reserve124());
    clearTimeout(expiry124);
    const ready=spare124;spare124=null;ready.prewarm124?.abort();return ready
@@ -2037,7 +2067,7 @@ export function arenaFacade(env){
   prompt=btn(layer,'',()=>near()(),'gold hContext');prompt.hidden=true;
   orbitTools=node(layer,'div','hOrbit');orbitTools.hidden=true;
   btn(orbitTools,'−',()=>zoomBy(.202)).setAttribute('aria-label','Zoom out');
-  btn(orbitTools,'Centre',()=>{if(watching())centreSeat();else zoomTarget=standardRadius()});
+  btn(orbitTools,touchHall.matches?'Reset view':'Centre',()=>{if(watching())centreSeat();else zoomTarget=standardRadius()}).setAttribute('aria-label','Reset view');
   btn(orbitTools,'+',()=>zoomBy(-.202)).setAttribute('aria-label','Zoom in');
   if(window.quests517){
    // 5.17. Stories ask for a wave or a clap in here. Same smiley and wheel as outside.
@@ -2412,6 +2442,9 @@ export function arenaFacade(env){
  }
  function approach(dt){
   const p=env.m;
+  // Keep the hall ready for a return through the doors. On a phone do
+  // not carry a second venue into another attraction across the street.
+  if(compactHall&&!inside&&!observer&&!arrival&&(spare124||pending124)&&Math.hypot(p.x+43,p.z+28.5)>19)discard124();
   const open=!!arrival||(p.z<(opening?-21.85:-22.85)&&Math.abs(p.x+43)<(opening?4.8:4.05)&&p.z>-28.2);
   if((arrival||open)&&!opening)preheat124();
   if(open!==opening){opening=open;mechanism(open)}
