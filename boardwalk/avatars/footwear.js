@@ -760,6 +760,63 @@ function send(dst,offset,matrix){
  const a=matrix.elements;
  for(let r=0;r<3;r++)for(let c=0;c<4;c++)dst[offset+4*r+c]=a[4*c+r]
 }
+// A single idle-reaped worker cuts new visitor pairs. Bind bones and
+// select each wearer's actual materials here, on the normal fitting path.
+let maker138,retire138,serial138=0,unsupported138=false;
+const jobs138=new Map();
+function stop138(){
+ clearTimeout(retire138);
+ maker138?.terminate();
+ maker138=null
+}
+function fail138(){
+ unsupported138=true;
+ stop138();
+ for(const done of jobs138.values())done(null)
+}
+function request138(product,female,far,signal){
+ signal.throwIfAborted();
+ if(unsupported138||typeof Worker==='undefined')return Promise.resolve(null);
+ clearTimeout(retire138);
+ if(!maker138){
+  try{
+   const w=maker138=new Worker(new URL('./shoe-worker138.js?v=bw-5d9ca241157f',import.meta.url),{type:'module',name:'Boardwalk visitor shoes'});
+   w.onmessage=({data})=>jobs138.get(data.id)?.(data);
+   w.onerror=w.onmessageerror=e=>{
+    if(maker138!==w)return;
+    e.preventDefault();fail138()
+   }
+  }catch{fail138();return Promise.resolve(null)}
+ }
+ return new Promise((resolve,reject)=>{
+  const id=++serial138;
+  const timer=setTimeout(fail138,8000);
+  const abort=()=>finish(null);
+  function finish(data){
+   clearTimeout(timer);jobs138.delete(id);signal.removeEventListener('abort',abort);
+   if(!jobs138.size&&maker138){
+    if(signal.aborted)stop138();
+    else retire138=setTimeout(stop138,10000)
+   }
+   if(signal.aborted){reject(signal.reason);return}
+   if(!data?.attrs){resolve(null);return}
+   try{
+    const g=new T.BufferGeometry();
+    for(const [name,array,size] of data.attrs)g.setAttribute(name,new T.BufferAttribute(array,size));
+    g.setIndex(new T.BufferAttribute(data.index,1));
+    const points=data.soles.map(xyz=>{
+     const foot=[];
+     for(let i=0;i<xyz.length;i+=4)foot.push({v:V(xyz[i],xyz[i+1],xyz[i+2]),toe:xyz[i+3]});
+     return foot
+    });
+    resolve({g,item34:product,points,grade:data.grade,users:0})
+   }catch{resolve(null)}
+  }
+  jobs138.set(id,finish);
+  signal.addEventListener('abort',abort,{once:true});
+  try{maker138.postMessage({id,sku:product.sku,female,far})}catch{fail138()}
+ })
+}
 // A starter selection is separate from the equipped City rows.
 // An unsupported cut leaves every part of the avatar untouched.
 export function fitFootwear(actor,items,starter){
@@ -770,6 +827,13 @@ export function fitFootwear(actor,items,starter){
   const row={...product,...city,open:product.open115,customLast:true};
   const raw=row.open?cityLast(body,row,actor.far):null;
   const open=()=>draft115(product,body==='female',actor.far,raw?.());
+  const signal=actor.draftSignal138;
+  if(signal&&!pairs.has(body+row.sku+(actor.far?'/far':''))){
+   return request138(product,body==='female',!!actor.far,signal).then(pair=>{
+    signal.throwIfAborted();
+    return fitFootwear({...actor,open:()=>pair||open()},[],row)
+   })
+  }
   return fitFootwear({...actor,open},[],row)
  }
  if(product&&['sandals','slides'].includes(product.cut)){

@@ -28,7 +28,8 @@ export const anatomy5165=(()=>{
  // Retargeted MakeHuman hm08 mesh, weights and adult targets (CC0).
  // Source attribution and rest-pose details in human5167.txt.
  let basePromise,models;
- function decode(bytes){
+ const regions=['torso','hips','legs','feet','upperArm','arms','hands','neck'];
+ function* decode(bytes){
   let o=4;
   function read(T,n){
    const len=n*T.BYTES_PER_ELEMENT;
@@ -36,15 +37,23 @@ export const anatomy5165=(()=>{
   }
   if(new DataView(bytes).getUint32(0)!==0x4d483037)throw Error('Human mesh header');
   const U8=n=>read(Uint8Array,n);
-  function piece(A,isFace){
+  function* piece(A,isFace){
    const [count,length]=read(Uint32Array,2);
-   A.pos=Float32Array.from(read(Int16Array,count*3),x=>x/16000);
-   A.nrm=Float32Array.from(read(Int8Array,count*3),x=>x/126);
+   const pos=read(Int16Array,count*3),nrm=read(Int8Array,count*3);
+   A.pos=new Float32Array(pos.length);A.nrm=new Float32Array(nrm.length);
+   for(let i=0;i<pos.length;i++){A.pos[i]=pos[i]/16000;A.nrm[i]=nrm[i]/126}
+   yield;
    A.shade=U8(count);
    if(!isFace){
-    A.jidx=U8(count*4);A.wts=Float32Array.from(U8(count*4),x=>x/255);
-    A.grasp=Float32Array.from(U8(count*4),(x,i)=>i%4===0?x:i%4===1?.8+x*.001:i%4===2?x*.001:x/255);
-    const regions=['torso','hips','legs','feet','upperArm','arms','hands','neck'];
+    A.jidx=U8(count*4);
+    const wts=U8(count*4),grasp=U8(count*4);
+    A.wts=new Float32Array(wts.length);A.grasp=new Float32Array(grasp.length);
+    for(let i=0;i<wts.length;i++){
+     const x=grasp[i];
+     A.wts[i]=wts[i]/255;
+     A.grasp[i]=i%4===0?x:i%4===1?.8+x*.001:i%4===2?x*.001:x/255
+    }
+    yield;
     A.area=Array.from(U8(length/3),i=>regions[i]);
     A.uv=new Float32Array(count*2);
     for(let i=0;i<count;i++){
@@ -55,26 +64,22 @@ export const anatomy5165=(()=>{
      A.uv[i*2]=min(.995,max(.012,(ao-neck-.29)/.72));
      A.uv[i*2+1]=.5
     }
-    const img=document.createElement('canvas');img.width=256;img.height=4;
-    const ctx=img.getContext('2d');
-    for(let j=0;j<256;j++){
-     const t=.29+.71*j/255;ctx.fillStyle='rgb('+255*t+','+255*t**1.19+','+255*t**1.23+')';ctx.fillRect(j,0,1,4)
-    }
-    A.img=img
    }
    A.idx=read(Uint16Array,length);return A
   }
   const pair={};
   for(const sex of ['masc','fem']){
    const b=skeleton();b.url='coast-6818-'+sex;
-   pair[sex]=piece(b,false);
-   if(sex==='fem')smoothTorso(b);
-   b.cranium=piece({skin:false},true);b.cranium.R=read(Uint16Array,127*97);
+   pair[sex]=yield* piece(b,false);yield;
+   if(sex==='fem'){yield* smoothTorso(b);yield}
+   b.cranium=yield* piece({skin:false},true);b.cranium.R=read(Uint16Array,127*97);
+   yield;
    // The head and neck share a boundary, stored in different spaces.
    // Keep this ring coincident through subdivision and every face morph.
    const seam=b.cranium.seam=new Set(),anchors=b.seam=new Map(),edge=new Set();
    const v=b.cranium,p=v.pos;
    for(let i=0;i<v.idx.length;i++){
+    if((i&8191)===0)yield;
     const u=v.idx[i],w=v.idx[i%3===2?i-2:i+1],key=Math.min(u,w)*65536+Math.max(u,w);
     if(!edge.delete(key))edge.add(key)
    }
@@ -95,27 +100,84 @@ export const anatomy5165=(()=>{
     b.pos[i+1]=p[3*j+1]+1.5547;b.pos[i+2]=p[3*j+2]+.0085;
     b.jidx.set([5,0,0,0],i/3*4);b.wts.set([1,0,0,0],i/3*4)
    }
-   sculpt18(b,sex==='fem');
+   yield;
+   yield* sculpt18(b,sex==='fem');
    for(const [i,j] of anchors){
     b.nrm.set(v.nrm.subarray(j*3,j*3+3),i*3);b.uv[i*2]=.986
    }
    delete b.seam
   }
   if(o!==bytes.byteLength)throw Error("Human mesh length");
+  return pair
+ }
+ // The first wardrobe request may arrive after the player starts moving.
+ // Decode once in a short-lived worker. Send buffers back by ownership,
+ // retaining the original input for the cooperative main-thread fallback.
+ const workerName='shore-human-5165';
+ const inWorker=typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope&&self.name===workerName;
+ async function unpack(bytes){
+  const parts=decode(bytes);
+  let start=performance.now();
+  for(;;){
+   const step=parts.next();
+   if(step.done)return step.value;
+   if(!inWorker&&performance.now()-start>2){
+    await new Promise(r=>setTimeout(r,0));
+    start=performance.now()
+   }
+  }
+ }
+ if(inWorker)self.onmessage=async({data})=>{
+  try{
+   const pair=await unpack(data),buffers=new Set();
+   for(const b of Object.values(pair)){
+    b.area=Uint8Array.from(b.area,x=>regions.indexOf(x));
+    for(const part of [b,b.cranium])for(const a of Object.values(part))if(ArrayBuffer.isView(a))buffers.add(a.buffer)
+   }
+   self.postMessage(pair,[...buffers])
+  }catch{self.postMessage(null)}
+ };
+ async function prepare(bytes){
+  let worker,timeout,pair;
+  if(typeof Worker==='function'){
+   try{
+    worker=new Worker(import.meta.url,{type:'module',name:workerName});
+    pair=await new Promise(resolve=>{
+     worker.onmessage=e=>resolve(e.data);
+     worker.onmessageerror=worker.onerror=()=>resolve(null);
+     timeout=setTimeout(()=>resolve(null),5000);
+     worker.postMessage(bytes)
+    })
+   }catch{}finally{clearTimeout(timeout);worker?.terminate()}
+  }
+  if(!pair)pair=await unpack(bytes);
+  for(const b of Object.values(pair)){
+   if(b.area instanceof Uint8Array){
+    const a=b.area;
+    b.area=new Array(a.length);
+    for(let j=0;j<a.length;j++)b.area[j]=regions[a[j]]
+   }
+   const img=document.createElement('canvas');img.width=256;img.height=4;
+   const ctx=img.getContext('2d');
+   for(let j=0;j<256;j++){
+    const t=.29+.71*j/255;ctx.fillStyle='rgb('+255*t+','+255*t**1.19+','+255*t**1.23+')';ctx.fillRect(j,0,1,4)
+   }
+   b.img=img
+  }
   models=pair
  }
  async function body(c){
   if(!models){
    if(!basePromise)basePromise=fetch('boardwalk/shore-human5167.bin?v=5167b').then(r=>{
     if(!r.ok)throw new Error("Human mesh "+r.status);return r.arrayBuffer()
-   }).then(decode).catch(e=>{basePromise=null;throw e});
+   }).then(prepare).catch(e=>{basePromise=null;throw e});
    await basePromise
   }
   return models[c?.body==='fem'?'fem':'masc']
  }
  // Smooth the exposed midriff once in bind space. Use the same spine
  // weights across each horizontal section to avoid ripples when twisting.
- function smoothTorso(b){
+ function* smoothTorso(b){
   const p=b.pos,idx=b.idx,blend=new Float32Array(p.length/3);
   for(let i=0;i<blend.length;i++){
    const k=i*3,x=p[k],y=p[k+1],z=p[k+2];
@@ -132,6 +194,7 @@ export const anatomy5165=(()=>{
   // Relax radial bumps without moving the belt or the hem vertically.
   const sums=new Float32Array(p.length);
   for(let pass=0;pass<3;pass++){
+   yield;
    sums.fill(0);
    for(let i=0;i<idx.length;i++){
     const j=idx[i];if(!blend[j])continue;
@@ -143,6 +206,7 @@ export const anatomy5165=(()=>{
     for(const k of [i,i+2])p[k]+=.34*blend[i/3]*(sums[k]/sums[i+1]-p[k])
    }
   }
+  yield;
   const n=normals(p,idx);
   for(let k=0;k<n.length;k++)b.nrm[k]+=(n[k]-b.nrm[k])*blend[Math.floor(k/3)]
  }
@@ -165,7 +229,7 @@ export const anatomy5165=(()=>{
  // long edges by *shared index*, preserving the silhouette, finger joints,
  // mask boundaries and UVs. Adaptive splitting avoids densifying the
  // already detailed hands or paying for another full skin per slider value.
- function sculpt18(A,feminine){
+ function* sculpt18(A,feminine){
   const p=Array.from(A.pos),uv=Array.from(A.uv),joints=Array.from(A.jidx),weights=Array.from(A.wts);
   const grasp=Array.from(A.grasp),faces=[],areas=[],mids=new Map(),count=p.length/3;
   function midpoint(a,b){
@@ -194,6 +258,7 @@ export const anatomy5165=(()=>{
    return k
   }
   for(let i=0;i<A.idx.length;i+=3){
+   if(i%1536===0)yield;
    const a=A.idx[i],b=A.idx[i+1],c=A.idx[i+2],area=A.area[i/3];
    const f=(...q)=>{for(let j=0;j<q.length;j+=3)areas.push(area);faces.push(...q)};
    const x=midpoint(a,b),y=midpoint(b,c),z=midpoint(c,a);
@@ -215,6 +280,7 @@ export const anatomy5165=(()=>{
   // Follow the body surface, with less correction over knuckles, throat
   // and distal joints. A negative pass restores volume along convex edges.
   for(const d of [.51,-.29,.42]){
+   yield;
    sum.fill(0);
    for(let i=0;i<faces.length;i++){
     const a=faces[i]*3,b=faces[i%3===2?i-2:i+1]*3;
@@ -233,6 +299,7 @@ export const anatomy5165=(()=>{
    weights[k]=1-t;weights[k+1]=t;weights[k+2]=weights[k+3]=0
   }
   for(let i=0;i<n;i++){
+   if((i&511)===0)yield;
    const j=i*3,k=i*4,s=p[j]<0?-1:1,x=abs(p[j]),y=p[j+1],z=p[j+2],m=zone[i];
    const arm=s>0?9:14,leg=s>0?18:23;
    if(m===1||m===2){

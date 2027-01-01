@@ -69,7 +69,13 @@ function canvasMap(w,h,draw,color=true){
 }
 // Cotton twill with woven dots. The weave also drives the bump map.
 function dotted(){
- const weave=c=>{for(let y=0;y<256;y+=2)for(let x=0;x<256;x+=2){c.fillStyle=(x+y)%8<4?'rgba(255,255,255,.055)':'rgba(0,0,0,.065)';c.fillRect(x,y,2,2)}};
+ // Each 4px run contains two adjacent threads of the same dye.
+ const weave=c=>{
+  for(const step of [0,4]){
+   c.fillStyle=step?'rgba(0,0,0,.065)':'rgba(255,255,255,.055)';
+   for(let y=0;y<256;y+=2)for(let x=((step-y)&7)-8;x<256;x+=8)c.fillRect(x,y,4,2)
+  }
+ };
  const map=canvasMap(256,256,c=>{
   c.fillStyle='#7a3aa3';c.fillRect(0,0,256,256);
   for(const [x,y,col] of [[64,64,'#ffd15c'],[192,192,'#ffd15c'],[192,64,'#ffefd3'],[64,192,'#ffefd3']]){c.fillStyle=col;c.beginPath();c.arc(x,y,31,0,tau);c.fill()}
@@ -142,8 +148,9 @@ function sew(parts){
  for(const [g,finish,tint] of parts){
   const count=g.attributes.position.count;
   for(const name of ['position','normal','color','skinIndex','skinWeight'])if(g.attributes[name])put[name].array.set(g.attributes[name].array,v*put[name].itemSize);
-  for(let j=v;j<v+count;j++){put.finish.array.set(finish,j*3);if(tint){put.color.array[j*3]=tint.r;put.color.array[j*3+1]=tint.g;put.color.array[j*3+2]=tint.b}}
-  for(const j of g.index.array)idx[i++]=v+j;
+  const f=put.finish.array,c=put.color.array,indices=g.index.array;
+  for(let j=v*3;j<(v+count)*3;j+=3){f[j]=finish[0];f[j+1]=finish[1];f[j+2]=finish[2];if(tint){c[j]=tint.r;c[j+1]=tint.g;c[j+2]=tint.b}}
+  for(let j=0;j<indices.length;j++)idx[i++]=v+indices[j];
   v+=count;g.dispose()
  }
  out.setIndex(new T.BufferAttribute(idx,1));return out
@@ -185,16 +192,28 @@ function brassButtons(index){
 }
 // Join small rigid parts and pin every vertex to one bone.
 function join(parts,bone,tints){
- const P=[],N=[],C=[],F=[];
+ let n=0,m=0;
+ for(const g of parts){n+=g.attributes.position.count;m+=g.index.count}
+ const P=new Float32Array(n*3),N=new Float32Array(n*3),C=tints&&new Float32Array(n*3);
+ const F=n>65535?new Uint32Array(m):new Uint16Array(m),I=new Uint16Array(n*4),W=new Float32Array(n*4);
+ let base=0,offset=0;
  parts.forEach((g,k)=>{
-  const base=P.length/3;P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);
-  const c=tints&&new T.Color(tints[k]);
-  if(c)for(let i=0;i<g.attributes.position.count;i++)C.push(c.r,c.g,c.b);
-  for(const i of g.index.array)F.push(base+i);g.dispose()
+  const a=g.attributes,idx=g.index.array;
+  P.set(a.position.array,base*3);N.set(a.normal.array,base*3);
+  if(C){
+   const c=new T.Color(tints[k]);
+   for(let i=base*3;i<(base+a.position.count)*3;i+=3){C[i]=c.r;C[i+1]=c.g;C[i+2]=c.b}
+  }
+  for(let i=0;i<idx.length;i++)F[offset++]=base+idx[i];
+  base+=a.position.count;g.dispose()
  });
- const n=P.length/3,I=new Array(n*4).fill(0),W=new Array(n*4).fill(0);
  for(let i=0;i<n;i++){I[i*4]=bone;W[i*4]=1}
- const g=skinned(P,null,tints?C:null,I,W,F);g.setAttribute('normal',new T.BufferAttribute(new Float32Array(N),3));return g
+ // All parts carry transformed normals. Keep them directly in the merged
+ // buffer instead of recalculating the entire surface then overwriting it.
+ const g=new T.BufferGeometry();
+ for(const [name,a,size] of [['position',P,3],['normal',N,3],['color',C,3],['skinIndex',I,4],['skinWeight',W,4]])
+  if(a)g.setAttribute(name,new T.BufferAttribute(a,size));
+ g.setIndex(new T.BufferAttribute(F,1));return g
 }
 // Two gathered layers of starched cotton with a piped edge.
 function ruffle(index){
@@ -365,13 +384,23 @@ function dunked(o,t){
 // sewn in, the near one is the full avatar. Both take exactly the same pose.
 async function figure(stand,signal,light,far){
  const {createAvatar}=await import('./avatars/actor.js');
- const model=await createAvatar({island70:{body:'male',hair:0,shoulders:-10,stature:70,facial:'none',skinColor:'#e9a27f',hairColor:teal,browColor:teal,eyeColor:'#4a86a8'},light70:true,far70:far,wear:{}},signal);
+ // Preparation starts outside the stand's visible radius. Allow input and
+ // rendering between the avatar, fabric, costume and batches of curls.
+ const pause124=()=>new Promise(r=>setTimeout(r,0));
+ const model=await createAvatar({island70:{body:'male',hair:0,shoulders:-10,stature:70,facial:'none',skinColor:'#e9a27f',hairColor:teal,browColor:teal,eyeColor:'#4a86a8'},light70:true,far70:far,wear:{}},signal,{pause124});
  const {group,bones,man}=model;stand.add(group);group.name='Bubbles the clown';group.visible=false;group.userData.far79=far;
  const garbage=[],wet={value:0},glow={value:0},index={};man.skeleton.bones.forEach((b,i)=>{index[b.name]=i});
  const unpaint=paintBody(man,wet,glow);
  // Leave out the legs and trainers the costume covers. Every buffer but the
  // short index stays shared with the other people using this body.
  const worn=man.geometry,trimmed=new T.BufferGeometry();
+ let wig=null,head=null,hung=-1;
+ function dispose(){unpaint();man.geometry=worn;for(const n in trimmed.attributes)trimmed.deleteAttribute(n);trimmed.dispose();for(const g of garbage)g.dispose();head?.removeFromParent();for(const n of [...man.parent.children])if(n.name.startsWith('Clown '))n.removeFromParent();model.dispose()}
+ async function pause(){
+  await pause124();
+  if(signal?.aborted){dispose();signal.throwIfAborted()}
+ }
+ await pause();
  {
   const p=worn.attributes.position,all=worn.index.array,keep=[];
   const under=i=>{const x=Math.abs(p.getX(i)),y=p.getY(i);return x<.27&&(y<.112||y>.24&&y<.90)};
@@ -393,14 +422,21 @@ async function figure(stand,signal,light,far){
   mesh.boundingSphere=bounds;mesh.castShadow=false;mesh.receiveShadow=true;man.parent.add(mesh);
   mesh.position.copy(man.position);mesh.quaternion.copy(man.quaternion);mesh.scale.copy(man.scale);garbage.push(geo);return mesh
  }
+ await pause();
  const {map,bump}=dotted();garbage.push(map,bump);
+ await pause();
  const twill=cloth({map,bumpMap:bump,bumpScale:.8});wear('trousers',trousers(index),twill);
+ await pause();
  // Nose, wig and costume are all cut in bind space.
  let tip=.10;{const p=man.geometry.attributes.position;for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))<.010&&p.getY(i)>1.615&&p.getY(i)<1.65)tip=Math.max(tip,p.getZ(i))}
  const noseGeo=new T.SphereGeometry(.0205,24,18);noseGeo.translate(0,1.634,tip-.004);
  const shine=new T.Color(0x4a0303).multiplyScalar(.35),sewn=[
-  [braces(man,index),[.7,0,0]],[brassButtons(index),[.35,.35,0],new T.Color(0xf2b645)],[ruffle(index),[.8,0,0]],[shoes(index),[.30,0,0]],
-  [join([noseGeo],index.Head),[.22,0,1],new T.Color(0xd9140f)]];
+  [braces(man,index),[.7,0,0]],[brassButtons(index),[.35,.35,0],new T.Color(0xf2b645)]];
+ await pause();
+ sewn.push([ruffle(index),[.8,0,0]]);
+ await pause();
+ sewn.push([shoes(index),[.30,0,0]],[join([noseGeo],index.Head),[.22,0,1],new T.Color(0xd9140f)]);
+ await pause();
  const spots=wigSpots(light),base=new T.Color(teal),tone=new T.Color();
  const tintAt=s=>tone.copy(base).offsetHSL(.018*s.tint,0,.075*s.tint+.035*s.d.y);
  const up=V(0,1,0),down=V(0,-1,.02),dirv=V(),qq=new T.Quaternion(),q2=new T.Quaternion(),sc=V(),pp=V();
@@ -412,11 +448,13 @@ async function figure(stand,signal,light,far){
   sc.set(1.12-.42*w,s.len*(1+.30*w),1.12-.42*w);pp.copy(s.p);pp.y-=.012*w*s.len;
   return M.compose(pp,qq,sc)
  }
- let wig=null,head=null,hung=-1;
  if(far){
   // Same spots, same lean, fewer turns of yarn.
   const thin=curl(9,3),parts=[],tints=[];
-  for(const s of spots){const g=thin.clone();g.applyMatrix4(curlAt(s,0));parts.push(g);tints.push('#'+tintAt(s).getHexString())}
+  for(const s of spots){
+   const g=thin.clone();g.applyMatrix4(curlAt(s,0));parts.push(g);tints.push('#'+tintAt(s).getHexString());
+   if(parts.length%32===0)await pause()
+  }
   thin.dispose();sewn.push([join(parts,index.Head,tints),[.92,0,0]])
  }else{
   head=new T.Group();head.matrixAutoUpdate=false;head.matrix.copy(man.skeleton.boneInverses[index.Head]);bones.Head.add(head);
@@ -425,6 +463,7 @@ async function figure(stand,signal,light,far){
   wig.receiveShadow=false;head.add(wig);garbage.push(curlGeo,wig);wig.userData.yarn=yarn;
   spots.forEach((s,i)=>wig.setColorAt(i,tintAt(s)))
  }
+ await pause();
  wear('costume',sew(sewn),cloth({color:0xffffff,roughness:1,metalness:1,vertexColors:true},s=>{
   s.uniforms.soak79=wet;s.uniforms.shine79={value:shine};
   s.vertexShader='attribute vec3 finish;varying vec3 vFinish79;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vFinish79=finish;');
@@ -480,13 +519,13 @@ async function figure(stand,signal,light,far){
   },
   light(v){glow.value=v},
   headAt(out){return out.set(0,1.99,0).applyMatrix4(M.multiplyMatrices(bones.Head.matrixWorld,man.skeleton.boneInverses[index.Head]))},
-  dispose(){unpaint();man.geometry=worn;for(const n in trimmed.attributes)trimmed.deleteAttribute(n);trimmed.dispose();for(const g of garbage)g.dispose();head?.removeFromParent();for(const n of [...man.parent.children])if(n.name.startsWith('Clown '))n.removeFromParent();model.dispose()}
+  dispose
  }
 }
 // The act itself belongs to no particular body. The small one is always
 // ready, the full one is fetched when somebody stops to look or to throw.
 export async function dunkClown(stand,signal,light){
- const small=await figure(stand,signal,light,true);
+ const small=await figure(stand,signal,light,true);let retain138=false;
  let full=null,body=small,asked=false,idle=0,retry=0,closed=false,shine=0;
  const o={},from={},shown={};for(const f of fields)o[f]=from[f]=shown[f]=0;
  let act=null,actAge=0,actLen=2,fade=1,fall=-1,soaked=0;
@@ -497,14 +536,17 @@ export async function dunkClown(stand,signal,light){
   catch(e){if(!closed&&!signal.aborted){retry=30;console.warn('Dunk tank close-up',e.message)}}
   finally{asked=false}
  }
- return {get group(){return body.group},get close(){return !body.far},
+ return {prepare138(){
+   if(closed||full||asked||signal.aborted)return;
+   retain138=true;return fetchFull()
+  },get group(){return body.group},get close(){return !body.far},
   // Called every frame. Keep the full body for a while after the player
   // leaves, so stepping back and forth never swaps or downloads again.
   detail(want,dt){
    retry=Math.max(0,retry-dt);
    if(want){idle=0;if(!full&&!asked&&!retry)fetchFull()}
-   else if(full&&(idle+=dt)>25){const old=full;full=null;if(body===old){body=small;old.group.visible=false}old.dispose()}
-   const next=full||small;
+   else if(full&&!retain138&&(idle+=dt)>25){const old=full;full=null;if(body===old){body=small;old.group.visible=false}old.dispose()}
+   const next=retain138&&!want?small:full||small;
    if(next!==body){next.group.visible=body.group.visible;body.group.visible=false;body=next;body.pose(shown,soaked,shine)}
   },
   show(on){body.group.visible=on},

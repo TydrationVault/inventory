@@ -6,6 +6,37 @@ import * as T from './three.js?v=18a1fb25';
 // buildings all occlude it normally. One static indexed batch per shop.
 // axis (front, left/right, ceiling/floor), centre xyz, size wh, atlas xywh.
 const layers={
+ paws:[
+  [1,4.15,1.261,-35.99,12.04,2.521,5,5,518,109],
+  [0,0,2.4,-44.09,9.98,4.8,533,5,320,154],
+  [2,0,4.49,-36.5,9.94,15.3,5,124,160,245],
+  [-1,-4.15,1.261,-32.91,6.26,2.521,175,124,270,109],
+  [1,3.98,3.586,-35.99,12.04,2.12,455,169,386,68],
+  [1,1.18,1.365,-34.97,5.21,2.73,175,243,214,112],
+  [-1,1.66,1.365,-34.97,5.21,2.73,399,247,214,112],
+  [-1,-4.86,1.66,-39.43,5.46,3.3,623,247,175,106],
+  [1,3.831,1.261,-35.99,12.04,2.521,175,369,289,61],
+  [-2,-2.694,0.038,-39.101,4.51,3.94,623,363,127,111],
+  [-1,-3.98,3.586,-32.91,6.26,2.12,5,440,201,68],
+  [1,4.827,1.261,-35.99,12.04,2.521,216,440,229,48],
+  [-1,-3.831,1.261,-32.91,6.26,2.521,455,440,151,61],
+  [-2,0.12,0.038,-33.785,4.2,1.78,760,363,118,50],
+  [0,-4.31,1.32,-29.08,1.37,2.58,760,423,55,104],
+  [0,4.31,1.32,-29.08,1.37,2.58,825,423,55,104],
+  [-1,-4.827,1.261,-32.91,6.26,2.521,616,484,119,48],
+  [-2,2.705,0.038,-33.142,5.18,1.327,216,498,146,38],
+  [0,1.42,1.365,-32.38,0.925,2.73,372,498,43,126],
+  [0,-4.415,1.25,-29.81,1.152,2.5,425,511,49,105],
+  [0,4.415,1.25,-30,1.152,2.5,484,511,49,105],
+  [-2,1.42,2.661,-34.97,5.25,0.933,5,518,126,23],
+  [0,-3.27,0.2,-42,1.59,0.39,543,511,39,10],
+  [0,-4.415,1.25,-33.3,1.152,2.5,425,511,49,105],
+  [0,-4.415,1.25,-36.07,1.152,2.5,425,511,49,105],
+  [0,4.415,1.25,-32.92,1.152,2.5,484,511,49,105],
+  [0,4.415,1.25,-36.1,1.152,2.5,484,511,49,105],
+  [0,4.415,1.25,-38.86,1.152,2.5,484,511,49,105],
+  [0,4.415,1.25,-42.04,1.152,2.5,484,511,49,105]
+ ],
  city:[
   [1,4.15,1.261,-35.8785,12.417,2.521,5,5,584,119],
   [0,0,2.4,-44.09,9.98,4.8,5,134,320,154],
@@ -127,7 +158,8 @@ export function windowView111({scene,signal,m,cam},name,X,half){
    dressed.add(mat);reveal(mat,detail,true)
   })
  }
- function load(){image.src=new URL(name==='city'?'./windows-city128.webp':'./windows-tech111.webp',import.meta.url).href}
+ const atlas=name==='city'?'./windows-city128.webp':name==='paws'?'./windows-paws138.webp':'./windows-tech111.webp';
+ function load(){image.src=new URL(atlas,import.meta.url).href}
  image.decoding='async';
  image.onerror=()=>{if(!signal.aborted)retry=setTimeout(load,10000)};
  image.onload=()=>{
@@ -137,7 +169,7 @@ export function windowView111({scene,signal,m,cam},name,X,half){
   const mat=new T.MeshBasicMaterial({map,alphaTest:.31,toneMapped:false});
   reveal(mat,detail,false);
   mesh=new T.Mesh(batch(name,image),mat);
-  mesh.name=name+' • distant displays';mesh.position.x=X;mesh.visible=false;
+  mesh.userData.window138=true;mesh.name=name+' • distant displays';mesh.position.x=X;mesh.visible=false;
   scene.add(mesh)
  };
  load();

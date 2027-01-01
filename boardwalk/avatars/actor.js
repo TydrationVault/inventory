@@ -451,7 +451,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
      open=await openLast(body,starter,far);signal?.throwIfAborted?.()
     }
     if(pause124){await pause124();signal?.throwIfAborted()}
-    pair=await fitFootwear({body,group,man,bones,far,open,spec},items,starter);
+    pair=await fitFootwear({body,group,man,bones,far,open,spec,draftSignal138:pause124&&avatar.visitor123?signal:null},items,starter);
     signal?.throwIfAborted?.()
    }
    // City sends the effective colours of worn rows, including restored outfits.

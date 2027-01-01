@@ -646,6 +646,16 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const n=padCarve||surfing||ski?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   if(x||y||rx||ry)window.BW6?.input(!!(x||y),autoRun,Math.abs(rx)+Math.abs(ry)>.0005);rx=ry=0;return result
  }
- return {swim,poll,rushInput,get walkPressure(){return walkPressure},get weightAxis(){return weightAxis},get freeLook(){return freeLook},get padSprint(){return padRun.active},get stickMove(){return !!thumb||analog},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
+ // The loading screen hands over only directions still down at reveal.
+ // Start the sprint clock now, so time spent loading never enables auto-run.
+ function entryWalk138(keys){
+  if(paused||blurred||signal.aborted||document.hidden||
+     document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog],dialog[open]'))return;
+  for(const key of keys)if(/^Key[WASD]$/.test(key))pressed.add(key);
+  if(!pressed.size)return;
+  for(const key of ['ShiftLeft','ShiftRight'])if(keys.has(key))pressed.add(key);
+  trackHold()
+ }
+ return {entryWalk138,swim,poll,rushInput,get walkPressure(){return walkPressure},get weightAxis(){return weightAxis},get freeLook(){return freeLook},get padSprint(){return padRun.active},get stickMove(){return !!thumb||analog},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=!noBoost&&(boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null);
   boostTap=false;return active&&!paused&&!document.hidden},cancelRun,cancelSprint(){if(holdStart!==null||autoRun||padRun.active)disarm()},get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

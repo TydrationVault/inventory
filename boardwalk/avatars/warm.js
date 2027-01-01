@@ -28,8 +28,8 @@ function stage124(model,signal){
   signal?.addEventListener('abort',finish,{once:true});host.signal.addEventListener('abort',finish,{once:true})
  })
 }
-export function streamFrame124(scene){
- if(!transfers124.length||world?.scene!==scene)return;
+export function streamFrame124(scene,owner=scene){
+ if(!transfers124.length||world?.scene!==owner)return;
  const job=transfers124[0],temporary=[];
  let bytes=0;
  blank124??=new MeshBasicMaterial({visible:false});

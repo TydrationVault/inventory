@@ -22,7 +22,7 @@ export function holdVisitors124(signal){
  return release
 }
 export function visitorWork124(){
- return {...progress,pending,queued:waiting.length,cached:parked.size}
+ return {...progress,pending,queued:waiting.length,steps:steps.length,cached:parked.size}
 }
 let textUntil124=0;
 export function camera123(camera,signal){
@@ -96,7 +96,7 @@ function pump(){
   work().finally(()=>{pending--;pump()})
  }
 }
-export function fit123(look,signal,far=true,urgent=false,{sampler=false,display=false}={}){
+export function fit123(look,signal,far=true,urgent=false,{sampler=false,display=false,needed138}={}){
  const v=look.visitor123;
  const priority=urgent?3:sampler?1:v?.role==='guide'||v?.role==='trainer'||v?.role==='fishing'?2:v?.fixed||v?.role==='walk'?1:0;
  const counts=progress;
@@ -106,15 +106,27 @@ export function fit123(look,signal,far=true,urgent=false,{sampler=false,display=
   const work=async()=>{
    try{
     signal?.throwIfAborted();
-    const pause=()=>turn124(priority,signal);
+    // A late detail request on a phone should leave a paint and an
+    // input opportunity between fitting steps. Entry work and visible
+    // interactions do not share this throttle.
+    const pause=needed138?async()=>{
+     if(!signal?.aborted&&!document.hidden)await new Promise(ok=>{
+      let settled=false;
+      const finish=()=>{if(settled)return;settled=true;cancelAnimationFrame(frame);clearTimeout(timer);ok()};
+      const frame=requestAnimationFrame(finish),timer=setTimeout(finish,80)
+     });
+     return turn124(priority,signal)
+    }:()=>turn124(priority,signal);
     await pause();signal?.throwIfAborted();
     const {createAvatar}=await import('./avatars/actor.js');
     signal?.throwIfAborted();
+    if(needed138&&!needed138()){resolve(null);return}
     const a=await createAvatar({...look,light70:true,far70:far},signal,{pause124:pause,sampler124:sampler});
     // Only individually rendered people need their own programs.
     // Batch sources are never drawn and use a separate shared material.
     if(display&&!signal?.aborted){
      await pause();
+     if(needed138&&!needed138()){a.dispose();resolve(null);return}
      try{await warmVisitor124(a,signal)}catch(e){a.dispose();throw e}
     }
     if(signal?.aborted){a.dispose();signal.throwIfAborted()}
@@ -126,9 +138,24 @@ export function fit123(look,signal,far=true,urgent=false,{sampler=false,display=
 }
 // Only hidden detail consumes this cache budget. On-screen actors never
 // compete for a place. The oldest detached rig retires on pressure.
-const parked=new Set();
+const parked=new Set(),residents138=new Set();
+// Choose actual nearby people once, after their primary outfits have
+// attached. Reuse the bounded hidden-detail cache, never a second cache.
+export function nearby138(me){
+ const warm=[],p=new T.Vector3();
+ for(const actor of residents138){
+  if(!actor.root.parent||!actor.can())continue;
+  actor.root.getWorldPosition(p);
+  const d=Math.hypot(p.x-me.x,p.z-me.z);
+  if(!mobile()||d<32)warm.push([d,actor]);
+ }
+ warm.sort((a,b)=>a[0]-b[0]);
+ const selected=warm.slice(0,Math.max(0,capacity124()-parked.size));
+ for(const [,actor] of selected)actor.start();
+ return selected.length
+}
 function capacity124(){
- return mobile()||globalThis.navigator?.deviceMemory<=4?4:12
+ return mobile()||globalThis.navigator?.deviceMemory<=4?4:20
 }
 let scouting=false;
 function hidden(node){
@@ -165,7 +192,9 @@ export async function visitorModel123(look,signal){
  };
  const life=new AbortController();
  let far,near,active,dead=false,building=false,wanted=false,next=0,elapsed=0;
+ const resident138={root,can:()=>!dead&&!building&&!near,start:()=>detail(true)};
  function close(){
+  residents138.delete(resident138);
   if(dead)return;dead=true;life.abort();signal?.removeEventListener('abort',close);
   parked.delete(evict);near?.dispose();far?.dispose();root.removeFromParent()
  }
@@ -184,7 +213,7 @@ export async function visitorModel123(look,signal){
  function optimize(model){model.group.traverse(o=>{
   if(o.isMesh&&o.geometry?.attributes.zone115)crowd746(o)
  })}
- optimize(far);root.add(far.group);active=far;
+ optimize(far);root.add(far.group);active=far;residents138.add(resident138);
  function show(target){
   if(target===active)return;
   dirty=true;target.resume702(active.state702());target.group.visible=true;
@@ -199,23 +228,41 @@ export async function visitorModel123(look,signal){
   }
   near.dispose();near=null
  }
+ // On a low-memory device keep nearby detail across short camera
+ // turns. Retire the most distant detached body first, even when it
+ // finished fitting last. Never evict an on-screen body.
+ const compact138=capacity124()===4;
+ evict.distance138=()=>{
+  if(dead||!world||!root.parent||hidden(root))return Infinity;
+  const p=root.matrixWorld.elements,c=world.position;
+  return (p[12]-c.x)**2+(p[13]-c.y)**2+(p[14]-c.z)**2
+ };
  function park(){
   if(parked.has(evict))return;
   parked.add(evict);
-  if(parked.size>capacity124())parked.values().next().value()
+  if(parked.size>capacity124()){
+   let retire=parked.values().next().value;
+   if(compact138){
+    let max=-1;
+    for(const f of parked){const d=f.distance138();if(d>max){max=d;retire=f}}
+   }
+   retire()
+  }
  }
- async function detail(early=false){
+ async function detail(early=false,immediate=false){
   if(early)scouting=true;
   building=true;
   try{
-   const a=await fit123(look,life.signal,false,!early,{display:true});
+   const needed138=compact138&&!early&&!immediate?()=>wanted&&!dead&&!hidden(root):undefined;
+   const a=await fit123(look,life.signal,false,!early,{display:true,needed138});
+   if(!a)return;
    if(dead){a.dispose();return}
    near=a;
    if(!wanted||hidden(root))park()
   }catch(e){if(!dead)console.warn('Visitor detail deferred',e.message);next=performance.now()+5000}
   finally{building=false;if(early)scouting=false}
  }
- let checkAt=0;
+ let checkAt=0,inView138=0;
  async function change(nextLook){
   building=true;
   try{
@@ -257,9 +304,12 @@ export async function visitorModel123(look,signal){
     const busy=!!(d.nudge25||d.recoil669||d.missionPose||d.work517||d.mount673||d.ride518||d.beachPose?.motion?.throw);
     const onScreen=seen&&!hidden(root);
     wanted=onScreen&&range<(active===far?9:12);
+    // Start tracking before the 9 m transition. A quick pan should
+    // not launch a fitting for every distant person the lens crosses.
+    inView138=onScreen&&range<12?inView138+Math.min(.075,dt):0;
     if(!near&&!building&&performance.now()>=next){
-     if(wanted)detail();
-     else if(onScreen&&range<12&&!held&&!pending&&!waiting.length&&!scouting&&parked.size<capacity124())detail(true)
+     if(wanted&&(!compact138||busy||inView138>=(range<4.5?.10:.18)))detail(false,busy);
+     else if((!compact138||inView138>=.18)&&onScreen&&range<12&&!held&&!pending&&!waiting.length&&!scouting&&parked.size<capacity124())detail(true)
     }
     if(wanted&&near){parked.delete(evict);show(near)}
     else if(!wanted&&near){show(far);park()}

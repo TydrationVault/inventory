@@ -55,7 +55,7 @@ function marquee(scene,signal,x,paw){
 }
 export function storesArt(o){
  const {scene,signal,others,m,cam}=o,kit=scene[Symbol.for('boardwalk.shoreKit')],doors=[],models=[];
- const rooms=[],roomById={},portal=new T.Vector3(),phone=mobile();
+ const rooms=[],roomById={},phone=mobile();
  // A phone with room to spare keeps both shops loaded while the player is on
  // this part of the street. Losing the graphics context once ends that.
  let keep134=phone&&roomy134();
@@ -152,39 +152,14 @@ export function storesArt(o){
   const id=f.userData.display19||(f.position.x< -22.5?'paws':'city');
   roomById[id].items.push(f)
  }
- const cityWindow=windowView111(o,'city',roomById.city.X,5.1);
- for(const object of [roomById.city.fixtures,roomById.city.labels,...roomById.city.items])cityWindow.dress(object);
+ // The same glass-fronted layout and room transition apply to both stores.
+ // The distant display is one depth-tested batch. Keep full stock for close views.
+ for(const r of rooms){
+  r.window111=windowView111(o,r.id,r.X,5.1);
+  for(const object of [r.fixtures,r.labels,...r.items])r.window111.dress(object)
+ }
  function inside(p,X){
   return Math.abs(p.x-X)<5.1&&p.z< -28.5&&p.z> -44.5&&p.y<4.94
- }
- function inView({X,visible}){
-  if(inside(m,X))return true;
-  if(!cam)return Math.hypot(m.x-X,m.z+36.5)<33;
-  const eye=cam.position;
-  if(inside(eye,X))return true;
-  // Opaque sides, roof and back. From outside, the only view into
-  // the room is through the ten-metre-wide front glass and doors.
-  if(eye.z< -28.65)return false;
-  const P=cam.projectionMatrix.elements;
-  const range=(visible?30:27)*Math.max(1,P[5]/1.8);
-  portal.set(X,1.82,-28.5);
-  if(!cam.userData.telescope518&&portal.distanceToSquared(eye)>range*range)return false;
-  if(phone){
-   // Test all four corners of the shop's glass frontage against each
-   // view plane. A sphere this close included the entire adjacent store.
-   let left=true,right=true,above=true,below=true,behind=true;
-   for(const x of [X-5.22,X+5.22])for(const y of [-.2,4.04]){
-    portal.set(x,y,-28.38).applyMatrix4(cam.matrixWorldInverse);
-    const depth=-portal.z+.35;
-    left&&=portal.x*P[0]<-depth;right&&=portal.x*P[0]>depth;
-    above&&=portal.y*P[5]>depth;below&&=portal.y*P[5]<-depth;behind&&=depth<0
-   }
-   return !(behind||left||right||above||below)
-  }
-  // Conservative sphere around the full opening with extra margin
-  // for motion between the simulation tick and camera update.
-  portal.applyMatrix4(cam.matrixWorldInverse);
-  return portal.z<7&&Math.abs(portal.x)<7+(7-portal.z)/P[0]&&Math.abs(portal.y)<7+(7-portal.z)/P[5]
  }
  function tick(dt){
   reflect();tech(dt);
@@ -204,10 +179,10 @@ export function storesArt(o){
   const now=performance.now();
   const city=roomById.city,near=Math.abs(m.x-city.X)<6.6&&m.z< -23.5&&m.z> -45&&m.y<5;
   markVisit(near&&now>=blockedUntil);
-  cityWindow.update(now<blockedUntil);
   // Deactivate occluded rooms before making any other inventory visible.
   for(const r of rooms){
-   r.show=r===city?cityWindow.full:inView(r);
+   r.window111.update(r===city&&now<blockedUntil);
+   r.show=r.window111.full;
    if(!r.show){
     if(r.visible!==false){r.leftAt=now;r.visible=r.labels.visible=r.fixtures.visible=false;for(const f of r.items)f.visible=false}
     if(keep134){if(r.resident&&now-r.leftAt>12000&&Math.hypot(m.x-r.X,m.z+28.5)>58)hide(r)}
@@ -215,7 +190,7 @@ export function storesArt(o){
    }
   }
   // During an image retry retain real joinery and lights behind the glass.
-  if(!city.show)city.fixtures.visible=cityWindow.fallback;
+  for(const r of rooms)if(!r.show)r.fixtures.visible=r.window111.fallback;
   if(phone&&!keep134&&((near&&!approached)||(city.show&&!city.resident))&&now-lastTrim>15000){
    lastTrim=now;o.beforeCity691?.();trimOutside691(scene,cam)
   }

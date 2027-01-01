@@ -319,6 +319,10 @@ export function dunkTank(scene,k,prefs={}){
   },
   timing:beats
  };
+ api.prepare138=async full=>{
+  await load();
+  if(full&&!lifetime.signal.aborted)await clown?.prepare138?.()
+ };
  group.userData.dunk=api;
  function splash(){
   stir=1;crownAge=0;runAge=0;burst(prefs.light?46:105,3.7);honk('dunk-splash');sound?.punchSplash676?.(group.position)

@@ -40,8 +40,10 @@ export function readyWorld134({renderer,scene,cam,at,signal,extra=()=>[]}){
  const forget=e=>sent.delete(e.target);
  signal.addEventListener('abort',()=>{queue=[];waiting=[];blank.dispose()},{once:true});
  // Buffers and textures this world no longer needs are simply not listed.
- function look(){
+ function look(entry=false){
   const me=at(),list=[];lights=[];
+  const reach=entry&&!mobile()?Infinity:range;
+  const added=new Set();
   const note=o=>{
    if(o.isLight){lights.push(o);return}
    const g=o.geometry;
@@ -49,19 +51,26 @@ export function readyWorld134({renderer,scene,cam,at,signal,extra=()=>[]}){
    const s=g.boundingSphere;let far;
    if(s){p.copy(s.center).applyMatrix4(o.matrixWorld);far=Math.hypot(p.x-me.x,p.z-me.z)-s.radius*o.matrixWorld.getMaxScaleOnAxis()}
    else far=Math.hypot(o.matrixWorld.elements[12]-me.x,o.matrixWorld.elements[14]-me.z);
-   if(far<range&&!done(o))list.push([far,o])
+   if(far<reach&&!added.has(o)&&!done(o)){added.add(o);list.push([far,o])}
   };
   scene.traverseVisible(note);
-  if(roomy)for(const root of extra(me,range))root.traverse(note);
+  // Window cards start invisible until the first camera step.
+  for(const o of scene.children)if(o.userData.window138&&!added.has(o)&&!done(o)){
+   list.push([0,o]);added.add(o)
+  }
+  if(roomy)for(const root of extra(me,reach))root.traverse(note);
   list.sort((a,b)=>b[0]-a[0]);queue=list.map(x=>x[1])
  }
  const mats=o=>Array.isArray(o.material)?o.material:[o.material];
  const key=m=>m.version;
  const done=o=>sent.has(o.geometry)&&mats(o).every(m=>!m||built.get(m)===key(m));
- const loaded=t=>renderer.properties.get(t).__version===t.version;
+ // Some dynamic maps are owned by a video stream, a render
+ // target or a shared source. Never retry a declined upload indefinitely.
+ let tried=new WeakMap();
+ const loaded=t=>renderer.properties.get(t).__version===t.version||tried.get(t)===t.version;
  function textures(o){
   const out=[];
-  const note=v=>{const t=v?.isTexture?v:v?.value;if(t?.isTexture&&!t.isRenderTargetTexture&&t.version>0&&t.image&&!loaded(t))out.push(t)};
+  const note=v=>{const t=v?.isTexture?v:v?.value;if(t?.isTexture&&!t.isRenderTargetTexture&&!t.isVideoTexture&&t.version>0&&t.image&&t.image.complete!==false&&!loaded(t))out.push(t)};
   for(const m of mats(o)){
    if(!m)continue;
    for(const k in m)note(m[k]);
@@ -94,27 +103,65 @@ export function readyWorld134({renderer,scene,cam,at,signal,extra=()=>[]}){
    return
   }
   const [t]=textures(o);
-  if(t){renderer.initTexture(t);stats.textures++;return}
+  if(t){tried.set(t,t.version);renderer.initTexture(t);stats.textures++;return}
   const batch=[];let bytes=0;
   while(queue.length&&batch.length<12){
    const q=queue.at(-1),g=q.geometry;
+   if(q!==o&&(!q.parent||q.userData.wake134||!q.material||
+       !mats(q).every(m=>!m||built.get(m)===key(m))||textures(q).length))break;
    if(g&&!sent.has(g)){
-    if(q!==o&&!mats(q).every(m=>!m||built.get(m)===key(m)))break;
     let n=0;for(const a of Object.values(g.attributes))n+=a.array?.byteLength||0;n+=g.index?.array?.byteLength||0;
     if(bytes&&bytes+n>BUFFER)break;
     bytes+=n;sent.add(g);
     if(!watched.has(g)){watched.add(g);g.addEventListener('dispose',forget)}
     const carrier=new Mesh(g,blank);carrier.frustumCulled=false;carrier.matrixAutoUpdate=false;batch.push(carrier)
-   }else if(q!==o&&textures(q).length)break;
+   }
    queue.pop()
   }
   stats.buffers+=batch.length;
   return batch
  }
- return {roomy,stats,get left(){return queue.length+waiting.length},frame(dt){
+ // Material programs, full-resolution maps, lettering and immutable
+ // buffers can be prepared before the first walk. The normal background
+ // step still handles newly arrived and device-evicted assets.
+ let seenX=Infinity,seenZ=Infinity;
+ function remember(){
+  const me=at();seenX=me.x;seenZ=me.z;scan=performance.now()+1600
+ }
+ function begin138(){
+  scene.updateMatrixWorld();look(true);remember();
+  return queue.length
+ }
+ function batch138(root){
+  const stop=performance.now()+7;
+  let bytes=0;
+  for(let i=0;i<96&&(queue.length||waiting.length);i++){
+   const count=queue.length+waiting.length,before=stats.textures;
+   let carriers;
+   try{carriers=step()}catch(error){
+    // Keep interrupted artwork available to the original on-demand loader.
+    if(!queue.length)throw error;
+    queue.pop();console.warn('[Boardwalk] Deferred display',error?.message)
+   }
+   if(carriers)for(const mesh of carriers){
+    const g=mesh.geometry;
+    bytes+=g.index?.array?.byteLength||0;
+    for(const a of Object.values(g.attributes))bytes+=a.array?.byteLength||0;
+    root.add(mesh)
+   }
+   if(bytes>4*BUFFER||performance.now()>=stop||
+      count===queue.length+waiting.length&&waiting.length>1&&before===stats.textures)break
+  }
+  if(!queue.length&&!waiting.length)remember()
+ }
+ return {roomy,stats,begin138,batch138,get left(){return queue.length+waiting.length},frame(dt){
   if(document.hidden||signal.aborted||renderer.getContext().isContextLost())return;
   const now=performance.now();
-  if(!queue.length&&now>scan){scan=now+1600;look();return}
+  if(!queue.length&&!waiting.length&&now>scan){
+   const me=at();
+   if(Math.hypot(me.x-seenX,me.z-seenZ)<4){scan=now+600;return}
+   remember();look();return
+  }
   // A frame that is already slow does not get extra work twice in a row.
   if(dt>.05&&(skip=!skip))return;
   let carriers;
@@ -125,12 +172,12 @@ export function readyWorld134({renderer,scene,cam,at,signal,extra=()=>[]}){
  },travel(){
   // Cancel only speculative uploads. Never dispose the renderer or any
   // player model. Rebuildable off-camera scenery uploads again on demand.
-  queue=[];lights=[];scan=performance.now()+800;
+  queue=[];lights=[];seenX=Infinity;scan=performance.now()+800;
   trimOutside691(scene,cam)
  },lost(){
   // The restored context owns a new set of programs, textures and buffers.
   // Never poll a program handle left behind by the previous context.
-  waiting=[];queue=[];lights=[];sent=new WeakSet();built=new WeakMap();scan=0
+  waiting=[];queue=[];lights=[];seenX=Infinity;tried=new WeakMap();sent=new WeakSet();built=new WeakMap();scan=0
  }}
 }
 // Hand the driver the shaders of whatever the first frame will show, while

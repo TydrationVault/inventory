@@ -1,8 +1,7 @@
-import {footPanel} from './foot-panels.js';
+import {footPanel} from './foot-panels.js?v=bw-197751a3992b';
 // Keep the player's selected dye on the upper. Skin and inset soles have
 // separate swatches. No dynamically generated copy of a player profile.
 import * as T from '../three.js?v=18a1fb25';
-import {anatomy5165} from '../anatomy5165.js?v=519c85d9ec';
 
 const {cos,sin,PI,min,max,abs,pow,exp}=Math,ss=T.MathUtils.smoothstep;
 export function cityLast(body,row,far){
@@ -10,6 +9,7 @@ export function cityLast(body,row,far){
  return ()=>cut(footPanel(female),female,row.cut==='sandals',far,row.sku,row)
 }
 export async function openLast(body,row,far){
+ const {anatomy5165}=await import('../anatomy5165.js?v=519c85d9ec');
  const female=body==='female',foot=await anatomy5165.body({body:female?'fem':'masc'});
  return ()=>cut(foot,female,row.sku==='shoes/sandals'||row.cut==='sandals',far,row.sku,row.shop==='city'?row:null,row.edition?row:null)
 }
@@ -22,7 +22,9 @@ function cut(body,female,thong,far,sku,city,archive){
  const pos=[],uv=[],ids=[],weights=[],ix=[],points=[[],[]];
  // Table columns carry the wearer's leather, skin, strap shadow, welt,
  // tread and stitching respectively. Rows hold local occlusion.
- const swatch=document.createElement('canvas');swatch.width=24;swatch.height=64;
+ const swatch=city?.last115?null:document.createElement('canvas');
+ if(swatch){
+ swatch.width=24;swatch.height=64;
  const ctx=swatch.getContext('2d');
  const colors=[[252,251,250,1],[255,255,255,.5],[142,126,119,1],[211,179,134,.23],[53,47,43,.23],[242,224,192,.23]];
  if(city){
@@ -44,6 +46,7 @@ function cut(body,female,thong,far,sku,city,archive){
    ctx.fillStyle='rgba('+r*k+','+g*k+','+b*k+','+a+')';ctx.fillRect(col===6?22:4*col,i,city&&col>=5?2:4,1)
   }
  });
+ }
  const vertex=(side,x,y,z,col,shade=1)=>{
   const i=pos.length/3,s=side?-1:1,t=ss(z,49,155);
   const a=s*(.12+x*.001);
