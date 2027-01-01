@@ -4,6 +4,7 @@ import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {staff32} from './staff32.js';
 
+import {styleVisitor} from './visitor-closet24.js';
 const uniform={
  body:'fem',build:'average',height:.99,skin:'#e7ae87',face:'heart',
  hair:'wavy',hairColor:'#f4d17e',eyes:'lashes',eyeColor:'#3d918b',brows:'arched',
@@ -47,7 +48,7 @@ export function guide45(scene,x,y,z,signal){
  async function mount(){
   pending=true;
   try{
-   const actor=await person(uniform,signal);
+   const actor=await person(styleVisitor(uniform,47,'guide'),signal);
    if(signal.aborted){dispose(actor.group);return}
    actor.group.name='Australian guide';
    actor.group.position.z=-.15;

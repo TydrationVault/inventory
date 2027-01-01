@@ -20,6 +20,7 @@ function work(){
  if(jobs.length)schedule()
 }
 export function staff32(model,signal){
+ if(model.look123)return (cam,dt)=>model.update(dt,0,0);
  const parts=[],center=new T.Vector3();
  let far=false,elapsed=0;
  for(const mesh of model.group.children){

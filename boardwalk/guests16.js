@@ -1,10 +1,11 @@
+import {wardrobe123} from './visitor-closet24.js';
 import {pierY} from './promenade-layout.js';
 import {exchangeVisitors} from './visitor-vault22.js';
 import {curvedSeats} from './dock.js?v=7f56554600';
 import {pierBenches,seatPoseAt} from './seat-layout.js';
 import {stepVisitor} from './visitor-motion20.js';
 import {sprintStride671} from './visitor-launch667.js';
-import {prepareRig} from './guest-rig17.js';
+import {prepare123 as prepareRig} from './crowd123.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {coastAtlas} from './coast-atlas.js';
@@ -55,7 +56,8 @@ export function visitors16(scene,signal,speech,requestVault){
  function pool(name,geo,mat,total=count){
   const obj=new InstancedMesh(geo,mat,total);
   obj.name=name;obj.frustumCulled=false;obj.castShadow=false;obj.receiveShadow=true;
-  obj.visible=false;scene.add(obj);draws.push(obj);return obj
+  obj.visible=false;scene.add(obj);draws.push(obj);
+  if(name.includes(' / '))obj.addEventListener('dispose',()=>{const index=draws.indexOf(obj);if(index>=0)draws.splice(index,1)});return obj
  }
  const ball=kit.build('',0,0,0,true);volleyball(ball);
  const balls=pool('Day visitors • beach volleyballs',ball.finish(),atlas.material,courts.length);
@@ -86,7 +88,7 @@ export function visitors16(scene,signal,speech,requestVault){
   return {ball,x,z}
  });
  signal.addEventListener('abort',()=>{
-  for(const mesh of draws){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose()}
+  for(const mesh of draws){if(mesh.userData.wardrobe17==null){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose()}}
   contact.dispose();styles.clear()
  },{once:true});
  function submit(mesh,x,y,z,rx,ry,rz,s,w=s,h=s){
@@ -263,7 +265,8 @@ export function visitors16(scene,signal,speech,requestVault){
     const h=g.crownLocal671,s=sin(m.yaw),c=cos(m.yaw);
     (g.crown671??=new T.Vector3()).set(p.x+size*(h.x*c+h.z*s),soleY+size*h.y,p.z+size*(h.z*c-h.x*s))
    }
-   submit(mesh,p.x,soleY,p.z,0,m.yaw,0,size);
+   const build123=g.palette123.build;
+   submit(mesh,p.x,soleY,p.z,0,m.yaw,0,size*(1+build123*.003),size*(1+(g.palette123.stature-5)*.006),size*(1+build123*.002));
    if(!g.bench&&!m.swim667&&jump<2.6)shade(p.x,p.y,p.z,.87-jump*.23);
    if(!quiet&&!g.punchReturn667&&me&&Math.abs(p.y-me.y)<1.86&&(p.x-me.x)**2+(p.z-me.z)**2<60){
     g.model.height=wardrobe.height+jump-(m.crouch||0)-(g.bench?.29:0);
@@ -278,7 +281,15 @@ export function visitors16(scene,signal,speech,requestVault){
  tick.walkers=walkers;tick.advance=advance;
  tick.share=(id,avatar,appearance)=>{
   if(!choices.includes(id)||signal.aborted)return;
-  for(const g of walkers)if(g.style===id)g.appearance671=appearance;
+  for(const g of walkers)if(g.style===id){
+   // An indoor chase borrows this guest's dyes and hair, not the model
+   // who supplied the shared walking pose.
+   const c=g.palette123=wardrobe123(2048+g.id,appearance.visitor123.shift);
+   g.dyeShift123=appearance.visitor123.shift;
+   g.appearance671={...appearance,visitor123:{...appearance.visitor123,base:null},topColor:c.top,bottomColor:c.bottom,
+    island70:{...appearance.island70,skinColor:c.skin,hairColor:c.hair,browColor:c.hair,beardColor:c.hair},
+    city17:appearance.city17.map((item,i)=>i>1?item:{...item,color:i?c.bottom:c.top})}
+  }
   prepareRig(avatar,id,capacity,pool,atlas,signal,value=>styles.set(id,value))
  };
  return tick

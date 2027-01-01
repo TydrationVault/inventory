@@ -995,7 +995,43 @@ export async function createAvatar(avatar,signal){
   return seat.toArray()
  }
  setMastery(avatar.wear?.back);
- const actor={group,bones,man,dispose,setMastery,get height(){return height*shape.scale},get clearance(){return height*shape.scale+.095*group.scale.x*data.headFit},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
+ // One template can sample independent crowd poses without cross-fading
+ // a seat or gesture from the person who used this slot on the last draw.
+ const request123={role:'day',age:0,motion:null};
+ function crowdPose123(g,t){
+  // Sample from bind space like update(). Arm socket offsets are additive.
+  // They must never accumulate between guests or across idle cycles.
+  for(const [bone,pos,rot] of base){bone.position.copy(pos);bone.quaternion.copy(rot)}
+  const m=g.motion,walk=clamp(m.walk||0),run=clamp(m.run669||0);
+  const when=t+g.id*.873,phase=((m.phase||0)/6.28318530718+10001.25)%1;
+  const party=m.celebrate>=0&&!m.nudge25&&g.celebrate658?.kind;
+  const air=m.chaseAir671,swim=m.swim667&&!m.nudge25?.punch;
+  let action='idle',p=when/actions.idle.duration%1;
+  if(party&&actions[party]){
+   action=party;p=m.celebrate/actions[party].duration%1
+  }else if(air&&actions.jump){action='jump';p=clamp(air.airAge/actions.jump.duration)}
+  sample(action,p,1);
+  if(action==='idle'&&walk){
+   if(run<1)sample('walk',phase,walk);
+   if(run)sample('run',(phase+.037)%1,run);
+   action=run>.5?'run':'walk';p=phase
+  }
+  poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action,p);
+  const stage=swim?'swim':'idle';
+  request123.age=when;request123.motion=m;
+  data.guestSwim667=!!swim;
+  data.beachPose=!swim&&!party&&(m.seat||m.ready||m.crouch||m.jump||m.pull||m.browse||m.nudge25)?request123:null;
+  group.position.set(0,0,0);group.rotation.set(0,0,0);
+  if(data.beachPose||swim){
+   rig709??=activityRig(group,bones,body,base);
+   rig709.prepare(1/60,stage,when,swim?2.67:0,when,0,null,0);
+   group.updateMatrixWorld(true);rig709.apply(1/60,!!walk,0,when,swim?2.67:0);
+  }
+  group.updateMatrixWorld(true);
+  if(gear&&(pack737||items.length>3))gear.update({time:when,dt:1/60,speed:g.speed||0,action,progress:p,shoulders,hair,items});
+  pair?.update()
+ }
+ const actor={group,bones,man,dispose,setMastery,crowdPose123,mask123:tint?.mask123,get height(){return height*shape.scale},get clearance(){return height*shape.scale+.095*group.scale.x*data.headFit},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
   setBody(next,drag=false){
    if(!shape.set(next,drag))return false;
    sockets709.clear();tint?.set(next);underhair?.set(next);gear?.tintCut(next);pinna?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);pair?.setSkin?.(next);

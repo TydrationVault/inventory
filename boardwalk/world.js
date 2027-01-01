@@ -21,6 +21,7 @@ import {stroke65,waterHeight,roomTime518} from './waves518.js';
 import {pierY,rampHeight} from './promenade-layout.js';
 import {belowPier30} from './sovereign-motion29.js';
 import {shoreDepth,shoreSpeed,swimDepth} from './shore-depth20.js';
+import {camera123} from './visitor-model123.js';
 import * as harborUI18 from './harbor-ui18.js';
 import {shoreMotion} from './shore-motion14.js';
 import {quiet,warmHost} from './avatars/warm.js';
@@ -411,6 +412,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),shoreline=shoreMotion(scene,signal),cam=new T.PerspectiveCamera(56,1,.045,sightRange(mobile())),others=new Map();
+ camera123(cam,signal);
  let current=null,tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,course,dead=false,time=0,prev=0,paused=false,delay=0;
  let town,surf,race,facade516,vaultStation,room=null,adaptive=1,lag=0,easy=0;
  let mobileDisplay=false;

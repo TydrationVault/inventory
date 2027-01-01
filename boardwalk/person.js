@@ -375,7 +375,9 @@ export function dispose(root){
  root.removeFromParent();
 }
 const reach27=()=>new T.Sphere(new T.Vector3(0,1,0),2.4);
+import {visitorModel123} from './visitor-model123.js';
 export async function person(avatar,signal,visitor=false){
+ if(avatar?.visitor123)return visitorModel123(avatar,signal);
  if(!visitor&&['male','female'].includes(avatar?.island70?.body)){
   try{return await (await import('./avatars/actor.js')).createAvatar(avatar,signal)}
   catch(err){if(signal?.aborted)throw err}

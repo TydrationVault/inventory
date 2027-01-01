@@ -5,8 +5,8 @@ import {styleVisitor} from './visitor-closet24.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {coastAtlas} from './coast-atlas.js';
-import {person,dispose} from './person.js?v=519c85d9ec';
-import {prepareRig} from './guest-rig17.js';
+
+import {prepare123 as prepareRig} from './crowd123.js';
 
 const styles=[
  {body:'fem',skin:'#985c3b',hair:'ponytail',top:'tee',bottom:'jeans',build:'average'},
@@ -24,12 +24,12 @@ export function seatSections(parent,details){
  let counter=0;
  function seat(x,y,z,yaw,rnd){
   details.chair(x,y,z,yaw);
-  const index=(counter++ + 2*Math.floor(rnd()*2))%styles.length,bucket=buckets[index];
+  rnd();const index=(counter++ + 2*Math.floor(counter/5))%styles.length,bucket=buckets[index];
   // The seat stays aligned with its step. A small yaw turns faces and
   // shoulders toward the centre of the ring without skewing feet.
   const sn=Math.sin(yaw),cs=Math.cos(yaw);
   const angle=yaw-.31*Math.atan2(x*cs-z*sn,-z*cs-x*sn)+.082*(rnd()-.5);
-  bucket.seats.push({x,y,z,angle,pose:Math.floor(rnd()*states)})
+  rnd();bucket.seats.push({id:counter,x,y,z,angle,pose:counter%states})
  }
  function build(){
   const atlas=coastAtlas();
@@ -39,23 +39,22 @@ export function seatSections(parent,details){
    function pool(label,geometry,mat){
     const mesh=new InstancedMesh(geometry,mat,seats.length);
     mesh.name='Arena spectators • '+index+' / '+draws.length;
-    mesh.frustumCulled=false;mesh.count=0;mesh.visible=false;draws.push(mesh);parent.add(mesh);return mesh
+    mesh.frustumCulled=false;mesh.count=0;mesh.visible=false;draws.push(mesh);parent.add(mesh);
+    mesh.addEventListener('dispose',()=>{const index=draws.indexOf(mesh);if(index>=0)draws.splice(index,1)});return mesh
    }
-   person(styleVisitor({...styles[index],hairColor:'#332621'},[0,1,5,3][index],'arena'),signal,true).then(avatar=>{
-    if(signal.aborted){dispose(avatar.group);return}
-    signal.addEventListener('abort',()=>dispose(avatar.group),{once:true});
+   const avatar={look123:styleVisitor({...styles[index],hairColor:'#332621'},[0,1,5,3][index],'arena')};
     prepareRig(avatar,'stand'+index,seats.length,pool,atlas,signal,wardrobe=>{
      for(let k=0;k<states;k++){
       poses.push({id:k+index*states,bench:true,s:1,slot17:k,motion:{phase:0,seat:1,seatHeight:.497}})
      }
      for(const spot of seats){
       local.position.set(spot.x,spot.y+wardrobe.rig.floorY,spot.z);
-      local.rotation.y=spot.angle;local.scale.setScalar(wardrobe.rig.scale);
+      local.rotation.y=spot.angle;local.scale.set(1+(spot.id*7%17-8)*.009,1+(spot.id*5%13-6)*.006,1+(spot.id*11%17-8)*.007);
       local.updateMatrix();spot.matrix=local.matrix.clone()
      }
      bucket.wardrobe=wardrobe
     },states)
-   }).catch(err=>{if(!signal.aborted)console.warn('Arena audience unavailable',err.message)})
+
   }
  }
  function animate(t,cheer,camera){
@@ -70,7 +69,7 @@ export function seatSections(parent,details){
     if(eye.z>1||Math.abs(eye.x)*px+eye.z>1.45*px||Math.abs(eye.y)*py+eye.z>1.45*py)continue;
     const p=poses[spot.pose];
     p.motion.cheer18=calm?0:cheer;
-    const mesh=wardrobe.dress(p,t,eye.length()/Math.max(1,.57*py));
+    const mesh=wardrobe.dress(p,t,eye.length()/Math.max(1,.57*py),spot);
     mesh.setMatrixAt(mesh.count++,spot.matrix)
    }
    for(const mesh of draws){

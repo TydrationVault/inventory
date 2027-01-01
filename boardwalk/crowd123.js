@@ -1,0 +1,269 @@
+import * as T from './three.js?v=18a1fb25';
+import {MeshStandardMaterial} from './coast-pbr.js';
+import {InstancedBufferAttribute} from './coast-instances.js';
+import {wardrobe123,incoming123} from './visitor-closet24.js';
+import {fit123} from './visitor-model123.js';
+import {mobile} from './coast-performance.js';
+
+// Each wardrobe contributes one instanced draw per occupied distance band.
+// Joint rows are shared by seats in the same reaction phase. Dyes are per
+// person (never per pose), so two people reacting together retain their looks.
+const M=()=>new T.Matrix4(),V=()=>new T.Vector3();
+const row=240;
+const idle=()=>new Promise(ok=>globalThis.requestIdleCallback?requestIdleCallback(ok,{timeout:110}):setTimeout(ok,14));
+function collect(a,look){
+ const {man,group}=a,parts=[],joints=man.skeleton.bones,rigid=[];
+ 
+ let shoe,mapHair;
+ group.traverseVisible(mesh=>{
+  if(!mesh.isMesh||mesh.isPoints||mesh.material.transparent&&mesh.material.opacity<.4)return;
+  const g=mesh.geometry,attr=g.attributes,skinned=mesh.isSkinnedMesh&&attr.skinWeight;
+  if(!g.index||!attr.normal)return;
+  const foot=!!(attr.zone115&&attr.ids),key=mesh.name;
+  let kind=mesh===man||key==='Repaired portrait'?1:key==='Occipital'?7:key==='SleeveSkin'?6:foot?5:key===look.city17[0].sku?3:key===look.city17[1].sku?4:key==='Calves703'?6:0;
+  let joint,bind;
+  if(foot){shoe=mesh.material.uniforms;bind=M()}
+  else if(skinned)bind=mesh.bindMatrix;
+  else{
+   // Preserve the actual fitted attachment frame, including hair and eyewear.
+   bind=M();joint=joints.length+4+rigid.length;rigid.push(mesh);
+   if(mesh.material.map&&!mapHair){mapHair=mesh.material.map;kind=2}
+   else if(!attr.color&&mesh.material.color?.getHex()===0xffffff)kind=2
+  }
+  parts.push({mesh,g,attr,kind,skinned,joint,foot,bind})
+ });
+ if((joints.length+4+rigid.length)*3>row)throw Error('Unexpected crowd rig');
+ return {parts,rigid,shoe,mapHair}
+}
+function geometry(a,sources,cell,capacity){
+ const xyz=[],norm=[],uv=[],ids=[],weights=[],kind=[],color=[],indices=[];
+ const p=V(),n=V(),rgb=new T.Color();
+ for(const part of sources.parts){
+  const {mesh,g,attr,skinned,foot,bind,joint}=part,k=part.kind,mat=mesh.material;
+  const triangles=new Set();
+  const source=g.index.array,remap=new Int32Array(attr.position.count).fill(-1),cells=new Map();
+  const fn=(v)=>{
+   if(remap[v]!==-1)return remap[v];
+   p.fromBufferAttribute(attr.position,v).applyMatrix4(bind);
+   const head=k===1&&p.y>1.405||k===2;
+   const space=cell<.015&&(k===1||k===2||k===7)?0:cell*(foot?(cell>.05?.59:.47):head?.38:k===6?.81:1);
+   if(space){
+    const x=Math.round(p.x/space),y=Math.round(p.y/space),z=Math.round(p.z/space);
+    let key=(x*4096+y)*4096+z+(head?1e11:0);
+    // Retain the portrait's UV islands and finger joints across cuts.
+    if(k===1&&attr.uv&&cell<.05)key=key*64+Math.floor(attr.uv.getX(v)*7)*8+Math.floor(attr.uv.getY(v)*7);
+    const other=cells.get(key);if(other!=null)return remap[v]=other;
+    cells.set(key,kind.length)
+   }
+   const index=kind.length;
+   n.fromBufferAttribute(attr.normal,v).transformDirection(bind);
+   xyz.push(p.x,p.y,p.z);norm.push(n.x,n.y,n.z);
+   uv.push(attr.uv?.getX(v)||0,attr.uv?.getY(v)||0);
+   if(skinned||foot){
+    const bone=foot?attr.ids:attr.skinIndex,wt=foot?attr.weights:attr.skinWeight,offset=foot?a.man.skeleton.bones.length:0;
+    const start=weights.length;
+    let total=0;
+    for(let i=0;i<4;i++){
+     const w=wt.getComponent(v,i);
+     // Keep the full skin up close. In the distant pass only, a
+     // sub-pixel influence can skip three joint texture fetches.
+     const keep=cell>.05&&w<.028?0:w;
+     ids.push(bone.array[v*4+i]+offset);weights.push(keep);total+=keep
+    }
+    if(total>0&&total!==1)for(let i=start;i<start+4;i++)weights[i]/=total
+   }else{ids.push(joint,0,0,0);weights.push(1,0,0,0)}
+   kind.push(k);
+   if(foot){
+    const ch=Math.round(attr.zone115.getX(v)),u=mat.uniforms;
+    rgb.copy((ch===0?u.upper115:ch===2?u.sole115:u.edge115).value);
+    if(ch===3||ch===4)rgb.set('#e6e3db')
+   }else if(k===0&&attr.color)rgb.fromBufferAttribute(attr.color,v);
+   else if(k===0&&mat.color)rgb.copy(mat.color);
+   else if(k===3||k===4){
+    const f=attr.shade706?.getX(v);
+    const val=Number.isFinite(f)&&f>.32&&f<1.2?f:1;
+    rgb.setRGB(val,val,val)
+   }else rgb.setRGB(1,1,1);
+   color.push(rgb.r,rgb.g,rgb.b);
+   return remap[v]=index
+  };
+  for(let j=0;j<source.length;j+=3){
+   const u=fn(source[j]),v=fn(source[j+1]),w=fn(source[j+2]);
+   if(u===v||v===w||w===u)continue;
+   if(cell>.015){
+    const first=Math.min(u,v,w),last=Math.max(u,v,w);
+    const key=(first*65536+(u+v+w-first-last))*65536+last;
+    if(triangles.has(key))continue;
+    triangles.add(key)
+   }
+   indices.push(u,v,w)
+  }
+ }
+ const g=new T.BufferGeometry();
+ for(const [name,arr,size] of [['position',xyz,3],['normal',norm,3],['uv',uv,2],['joint123',ids,4],['weight123',weights,4],['layer123',kind,1],['tint123',color,3]])
+  g.setAttribute(name,new T.BufferAttribute(new Float32Array(arr),size));
+ g.setIndex(indices);
+ for(const [name,size] of [['guestIndex',1],['top123',3],['bottom123',3],['skin123',3],['hair123',3]])
+  g.setAttribute(name,new InstancedBufferAttribute(new Float32Array(capacity*size),size));
+ return g
+}
+function summer(a,parts,texture){
+ const female=a.man.name==='BoardwalkFemale';
+ const mat=new MeshStandardMaterial({map:a.man.material.map,side:T.DoubleSide,roughness:.91,metalness:0});
+ mat.name='Boardwalk • crowd';mat.customProgramCacheKey=()=> 'crowd-123'+female;
+ mat.onBeforeCompile=program=>{
+  Object.assign(program.uniforms,{pose123:{value:texture},face123:{value:a.mask123||mat.map},strand123:{value:parts.mapHair||mat.map}});
+  const vars='varying vec3 tone123,root123,hairTint123; varying float piece123;\n';
+  program.vertexShader=vars+`
+   uniform highp sampler2D pose123;
+   attribute vec4 joint123,weight123;
+   attribute vec3 top123,bottom123,skin123,hair123,tint123;
+   attribute float guestIndex,layer123;
+   mat4 at123(float index){
+    ivec2 pos=ivec2(3*int(index),int(guestIndex));
+    return transpose(mat4(texelFetch(pose123,pos,0),texelFetch(pose123,pos+ivec2(1,0),0),
+     texelFetch(pose123,pos+ivec2(2,0),0),vec4(0.,0.,0.,1.)));
+   }
+  `+program.vertexShader;
+  program.vertexShader=program.vertexShader.replace('#include <beginnormal_vertex>',`
+    mat4 m123=at123(joint123.x)*weight123.x;
+    if(weight123.y>0.)m123+=at123(joint123.y)*weight123.y;
+    if(weight123.z>0.)m123+=at123(joint123.z)*weight123.z;
+    if(weight123.w>0.)m123+=at123(joint123.w)*weight123.w;
+    vec3 objectNormal=mat3(m123)*normal;
+    piece123=layer123;hairTint123=hair123;root123=position;
+    tone123=tint123*(layer123==1.||layer123==6.?skin123:layer123==3.?top123:layer123==4.?bottom123:vec3(1.));
+   `).replace('#include <begin_vertex>','vec3 transformed=(m123*vec4(position,1.)).xyz;');
+  program.fragmentShader=vars+'uniform sampler2D face123,strand123;\n'+program.fragmentShader.replace('#include <map_fragment>',`
+    float layer=floor(piece123+.5);vec3 cloth=tone123;
+    if(layer==1.){
+     vec3 original=texture2D(map,vMapUv).rgb;
+     vec3 mask123=texture2D(face123,vMapUv).rgb;
+     float l=dot(original,vec3(.3,.6,.1));
+     vec3 ref=${female?'vec3(.9,.445,.3)':'vec3(.866,.384,.249)'};
+     vec3 dyed=mix(vec3(l/dot(ref,vec3(.3,.6,.1))),original/ref,.56)*tone123;
+     cloth=mix(original,dyed,mask123.r);
+     if(root123.y<1.26)cloth=tone123*clamp(sqrt(l/.48),.76,1.22);
+     if(root123.y>1.34)cloth=mix(cloth,hairTint123*clamp(sqrt(l/.062),.16,2.2),max(mask123.g,mask123.b));
+    }else if(layer==2.){
+     float fibre=dot(texture2D(strand123,vMapUv).rgb,vec3(.3,.6,.1));
+     cloth=hairTint123*clamp(sqrt(fibre/.105),.5,2.);
+    }
+    if(layer==7.)cloth=hairTint123;
+    diffuseColor.rgb=cloth;
+  `)
+ };
+ return mat
+}
+function cache(a,src,texture){
+ const tmp=M(),sk=a.man.skeleton,arr=texture.image.data;
+ const pack=(j,m)=>{
+  const e=m.elements;
+  for(let r=0;r<3;r++)for(let c=0;c<4;c++)arr[j+r*4+c]=e[4*c+r]
+ };
+ return slot=>{
+  let i=slot*row*4;
+  for(let j=0;j<sk.bones.length;j++,i+=12)pack(i,tmp.multiplyMatrices(sk.bones[j].matrixWorld,sk.boneInverses[j]));
+  if(src.shoe){
+   const m=src.shoe.bones.value;
+   for(let j=0;j<48;j+=12){
+    tmp.set(...m.subarray(j,j+12),0,0,0,1);pack(i+j,tmp.premultiply(a.group.matrixWorld))
+   }
+  }
+  i+=48;
+  for(const o of src.rigid){pack(i,o.matrixWorld);i+=12}
+  texture.needsUpdate=true
+ }
+}
+export async function prepare123(avatar,id,capacity,pool,atlas,signal,complete,standPoses=0){
+ let look={...avatar.look123},next=0,loading=true,current,pending;
+ // Fit the new shift in the idle queue. Retire the outgoing batch only
+ // when all its replacements are ready, including every distance band.
+ function stage(replacement){
+  loading=true;
+  const life=pending=new AbortController(),meshes=[];
+  fitBatch(replacement,id,capacity,(...args)=>{
+   const mesh=pool(...args);meshes.push(mesh);return mesh
+  },life.signal,result=>{
+   current?.life.abort();
+   current={life,meshes,result};pending=null;
+   look=replacement;loading=false
+   if(!installed){
+    installed=true;
+    complete({rig:result.rig,get height(){return current.result.height},dress(g,t,d,seat=g){
+     if(!loading&&performance.now()>=next){
+      next=performance.now()+5000+look.visitor123.id*13;
+      const arrival=incoming123(look);if(arrival)stage(arrival)
+     }
+     return current.result.dress(g,t,d,seat)
+    }})
+   }
+  },standPoses).catch(e=>{
+   life.abort();loading=false;
+   if(!signal.aborted)console.warn('Visitor fit deferred',e.message)
+  });
+  life.signal.addEventListener('abort',()=>{
+   for(const m of meshes){m.visible=false;m.removeFromParent();m.geometry.dispose();m.dispose()}
+  },{once:true})
+ }
+ let installed=false;
+ if(signal.aborted)return;
+ signal.addEventListener('abort',()=>{current?.life.abort();pending?.abort()},{once:true});
+ stage(look)
+}
+async function fitBatch(look,id,capacity,pool,signal,complete,standPoses){
+ let a;
+ try{
+  for(let retry=0;!a;retry++){
+   try{a=await fit123(look,signal)}
+   catch(e){if(signal.aborted||retry>2)throw e;await new Promise(done=>setTimeout(done,700*(retry+1)))}
+  }
+  if(signal.aborted){a.dispose();return}
+  const stands=standPoses>0,phone=mobile(),rows=standPoses||capacity;
+  const data=new Float32Array(rows*row*4),tex=new T.DataTexture(data,row,rows,1023,1015);
+  const parts=collect(a,look),mat=summer(a,parts,tex),write=cache(a,parts,tex),levels=[];
+  signal.addEventListener('abort',()=>{a.dispose();tex.dispose();mat.dispose()},{once:true});
+  for(const size of [.011,.037,.084]){
+   await idle();if(signal.aborted)return;
+   const geo=geometry(a,parts,size,capacity);
+   const mesh=pool('Day visitors • '+id+' / '+levels.length,geo,mat,capacity);
+   mesh.userData.wardrobe17=id;levels.push(mesh)
+  }
+  const rig={scale:1,floorY:0},col=new T.Color();
+  function dress(g,t,distance,seat=g){
+   const m=g.motion,index=g.slot17;
+   const live=g.punchReturn667||g.punchWindup||g.nudge25||g.ball||g.task||m.pull||m.celebrate>=0;
+   const step=stands?(phone?4:3):live?1:distance>34?5:distance>13?3:distance>7?2:1;
+   const frame=Math.floor((t*60+g.id%step)/step);
+   if(frame!==g.frame123||step!==g.rate123||g.shift123!==look.visitor123.shift){
+    g.shift123=look.visitor123.shift;
+    g.frame123=frame;g.rate123=step;
+    a.crowdPose123(g,t);write(index);
+    if(g.punchReturn667)a.crown(g.crownLocal671??=new T.Vector3())
+   }
+   const mesh=levels[distance<(stands?4.5:6)?0:distance<(stands?9:15)?1:2],attrs=mesh.geometry.attributes;
+   if(seat.dyeShift123!==look.visitor123.shift){
+    seat.dyeShift123=look.visitor123.shift;
+    const c=seat.palette123=wardrobe123((stands?1024:2048)+seat.id,look.visitor123.shift);
+    if(!stands&&g.route){
+     // The same visitor can cross into an indoor scene mid-chase.
+     g.appearance671={...look,topColor:c.top,bottomColor:c.bottom,
+      visitor123:{...look.visitor123,base:null},
+      island70:{...look.island70,skinColor:c.skin,hairColor:c.hair,browColor:c.hair,beardColor:c.hair},
+      city17:look.city17.map((item,i)=>i>1?item:{...item,color:i?c.bottom:c.top})}
+    }
+   }
+   const pigment=seat.palette123;
+   const at=mesh.count,tag=mesh.userData.slots??=[];
+   if(tag[at]!==seat){
+    const team=g.teamDye==null?null:wardrobe123(3000+g.teamDye,0);
+    for(const [name,value] of [['top123',team?.top||pigment.top],['bottom123',team?.bottom||pigment.bottom],['skin123',pigment.skin],['hair123',pigment.hair]]){
+     col.set(value).toArray(attrs[name].array,at*3);attrs[name].needsUpdate=true
+    }
+    attrs.guestIndex.array[at]=index;attrs.guestIndex.needsUpdate=true;tag[at]=seat
+   }
+   return mesh
+  }
+  complete({dress,height:a.height,rig})
+ }catch(e){a?.dispose();if(!signal.aborted)throw e}
+}

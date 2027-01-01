@@ -307,6 +307,6 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
    if(extension)patch(extension,true)
   }
   set(spec);
-  return {set,dispose}
+  return {set,dispose,mask123:mask?.texture}
  }catch(err){dispose();throw err}
 }

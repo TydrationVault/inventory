@@ -1,3 +1,4 @@
+import {styleVisitor} from './visitor-closet24.js';
 import {Group,Vector3} from './three.js?v=18a1fb25';
 import {dispose,person} from './person.js?v=18cdd21ccb';
 import {visitorFlame670} from './visitor-flame670.js';
@@ -80,7 +81,7 @@ export function indoorVisitor671(signal,puff){
     root.name='Pursuing Boardwalk visitor';root.scale.setScalar(g.s);
     proxy={root,s:g.s,at:now,last:new Vector3()};proxies.set(g,proxy);scene.add(root);
     const target=proxy;
-    person(g.appearance671||{},signal,true).then(model=>{
+    person(g.appearance671||styleVisitor({body:g.id%2?'fem':'masc'},g.id,'walk'),signal,true).then(model=>{
      if(proxies.get(g)!==target){dispose(model.group);return}
      target.model=model;root.add(model.group)
     }).catch(()=>{})
