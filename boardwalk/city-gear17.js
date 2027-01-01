@@ -216,17 +216,22 @@ function loom(){
  }
  return {role,ribbon,bands,orb,cushion,cord,gem,show,piece,web,mark:()=>pos.length,shape}
 }
+// The retired City packs retain their complete original shell and hardware.
+// The two new bodies supply the fitted webbing and attachment snaps.
+export function retiredPackShell(b,sku,dye){
+ return pack(b,sku,dye,null,{cargoOnly:true})
+}
 function pack(b,sku,dye,fit,style,link){
  const small=sku==='mini',surf=sku==='surfpack',school=sku==='school';
  const leather=sku==='leather',rim=leather||small?gold:pearl,trim=leather?0x533830:dye.dark;
  const [w,h,d]=style?.custom35?packSize35(sku):[small?.219:surf?.283:.327,small?.261:surf?.424:.372,small?.102:surf?.147:.143];
  // Outward coordinates are positive Z for the selling display and negative
  // Z for the pack. Determine clearance from the actual shirt and hood.
- const f=fit?-1:1;
+ const f=fit||style?.cargoOnly?-1:1;
  // A hood is thicker than the lower back. Rest the load on the lumbar
  // panel and slope the upper pad to the shoulder instead of pushing the
  // entire bag away by the deepest point of a folded hood.
- const y=fit?(small?-.09:-.128):h*.5;
+ const y=fit?(small?-.09:-.128):style?.cargoOnly?0:h*.5;
  const rear=u=>max(...[0,.025,.05,.074].map(x=>fit.rear(x,u,.072)));
  const shoulder=min(.035,y+h*.32),lumbar=max(-.232,y-h*.217);
  const bottom=fit?max(rear(lumbar),rear(lumbar+.027))-.002:0;
@@ -292,7 +297,7 @@ function pack(b,sku,dye,fit,style,link){
   b.web(frames,trim,a,dye.light,rim,ends);
   (fit.lowerClips42??={})[s>0?'Left':'Right']=path3[lower].toArray();
  }
- if(!sling&&!fit)for(const s of [-1,1]){
+ if(!sling&&!fit&&!style?.cargoOnly)for(const s of [-1,1]){
   const route=[[.22,.405,.18],[.226,.36,.51],[.248,.254,.78],[.29,.13,.94],[.334,-.132,1],[.39,-.278,.84],[.41,-.355,.36]]
    .map(([u,v,r])=>[s*w*u,y+h*v,z-r*d*1.36]);
   cord(route,.016,trim,8,.006);

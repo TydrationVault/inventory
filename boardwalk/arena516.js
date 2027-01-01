@@ -374,7 +374,8 @@ function cameraSolids(){
   box(s*counterX,0,counterZ+.58,5.05,4.23,2.54);
   box(counterX+s*1.59,0,counterZ-1.217,.643,.87,.643);
   box(s*12.75,0,entry+3,18.84,upperY-.01,6.5);
-  box(s*(seatX+2.02),0,seatZ+.08,5.02,1.38,1);
+  // The ringside chairs still have their walk and sit bounds. The
+  // follow lens can pass above or behind them without shortening its arm.
   box(s*(upperX+3),0,0,6,upperY,2*halfZ);
   box(s*(upperX+walkway+3),upperY,0,6,4,2*halfZ);
   for(const k of [-1,1]){

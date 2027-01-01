@@ -1,3 +1,4 @@
+import {cargoStyle} from './owned-packs.js';
 import {buildState} from './builds.js';
 // City N Surf procedural inventory. All anchors are in bind-space metres.
 import {finish34} from '../pbr34.js';
@@ -334,10 +335,10 @@ function stations(T,side,sew,female,sling){
 // diagonal through the chest. Both straps remain a single draw.
 export function traceWeb(T,man,group,female,bag,builder,cargo,fit,spine){
  const tailorOnce=tailor(T,man,group,true);
- const sling=bag?.cut==='sling',[w,h,d]=packSize35(bag?.cut||'canvas');
+ const sling=bag?.cut==='sling',[w,h,d]=bag?.cargoSize||packSize35(bag?.cut||'canvas');
  const dye=bag?palette(bag.sku,bag.color):{main:0x2423642,dark:0x2222b35,light:0x25b6b79};
  const bindings=[];
- for(const side of sling?[1]:[-1,1]){
+ for(const side of sling?[bag.slingSide||1]:[-1,1]){
   const samples=stations(T,side,tailorOnce,female,sling);
   const point=(x,y)=>({center:new T.Vector3(x*fit,cargo.position.y+y*fit,cargo.position.z+d*.245*fit),dir:new T.Vector3(0,0,-1),width:.032});
   samples.unshift(point(side*w*.365,h*.168));
@@ -501,25 +502,28 @@ export function release(root){
 }
 
 export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
+ bag=cargoStyle(bag);
  const female=sex==='female',fit=female?.715:.786,sling=bag?.cut==='sling';
  const V=(...v)=>new T.Vector3(...v),sew=tailor(T,man,group);
  const root=new T.Group();root.name='Pack assembly';
  const cargo=addSocket(T,root,'Load',0,0,0);
  cargo.scale.setScalar(fit);
- const [w,h,d]=packSize35(bag?.cut||'canvas'),shape={w,h,d,y:0,z:0,f:-1};
+ const [w,h,d]=bag?.cargoSize||packSize35(bag?.cut||'canvas'),shape={w,h,d,y:0,z:0,f:-1};
  const hooded=man.children.some(o=>o.userData.hoodDown);
  const tile=ripstop(T),dye=bag&&palette(bag.sku,bag.color);
- let hinge;
+ let hinge,pulse;
  if(bag){
  const packB=loom();
- baggage35(packB,bag,dye,shape);
+ const detail=bag.craft?.(packB,bag,dye,shape,false);
+ if(!bag.craft)baggage35(packB,bag,dye,shape);
  if(bag.cut==='alpine')tailoring(packB,shape);
- const hook=hook36(packB,bag,shape);
+ const hook=detail?.clip||hook36(packB,bag,shape);
  // Padded load rails sit between webbing and jacket.
  // Compress the pads into the upper back while keeping the load
  // itself outside the folds. The webbing still rides the animated cloth.
- for(const s of [-1,1])packB.cushion(s*w*.193,0,d*.5+(hooded?.005:0),w*.228,h*.662,hooded?.066:.043,0x21d2831,.55,12);
+ if(!detail?.padded)for(const s of [-1,1])packB.cushion(s*w*.193,0,d*.5+(hooded?.005:0),w*.228,h*.662,hooded?.066:.043,0x21d2831,.55,12);
  const body=equipment(T,packB,bag.name,tile,bag);cargo.add(body);
+ pulse=detail?.bind?.(T,body);
  hinge=addSocket(T,cargo,'Keychain',hook.X,hook.Y,hook.Z);
  if(key){
  const charmB=loom();tag36(charmB,key,palette(key.sku,key.color),{...hook,X:0,Y:0,Z:0});
@@ -527,7 +531,7 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
  }
  }
  const sockets={cargo,hinge};
- const straps=(sling?[1]:[-1,1]).map(s=>harness(T,s,sew,root,cargo,sockets,tile,female,shape,sling,dye?.main));
+ const straps=(sling?[bag.slingSide||1]:[-1,1]).map(s=>harness(T,s,sew,root,cargo,sockets,tile,female,shape,sling,dye?.main));
  // Keep the two pet clips independent of the chosen bag. They stay on
  // their own side of the waist even when only a single sling is worn.
  const mounts=[-1,1].map(s=>({
@@ -546,9 +550,10 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
  const last=V(),velocity=V(),accel=V(),sample=V(),gravity=V(),hingeAt=V(),prior=V(),move=V();
  const sideAxis=V(0,0,1);
  let fresh=true,priorAction,priorPhase,braced=0;
- function update({dt=0,action='idle',progress=0,pack=true,speed=0}={}){
+ function update({dt=0,action='idle',progress=0,pack=true,speed=0,time=0}={}){
   root.visible=!!pack;
   if(!pack){fresh=true;return}
+  pulse?.(time,speed,action);
   if(!Number.isFinite(dt)||dt<0||dt>.16){dt=0;fresh=true}
   // Direct seeking is supported by the preview. A paused frame should
   // hold its settled state, while moving the playhead should pose it.

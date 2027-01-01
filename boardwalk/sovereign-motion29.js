@@ -28,8 +28,8 @@ const decay=(rate,h)=>-Math.expm1(-rate*h);
 // tapered shoulders. Do not launch off waves, piles or the lower ATV lane.
 // The crossing is evaluated on each accepted sweep, even at low frame rates.
 const floatGravity=14.4,duckHeight=1.64;
-function rampLift(x,z,px,pz,vx,vz,height){
- const lift=(speed,grade)=>speed<minLip?0:Math.min(7.3,3.72+speed*(.054+.31*grade));
+export function rampLift(x,z,px,pz,vx,vz,height,threshold=minLip){
+ const lift=(speed,grade)=>speed<threshold?0:Math.min(7.3,3.72+speed*(.054+.31*grade));
  if(x<bermEdge){
   if(height>3.5){
    const u=Math.abs((x+124)*C-(z-30)*S);

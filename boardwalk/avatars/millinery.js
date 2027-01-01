@@ -156,7 +156,7 @@ export function tailorHat(T,item,f=false,far=false,display=false,light=false){
   panel(n,far?5:13,straw?2:0,yarn,edge,true,true,(u,v)=>[u*1.47,v*.62]);
   thread(u=>edge(u,1),n,straw?2.5:1.83,straw?yarn:dark,5,true);
   if(!straw)for(const v of [.43,.6,.78,.95])thread(u=>edge(u,v),n,.53,high,5,true);
-  const band=straw?brown:style==='forest'?new T.Color(0xceb184):style==='coral'?new T.Color(0xf4e4c8):dark;
+  const band=item.petals?new T.Color(item.ribbon):straw?brown:style==='forest'?new T.Color(0xceb184):style==='coral'?new T.Color(0xf4e4c8):dark;
   panel(n,4,straw?4:0,band,(u,v)=>{
    const a=TAU*(u-.5);return oval(a,W+5-v*1.4,D+6-v*1.4,rim(a)*(1-.19*v)+3+v*20)
   },true);
@@ -169,8 +169,11 @@ export function tailorHat(T,item,f=false,far=false,display=false,light=false){
    }
    for(const y of [.574,.602])thread(u=>shell(u,y),n,.65,dark,7,true)
   }
-  const label=patch(36,22,12,straw?brown:new T.Color(0x252625),straw?tint(brown,1.34):high,.87);
-  mountains(label,12,cream);
+  if(item.petals)item.petals({panel,shell,thread,far,band,cream,gold:new T.Color(0xffcc62)});
+  else{
+   const label=patch(36,22,12,straw?brown:new T.Color(0x252625),straw?tint(brown,1.34):high,.87);
+   mountains(label,12,cream)
+  }
   if(straw){
    const end=display?-87:f?-190:-192;
    for(const side of [-1,1]){

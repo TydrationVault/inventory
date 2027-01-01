@@ -93,7 +93,7 @@ import {walk121 as WALK_SPEED} from './sovereign-motion29.js';
 const WATER_WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 // Anticipate the lamp and kiosks with a rounded clearance envelope.
 // The normal camera sweep still stops the lens at a real collision.
-const streetProps=boxes516.filter(street.cameraSolid).filter(([l,r,t,b,y,h])=>l<44&&r> -60&&t< -1&&b> -45&&h>1.1);
+const streetProps=boxes516.filter(street.followSolid131).filter(([l,r,t,b,y,h])=>l<44&&r> -60&&t< -1&&b> -45&&h>1.1);
 function plazaReach(a,end,length){
  let reach=length-.05;
  const dx=(end.x-a.x)/length,dy=(end.y-a.y)/length,dz=(end.z-a.z)/length;
@@ -108,6 +108,34 @@ function plazaReach(a,end,length){
   }
  }
  return Math.max(.06,reach)
+}
+// The benches share an atlas with entire buildings. Limit the cutaway
+// to those specific instanced meshes. Dither only foreground fragments
+// on the follow sightline, so the rest of the row stays opaque. No second
+// render pass, depth sorting, scene traversal per frame or geometry edits.
+function benchFade131(scene,signal,focus){
+ let material;
+ for(const name of ['Ocean benches','Ocean-facing slatted seat','Arcade benches']){
+  const mesh=scene.getObjectByName(name);
+  if(!mesh?.isInstancedMesh||!mesh.material?.isMeshStandardMaterial)continue;
+  if(!material){
+   material=mesh.material.clone();
+   material.onBeforeCompile=shader=>{
+    shader.uniforms.benchDepth131=focus;
+    shader.fragmentShader='uniform float benchDepth131;\n'+shader.fragmentShader.replace(
+     '#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+      if (vViewPosition.z < benchDepth131) {
+       float fade131=(1.0-smoothstep(.095,.32,length(vViewPosition.xy))) *
+        smoothstep(0.0,.22,benchDepth131-vViewPosition.z);
+       float grain131=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+       if(grain131<.89*fade131) discard;
+      }`);
+   };
+   material.customProgramCacheKey=()=>'bench-sightline-131';
+   signal.addEventListener('abort',()=>material.dispose(),{once:true})
+  }
+  mesh.material=material
+ }
 }
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
 const GRAVITY=13.4,TAKEOFF=7.35;
@@ -422,6 +450,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  const valid=(...p)=>(room||street).valid(...p);
  const headroom=(...p)=>(room||street).headroom(...p);
  const fraction=(...p)=>(room||street).fraction(...p);
+ const benchDepth131={value:0};
  const advance=(...p)=>(room||street).advance(...p);
  const support=(x,z,y)=>room?room.valid(x,z,y):street.support(x,z,y);
  const meId=idOf(me),m=prepare(me);m.moving=false;
@@ -1674,6 +1703,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     return schedule23()
    }
    lastMenuTick124=menu39?now:-Infinity;
+   benchDepth131.value=0;
    const sceneDelta=prev?Math.max(0,(now-prev)/1000):0,dt=Math.min(sceneDelta,.09);prev=now;time+=dt;
    if(fitting517&&hallBuffer517!==!!window.hall516?.inside)resizeDisplay();
    if(town?.dogs?.mine&&town.petActivity117?.())town.dismiss117?.();
@@ -2060,7 +2090,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      else if(Math.abs(p.x)<9||Math.hypot(p.x,p.z-centerZ)<hubRadius+5)B.y=Math.min(B.y,1.31)
     }
     hit516=low?street.fraction(D,B,.1,true):1
-   }else hit516=fraction(D,B);
+   }else hit516=room?fraction(D,B):street.fraction(D,B,.13,false,true);
    const limit=Math.max(.06,radius*hit516-.05);
    if(plaza516){
     const early=Math.min(limit,plazaReach(D,B,radius));
@@ -2115,6 +2145,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    punchTilt=dx||dy?0:approach(punchTilt,lift,1-Math.exp(-dt*(lift>punchTilt?18:9)));
    D.y+=Math.tan(punchTilt)*Math.hypot(D.x-cam.position.x,D.z-cam.position.z);
    cam.lookAt(D);cam.updateMatrixWorld();
+   if(!room&&!current&&!tour&&!watching)benchDepth131.value=cam.position.distanceTo(D);
    // Ease into the close view earlier when the stairwell shortens the
    // boom. Otherwise our own back covers the guest ahead at the landing.
    const nearRig=room?.tier===3&&p.x>7.5?(player.pivot.visible?1.89:2.02):.78;
@@ -2325,6 +2356,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    task(life(scene,signal,audio).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(firstBody702(),.40),
    loadInteriors(signal)]);
   signal.throwIfAborted();water.setLight(prefs.light);
+  benchFade131(scene,signal,benchDepth131);
   startVisitors124();
   water.setSky15(window.bwSky15||'auto');
   let skyMode27=null; // newyear27

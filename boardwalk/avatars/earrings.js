@@ -1,3 +1,4 @@
+import {ownedSetting} from './wristwear.js';
 // Quantized left settings from the original seven Boardwalk avatar3d/earrings/*.glb files.
 // Preserve open hoops, posts, the drop bail and the stone facets. Mirror at the opposite lobe.
 const catalogue={"studs":[88,3.5,"9F3cAvJi3QLsYuAC6V3hAuxY4ALyWN0CC10MAQhiDQECYhABAF0RAQJYEAEIWA0BGF31ARNt9wEHdv0B93YEAeptCgHlXQwB6k0KAvdDBAIHQ/0CE033Ah1d/gEYbQABC3YGAft2DgHvbRQB6l0WAe9NFAL7Qw4CC0MGAhhNAAIdXf4BGG0AAQt2BgH7dg4B720UAepdFgHvTRQC+0MOAgtDBgIYTQACF10JARNnCgELbQ4BAW0TAflnFgH2XRgB+VMWAQFMEwELTA4CE1MKARNN9wIHQ/0C90MEAupNCgLlXQwB6m0KAfd2BAEHdv0BE233ARhd9QEXXQkBE2cKAQttDgEBbRMB+WcWAfZdGAH5UxYBAUwTAQtMDgITUwoBA2QXBgRiFgYKZBQGBGYWBgNkFwYEZhYGA2wXBgFmFwYDZBcGAWYXBvxkGgYBYhcGA2QXBgFiFwYDWxcGBGIWBgABBgYBBwECBwcCCAIDCAgDCQMECQkECgQFCgoFCwUACwsABgACAQYHCAADAgYICQAEAwYJCgAFBAYKCwwNFhYNFw0OFxcOGA4PGBgPGQ8QGRkQGhARGhoRGxESGxsSHBITHBwTHRMUHR0UHhQVHh4VHxUMHx8MFiAhKiohKyEiKysiLCIjLCwjLSMkLS0kLiQlLi4lLyUmLy8mMCYnMDAnMScoMTEoMigpMjIpMykgMzMgKjQ1NjQ2NzQ3ODQ4OTQ5OjQ6OzQ7PDQ8PT4/QD5AQT5BQj5CQz5DRD5ERT5FRj5GR0hJSkhKS0xNTkxOT1BRUlBSU1RVVlRWVw=="],
@@ -94,11 +95,12 @@ function setting(T,style,gold){
 }
 // Both original head rigs store the chosen layer in metres. Use the
 // same deformation map as the editor, including live slider updates.
-export function createEarrings(T,man,anchor,female,profile,wear,items){
- const name=profile?.earrings;
- if(!Object.hasOwn(catalogue,name)||wear?.earrings||items.some(i=>i?.slot==='earrings'))return;
+export function createEarrings(T,man,anchor,female,profile,wear,items,forge,far){
+ const row=ownedSetting('earrings',profile,wear,items),name=row?'bighoops':profile?.earrings;
+ if(!row&&(!Object.hasOwn(catalogue,name)||wear?.earrings||items.some(i=>i?.slot==='earrings')))return;
  const gold=/^#[0-9a-f]{6}$/i.test(profile.jewelColor)?profile.jewelColor:'#f2c230';
- const {g,m}=setting(T,name,gold);
+ const {g,m,update:animate}=row?forge.fittedJewel(T,row,female,far):setting(T,name,gold);
+ const sku=row?.sku||'earrings/'+name;
  const pair=[];
  // The swept cut replaces the original hoop and lobe. Its donor
  // lobe is head-bound, so it needs no shoulder offset while swimming.
@@ -106,8 +108,8 @@ export function createEarrings(T,man,anchor,female,profile,wear,items){
  const restore=female&&!swept?tuckHoops(man,name):null;
  const bind=buildState(man);
  for(const side of [-1,1]){
-  const o=new T.Mesh(g,m);o.name='earrings/'+name+(side<0?'/R':'/L');
-  o.userData.sku='earrings/'+name;
+  const o=new T.Mesh(g,m);o.name=sku+(side<0?'/R':'/L');
+  o.userData.sku=sku;
   o.scale.x=side;anchor.add(o);pair.push(o)
  }
  // Each scan weights its lobe to several joints, including a small
@@ -122,7 +124,8 @@ export function createEarrings(T,man,anchor,female,profile,wear,items){
   if(A.skinWeight.getComponent(k,j)>.0001)joints.add(man.skeleton.bones[A.skinIndex.getComponent(k,j)])
  }
  let version=-1;
- function update(){
+ function update(step){
+  animate?.(step);
   const v=bind?.version||0;
   if(version!==v){
    version=v;

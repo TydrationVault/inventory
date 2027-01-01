@@ -48,7 +48,18 @@ async function geometry(a,sources,cell,capacity,signal){
   const seams=k===1?new Map():null;
   const leg=k===4&&attr.cut703&&!/skirt|dress/.test(mesh.name);
   // Stored along with the baked buffers only while reducing clothing.
-  const samples=cell>.015&&(leg||k===3)?new Map():null;
+  const refine=cell>.015&&(k===1||k===3||k===4||k===6);
+  const samples=refine?new Map():null;
+  // Use this garment's actual bind-space height. A cropped shirt, an
+  // ankle cuff, shorts and a skirt have different lower boundaries.
+  let hem=Infinity,waist=-Infinity;
+  if(refine&&(k===3||k===4)){
+   for(let i=0;i<source.length;i+=9){
+    p.fromBufferAttribute(attr.position,source[i]).applyMatrix4(bind);
+    if(p.y<hem)hem=p.y;
+    if(p.y>waist)waist=p.y
+   }
+  }
   const fn=(v)=>{
    if(remap[v]!==-1)return remap[v];
    p.fromBufferAttribute(attr.position,v).applyMatrix4(bind);
@@ -72,12 +83,24 @@ async function geometry(a,sources,cell,capacity,signal){
    // Keep closer spacing only on the rear panel and the chest.
    const rise=samples&&leg&&p.y>.685&&p.y<.935&&p.z<-.042;
    const front=samples&&k===3&&p.y>chest-.195&&p.y<chest+.055&&p.z>.012&&Math.abs(p.x)<.172;
-   const space=rise?(far?.052:.032):front&&!yoke?Math.min(cell,.057):yoke?Math.min(k===3?.026:.042,cell*spacing):stitched||cell<.015&&(k===1||head&&!glasses)?0:cell*spacing;
+   // The far grid is wider than a wrist. Collapsing the two sides of
+   // the arm onto the same line leaves slivers of disconnected skin.
+   // Keep small local cells on moving extremities and hems in every LOD.
+   const side=Math.abs(p.x);
+   const hand=refine&&k===1&&side>.29&&p.y>.61&&p.y<1.08;
+   const limb=refine&&((k===6||k===1)&&((side>.18&&p.y<1.3)||p.y<.24)||k===3&&side>.165&&p.y<1.32);
+   const edge=refine&&((k===3||k===4)&&p.y<hem+.086||k===4&&p.y>waist-.065||k===6&&p.y>.89&&p.y<1.04&&side<.18);
+   const collar=refine&&k===3&&p.y>chest+.02&&side<.16;
+   const local=hand ? (far ? .012 : .009)
+    : limb ? (far ? (k===6 ? .029 : .026) : .021)
+    : edge||collar ? (far ? .032 : .023) : 0;
+   const space=local|| (rise?(far?.052:.032):front&&!yoke?Math.min(cell,.057):yoke?Math.min(k===3?.026:.042,cell*spacing):stitched||cell<.015&&(k===1||head&&!glasses)?0:cell*spacing);
    let original=v;
    if(space){
     const x=Math.round(p.x/space),y=Math.round(p.y/space),z=Math.round(p.z/space);
     let key=(x*4096+y)*4096+z+(cut&&v>=cut.end?2e11:head?1e11:0);
-    if(yoke)key+=3e11;
+    if(local)key+=hand?5e11:limb?6e11:collar?8e11:7e11;
+    else if(yoke)key+=3e11;
     else if(rise||front)key+=4e11;
     // Share one position and skin weights across a reduced cell, even
     // when separate UV islands need different vertices for their dyes.
@@ -96,7 +119,7 @@ async function geometry(a,sources,cell,capacity,signal){
     if(other!=null){
      // Average the patch, independent of triangle order. Retain the
      // binding on the first layer across turnbacks and pocket seams.
-     if(samples&&(rise||front)){
+     if(samples&&(rise||front||local)){
       const j=3*other;
       n.fromBufferAttribute(attr.normal,v).transformDirection(bind);
       if(n.x*norm[j]+n.y*norm[j+1]+n.z*norm[j+2]>.35){

@@ -1,3 +1,4 @@
+import {savedPack131} from './gear-stock131.js';
 import {seasideOptics126} from '../seaside-optics126.js';
 import {rigidSocket} from './socket-fit.js';
 import {tailorHat} from './millinery.js';
@@ -12,7 +13,7 @@ import {createFlow} from './flow.js';
 import {distantItem,distantLoom,fixedPack} from './distant.js';
 import {grips} from './grips.js';
 import {neckwear} from './neckwear.js';
-import {wristwear} from './wristwear.js';
+import {wristwear,ownedSetting} from './wristwear.js';
 import {createEarrings} from './earrings.js';
 import {savedFrames,fitFrames,seatTemples129} from './optics.js';
 import {sovereign} from './crown.js';
@@ -42,7 +43,7 @@ export function createGear(actor){
    anchor.add(piece);return piece
   }
   if(item.basic){
-   const piece=fitFrames(T,item,female,far);
+   const piece=(item.mountFrames||fitFrames)(T,item,female,far);
    anchor.add(piece);return piece
   }
   const b=far?distantLoom():loom(),hat=item.slot==='hat',d=palette(item.sku,item.color);
@@ -89,7 +90,7 @@ export function createGear(actor){
    sockets.pack=load?.sockets||null
   }
  }
- async function setLook({items=[],hair:cut=0,wear,profile,signal}={}){
+ async function setLook({items=[],hair:cut=0,wear,profile,signal,outfitHat}={}){
   hair=Number.isInteger(cut)&&cut>0&&cut<=14?cut:0;
   const look={},blocked=[];
   const suit=items.find(row=>row?.sku==='spacewalk'||row?.sku==='galaxyfit');
@@ -108,26 +109,39 @@ export function createGear(actor){
    if(item&&!(suit&&item.slot==='hat'))look[item.slot]={...item,color:row.color||item.color}
   }
   const fullSet=items.some(i=>i?.slot==='set'&&!twoSlotCity(i.sku));
-  if(!look.glasses&&(!fullSet||suit?.sku==='galaxyfit')&&!items.some(i=>i?.slot==='glasses'))look.glasses=savedFrames(profile,wear?.glasses);
+  if(!look.glasses&&(!fullSet||suit?.sku==='galaxyfit')&&!items.some(i=>i?.slot==='glasses')){
+   look.glasses=savedFrames(profile,wear?.glasses);
+   if(!look.glasses&&wear?.glasses){
+    const {ownedFrames}=await import('./owned-optics.js').catch(error=>{
+     signal?.throwIfAborted();
+     return import('./owned-optics.js?retry='+Date.now())
+    });
+    signal?.throwIfAborted();
+    look.glasses=ownedFrames(profile,wear.glasses)
+   }
+  }
   const covered=!!suit||!!look.hat||fullSet||items.some(i=>i?.slot==='hat'||i?.slot==='head');
-  const haloOnly=!covered&&!wear?.hat&&wear?.head==='Halo of First Light';
+  const selectedHead=wear?.hat||wear?.head;
+  const haloOnly=!covered&&(selectedHead==='Halo of First Light'||selectedHead==='Aurora Halo'||selectedHead==='Orbiting Saturn Halo');
   const saved=()=>import('./headwear.js').catch(error=>{
    signal?.throwIfAborted();
    return import('./headwear.js?retry='+Date.now())
   });
   if(!covered&&!haloOnly){
-   if(wear?.hat==='Tidal Sovereign Crown')look.hat={sku:'tidal-crown',slot:'hat'};
-   else if(wear?.hat||profile?.hat&&profile.hat!=='none'){
+   if(outfitHat)look.hat=outfitHat;
+   else if(wear?.hat==='Tidal Sovereign Crown')look.hat={sku:'tidal-crown',slot:'hat'};
+   else if(selectedHead||profile?.hat&&profile.hat!=='none'){
     const {savedHat}=await saved();
     signal?.throwIfAborted();
-    look.hat=await savedHat(T,female,far,profile,wear?.hat,signal)
+    look.hat=await savedHat(T,female,far,profile,selectedHead,signal)
    }
   }
   if(haloOnly){
    const {savedHat}=await saved();
-   look.halo=await savedHat(T,female,far,profile,wear.head,signal)
+   look.halo=await savedHat(T,female,far,profile,selectedHead,signal)
   }
   signal?.throwIfAborted();
+  if(!look.back&&!fullSet)look.back=savedPack131(profile,wear);
   back=look.back;keychain=look.keychain;
   if(keychain&&!back)blocked.push({...gearStatus(keychain,body,hair),fits:false,reason:'Equip a backpack first'});
   if(id(look.hat)!==priorHead){
@@ -145,6 +159,7 @@ export function createGear(actor){
    glasses=look.glasses?headItem(look.glasses):null;priorGlasses=id(look.glasses);
    fitTemples=glasses?seatTemples129(T,glasses,look.glasses,man,female):null
   }
+  const cover=hat?.userData.ornament111?null:hat;
   if(hair>=2){
    const name=(female?{2:'ponytail',3:'pigtails',4:'bubbles',5:'butterfly',6:'bob',7:'shag',8:'bow',9:'bun',10:'glossy',11:'boho',12:'locs',13:'afro',14:'pixie'}:[null,null,'mullet','taper','curly','fringe','curtains','quiff','slick','surfer','ripple','braids','twists','locks','round'])[hair];
    const path='./'+name+'.js';
@@ -155,7 +170,7 @@ export function createGear(actor){
    signal?.throwIfAborted();
    const cut=module[name];
    flow?.dispose();
-   flow=cut(T,anchor,group,far,{hat,glasses,back:back||wear?.back,profile,man});
+   flow=cut(T,anchor,group,far,{hat:cover,glasses,back:back||wear?.back,profile,man});
    if(!female||hat?.userData.crown108){
     const mats=flow.mesh.material;
     for(const m of Array.isArray(mats)?mats:[mats])style.patch(m)
@@ -172,12 +187,22 @@ export function createGear(actor){
    const bottom=halo.geometry.boundingBox.min.y*halo.scale.y;
    halo.position.y=Math.max(halo.position.y,g.boundingBox.max.y+.021-bottom)
   }
-  if(!female||hair<2||hair===8)style.set({hair:hair===1?1:0,hat,glasses,back});
+  if(!female||hair<2||hair===8)style.set({hair:hair===1?1:0,hat:cover,glasses,back});
   else if(hat?.userData.crown108)style.set({hair:0,hat,hairOnly:true});
-  neck?.dispose();neck=neckwear(T,man,female,profile,wear,items);
-  wrist?.dispose();wrist=wristwear(T,man,bones,female,profile,wear,items);
-  earrings?.dispose();
-  earrings=createEarrings(T,man,anchor,female,profile,wear,items);
+  let forge;
+  if(['watch','bracelet','earrings'].some(slot=>ownedSetting(slot,profile,wear,items))){
+   forge=await import('./owned-bands.js').catch(()=>{
+    signal?.throwIfAborted();
+    return import('./owned-bands.js?retry='+Date.now())
+   });
+   signal?.throwIfAborted()
+  }
+  // The earring tuck wraps the sleeve shader, so unwind it first.
+  earrings?.dispose();wrist?.dispose();neck?.dispose();
+  neck=neckwear(T,man,female,profile,wear,items);
+  if(neck?.ready){await neck.ready;signal?.throwIfAborted()}
+  wrist=wristwear(T,man,bones,female,profile,wear,items,forge,far);
+  earrings=createEarrings(T,man,anchor,female,profile,wear,items,forge,far);
   syncStraps42();
   return blocked
  }
@@ -188,17 +213,17 @@ export function createGear(actor){
   anchor.matrix.copy(local).invert().multiply(placement);
   anchor.matrixWorldNeedsUpdate=true;
   anchor.updateMatrixWorld(true);
-  neck?.update();wrist?.update();earrings?.update();
+  neck?.update(step);wrist?.update(step);earrings?.update(step);
   if(female&&hair===1&&!far)style.update(step);
   if(flow&&(!far||female&&hair>=2))flow.update({...step,hair});
-  hat?.userData.glow?.(step);halo?.userData.glow?.(step);
+  hat?.userData.glow?.(step);halo?.userData.glow?.(step);glasses?.userData.glow?.(step);
   const visible=!group.userData.diveKit;
   anchor.visible=clips.Left.visible=clips.Right.visible=visible;
   if(load)load.update({...step,pack:visible})
  }
  function dispose(){
-  neck?.dispose();wrist?.dispose();earrings?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
+  earrings?.dispose();wrist?.dispose();neck?.dispose();style.dispose();flow?.dispose();load?.dispose();release(anchor);
   for(const c of Object.values(clips))release(c)
  }
- return {get scalpHat(){return hat},tintCut(s){flow?.setColor?.(s.hairColor,s.skinColor);fitTemples?.()},sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
+ return {get scalpHat(){return hat?.userData.ornament111?null:hat},tintCut(s){flow?.setColor?.(s.hairColor,s.skinColor);fitTemples?.()},sockets,setLook,update,dispose,pose:grip.pose,hand25:grip.hand25,strap42:s=>clips[s],syncStraps42}
 }

@@ -378,7 +378,27 @@ function fit43(group,item){
  item.pivot=pivot;item.model=group;
  return pivot
 }
+// The window transition installs a fragment discard on each material.
+// Only its display copies can own that shader. The drivable truck, peers
+// and other inventory items still use the original GPU buffers and maps.
+function showroom131(root,copies){
+ function local(source){
+  if(!source||source.userData?.shared34)return source;
+  if(copies.has(source))return copies.get(source);
+  const mat=source.clone();
+  mat.onBeforeCompile=source.onBeforeCompile;
+  mat.customProgramCacheKey=source.customProgramCacheKey;
+  // The gadget's light controller writes to this phase every frame.
+  if(source.uniforms?.phase)mat.uniforms.phase=source.uniforms.phase;
+  copies.set(source,mat);
+  return mat
+ }
+ root.traverse(node=>{
+  if(node.material)node.material=Array.isArray(node.material)?node.material.map(local):local(node.material)
+ })
+}
 function merchandise(parent,mounts,cam,m,signal,view){
+ const copies=new Map();
  const c=new T.Vector3(),card=priceCard43(parent,cam),staff=counter43(parent,cam,m,signal);
  const bike={x:0,y:0,z:0,yaw:pi,roll:0,crank:0};
  let t=0;
@@ -428,11 +448,17 @@ function merchandise(parent,mounts,cam,m,signal,view){
   card.update(dt,nearest,nearest?Math.min(1,(2.65-distance)*1.7):0);
   if(build){
    const root=fit43(gadget42(build.key),build);
+   showroom131(root,copies);
    view.dress(root);parent.add(root)
   }
   if(view.full)staff.tick(dt,eye)
  }
- return {update,dispose(){card.dispose();staff.dispose();for(const f of mounts)f.model?.dispose42()}}
+ return {update,dispose(){
+  card.dispose();staff.dispose();
+  for(const material of copies.values())material.dispose();
+  copies.clear();
+  for(const f of mounts)f.model?.dispose42()
+ }}
 }
 export function techStore42({scene,signal,others,m,cam},glaze){
  const kit=scene[Symbol.for('boardwalk.shoreKit')];

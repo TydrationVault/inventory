@@ -1,7 +1,9 @@
+import {gearCity131,gearFits131,savedShoes131,gearRow131} from './gear-stock131.js';
+import {archiveSlot131,archiveSaved131,archiveFit131,archiveRow131} from './archive-apparel131.js';
 // Keep this file free of render dependencies. Shop, wardrobe and worn previews
 // all consult the same allow-list. A blocked fit never changes the owned item.
 import {accessories36} from '../accessories36.js';
-const bySku=new Map(accessories36.map(p=>[p.sku,p]));
+const bySku=new Map([...accessories36,...gearCity131].map(p=>[p.sku,p]));
 const fittedCityShoes=new Set(["boardstep","clayshoe","coralarch","coveglow","dunesandal","emberstep","fibresandal","jetshoe","mosswalk","pineslip","reefdive","sandshoe","tansole","tideslip","twillstep","weavesole"]);
 export const shoe70=sku=>fittedCityShoes.has(sku)||!!bySku.get(sku)?.last115;
 const cityTops=new Set(["cvalder","cvaloha","cvarch","cvauroric","cvbay","cvbluff","cvbrass","cvbreak","cvburrow","cvcalm","cvcedar","cvclay","cvcliff","cvcoast","cvcoral","cvcord","cvcove","cvcrest","cvcrop","cvcropcoat","cvcut","cvcypress","cvdaisy","cvdash","cvdawn","cvdive","cveddy","cvember","cvevening","cvferry","cvfield","cvfires","cvflat","cvfrond","cvfrost","cvgale","cvgiant","cvglacier","cvglow","cvgorge","cvgrove","cvgrovefield","cvharbor","cvharvest","cvhaze","cvheadland","cvice","cvjet","cvkite","cvknot","cvlagoon","cvledge","cvloft","cvmire","cvmoon","cvnight","cvocean","cvorchid","cvpalm","cvpeach","cvphoton","cvpier","cvpine","cvplum","cvpoint","cvpool","cvpuff","cvrain","cvray","cvrays","cvreed","cvrelay","cvridge","cvrise","cvrockpool","cvsage","cvsail","cvsailwind","cvsandkey","cvshady","cvshelter","cvsky","cvsnow","cvspray","cvspruce","cvsquall","cvsqualllit","cvstone","cvstormline","cvsugar","cvsummit","cvsunbeam","cvsunkiss","cvsunray","cvsurf","cvsurfside","cvswell","cvtile","cvtrek","cvtropicline","cvtwin","cvwake","cvwalnut","cvwash","cvwest","cvwinter","cvwood","cvxray","cvyard"]);
@@ -9,7 +11,7 @@ const cityBottoms=new Set(["cvbamboo","cvbank","cvbeach","cvbeam","cvbroad","cvc
 const duo106=new Set(["cvapple","cvcanyon","cvcarve","cvcoralsuit","cvcotton","cvdew","cviris","cvisle","cvknotted","cvlace","cvlake","cvlily","cvmango","cvmidnight","cvnoon","cvnova","cvprim","cvsandlace","cvshade","cvshale","cvskylark","cvsuit","cvsummer","cvtiers","cvtoast","cvtropic"]);
 export const twoSlotCity=sku=>duo106.has(sku);
 const citySets=new Set(["cvapple","cvcanyon","cvcarve","cvcoralsuit","cvcotton","cvdew","cviris","cvisle","cvknotted","cvlace","cvlake","cvlily","cvmango","cvmidnight","cvnoon","cvnova","cvprim","cvsandlace","cvshade","cvshale","cvskylark","cvsuit","cvsummer","cvtiers","cvtoast","cvtropic","galaxyfit","spacewalk"]);
-export const garmentSlot703=sku=>citySets.has(sku)?'set':cityBottoms.has(sku)?'bottom':cityTops.has(sku)?'top':null;
+export const garmentSlot703=sku=>citySets.has(sku)||archiveSlot131(sku)==='set'?'set':cityBottoms.has(sku)?'bottom':cityTops.has(sku)?'top':null;
 const supported=new Set(['hat','glasses','back','keychain']);
 const clips=new Map([['snackclip','treat'],['crispclip','treat'],['bagclip','waste'],['glowclip','waste']]);
 const handheld=new Set(['laser-pointer','bubble-jet','pocket-phone','glow-wand','slate-tablet','pulse-saber','sea-scooter','rc-car']);
@@ -37,6 +39,7 @@ const fittedPants736=new Map([
 const starterPants736=new Map([['jeans','Jeans'],['chinos','Chinos'],['ripped','Ripped jeans'],['baggy','Baggy jeans']]);
 const joggers={sku:'laserline-joggers',name:'Laserline Joggers',slot:'bottom',cut:'joggers',color:'#182357',source:'wheel'};
 export function savedShorts728(look){
+ const row131=archiveSaved131(look,'bottom');if(row131)return row131;
  const name=look.wear?.bottom;
  if(name){
   if(name===joggers.name)return {...joggers};
@@ -76,6 +79,7 @@ const hoodies734=new Map([
  ['Emberwing Jacket',{sku:'P116',color:'#be2637',source:'vault',cut:'leather',glow:2}]
 ]);
 export function savedHoodie734(look){
+ const row131=archiveSaved131(look,'top');if(row131)return row131;
  const name=look.wear?.top;
  if(name){
   const row=hoodies734.get(name);
@@ -108,6 +112,7 @@ const inked=new Map([
  ['Walk the Plankton',{sku:'P130',cut:'runners',glow:3}]
 ]);
 export function savedSneakers(look){
+ const row131=savedShoes131(look);if(row131)return row131;
  const name=look.wear?.shoes,pair=inked.get(name);
  if(pair){
   const dye=(pair.sku==='P130'||pair.gilded)&&look.vaultDyes21?.[pair.sku];
@@ -128,12 +133,82 @@ export function savedSneakers(look){
 
 // These cuts have been individually fitted to both Island rigs.
 // Restrict UI exceptions to these exact saved layers and City products.
+const accessories131=new Map([
+ ["Aurora Halo", ["hat", "aurora-halo"]],
+ ["Balloon Pin", ["neck", "balloon-pin"]],
+ ["Carnival Sunglasses", ["glasses", "carnival-sunglasses"]],
+ ["Lotus Bucket Hat", ["hat", "lotus-bucket-hat"]],
+ ["Solar Jackpot Crown", ["hat", "solar-jackpot-crown"]],
+ ["Sunkiss Heart Shades", ["glasses", "sunkiss-heart-shades"]],
+ ["Astronaut Bucket", ["hat", null]],
+ ["Axolotl Headband", ["head", null]],
+ ["Backstage Pass Chain", ["neck", null]],
+ ["Beach Glass Mosaic", ["bracelet", null]],
+ ["Beach Radio Headset", ["head", null]],
+ ["Boardwalk Rodeo Hat", ["hat", null]],
+ ["Buoy Parade Necklace", ["neck", null]],
+ ["Butter Me Up Bucket", ["hat", null]],
+ ["Cooler Lid Cap", ["hat", null]],
+ ["Disco Shrimp Drops", ["earrings", null]],
+ ["Dune Daisy Clips", ["head", null]],
+ ["Equalizer Goggles", ["glasses", null]],
+ ["Funnel Cake Fascinator", ["hat", null]],
+ ["Garden Plot Sunhat", ["hat", null]],
+ ["Glacier Horns", ["hat", null]],
+ ["Glowstick Corsage", ["bracelet", null]],
+ ["House Lights Top Hat", ["hat", null]],
+ ["King of the Sandbar", ["hat", null]],
+ ["Knot Club Bandana", ["head", null]],
+ ["Lap Timer", ["watch", null]],
+ ["Last Call Chronograph", ["watch", null]],
+ ["Low Tide Hourglass", ["watch", null]],
+ ["Lucky Seven Watch", ["watch", null]],
+ ["Lunch Break Dial", ["watch", null]],
+ ["Mini Golf Bangle", ["bracelet", null]],
+ ["Moonlight Cat Eyes", ["glasses", null]],
+ ["Moonlit Maracas", ["earrings", null]],
+ ["Neon Visor", ["glasses", null]],
+ ["Orbiting Saturn Halo", ["hat", null]],
+ ["Paddleboat Specs", ["glasses", null]],
+ ["Pearl Drops", ["earrings", null]],
+ ["Photo Booth Bow", ["head", null]],
+ ["Pier Clock Watch", ["watch", null]],
+ ["Pier Heartbreakers", ["glasses", null]],
+ ["Pier Porter Cap", ["hat", null]],
+ ["Pinchy Crab Cap", ["hat", null]],
+ ["Postcard Panorama", ["glasses", null]],
+ ["Rooftop Trilby", ["hat", null]],
+ ["Room Key Pendant", ["neck", null]],
+ ["Rubber Duck Crown", ["hat", null]],
+ ["Sand Dollar Specs", ["glasses", null]],
+ ["Sandpiper Fascinator", ["head", null]],
+ ["Shutter Speed Shades", ["glasses", null]],
+ ["Speed Trap Shades", ["glasses", null]],
+ ["Summer Camp Braid", ["bracelet", null]],
+ ["Sun Tea Visor", ["hat", null]],
+ ["Sunken Treasure Scarf", ["head", null]],
+ ["Sunny Side Watch", ["watch", null]],
+ ["Swim Team Headband", ["head", null]],
+ ["The Ferris Hairband", ["head", null]],
+ ["Ticket Booth Readers", ["glasses", null]],
+ ["Ticket Tornado Cap", ["hat", null]],
+ ["Tide Knot Choker", ["neck", null]],
+ ["Twin Tide Pools", ["earrings", null]],
+ ["Wind Sock Scarf", ["neck", null]]
+]);
+const prizeKeys131=new Set(Array.from(accessories131.values(),v=>v[1]).filter(Boolean));
 export function unisex731(kind,key){
+ if(kind==='prize'&&prizeKeys131.has(key)||kind==='vault'&&accessories131.has(key)&&!accessories131.get(key)[1])return true;
+ if(gearFits131(kind,key)||archiveFit131(kind,key))return true;
  if(kind==='prize')return key===joggers.sku||key==='striped-jacket'||key==='laserline-jacket'||key==='glowstep-high-tops'||key==='iceberg-puffer';
  return kind==='shoes'?['sneakers','sandals','slides','runners','skate','clogs','dress'].includes(key):kind==='city'?!!garmentSlot703(key):
   kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key)||inked.has(key):kind==='top'?(key==='hoodie'||key==='tank'||key==='tee'||key==='croptop'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||key==='skirt'||key==='miniskirt'||starterPants736.has(key))
 }
 export function fittedBottom731(row){
+ if(!row)return false;
+ const accessory=accessories131.get(row.name);
+ if(accessory&&!row.basic24&&row.shop!=='city'&&row.slot===accessory[0]&&(!row.key||row.key===accessory[1]))return true;
+ if(gearRow131(row)||archiveRow131(row))return true;
  if(row.shop==='city')return false;
  if(row.slot==='bottom'&&!row.basic24&&row.name===joggers.name)return !row.key||row.key===joggers.sku;
  if(row.slot==='shoes'){

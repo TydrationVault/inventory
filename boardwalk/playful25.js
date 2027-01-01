@@ -264,7 +264,14 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    if(canWatch()&&!actor.removed&&age<contactTime658+tumbleDuration){
     view.age=age;
     if(age>=contactTime658){
-     if(!event.hit&&age<.57&&!g.nudge25&&g!==active?.g){
+     // A late frame can skip contact completely. Join the current point
+     // in the flight, without replaying a finished hit or taking another
+     // player's reaction away from a visitor already in recovery.
+     if(!event.hit&&!event.skipped){
+      if(age>=contactTime658+flightSeconds||g.nudge25||g===active?.g||g.punchReturn667||!g.model||!g.placed){
+       event.skipped=true;
+       continue
+      }
       const p=g.root.position;
       p.set(x,y,z);
       for(const q of [g.position,g.previous,g.src,g.dest,g.last])q?.copy(p);

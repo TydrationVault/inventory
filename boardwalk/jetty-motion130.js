@@ -36,7 +36,7 @@ function drive(c,t,gas,brake,boost,steer){
   c.reverseWait=0;c.speed=min(0,before+t*(1.25+16*gas))
  }else if(negative||positive){
   const level=negative?brake:gas;
-  const goal=negative?-3.05*level:(boost?9.7:6.1)*level;
+  const goal=negative?-3.05*level:(boost?10.45:6.6)*level;
   const accel=negative?8:boost?24:13.8;
   c.reverseWait=0;
   c.speed=toward(before,goal,t*(abs(goal)>abs(before)?accel*(.18+.82*level):6.5))
@@ -52,22 +52,27 @@ function drive(c,t,gas,brake,boost,steer){
  if(speed<.01)c.yawRate=0
 }
 
-function step(c,t,gas,brake,boost,steer,owner,valid,water){
+function step(c,t,gas,brake,boost,steer,owner,valid,water,lip,ground){
  const before=c.speed;
  drive(c,t,gas,brake,boost,steer);
- const oldY=c.y;
+ let oldY=c.y;
  const heading=c.heading+c.yawRate*t*(c.air>0?.36:1);
  const length=(c.speed+before)*.5*t;
  if(abs(length)>.000001){
   const x=c.x+sin(heading)*length,z=c.z-cos(heading)*length;
-  if(Math.hypot(x-owner.x,z-owner.z)>16)return 'RC packed · out of range';
-  // Ground support and solids must remain valid at landing. A hop cannot
-  // bypass a closed shop, a rail, or the shore boundary.
+
+  // A blocked rail or shop wall stops the truck. A missing surface
+  // calls it back. Over water the deck, pier and marina are still dry.
   const f=valid(x,z,c.y,.26);
-  if((!f||f[2])&&water(x,z))return 'RC packed · water ahead';
-  if(!f||f[2]||abs(f[0]-c.y)>.23||z< -27.33){
+  if(!f||f[2]||!Number.isFinite(f[0])||f[0]-c.y>.23){
+   if(!f&&(water(x,z)||ground&&!ground(x,z,c.y))||f&&!Number.isFinite(f[0]))return 'recover';
    c.speed=0;c.yawRate=0
   }else{
+   if(!c.air&&!c.vy&&!c.landed&&length>0&&c.speed>2.3&&lip){
+    const lift=lip(x,z,c.x,c.z,sin(heading)*c.speed,-cos(heading)*c.speed,Math.max(c.y,f[0]),2.3);
+    if(lift){oldY=f[0];c.vy=clamp(lift*(.48+.035*c.speed),2.35,5.65);c.liftRate=.11}
+   }
+   if(c.y-f[0]>.23&&!c.vy&&!c.air)return 'recover';
    c.x=x;c.z=z;c.y=f[0];c.heading=heading;c.travel+=length
   }
  }
@@ -102,12 +107,17 @@ function surface(c,valid){
  c.slope=grade(sx*wheelbase/2,-cz*wheelbase/2,wheelbase);
  c.camber=grade(cz*track/2,sx*track/2,track)
 }
-export function jettyStep130(c,dt,gas,brake,steer,boost,yaw,owner,valid,water){
+export function jettyStep130(c,dt,gas,brake,steer,boost,yaw,owner,valid,water,lip,ground){
+ if(!Number.isFinite(c.x+c.y+c.z+c.air+c.speed+c.heading+c.vy))return 'recover';
  dt=clamp(dt,0,.09);c.travel=0;
  const n=Math.ceil(dt*100);
  for(let i=0;i<n;i++){
-  const reason=step(c,dt/n,gas,brake,boost,steer,owner,valid,water);
+  const reason=step(c,dt/n,gas,brake,boost,steer,owner,valid,water,lip,ground);
   if(reason)return reason
+ }
+ if(!c.travel&&!c.air){
+  const f=valid(c.x,c.z,c.y,.26);
+  if(!f||f[2]||!Number.isFinite(f[0])||abs(f[0]-c.y)>.24)return 'recover'
  }
  if(!c.air&&(c.travel||!c.sampled)){
   surface(c,valid);c.sampled=true

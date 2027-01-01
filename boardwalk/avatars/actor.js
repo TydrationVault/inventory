@@ -1,3 +1,4 @@
+import {savedPack131} from './gear-stock131.js';
 import {rigidSocket} from './socket-fit.js';
 import {wristChannels} from './wristwear.js';
 import {earType733} from './ears733.js';
@@ -425,6 +426,14 @@ function plain70(look,slot){
  return slot==='top'?savedHoodie734({top:'tee',topColor:'#ffffff',accent:'#ffffff'}):savedShorts728({bottom:'shorts'})
 }
 export async function createAvatar(avatar,signal,{pause124,sampler124=false}={}){
+ const siren=!avatar.welcome70&&avatar.city17?.find(x=>x?.sku==='beachgirl');
+ let outfit;
+ if(siren){
+  const {sirenFit}=await part('sunset-siren',()=>import('./sunset-siren.js'));
+  signal?.throwIfAborted?.();
+  outfit=sirenFit(T,avatar,siren);
+  avatar=outfit.look
+ }
  const spec=avatar.island70,body=spec.body==='female'?'female':'male',far=!!avatar.far70;
  const {group,bones,man,anim,release}=await acquire(body,far,signal,!!avatar.edit705);
  // Only background visitors opt in. Player spawns, closet, previews and
@@ -481,7 +490,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
  }
  let underhair,gear,pair,shorts,jacket,tint,pinna,closed=false;
  const hair=Number.isInteger(spec.hair)&&spec.hair>0&&spec.hair<=14?spec.hair:0,items=avatar.city17||[];
- const pack737=items.map(gearStock).find(i=>i?.slot==='back');
+ const pack737=items.map(gearStock).find(i=>i?.slot==='back')||savedPack131(avatar,avatar.wear);
  // Straps are made from the clothed shoulders of this exact sampler.
  if(pack737)sampler124=false;
  // Keep the back slot exclusive for outfits that have no pack frame.
@@ -556,7 +565,11 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
    if(pause124){await pause124();signal?.throwIfAborted()}
    if(!sampler124&&garment)shape.dress([man,...shorts?.layers||[],...jacket?.layers||[]],jacket?.shell,shorts?.layers,clothing728[shortsRow?.sku]||shortsRow);
    if(pause124){await pause124();signal?.throwIfAborted()}
-   await gear.setLook({hair,items,wear:avatar.wear||{},shoulders,profile:avatar,signal});
+   if(outfit){
+    outfit.print(jacket?.layers[0]);
+    outfit.print(shorts?.layers[0])
+   }
+   await gear.setLook({hair,items,outfitHat:outfit?.hat,wear:avatar.wear||{},shoulders,profile:avatar,signal});
    signal?.throwIfAborted?.();
   }
   if(body==='female'&&(hair<2||hair===8||avatar.welcome70)&&(avatar.edit705||earType733(spec.earType)!=='default')){

@@ -282,6 +282,9 @@ export function peerTech722({scene,player,signal,audio}){
    else if(positionPacket(d))(s.light??=new T.Vector3()).set(d.x,d.y,d.z)
   }
   if(key===rc&&positionPacket(d)&&Number.isFinite(d.r)){
+   // Re-equipping also marks an owner-side rescue. Do not interpolate
+   // a recovered truck through walls or put that distance into its springs.
+   if(d.op==='equip')s.place131=true;
    (s.goal??=new T.Vector3()).set(d.x,d.y,d.z);s.yaw=d.r
   }
  }
@@ -318,11 +321,27 @@ export function peerTech722({scene,player,signal,audio}){
   const g=a.model?.group,view=s.root;
   s.inView=!!(g&&s.group===g&&g.visible);
   view.visible=s.inView&&a.pivot.visible;
-  if(s.range)s.range.visible=s.inView;
+  const v=s.vehicle;
+  // A vehicle is in world space. Its driver can be out of view or
+  // swapping avatar meshes. tick722 still clears the range for other rooms.
+  if(s.range)s.range.visible=s.key===rc?!!s.goal:s.inView;
+  if(s.key===rc&&s.goal){
+   const track=v.visible&&!s.place131;
+   const mix=track?1-Math.exp(-23*dt):1;
+   const {x,y,z}=v.position,turn=delta(Math.PI-s.yaw,v.rotation.y)*mix;
+   v.position.lerp(s.goal,mix);
+   v.rotation.y+=turn;
+   // Animate replicated travel directly from existing aim packets. The
+   // first visibility snap must never be mistaken for a huge acceleration.
+   if(track&&dt>0){
+    const d=(v.position.x-x)*Math.sin(s.yaw)-(v.position.z-z)*Math.cos(s.yaw);
+    v.remote130(dt,d/dt,-turn/dt,(v.position.y-y)/dt)
+   }
+   s.place131=false;v.visible=true
+  }
   if(!s.inView)return;
   a.pivot.updateWorldMatrix(true,false);
   view.matrix.copy(a.pivot.matrixWorld).invert();view.matrixWorldNeedsUpdate=true;
-  const v=s.vehicle;
   if(s.key===bike){
    v.visible=g.userData.cycle682===s.chassis;
    if(!v.visible)return;
@@ -330,19 +349,6 @@ export function peerTech722({scene,player,signal,audio}){
    v.position.copy(a.position);v.rotation.y=Math.PI-a.face;
    v.animate42({x:0,y:0,z:0,yaw:Math.PI,roll:s.roll,crank:s.chassis.crank},false,g.userData.stature716);
    s.chassis.crank=s.roll*.46;return
-  }
-  if(s.key===rc&&s.goal){
-   const mix=v.visible?1-Math.exp(-23*dt):1;
-   const {x,y,z}=v.position,turn=delta(Math.PI-s.yaw,v.rotation.y)*mix;
-   v.position.lerp(s.goal,mix);
-   v.rotation.y+=turn;
-   // Animate replicated travel directly from existing aim packets. The
-   // first visibility snap must never be mistaken for a huge acceleration.
-   if(v.visible&&dt>0){
-    const d=(v.position.x-x)*Math.sin(s.yaw)-(v.position.z-z)*Math.cos(s.yaw);
-    v.remote130(dt,d/dt,-turn/dt,(v.position.y-y)/dt)
-   }
-   v.visible=true
   }
   if(!a.model?.hand25){s.held.visible=false;return}
   placeHand722(a,s.held,s.key,s.state,dt);

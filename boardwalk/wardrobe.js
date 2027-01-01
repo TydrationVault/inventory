@@ -2155,18 +2155,21 @@ function pocket737(source,design,near){
 // and the animated plankton at each heel stay in the original atlas.
 export function shoeInk(source,name,near){
  const row=piers515.get(name);
- if(row?.slot==='shoes'&&(row.id===8||row.id===104))return thread515(source,row,near);
+ if(row?.slot==='shoes'&&[8,104,13,38,53,118].includes(row.id))return thread515(source,row,near);
  const vault=atelier516.get(name);
- if(vault?.slot==='shoes'&&vault.id==='P130')return sew516(source,vault,near);
+ if(vault?.slot==='shoes'&&vault.newDesign)return sew516(source,vault,near);
  throw Error('Unknown shoe print')
 }
 // Read the same GLB, dye swatches and stamped details as the saved preview.
 export async function headPattern(key,name,near,signal){
- if(!/^(?:hat\/(?:cap|backcap|trucker|snapback|headset|fedora|cowboy|beanie)|premium\/(?:halo-of-first-light|ringmaster-hat|crown-of-the-deep|golden-sand-crown|reef-snapback|admirals-golden-hat|frostbite-beanie))$/.test(key))throw Error('Unsupported headwear');
+ const design=atelier516.get(name);
+ if(key==='hat/-'&&design?.slot==='head'&&design.solid)return sew516(null,design,near);
+ if(!/^(?:hat\/(?:cap|backcap|trucker|snapback|headset|fedora|cowboy|beanie|bucket|beret|durag|tophat|headband|bandana|viking|halo|crown)|premium\/(?:halo-of-first-light|ringmaster-hat|crown-of-the-deep|golden-sand-crown|reef-snapback|admirals-golden-hat|frostbite-beanie))$/.test(key))throw Error('Unsupported headwear');
  const source=await file(key+'.glb',false,2,signal);
  signal?.throwIfAborted();
  if(!source.img)throw Error('Missing headwear texture '+key);
  if(!name)return source;
+ if(design?.newDesign&&['hat','head'].includes(design.slot)&&design.key===key)return sew516(source,design,near);
  const row=piers515.get(name);
  if(row?.slot!=='hat'||key!=='hat/'+row.key)throw Error('Unsupported hat print');
  return thread515(source,row,near)
@@ -2237,4 +2240,24 @@ export function pantsPrint736(source,name,near=false){
  if(pier?.id===103&&pier.slot==='bottom'&&pier.key==='joggers')return thread515(source,pier,near);
  if(pier?.slot==='bottom'&&['jeans','chinos'].includes(pier.key))return thread515(source,pier,near);
  throw Error('Unsupported trouser design')
+}
+
+// Use the same material and print definitions as the saved Vault and prize cards.
+export function ownedTopPrint(source,name,near=false){
+ const d=atelier516.get(name),p=piers515.get(name);
+ if(d?.newDesign&&d.slot==='top')return sew516(source,d,near);
+ if(p?.slot==='top')return thread515(source,p,near,p.key==='denim');
+ throw Error('Unknown owned top')
+}
+export function ownedBottomPrint(source,name,near=false){
+ const d=atelier516.get(name),p=piers515.get(name);
+ if(d?.slot==='bottom'&&['N004','N005','N007','N051','N052','P011','P014','P123'].includes(d.id))return sew516(source,d,near);
+ if(p?.slot==='bottom'&&[12,107,114,117].includes(p.id))return thread515(source,p,near);
+ throw Error('Unknown owned bottom')
+}
+export function ownedLensInk(source,name,near=false){
+ const d=atelier516.get(name),p=piers515.get(name);
+ if(d?.newDesign&&d.slot==='glasses')return sew516(source,d,near);
+ if(p?.slot==='glasses')return thread515(source,p,near);
+ throw Error('Unknown lens print')
 }

@@ -7,7 +7,8 @@ import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
 import {coastRise689,onTrack62,terrain,bridgeClear,bridgeUV,bermEdge} from './terrain518.js';
 import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,stairPairs,stepsAt,stepHeight} from './promenade-layout.js';
-import {pierPlan,trainerDeck,popDeck} from './layout.js?v=0728212e06';
+import {amenitySolids,parlorSolids,pavilionSolids} from './amenity-layout.js';
+import {pierPlan,trainerDeck,popDeck,arcadeSeats} from './layout.js?v=0728212e06';
 import {ramps518,swimLadders,courses,beside} from "./courses518.js";
 import {marinaDeck,marinaFloors,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius,hubStringSolids} from './dock.js?v=7f56554600';
@@ -318,6 +319,19 @@ const boatCamera=(x,z,yaw,h)=>[-4.84,-2.41,0,2.41,4.84,6.45].map(t=>{
 // those precise box references from spring-arm and spectator traces.
 const transparentPosts=new Set([...stringSolids,...hubStringSolids]);
 export const cameraSolid=b=>!transparentPosts.has(b);
+// Only normal outdoor follow cameras may pass through these props.
+// Keep the exact collision arrays for feet, vehicles, aiming and labels.
+// Never classify floors, overhead slabs, roofs or live additions by height.
+// The street strip holds the slatted seats, planting beds and rails.
+const lowProps131=new Set(amenitySolids.filter(b=>b[5]-b[4]<=1.2&&
+ !parlorSolids.includes(b)&&!pavilionSolids.includes(b)));
+for(const box of boxes){
+ const [l,r,t,b,y,h]=box;
+ if(t>=-17.7&&b<=-13&&y===0&&h<=1.10)lowProps131.add(box);
+ if(y===pierY&&h-y<=1&&arcadeSeats.some(([x,z])=>
+  l>=x-.24&&r<=x+.24&&t>=z-.84&&b<=z+.84))lowProps131.add(box)
+}
+export const followSolid131=b=>cameraSolid(b)&&!lowProps131.has(b);
 const cameraBoxes=[...boxes.filter(cameraSolid),
  ...boatCamera(houseboat.x,houseboat.z,houseboat.yaw,3.901),
  ...boatCamera(54,177,-.515,2.39),
@@ -381,7 +395,7 @@ export function shopEye6817(focus,eye){
  const a=clamp((-24.5-focus.z)/3.65,0,1);
  eye.y+=(Math.min(ceiling,eye.y)-eye.y)*a*a*(3-2*a)
 }
-export function fraction(a,b,pad=.13,under=false){
+export function fraction(a,b,pad=.13,under=false,follow131=false){
  const x0=Math.min(a.x,b.x)-pad,x1=Math.max(a.x,b.x)+pad;
  const z0=Math.min(a.z,b.z)-pad,z1=Math.max(a.z,b.z)+pad;
  let best=1;
@@ -414,6 +428,7 @@ export function fraction(a,b,pad=.13,under=false){
  for(const box of cameraCandidates23(x0,x1,z0,z1)){
   if(under&&overhead.has(box))continue;
   if(box[0]>x1||box[1]<x0||box[2]>z1||box[3]<z0)continue;
+  if(follow131&&lowProps131.has(box))continue;
   let lo=0,hi=best;
   for(const [key,k] of axes){
    const s=a[key],d=b[key]-s,m=box[k]-pad,M=box[k+1]+pad;

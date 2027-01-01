@@ -1,3 +1,5 @@
+import {rampLift} from './sovereign-motion29.js';
+import {surface as ground131} from './land.js?v=2612271115';
 import * as T from './three.js';
 import {warmJetty130} from './jetty-130.js';
 import {jettyState130,jettyStep130,jump130,pressure130} from './jetty-motion130.js';
@@ -199,6 +201,34 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(drove)stop();
   if(message)notice(message);return true
  }
+ // Check the whole short approach so the truck cannot be placed on
+ // the far side of a wall. Try the forward fan before either shoulder.
+ function launch131(){
+  for(const angle of [0,-.32,.32,-.68,.68,-1.12,1.12,-1.53,1.53,-2.16,2.16,Math.PI]){
+   const heading=m.yaw+angle,dx=Math.sin(heading),dz=-Math.cos(heading);
+   let floor=m.y,spot;
+   for(let j=1;j<=7;j++){
+    const x=m.x+dx*.16*j,z=m.z+dz*.16*j;
+    const f=valid(x,z,floor,.26);
+    if(!f||f[2]||!Number.isFinite(f[0])||Math.abs(f[0]-floor)>.23)break;
+    floor=f[0];
+    if(j>=4)spot={x,y:floor,z,heading}
+   }
+   if(spot)return spot
+  }
+ }
+ function recover131(){
+  const p=launch131();
+  if(!p){
+   car.retry131=now()+.24;car.speed=0;
+   return
+  }
+  car=jettyState130(p.x,p.y,p.z,{...m,yaw:p.heading});
+  vehicle.position.set(p.x,p.y+.002,p.z);vehicle.rotation.y=Math.PI-car.heading;
+  vehicle.ride130(0,0,0,0,0,0,0,0);vehicle.visible=true;
+  expires=0;previous722='';due722=0;
+  send722(snapshot722())
+ }
  function equip(key){
   if(!active())return;
   const next=techItem42(key);if(!next)return;
@@ -211,14 +241,14 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(getKey()===key)return pack();
   if(blocked()||!player.model||town.dogs?.aiming22||town.dogs?.tugging||town.dogs?.throwing)return notice('Finish your activity before equipping gear.');
   if(key!==sub&&water())return notice('Return to dry ground to use this.');
-  if((key===bike||key===rc)&&(m.z< -27.33||player.air?.flying))return notice('Outside, open Backpack → Gear & Outfits to use this.');
-  const x=m.x+Math.sin(m.yaw)*1.12,z=m.z-Math.cos(m.yaw)*1.12;
-  const f=key===rc&&valid(x,z,m.y,.3);
-  if(key===rc&&(!f||Math.abs(f[0]-m.y)>.33||f[2]))return notice('Face a clear stretch of ground first.');
+  if(key===bike&&m.z< -27.33||(key===bike||key===rc)&&player.air?.flying)return notice('Stand on solid ground to use this.');
+  const start=key===rc&&launch131();
+  if(key===rc&&!start)return notice('Move to a clear stretch of ground first.');
   pack();item=next;readyAt=cooling.get(key)||0;state.kind=key;state.swing=state.use=0;
   if(key===rc||key===bike){stop();vehicle=gadget42(key);scene.add(vehicle);roll=chassis.crank=0}
   if(key===rc){
-   car=jettyState130(x,f[0],z,m);
+   const {x,y,z,heading}=start;
+   car=jettyState130(x,y,z,{...m,yaw:heading});
    vehicle.position.set(x,car.y+.002,z);vehicle.rotation.y=Math.PI-car.heading
   }
   if(key!==bike){held=gadget42(key===rc?'remote':key);scene.add(held);held.visible=false}
@@ -280,7 +310,10 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  function steer(dt,x,z,yaw,jump){
   if(!car||paused())return;
   const c=car;
-  if(Math.hypot(c.homeX-m.x,c.homeZ-m.z)>.76)return pack();
+  if(c.retry131){
+   if(now()>=c.retry131)recover131();
+   return
+  }
   if(jump)jump130(c);
   // Some browsers do not mark a half-pulled trigger as "pressed".
   // Read continuous values even before the first digital press event.
@@ -291,8 +324,8 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
   if(!pad&&BWPad.mode()==='keyboard'){
    gas=+!!gas;brake=+!!brake;x=Math.sign(x)
   }
-  const reason=jettyStep130(c,dt,gas,brake,x,expires>now(),yaw,m,valid,water);
-  if(reason)return pack(reason);
+  const reason=jettyStep130(c,dt,gas,brake,x,expires>now(),yaw,m,valid,water,rampLift,ground131);
+  if(reason)return recover131();
   vehicle.position.set(c.x,c.y+.002+c.air,c.z);vehicle.rotation.y=Math.PI-c.heading;
   vehicle.ride130(c.travel,c.wheelTurn,c.pitch,c.bank,c.lift,c.air,c.slope,c.camber)
  }
@@ -387,7 +420,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
    warmed130=true;warmJetty130(signal)
   }
   const near=free&&!car&&nearTech42(m.x,m.z);
-  hint.hidden=!near;
+  if(hint.hidden!==!near)hint.hidden=!near;
   if(near){
    const input=BWPad.hint('interact','E')||'Tap',row=viewed();
    const label=row?'View '+row.name:'Browse '+(near.section==='All'?'Tyde Tech':near.section);

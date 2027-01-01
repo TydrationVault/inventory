@@ -11,11 +11,14 @@ export function cityLast(body,row,far){
 }
 export async function openLast(body,row,far){
  const female=body==='female',foot=await anatomy5165.body({body:female?'fem':'masc'});
- return ()=>cut(foot,female,row.sku==='shoes/sandals'||row.cut==='sandals',far,row.sku,row.shop==='city'?row:null)
+ return ()=>cut(foot,female,row.sku==='shoes/sandals'||row.cut==='sandals',far,row.sku,row.shop==='city'?row:null,row.edition?row:null)
 }
-function cut(body,female,thong,far,sku,city){
+function cut(body,female,thong,far,sku,city,archive){
+ // Match the current ankle beneath the archived open uppers, while
+ // keeping the original bands, sole edge, trim and print intact.
+ const ankle=city||archive;
  const woven=city?.fabric34==='rope',leather=city?.fabric34==='leather';
- const clog=sku==='shoes/clogs';
+ const clog=sku==='shoes/clogs'||archive?.cut==='clogs';
  const pos=[],uv=[],ids=[],weights=[],ix=[],points=[[],[]];
  // Table columns carry the wearer's leather, skin, strap shadow, welt,
  // tread and stitching respectively. Rows hold local occlusion.
@@ -30,6 +33,10 @@ function cut(body,female,thong,far,sku,city){
  }
  if(clog){
   colors[3]=[174,176,181,1];colors[4]=[103,111,124,1];colors[5]=[230,233,240,1]
+ }
+ if(archive){
+  const rgb=i=>archive.trim[i].slice(1).match(/../g).map(x=>parseInt(x,16));
+  colors[2]=[...rgb(1),.23];colors[3]=[...rgb(2),.23];colors[4]=[...rgb(3),.23];colors[5]=[...rgb(1),.23]
  }
  colors.forEach(([r,g,b,a],col)=>{
   for(let i=0;i<64;i++){
@@ -58,7 +65,7 @@ function cut(body,female,thong,far,sku,city){
   z-=(female?7:4)*heel;
   // The City heel sits inside a narrower calf. Carry the instep down
   // into the calf below the turned trouser hem.
-  if(city){
+  if(ankle){
    x*=1-.34*ss(y,39,99)-.38*ss(y,102,159);
    x-=(female?.5:2.6)*ss(y,59,98);
    z*=1-(z<0?.49*ss(y,45,113):.646*ss(y,50,100))-.23*ss(y,106,157)
@@ -79,7 +86,7 @@ function cut(body,female,thong,far,sku,city){
    z-=9*ss(y,65,107)*ss(z,3,32)
   }
   y=19+(y-(female?6.9:7.8))*(female?.92:.865)+.0022*max(0,z-130)**2;
-  y-=city?max(0,y-55)*.19+max(0,y-82)*.22:max(0,y-114)*.52;
+  y-=ankle?max(0,y-55)*.19+max(0,y-82)*.22:max(0,y-114)*.52;
   if(clog){
    y-=max(0,y-75)*ss(z,8,23)*.85;
    y=max(y,21.8+liftPoint(z));
@@ -203,7 +210,35 @@ function cut(body,female,thong,far,sku,city){
    for(const d of [-1,1])sweep(4,far?10:20,(t,a,i)=>{
     const r=[7.8,8.4,7.9,6.9,.0001][i];return [(42+11*t)*d,55+r*sin(a),49+r*cos(a),i===4?4:2,1]
    })
+   if(archive){
+    for(let j=-1;j<=1;j++){
+     tape(t=>vamp(.58+.36*t,j*.49).map((v,k)=>v+(k===1?2.3:0)),5.6,3.1,5,14)
+    }
+   }
   }else if(thong){
+   if(sku==='N072'){
+    // Flex the graduated fin ribs with the ball of the foot.
+    sweep(18,40,(t,a)=>{
+     const w=37+24*t,u=sin(a),r=t*(1-.10*u*u);
+     return [-5+w*u,11+6*Math.sin(t*PI)+3.8*cos(a)+4*r*r,143+118*r,cos(a)<0?4:0,.95]
+    });
+    for(let j=-2;j<=2;j++)tape(t=>[-5+j*(15+12*t),15+6*sin(t*PI)+4*t*t,151+101*t-2*t*j*j],2.6,1.9,j%2?0:5,16)
+   }
+   if(sku==='N034'){
+    for(const d of [-1,1]){
+     // The two diagonal straps cross the arch at different heights.
+     // Measurements follow the instep and turn down outside the ball.
+     const profile=d===1?[16,50,62,69,72,73,71,71,67,56,14]:[16,51,69,78,81,80,73,63,56,44,14];
+     const cross=t=>{
+      const k=min(9,Math.floor(t*10)),u=t*10-k;
+      const A=profile[max(0,k-1)],B=profile[k],C=profile[k+1],D=profile[min(10,k+2)];
+      const h=B+.5*u*((C-A)+u*((2*A-5*B+4*C-D)+u*(3*(B-C)+D-A)));
+      return [d*(44+7*t)*cos(PI*t)+1,h,37+92*t]
+     };
+     tape(cross,10.2,3.9,2,32);
+     if(!far)for(const s of [-1,1])tape(t=>cross(t).map((v,i)=>v+[0,3.8,s*6.5][i]),.57,.56,3,32)
+    }
+   }else{
    tape(t=>[-17,18+t*40,130+3*t],3.5,3.5,city?0:2,3);
    if(city){
     // Flush cap with a crimped flange and a turned rim.
@@ -213,7 +248,7 @@ function cut(body,female,thong,far,sku,city){
     })
    }
    for(const d of [-1,1]){
-    const path=t=>city?[-17+(d*(female?35.5:37.5)+20)*t+d*12.5*sin(PI*t),
+    const path=t=>ankle?[-17+(d*(female?35.5:37.5)+20)*t+d*12.5*sin(PI*t),
      56+(female?19:24)*sin(PI*t)-43*pow(t,5),133-101*t]
      :[-17+(d*37+17)*t+11*d*sin(PI*t*.88),56+30*sin(PI*.90*t)-53*pow(t,5),133-106*t];
     tape(path,9,3.4,0,far?13:26);
@@ -225,16 +260,26 @@ function cut(body,female,thong,far,sku,city){
      else tape(t=>{const [x,y,z]=path(t);return [x+6.5*edge,y+3.1,z+edge*d*2.3]},city?.85:.54,city?.77:.54,city?3:5,32)
     }
    }
+   }
   }else{
    // Shape both edges of the padded band to the slope of the instep.
    function pad(u,v,r){
     const t=u*PI,arch=sin(t),z=78+v*32-7*arch;
-    const cut=city?(female?39:41):43;
-    const height=city?(female?64:69):female?78:87;
-    return [3-(cut+(city?9:7)*arch+r+2*v)*cos(t),15+pow(arch,.68)*(height+r-(city?13:23)*v+3*cos(t)),z]
+    const cut=ankle?(female?39:41):43;
+    const height=ankle?(female?64:69):female?78:87;
+    return [3-(cut+(ankle?9:7)*arch+r+2*v)*cos(t),15+pow(arch,.68)*(height+r-(ankle?13:23)*v+3*cos(t)),z]
    }
    const folds=[[-1,0],[-1,3],[-.97,5],[-.94,5.6],[-.86,4.5],[-.72,5.3],[-.49,5.7],[-.17,5.9],[.17,5.9],[.49,5.7],[.72,5.3],[.86,4.5],[.94,5.6],[.97,5],[1,3],[1,0],[.98,-1],[.3,-1],[-.3,-1],[-.98,-1]];
    sweep(far?14:32,folds.length,(u,a,i,j)=>[...pad(u,...folds[j]),j<2||j>13?2:0,j===4||j===11?.77:.99]);
+   if(sku==='N035'){
+    for(let j=0;j<5;j++){
+     const u=.18+j*.16;
+     sweep(9,far?8:14,(t,a)=>{
+      const r=7.5*sin(t*PI),v=pad(u,.21,5.6);
+      return [v[0]+r*cos(a),v[1]+6.5*cos(t*PI),v[2]+r*sin(a),5,.82+.18*t]
+     })
+    }
+   }
    if(city){
     // Nine raised welts across the padded slide, with alternating yarns
     // on the woven style. Follow the curve and flex of the wearer's arch.
@@ -248,7 +293,7 @@ function cut(body,female,thong,far,sku,city){
  const g=new T.BufferGeometry();
  for(const [key,array,n] of [['position',pos,3],['uv',uv,2],['weights',weights,4],['ids',ids,4]])g.setAttribute(key,new T.Float32BufferAttribute(array,n));
  g.setIndex(ix);g.computeVertexNormals();
- if(city){
+ if(ankle){
   // Match the calf normal as the instep disappears under the shin.
   const shade=new T.Vector3(),toward=new T.Vector3(),normal=g.attributes.normal;
   for(const i of remap.values()){
@@ -259,7 +304,7 @@ function cut(body,female,thong,far,sku,city){
   }
  }
  const tex=new T.Texture(swatch);tex.flipY=false;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true;
- return {g,tex,item34:city||{sku,slot:'shoes',color:'#ffffff',cut:thong?'sandals':clog?'clogs':'slides'},points,users:0,finish:city?finishCity:finish}
+ return {g,tex,item34:city||{sku,slot:'shoes',color:'#ffffff',cut:thong?'sandals':clog?'clogs':'slides'},points,users:0,finish:ankle?finishCity:finish}
 }
 function finishCity(mat){finish(mat,true)}
 function finish(mat,city=false){

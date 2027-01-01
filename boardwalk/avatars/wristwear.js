@@ -16,13 +16,37 @@ const designers=new Map([
  ['Golden Lion Cuff',['golden-lion-cuff','P098']]
 ]);
 const valid=v=>/^#[a-f0-9]{6}$/i.test(v);
+const castings=new Map([
+ ['Pearl Drops',['N016','earrings','8397a2e0e3f6ffffe8']],
+ ['Low Tide Hourglass',['N081','watch','a06135fdcf74eafff8']],
+ ['Lunch Break Dial',['N082','watch','423151c0cae1fcf8e9']],
+ ['Summer Camp Braid',['N013','bracelet','1b7b77f86f63ffd351']],
+ ['Lap Timer',['N046','watch','182a34f79525c6f4ff']],
+ ['Pier Clock Watch',['N047','watch','573b2bfbd996fff9e7']],
+ ['Sunny Side Watch',['N048','watch','d2602dffbc24fff9e0']],
+ ['Beach Glass Mosaic',['N055','bracelet','989faa2fc29f55d8f9']],
+ ['Glowstick Corsage',['P017','bracelet','56146dfd56cdffe458']],
+ ['Mini Golf Bangle',['P018','bracelet','146c43c4ff4cff4048']],
+ ['Disco Shrimp Drops',['P019','earrings','6d224bff7769fff4be']],
+ ['Moonlit Maracas',['P020','earrings','39308459f5ecfe7bdc']],
+ ['Last Call Chronograph',['P063','watch','02364693e65bf3ff71']],
+ ['Lucky Seven Watch',['P064','watch','7b0d28ff8b33fff35b']],
+ ['Twin Tide Pools',['P080','earrings','05567474fcf3fc9d47']]
+]);
+export function ownedSetting(slot,profile,wear,items){
+ const row=castings.get(wear?.[slot]);
+ if(!row||row[1]!==slot||items.some(i=>i?.slot===slot))return;
+ const [sku,,palette]=row,dye=sku[0]==='P'&&profile?.vaultDyes21?.[sku];
+ return {sku,palette,watch:slot==='watch',slot,dye:valid(dye)?dye:null}
+}
 function choose(slot,profile,wear,items){
  if(items.some(i=>i?.slot===slot))return;
  const key=profile?.[slot],watch=slot==='watch';
  const name=wear?.[slot];
  if(name){
   const row=designers.get(name);
-  if(!row||watch!==!!row[2])return;
+  if(!row)return ownedSetting(slot,profile,wear,items);
+  if(watch!==!!row[2])return;
   const [id,sku,face]=row,dye=sku.startsWith('P')&&profile?.vaultDyes21?.[sku];
   return {file:'premium/'+id,sku,face,dye:valid(dye)?dye:null,watch}
  }
@@ -37,7 +61,7 @@ export function wristChannels(profile){
  if(!watch&&!bracelet)return;
  const bands=[0,0];
  if(watch)bands[+!left]=.054;
- if(bracelet)bands[+left]=bracelet.sku==='P098'?.062:bracelet.sku==='bracelet/beads'?.038:.045;
+ if(bracelet)bands[+left]=bracelet.sku==='P098'?.062:bracelet.sku==='P018'||bracelet.sku==='P017'?.054:bracelet.sku==='bracelet/beads'?.038:.045;
  return bands
 }
 const cache=new Map();
@@ -126,7 +150,7 @@ function stockSkin(T,man,bones,female,profile){
     if(end>.001)end=max(end,${female?'.082':'.051'});
     float strip=step(.001,end)*smoothstep(-.030,-.012,h)*(1.-smoothstep(end-.001,end+.001,h));
     vec3 skin=${female?'vec3(.913,.474,.31)':'vec3(.865,.346,.211)'};
-    ${this.customProgramCacheKey().includes('/pigment705/')?'skin=mix(skin,tintSkin705.rgb,tintSkin705.a);':''}
+    ${s.uniforms.tintSkin705?'skin=mix(skin,tintSkin705.rgb,tintSkin705.a);':''}
     diffuseColor.rgb=mix(diffuseColor.rgb,skin,strip);
     normal=normalize(mix(normal,plain108,strip));
     roughnessFactor=mix(roughnessFactor,.81,strip);metalnessFactor*=1.-strip;
@@ -184,15 +208,15 @@ function links(p,raw,row,rx,rz,scale){
   }else p.setXYZ(i,a*scale,b*scale,rz+.001+(c-back)*scale)
  }
 }
-function attach(T,man,bones,female,row,side,src){
+function attach(T,man,bones,female,row,side,src,cast){
  const sk=man.skeleton,bind=buildState(man),parent=bones[side+'ForeArm'];
  const local=k=>new T.Vector3().setFromMatrixPosition(sk.boneInverses[sk.bones.indexOf(bones[side+k])].clone().invert());
  const base=local('Hand'),y=local('ForeArm').sub(base).normalize();
  const x=local('HandIndex1').sub(local('HandPinky1')),z=new T.Vector3().crossVectors(x,y).normalize();
  if(z.z>0)z.negate();
  x.crossVectors(y,z).normalize();
- const raw=src.geometry.attributes.position,g=src.geometry.clone(),p=g.attributes.position;
- const mesh=new T.Mesh(g,finish(T,src,row));
+ const raw=src?.geometry.attributes.position,g=cast?.g||src.geometry.clone();
+ const mesh=new T.Mesh(g,cast?.m||finish(T,src,row));
  mesh.name=row.sku;mesh.userData.sku=row.sku;
  mesh.matrixAutoUpdate=false;
  const pose=new T.Matrix4(),relative=new T.Matrix4(),rigid=new T.Matrix4();
@@ -239,6 +263,8 @@ function attach(T,man,bones,female,row,side,src){
   const [width,depth]=measure(center,cx.distanceTo(center),cz.distanceTo(center));
   const rx=width+(beads?.0006:.00165),rz=depth+(beads?.0006:.00155);
   pose.makeBasis(x,y,z).setPosition(center).premultiply(sk.boneInverses[sk.bones.indexOf(parent)]);
+  if(cast){cast.reshape(rx,rz);return}
+  const p=g.attributes.position;
   links(p,raw,row,rx,rz,female?.60:.676);
   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()
  }
@@ -246,8 +272,8 @@ function attach(T,man,bones,female,row,side,src){
  // parent shear and nonuniform bone scale in actor space, retaining the
  // same uniform stature as the rest of the player. No finger or wrist
  // animation is touched, including while gripping a vehicle or swimming.
- function update(){
-  size();
+ function update(step){
+  size();cast?.update(step);
   relative.copy(man.matrixWorld).invert().multiply(parent.matrixWorld);
   rigidSocket(rigid.multiplyMatrices(relative,pose));
   mesh.matrix.copy(relative).invert().multiply(rigid);mesh.matrixWorldNeedsUpdate=true
@@ -255,7 +281,7 @@ function attach(T,man,bones,female,row,side,src){
  parent.add(mesh);update();
  return {update,mesh,dispose(){mesh.removeFromParent();mesh.material.dispose();g.dispose()}}
 }
-export function wristwear(T,man,bones,female,profile,wear,items){
+export function wristwear(T,man,bones,female,profile,wear,items,forge,far){
  const watch=choose('watch',profile,wear,items),strap=choose('bracelet',profile,wear,items);
  if(!watch&&!strap)return;
  const reset=stockSkin(T,man,bones,female,profile);
@@ -265,6 +291,10 @@ export function wristwear(T,man,bones,female,profile,wear,items){
   if(!row)continue;
   const side=left===row.watch?'Left':'Right',entry={};
   bands.push(entry);
+  if(row.palette){
+   entry.band=attach(T,man,bones,female,row,side,null,forge.fittedJewel(T,row,female,far));
+   continue
+  }
   function attempt(n){
    const handle=entry.handle=acquire(row.file);
    handle.asset.then(src=>{
@@ -280,7 +310,7 @@ export function wristwear(T,man,bones,female,profile,wear,items){
   attempt(0)
  }
  return {
-  update(){for(const e of bands)if(e.band){e.band.mesh.visible=!man.parent?.userData?.diveKit;e.band.update()}},
+  update(step){for(const e of bands)if(e.band){e.band.mesh.visible=!man.parent?.userData?.diveKit;e.band.update(step)}},
   dispose(){closed=true;reset?.();for(const e of bands){clearTimeout(e.timer);e.band?.dispose();e.handle?.release()}}
  }
 }

@@ -121,44 +121,51 @@ export function sleevePrint(T,g,mat,span,first=torso+stand){
 }
 
 export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause124},item){
- const row=entry[item?.sku];
- if(!row?.cloth36||!['mtees','mshirts','wtees'].includes(row.department33))return null;
+ const saved=item?.ownedTop,row=saved?item:entry[item?.sku];
+ if(!saved&&(!row?.cloth36||!['mtees','mshirts','wtees'].includes(row.department33)))return null;
  const {sku,cut}=row,meta={...row,color:item.color||row.color};
- const collar=cut==='polo'||cut==='flannel',long=cut==='flannel',tank=cut==='tank';
+ const collar=cut==='polo'||cut==='flannel'||cut==='denim',long=cut==='flannel'||cut==='denim'||cut==='blouse',tank=cut==='tank';
  const span=long?32*32:tank?7*38:17*32;
  const crop=row.shape36==='croplaid'||row.shape36==='boxy';
- const short=long?null:tank?'tank':'tee',exposed=crop?'croptop':short;
+ const short=long?null:tank?'tank':'tee',exposed=crop?'croptop':cut==='blouse'?'blouse':short;
  const source=man.geometry,sk=man.skeleton,female=body==='female';
  const separate=man.parent.children.some(o=>o.userData.shorts728);
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
  signal?.throwIfAborted?.();
- const anchor=exposed?await anchorSkin(T,body,sk,arms,exposed,far,signal,separate,row.shape36==='boxy'||row.shape36==='wash'?'loose':cut,pause124):null;
+ const owned=saved?await import('./owned-tops.js').catch(()=>{
+  signal?.throwIfAborted?.();
+  return import('./owned-tops.js?retry='+Date.now())
+ }):null;
  signal?.throwIfAborted?.();
- const sample=displayCity19(sku,meta.color).getObjectByProperty('isMesh',true);
- const g=sample.geometry,A=pattern(row,g,collar,span);
+ const anchor=exposed?await anchorSkin(T,body,sk,arms,exposed,far,signal,separate,row.shape36==='boxy'||row.shape36==='wash'?'loose':cut==='blouse'?'flannel':cut,pause124):null;
+ signal?.throwIfAborted?.();
+ const sample=owned?owned.print(T,item,far,female):displayCity19(sku,meta.color).getObjectByProperty('isMesh',true);
+ const g=sample.geometry,A=owned?sample.source:pattern(row,g,collar,span);
  fit(T,g,A,sk,female,arms,separate,!collar,collar,false,short);
  const shirt=new T.SkinnedMesh(g,sample.material);
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;
  shirt.castShadow=man.castShadow;shirt.receiveShadow=man.receiveShadow;
- const mat=finishCityTop(shirt,meta,far,avatar.light70,female);
- if(collar)sleevePrint(T,g,mat,span);
- else dress(T,g,short,female,mat,far,true);
+ const mat=owned?sample.material:finishCityTop(shirt,meta,far,avatar.light70,female);
+ if(!collar&&!long)dress(T,g,short,female,mat,far,!saved);
+ else if(!owned)sleevePrint(T,g,mat,span);
  turnFacing(g,female,crop,collar,span,separate,row.shape36==='rib',sk.bones.findIndex(b=>b.name==='Hips'));
+ if(owned)sample.finish();
  hem(T,g,female,!collar,female&&!separate,collar,false,span);
- if(far)farShell(g,cut,collar);
+ if(far)farShell(g,long?'flannel':cut,collar);
  shirt.updateMorphTargets();
  const lining=underlay(T,source,female,arms,separate,!collar,sk,far,collar,exposed);
  man.geometry=lining;man.add(shirt);
  const join=turnedEdges(T,man,female,avatar.island70,!female&&!separate,tank&&!female);
  const skin=anchor?bindSkin(T,anchor,man,female,avatar.island70):null;
  const band=crop&&!separate?hipPanel(T,man,female,far,catalogCut35('bottom','jeans')):null;
- const update=raisedHem(T,man,bones,shirt);
+ const lift=raisedHem(T,man,bones,shirt);
+ const update=sample.glow?step=>{sample.glow(step,shirt);lift(step)}:lift;
  return {layers:[shirt,skin?.mesh,band?.mesh].filter(Boolean),shell:g,update,
   setSkin(look){join.setSkin(look);skin?.setSkin(look)},
   dispose(){
    skin?.dispose();band?.dispose();join.dispose?.();
    man.geometry=source;
-   shirt.removeFromParent();g.dispose();mat.dispose();releaseGarment(source,lining)
+   shirt.removeFromParent();g.dispose();sample.release?.();mat.dispose();releaseGarment(source,lining)
   }}
 }

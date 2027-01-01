@@ -7,12 +7,22 @@ const designers=new Map([
  ['Silver Rope Chain',['silver-rope-chain','N102']],
  ['Golden Anchor Chain',['golden-anchor-chain','P108']]
 ]);
+const ownedNeck=new Map([
+ ['Tide Knot Choker','N030'],['Buoy Parade Necklace','N069'],['Room Key Pendant','N070'],
+ ['Wind Sock Scarf','N071'],['Backstage Pass Chain','P038']
+]);
 const basics=new Set(['goldchain','silverchain','cuban','pendant','medal']);
 const valid=v=>/^#[0-9a-f]{6}$/i.test(v);
 function choose(profile,wear,items){
  if(items.some(i=>i?.slot==='neck'))return;
  if(wear?.neck){
   if(wear.neck==='Ferry Pass Lanyard')return {sku:'N029'};
+  if(wear.neck==='Balloon Pin')return {sku:'balloon-pin',file:'premium/balloon-pin',pin:true};
+  const owned=ownedNeck.get(wear.neck);
+  if(owned){
+   const dye=owned==='P038'&&profile.vaultDyes21?.[owned];
+   return {sku:owned,owned:true,dye:valid(dye)?dye:null}
+  }
   const design=designers.get(wear.neck);
   if(!design)return;
   const [id,sku]=design,dye=sku[0]==='P'&&profile.vaultDyes21?.[sku];
@@ -54,6 +64,33 @@ function impression(man,shell,f,over=false){
     if(z>depth[l]){
      depth[l]=z;hit[l]=layer+2*(u>v?(u>w?a:c):(v>w?b:c))
     }
+   }
+  }
+ }
+ // The map pin on the Lost Tourist Vest has a 56 mm bob. Reserve
+ // its full movement on the chest field when attaching any necklace.
+ // Keep the underlying shirt weights rather than skinning to the pin.
+ if(!over&&shell?.name==='P053'){
+  const {position:p,seamArc:tag}=shell.geometry.attributes;
+  const points=[];
+  let lo=Infinity,hi=-Infinity,r=0,front=-Infinity;
+  if(tag)for(let i=0;i<tag.count;i++)if(tag.getX(i)>.99&&tag.getY(i)>.99){
+   points.push(i);lo=Math.min(lo,p.getY(i));hi=Math.max(hi,p.getY(i));
+   r=Math.max(r,Math.abs(p.getX(i)));front=Math.max(front,p.getZ(i))
+  }
+  const ridge=depth.slice(),cols=Math.ceil(r/pitch);
+  if(points.length)for(let j=0;j<=8;j++){
+   const dy=.007*j-.020;
+   let forward=-.006;
+   for(const i of points){
+    const row=clamp(Math.round((p.getY(i)+dy-bottom)/pitch),0,m-1);
+    forward=Math.max(forward,ridge[row*n+mid]-p.getZ(i)+.004)
+   }
+   const a=Math.max(0,Math.floor((lo+dy-bottom)/pitch));
+   const b=Math.min(m-1,Math.ceil((hi+dy-bottom)/pitch));
+   for(let y=a;y<=b;y++)for(let x=-cols;x<=cols;x++){
+    const k=y*n+mid+x;
+    depth[k]=Math.max(depth[k],front+forward)
    }
   }
  }
@@ -130,7 +167,7 @@ function attach(T,man,f,row,src){
  g.setAttribute('skinIndex',idx);g.setAttribute('skinWeight',weights);
  const pivot=new T.BufferAttribute(new Float32Array(p.count*3),3);
  g.setAttribute('partPivot',pivot);
- const mesh=new T.SkinnedMesh(g,src.first?src.material.clone():jewelryFinish(T,src,row));
+ const mesh=new T.SkinnedMesh(g,src.design?src.material:src.first?src.material.clone():jewelryFinish(T,src,row));
  // Blend positions with the cloth. Remove shear and scale from the
  // local frame of each part so movement cannot squash its metalwork.
  const mat=mesh.material,compile=mat.onBeforeCompile,key=mat.customProgramCacheKey();
@@ -151,10 +188,11 @@ function attach(T,man,f,row,src){
  };
  mesh.name=mesh.userData.sku=row.sku;mesh.bind(man.skeleton,man.bindMatrix);mesh.frustumCulled=false;
  const {sku}=row,compass=sku==='P142',cuban=sku==='P068'||sku==='neck/cuban',anchor=sku==='P108',pass=!!src.first;
- const {ring,jewels,end,drop}=strands(raw,sku,src.first),N=ring.length;
+ const design=src.design;
+ const {ring,jewels,end,drop}=row.pin?{ring:[],jewels:[],end:0,drop:0}:design||strands(raw,sku,src.first),N=ring.length;
  const V=(...args)=>new T.Vector3(...args),q=V(),q0=V(),q1=V();
  const scale=(f?.919:1)*(compass?.683:anchor?.84:cuban?.77:.79);
- const clearance=pass?.005:compass?.011:cuban?.019:anchor?.012:sku==='N102'?.0105:.0085;
+ const clearance=design?.gap??(pass?.005:compass?.011:cuban?.019:anchor?.012:sku==='N102'?.0105:.0085);
  const center=ring.map(({a,b,parts})=>{
   const point=V();
   const ranges=compass?parts:[[a,b]];
@@ -164,10 +202,22 @@ function attach(T,man,f,row,src){
  const rot=new T.Quaternion();
  function place(a,b,from,to,skin,size=scale){
   for(let i=a;i<b;i++){
-   q.fromBufferAttribute(raw,i).sub(from).multiplyScalar(size).applyQuaternion(rot).add(to);
+   q.fromBufferAttribute(raw,i);
+   if(row.pin&&i<80&&q.z<.115)q.z=.115;
+   q.sub(from).multiplyScalar(size).applyQuaternion(rot).add(to);
    p.setXYZ(i,q.x,q.y,q.z);pivot.setXYZ(i,to.x,to.y,to.z);
    if(normal){
-    q.fromBufferAttribute(src.geometry.attributes.normal,i).applyQuaternion(rot);
+    q.fromBufferAttribute(src.geometry.attributes.normal,i);
+    if(row.pin){
+     // Smooth the two embossed enamel faces without touching the gold
+     // perimeter, clasp or the original glints in the supplied model.
+     const u=src.geometry.attributes.uv.getX(i),red=u===.28125;
+     if(red||u===.78125){
+      const ox=red?.075:.101,oy=red?-.012:-.020,oz=red?.137:.127;
+      q.set(raw.getX(i)-ox,(raw.getY(i)-oy)*.72,(raw.getZ(i)-oz)*2.6).normalize()
+     }
+    }
+    q.applyQuaternion(rot);
     normal.setXYZ(i,q.x,q.y,q.z)
    }
    for(let j=0;j<4;j++){
@@ -180,11 +230,35 @@ function attach(T,man,f,row,src){
   const v=bind?.version||0;if(v===version&&skinSource===man.geometry)return;
   version=v;skinSource=man.geometry;
   const sample=impression(man,shell,f),crest=impression(man,shell,f,true);
+  if(row.pin){
+   // The prize clasp holds two enamel balloons on the left chest.
+   // Rest its pressure plate against the tangent plane, keeping a
+   // single rotation and scale for both balloons and their ribbons.
+   const origin=V(.079,-.019,.116);
+   const mount=V(f?.052:.061,f?1.265:1.357,.105);bind?.map(mount);
+   const x=mount.x,y=mount.y;
+   const rise=clamp((sample(x,y+.021)-sample(x,y-.021))/.042,-.36,.36);
+   const rake=clamp((sample(x+.018,y)-sample(x-.018,y))/.036,-.45,.45);
+   rot.setFromUnitVectors(V(0,0,1),V(-rake,-rise,1).normalize());
+   let z=sample(x,y)+.001;
+   for(let i=0;i<raw.count;i++){
+    q.fromBufferAttribute(raw,i);
+    if(i<80&&q.z<.115)q.z=.115;
+    q.sub(origin).multiplyScalar(scale).applyQuaternion(rot);
+    z=Math.max(z,sample(x+q.x,y+q.y,1)-q.z+.0035)
+   }
+   mount.z=z;
+   place(0,raw.count,origin,mount,sample(x,y,3,true));
+   p.needsUpdate=idx.needsUpdate=weights.needsUpdate=pivot.needsUpdate=true;
+   if(normal)normal.needsUpdate=true;else g.computeVertexNormals();
+   g.computeBoundingSphere();
+   return
+  }
   const hood=shell?.userData.hoodDown;
   const bareNape=!shell&&!f;
-  const shoulder=f&&(anchor||sku==='P068')?.004:0;
+  const shoulder=sku==='N069'?.006:f&&(anchor||sku==='P068')?.004:0;
   const width=(f?.056:.063)+(!shell&&cuban?.006:0);
-  const y0=(f?1.225:1.308)+(pass?-.011:drop<end?-.008:cuban?0:.029);
+  const y0=(f?1.225:1.308)+(design?.level??(pass?-.011:drop<end?-.008:cuban?0:.029));
   const throat=f?1.373:1.449;
   const shaped=(x,y,z)=>{const p=V(x,y,z);bind?.map(p);return p};
   // Seat the rigid pendant against the slope of the chest. The bail follows
@@ -192,7 +266,7 @@ function attach(T,man,f,row,src){
   const axis=shaped(0,y0,.105);
   let tilt=0;
   if(drop<end){
-   const wide=scale*(compass?.049:pass?.037:.039),length=scale*(compass?.14:.105);
+   const wide=scale*(design?.width??(compass?.049:pass?.037:.039)),length=scale*(design?.height??(compass?.14:.105));
    const base=sample(0,axis.y),low=sample(0,axis.y-length);
    tilt=Math.atan(clamp((base-low)/length,-.24,.37));
    let floor=-1;
@@ -200,8 +274,9 @@ function attach(T,man,f,row,src){
     const y=-length*j/10,w=wide*(compass?Math.sin(Math.PI*(.114+.85*j/10)):1);
     for(let i=-3;i<=3;i++)floor=Math.max(floor,sample(w*i/3,axis.y+y,1)-y*Math.tan(tilt))
    }
-   axis.z=Math.max(floor+(anchor?.017:pass?.012:compass?.008:.013),base+clearance)
+   axis.z=Math.max(floor+(design?design.seat:anchor?.017:pass?.012:compass?.008:.013),base+clearance)
   }else axis.z=sample(0,axis.y)+clearance;
+  if(!shell&&f&&sku==='P038')axis.z+=.012;
   const sides=[];
   for(const sign of (pass?[-1,1]:[1,-1])){
    // A smooth catenary runs over the zipper and drawcords, then rolls up
@@ -257,6 +332,13 @@ function attach(T,man,f,row,src){
    for(let j=0;j<3;j++){
     const prior=points.map(p=>p.clone());
     for(let i=1;i<points.length-1;i++)points[i].multiplyScalar(.5).addScaledVector(prior[i-1],.25).addScaledVector(prior[i+1],.25)
+   }
+   if(design&&shell){
+    // Bridge the small central notch of a turned collar. Smooth the
+    // last rows together so the two cable halves meet horizontally.
+    let seat=0;
+    for(let k=points.length-6;k<points.length;k++)seat=Math.max(seat,points[k].y);
+    for(let k=points.length-6;k<points.length;k++)points[k].y=Math.max(points[k].y,seat-.001)
    }
    sides.push(new T.CatmullRomCurve3(points))
   }
@@ -332,6 +414,7 @@ function attach(T,man,f,row,src){
   }
   if(drop<end){
    rot.setFromAxisAngle(V(1,0,0),tilt);
+   design?.slope(tilt);
    place(drop,end,center[0],at(0),sample(0,axis.y,3,true))
   }
   p.needsUpdate=idx.needsUpdate=weights.needsUpdate=pivot.needsUpdate=true;
@@ -339,21 +422,28 @@ function attach(T,man,f,row,src){
   g.computeBoundingSphere()
  }
  update();man.add(mesh);
- return {update,dispose(){mesh.removeFromParent();g.dispose();mesh.material.dispose()}}
+ return {update(step){update();design?.sway(step)},dispose(){mesh.removeFromParent();g.dispose();mesh.material.dispose()}}
 }
 export function neckwear(T,man,f,profile,wear,items){
  const row=choose(profile,wear,items);
  if(!row)return;
  let piece,closed=false,timer,handle;
  function attempt(n){
-  if(row.sku==='N029'){
+  if(row.owned){
+   handle={asset:(n?import('./owned-neck.js?retry='+Date.now()):import('./owned-neck.js')).then(({neckPiece})=>{
+    if(!closed)return neckPiece(T,row)
+   }),release(){}}
+  }else if(row.sku==='N029'){
    let cache;
    handle={asset:(n?import('./lanyard.js?retry='+Date.now()):import('./lanyard.js')).then(({ferryPass})=>{
     if(!closed)return (cache=ferryPass(T)).source
    }),release(){cache?.release()}}
   }else handle=acquireJewelry(row.file);
-  handle.asset.then(src=>{
-   if(!closed)piece=attach(T,man,f,row,src)
+  return handle.asset.then(src=>{
+   if(!closed){
+    try{piece=attach(T,man,f,row,src)}
+    finally{if(row.owned){src.geometry.dispose();if(!piece)src.material.dispose()}}
+   }else if(src?.design){src.geometry.dispose();src.material.dispose()}
   }).catch(e=>{
    if(closed)return;
    console.warn('[Boardwalk] Retrying neckwear',row.sku,e);
@@ -361,6 +451,6 @@ export function neckwear(T,man,f,profile,wear,items){
    timer=setTimeout(()=>attempt(n+1),Math.min(20000,750*2**n))
   })
  }
- attempt(0);
- return {update(){piece?.update()},dispose(){closed=true;clearTimeout(timer);piece?.dispose();handle?.release()}}
+ const ready=attempt(0);
+ return {ready:row.owned||row.pin?ready:null,update(step){piece?.update(step)},dispose(){closed=true;clearTimeout(timer);piece?.dispose();handle?.release()}}
 }

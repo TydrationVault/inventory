@@ -1,3 +1,4 @@
+import {cargoStyle} from './owned-packs.js';
 import {rigidSocket} from './socket-fit.js';
 import {fitWebbing,buildState} from './builds.js';
 // At distance use the same catalogue cuts and colour channels. Less than
@@ -84,6 +85,7 @@ function waistWeb(T,web,man,female,spine){
  web.remove(mesh);web.add(strap)
 }
 export function fixedPack({THREE:T,body,man,bones,group},bag,key,clips){
+ bag=cargoStyle(bag);
  const female=body==='female',fit=female?.715:.786;
  const cut=man.children.find(n=>n.userData.item34?.department33==='wswim')?.userData.item34.shape36;
  const band=cut==='bikini';
@@ -102,7 +104,8 @@ export function fixedPack({THREE:T,body,man,bones,group},bag,key,clips){
  place();group.add(origin);
  const cargo=new T.Group();origin.add(cargo);
  const sockets={cargo};
- const [w,h,d]=packSize35(bag?.cut||'canvas');
+ let pulse;
+ const [w,h,d]=bag?.cargoSize||packSize35(bag?.cut||'canvas');
  cargo.scale.setScalar(fit);
  cargo.position.set(0,female?1.106:1.22,(female?-.145:-.174)-d*.5*fit);
  if(cut){
@@ -112,9 +115,11 @@ export function fixedPack({THREE:T,body,man,bones,group},bag,key,clips){
  if(bag){
   const b=distantLoom(),dye=palette(bag.sku,bag.color);
   const shape={w,h,d,y:0,z:0,f:-1};
-  baggage35(b,bag,dye,shape);
-  const hook=hook36(b,bag,shape);
-  cargo.add(distantItem(b,bag));
+  const detail=bag.craft?.(b,bag,dye,shape,true);
+  if(!bag.craft)baggage35(b,bag,dye,shape);
+  const hook=detail?.clip||hook36(b,bag,shape);
+  const shell=distantItem(b,bag);cargo.add(shell);
+  pulse=detail?.bind?.(T,shell);
   if(key){
    const tag=distantLoom();
    tag36(tag,key,palette(key.sku,key.color),{...hook,X:0,Y:0,Z:0});
@@ -131,7 +136,7 @@ export function fixedPack({THREE:T,body,man,bones,group},bag,key,clips){
   clip.position.set(reach*s,female?1.018:1.094,-.055);
   clip.rotation.y=s*1.85;
   const sling=bag?.cut==='sling';
-  if(traced||sling&&s<0)continue;
+  if(traced||sling&&s!==(bag.slingSide||1))continue;
   const t=sling?-s:s;
   if(cut){
    const arc=swimPath(female,cut,sling,s);
@@ -158,7 +163,8 @@ export function fixedPack({THREE:T,body,man,bones,group},bag,key,clips){
  const web=traced?traceWeb(T,man,group,female,bag,b,cargo,fit,index):b.show();origin.add(web);
  if(band)waistWeb(T,web,man,female,index);
  const refit=fitWebbing(man,web,cargo,clips,body);
- return {sockets,update({pack}){
+ return {sockets,update({pack,time=0,speed=0,action='idle'}){
+  if(pack)pulse?.(time,speed,action);
   refit?.();place();origin.visible=pack;
   origin.updateMatrixWorld(true)
  },dispose(){

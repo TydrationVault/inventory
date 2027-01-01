@@ -15,7 +15,7 @@ import {leisureCraft} from './patrol515.js?v=2612271115';
 import {surfVisitors} from './visitor-surf.js';
 import {overheard,actorVoice} from './conversation64.js';
 export {overheard};
-import {transport} from './traffic5165.js?v=2612271115';
+import {transport,publicPedestrian131} from './traffic5165.js?v=2612271115';
 import {batch} from './tackle.js?v=2612271115';
 import * as words from './people517.js?v=2612271115';
 
@@ -286,11 +286,13 @@ function party(scene,signal,contact,speech,crowd,social,stop,startBooth,members)
   const [targetX,targetZ]=local(booth,booth.id==='rings'?(turn%3-1)*.64:0,booth.id==='rings'?-.92:-1.55);
   const targetY=pierY+(booth.id==='hoops'?1.81:booth.id==='rings'?1.26:1.61);
   for(const [i,g] of people.entries()){
-   // Somebody who stops to wave or cheer simply arrives that much later.
+   // Let a wave finish, then ease back into the group's shared progress.
+   // Reactions seen by only one player must not delay the rest of a tour.
    const busy=i===shooter&&playing,r=!busy&&g.react&&t>=g.react.start?g.react:null;
    g.busy25=busy||state==='board'||state==='arrive';
    if(g.react&&t>=g.react.end)g.react=null;
    if(r&&state!=='play'&&state!=='wait'&&state!=='board')g.lag=Math.min(12,g.lag+dt);
+   else if(g.lag>0)g.lag=Math.max(0,g.lag-.37*dt);
    const queue=1.72+i*.995,off=i*.76,arrival=age-off-g.lag;
    const root=g.root,len=g.route.length;
    if(state==='arrive'||state==='out'&&age<off||state==='board'&&age>queue/pace){
@@ -538,13 +540,17 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
  for(const g of crowd){g.src=new T.Vector3();g.dest=new T.Vector3()}
  const advance=(time,dt,cam,me,others,quiet,self)=>{
   const room=roomTime518(),locals=[me];
-  if(others)for(const a of others.values())if(a.pivot?.visible!==false&&a.pivot?.position)locals.push(a.pivot.position);
+  if(others)for(const a of others.values()){
+   const p=publicPedestrian131(a);if(p)locals.push(p)
+  }
   self?.nudge25?.attach(walkers);
   speech.start(time,quiet,cam,self?!!self.busy||!!self.nudge25?.reacting:quiet,me,self?.dog);
   drive(dt,me,others,time);
   social.tick(time,dt,cam,me,quiet,self);
   let resume=lastRoom!=null&&(room-lastRoom>2||room<lastRoom-.5);
-  remainder+=dt;
+  // A new client has no earlier sample to interpolate. Never invent
+  // several steps before its join time based on the first render's dt.
+  remainder=lastTick==null||resume?delta:remainder+dt;
   if(remainder>=delta-1e-8)for(const g of crowd)if(g.placed){
    g.root.position.copy(g.dest);g.root.rotation.y=g.ry
   }

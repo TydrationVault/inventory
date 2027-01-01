@@ -405,7 +405,6 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
  const target=new T.Vector3(),point=new T.Vector3(),normal=new T.Vector3(),rotation=cam.quaternion.clone(),look=cam.matrix.clone(),up=new T.Vector3(0,1,0);
  function camera(dt){
   const goal=focused&&allowed()?1:0;
-  const desk=window.innerWidth>=900;
   side+=(menu&&goal?1-side:-side)*(reducing.matches?1:1-Math.exp(-dt*11));
   blend=reducing.matches?goal:blend+(goal-blend)*(1-Math.exp(-dt*10));
   main.model.title.scale.setScalar(1);
@@ -431,6 +430,8 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
    }
    return false
   }
+  // Only read viewport dimensions when the stage owns the camera.
+  const screenWidth=window.innerWidth,desk=screenWidth>=900;
   const pair=!!own?.event;
   const v=cam.aspect<.9;
   // Both the local avatar and bystanders stay in the foreground. In
@@ -447,7 +448,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed,onFault}){
   if(side>.001){
    // Off-axis framing keeps the menu clear of the sign, without
    // changing which way the avatar or prize faces.
-   const x=desk?Math.min(.445,490/window.innerWidth)*side:0;
+   const x=desk?Math.min(.445,490/screenWidth)*side:0;
    const y=desk?0:Math.min(.53,350/window.innerHeight)*side;
    cam.setViewOffset(cam.aspect,1,x*cam.aspect*.5,y*.5,cam.aspect,1);
    offset=true

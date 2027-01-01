@@ -129,7 +129,7 @@ export function visitors16(scene,signal,speech,requestVault){
     m.x=center.x+cos(a)*g.side64-sin(a)*g.trail64;
     m.z=center.z-sin(a)*g.side64-cos(a)*g.trail64;
     if(!valid(m.x,m.z)){m.x=center.x;m.z=center.z}
-    m.yaw=center.yaw;m.browse=center.browse
+    m.yaw=center.yaw;m.browse=center.browse;m.travelYaw=center.travelYaw
    }else motionAt(route,room,m,g.a,g.b);
    // If somebody is watching from our mark, use a free place beside
    // them. Keep the chosen side for this visit when the onlooker leaves.
@@ -145,11 +145,39 @@ export function visitors16(scene,signal,speech,requestVault){
    if(resume&&!g.nudge25&&!g.punchWindup&&!g.punchReturn667)g.placed=false;
    const was=g.placed;
    g.previous.copy(g.position);g.before=g.heading;
-   const speed=stepVisitor(g,m.x,m.z,m.yaw,dt,traffic,locals,route.pace+.36);
+   // Two clients can approach a waiting player from different sides
+   // if they react only once the bodies touch. Anticipate the pass
+   // from the scheduled path, including the very first sample.
+   let X=m.x,Z=m.z,offset=0;
+   if(Number.isFinite(m.travelYaw))for(const p of locals){
+    if(!p||Math.abs(p.x-m.x)>2.7||Math.abs(p.z-m.z)>2.7)continue;
+    const floor=valid(m.x,m.z);
+    if(!floor||Math.abs(p.y-floor[0])>1.15)continue;
+    const u=sin(m.travelYaw),v=cos(m.travelYaw);
+    const dx=m.x-p.x,dz=m.z-p.z;
+    const lateral=dx*v-dz*u;
+    const radius=.35*(1.18+g.s)+.24;
+    if(Math.abs(lateral)>=radius)continue;
+    const away=1-((dx*u+dz*v)/2.45)**2;
+    if(away<=0)continue;
+    const shift=((lateral<-.015?-radius:radius)-lateral)*away*away;
+    // Take the strongest single displacement. Packet order must not
+    // create a cumulative drift through a group or across a barrier.
+    if(Math.abs(shift)<Math.abs(offset)||Math.abs(shift)===Math.abs(offset)&&shift<=offset)continue;
+    const x=m.x+v*shift,z=m.z-u*shift;
+    const safe=valid(x,z);
+    if(!safe||Math.abs(safe[0]-floor[0])>=.18)continue;
+    const mid=valid((x+m.x)*.5,(z+m.z)*.5);
+    if(mid&&Math.abs(mid[0]-floor[0])<.18){X=x;Z=z;offset=shift}
+   }
+   // Recover a delayed crossing by briefly jogging after clearing it.
+   const gap2=(X-g.position.x)**2+(Z-g.position.z)**2;
+   const catchup=was&&gap2>.81?Math.min(.85,(gap2-.81)*.53):0;
+   const speed=stepVisitor(g,X,Z,m.yaw,dt,traffic,locals,route.pace+.36+catchup);
    if(!g.placed)continue;
    g.position.copy(root.position);
    if(!was){g.previous.copy(g.position);g.before=g.heading}
-   const run=(g.recover130||g.punchReturn667&&!g.punchReturn667.swim)?Math.max(0,Math.min(1,(speed-1.82)/2.2)):0;
+   const run=(catchup||g.recover130||g.punchReturn667&&!g.punchReturn667.swim)?Math.max(0,Math.min(1,(speed-1.82)/2.2)):0;
    g.stride+=speed*dt*2*pi/((1.54+(sprintStride671-1.54)*run)*Math.max(.73,g.s));
    const stopped=speed<.08&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<.17;
    g.activity+=((stopped?m.browse:0)-g.activity)*(1-Math.exp(-9*dt));

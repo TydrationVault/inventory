@@ -70,7 +70,7 @@ function waistNormals(g){
   n[i]=nx*m;n[i+1]=ny*m;n[i+2]=nz*m
  }
 }
-function bodyCut(base,feet,female,shod,city){
+function bodyCut(base,feet,female,shod,city,wrap){
  // Preserve vertex IDs for accessories, other layers and animated contact.
  const attrs=['position'];if(female)attrs.push('normal');if(!shod)attrs.push('skinIndex','skinWeight');
  const mask=garmentBase(base,attrs),a=mask.attributes.position,faces=base.index.array,keep=[];
@@ -108,6 +108,22 @@ function bodyCut(base,feet,female,shod,city){
     a.setXYZ(i,x+(f.ankle.x+f.forward.x*heel-x)*k,y+(eye-y)*k,z+(f.ankle.z+f.forward.z*heel-z)*k);
     if(k>.32){role.setXYZW(i,f.foot,0,0,0);w.setXYZW(i,1,0,0,0)}
    }
+  }
+ }
+ // The starter outfits include a fixed pair of trousers. Their centre
+ // front can cross the navy waistband on the two printed skirts. Tuck
+ // that section of the old fly under the belt, leaving the blazer free.
+ if(wrap)for(let i=0;i<a.count;i++){
+  const x=Math.abs(a.getX(i)),y=a.getY(i),z=a.getZ(i);
+  if(y<.78||y>.981||x>.24)continue;
+  if(female){
+   if(z<.01||x>.105)continue;
+   const centre=1-smooth(x,.062,.105),turn=1-smooth(y,.918,.980);
+   a.setZ(i,z-(z+.02)*.38*centre*turn)
+  }else{
+   const turn=(1-smooth(y,.899,.954))*(1-smooth(x,.202,.238));
+   a.setX(i,a.getX(i)*(1-.29*turn));
+   a.setZ(i,z-(z+.032)*.36*turn)
   }
  }
  if(female)waistNormals(mask);
@@ -368,7 +384,7 @@ function shortPanels(p,uv,sku){
 // on the inseam. Preserve the fitted vertex order used by the distant LOD.
 function panels745(A,long,print,sku,female){
  const p=A.pos,n=p.length/3,arc=new Float32Array(n),uv=print?A.uv.slice():A.uv;
- const rows=long?46:28,span=new Float32Array(n);
+ const rows=A.sport108?27:long?46:28,span=new Float32Array(n);
  let fitted;
  // Keep the shared Classic print and the shop preview untouched.
  if(n<2*rows*32){
@@ -448,7 +464,7 @@ function panels745(A,long,print,sku,female){
 function garment(A,man,feet,female,item){
  if(A.swim)return A.swim.briefs(T,A,man,feet,female,panels745(A,false,false,item.sku,female));
  const high=item.shape36==='cutoffs'||item.shape36==='linen'||item.shape36==='romper',scallop=item.shape36==='scallop';
- const long=item.cut,{uv,arc,span,fitted}=panels745(A,long,item.source==='vault'||item.sku==='laserline-joggers',item.sku,female);
+ const long=item.cut,{uv,arc,span,fitted}=panels745(A,long,(!item.owned108&&item.source==='vault')||item.sku==='laserline-joggers',item.sku,female);
  const n=A.pos.length/3,shade=new Float32Array(n),p=new Float32Array(n*3),ids=new Uint16Array(n*4),w=new Float32Array(n*4);
  const hips=man.skeleton.bones.findIndex(b=>b.name==='Hips');
  for(let i=0;i<n;i++){
@@ -517,7 +533,9 @@ function garment(A,man,feet,female,item){
  }
  const g=new T.BufferGeometry();
  for(const [name,a,k] of [['position',p,3],['cut703',A.pos,3],['shade706',shade,1],['uv',uv,2],['arc745',arc,1],['skinIndex',ids,4],['skinWeight',w,4],['dye34',A.dye34||new Uint8Array(n),1]])g.setAttribute(name,new T.BufferAttribute(a,k));
- g.setIndex(new T.BufferAttribute(A.idx,1));g.computeVertexNormals();
+ g.setIndex(new T.BufferAttribute(A.idx,1));
+ if(A.owned108)A.owned108.finish(g,A,item,female,feet);
+ g.computeVertexNormals();
  if(female)waistNormals(g);
  return g
 }
@@ -526,10 +544,10 @@ function garment(A,man,feet,female,item){
 // opposite leg. Collapse only in the source grids, keeping all openings,
 // channel boundaries, thickness around the pockets and both ankle facings.
 const coastLayouts=new Map();
-function distantPockets(g,item){
+function distantPockets(g,item,cut){
  const {position}=g.attributes,source=g.index.array;
  const work=item.shape36==='knee',short=!item.cut,loops=!!tier34(item);
- const key=[position.count,source.length,short,work,loops].join('/');
+ const key=[position.count,source.length,short,work,loops].join('/')+(cut?.owned108?'/'+item.sku:'');
  let layout=coastLayouts.get(key);
  if(!layout){
   const redirect=new Uint16Array(position.count);
@@ -554,6 +572,10 @@ function distantPockets(g,item){
   }
   const stud=()=>grid(8,10,[0,1,3,7],[0,2,4,6,8]);
   for(let side=0;side<2;side++){
+   if(cut?.sport108){
+    // Preserve both copies of the entire front and rear rise seam.
+    grid(27,32,[0,3,6,7,8,9,10,11,12,13,14,17,18,20,22,24,25,26],[0,1,2,3,4,5,6,8,10,12,14,16,18,20,22,24,26,27,28,29,30,31]);continue
+   }
    if(item.swim){grid(28,32,[0,1,4,7,8,10,12,14,17,19,21,22,24,25,27],Array.from({length:32},(_,k)=>k));continue}
    const rows=short?[0,3,6,7,8,10,12,14,16,18,20,22,24,25,27]:
     [0,3,6,7,8,10,12,15,18,21,24,26,29,31,33,35,37,39,41,43,44,45];
@@ -580,7 +602,7 @@ function distantPockets(g,item){
    if(work||short)stud()
   }
   // Retain both turns of the short waistband and the inner edge.
-  if(item.swim&&position.count===1876)while(start<position.count){redirect[start]=start;start++}
+  if(cut?.owned108||item.swim&&position.count===1876)while(start<position.count){redirect[start]=start;start++}
   // If the authored pattern changes, keep the complete mesh.
   if(start!==position.count)return;
   const remap=new Int32Array(start).fill(-1),from=[],ids=[];
@@ -636,13 +658,14 @@ function sharedFit(man,source,female,shod,data,tailor,item,A,boot){
 
  const tex=new T.Texture(A.img);tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
  const high=item.cityBottom&&['cutoffs','linen','romper'].includes(item.shape36);
- const savedFit={mask:bodyCut(source,feet,female,shod,item.cityBottom),legs:lower(data,feet,female,shod,high?null:item.shape36),cloth:A.maxi?A.maxi.skirt(A,man,female,!!tailor):garment(A,man,feet,female,item),tex,users:1};
+ const savedFit={mask:bodyCut(source,feet,female,shod,item.cityBottom,item.owned108==='miniskirt'||item.owned108==='skirt'),legs:lower(data,feet,female,shod,high?null:item.shape36),cloth:A.maxi?A.maxi.skirt(A,man,female,!!tailor):garment(A,man,feet,female,item),tex,users:1};
  if(A.panel){
   A.mini.taperShorts(savedFit.cloth,female,savedFit.legs);
   savedFit.pleats=A.mini.boxPleat(A.panel,man,feet,female,!!tailor)
  }
  tailor?.(savedFit.legs,female?'female':'male','Calves703');
- if(item.cut||A.maxi&&item.shape36==='maxi'){
+ if(A.capris108)A.owned108.capris(savedFit.legs,feet);
+ else if(item.cut||A.maxi&&item.shape36==='maxi'){
   // Retain the actual ankle inside the turned cuff, clipping only calf
   // triangles that would otherwise be hidden inside the trouser leg.
   const g=savedFit.legs,attr=g.attributes.position,I=g.index.array,near=[];
@@ -664,7 +687,8 @@ function sharedFit(man,source,female,shod,data,tailor,item,A,boot){
   }
  }
  if(high||A.swim)sew(savedFit.cloth,savedFit.legs,female,A.swim);
- if(tailor&&item.cityBottom&&['cutoffs','linen','romper','hybrid','wide','knee','chino','bikini','onepiece'].includes(item.shape36))distantPockets(savedFit.cloth,item);
+ if(tailor&&A.owned108)distantPockets(savedFit.cloth,item,A);
+ else if(tailor&&item.cityBottom&&['cutoffs','linen','romper','hybrid','wide','knee','chino','bikini','onepiece'].includes(item.shape36))distantPockets(savedFit.cloth,item);
  else if(!A.maxi)tailor?.(savedFit.cloth,female?'female':'male',item.cut==='sweats'?'joggers':item.cut||'cvtide');
  savedFit.forget=()=>group.delete(key);group.set(key,savedFit);return savedFit
 }
@@ -1014,10 +1038,14 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
  const row=entry[item.sku],shape=row?.shape36,swim=shape==='bikini'||shape==='onepiece';
  const city=row?.cloth36&&row.shop==='city'&&(row.slot==='bottom'||swim||shape==='romper')&&!row.retired36;
  if(city)item={...row,cityBottom:true,swim,cut:row.parts36.bottom==='shorts'?undefined:row.parts36.bottom,color:/^#[a-f0-9]{6}$/i.test(item.color)?item.color:row.color};
- else if(item.cut&&item.cut!=='jeans'&&item.cut!=='chinos'&&item.cut!=='baggy'&&item.sku!=='laserline-joggers')item={...item,cut:undefined};
+ else if(!item.owned108&&item.cut&&item.cut!=='jeans'&&item.cut!=='chinos'&&item.cut!=='baggy'&&item.sku!=='laserline-joggers')item={...item,cut:undefined};
  const set=shape==='maxi'||shape==='tiered'||shape==='cover'?await import('./dresses.js'):null;
  let A;
- if(swim)A={...catalogCut35('bottom','shorts',row),swim:await import('./swim.js')};
+ if(item.owned108){
+  const pattern=await import('./owned-bottoms.js');
+  signal?.throwIfAborted?.();
+  A=await pattern.make(item,signal,far)
+ }else if(swim)A={...catalogCut35('bottom','shorts',row),swim:await import('./swim.js')};
  else if(city)A=catalogCut35('bottom',row.parts36.bottom,row);
  else if(set){
   item=set.part(item,'bottom');
@@ -1069,6 +1097,7 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
   const shorts=fit(set?item.sku+'/skirt':item.sku,shared.cloth,mat);shorts.userData.shorts728=true;
   shorts.userData.item34=tag;shorts.userData.sku=tag.sku;
   if(shared.pleats)A.mini.attach(fit,item,shared.pleats,far,shorts);
+  A.owned108?.detail(shorts,item,far);
   if(A.maxi)set.shadows(shorts);else if(city)finish34(mat,far||avatar?.light70?{...tag,noSparks34:true}:tag,'fabric',shorts);
   if(city)points=shorts.children.find(o=>o.userData.particles34);
   const lightBounds=points&&followLights(shorts,points,!!item.cut);
@@ -1131,7 +1160,7 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
    if(seat)seat.value=action==='sit'?1:Math.max(0,seat.value-dt/.155);
    if(!item.glow)return;
    const weight=Math.min(1,speed/5.3125),u=mat.uniforms.glow516.value;
-   u[0]=item.glow;u[1]=calm?0:time+Number(item.sku.slice(1))*.041;
+   u[0]=item.glow;u[1]=calm?0:time+(item.owned108&&item.code516||Number(item.sku.slice(1)))*.041;
    u[2]=calm?0:weight*.62;u[3]=calm?0:action?.startsWith('jump')?1:weight*.4
   }
   return {dispose,layers:objects,setSkin,update:(!item.cut||item.glow||lightBounds)?update:null}

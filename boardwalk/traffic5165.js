@@ -245,6 +245,12 @@ function timetable(car,now){
  car.cycle=loop;car.dock=atStop;
  return travel*v-end
 }
+// Visibility is also used for frustum culling. A pedestrian behind the
+// camera still occupies the same public ground on every client.
+export function publicPedestrian131(actor){
+ if(actor.removed||actor.touring||actor.view||actor.model===null)return;
+ return actor.position||actor.pivot?.position
+}
 export function transport(scene,contact,parties){
  const cars=[
   [1,0,7.4,'Sport',0xc64431],[1,8,8.12,'Wagon',0x3d647a],
@@ -273,6 +279,16 @@ export function transport(scene,contact,parties){
   // Let an open road track elapsed room time regardless of render rate.
   const elapsed=jump?dt:Math.max(0,now-last);
   last=now;
+  // Short hitches used to discard elapsed time only near a pedestrian or
+  // a queue, leaving one client several metres behind. Advance in bounded
+  // increments, checking gaps at each, including while a shuttle pulls in.
+  const steps=jump||street.ride.carrier?1:Math.max(1,Math.min(24,Math.ceil(elapsed*30-.0001)));
+  for(let i=1;i<=steps;i++){
+   const sub=elapsed/steps;
+   advanceTraffic(now-(steps-i)*sub,street.ride.carrier?dt:sub,sub,jump,me,others)
+  }
+ };
+ function advanceTraffic(now,dt,elapsed,jump,me,others){
   for(const car of cars){
    const {model,group,dir,lane,party,cruise}=car;
    const p=group.position,prior=car.cycle,old=p.x*dir;
@@ -299,7 +315,7 @@ export function transport(scene,contact,parties){
     else if(d>=-model.length-.44&&Math.abs(q.z-p.z)<model.width+.56)gap=0
    };
    if(street.ride.carrier!==car&&!street.ride.exiting)pedestrian(me);
-   if(others)for(const actor of others.values())pedestrian(actor.pivot?.position);
+   if(others)for(const actor of others.values())pedestrian(publicPedestrian131(actor));
    for(const next of cars)if(next!==car&&!next.off&&next.dir===dir){
     const d=(next.group.position.x-p.x)*dir;
     if(d>0)gap=Math.min(gap,d-6.57)

@@ -1,3 +1,4 @@
+import {archivePair,hardwareFit,bootParts} from './owned-shoes.js';
 import {rigidSocket} from './socket-fit.js';
 import {draft115,pair115} from '../last115.js';
 import {cityLast} from './open-footwear.js';
@@ -243,13 +244,14 @@ function dress746(g,female,slip=false,runner=false){
  return dst
 }
 
-function applyInk(g,row,far){
+function applyInk(g,row,far,female){
  const pos=g.attributes.position.array,n=pos.length/3,uv=g.attributes.uv.array,tags=g.attributes.dye34.array;
- const atlas=shoeInk({pos:[],nrm:[],uv:[],idx:[],skin:true},row.name,!far);
+ const atlas=archivePair(row,far,female)||shoeInk({pos:[],nrm:[],uv:[],idx:[],skin:true},row.name,!far);
+ if(row.edition){hardwareFit(atlas,row,female);bootParts(atlas,row,female,far)}
  const high=row.cut==='hightops',plank=row.sku==='P130';
  const paint=atlas.img.getContext('2d'),s=atlas.img.width/256;
  // Solid hardware swatches for laces and eyelets, off the printed panel.
- const trim=plank?['#061f51','#18f7cf','#b8fefa','#1a76af']:high?['#121331','#2ff7e3','#ff3e97','#273371']:['#301240','#54eaff','#d5faff','#7424b2'];
+ const trim=row.trim|| (plank?['#061f51','#18f7cf','#b8fefa','#1a76af']:high?['#121331','#2ff7e3','#ff3e97','#273371']:['#301240','#54eaff','#d5faff','#7424b2']);
  paint.save();paint.resetTransform();
  for(let j=0;j<4;j++){paint.fillStyle=trim[j];paint.fillRect((160+22*j)*s,239*s,20*s,17*s)}
  paint.restore();
@@ -257,12 +259,29 @@ function applyInk(g,row,far){
   const x=Math.abs(pos[i*3])-.12-.04*pos[i*3+2],y=pos[i*3+1],z=pos[i*3+2];
   let u=(z+.10)*816,v=228-y*(high?1040:1375);
   if(y<.022)v=226-y*1760;
+  if(row.sku==='P069'||row.sku==='N104'){
+   const holo=row.sku==='P069';
+   v=y<.005?225:y<.015?205:y<.022?186:y<(holo?.04:.044)?159:y<(holo?.063:.073)?130:90;
+   if(holo&&y>.106)v=49;
+   if(!holo&&y>.081)v=49
+  }
   if(tags[i]===1||tags[i]===2&&y>.033){
    u=170+22*(tags[i]===1?1:2);v=247
   }else if(Math.abs(x)<.023&&y>.036&&z>.042){
    u=170+22*3;v=247
   }
   uv[2*i]=T.MathUtils.clamp(u,1,254)/256;uv[2*i+1]=T.MathUtils.clamp(v,1,254)/256
+ }
+ if(row.sku==='N075'){
+  // Lift the sole onto the wheel trucks. Keep the padded ankle in contact.
+  for(let j=1;j<pos.length;j+=3)pos[j]+=.024-.012*T.MathUtils.smoothstep(pos[j],.065,.12)
+ }
+ if(row.sku==='P112'){
+  for(let j=0;j<pos.length;j+=3){
+   const z=pos[j+2],x=pos[j]-.12*Math.sign(pos[j]),k=T.MathUtils.smoothstep(z,.084,.19);
+   pos[j]-=.21*x*k;
+   pos[j+1]+=.008*k*k+.007*T.MathUtils.smoothstep(z,-.024,.016)*(1-T.MathUtils.smoothstep(z,.036,.097))
+  }
  }
  if(atlas.pos.length){
   const extra=atlas.pos.length/3;
@@ -432,7 +451,7 @@ function build(sku,female,far,row){
   // Use the exact untinted Classic court last and its own non-luminous
   // piping, laces, metal eyelets and rubber. Only the upper is dyed.
   const cut=formal||row.ink?row.cut:sku.slice(6);
-  fitShoes36(loom,x,{sku:'basic-'+cut,cut,price:0},[.91,.7,.52]);
+  fitShoes36(loom,x,{sku:'basic-'+cut,cut:row.edition==='cowboy'?'skate':cut,edition35:['P049','N033'].includes(sku)?'ink':'',price:0},[.91,.7,.52]);
   x.item34={sku,slot:'shoes',cut,name:formal||row.ink?row.name:cut==='skate'?'Skate slip-ons':cut==='runners'?'Running shoes':'Sneakers',price:0,color:'#ffffff'}
  }else fit17({parts:[x],skin:[.91,.7,.52]},plan17({city17:[{sku,color:entry[sku].color}]}));
  const {A,item34}=x;
@@ -441,19 +460,19 @@ function build(sku,female,far,row){
  const last=tailor(A,female,sku==='pineslip',starter);
  // Slips have a bound panel and gussets. Only the ink edition has
  // eyelets. Use the runner opening for the padded high-top collar.
- const slip=sku==='shoes/skate'||row.gilded||!starter&&item34.cut==='skate'&&item34.edition35!=='ink';
+ const slip=row.edition==='cowboy'||row.edition==='loafers'||sku==='shoes/skate'||row.gilded||!starter&&item34.cut==='skate'&&item34.edition35!=='ink';
  const g=far?last:dress746(last,female,slip,formal||row.ink||['runners','hightops'].includes(item34.cut));
  // A tiny lookup table of discrete dye swatches. Sampling its mips with
  // anisotropic filtering can return black on WebKit or bleed into other
  // swatches. Keep the full palette. The detail maps are independent.
- const tex=new T.Texture(formal?polish(g,row,female,far):row.ink?applyInk(g,row,far):A.img);tex.flipY=false;
+ const tex=new T.Texture(formal?polish(g,row,female,far):row.ink?applyInk(g,row,far,female):A.img);tex.flipY=false;
  if(row.ink)tex.anisotropy=4;
  else{tex.generateMipmaps=false;tex.minFilter=T.LinearFilter}
  tex.needsUpdate=true;
  const points=[[],[]];
  const {ids,weights,position}=g.attributes;
  for(let i=0;i<position.count;i++){
-  const side=+(position.getX(i)<0),toe=T.MathUtils.smoothstep(position.getZ(i),.049,.155);
+  const side=+(position.getX(i)<0),toe=row.sku==='N075'?0:T.MathUtils.smoothstep(position.getZ(i),.049,.155);
   ids.setY(i,2+side);weights.setX(i,1-toe);weights.setY(i,toe);
   if(position.getY(i)<.038)points[side].push({v:V().fromBufferAttribute(position,i),toe:weights.getY(i)})
  }
@@ -529,6 +548,23 @@ function instance(shared,row,quiet){
   mat.customProgramCacheKey=()=>'printed-sneakers'
  }
  mesh.userData.item34=item34;castOutfit(mesh,vs);
+ if(row.sku==='P069'||row.sku==='P050'){
+  const prior=mat.onBeforeCompile,holo=row.sku==='P069';
+  mat.customProgramCacheKey=()=>holo?'iridescent-highs':'tidal-gauge';
+  mat.onBeforeCompile=function(shader,r){
+   prior.call(this,shader,r);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+    ${holo?`float shift=.26+.23*sin(glow516.y*3.+rest34.z*16.+normalize(vNormal).z);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.brg,shift);
+    roughnessFactor*=.8;`:`if(rest34.y>.063&&rest34.y<.112&&rest34.z<.034){
+     float edge=.083+.009*sin(glow516.y*3.+rest34.x*34.);
+     float glass=1.-smoothstep(.0008,.003,abs(edge-rest34.y));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.88,.96),.79*glass);
+     roughnessFactor*=.57;
+    }`}
+    `)
+  }
+ }
  if(row.open)shared.finish(mat);
  else{finish34(mat,item34,'fabric',mesh);if(row.gilded||row.oxford)burnish(mat,row.gilded);else panels(mat)}
  return mesh

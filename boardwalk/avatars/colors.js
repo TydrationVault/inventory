@@ -291,8 +291,9 @@ export async function applyColors({THREE:T,man,group,body,far=false,signal,edit7
   const before=src.onBeforeCompile;
   mat.customProgramCacheKey=()=>key+'/pigment705/'+Number(female)+'/'+Number(extension)+(detail?'/details1':'')+(groom?'/groom737':'')+(portrait?'/temple111/'+Number(far)+'/'+Number(neutral):'');
   mat.onBeforeCompile=function(s,r){
-   before.call(this,s,r);
+   // Cuff and earring extensions need to know whether this shader actually has a skin tint.
    if(!neutral)Object.assign(s.uniforms,uniforms);
+   before.call(this,s,r);
    if(portrait){
     s.vertexShader='attribute vec3 groomRest737;varying vec3 temple111;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n temple111=groomRest737;');
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','vec3 natural111=normal;\n #include <normal_fragment_maps>\n float soften129=max(restored111,brush129*.43); if(soften129>0.)normal=normalize(mix(normal,natural111,soften129)); roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor*.89,.56,.77),brush129);')
