@@ -2,8 +2,8 @@
 // All joinery is built into the shore atlas. Repeated seats, wheels,
 // rails and lights share a single copy of each shaped surface.
 import {plank,timber,lathe,teak,edge,heart,brass,coal} from './tiki-joinery140.js';
-import {stalls,rails,lamps,rack,cart,board,baseZ} from './beach-park141.js';
-import {gardenLamp} from './volley-garden141.js';
+import {stalls,rack,cart,board,baseZ} from './beach-park141.js';
+
 const {cos,sin,PI,hypot}=Math,both=[-1,1],tau=PI*2;
 const zinc='metal:#b6c9ce',steel='metal:#6f8591',gun='metal:#374953',copper='metal:#d68a40',
  white='fabric:#fff3df',blue='fabric:#186fae',navy='paint:#113c5d',saffron='paint:#f7b638',
@@ -103,25 +103,6 @@ function referee(b){
  for(let i=0;i<5;i++)plank(b,0,1.689,-.088+.132*i,.799,.056,.121,i%2?teak:edge);
  strut(b,[-.421,2.363,.554],[.421,2.363,.554],.032,navy)
 }
-function pin(b){
- lathe(b,0,0,8,[[-.036,.084],[.095,.084,heart],[.122,.089,steel],[.137,.079,heart],[.68,.074,teak],
-  [.705,.078,edge],[.773,.078,rope],[.79,.074,edge],[.864,.073,teak],[.88,.08,copper],[.91,.065,copper],[.935,0,brass]])
-}
-function border(b){
- const seen=new Set(lamps.map(([x,z])=>[x,z].join(':')));
- for(const [x,z,X,Z,n] of rails){
-  const at=(u,y)=>[x+(X-x)*u/n,y,z+(Z-z)*u/n];
-  for(let i=0;i<=n;i++){
-   const u=i===n?X:x+(X-x)*i/n,v=i===n?Z:z+(Z-z)*i/n,key=[u,v].join(':');
-   if(!seen.has(key)){b.repeat('Perimeter • capped pilings',u,0,v,0,pin);seen.add(key)}
-   if(i<n)for(const h of [.39,.74]){
-    const p=t=>at(i+t,h-.488*t*(1-t));
-    for(let j=0;j<6;j++)strut(b,p(j/6),p((j+1)/6),.023,rope,5)
-   }
-  }
- }
- for(const [x,z] of lamps)b.repeat('Memorial • bronze promenade lamps',x,0,z,0,gardenLamp)
-}
 // Cosmetic insulated chest. Cast an uninterrupted rolled lip around
 // rounded corners instead of stacking sharp planes at the lid.
 function cooler(b){
@@ -210,5 +191,4 @@ export function makeGround(b){
   b.repeat('Insulated chest',2.6*s,0,11.61,PI,cooler);
   b.repeat('Cedar recycling',2.62*s,0,-10.31,0,bin)
  }
- border(b)
 }

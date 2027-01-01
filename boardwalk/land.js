@@ -1,3 +1,4 @@
+import {surface143,clear143,ceiling143,trim143} from './golf/terrain143.js';
 import {parkFloor} from './beach-park141.js';
 import {techFloor42,tech42} from './tech-layout42.js';
 import {garage} from './garage-layout.js';
@@ -108,6 +109,7 @@ export function surface(x,z,level=0){
   return [0,'sand'];
  if(z>=-1.4&&((Math.abs(x)<=edge&&z<=centerZ)||arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=ring**2)))return [rampHeight(z),'wood'];
  if(z>-.63&&z<60.15+coastRise689(x)&&Math.abs(x)>edge){
+  const course=surface143(x,z,level);if(course)return course;
   const bar=tikiFloor(x,z,level);
   if(bar!=null)return [bar,'wood'];
   if(x<0){const finish=parkFloor(x,z);if(finish)return [.027,finish]}
@@ -146,7 +148,7 @@ export function headroom(x,z,feet=0){
  const g=walkSurface(x,z,feet)||railSupport(x,z,feet);if(!g)return 0;
  if(x<Math.min(bermEdge,roofWest22))return Infinity;
  let h=z>=underpassStart&&z<60.15&&Math.abs(x)<=entranceWidth(z)+.24&&g[0]<.3?rampHeight(z)-.43:Infinity;
- h=Math.min(h,tikiCeiling(x,z,g[0]));
+ h=Math.min(h,tikiCeiling(x,z,g[0]),ceiling143(x,z,g[0]));
  for(const [l,r,t,b,y] of roofs)if(x>l-.32&&x<r+.32&&z>t-.32&&z<b+.32)h=Math.min(h,y-g[0]);
  return h
 }
@@ -196,7 +198,7 @@ function intersects(x,z,box,r){
 // Ground navigation and pets call valid with no height. Only a jumping
 // player or one already standing on the prop can move across a raised top.
 export function valid(x,z,feet=-Infinity,height=1.7,cycling=false){
- if(cycling&&z< -27.33)return null;
+ if(cycling&&z< -27.33||!clear143(x,z,feet,height))return null;
  const surfaceHere=walkSurface(x,z,feet);
  const y0=Math.max(feet,surfaceHere?.[0]??-Infinity);
  if(railBlocks(x,z,y0))return null;
@@ -444,7 +446,7 @@ export function fraction(a,b,pad=.13,under=false,follow131=false){
   }
   if(lo<=hi)best=lo;
  }
- return best
+ return Math.min(best,trim143(a,b,pad))
 }
 const axes=[['x',0],['z',2],['y',4]];
 

@@ -52,14 +52,7 @@ for(const s of [-1,1]){
   palms.push([u,v,s*1.7,k]);solid(u,v,.48,.51,4.5*k)
  }
  for(const [u,v] of [[1.95,plazaZ+4.56],[5.52,plazaZ-.12],[10.43,-13.05],[13.91,-5.18],[13.91,5.18],[9.09,13.71]]){
-  lamps.push([s*u,v]);solid(s*u,v,.195,.195,2.33)
- }
- // Background rail runs follow the edge of the playing area with
- // gates instead of an unbroken barrier across the approaches.
- for(const [x,z,X,Z,n] of [[3,13.71,9.09,13.71,3],[9.09,13.71,12.61,13.71,2],[12.61,13.71,13.91,12.41,1],[13.91,12.41,13.91,5.18,3],[13.91,5.18,13.91,-5.18,4]]){
-  const u=s*x,U=s*X,a=Math.atan2(z-Z,U-u);
-  rails.push([u,z,U,Z,n]);
-  parts((u+U)/2,(z+Z)/2,a,Math.hypot(U-u,Z-z),.14,.87)
+  lamps.push([s*u,v])
  }
  const flagX=4.83*s,flagZ=plazaZ-4.08;
  solid(flagX,flagZ,.165,.165,4.97);

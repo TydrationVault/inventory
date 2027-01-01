@@ -18,7 +18,6 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
    for(let i=0;i<8;i++){
     const z=i*4.72-16.7;
     if(i%3===0)palm(outer,j*21,z,.95);
-    else lantern(outer,j*21,z,1.73)
    }
    chunk();yield;
    for(let i=0;i<40;i++){if(i===20){chunk();yield}let z=i*.872-17.1;shrub(outer,j*(21.18+.24*sin(i)),0,z,.78+.58*random(),i%3===1)}
@@ -26,21 +25,16 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
    for(let i=0;i<33;i++)shrub(outer,j*(.26+i*.646),0,-17.64,.79+.59*random(),i%4===0);
    chunk();yield;
    for(let i=0;i<21;i++)shrub(outer,j*(4.14+i*.84),0,17.41,.88+.59*random(),i%3===0);
-   for(let i=0;i<7;i++){let x=3.75+j*0+i*3;
-    if(i===0||i===5)lantern(outer,x*j,17.34);
-   }
    for(let i=0;i<2;i++)palm(outer,(5.14+i*6)*j,-17.63,1.16);
-   for(let i=0;i<3;i++)shrub(outer,(2.7+.38*i)*j,0,16.31,1.36,true);chunk();yield
+   for(let i=0;i<3;i++)shrub(outer,3.28*j,0,13.55+.44*i,1.14,true);chunk();yield
   }
   for(let x of [-16,-9,-2,5,12,19]){
-   lantern(outer,x,-17.58,2.88);
+   beam(outer,cedar,[x,0,-17.58],[x,2.97,-17.58],.058,.052,10)
    let line=[];for(let j=0;j<=14&&x<18;j++){
     let v=j/14,y=2.92-.55*sin(Math.PI*v);line.push([x+7*v,y,-17.58]);
     if(j%2===1)contour(outer,bulb,x+7*v,y-.1,-17.58,[[0,0],[.052,.055],[.12,.027]],7)
    }if(line.length)sweep(outer,walnut,line,.013)
   }
-  for(let i=0;i<9;i++)lantern(outer,25.34,i*4.1-14.35,1.07);
-
   const seat=(x,z,angle=0)=>{
    const q=group(outer,x,.08,z,angle);
    for(let i=0;i<5;i++)panel(q,cedar,0,.445,-.221+.11*i,2.12,.055,.103);
@@ -62,11 +56,11 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
    bed(k*6.49,9.09,3.1,1.83,-.71*k);bed(k*6.01,14.4,1.56,.86,-.4*k);
    seat(k*8.89,14.84,-k*.64);seat(k*4.93,6.18,Math.PI-.39*k);
    bed(k*11.07,4.04,2.28,.79,-k*.22);
-   lantern(outer,k*4.03,11.37);lantern(outer,k*13.1,16.11);chunk();yield
+   chunk();yield
   }
   bed(0,5.44,2.38,1.14,0);seat(0,7.22,0);
   for(let [x,z,a] of [[-12.8,-3.44,.2],[-5,-3.1,.9],[4,-3.43,-.17],[13,-4.42,.41],[-10.94,-11.36,.31],[1.78,-11.12,.41],[11.5,-10.65,.51],[-6.42,2.9,-.32],[6.83,3.36,.19]]){
-   bed(x,z,1.55,.76,a);lantern(outer,x+1.32,z+.41)
+   bed(x,z,1.55,.76,a)
   }
   for(let j=0;j<3;j++)panel(outer,tile('wood'),0,.042,18+j*.38,3.12,.096,.37)
   chunk();yield;clubhouse(outer,tile('wood'));bake(outer)
@@ -87,7 +81,6 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
    const x=h.run*(s===1?.22:.68),z=h.line(x)+s*(h.width(x)+.49);
    for(let j=0;j<4;j++)shrub(k,x+(j-1.5)*.373,-.021,z+s*(.015+.236*sin(j)),.568+.49*random(),j===1);
    rock(k,x,-.003,z,.34,h.id);
-   if(s===1&&h.id%2===0)lantern(k,x,-.34+z,.77)
   }
   bake(k)
  }

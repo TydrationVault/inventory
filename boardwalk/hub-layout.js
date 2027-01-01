@@ -1,4 +1,4 @@
-import {canopies} from './beach-park141.js';
+import {canopies,lamps as courtFlames,onBeach} from './beach-park141.js';
 import {raceBoard} from './rush-marquee26.js';
 import {courtStraights,courtBends,courtMask,courtWalk,courtLights} from './court-walk6810.js';
 import {lookout689 as post689} from './rescue-layout689.js';
@@ -102,7 +102,11 @@ export const pathLamps=[
  [34.14,5.25],[37.86,12.7],[23.86,25.4],[40.94,25.4],
  ...[49,56.5,64,71.5,79,86.5,94].map((x,i)=>[x,30.2+(i%2?-1:1)*(x<91.5?1.86:2.26)]),
  [51,19.42],[56.75,15.7],[62.06,15.6],
- ...courtLights
+ ...courtLights,
+ ...courtFlames.map(([x,z])=>onBeach(x,z).slice(0,2)),
+ // Torch sites are in planted areas or at the outside of the apron.
+ ...[-1,1].flatMap(s=>[[7.82*s,9.09],[11.96*s,4.04],[5.3*s,14.4],[20.87*s,-5.9],[20.87*s,5.82],[20.87*s,15.32],[5.3*s,-17.51],[16.3*s,-17.51]]).map(([u,v])=>[v-78,32-u]),
+ ...[[-12.8,-3.44],[-5,-3.1],[4,-3.43],[13,-4.42],[-10.94,-11.36],[1.78,-11.12],[11.5,-10.65],[-6.42,2.9],[6.83,3.36],[1.13,5.44]].map(([u,v])=>[v-78,32-u])
 ];
 for(const [x,z] of pathLamps)hubBoxes.push([x-.085,x+.085,z-.085,z+.085,0,1.892]);
 const point=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z+v*Math.cos(a)-u*Math.sin(a)];

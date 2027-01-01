@@ -1,75 +1,45 @@
 import {T,group,V,PI} from './craft.js'
-import {greens} from './holes.js'
 import {view} from './round.js'
-import {newActor,putter,handover} from './golfer.js'
-import {route,tee,open} from './trail.js'
+import {newActor,putter,handover,grip} from './golfer.js'
+import {teePlates} from './start143.js'
 export async function walkway(d,onProgress,look={}){
- const {scene,cam,park,renderer}=d
- onProgress('Meeting the attendant…')
- const [clerk,walker,player]=await Promise.all([newActor({island70:{body:'female',hair:1}}),newActor(look),newActor(look)])
- const base=park.root,golfer=view(base,player)
- const clerkPos=clerk.group,figure=walker.group,club=putter(base)
- base.add(figure,clerkPos)
- clerkPos.position.set(.213,.108,14.87)
- const keys=new Set(),abort=new AbortController(),options={signal:abort.signal}
- const on=(e,f)=>window.addEventListener(e,f,options)
- on('keydown',e=>{if(!e.target?.closest?.('input,textarea,[contenteditable=true]'))keys.add(e.code)});on('keyup',e=>keys.delete(e.code));on('blur',()=>keys.clear())
- let goal=[],freeze=false,held=false,won=false,camPos,aim,zoom,mode,drag,move=[0,0],guide=null
- const pos=()=>[figure.position.x,figure.position.z]
- const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
- function set(x=0,z=19.5){figure.position.set(x,.097,z);figure.rotation.y=PI}
- set()
- function show(yes){figure.visible=!yes;golfer.show(yes);club.visible=!yes&&held}
- function deck(eye,to,fov=47){camPos=eye;aim=to;zoom=fov}
- const canvas=renderer.domElement
- canvas.addEventListener('pointerdown',e=>{
-  if(freeze||!held)return;drag=[e.clientX,e.clientY,e.pointerId];canvas.setPointerCapture(e.pointerId)
- },options)
- canvas.addEventListener('pointermove',e=>{
-  if(drag&&e.pointerId===drag[2])move=[(e.clientX-drag[0])/48,(e.clientY-drag[1])/48]
- },options)
- for(let k of ['lostpointercapture','pointercancel','pointerup'])canvas.addEventListener(k,e=>{drag=null;move=[0,0]},options)
- function idle(dt,pad){
-  mode='walking';show(false)
-  let [x,z]=pos(),dx=0,dz=0,speed=0
-  if(!freeze){
-   dx=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))+move[0]+(pad?.axes[0]||0)
-   dz=Number(keys.has('KeyS'))-Number(keys.has('KeyW'))+move[1]+(pad?.axes[1]||0)
-   if(Math.hypot(dx,dz)<.14)dx=dz=0;else goal=[]
-   const auto=goal.length>0
-   if(auto){dx=goal[0][0]-x;dz=goal[0][1]-z}
-   const len=Math.hypot(dx,dz),step=Math.min(dt*3.15,auto?len:Infinity)
-   if(len>.002){
-    const angle=Math.atan2(dx,dz);figure.rotation.y+=wrap(angle-figure.rotation.y)*Math.min(1,dt*12)
-    let nx=x+step*dx/len,nz=z+step*dz/len
-    if(auto||open(nx,z))x=nx
-    if(auto||open(x,nz))z=nz
-    speed=step/Math.max(dt,.001)
-    if(auto&&step>=len-.002)goal.shift()
-   }else if(auto)goal.shift()
-  }
-  if(won)figure.rotation.y=0
-  figure.position.set(x,z>=18.8?.11:.085,z);walker.update(dt,speed*dt,speed,null);clerk.update(dt,0,0,null)
-  if(held){
-   const hand=walker.bones.RightHand
-   if(hand){
-    const spot=base.worldToLocal(hand.getWorldPosition(V()))
-    club.position.copy(spot).add(V(0,-.79,.21))
-    club.rotation.set(0,0,0)
-   }
-  }
-  let behind=cam.aspect<.81?5.34:3.96
-  let eye=[x,3.5,z+behind]
-  if(Math.abs(x)<3.45&&z<=12.8&&z+behind>=11.73)eye=[x,6.4,z+1.6]
-  deck(eye,[x,.84,z-.92],cam.aspect<.81?61:52)
+ const {scene,cam,park,renderer,signal,player}=d
+ const base=park.root,highlight=teePlates(base)
+ const clerk=await newActor({island70:{body:'female',hair:1}},signal)
+ const clerkPos=clerk.group,club=putter(base)
+ base.add(clerkPos);clerkPos.position.set(.213,.093,14.87)
+ const actor=await newActor(look,signal).catch(e=>{clerk.dispose();throw e})
+ const golfer=view(base,actor)
+ let held=false
+ function rest(){golfer.show(false);club.visible=false;visible(false)}
+ function display(dt){
+  rest()
+  const model=player.model
+  if(!held||!model?.bones?.RightHand||!player.pivot.visible||!model.group.visible)return
+  const size=model.height/1.8,Q=model.group.getWorldQuaternion(new T.Quaternion())
+  const arm=model.bones.RightHand,air=player.air?.flying
+  const side=Math.sign(model.group.worldToLocal(arm.getWorldPosition(V())).x)||-1
+  const pace=Math.min(1,player.speed/4.5),lift=air?.16:0
+  const point=model.group.worldToLocal(arm.getWorldPosition(V()))
+  point.x=side*Math.max(.335,Math.min(.43,Math.abs(point.x)))
+  point.y=Math.max(.74,Math.min(.96,point.y-.07))+lift
+  point.z=Math.max(-.19,Math.min(.25,point.z))*.57
+  const target=model.group.localToWorld(point)
+  const axis=V(-side*.14,.48-.2*pace,1).normalize().applyQuaternion(Q)
+  const direction=V(0,-.89,.26).applyQuaternion(Q)
+  grip(model,'Right',target,direction,axis)
+  club.visible=true
+  const local=axis.clone().transformDirection(new T.Matrix4().copy(base.matrixWorld).invert())
+  club.quaternion.setFromUnitVectors(V(0,1,-.24).normalize(),local)
+  club.scale.setScalar(size)
+  club.position.copy(base.worldToLocal(target)).sub(V(-.005,.772,-.217).multiplyScalar(size).applyQuaternion(club.quaternion))
  }
- 
  const dots=new T.BufferGeometry(),arr=new Float32Array(45*3)
  dots.setAttribute('position',new T.BufferAttribute(arr,3))
  const spray=new T.Points(dots,new T.PointsMaterial({size:.028,color:0x9eeaff}));spray.frustumCulled=false;visible(false);base.add(spray)
  function visible(v){spray.visible=v}
  function stroke(h,from,a,power,shot,t,dt){
-  mode='action';show(true);visible(false)
+  golfer.show(true);club.visible=false;visible(false)
   const [eye,target,f]=golfer.frame(h,from,a,power,shot,t,dt)
   if(cam.aspect<.95&&t<.92){
    const k=1-Math.max(0,t/.92)
@@ -87,19 +57,21 @@ export async function walkway(d,onProgress,look={}){
     }dots.attributes.position.needsUpdate=true
    }
   }
-  deck(eye,target,Math.min(78,f+Math.max(0,1-cam.aspect)*37))
+  d.render(eye,target,Math.min(78,f+Math.max(0,1-cam.aspect)*37))
  }
- return {figure,clerkPos,pos,walk(v){goal=v?route(pos(),v):[]},moving:()=>goal.length>0,hold(b){freeze=b;if(b)move=[0,0]},idle,stroke,
-  hand(u,dt){mode='hand';held=true;show(false);
-  const t=Math.min(1,Math.max(0,(u-.58)/.42)),a=t*t*(3-2*t)
-  figure.position.set(-.211+.211*a,.098,15.98+1.04*a)
-  walker.update(dt,dt*2.15*(t>0&&t<1?1:0),t>0&&t<1?2.15:0,null);clerk.update(dt,0,0,null);handover(walker,clerk,club,u);deck([1.34,1.48,17.68],[0,1.32,15.83],cam.aspect<1?76:43)},
-  arrive(){set(0,17.02);goal=[];won=false},
-  release(){won=false;held=false;set(0,18.12);show(false);goal=[];walker.act(null,0)},
-  resume(g){let p=route(pos(),tee(greens[g.round-1])).at(-1);if(p)set(...p);held=true},
-  next(){goal=[];visible(false)},
-  win(did){won=did;held=false;if(did)walker.act('cheer',0)},
-  tick(t,id,phase){park.tick(t,0,id,phase);if(camPos)d.render(camPos,aim,zoom)},
-  dispose(){abort.abort();for(const a of [player,walker,clerk])a.dispose?.()}
+
+ rest()
+ return {idle:display,stroke,highlight,
+  hand(u,dt){
+   rest();held=true;club.visible=true
+   if(player.model?.bones?.RightHand)handover(player.model,clerk,club,u)
+  },
+  equip(){held=true},arrive(){held=false;rest()},release(){held=false;rest()},resume(){held=true},
+  next(){rest()},win(did){held=false;rest();if(did)player.model?.act?.('cheer',0)},
+  tick(t,id,phase,near,dt){
+   if(near<23)clerk.update(dt,0,0,null)
+   park.tick(t,near,id,phase)
+  },
+  dispose(){clerk.dispose?.();actor.dispose?.()}
  }
 }

@@ -35,7 +35,7 @@ function turn(b,child,d){
  const v=b.getWorldQuaternion(Q()),a=child.position.clone().applyQuaternion(v).normalize(),adj=Q().setFromUnitVectors(a,d.normalize());
  b.quaternion.copy(b.parent.getWorldQuaternion(Q()).invert().multiply(adj).multiply(v));b.updateWorldMatrix(false,true)
 }
-function grip(actor,side,target,dir,up){
+export function grip(actor,side,target,dir,up){
  const bone=actor.bones,name=side+'Hand',hand=bone[name],arm=bone[side+'Arm'],fore=bone[side+'ForeArm'],sign=side==='Left'?1:-1;
  const basis=(a,b)=>{let y=a.clone().normalize(),x=y.clone().cross(b).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,x.clone().cross(y)))};
  let local=basis(bone[name+'Middle1'].position,bone[name+'Index1'].position.clone().sub(bone[name+'Pinky1'].position));
@@ -52,9 +52,9 @@ function grip(actor,side,target,dir,up){
  }
  hand.updateWorldMatrix(true,true)
 }
-export async function newActor(look={}){
+export async function newActor(look={},signal){
  const {createAvatar}=await import('../avatars/actor.js');
- const a=await createAvatar({...look,island70:{body:'male',hair:2,facial:'stubble',...look.island70}});
+ const a=await createAvatar({...look,island70:{body:'male',hair:2,facial:'stubble',...look.island70}},signal,{pause124:()=>new Promise(r=>setTimeout(r,0))});
  for(let i=0;i<8;i++)a.update(.033,0,0,null);
  return a
 }

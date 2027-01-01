@@ -1733,11 +1733,11 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
   try{previewFrames.discardPrepared();ready134.travel()}
   catch(error){reportFault713('mission',error,'prepare_view')}
  }
- let shores=null,loadingShores=false,afterRetry=0
- function golfFrame(){
+ let shores=null,loadingShores=false,afterRetry=0,golfBuild143
+ function golfFrame(preload=false){
   if(!golf142||signal.aborted)return
   if(shores){try{shores.frame()}catch(e){shores.dispose();shores=null;afterRetry=performance.now()+5000;console.warn('Golf paused',e.message)}return}
-  if(loadingShores||performance.now()<afterRetry||!golf142.pending?.()&&Math.hypot(m.x+78,m.z-32)>58)return
+  if(loadingShores||performance.now()<afterRetry||!preload&&!golf142.pending?.()&&Math.hypot(m.x+78,m.z-32)>63)return
   loadingShores=true
   const canOpen=()=>!dead&&!room&&!current&&!arcade&&!safeWindow676()&&!job&&!spin&&!tour&&!race?.competing&&!isFishing(player.kind)&&!town.training&&!town.petLesson&&!mobility682?.busy()&&!tidal?.busy()&&!launch674?.busy()&&!board.active&&!surf.patrol.riding&&!surf.voyage?.riding&&!tools173.flying&&!tools42?.towing()
   const enter=async()=>{
@@ -1746,7 +1746,15 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
    if(!canOpen())return false
    input.cancelRun?.();input.stand();return true
   }
-  import('./golf/boardwalk.js').then(({dock})=>dock({scene,cam,renderer,me,m,player,signal,adapter:golf142,enter,relocate,canOpen,lite:prefs.light}))
+  // Share one position with the movement controller and the room. The tee
+  // placement must be sent ahead of readiness on the same ordered socket.
+  const place=(x,z,heading)=>{
+   if(!relocate({x,z,y:0}))return false
+   if(Number.isFinite(heading)){m.yaw=player.face=heading;player.pivot.rotation.y=Math.PI-heading}
+   player.position.set(m.x,m.y,m.z);player.pivot.position.copy(player.position)
+   onMove(snapshot(),true);return true
+  }
+  golfBuild143=import('./golf/boardwalk.js').then(({dock})=>dock({scene,cam,renderer,me,m,player,signal,adapter:golf142,enter,place,canOpen,lite:prefs.light}))
    .then(value=>{shores=value}).catch(e=>{afterRetry=performance.now()+6500;console.warn('Golf will retry',e.message)}).finally(()=>loadingShores=false)
  }
  function draw124(){
@@ -2703,6 +2711,14 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
     if(now-progressAt>5500||now-start>55000)break;
     if(left||pop)await yieldBuild39(signal);else await wait()
    }
+   signal.throwIfAborted()
+  }
+  // Share the normal preflight. The course contributes its buffers and
+  // shaders to readyWorld before players can encounter them on the beach.
+  if(golf142){
+   status138(.495,'Preparing Shipwreck Shores')
+   golfFrame(true)
+   await Promise.race([golfBuild143,new Promise(resolve=>setTimeout(resolve,8500))])
    signal.throwIfAborted()
   }
   try{await loadDisplays138()}catch(error){

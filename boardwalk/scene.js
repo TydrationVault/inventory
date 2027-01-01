@@ -253,7 +253,9 @@ function harborLights(scene,night,legacy,signal,torches){
   const v=o.instanceMatrix.array;
   for(let i=0;i<o.count;i++)pool(v[16*i+12],v[16*i+14],4.7,.158)
  });
- for(const [x,z] of pathLamps)pool(x,z,3.02,.87);
+ for(const [x,z] of pathLamps)pool(x,z,x< -15?5.75:3.02,x< -15?1.03:.87);
+ for(let u=-19;u<=19;u+=3.5)pool(-95.58,32-u,4.2,.49);
+ pool(-61.8,32,5.6,.84);
  // Tiki 140 · under the eaves, woven pendants, beach fire and music stage.
  for(const x of [15.18,19.42,24.58,28.05])for(const z of [8.6,13])pool(x,z,4.63,.63);
  pool(11.52,13.35,3.14,.98);pool(32.29,13.15,3.56,.81);

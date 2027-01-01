@@ -1,5 +1,5 @@
 import {group,badge,mesh,mat,surface,contour,beam,sweep,panel,PI,tau,sin,cos,V,T,rng,bake,cedar,tan,brass,iron,walnut,cream,teal,bulb,ink} from './craft.js';
-import {level,cup,cap} from './greens.js';
+import {level,cup,cap,greens} from './greens.js';
 const stone=['#735d51','#645448','#806e61','#928174','#635d57'];
 export function rock(p,x,y,z,r,i=0,k=1){
  const m=contour(p,stone[Math.abs(i)%5],x,y,z,[[-.35,0],[-.16,.91],[.26,.96],[.6,.78],[.775,.41],[.8,0]],9,.85,.128);
@@ -35,12 +35,14 @@ export function palm(p,x,z,k=1){
   })
  }
 }
+// Small hanging brass and frosted glass fixtures, no freestanding street posts.
 export function lantern(p,x,z,h=1.48){
- const m=group(p,x,0,z);
- contour(m,iron,0,0,0,[[0,.11],[.06,.11],[.09,.072],[.22,.064],[.26,.046],[h-.06,.032],[h,.13]],8);
- contour(m,bulb,0,h,0,[[0,.09],[.225,.125],[.26,.105]],6);
- contour(m,iron,0,h+.24,0,[[0,.16],[.035,.15],[.088,.05],[.16,.023],[.16,0]],6);
- for(let j=0;j<4;j++)beam(m,iron,[.099*cos(j*1.57),h,.099*sin(j*1.57)],[.127*cos(j*1.57),h+.25,.127*sin(j*1.57)],.009,.009,4)
+ const q=group(p,x,h,z);
+ contour(q,brass,0,0,0,[[0,0],[.02,.105],[.061,.115],[.08,.09]],12);
+ contour(q,bulb,0,0,0,[[.069,.082],[.17,.105],[.284,.079]],12);
+ contour(q,brass,0,0,0,[[.273,.082],[.299,.13],[.338,.074],[.369,.044],[.389,0]],12);
+ for(let i=0;i<6;i++)beam(q,brass,[.105*cos(i*PI/3),.054,.105*sin(i*PI/3)],[.105*cos(i*PI/3),.297,.105*sin(i*PI/3)],.006);
+ beam(q,walnut,[0,.36,0],[0,.61,0],.012)
 }
 export function pond(p,x,z,w,d,fx,kind='water'){
  const c=kind==='lava'?'#ff8321:lit':'#278c9e';
@@ -49,11 +51,26 @@ export function pond(p,x,z,w,d,fx,kind='water'){
  fluid.userData.unique=true;
  let m=surface(g,fluid,12,48,(u,v)=>{const b=tau*v,t=u*(1+.045*sin(5*b)+.038*cos(3*b));return [w*t*cos(b),.003*sin(18*t+b)*t,d*t*sin(b)]});
  m.userData.skip=true;
- const positions=m.geometry.attributes.position
+ // Preserve the same waves and analytical surface normals. No per-frame
+ // vertex reallocation, synchronous normal rebuild or geometry uploads.
+ const time={value:0}
+ fluid.customProgramCacheKey=()=>'shore-water143'
+ fluid.onBeforeCompile=shader=>{
+  shader.uniforms.waveTime143=time
+  shader.vertexShader='uniform float waveTime143;\n'+shader.vertexShader.replace('#include <beginnormal_vertex>',`
+   #include <beginnormal_vertex>
+   float u143=position.x*8.+waveTime143*2., v143=position.z*11.-waveTime143*3., b143=position.x*17.+position.z+waveTime143;
+   float slopeX143=.048*cos(u143)*cos(v143)-.068*sin(b143);
+   float slopeZ143=-.066*sin(u143)*sin(v143)-.004*sin(b143);
+   objectNormal=normalize(vec3(-slopeX143,1.,-slopeZ143))*sign(normal.y);
+  `).replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   transformed.y=.006*sin(u143)*cos(v143)+.004*cos(b143);
+  `)
+ }
  fx.push(clock=>{
+  time.value=clock
   if(kind==='lava')fluid.emissiveIntensity=1+.35*sin(4*clock)
-  for(let i=0;i<positions.count;i++){let x=positions.getX(i),z=positions.getZ(i);positions.setY(i,.006*sin(8*x+clock*2)*cos(11*z-clock*3)+.004*cos(17*x+z+clock))}
-  positions.needsUpdate=true;m.geometry.computeVertexNormals()
  })
  for(let i=0;i<4;i++){
   const t=group(g);const rr=(i+1)*.178;
@@ -88,10 +105,17 @@ export function green(p,h,materials,fx){
   let q=group(p,(x+X)/2,(H||.15)/2,(z+Z)/2,-Math.atan2(Z-z,X-x));
   panel(q,k==='metal'?brass:k==='brick'?'#bc8861':cedar,0,0,0,Math.hypot(X-x,Z-z),H||.15,.085)
  }
- const sign=group(p,h.sign[0],0,h.sign[1],h.a);
- beam(sign,walnut,[0,0,0],[0,1.08,0],.073,.064,8);panel(sign,cedar,0,.92,0,.74,.82,.12,.055);panel(sign,brass,0,.92,.068,.705,.787,.021);
- const digit=group(sign,0,.92,.088);digit.scale.set(.0021,.0021,.0021);badge(digit,0,0,0,315,335,String(h.id));
- badge(sign,0,.608,.096,.51,.117,'PAR '+h.par);
+ // Put the front on the line of approach from the preceding cup.
+ const prior=greens[h.id-2],approach=prior?prior.pos(...prior.end):[0,0,17.25];
+ const [u,,v]=h.pos(...h.sign),dir=Math.atan2(approach[0]-u,approach[2]-v)+h.a;
+ const sign=group(p,h.sign[0],0,h.sign[1],dir);
+ beam(sign,walnut,[0,0,0],[0,1.08,0],.073,.064,8);panel(sign,cedar,0,.92,0,.74,.82,.12,.055);
+ for(const yaw of [0,PI]){
+  const face=group(sign,0,0,0,yaw);
+  panel(face,brass,0,.92,.068,.705,.787,.021);
+  const number=badge(face,0,.92,.088,.6615,.7035,String(h.id));
+  badge(face,0,.608,.096,.51,.117,'PAR '+h.par)
+ }
 }
 export function clubhouse(p,wood){
  let g=group(p,0,0,14);
@@ -116,7 +140,7 @@ export function clubhouse(p,wood){
    let x=k*(1.39+j*.142);beam(g,'#cedae3:metal',[x,.14,1.89],[x,1.23,1.8],.014);beam(g,['#cf4d38','#255681','#e6ae27'][j%3],[x,.94,1.824],[x,1.23,1.8],.029);
   }
   for(let y of [.2,.88])panel(g,walnut,1.75*k,y,1.863,.99,.093,.087);
-  lantern(g,k*2.5,1.91,1.82)
+  lantern(g,k*2.5,1.91,1.98)
  }
  panel(g,brass,0,2.833,2.18,4.93,1.16,.12,.052);badge(g,0,2.83,2.25,4.83,1.09,'SHIPWRECK SHORES','M I N I   G O L F','#42221a');
  beam(g,brass,[0,3.6,-2.21],[0,3.6,2.22],.061);

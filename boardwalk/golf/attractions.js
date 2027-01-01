@@ -151,7 +151,6 @@ export function obstacles(p,h,fx,wood){
    sweep(k,'#ffb229:lit',pts.map(([x,y,z])=>[x,y+.04,z]),.036,13)
   }
   pond(k,0,-.25,1,.925,fx,'lava');
-  let m=new T.PointLight(0xff5c12,2.7,3.8);k.add(m);m.position.y=1.66;fx.push(t=>m.intensity=2.7+.44*sin(t*4))
  }
  if(id===14){
   let q=group(p,3,0,.57);

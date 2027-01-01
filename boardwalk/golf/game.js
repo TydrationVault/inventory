@@ -9,7 +9,7 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
  const $=s=>host.querySelector(s),card=$('.ss-card'),bar=$('header'),bottom=$('aside'),arrow=$('.ss-arrow'),msg=$('.ss-msg')
  const pad=()=>Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected)
  const ctrl=controls(host,async(angle,power)=>{const r=data.match?.revision;while(active)await new Promise(resolve=>setTimeout(resolve,12));if(data.match?.revision===r)await send('shot',{angle,power})})
- let last=0,active=false,data={},popup='',prev='',tip='',until=0,over=false,frame=0,menu='',shot=null,follow='',handStart=-9000,here=false,wasHere=false,offset=0,gate='',staged=false,cut=false,aimed='',timer,buttons=[],selected=new Set(),entering=false
+ let last=0,active=false,data={},popup='',prev='',tip='',until=0,over=false,frame=0,menu='',shot=null,follow='',handStart=-9000,here=false,offset=0,gate='',staged=false,aimed='',timer,buttons=[],selected=new Set(),entering=false
  const btn=(c,name,style='')=>'<button type="button" class="'+style+'" data-cmd="'+c+'">'+name+'</button>'
  function message(text,ms=2200){tip=text;until=clock()+ms}
  const safe=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -17,11 +17,11 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
  function observe(fresh){
   const before=data.match,now=clock()
   data=fresh;offset=fresh.now-now;const g=data.match
-  if(before&&!g){handStart=-9000;stage.release();staged=false;restore();message(before.status==='inviting'?'Invitation closed':'Back at the stand');popup='';cut=true}
-  if(g&&!before){selected.clear();popup='';cut=false;stage.arrive(g.key)}
+  if(before&&!g){handStart=-9000;stage.release();staged=false;restore();message(before.status==='inviting'?'Invitation closed':'Round closed');popup=''}
+  if(g&&!before){selected.clear();popup='';stage.arrive(g.key)}
   if(g&&g.status!=='inviting'&&!staged){
    staged=true;handStart=g.status==='walking'&&g.round===1&&!player(data.id).ready&&!g.players[data.id].scores.length?now:-9000
-   if(handStart<0)stage.resume(g)
+   if(handStart<0)stage.resume(g);else stage.equip?.()
   }
   if(g&&before&&g.status==='walking'&&(before.status==='following'||before.round!==g.round||before.playoff!==g.playoff)){
    let stroke=before.stroke;message(stroke?.holed?'In the cup!':'Hole complete')
@@ -69,7 +69,7 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
   return '<small>SHIPWRECK SHORES</small><h2>'+title+'</h2><table><thead><tr><th>Hole</th><th>Par</th>'+list.map(p=>'<th>'+safe(p.name)+(p.left?' · left':'')+'</th>').join('')+'</tr></thead><tbody>'+
   greens.map(h=>'<tr class="'+(h.id===g.round?'current':'')+'"><td>'+h.id+'</td><td>'+h.par+'</td>'+list.map(p=>'<td>'+(p.scores[h.id-1]??(g.round===h.id&&p.strokes?p.strokes+'*':'·'))+'</td>').join('')+'</tr>').join('')+
   '<tr><th>Total</th><th>'+sum(greens.map(h=>h.par))+'</th>'+list.map(p=>'<th>'+sum(p.scores)+'</th>').join('')+'</tr></tbody></table>'+
-  (done?'<p>'+(data.reward==null?'Checking tickets…':data.reward?'+'+data.reward+' tickets':'No additional tickets')+'</p>':'')+btn(done?'leave':'close',done?'Back to the stand':'Resume','primary')
+  (done?'<p>'+(data.reward==null?'Checking tickets…':data.reward?'+'+data.reward+' tickets':'No additional tickets')+'</p>':'')+btn(done?'leave':'close',done?'Finish':'Resume','primary')
  }
  function dialog(g){
   const header='<small>THE BOARDWALK &nbsp; / &nbsp; PAR '+sum(greens.map(h=>h.par))+'</small><h2>Shipwreck Shores</h2>'
@@ -93,9 +93,8 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
   const h=g&&greens[g.round-1],inShot=g&&['aiming','following'].includes(g.status)
   const [x,z]=stage.pos(),goal=h?tee(h):[0,17.3],dx=goal[0]-x,dz=goal[1]-z,d=Math.hypot(dx,dz)
   here=d<(g?2.34:1.52)
-  if(!g&&data.id&&!popup&&here&&!wasHere&&!cut)popup='home'
-  if(!here)cut=false
-  wasHere=here&&!!data.id
+  if(!g)here=!!data.id&&!!stage.near()
+  if(!g&&!here&&['home','choose'].includes(popup)&&!entering&&!active)popup=''
   const html=dialog(g)
   if(menu!==html){card.innerHTML=html;menu=html}
   card.hidden=!html;card.classList.toggle('wide',popup==='card');stage.hold(!!html||!!inShot||!!hand||!!me?.ready)
@@ -116,12 +115,20 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
    $('[data-cmd=card]').disabled=activeTurn||hand
   }
   const walking=(!!g||stage.near?.()!==false)&&!html&&!inShot&&!hand&&(!g||g.status==='walking'&&!me.ready&&!me.watching)
-  const guidance=walking&&!here
+  const guidance=walking&&g&&!here
   arrow.hidden=!guidance
-  if(guidance)arrow.style.transform='rotate('+Math.atan2(dx,-dz)+'rad)'
+  if(guidance){
+   const label='Hole '+h.id
+   if(arrow.textContent!==label)arrow.textContent=label
+  }
   let action=''
-  if(walking)action=here?g?'<span>'+h.hint+'</span>'+btn('ready','Play Hole','primary'):btn('home','Golf stand','primary'):
-  '<span>'+(g?'Hole '+h.id:'Golf stand')+' · '+d.toFixed(1)+' m</span>'+btn('walk',stage.moving()?'Stop walking':'Walk there','primary')
+  if(walking&&here)action=g?btn('ready','Play Hole','primary'):btn('home','Golf stand','primary')
+  if(walking&&g){
+   stage.guide(h,now/1000,here?bottom:arrow,here)
+  }else{
+   stage.guide(null,now/1000)
+   bottom.style.removeProperty('left');bottom.style.removeProperty('top')
+  }
   if(prev!==action){bottom.innerHTML=action;prev=action}
   if(popup==='later'&&data.invite&&!g){action=btn('returnInvite','Golf invitation');if(!bottom.querySelector('[data-cmd=returnInvite]'))bottom.innerHTML=action}
   else if(bottom.querySelector('[data-cmd=returnInvite]'))bottom.innerHTML=action
@@ -132,25 +139,29 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
  let locked=false
  async function command(cmd){
   if(locked)return
-  sound.resume()
+  try{sound.resume()}catch{}
   if(cmd==='returnInvite'){popup='invite';render();return}
   if(cmd==='later'){popup='later';render();return}
-  if(cmd==='walk'){stage.walk(stage.moving()?null:data.match?tee(greens[data.match.round-1]):[0,17.32]);return}
-  if(['close','choose','home','card','exit'].includes(cmd)){popup=cmd==='close'?'':cmd;if(cmd==='close')cut=true;render();return}
+  if(['close','choose','home','card','exit'].includes(cmd)){popup=cmd==='close'?'':cmd;render();return}
   if(cmd==='invite'&&!selected.size){card.querySelector('h2').textContent='Choose a player first';return}
   locked=true
   try{
    while(active)await new Promise(r=>setTimeout(r,15))
    if(cmd==='solo'||cmd==='invite')await send('start',{with:cmd==='solo'?[]:[...selected]})
    else if(cmd==='accept'||cmd==='decline')await send(cmd,{key:data.invite?.key})
-   else await send(cmd)
+   else if(cmd==='ready'){
+    const g=data.match
+    if(g?.status!=='walking'||player(data.id)?.ready)return
+    if(!stage.ready(greens[g.round-1])){message('Wait for the green to clear');return}
+    await send('ready')
+   }else await send(cmd)
   }finally{locked=false}
  }
  const on=(target,name,cb)=>target.addEventListener(name,cb,options)
  on(host,'click',e=>{const c=e.target.closest?.('[data-cmd]');if(c)command(c.dataset.cmd)})
  on(host,'change',e=>{if(e.target.type==='checkbox'){const i=e.target.value;if(!e.target.checked)selected.delete(i);else if(selected.size<4)selected.add(i);else e.target.checked=false}})
  function activate(){if(!card.hidden)(card.querySelector('button:focus,input:focus')||card.querySelector('button'))?.click();else if(!bottom.hidden)bottom.querySelector('button')?.click()}
- on(window,'keydown',e=>{if(e.repeat)return;if(e.code==='KeyE'&&!ctrl.active){e.preventDefault();activate()}else if(e.key==='Escape'&&data.match&&!ctrl.active){command(popup?'close':'exit')}})
+ on(window,'keydown',e=>{if(e.repeat||e.target?.closest?.('input,textarea,[contenteditable=true]')||card.hidden&&bottom.hidden&&!data.match)return;if(e.code==='KeyE'&&!ctrl.active&&(!card.hidden||!bottom.hidden)){e.preventDefault();activate()}else if(e.key==='Escape'&&data.match&&!ctrl.active){command(popup?'close':'exit')}})
  function draw(dt,p=pad()){
   const {g,h,hand,inShot,age,t}=render(),phase=(t-(g?.created||0))/1000
   const keys=p?.buttons?.map(k=>k.pressed||k.value>.4)||[]
@@ -163,6 +174,7 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
    if(keys[1]&&!buttons[1]&&popup!=='invite'&&g?.status!=='finished')command('close')
   }
   buttons=keys;ctrl.tick(dt,p)
+  stage.tick(clock()/1000,inShot?h.id:0,phase)
   let speed=0
   if(inShot){
    const s=g.stroke,from=s?.start||player(g.turn).pos,a=s?.angle??(g.turn===data.id?ctrl.state.angle:lineTo(from,h.end)),power=s?.power??ctrl.state.power,sec=s?(t-s.contact)/1000:-1
@@ -174,7 +186,6 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
   }else if(hand)stage.hand(age,dt)
   else stage.idle(dt,p)
   sound.mix(speed,g?.round)
-  stage.tick(clock()/1000,inShot?h.id:0,phase)
  }
  function loop(t){draw(Math.min(.15,(t-last)/1000));last=t;frame=requestAnimationFrame(loop)}
  if(automatic){send('join');last=clock();frame=requestAnimationFrame(loop)}
