@@ -7,9 +7,9 @@ import {batch,boxVisible} from './tackle.js?v=2612271115';
 export const timeText=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+Math.floor(ms%1000/100);
 export function gatePose(kind,i){
  const {gates}=courses[kind],[x,z]=gates[i],[u,v]=gates[(i+1)%gates.length];
- const yaw=kind==='atv'&&i===0?Math.PI:Math.atan2(u-x,z-v);
+ const yaw=kind==='atv'&&i===0?Math.atan2(-.819,-.574):Math.atan2(u-x,z-v);
  // Leave the lip clear when restarting at the end of a ramp.
- return {x,z,yaw,y:kind==='atv'?terrain(x,z,i===2?4:0):0}
+ return {x,z,yaw,y:kind==='atv'?terrain(x,z,i===0?4:0):0}
 }
 export function countdown(kind,x,z,air,left,dt){
  const c=courses[kind];
@@ -60,7 +60,7 @@ export function race518({scene,cam,root,signal,m,patrol,send,onRaceError,onRaceS
  }
  const cruise=()=>patrol.rented&&patrol.vehicle==='atv';
  const closed=()=>globalThis.BWActivities?.open('atvrace')===false;
- const offered=()=>cruise()&&!entered&&!closed()&&!patrol.beaching19&&patrol.timeLeft()>3200&&startDistance()<=courses[patrol.vehicle].radius-.18;
+ const offered=()=>cruise()&&(patrol.vehicle!=="atv"||patrol.state?.y>=3.2&&!patrol.state?.air)&&!entered&&!closed()&&!patrol.beaching19&&patrol.timeLeft()>3200&&startDistance()<=courses[patrol.vehicle].radius-.18;
  function join(){
   if(!offered())return false;
   entered=true;finish=null;pendingAt=performance.now();goAt=0;
@@ -231,7 +231,7 @@ export function race518({scene,cam,root,signal,m,patrol,send,onRaceError,onRaceS
     target=c.gates[idx+1];guide='Follow the dirt track'
    }
   }
-  const level=kind==='atv'?terrain(target[0],target[1],next===2?4:0):0;
+  const level=kind==='atv'?terrain(target[0],target[1],next===0?4:0):0;
   const distance=Math.hypot(m.x-target[0],m.z-target[1]);
   arrow.visible=!hidden&&distance>5;
   if(arrow.visible){

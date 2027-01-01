@@ -923,5 +923,5 @@ export function waterSports673(opts){
   else if(invitation||pending!=null){clearOffer();notice('Activity interrupted. Please try again.')}
  }
  on(signal,'abort',()=>{if(local===0)audio.tour674?.(false,0);if(local===3)audio.tube675?.(false,0);restore();div.remove();style.remove()});
- return {recover737,update,receive,pose,place,restore,ask,active,normal140,target140,project140,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay,fare)=>isTour(side)&&start(side,guest,pay,false,fare),parasailing:()=>local===0,bookTour:(side=0,trial46=false,fare)=>isTour(side)&&start(side,null,null,trial46,fare),busy:()=>pending!=null||active()}
+ return {leaveForGolf(){if(pending!=null)return false;if(active())close(true);return !active()},recover737,update,receive,pose,place,restore,ask,active,normal140,target140,project140,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side,pay,fare)=>isTour(side)&&start(side,guest,pay,false,fare),parasailing:()=>local===0,bookTour:(side=0,trial46=false,fare)=>isTour(side)&&start(side,null,null,trial46,fare),busy:()=>pending!=null||active()}
 }

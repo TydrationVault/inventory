@@ -18,7 +18,7 @@ export const courtStraights=[
  horiz(near+r,x0,z0),vert(near,north+r,z0-r),horiz(west+r,near-r,north),
  vert(west,north+r,south-r),horiz(west+r,far-r,south),
  vert(far,z1+r,south-r),horiz(far+r,x1,z1),
- vert(marinaX,south+half,moor.start),horiz(service[0]-.14,west-half,service[1])
+ vert(marinaX,south+half,moor.start),horiz(service[0]-.14,west+3.25,service[1]),vert(west+3.25,service[1],north)
 ];
 // The renderer follows exact circular radii. The scenery and buried-find
 // exclusion masks use small conservative sections around the same arcs.

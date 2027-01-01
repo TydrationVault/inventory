@@ -1,0 +1,63 @@
+
+.ss-private{margin:0;background:#061c2a;color:#f5fbff;font:15px/1.4 system-ui,sans-serif;overflow:hidden}
+#ss-stage{position:fixed;inset:0;z-index:10;pointer-events:none;--unit:clamp(44px,calc(47px * var(--hud-scale,1)),66px);--sea:#0c3346;--gold:#ffe29e;--frost:#93ede0;--edge:max(10px,env(safe-area-inset-bottom));user-select:none;touch-action:none}
+#ss-stage *,#ss-stage *:before{box-sizing:border-box}
+#ss-stage [hidden]{display:none!important}
+#ss-stage :is(button,section,aside,header,dialog){pointer-events:auto}
+#ss-stage button{font:inherit;font-size:clamp(13px,calc(.33 * var(--unit)),20px);font-weight:680;min-height:var(--unit);min-width:var(--unit);border-radius:14px;color:white;border:1px solid #8cc6c981;background:linear-gradient(#174760,#0a293d);padding:5px 11px;cursor:pointer;touch-action:none}
+#ss-stage button:hover,#ss-stage button:focus-visible{outline:2px solid #9cebdc;outline-offset:-2px}
+#ss-stage button:active{transform:translateY(1px);filter:brightness(1.2)}
+#ss-stage button:disabled{opacity:.53;cursor:default}
+#ss-stage button:is(.primary,[data-k=hit]){background:linear-gradient(#ffe7a2,#ffba51);color:#262425;border-color:#ffeac6}
+#ss-stage .ss-load,#ss-stage .ss-card{border:1px solid #a2c5bb8c;background:linear-gradient(135deg,#0f354afc,#061c2bfa);box-shadow:0 18px 60px #06142062;border-radius:22px;position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:min(408px,94%);text-align:center;padding:22px;max-height:84%;overflow:auto;touch-action:pan-y}
+#ss-stage .ss-load{width:min(525px,95%)}
+#ss-stage .ss-card.wide{width:min(665px,96%);padding:14px}
+#ss-stage :is(h1,h2){font-family:Georgia,serif;color:var(--gold);font-weight:500;line-height:1.06;margin:10px 0 16px;font-size:clamp(24px,5vw,36px)}
+#ss-stage :is(.ss-card,.ss-load) small{color:var(--frost);font-size:11px;letter-spacing:.16em;font-weight:750;display:block;margin:2px 0}
+#ss-stage p{color:#d2e3ea;margin:10px 0 18px}
+#ss-stage .ss-card button{display:block;width:100%;margin-top:9px}
+#ss-stage .ss-card label{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;min-height:var(--unit);border-bottom:1px solid #ffffff26}
+#ss-stage .ss-card input{accent-color:#61dcc2;width:22px;height:22px}
+#ss-stage header,#ss-stage aside,#ss-stage .ss-shot,#ss-stage .ss-msg{background:#061d2df4;box-shadow:0 5px 24px #17262a32;border:1px solid #8fbdc180;border-radius:18px}
+#ss-stage header{display:flex;gap:8px;align-items:center;justify-content:space-between;position:absolute;top:max(9px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(660px,96%);padding:7px 8px 7px 15px}
+#ss-stage header strong{color:var(--gold);display:block;line-height:1.14}
+#ss-stage header div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#ss-stage header span{font-size:13px;color:#d5f4f4}
+#ss-stage aside,#ss-stage .ss-shot{position:absolute;bottom:var(--edge);left:50%;transform:translateX(-50%);padding:10px;width:min(96%,600px);text-align:center}
+#ss-stage aside{width:min(480px,96%);display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap}
+#ss-stage aside span{flex:1;text-align:left;line-height:1.3;padding:0 5px;color:#fff}
+#ss-stage .ss-tools{display:flex;gap:6px}
+#ss-stage .ss-tools [data-k]{flex:1;padding:3px 6px}
+#ss-stage .ss-tools :is([data-k=left],[data-k=right],[data-k=less],[data-k=more]){font-size:21px}
+#ss-stage .ss-tools [data-k=fill]{flex:1.5;border-color:#6ecef8}
+#ss-stage .ss-shot small{color:#c2d6e0;display:block;margin:7px 0 0;font-size:12px}
+#ss-stage .ss-meter{display:flex;align-items:center;gap:12px;padding:0 5px 9px}
+#ss-stage .ss-meter b{font-variant-numeric:tabular-nums;width:72px}
+#ss-stage .ss-meter div{background:#25445b;border-radius:8px;height:11px;flex:1;overflow:hidden}
+#ss-stage .ss-meter i{display:block;height:100%;background:linear-gradient(90deg,#429fff,#5ee4e1 36%,#ffcd61 70%,#ff792a);background-size:min(477px,70vw) 100%;border-radius:8px}
+#ss-stage .ss-msg{position:absolute;top:23%;left:50%;transform:translateX(-50%);padding:11px;width:max-content;max-width:90%;font-weight:bold;color:var(--gold);text-align:center}
+#ss-stage .ss-arrow{position:absolute;inset:22% auto auto 50%;filter:drop-shadow(0 2px 4px #05263778);width:43px;height:43px;margin-left:-21px}
+#ss-stage .ss-arrow:before{content:'';display:block;background:#ffdb86;width:100%;height:100%;clip-path:polygon(50% 0,95% 83%,50% 60%,5% 83%)}
+#ss-stage table{width:100%;font-size:14px;border-spacing:0;table-layout:fixed;overflow-wrap:anywhere}
+#ss-stage th{color:#ffdb93;font-size:13px;padding:6px 1px}#ss-stage td{padding:4px 0;border-top:1px solid #ffffff21}
+#ss-stage tr.current{background:#276c70}
+@media(max-width:510px){#ss-stage .ss-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#ss-stage [data-k=fill]{grid-column:span 2}#ss-stage .ss-shot{padding:8px}#ss-stage header{font-size:13px;gap:4px}#ss-stage header button{padding:3px 7px}#ss-stage header span{font-size:12px}}
+@media(max-width:365px){#ss-stage .ss-tools{grid-template-columns:repeat(2,minmax(0,1fr)) 1.26fr 1.09fr}#ss-stage .ss-tools [data-k]{font-size:13px}}
+
+
+@media(min-width:720px){
+ #ss-stage header{background:none;border:none;box-shadow:none;width:98%;padding:0;align-items:flex-start}
+ #ss-stage header div:first-child{flex:none;width:min(27vw,268px);background:#061d2df4;border:1px solid #8fbdc180;border-radius:15px;margin-right:auto;padding:10px 13px}
+}
+#ss-stage .ss-shot small:empty{display:none}
+#ss-stage .ss-arrow{pointer-events:none}
+#ss-stage button:focus-visible{outline:3px solid #9cebdc}
+
+
+body.ss-playing #bw :is([data-bw-stick],[data-bw-jump],.bw-mid,.bw-use,.bw-hint,.bw-tools,.tracker18,.q517-hud,.tools65,.quick63,.bw-top,.point18,.shell18,.rideHUD12,.bw6-shop){visibility:hidden!important;pointer-events:none!important}
+body.ss-playing #ss-stage .ss-msg,#ss-stage .ss-card:not([hidden])~.ss-msg{z-index:5;top:auto;bottom:calc(var(--edge) + 4px);max-width:94vw}
+body.ss-playing #ss-stage :is(aside,.ss-shot){bottom:calc(var(--edge) + 56px)}
+body.ss-playing #ss-stage header{top:calc(max(8px,env(safe-area-inset-top)) + 55px)}
+#ss-stage :is(button,input){touch-action:none}
+#ss-stage .ss-card table{table-layout:fixed;width:100%;overflow-wrap:anywhere}
+@media(max-width:510px){#ss-stage .ss-card th,#ss-stage .ss-card td{padding:3px 1px;font-size:12px}}

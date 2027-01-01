@@ -459,7 +459,7 @@ function watchGraphics517(canvas,signal,fault,resume,shop,gl,timeout=10000){
 import {waterSports673} from './water-sports673.js';
 // A retry during loading must relinquish the old context and callbacks first.
 const mounts23=new WeakMap();
-export async function mountWorld({container,me,waitForEntry138=false,openWater673=()=>null,safeWindow676=()=>null,players=[],shopRpc17=async()=>({data:[]}),settings={},onMove=()=>{},send518=()=>false,onLaserBoard=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
+export async function mountWorld({container,me,golf142=null,waitForEntry138=false,openWater673=()=>null,safeWindow676=()=>null,players=[],shopRpc17=async()=>({data:[]}),settings={},onMove=()=>{},send518=()=>false,onLaserBoard=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  mounts23.get(container)?.();
@@ -996,7 +996,7 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
  // Send only the activity category. A shooter never receives the player's
  // dialog, inventory, score or quest progress. Local protection takes effect
  // synchronously, even when a burst and opening a dialog cross in flight.
- const protected676=()=>current||arcade||spin||isFishing(player?.kind)||town?.training||town?.petLesson?'game':safeWindow676();
+ const protected676=()=>shores?.playing||current||arcade||spin||isFishing(player?.kind)||town?.training||town?.petLesson?'game':safeWindow676();
  let lastSafe676=null,refreshSafe676=0;
  function syncSafety676(now){
   const safe=protected676();
@@ -1733,6 +1733,22 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
   try{previewFrames.discardPrepared();ready134.travel()}
   catch(error){reportFault713('mission',error,'prepare_view')}
  }
+ let shores=null,loadingShores=false,afterRetry=0
+ function golfFrame(){
+  if(!golf142||signal.aborted)return
+  if(shores){try{shores.frame()}catch(e){shores.dispose();shores=null;afterRetry=performance.now()+5000;console.warn('Golf paused',e.message)}return}
+  if(loadingShores||performance.now()<afterRetry||!golf142.pending?.()&&Math.hypot(m.x+78,m.z-32)>58)return
+  loadingShores=true
+  const canOpen=()=>!dead&&!room&&!current&&!arcade&&!safeWindow676()&&!job&&!spin&&!tour&&!race?.competing&&!isFishing(player.kind)&&!town.training&&!town.petLesson&&!mobility682?.busy()&&!tidal?.busy()&&!launch674?.busy()&&!board.active&&!surf.patrol.riding&&!surf.voyage?.riding&&!tools173.flying&&!tools42?.towing()
+  const enter=async()=>{
+   if(!canOpen()||golf142.protected?.())return false
+   if(water673?.busy()&&!water673.leaveForGolf())return false
+   if(!canOpen())return false
+   input.cancelRun?.();input.stand();return true
+  }
+  import('./golf/boardwalk.js').then(({dock})=>dock({scene,cam,renderer,me,m,player,signal,adapter:golf142,enter,relocate,canOpen,lite:prefs.light}))
+   .then(value=>{shores=value}).catch(e=>{afterRetry=performance.now()+6500;console.warn('Golf will retry',e.message)}).finally(()=>loadingShores=false)
+ }
  function draw124(){
     const releaseBuffers=streamFrame124(scene);
     let releaseReady;
@@ -1744,7 +1760,7 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
      }catch(e){ready134=false;reportFault713('mission',e,'prepare_view')}
      drawn134=at134;
      try{tools42?.capture133(renderer)}catch(e){reportFault713('mission',e,'photo');renderer.resetState()}
-     renderer.render(scene,cam)
+     golfFrame();renderer.render(scene,cam)
     }
     catch(error){
      if(!streetShop17?.drawingCity691())throw error;
@@ -1843,13 +1859,14 @@ export async function mountWorld({container,me,waitForEntry138=false,openWater67
     !room?.deck20?.wet(m)&&!mobility682?.busy()&&!tidal?.busy()&&surf.stage!=='saved';
    let [x,z,dx,dy,jog,jump]=input.poll(dt,mobility682?.driving()?'road682':surf.patrol.vehicle,surf.patrol.state?.boardStep,free721);
 
+   if(shores?.grab)x=z=jump=jog=dx=dy=drive=0;
    tidal?.update(dt,x,z,jump,dx,dy);
    prefs722();
    if(tools42?.tick(dt,x,z,jump,yaw)){x=z=jump=jog=drive=0;input.cancelSprint();input.stand()}
    if(tidal?.busy())x=z=dx=dy=jump=jog=drive=0;
    if(mobility682)yaw=mobility682.step(dt,x,z,jump,yaw);
    const grab=player.punchCatch672,fall=player.punchRecoil669;
-   const held=!!(tidal?.busy()||mobility682?.busy()||launch674?.busy()||water673?.busy()||grab&&Date.now()-grab.at<800||fall&&Date.now()-fall.at<(fall.wet?2220:4020));
+   const held=!!(shores?.grab||tidal?.busy()||mobility682?.busy()||launch674?.busy()||water673?.busy()||grab&&Date.now()-grab.at<800||fall&&Date.now()-fall.at<(fall.wet?2220:4020));
    if(held){
     x=z=jog=jump=drive=0;if(!tidal?.busy()&&!mobility682?.busy())input.cancelRun?.();input.stand();player.air.glide=false;
     if(grab&&player.kind)cancelAction()

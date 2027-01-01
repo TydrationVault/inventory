@@ -13,7 +13,8 @@ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=x=>Math.max(-1,Math.min(1,x));
 export function pilotLap(kind){
  const {gates}=courses[kind],jet=kind==='ski',n=gates.length;
- const s=createRide(kind,{x:gates[0][0],z:gates[0][1],yaw:jet?Math.atan2(gates[1][0]-gates[0][0],gates[0][1]-gates[1][1]):Math.PI,speed:5});
+ const s=createRide(kind,{x:gates[0][0],z:gates[0][1],yaw:jet?Math.atan2(gates[1][0]-gates[0][0],gates[0][1]-gates[1][1]):Math.atan2(-.819,-.574),speed:5});
+ if(kind==='atv')s.y=3.92;
  let target=1,lap=0;
  const frames=[];
  for(let i=0;i<260/STEP;i++){

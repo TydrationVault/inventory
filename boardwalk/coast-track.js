@@ -5,7 +5,7 @@ import * as T from './three.js?v=18a1fb25';
 import {courses,ramps518,beside} from './courses518.js';
 
 const {gates,entry}=courses.atv;
-const tau=Math.PI*2, line=width62, shoulder=1.43*width62;
+const tau=Math.PI*2, line=4.23, shoulder=1.43*width62;
 const oak='wood:#af7042', pine='wood:#dc9c59', timber='wood:#784734';
 const iron='metal:#364453', zinc='metal:#c7cecb', brass='metal:#f4b353';
 const ink='paint:#173750', ivory='paint:#fff4ce', orange='paint:#ff6728', honey='paint:#ffba39';
@@ -130,7 +130,7 @@ function offset(row,u){
  const z=Math.max(.42,Math.min(59.58+coastRise689(x),row.z+row.dx*u));
  // Keep the lower ribbon underneath the bridge instead of stretching
  // its verge onto the upper ramp when it passes a retaining wall.
- const lower=!row.high&&Math.abs(row.x+124)<12&&Math.abs(row.z-30)<10;
+ const lower=!row.high&&Math.abs(row.x+153)<12&&Math.abs(row.z-30)<10;
  return [x,lower?0:floor(x,z,row.high),z]
 }
 function road(kit,rows){
@@ -256,20 +256,20 @@ function upright(b){
 }
 
 function arch(b){
- const [x,z]=gates[0];
+ const x=0,z=0;
  for(const s of both)b.repeat('ATV gantry post',x+s*line,0,z,s*Math.PI/2,upright);
  b.box(x,3.57,z,line*2,.703,.18,timber);
  for(const y of [3.196,3.94])b.box(x,y,z,line*2+.48,.091,.258,orange);
  for(let i=0;i<20;i++)for(let j=0;j<2;j++){
   const v=x-line+line*(i+.5)/10,mat=(i+j)%2?ink:ivory;
   b.box(v,3.4+.32*j,z,line/10,.32,.206,mat);
-  const mark=(u,V)=>[u,floor(u,V)+.054,V];
+  const mark=(u,V)=>[u,.035,V];
   const l=z+j*.32-.16,r=l+.32;
   b.quad(mark(v-line/20,l),mark(v-line/20,r),mark(v+line/20,r),mark(v+line/20,l),mat)
  }
  for(const s of both){
   b.box(x,3.57,z+s*.139,3.67,.815,.065,ink);
-  b.sign('START / FINISH',x,3.57,z+s*.178,3.64,.785,'#15354b','#fff1c7',s<0?Math.PI:0)
+  b.sign('FINISH',x,3.57,z+s*.178,3.64,.785,'#15354b','#fff1c7',s<0?Math.PI:0)
  }
 }
 
@@ -463,11 +463,11 @@ function markers(b,rows){
   const [u,v]=gates[i];
   let best=Infinity,center;
   for(const row of rows){
-   if(i===2&&!row.high||i===16&&row.high)continue;
+   if(i===14&&row.high)continue;
    const score=(row.x-u)**2+(row.z-v)**2;
    if(score<best){best=score;center=row}
   }
-  const t=i===2?3.92:undefined;
+  const t=undefined;
   for(const k of both){
    const {dx,dz,width}=center;
    const [x,y,z]=offset(center,k*(width-.32));
@@ -507,8 +507,11 @@ function markers(b,rows){
 }
 export function buildTrack(kit){
  const b=kit.build('Sandbar • figure-eight circuit'),rows=ribbon();
- b.caster(false);arch(b);bridge(b);markers(b,rows);
+ b.caster(false);bridge(b);markers(b,rows);
  const group=b.finish(),dirt=road(kit,rows);group.add(dirt);
+ const portal=kit.build('Timber jump • finish',-153,deck(0)+.06,30);arch(portal);
+ const frame=portal.finish();frame.rotation.y=bridgeAngle+Math.PI/2;frame.scale.y=1.32;
+ frame.position.set(-153,deck(0)+.06,30);group.add(frame);
  // The bridge planking already shares the coastal atlas. Bake the same
  // two pools on its instanced surface without a second projected plane.
  const trim=group.children.find(m=>m.geometry?.attributes.coastTile);
@@ -521,7 +524,7 @@ export function buildTrack(kit){
    shader.vertexShader='varying vec3 trackWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntrackWorld=(instanceMatrix*vec4(position,1.)).xyz;');
    shader.fragmentShader='uniform float atvNight;varying vec3 trackWorld;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
     if(atvNight>.001 && trackWorld.y>3.84 && trackWorld.y<4.08){
-     vec2 p=trackWorld.xz-vec2(-124.,30.);
+     vec2 p=trackWorld.xz-vec2(-153.,30.);
      float u=abs(p.x*${C.toFixed(8)}-p.y*${S.toFixed(8)}),v=p.x*${S.toFixed(8)}+p.y*${C.toFixed(8)};
      float d=(u-5.5)*(u-5.5)+v*v;
      outgoingLight+=diffuseColor.rgb*atvNight*vec3(1.48,.835,.389)*max(0.,1.-d*.032);

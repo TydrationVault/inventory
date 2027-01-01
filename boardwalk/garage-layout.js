@@ -5,12 +5,12 @@ import {circuit} from './terrain518.js';
 // between the two long walks. The till sits half a metre off the bay axis.
 export const walkLimits={north:10.72,south:45.1};
 export const beachAxis=(walkLimits.north+walkLimits.south)*.5;
-export const garage={x:-69,z:beachAxis-.5,yaw:Math.PI/2};
+export const garage={x:-97,z:7.45,yaw:Math.PI/2};
 const {x,z,yaw}=garage,c=Math.cos(yaw),s=Math.sin(yaw);
-export const pickup=localBay(6,2.475);
+export const pickup=localBay(-5.9,2.475);
 // One cubic joins the bay to the +Z start tangent. The tread, arrows,
 // pickup orientation and race approach corridor use this same geometry.
-const a1=[pickup[0],4.6],a2=[circuit[0][0],4.6];
+const a1=[-98,17.4],a2=[-108,8.6];
 export const pitYaw=Math.atan2(a1[0]-pickup[0],pickup[1]-a1[1]);
 export function pitCurve(t,d=0){
  const [x,z]=pickup,[u,v]=a1,[m,n]=a2,[X,Z]=circuit[0],a=1-t;

@@ -1,12 +1,13 @@
 // One survey drives the terrain, tyre contacts, waypoint flags and racing line.
 // Use the matching gate coordinates in the room and checkpoint518.
 import {coastBend676} from './backdrop676.js';
-export const circuit=[[-89,14],[-106,18.25],[-124,30],[-141,41.75],[-163,41.75],[-188,42],[-215,57],[-238,76],[-246,89],[-234,96],[-204,61],[-178,54],[-151,54],[-112,54],[-89,46],[-106,41.75],[-124,30],[-142,18.25],[-164,18.25],[-184,19.8],[-207,31],[-229,46],[-240,51],[-249,45],[-244,34],[-219,20],[-193,8],[-169,6],[-145,6],[-121,6],[-98,6]];
+export const circuit=[[-110,14],[-135,18.25],[-153,30],[-170,41.75],[-180,41.75],[-188,42],[-215,57],[-238,76],[-246,89],[-234,96],[-204,61],[-178,54],[-151,54],[-122,54],[-110,46],[-135,41.75],[-153,30],[-171,18.25],[-175,18.25],[-184,19.8],[-207,31],[-229,46],[-240,51],[-249,45],[-244,34],[-219,20],[-193,8],[-175,6],[-153,6],[-133,6],[-119,6]];
+export const lap141=[...circuit.slice(2),...circuit.slice(0,2)];
 export const coastRise689=x=>x< -170?coastBend676(x):0;
 const abs=Math.abs,cap=a=>Math.min(1,Math.max(0,a)),ease=a=>{a=cap(a);return a*a*(3-2*a)};
 export const width62=5.24,bridgeAngle=35*Math.PI/180,C=Math.cos(bridgeAngle),S=Math.sin(bridgeAngle);
-export const bridgeXZ=(u,v)=>[-124+u*C-v*S,30-u*S-v*C];
-export function bridgeUV(x,z){return [(x+124)*C-(z-30)*S,-(x+124)*S-(z-30)*C]}
+export const bridgeXZ=(u,v)=>[-153+u*C-v*S,30-u*S-v*C];
+export function bridgeUV(x,z){return [(x+153)*C-(z-30)*S,-(x+153)*S-(z-30)*C]}
 export const bridgeJump=Object.freeze({lip:4.05,start:6,rise:.49,shoulder:3.55,slope:1.54*.49/1.95});
 export function deck(u){
  const a=abs(u);
@@ -27,11 +28,11 @@ export function nearLip689(r,x,z,pad=0){
  return u>=-pad&&u<=r.length+r.runout+pad&&Math.abs(a*r.dz-b*r.dx)<=width62+pad
 }
 export const tables=[
- jump(-145.4,41.75,-1,4.1,1.01,6.9),jump(-161,41.75,-1,5.32,1.83,10.01),
+ jump(-173,41.75,-1,4.1,1.01,6.2),
  jump(-169,54,1,4.65,1.19,7.8),jump(-132,54,1,5.21,1.65,10.1),
- jump(-150,18.25,-1,5.2,1.47,8.14),
- jump(-169.4,6,1,4.8,1.24,8.3),jump(-138.5,6,1,5.1,1.66,10.25),
- jump(-115.3,6,1,3.8,.8,5.6),
+ 
+ jump(-169.4,6,1,4.8,1.24,8.3),jump(-142.4,6,1,5.1,1.66,10.25),
+ jump(-125.8,6,1,3.6,.8,3.8),
  jump(-218.35,59.55,-1,4.68,1.36,8.65,.63),
  jump(-225.22,86.66,1,5.42,1.91,10.30,-.8),
  // Jump along the two diagonals in the inland return, clear of the bank.
@@ -40,12 +41,12 @@ export const tables=[
 ];
 export const cornerLights=[[-181,1.1,-181,7],[-186,27,-184,20],[-207,39,-205,30],
  [-231,55,-229,46],[-251,51,-244,49],[-247,27,-241,32],
- [-224,15,-221,21],[-205,6,-207,14],[-86,56,-93,51],[-101,24,-101,18],[-101,36,-101,42]];
+ [-224,15,-221,21],[-205,6,-207,14],[-107,56,-114,51],[-123,24,-123,18],[-123,36,-123,42]];
 export const floods=[...tables.filter(r=>!r.dz).map(({lip,z})=>[lip,z===6?.32:z===54?59.68:z>30?35.86:24.14,lip,z]),...cornerLights,
  ...[[-188,34,-188,42],[-207,43,-207,52],[-226.65,57.22,-222.0,62.5],[-250,77,-242,80],
  [-246,102,-241,93],[-216.60,86.46,-221.97,82.32],[-188,60,-188,55]],
  ...[-1,1].map(k=>[...bridgeXZ(5.5*k,-4.05*k),...bridgeXZ(6.5*k,0)])];
-export const gantry=[[-89-width62,14],[-89+width62,14]];
+export const gantry=[bridgeXZ(0,-4.22),bridgeXZ(0,4.22)];
 // A shared survey for the road mesh, soft shoulder and visitor steering.
 // Sweep out to both limits of the rental beach, with a narrower deck only
 // where the upper and lower lanes share the central timber structure.
@@ -76,27 +77,27 @@ function survey(){
    from=stop
   }
  }
- row(-89,14,0,1);
+ row(-110,14,0,1);
  for(const side of [1,-1]){
   const high=side===1;
-  bend(-98,30-side*11.75,-1,0,2.72,4.24,20);
-  bend(-124+16.7*C,30-side*16.7*S,-C,side*S,5.94,3,25,high?4.2:width62);
+  bend(-119,30-side*11.75,-1,0,2.72,4.24,20);
+  bend(-153+16.7*C,30-side*16.7*S,-C,side*S,5.94,3,25,high?4.2:width62);
   rows.at(-1).high=high;
   for(let j=1;j<=29;j++){
    const d=16.7-10.7*j/29;
-   row(-124+d*C,30-side*d*S,-C,side*S,high,high?4.2:width62)
+   row(-153+d*C,30-side*d*S,-C,side*S,high,high?4.2:width62)
   }
   if(!high)for(let j=1;j<32;j++){
    const d=6-12*j/32;
-   row(-124+d*C,30-side*d*S,-C,side*S,false,4.65+.59*ease(abs(d)/6))
+   row(-153+d*C,30-side*d*S,-C,side*S,false,4.65+.59*ease(abs(d)/6))
   }
-  row(-124-6*C,30+side*6*S,-C,side*S,high,high?4.2:width62,high);
+  row(-153-6*C,30+side*6*S,-C,side*S,high,high?4.2:width62,high);
   for(let j=1;j<=29;j++){
    const d=6+10.7*j/29;
-   row(-124-d*C,30+side*d*S,-C,side*S,high,high?4.2:width62)
+   row(-153-d*C,30+side*d*S,-C,side*S,high,high?4.2:width62)
   }
   const back=30+side*11.75;
-  bend(-144,back,-1,0,2.82,3.25,16);
+  bend(-173,back,-1,0,2.82,3.25,16);
   if(high){
    // Outbound through the palm grove, bank round the tip, then sweep
    // back along the foam line. Both ends blend into parallel straights.
@@ -109,7 +110,7 @@ function survey(){
    bend(-178,54,1,0,7.55,13,45);
   }else{
    // Round the palm-lined upper dune and rejoin the landward straight.
-   straight(-171,back,-1);
+   straight(-175,back,-1);
    bend(-200,27,-.848,.53,10.1,10,76);
    bend(-229,46,-.839,.544,11,10,99);
    bend(-240,51,-1,0,3.4,4.9,36);
@@ -118,8 +119,8 @@ function survey(){
    bend(-205,12.9,.901,-.434,13.4,12,111);
    bend(-178,6,1,0,10,9,67)
   }
-  straight(-97,30+side*24,1);
-  bend(-89,30+side*16,0,-side,4.418,4.418,36)
+  straight(-118,30+side*24,1);
+  bend(-110,30+side*16,0,-side,4.418,4.418,36)
  }
  let distance=0;
  for(let i=0;i<rows.length;i++){
@@ -161,11 +162,11 @@ function tabletop(x,z){
  }
  return 0
 }
-export const bermEdge=-83.65;
+export const bermEdge=-104.65;
 export const inAtvPark=(x,z)=>x>=-259.3&&x<=bermEdge&&z>=.95&&z<59.6+coastRise689(x);
 export function terrain(x,z,feet=0){
  if(x< -259.6||x>bermEdge||z<.42||z>59.68+coastRise689(x))return 0;
- const u=abs((x+124)*C-(z-30)*S),v=abs((x+124)*S+(z-30)*C);
+ const u=abs((x+153)*C-(z-30)*S),v=abs((x+153)*S+(z-30)*C);
  if(v<4.36&&u<16.7){
   if(u<=6&&feet<2.72)return 0;
   const crown=deck(u);
@@ -180,14 +181,14 @@ export function terrain(x,z,feet=0){
   const lip=Math.hypot(x+240,z-42);
   return .96*ease((lip-8.3)/5.81)*ease((16.2-lip)/2.6)*ease((-235-x)/5)*ease((z-28)/10)
  }
- const r=Math.hypot(end-16,x+97),radius=8;
+ const r=Math.hypot(end-16,x+118),radius=8;
  const berm=1.12*ease((r-radius+.44)/5)*ease((radius+6.4-r)/1.9)*
-  ease((end-12)/5)*ease((x+100)/4);
- const entry=1-ease((x+95)/6)*ease((21-z)/5);
+  ease((end-12)/5)*ease((x+121)/4);
+ const entry=1-ease((x+116)/6)*ease((21-z)/5);
  return Math.max(tabletop(x,z),berm*entry*ease((29.58-end)/1.7)*ease((bermEdge-x)/1.53))
 }
 export function bridgeClear(x,z,feet,r=.62){
- const u=abs((x+124)*C-(z-30)*S),v=abs((x+124)*S+(z-30)*C);
+ const u=abs((x+153)*C-(z-30)*S),v=abs((x+153)*S+(z-30)*C);
  if(u>16.7+r||v>4.32+r)return true;
  if(u<=6&&feet<2.72)return u<6-r&&Math.hypot(u-5.5,v-3.85)>.24+r;
  if(u<15.12&&abs(v-4.05)<r+.1)return feet>=deck(u)+1.03;

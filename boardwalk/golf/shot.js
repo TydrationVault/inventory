@@ -1,0 +1,149 @@
+import {G,cap,cup,r,mass} from './greens.js';
+export const hz=600,dt=1/hz;
+export const surfaces={metal:[.84,.08],brick:[.71,.18],wood:[.62,.22],stone:[.76,.14],sand:[.29,.52]};
+export const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+export const lineTo=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
+const {sqrt,abs,max,min,hypot,sin,cos,PI,atan2}=Math;
+export const velocity=p=>9.8*(p/100)**1.17;
+export function shoot(h,from,power,angle,phase=0,record=true){
+ if(!h||!Number.isFinite(power+angle+phase)||power<=0||power>100||!Array.isArray(from)||!h.enclose(...from))throw Error('Invalid golf shot');
+ // Ball centre and spin. wx and wz store contact speeds on the two rolling axes.
+ const f=h.floor,[cx,cz]=h.end,events=[],frames=[],start=from.slice(),mu=.196*G,rolling=.675;
+ let [x,z]=start,y=f(x,z)+r,u=velocity(power)*cos(angle),v=velocity(power)*sin(angle),w=0,wx=0,wz=0,spin=0,air=false,rest=0,fail='',fallen=0,stop=0,holed=false,tick=0,loop=0,loops=0,dir=1,last=-100,sides=0;
+ const emit=(type,k=0)=>{if(record)events.push({t:tick*dt,type,k,x,z,y})};
+ const frame=()=>{if(record)frames.push([tick*dt,x,y,z,wx/r,wz/r,spin])};
+ const lose=kind=>{if(!fail){fail=kind;stop=tick+2*hz;emit(kind,1)}};
+ function hit(nx,nz,kind,dx=0,dz=0){
+  const nu=u-dx,nv=v-dz,d=nx*nu+nz*nv;
+  if(d>=0)return;
+  const [e,grip]=surfaces[kind], impulse=-(1+e)*d;
+  const drag=cap((nv*nx-nu*nz-r*spin)/3.5,-grip*impulse,grip*impulse);
+  u+=impulse*nx+drag*nz;v+=impulse*nz-drag*nx;spin+=2.5*drag/r;
+  const before=hypot(nu,nv),after=hypot(u-dx,v-dz);
+  if(after>before){u=dx+(u-dx)*before/after;v=dz+(v-dz)*before/after}
+  if(tick-last>16&&d<-.075){emit(kind,-d);last=tick}
+ }
+ frame();emit('putt',hypot(u,v));
+ // 1/600 s fixed substeps, maximum translation 18.4 mm (< one radius).
+ for(tick=1;tick<=hz*25;tick++){
+  const oldX=x,oldZ=z,oldY=y,base=f(x,z),t=tick*dt;
+  if(loop){
+   // Vertical circular guide. The energetic route needs enough speed to maintain contact at the crown.
+   const rad=.683;
+   const q2=loop+fallen*dt/rad;
+   fallen-=dt*(G*5/7*sin(loop)+rolling);
+   if(fallen<=0)dir=-1;
+   loop=q2;
+   x=h.loop+rad*sin(loop);z=h.loopZ;y=base+r+rad*(1-cos(loop));
+   if(loop>2*PI||loop<0){loop=0;x=h.loop+.05*dir;u=fallen;v=w=0;wx=u;wz=0;y=f(x,z)+r}
+   if(tick%5===0)frame();continue
+  }
+  let speed=hypot(u,v);
+  if(air||fail){
+   const drag=.00036/mass*hypot(speed,w);
+   w-=(G+w*drag)*dt;u-=(drag*u+spin*v*.00027)*dt;v-=(drag*v-spin*u*.00027)*dt;
+   y+=w*dt
+  }else{
+   // Sliding contact transitions continuously to rolling a solid sphere, I=2mr²/5.
+   let slip=hypot(u-wx,v-wz);
+   if(slip>1e-7){
+    let k=min(1/3.5,mu*dt/slip),a=k*(u-wx),b=k*(v-wz);u-=a;v-=b;wx+=a*2.5;wz+=b*2.5
+   }
+   const gx=(f(x+.002,z)-f(x-.002,z))*250,gz=(f(x,z+.002)-f(x,z-.002))*250,g=G*5/7/(1+gx*gx+gz*gz);
+   u-=gx*g*dt;v-=gz*g*dt;
+   speed=hypot(u,v);
+   const resist=rolling*(h.rough?.(x,z)||1);
+   let k=max(0,1-dt*resist/max(.000001,speed));u*=k;v*=k;
+   if(slip<.001){wx=u;wz=v}
+   w=u*gx+v*gz;
+   spin*=.996
+  }
+  speed=hypot(u,v);
+  if(speed>11){u*=11/speed;v*=11/speed}
+  x+=u*dt;z+=v*dt;
+  let ground=f(x,z);
+  if(fail){
+   if(fail==='out'){
+    if(y<r-.06){y=r-.06;w=abs(w)*.31;u*=.93;v*=.93}
+   }else{y=max(-.19,y);u*=.966;v*=.966}
+   if(tick>=stop)break;
+   if(tick%5===0)frame();continue
+  }
+  if(!air){
+   if(w>.09&&base+w*dt-ground>.00023){air=true;y=oldY+w*dt;emit('lift',w)}
+   else y=ground+r
+  }
+  const hazard=h.hazard?.(x,z);
+  if(hazard&&y<=.041){lose(hazard);continue}
+  if(air&&y<=ground+r&&h.enclose(x,z)){
+   const approach=w-(ground-base)/dt;
+   if(approach<-.42)emit('land',-approach);
+   y=ground+r;w=max(0,-approach*.32);
+   if(w<.27)air=false;
+  }
+  if(h.loop&&!air&&oldX<h.loop&&x>=h.loop&&abs(z-h.loopZ)<.39&&u>0&&!loops++){
+   if(u<sqrt(27*.683)){u*=-.52;wx=u;x=h.loop-.04;emit('metal',abs(u))}
+   else{loop=.00001;fallen=u;emit('loop',u);continue}
+  }
+  for(let b of h.bins.get(Math.floor(x*2))||[]){
+   if(y-r>ground+b.height)continue;
+   const a=cap(((x-b.ax)*b.dx+(z-b.az)*b.dz)*b.inv),dx=x-b.ax-b.dx*a,dz=z-b.az-b.dz*a,m2=dx*dx+dz*dz;
+   if(m2<r*r&&m2>0){const d=sqrt(m2),nx=dx/d,nz=dz/d;x+=nx*(r-d+.000001);z+=nz*(r-d+.000001);hit(nx,nz,b.kind)}
+  }
+  for(const o of h.posts||[]){
+   const dx=x-o[0],dz=z-o[1],d2=dx*dx+dz*dz,R=o[2]+r;
+   if(d2<R*R&&y-r<ground+(o[4]||1)){let d=sqrt(d2)||1; x=o[0]+dx/d*R;z=o[1]+dz/d*R;hit(dx/d,dz/d,o[3]||'wood')}
+  }
+  if(h.rotor){
+   const {x:px,z:pz,H,R,rate,n}=h.rotor;
+   if(abs(x-px)<.12&&abs(z-pz)<R+r){
+    for(let j=0;j<n;j++){
+     const a=(t+phase)*rate+j*2*PI/n,b=sin(a),c=cos(a),l=cap((z-pz)*b+(H-y)*c,0,R);
+     const dz=z-pz-b*l,dy=y-H+c*l,dx=x-px,d=hypot(dx,dz);
+     if(abs(dy)<.12&&d<.095&&l>0){
+      let nx=d?dx/d:1,nz=d?dz/d:0;x=px+nx*.095;z=pz+b*l+nz*.095;hit(nx,nz,'wood',0,rate*c*l)
+     }
+    }
+   }
+  }
+  if(!h.enclose(x,z)){
+   if(y-r>ground+.085||air){lose(h.water?'water':'out');continue}
+   x=oldX;z=oldZ;u*=-.42;v*=-.42;wx=u;wz=v;sides++;
+  }
+  let d=hypot(x-cx,z-cz);
+  // Time above the opening determines the depth of the ball at the far lip.
+  if(d<cup+r&&y-ground<r+.013){
+   if(d<cup){
+    if(!fallen||!Number.isFinite(fallen)||fallen<0)fallen=0;
+    fallen+=dt;
+    const drop=.5*G*fallen*fallen;
+    y=ground+r-min(drop,.12);
+    if(drop>r*1.25||(speed<.27&&d<cup-.004)){holed=true;break}
+    if(d>cup-r&&speed<1.32){u-=(x-cx)*dt*80;v-=(z-cz)*dt*80}
+   }else if(fallen>0){
+    const depth=.5*G*fallen*fallen,nx=(cx-x)/d,nz=(cz-z)/d;
+    emit('rim',speed);
+    if(depth>.010&&speed<2){
+     u+=nx*speed*.97;v+=nz*speed*.97;u*=.72;v*=.72;x+=nx*.006;z+=nz*.006
+    }else{w=min(.84,speed*.19);air=true}
+    y=ground+r;fallen=0;wx=u;wz=v
+   }
+  }else fallen=0;
+  if(!air&&hypot(u,v)<.009&&hypot(wx,wz)<.018&&d>cup){if(++rest>=18)break}else rest=0;
+  if(tick%5===0)frame()
+ }
+ if(holed){
+  emit('cup',1);for(let i=1;i<=24;i++){tick+=5;const a=i/24;x=mixTo(x,cx,.22);z=mixTo(z,cz,.22);y=f(cx,cz)-.107*a;frame()}
+ }else frame();
+ if(tick>=25*hz&&!fail&&!holed){fail='recover';emit('recover')}
+ if(![x,y,z,u,v,w].every(Number.isFinite))throw Error('Non-finite golf state');
+ return {start,end:fail?start:holed?h.end.slice():[x,z],fail,holed,duration:tick*dt,frames,events,sides}
+}
+function mixTo(a,b,t){return a+(b-a)*t}
+export function sample(frames,t){
+ if(t>=frames[frames.length-1][0]-1e-10)return frames[frames.length-1].slice();if(t<=0)return frames[0].slice();
+ let a=0,b=frames.length-1;
+ while(b-a>1){const n=(a+b)>>1;if(frames[n][0]<=t)a=n;else b=n}
+ let p=frames[a],q=frames[b],f=cap((t-p[0])/(q[0]-p[0]||1));
+ return p.map((x,i)=>mixTo(x,q[i],f))
+}

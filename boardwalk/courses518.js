@@ -1,6 +1,6 @@
 import {fishingT} from './fishing-pier25.js';
 import {approach} from './garage-layout.js';
-import {circuit,tables} from './terrain518.js';
+import {lap141 as circuit,tables} from './terrain518.js';
 // Gate zero is also the finish line. Coordinates in metres, +Z seaward.
 // Keep these in sync with the authoritative room course.
 export const courses = {
