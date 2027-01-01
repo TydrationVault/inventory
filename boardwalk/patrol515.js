@@ -452,14 +452,27 @@ export function patrol515(env){
   const wet=safe&&(kind==='kayak'||kind==='surfboard'&&m.z>60.09);
   mount=null;rental=null;
   if(safe){
-   // Step down beside the chassis, on whichever side is open.
-   if(kind==='atv'&&state&&!state.beaching)for(const side of [-.88,.88]){
-    const x=m.x+side*cos(m.yaw),z=m.z+side*sin(m.yaw),floor=street.valid(x,z,state.y);
-    if(floor&&Math.abs(floor[0]-state.y)<.42){m.x=x;m.z=z;break}
+   if(kind==='atv'&&state){
+    // The upper and lower tracks cross. Probe from the tyre contact height,
+    // not the (zero-height) animation root or the apex of a jump.
+    const y=terrain(m.x,m.z,state.y),c=cos(m.yaw),s=sin(m.yaw);
+    let found=false;
+    for(const [side,along] of [[-.88,0],[.88,0],[-.88,.52],[.88,.52],[-.88,-.52],[.88,-.52],[0,0]]){
+     const x=m.x+side*c+along*s,z=m.z+side*s-along*c,floor=street.valid(x,z,y);
+     if(!floor||Math.abs(floor[0]-y)>.42)continue;
+     m.x=x;m.z=z;m.y=floor[0];found=true;break
+    }
+    if(!found){m.x=atv.x;m.z=atv.z;m.y=0}
    }
    state=null;m.moving=false;resetNumber++
   }
   else place(kind==='ski'?{...ski,y:.86,z:65.4}:pickups[pad],kind==='ski'?-PI/2:0);
+  if(kind==='atv'){
+   // Seed the first walking frame on that same floor, even if the rider
+   // returned before the vehicle's first render or timed out mid-jump.
+   player.position.y=m.y;
+   if(player.model?.group)delete player.model.group.userData.ride518
+  }
   audio.cue?.('land');
   finish(wet,expired,false,kind==='ski'||kind==='surfboard'&&!wet&&street.valid(m.x,m.z)?.[1]==='wood');changed()
  }

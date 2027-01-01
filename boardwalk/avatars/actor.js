@@ -1,3 +1,6 @@
+import {createSeat132} from './seat132.js';
+import {createGestures132} from './gesture132.js';
+import {expression132} from './smile132.js';
 import {savedPack131} from './gear-stock131.js';
 import {rigidSocket} from './socket-fit.js';
 import {wristChannels} from './wristwear.js';
@@ -233,84 +236,6 @@ function stairFeet14(bones){
  }
  return {ahead,settle,raise,reset(){on=false}}
 }
-// Ease the folded knee past the jacket sleeve during the floor sit.
-// Rotate about the hip-to-heel line so the ankle stays planted, then
-// clear each arm in turn and settle the upper body on the free hands.
-function sitContact728(bones,body,group){
- const hip=bones.RightUpLeg,knee=bones.RightLeg,ankle=bones.RightFoot;
- const right=V(),axis=V(),base=V(),forward=V(),up=V().set(0,1,0);
- const heel=new T.Quaternion(),q=heel.clone(),inv=q.clone(),turn=q.clone();
- const ease=T.MathUtils.smoothstep;
- const swivel=(bone,axis,angle)=>{
-  if(!angle)return;
-  bone.parent.getWorldQuaternion(q);
-  inv.copy(q).invert().multiply(turn.setFromAxisAngle(axis,angle)).multiply(q);
-  bone.quaternion.premultiply(inv);bone.updateWorldMatrix(false,true)
- };
- // Rest both palms flat on the ground beside and behind the hips.
- const S=V(),E=V(),H=V(),goal=V(),dir=V(),pole=V(),F=V(),N=V(),root=new T.Quaternion(),want=new T.Quaternion();
- const flat=new T.Matrix4();
- const palms=['Left','Right'].map(side=>{
-  const hand=side+'Hand',f=bones[hand+'Middle1'].position.clone().normalize();
-  const n=V().crossVectors(f,bones[hand+'Index1'].position.clone().sub(bones[hand+'Pinky1'].position)).normalize();
-  const local=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(f,V().crossVectors(n,f),n)).invert();
-  return {arm:bones[side+'Arm'],fore:bones[side+'ForeArm'],hand:bones[hand],local,g:side==='Left'?1:-1}
- });
- const aim=(bone,from,end,to)=>{
-  bone.parent.getWorldQuaternion(q);
-  turn.setFromUnitVectors(F.subVectors(end,from).normalize(),N.subVectors(to,from).normalize());
-  bone.quaternion.premultiply(inv.copy(q).invert().multiply(turn).multiply(q));bone.updateWorldMatrix(false,true)
- };
- function brace(o,w){
-  o.arm.getWorldPosition(S);o.fore.getWorldPosition(E);o.hand.getWorldPosition(H);
-  bones.Hips.getWorldPosition(goal);group.worldToLocal(goal);
-  goal.set(goal.x+.225*o.g,.052,goal.z-.225);group.localToWorld(goal);
-  goal.lerp(H,1-w);
-  const a=S.distanceTo(E),b=E.distanceTo(H),d=Math.min(a+b-.002,goal.distanceTo(S));
-  dir.subVectors(goal,S).normalize();goal.copy(S).addScaledVector(dir,d);
-  group.getWorldQuaternion(root);
-  // Elbows point backward, keeping whatever bend the arm already had.
-  pole.set(.55*o.g,.1,-1).applyQuaternion(root).lerp(N.subVectors(E,S).normalize(),1-w);
-  pole.addScaledVector(dir,-pole.dot(dir)).normalize();
-  const along=(a*a-b*b+d*d)/(2*d);
-  pole.multiplyScalar(Math.sqrt(Math.max(0,a*a-along*along))).addScaledVector(dir,along).add(S);
-  aim(o.arm,S,E,pole);
-  o.fore.getWorldPosition(E);o.hand.getWorldPosition(H);aim(o.fore,E,H,goal);
-  F.set(.42*o.g,0,-1).normalize().applyQuaternion(root);
-  // The back of either hand faces up.
-  N.set(0,o.g>0?-1:1,0);
-  want.setFromRotationMatrix(flat.makeBasis(F,dir.crossVectors(N,F),N)).multiply(o.local);
-  o.hand.parent.getWorldQuaternion(q);
-  o.hand.quaternion.slerp(q.invert().multiply(want),w);o.hand.updateWorldMatrix(false,true)
- }
- return (p,shoulders)=>{
-  const t=ease(p,.535,.775);
-  if(t){
-   ankle.getWorldPosition(axis).sub(hip.getWorldPosition(base)).normalize();
-   ankle.getWorldQuaternion(heel);
-   swivel(hip,axis,t*(body==='male'?.36:.49));
-   ankle.quaternion.copy(knee.getWorldQuaternion(q).invert()).multiply(heel);
-   ankle.updateWorldMatrix(false,true)
-  }
-  bones.RightArm.getWorldPosition(right).sub(bones.LeftArm.getWorldPosition(base)).setY(0).normalize();
-  const lean=ease(p,.70,.89),reach=ease(p,.74,.88);
-  swivel(bones.Spine02,right,lean*.29);
-  swivel(bones.neck,right,-lean*.22);
-  swivel(bones.RightArm,right,-reach*.33);
-  swivel(bones.RightForeArm,right,-reach*.16);
-  swivel(bones.LeftHand,right,-ease(p,.675,.945)*1.023);
-  swivel(bones.LeftForeArm,right,-ease(p,.46,.78)*.88);
-  forward.crossVectors(up,right);
-  if(body==='male'&&shoulders<0)swivel(bones.RightArm,forward,.19*Math.max(-.3,shoulders)*ease(p,.712,.815)*(1-ease(p,.87,.952)));
-  swivel(bones.LeftArm,forward,.56*(body==='male'?ease(p,.17,.295):ease(p,.062,.255))*(1-ease(p,.562,.76)));
-  if(body==='female'){
-   swivel(bones.RightArm,forward,-.711*ease(p,.735,.839)*(1-ease(p,.897,.976)));
-   swivel(bones.RightArm,right,-.31*ease(p,.805,.881)*(1-ease(p,.936,.993)))
-  }
-  brace(palms[0],ease(p,.60,.86));brace(palms[1],ease(p,.66,.92))
- }
-}
-
 // Flex the uphill leg without lengthening it or rolling the sole. This
 // leaves the pelvis on the grade instead of bouncing with the lead foot.
 function flex707(){
@@ -504,12 +429,12 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   if(next!==award737){cloth737?.dispose();cloth737=null;award737=next}
  }
  let shoulders=clamp(Number(spec.shoulders)||0,-100,100)/100;
- let rig709,pad709,seat728;
+ let rig709,pad709,seat132,gestures132,face132;
  const measure711=()=>(probe707??=groundProbe707(man,soleGeometry707))(runway711,group.matrixWorld.elements[13]);
  const stage14=stageFade(group,bones);
  function dispose(){
   if(closed)return;closed=true;group.removeFromParent();
-  cloth737?.dispose();rig709?.dispose();pinna?.dispose();tint?.dispose();underhair?.dispose();gear?.dispose();shape.undress();jacket?.dispose();shorts?.dispose();pair?.dispose();shape.dispose();man.skeleton.dispose();release()
+  cloth737?.dispose();rig709?.dispose();pinna?.dispose();tint?.dispose();face132?.dispose();underhair?.dispose();gear?.dispose();shape.undress();jacket?.dispose();shorts?.dispose();pair?.dispose();shape.dispose();man.skeleton.dispose();release()
  }
  try{
   if(!avatar.welcome70){
@@ -626,6 +551,20 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   layer731|=layer
  }
  function sample(action,p,w){
+  if(w===1&&Object.hasOwn(emotes,action)){
+   if(action==='sit'){
+    if(!data.bench){
+     sample('idle',0,1);
+     seat132??=createSeat132(T,bones,body,arms,buildState(man),shorts?.layers?.[0]?.userData.item34?.cut);
+     seat132(p,age,shoulders+shape.armOffset/(body==='male'?.032:.028));return
+    }
+   }else{
+    const t=p*emotes[action];
+    sample('idle',t/actions.idle.duration%1,1);
+    (gestures132??=createGestures132(T,bones,body,base,arms))(action,t,p,shoulders+shape.armOffset/(body==='male'?.032:.028));
+    return
+   }
+  }
   const a=actions[action],at=a.duration*clamp(p);
   for(const [out,read] of a.tracks){
    const x=read.evaluate(at);
@@ -715,7 +654,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   else if(current==='sit'&&!rise14)rise14=previous;
   if(rise14&&dt>0){
    const at=rise14*actions.sit.duration;
-   rise14=Math.max(0,at-dt*(at>2.45?4.2:2.35))/actions.sit.duration;
+   rise14=Math.max(0,at-dt*(Object.hasOwn(emotes,emote)?3.0:at>2.45?4.2:2.35))/actions.sit.duration;
    if(rise14*actions.sit.duration<.03)rise14=0
   }
   if(rise14)speed=distance=0;
@@ -725,7 +664,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   // cycling as the body picks up or sheds speed, so any key can be pressed
   // or released at any moment without holding a foot in mid air.
   if(!land&&!airborne)plant711?.clear();
-  const still27=distance<.00001,ease27=stride27;
+  const still27=distance<=.001*dt,ease27=stride27;
   if(riding)ease27.pace=0;
   else if(airborne||air?.flying||land>0)ease27.pace=speed;
   else{
@@ -733,7 +672,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
    ease27.pace+=(want-ease27.pace)*(1-Math.exp(-dt*(want>ease27.pace?17:13)));
    if(!want&&ease27.pace<.35)ease27.pace=Math.max(0,ease27.pace-dt*2.2)
   }
-  const pace27=ease27.pace,moving=riding?false:airborne||air?.flying||land>0?speed>.14:pace27>.10||ease27.walk>.02&&current!=='idle';
+  const pace27=ease27.pace,moving=riding?false:airborne||air?.flying||land>0?speed>.14:!still27||ease27.walk>.002&&current!=='idle';
   const run=pace27>(current==='run'?2.8:3.3);
   let action=moving?(run?'run':'walk'):'idle',p;
   const wasFlying=airborne;
@@ -776,8 +715,16 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   else if(rise14){action='sit';p=rise14}
   else if(!data.bench&&typeof emote==='string'&&Object.hasOwn(emotes,emote)&&actions[emote]){
    action=emote;
-   p=emote==='sit'?clamp(age/actions.sit.duration):clamp(age/emotes[emote])
+   // Re-selecting Sit or receiving a duplicate packet must never play
+   // the descent from standing when the hips are already on the ground.
+   p=emote==='sit'?Math.max(current==='sit'?previous:0,clamp(age/actions.sit.duration)):clamp(age/emotes[emote])
   }
+  // Short steps at light stick pressure. The idle blend shortens the
+  // stride as well as the swing, so apply it to both on this same tick.
+  const toward27=(was,to)=>riding||airborne||land>0?to:was+clamp(to-was,-dt/.17,dt/.13);
+  const t132=clamp(pace27/1.4);
+  const walk27=ease27.walk=toward27(ease27.walk,t132*(2-t132));
+  const run27=ease27.run=toward27(ease27.run,T.MathUtils.smoothstep(pace27,2.1,4.3));
   if(p==null){
    if(action==='idle')p=(time/actions.idle.duration)%1;
    else {
@@ -785,7 +732,11 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
     if(current==='idle'&&ease27.last<.12)phase=ease27.lead=ease27.lead===.52?.02:.52;
     const walkStride=paceSpeed.walk*actions.walk.duration,runStride=paceSpeed.run*actions.run.duration;
     const along=still27?pace27*dt*.62:clamp(distance,0,.42);
-    phase=(phase+along/((walkStride+(runStride-walkStride)*T.MathUtils.smoothstep(pace27,2.1,4.3))*shape.scale))%1;
+    // Use the length of the displayed step, not a whole walking cycle
+    // for a shuffle. Bound cadence while accelerating out of a standstill.
+    const reach132=walkStride*Math.max(still27?.4:.01,walk27);
+    const stride132=(reach132+(runStride-reach132)*run27)*shape.scale;
+    phase=(phase+Math.min(2.1*dt,along/stride132))%1;
     p=phase
    }
   }
@@ -793,7 +744,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   const stance27=k=>k==='idle'||k==='walk'||k==='run';
   if(stance27(action)&&stance27(current))current=action;
   // The same wave or cheer can be asked for again before it has finished.
-  if(action!==current||airborne&&!wasFlying||again&&action===emote){
+  if(action!==current||airborne&&!wasFlying||again&&action===emote&&emote!=='sit'){
    // The baked recovery ends exactly on the incoming stride. A second
    // grounded crossfade here would pull a suspended running foot down.
    const joined=previous===1&&((current==='jumpWalk'&&action==='walk')||(current==='jumpRun'&&action==='run')||
@@ -836,10 +787,6 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   for(const [b,pos,rot] of base){b.position.copy(pos);b.quaternion.copy(rot)}
   fade=Math.max(0,fade-dt);
   const mix=fade?T.MathUtils.smoothstep(1-fade/cross,0,1):1;
-  // Never change more than a small share of the pose in one frame.
-  const toward27=(was,to)=>riding||airborne||land>0?to:was+clamp(to-was,-dt/.17,dt/.13);
-  const walk27=ease27.walk=toward27(ease27.walk,T.MathUtils.smoothstep(pace27,.04,1.15));
-  const run27=ease27.run=toward27(ease27.run,T.MathUtils.smoothstep(pace27,2.1,4.3));
   const blend27=stance27(action);
   if(blend27){
    if(walk27<1)sample('idle',time/actions.idle.duration%1,1);
@@ -872,7 +819,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
    }
    bones.Hips.position.lerp(origin,1-mix)
   }
-  poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action,p,blend27&&action==='walk'?1-walk27:0);
+  poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action==='clap'?'gesture':action,p,blend27&&action==='walk'?1-walk27:0);
   const step={time,dt,speed,action,progress:p,shoulders,hair,items,tech:data.tech42};
   const tide=data.tide14;
   if(tide||ground707){
@@ -886,12 +833,26 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   if(held)for(const i of armRows)bare731.q[i].copy(base[i][0].quaternion);
   if(!solving)gear?.pose?.(step);
   group.updateWorldMatrix(true,true);
-  if(action==='sit'&&p>.062&&!solving&&!riding)(seat728??=sitContact728(bones,body,group))(p,shoulders);
+  // A very short stride still has a distinct swing. Preserve the captured
+  // ankle pitch and leg lengths while giving the passing foot clearance.
+  // Solve before levelling the soles and before stair or slope adjustment.
+  if(blend27&&walk27>0&&walk27<1&&!run27&&!airborne&&!afloat&&!riding){
+   const q=(phase+.18)%1,arc=Math.sin(Math.PI*clamp((q%.5)/.45));
+   const lift=.036*Math.min(1,walk27/.12)*(1-walk27)**2*arc*arc*mix*group.scale.y;
+   if(lift>.001)(flex??=flex707())(bones,q<.5?'Left':'Right',lift)
+  }
   // A tick may consume the exact last fraction of the crouch with zero
   // flight time. Keep the planted sole level until actual takeoff.
   const planted710=!airborne||air.prep704>0||(air.ready704>0&&air.age<1e-5&&air.lift<1e-5);
   if(mix<1&&planted710&&!feet711&&!afloat){
-   levelTransition(group,man,bones.Hips,outgoing,action,p,mix)
+   const startY=bones.Hips.position.y;
+   const transition=Object.hasOwn(emotes,action)||Object.hasOwn(emotes,outgoing?.key);
+   if(transition&&blend27)levelGait(group,man,bones.Hips,phase,(phase+.037)%1,walk27*mix,run27*mix);
+   else levelTransition(group,man,bones.Hips,outgoing,action,p,mix);
+   if(transition&&mix>.62&&(!blend27||!(walk27>0&&walk27<1||run27>0&&run27<1))){
+    bones.Hips.position.y+=(startY-bones.Hips.position.y)*T.MathUtils.smoothstep(mix,.62,1);
+    bones.Hips.updateWorldMatrix(false,true)
+   }
   }else if(blend27&&!airborne&&!afloat&&(walk27>0&&walk27<1||run27>0&&run27<1))
    levelGait(group,man,bones.Hips,phase,(phase+.037)%1,walk27,run27);
   if(feet711){
@@ -1020,6 +981,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
     setMastery(null);console.warn('[Boardwalk] Award garment unavailable',error)
    }
   }
+  if(face132||action!=='sit'&&Object.hasOwn(emotes,action))(face132??=expression132(man,body)).update(action,p,dt);
   const foot=phase<.5?0:1,contact=moving&&!still27&&foot!==lastStep;lastStep=foot;
   return contact
  }
@@ -1064,7 +1026,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
    if(run)sample('run',(phase+.037)%1,run);
    action=run>.5?'run':'walk';p=phase
   }
-  poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action,p);
+  poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),action==='clap'?'gesture':action,p);
   const stage=swim?'swim':'idle';
   request123.age=when;request123.motion=m;
   data.guestSwim667=!!swim;
@@ -1081,6 +1043,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
  }
  const actor={group,bones,man,dispose,setMastery,crowdPose123,mask123:tint?.mask123,get height(){return height*shape.scale},get clearance(){return height*shape.scale+.095*group.scale.x*data.headFit},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
   setBody(next,drag=false){
+   face132?.reset();
    if(!shape.set(next,drag))return false;
    sockets709.clear();tint?.set(next);underhair?.set(next);gear?.tintCut(next);pinna?.set(next);shorts?.setSkin(next);jacket?.setSkin?.(next);pair?.setSkin?.(next);
    shoulders=clamp(Number(next.shoulders)||0,-100,100)/100;
@@ -1090,20 +1053,42 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   },
   setShoulders(n){shoulders=clamp(n,-100,100)/100;update(0,0)},
   act(kind,t){emote=kind;age=Number(t)||0},surf(kind,t){mode=kind||'idle';surfTime709=t},
-  state702:()=>({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc,hands,shown,lastAge,shownBones:fade>0||change?.active||petGap?bones:null}),
+  state702:()=>({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc,hands,shown,lastAge,
+   gait132:{...stride27},strideBones132:current==='walk'||current==='run'?bones:null,
+   blend132:fade>0&&(Object.hasOwn(emotes,current)||Object.hasOwn(emotes,outgoing?.key))?{body,fade,cross,origin,outgoing,frozen,route}:null,
+   shownBones:fade>0||change?.active||petGap?bones:null}),
   resume702(s){
    if(!s)return;
    ({phase,time,current,previous,emote,age,airborne,land,mode,toss,lastStep,leap,arc}=s);
    if(actions[current]){
+    Object.assign(stride27,s.gait132);
+    if(current==='idle'||Object.hasOwn(emotes,current)||s.strideBones132){
+     fade=0;change?.clear();
+     for(const [b,pos,rot] of base){b.position.copy(pos);b.quaternion.copy(rot)}
+    }
     sample(current,previous,1);
-    poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),current,previous);
+    poseBuild(T,bones,arms,shoulders+shape.armOffset/(body==='male'?.032:.028),current==='clap'?'gesture':current,previous);
     hands=s.hands||0;shown=s.shown;lastAge=s.lastAge||0;
+    if(s.strideBones132&&!s.shownBones){
+     // Preserve the short-step swing when a far walker comes into focus.
+     for(const [b] of base){
+      const from=s.strideBones132[b.name];if(from)b.quaternion.copy(from.quaternion)
+     }
+     bones.Hips.position.copy(s.strideBones132.Hips.position)
+    }
     if(s.shownBones){
      // Swapping to the lighter model halfway into a wave or a step: begin
      // on the pose that was on screen, not on the finished one.
      for(const name in bones){const b=s.shownBones[name];if(b)bones[name].quaternion.copy(b.quaternion)}
      bones.Hips.position.copy(s.shownBones.Hips.position);
-     (change??=handoff(bones)).begin(.2,true)
+     const k=s.blend132;
+     if(k?.body===body&&k.frozen.length===frozen.length){
+      // LOD swaps mid-gesture carry the original blend path. Holding
+      // a second copy of the same reach would make the hand hesitate.
+      fade=k.fade;cross=k.cross;origin.copy(k.origin);outgoing=k.outgoing;gesture708=true;
+      for(let i=0;i<frozen.length;i++){frozen[i][1].copy(k.frozen[i][1]);route[i].copy(k.route[i])}
+      change?.clear()
+     }else (change??=handoff(bones)).begin(.2,true)
     }
     group.updateWorldMatrix(true,true)
    }

@@ -25,7 +25,16 @@ export function peerWalk(){
     spread+=(Math.min(.2,Math.abs(t-every))-spread)*.18;
     every+=(clamp(t,.05,.3)-every)*.1
    }
-   if(d>.004){run=run*.82+d;span=span*.82+clamp(elapsed,.02,.4);pace=clamp(run/span,.4,16)}
+   // The wire rounds to millimetres. Count small steps too, or a
+   // sequence of 1–4 mm packets never initializes playback speed.
+   if(d>=.0005||d>0&&jump!=null){
+    const t=clamp(elapsed,.02,.4),sample=d/t;
+    // A large change into or out of a shuffle invalidates the previous
+    // pace. Do not mistake a burst of closely spaced packets for one.
+    if(moving&&going&&t>=.05&&Math.min(sample,pace)<.4&&
+      (sample>2.5*pace||pace>2.5*sample))run=span=0;
+    run=run*.82+d;span=span*.82+t;pace=clamp(run/span,.0025,16)
+   }
    going=moving;
    if(d<.0005&&!line.length&&jump==null)return false;
    const n=take();n.x=x;n.z=z;n.yaw=yaw;n.jump=jump;n.y=null;line.push(n);
@@ -42,15 +51,20 @@ export function peerWalk(){
    // must not wait for a second packet that will never come.
    if(!speed&&going&&left<want*.75&&since<hold)return line[0].yaw;
    let aim=pace;
-   if(going)aim*=clamp(1+.55*(left/Math.max(.02,want)-1),.6,1.45);
-   else aim*=clamp(left/Math.max(.02,want),1,1.6);
+   if(going)aim*=clamp(1+.55*(left/Math.max(.0005,want)-1),.6,1.45);
+   else aim*=clamp(left/Math.max(.0005,want),1,1.6);
+   // Finish the remaining part of a faster stride when slowing down.
+   if(going&&pace<.4)aim=Math.max(aim,Math.min(speed,(left-want)/.23));
    // After a gap, get back up to pace like a runner, not like a spring.
    speed=speed?speed+Math.min((aim-speed)*(1-Math.exp(-dt*7)),dt*15):pace;
    // Running short: ease off rather than stop dead and start again.
-   if(going)speed=Math.min(speed,Math.max(.25,left/.09));
+   if(going)speed=Math.min(speed,Math.max(Math.min(.25,pace*.5),left/.09));
    // Arrive on a whole step. A sliver of movement reads as a new start.
-   if(!going){const n=Math.max(1,Math.round(left/(speed*dt)));speed=left/n/Math.max(.001,dt)}
-   let go=speed*dt+1e-7,yaw=line[0].yaw;
+   if(!going&&left>0){
+    if(pace<.4)speed=Math.max(speed,left/.24);
+    const n=Math.max(1,Math.round(left/(speed*dt)));speed=left/n/Math.max(.001,dt)
+   }
+   let go=speed*dt+(speed<.4?1e-10:1e-7),yaw=line[0].yaw;
    while(line.length){
     const n=line[0],dx=n.x-p.x,dz=n.z-p.z,d=Math.hypot(dx,dz);
     yaw=n.yaw;

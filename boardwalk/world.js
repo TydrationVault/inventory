@@ -467,16 +467,25 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  const meter=document.createElement('div');
  meter.className='fps652';
  meter.style.cssText='position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:1px solid #ffffff45;border-radius:9px;padding:6px 9px;background:#071f39dd;color:#acefda;pointer-events:none;font:bold 13px/16px monospace';
- let meterStart=0,frames=0;
+ let meterStart=-Infinity,frames=0,callbacks132=0,meterWindow=250;
  applyMeter=()=>{
-  frames=meterStart=0;meter.textContent='… FPS';
+  meterStart=-Infinity;meter.textContent='… FPS';
   if(prefs.showFps)root.append(meter);else meter.remove()
  };
  function countFrame(now){
-  if(!meterStart||now-meterStart>2500){meterStart=now;frames=0;return}
+  // Keep samples on their own side of a menu or cap change. Show a
+  // fresh reading promptly, then smooth the counter over a full second.
+  if(now-meterStart>2500){
+   meterStart=now;frames=callbacks132=0;meterWindow=250;
+   meter.dataset.limit=lastInterval124?String(Math.round(1000/lastInterval124)):'off';
+   meter.dataset.limitReason=lastMenuOpen132?'menu':phonePacing132?(lastInterval124===1000/120?'phone-course':'phone'):'desktop';
+   delete meter.dataset.callbackFps;
+   return
+  }
   frames++;
-  if(now-meterStart>=1000){
-   meter.textContent=Math.round(frames*1000/(now-meterStart))+' FPS';meterStart=now;frames=0
+  if(now-meterStart>=meterWindow){
+   meter.dataset.callbackFps=String(Math.round(callbacks132*1000/(now-meterStart)));
+   meter.textContent=Math.round(frames*1000/(now-meterStart))+' FPS';meterStart=now;frames=callbacks132=0;meterWindow=1000
   }
  }
  let rodTier=1;const peerRods=new Map();
@@ -1326,13 +1335,16 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const step=self&&town?.entering?town.entrySpeed*dt:self&&facade516?.entrySpeed?facade516.entrySpeed*dt:dist>(motion29||isRide12(pose)?11:.75)?0:dist;
   const speed=dt>0?Math.min(step/dt,motion29?21:isRide12(pose)?13.4:JOG_SPEED*1.2):0;
   a.speed=approach(a.speed,speed,1-Math.exp(-dt*(self?22:12)));
-  if(!self&&a.kind&&(a.air.flying||t.moving&&step>.001))a.kind=null;
+  // Ignore the tail of peer interpolation. Require both their movement
+  // flag and perceptible travel before cancelling a standing gesture.
+  const stepping132=self?speed>.001:t.moving&&speed>.015;
+  if(!self&&a.kind&&(a.air.flying||stepping132))a.kind=null;
   if(self&&a.kind==='cast'&&a.elapsed<.87&&a.elapsed+dt>=.87)audio.cue?.('land');
   transition(a,dt);
   // Remote 'moving' can lag its final movement packet. Judge the
   // avatar by its actual displacement. A standing emote can yield to a
   // celebration without cancelling another person's game or fishing.
-  const dancing=!motion29&&pose==='idle'&&!isFishing(a.kind)&&!a.air.flying&&a.speed<.30&&step<.018;
+  const dancing=!motion29&&pose==='idle'&&!isFishing(a.kind)&&!a.air.flying&&!stepping132&&a.speed<.30&&step<.018;
   const dance=dancing?vaultStation.dance(self?p:t,self):-1;
   if(a.avatar?.island70){
    if(a.model?.group.userData.avatar70){
@@ -1595,11 +1607,12 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   cam.position.set(p.x+reach*Math.sin(angle),approach(cam.position.y,mountEye.y,k),p.z+reach*Math.cos(angle));
   cam.quaternion.slerp(mountAim,k);cam.updateMatrixWorld()
  }
- // A computer paints on every refresh of its monitor. Phones stay at 60.
- // Let requestAnimationFrame schedule paints. Carry the fractional
- // refresh interval forward so e.g. 90Hz does not round down to 45.
- const mobile124=mobile();
- let nextPaint=-Infinity,lastInterval124=-1,lastMenuTick124=-Infinity;
+ // mobile() selects a compact layout even in a narrow desktop window
+ // or on a touchscreen PC. Only mobile devices use phone frame pacing.
+ const phonePacing132=!!(navigator.userAgentData?.mobile||navigator.userAgentData?.platform==='Android'||
+  /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)||
+  navigator.maxTouchPoints>0&&(/Mac/.test(navigator.platform)||/Macintosh/.test(navigator.userAgent)));
+ let nextPaint=-Infinity,lastInterval124=-1,lastMenuTick124=-Infinity,lastMenuOpen132=false;
  // Avoid submitting a full boardwalk scene on every refresh behind an
  // idle dialog. Input, catalog thumbnails and UI use independent loops.
  function idleMenu39(){
@@ -1682,12 +1695,18 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   try{
   // Allow high-refresh phones to draw every active course frame. The
   // fixed-step runner still advances at 120 Hz on slower displays.
-  const menuOpen124=hostPaused&&(chatOnly44||!!container.parentNode?.querySelector('.bw-pan,.bw-win,.bw-modal'));
+  // Live pier rounds and tours use the window host but draw the world
+  // as their foreground. Settings on top of either is still a menu.
+  const menuOpen124=hostPaused&&(chatOnly44||!!container.parentNode?.querySelector(
+   current||tour?':is(.bw-pan,.bw-win,.bw-modal):not([hidden],.bw513-live,.bw512-tour)':
+    ':is(.bw-pan,.bw-win,.bw-modal):not([hidden])'));
   const menu39=menuOpen124&&idleMenu39();
-  const paintInterval=menuOpen124?1000/60:mobile124?1000/(tidal?.running()||mobility682?.cycling22()?120:60):prefs.limit240?1000/240:0;
+  const paintInterval=menuOpen124?1000/60:phonePacing132?1000/(tidal?.running()||mobility682?.cycling22()?120:60):prefs.limit240?1000/240:0;
   // Keep the fractional remainder across refreshes (including 144/165 Hz).
   // A menu transition must never delay the first gameplay frame.
-  if(lastInterval124!==paintInterval){lastInterval124=paintInterval;nextPaint=now}
+  if(lastInterval124!==paintInterval){lastInterval124=paintInterval;nextPaint=now;meterStart=-Infinity}
+  if(lastMenuOpen132!==menuOpen124){lastMenuOpen132=menuOpen124;meterStart=-Infinity}
+  if(prefs.showFps)callbacks132++;
   if(paintInterval&&now+.35<nextPaint)return schedule23();
   nextPaint=(now-nextPaint>paintInterval?now:nextPaint)+paintInterval;
   if(recovering517?.()){prev=now;return schedule23()}
@@ -1912,7 +1931,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    deck.frame(dt,air);
    if(pool&&!paused)pool.follow(room,m,air,dt);
    race.tick(dt,!!(paused||room||current||tour||arcade));
-   const walking=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
+   // Even a light stick tilt needs heading and movement packets. A fixed
+   // distance per frame misses slow steps at high refresh rates.
+   const motionEpsilon132=free721&&input.walkPressure!=null ? .001*dt : .0001;
+   const walking=Math.hypot(m.x-oldX,m.z-oldZ)>motionEpsilon132;
    tools173.resetVisual();itemStage517.frame();
    nudge25?.tick();
    crowd.length=0;position(player,dt,true,walking);
@@ -1922,7 +1944,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(traffic)traffic.slide(player.position,valid,oldX,oldZ,player.air,dt,GRAVITY);
    if(tools173.flying||watch518.active){player.position.x=oldX;player.position.z=oldZ}
    m.x=player.position.x;m.z=player.position.z;
-   const displaced=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
+   const displaced=Math.hypot(m.x-oldX,m.z-oldZ)>motionEpsilon132;
    const moved=walking&&displaced;
    const aiming22=!hover29&&town?.dogs?.aiming22&&!paused&&!held&&!player.air.flying&&!surf.patrol.riding&&!tools173.scanning&&!tools173.flying;
    if(aiming22){m.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));town.dogs.aimView22(pitch)}
