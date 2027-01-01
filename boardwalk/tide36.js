@@ -10,7 +10,7 @@ export const bundles36=[
   pieces:['Galaxy bucket hat','Oversized sweater','Galaxy pants','Galaxy sneakers']}
 ].map((p,i)=>({...p,shop:'city',fit26:'unisex',department33:'featured',slot:'set',
  rail35:i+1,design:0,cut:i?'sweater':'puffer',fabric34:i?'knit':'neoprene'}));
-export const stock36=[...clothes36,...accessories36,...bundles36];
+export const stock36=[...clothes36,...accessories36.filter(p=>!p.retired36),...bundles36];
 export const sections36=[
  ['mshorts','Boardshorts & Hybrid Shorts','BOARD & HYBRID','shorts'],
  ['mtees','Tees & Tanks','TEES & TANKS','shirt'],

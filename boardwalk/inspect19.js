@@ -1,3 +1,5 @@
+import {lasts115,coast115} from './collection115.js';
+import {display115} from './last115.js';
 import {twoSlotCity} from './avatars/fits.js';
 import {colorSource,dropper} from './dropper.js';
 import {mobile} from './coast-performance.js';
@@ -239,6 +241,7 @@ function packRelief692(mat){
  }
 }
 function product(kit,p){
+ if(p.last115)return display115(p);
  let obj;
  if(p.sku==='charm')obj=diamond20(p.color);
  else if(p.shop==='city')obj=displayCity19(p.sku,p.color);
@@ -274,10 +277,11 @@ function angle35(r){
  if(r.slot==='back')return [.34,.16];
  if(r.slot==='glasses')return [.41,.22];
  if(r.slot==='hat')return r.shop==='city'?[.40,r.cut==='straw'?.245:.16]:[.32,.24];
+ if(r.last115)return [-.98,.415];
  if(r.slot==='shoes')return [.35,.43];
  return [.075,.045]
 }
-const photoKey34=r=>r.sku+r.color+JSON.stringify(r.modelUrl||'');
+const photoKey34=r=>r.sku+r.color+(r.trim115||'')+(r.sole115||'')+JSON.stringify(r.modelUrl||'');
 // Cache only flattened, non-personal product images. Never retain the
 // shopper or the previously inspected model between turns.
 const images33=new Map();
@@ -298,7 +302,10 @@ export function releasePreviews691(){
   job.warm=false;job.stop?.()
  }
 }
+for(const [i,p] of coast115.entries())sheets39[p.sku]=['city-shoes-115.webp',p.color,(i%5)*256,Math.floor(i/5)*232];
 function atlas39(row){
+ const factory=lasts115.get(row.sku);
+ if(factory&&((row.trim115&&row.trim115!==factory.trim115)||(row.sole115&&row.sole115!==factory.sole115)))return null;
  const spec=sheets39[row.sku];
  return spec&&spec[1]===row.color?.toLowerCase()&&!hasModel34(row)?spec:null
 }
@@ -375,7 +382,7 @@ export function cards19(kit,pics){
   request39(spec[0],box).then(src=>{
    if(!box.isConnected||dot.parentNode!==box)return;
    if(!src){dot.remove();enqueue39(kit,[pair]);return}
-   if(row.shop==='city'&&box.closest('.catalog33,.closet111')){
+   if(box.closest('.catalog33,.closet111')){
     box.replaceChildren(photo692(src,spec,row));return
    }
    const img=make('canvas','');img.width=256;img.height=232;
@@ -525,6 +532,7 @@ export function inspect19(stage,kit,p,o,getGear){
   if(tryOn&&strapItem){spin=p.trail37==='treat'?2.35:-2.35;tilt=.03}
   if(!tryOn)[spin,tilt]=angle35(p);
   if(!tryOn&&p.shop==='city'&&p.slot==='hat')zoom=.923;
+  if(p.last115){zoom=tryOn?.95:.733;if(tryOn){spin=-.7;tilt=.23}}
   draw()
  }
  canvas.onpointerdown=e=>{
@@ -603,7 +611,7 @@ export function inspect19(stage,kit,p,o,getGear){
      }
     });
     model.update(.02,0,0);
-    const h=Math.max(model.height,model.clearance||0);bounds=row.shop==='city'&&row.slot==='hat'?[model.height*.905,model.height*.323,model.height*.334]:strapItem?[model.height*.60,model.height*.35,model.height*.4]:row.slot==='keychain'?[h*.66,h*.52,h*.39]:[h*.5,h,h*.52]
+    const h=Math.max(model.height,model.clearance||0);bounds=row.last115?[h*.082,h*.228,h*.298]:row.shop==='city'&&row.slot==='hat'?[model.height*.905,model.height*.323,model.height*.334]:strapItem?[model.height*.60,model.height*.35,model.height*.4]:row.slot==='keychain'?[h*.66,h*.52,h*.39]:[h*.5,h,h*.52]
    }else if(tryOn){
     const dog=o.town?.dogs?.try19?.(row);if(!dog)throw Error('Bring your dog to preview this item');
     release=()=>dog.dispose();await dog.ready;if(dead||own!==version)return release();
@@ -639,10 +647,10 @@ export function inspect19(stage,kit,p,o,getGear){
   }
  }
  return {
-  dye(color,tryOn=false,extra=[]){
+  dye(color,tryOn=false,extra=[],zones={}){
    if(dead)return;
    clearTimeout(queued);clearTimeout(timer);version++;stage.dataset.ready='false';
-   const paint=()=>replace({...p,color,extra},tryOn);
+   const paint=()=>replace({...p,...zones,color,extra},tryOn);
    if(clean||waiting)queued=setTimeout(paint,tryOn?130:24);else paint()
   },
   end

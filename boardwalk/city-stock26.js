@@ -158,5 +158,6 @@ import {spring35} from './stock35.js';
 spring35(collection26);
 // Retain old garment recipes solely for the wardrobe, saved purchases and peers.
 for(const row of collection26)row.retired36=true;
-collection26.push(...stock36);
+import {accessories36} from './accessories36.js';
+collection26.push(...accessories36.filter(p=>p.retired36),...stock36);
 export const newCity26=Object.fromEntries(collection26.map(p=>[p.sku,p]));

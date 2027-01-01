@@ -6,7 +6,9 @@ import {catalogCut35} from './shared-tailor35.js';
 import {newCity26} from './city-stock26.js';
 import {loom,millinery,palette,display17,display26} from './city-gear17.js';
 const {sin,cos,PI,abs}=Math,cream=0x2fff1d5,brass=0x1eeb95e,ink=0x2182136;
+import {display115} from './last115.js';
 export function displayCity19(sku,color,variant){
+ if(newCity26[sku]?.last115)return display115({...newCity26[sku],color},true);
  if(Object.hasOwn(newCity26,sku))return display26(newCity26[sku],color,displayCity19);
  if(['tee','tank','jacket','hoodie','wetsuit35','range36'].includes(sku))return rail35(sku,color,variant);
  const b=loom(),c=palette(variant?.sku||sku,color),{bands,cushion,cord,orb}=b;

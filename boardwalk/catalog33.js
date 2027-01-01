@@ -1,5 +1,5 @@
 import {entry,stores} from './store-layout6817.js';
-import {aisles33} from './aisles33.js';
+import {sections37} from './trail37.js';
 import {cityDepartment33,featuredSets33} from './city-stock26.js';
 import {pawsDepartment33} from './paws-stock33.js';
 import {cards19,warmRack39} from './inspect19.js';
@@ -34,28 +34,42 @@ const icons={
  bowls:'M3 10h18c0 11-18 11-18 0zM7 7h10',
  paw:'M12 10c-3 0-8 6-6 9s4 0 6 0 5 3 6 0-3-9-6-9zM4 7a1.6 2 0 100 4 1.6 2 0 100-4M20 7a1.6 2 0 100 4 1.6 2 0 100-4M9 3a1.5 2 0 100 4 1.5 2 0 100-4M15 3a1.5 2 0 100 4 1.5 2 0 100-4'
 };
-// Categories consolidate physical racks. Keep their original keys for
-// opening at a shelf and for the collection headings inside All items.
-const zones81=[
+// Departments describe physical bays. Both navigation trees route products
+// by their actual SKU metadata, so a shared bay can have separate filters.
+const cityZones=[
  ['Head',[['head','Hats & Beanies'],['glasses','Sunglasses']]],
- ['Tops & Jackets',[['tees','Tees & Tanks','mtees','wtees'],['shirts','Shirts & Flannels','mshirts'],
-  ['hoodies','Hoodies','mknit','wknit'],['jackets','Jackets','mjackets','wjackets']]],
- ['Outfits & Bottoms',[['dresses','Dresses','wdresses'],['swim','Swimwear','wswim'],['bottoms','Bottoms','mshorts','mpants','wbottoms']]],
- ['Accessories',[['bags','Bags & Charms'],['shoes','Footwear']]]
+ ['Jackets & Tops',[['tees','Tees & Tanks','mtees','wtees'],['shirts','Shirts & Flannels','mshirts'],
+  ['hoodies','Hoodies & Sweaters','mknit','wknit'],['jackets','Jackets','mjackets','wjackets'],['swim','Swim & Cover-Ups','wswim']]],
+ ['Bottoms',[['shorts','Boardshorts','mshorts'],['pants','Pants & Shorts','mpants','wbottoms'],['dresses','Dresses & Rompers','wdresses']]],
+ ['Accessories',[['bags','Backpacks & Bags'],['charms','Bag Charms'],['neck','Necklaces'],['wrist','Watches & Bracelets'],['shoes','Footwear']]]
 ];
-const zone81=new Map(),category81=new Map();
-function add81(zone,[key,title,...racks]){
- if(!racks.length)racks.push(key);
- zone81.set(key,{zone,title,icon:section36[racks[0]]?.icon});
- for(const rack of racks)category81.set(rack,key)
-}
-for(const [zone,rows] of zones81)for(const row of rows)add81(zone,row);
-for(const p of Object.values(section36))if(!category81.has(p.key))add81('More',[p.key,p.title]);
-const rank81=new Map([...category81.keys(),'featured'].map((key,i)=>[key,i]));
-function heading81(key){
- const rack=section36[key];
- if(!rack)return 'Outfits';
- return rack.group==='Accessories'?zone81.get(key).title:rack.group+' '+rack.title
+Object.assign(icons,{
+ all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ wrist:'M9 6l1-4h4l1 4m0 12-1 4h-4l-1-4M12 6a6 6 0 100 12 6 6 0 100-12M12 9v3l2 1',
+ charms:'M6 2a4 4 0 100 8 4 4 0 100-8M8 8l4 4m3-3 2 4 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1z',
+ collar:'M2 9a10 5 0 1020 0 10 5 0 10-20 0M2 9v5q10 10 20 0V9M10 14v5h4v-5',
+ leash:'M12 8c10-10 12 2 4 2l-4-2-8 11m-1-4q-3 6 4 6',
+ harness:'M5 3h4l3 7 3-7h4l-2 10 3 6H4l3-6zM7 13h10',
+ sun:'M2 16h20M5 19q3-2 7 0t7 0M6 14a6 6 0 0112 0M12 3v2m6 0-1 2M6 5l1 2m-5 3 2 1m18-1-2 1'
+});
+function navigation(shop,goods){
+ const city=shop==='city',defs=new Map([['all',{title:'All Items',icon:'all'}]]),keys=new Map();
+ const add=(zone,[key,title,...ids])=>{
+  if(!ids.length)ids=[key];
+  defs.set(key,{zone,title,icon:({neck:'accessory',bags:'back',apparel:'shirt'})[key]||section36[ids[0]]?.icon||key});
+  for(const id of ids)keys.set(id,key)
+ };
+ if(city)for(const [zone,rows] of cityZones)for(const row of rows)add(zone,row);
+ else for(const [zone,ids] of [['Walking Gear',['collar','harness','leash']],['Apparel & Water',['apparel','life','boots']],['Camp & Travel',['tents','beds','travel']]])
+  for(const id of ids)add(zone,sections37.find(r=>r[0]===id));
+ const groupOf=p=>!city?department(p):p.bundle36?'featured':({
+  keychain:'charms',neck:'neck',watch:'wrist',bracelet:'wrist',earrings:'earrings',earring:'earrings',cape:'capes'
+ })[p.slot]||keys.get(department(p))||department(p);
+ for(const p of goods){
+  const k=groupOf(p);
+  if(!defs.has(k)&&k!=='featured')add(city?'Accessories':'Camp & Travel',[k,({earrings:'Earrings',capes:'Capes'})[k]||section36[k]?.title||k[0].toUpperCase()+k.slice(1)])
+ }
+ return {defs,keys,groupOf}
 }
 function icon(name,city){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
@@ -102,14 +116,18 @@ function cityCards712(kit,rack,pics){
 }
 export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,owned,money,remember},state){
  const city=shop==='city',goods=stock.filter(p=>p.shop===shop);
- const names=city?new Map([['all','All items'],...[...zone81].map(([key,p])=>[key,p.title])]):
-  new Map(aisles33.filter(p=>p.shop===shop).map(p=>[p.department,p.name]));
+ const {defs,keys,groupOf}=navigation(shop,goods);
+ const names=new Map([...defs].map(([k,p])=>[k,p.title])),rank=new Map([...defs.keys(),'featured'].map((k,i)=>[k,i]));
  const node=make('div',null,'s17 catalog33 '+shop),rail=make('nav'),main=make('div',null,'main33'),bar=make('div',null,'filters33');
- const title=make('div',null,'heading33'),rack=make('div',null,'rack33'),head=make('h3'),number=make('span'),search=make('input'),foot=make('div',null,'foot33');
+ const rack=make('div',null,'rack33'),head=make('span'),number=make('span'),search=make('input'),foot=make('div',null,'foot33');
  let stopCards;
  const w=sheet(shop,stores[shop].name,node,()=>stopCards?.());if(!w)return;
- node.append(rail,main,foot);main.append(bar,title,rack);title.append(head,number);
- const route=names.has(state.department)?state.department:city&&category81.get(state.department)||names.keys().next().value;
+ node.append(rail,main,foot);main.append(bar,rack);
+ const brand=w.el.querySelector('header h2');
+ brand.textContent=stores[shop].name.toUpperCase();
+ const sub=make('span',null,'collection115');sub.append(icon(city?'sun':'paw'),head,icon(city?'sun':'paw'));
+ brand.append(sub);
+ const route=names.has(state.department)?state.department:keys.get(state.department)||'all';
  let active=route,limit=state.limit||24;
  rail.setAttribute('aria-label','Departments');rack.dataset.padScroll='';number.role='status';
  const select=(label,options,initial,cb)=>{
@@ -121,10 +139,10 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
  function go(k){active=k;search.value='';picker.value=k;reset()}
  const picker=select('Department',names,active,()=>go(picker.value));
  picker.className='picker33';
- if(city){
+ {
   const groups=new Map();
   for(const option of [...picker.options]){
-   const def=zone81.get(option.value);if(!def)continue;
+   const def=defs.get(option.value);if(!def?.zone)continue;
    if(!groups.has(def.zone)){const node=make('optgroup');node.label=def.zone;groups.set(def.zone,node);picker.append(node)}
    groups.get(def.zone).append(option)
   }
@@ -139,17 +157,17 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
    });
    b.dataset.fit=option.value;fits.append(b)
   }
-  rail.append(fits)
+  bar.append(fits)
  }
- const sort=select('Sort by',[['default','Default'],['low','Price ↑'],['high','Price ↓'],['name','A – Z']],state.sort||'default',reset);
+ const sort=select('Sort by',[['default','Default'],['high','Price High-Low'],['low','Price Low-High'],['name','A-Z']],state.sort||'default',reset);
  search.type='search';search.placeholder='Search all '+goods.length+' styles';search.value=state.query||'';search.setAttribute('aria-label',search.placeholder);search.oninput=reset;
- bar.append(picker,search,...(city?[filter]:[]),sort);
+ bar.prepend(picker,search);bar.append(sort,number);
  let group;
  for(const [k,label] of names){
-  const sect=city&&zone81.get(k),zone=sect?.zone;
+  const sect=defs.get(k),zone=sect?.zone;
   if(zone&&group!==zone){group=zone;rail.append(make('strong',group,'section36'))}
   const b=button(label,()=>go(k));b.dataset.section=k;b.prepend(icon(sect?.icon||k,city));
-  if(!city)b.append(make('small',goods.filter(p=>department(p)===k).length));
+
   rail.append(b)
  }
  // Store view state as plain values, never detached menus or tile nodes.
@@ -172,17 +190,10 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
  function paint(restore=false){
   const q=search.value.trim().toLowerCase();
   const match=p=>!city||filter.value==='all'||fit(p)==='unisex'||fit(p)===filter.value;
-  const groupOf=p=>city?category81.get(department(p)):department(p);
-  if(city){
-   const shown=new Set(['all',...goods.filter(match).map(groupOf)]);
-   if(!shown.has(active))active='all';
-   picker.value=q?'all':active;
-   for(const option of picker.options)option.hidden=option.disabled=!shown.has(option.value);
-   for(const b of rail.querySelectorAll('[data-section]'))b.hidden=!shown.has(b.dataset.section);
-   for(const b of rail.querySelectorAll('[data-fit]'))b.setAttribute('aria-pressed',String(b.dataset.fit===filter.value))
-  }
-  const all=city&&active==='all';
-  const results=goods.filter(p=>match(p)&&(q?[p.name,names.get(groupOf(p)),section36[department(p)]?.title,p.trail37,section36[department(p)]?.group,p.slot==='keychain'?'charms clips':p.slot,...(featuredSets33[p.sku]?.pieces||[])].join(' ').toLowerCase().includes(q):all||groupOf(p)===active));
+  for(const b of bar.querySelectorAll('[data-fit]'))b.setAttribute('aria-pressed',String(b.dataset.fit===filter.value));
+  const all=active==='all';
+  const results=goods.filter(p=>match(p)&&(all||groupOf(p)===active)&&(!q||
+   [p.name,names.get(groupOf(p)),section36[department(p)]?.title,p.trail37,p.slot==='keychain'?'charms clips':p.slot,...(featuredSets33[p.sku]?.pieces||[])].join(' ').toLowerCase().includes(q)));
   const sorters={low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,name:(a,b)=>a.name.localeCompare(b.name)};
   if(sorters[sort.value])results.sort(sorters[sort.value]);
   else if(all&&!q){
@@ -195,30 +206,30 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
    }[p.sku]??100);
    results.sort((a,b)=>order(a)-order(b))
   }
-  // A stable sort keeps the chosen order inside each department.
-  if(all&&!q)results.sort((a,b)=>rank81.get(department(a))-rank81.get(department(b)));
-  head.textContent=q?'Search results':names.get(active);
-  if(city)head.dataset.group=q?'':zone81.get(active)?.zone||'';
-  number.textContent=results.length+(results.length===1?' style':' styles');
-  for(const b of rail.querySelectorAll('button[data-section]'))b.setAttribute('aria-pressed',String(!q&&b.dataset.section===active));
+  const grouped=all&&!q&&sort.value==='default';
+  if(grouped)results.sort((a,b)=>rank.get(groupOf(a))-rank.get(groupOf(b))||String(department(a)).localeCompare(department(b))||(a.rail35||0)-(b.rail35||0));
+  head.textContent=all?'All Items':names.get(active)+' Collection';
+  search.placeholder=all?'Search all styles...':'Search '+names.get(active).toLowerCase()+'...';
+  search.setAttribute('aria-label',search.placeholder);
+  number.textContent=results.length+(results.length===1?' Style':' Styles');
+  for(const b of rail.querySelectorAll('button[data-section]'))b.setAttribute('aria-pressed',String(b.dataset.section===active));
   stopCards?.();
   rack.replaceChildren();
   const pics=[];
-  const shown=city?results:results.slice(0,limit),grouped=all&&!q,heads=new Map();
+  const shown=results,heads=new Map();
   const first=!restore||state.selected?null:grouped&&state.section&&(
    results.find(p=>p.sku===state.sku)||results.find(p=>department(p)===state.section));
   for(const p of shown){
-   const dept=department(p);
+   const dept=groupOf(p)==='charms'?'charms':department(p);
    if(grouped&&!heads.has(dept)){
-    const line=make('h4',heading81(dept),'dept81');
-    line.dataset.zone=zone81.get(groupOf(p))?.zone||'';
-    line.append(make('small',results.filter(r=>department(r)===dept).length));
+    const line=make('h4',dept==='featured'?'Featured Sets':city?section36[dept]?.banner||names.get(groupOf(p)):names.get(groupOf(p)),'dept81');
     heads.set(dept,line);rack.append(line)
    }
    const figure=make('figure'),tile=button('',()=>{
     inspect(p,snapshot(p.sku))
    });
    tile.dataset.sku=p.sku;
+   if(p.last115)tile.classList.add('shoe115');
    if(p.bundle36)tile.classList.add(p.bundle36+'36');
    const badge=items.some(v=>v.sku===p.sku)?'In cart':owned(p.sku)?'Owned':featuredSets33[p.sku]?'Bundle only':'';
    tile.append(figure,make('b',p.name),make('small',money(p.price)));
@@ -232,15 +243,16 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
    if(p.sku===(restore&&state.selected||first?.sku||results[0].sku))tile.dataset.primary654='';
    rack.append(tile);pics.push([p,figure])
   }
-  if(results.length>shown.length)rack.append(button('Show more',()=>{const y=rack.scrollTop;limit+=24;paint();rack.scrollTop=y;rememberScroll()},'more33'));
-  if(!results.length)rack.append(button('No matches · Clear filters',()=>{filter.value='all';go(active)},'more33'));
+  if(!results.length){
+   if(!goods.some(p=>groupOf(p)===active)&&!all)rack.append(make('p','No '+names.get(active).toLowerCase()+' for sale right now.','more33'));
+   else rack.append(button('No matches · Clear filters',()=>{filter.value='all';go(active)},'more33'))
+  }
   rack.scrollTop=restore?state.scroll||0:0;
   // Open at the shelf the player is standing at. Hats stay above it and
   // shoes below it, so the whole store is still one scroll away.
   const near=restore&&state.scroll===undefined&&heads.get(state.section);
   if(near)rack.scrollTop+=near.getBoundingClientRect().top-rack.getBoundingClientRect().top-3;
-  if(city)stopCards=cityCards712(kit,rack,pics);
-  else cards19(kit,pics);
+  stopCards=cityCards712(kit,rack,pics);
   rememberScroll()
  }
  paint(true);
@@ -251,92 +263,75 @@ export function openCatalog33({sheet,make,button,kit,shop,items,inspect,cart,own
 }
 
 export const catalogStyles33=`
-#bw .boutique17:has(.catalog33) .bw-card{width:min(96vw,1000px);max-width:1000px;background:linear-gradient(135deg,#103959,#0a1b34 65%);overflow:hidden}
-#bw .boutique17:has(.catalog33) .bw-scroll{padding:0}
-#bw .boutique17 .catalog33{--mint:#94f4e0;--tint:#174f5f;--studio:#387088;grid-template-columns:190px minmax(0,1fr);gap:0}
-#bw .boutique17:has(.catalog33.city) .bw-card{background:#0F2137;border-color:#35516c}
-#bw .boutique17 .catalog33.city{grid-template-columns:235px minmax(0,1fr);--mint:#F5C97B;--tint:#162C46}
-#bw .catalog33.city nav{background:#0F2137;scrollbar-width:thin;scrollbar-color:#425a75 transparent}
-#bw .catalog33.city nav button{white-space:nowrap;overflow-wrap:normal;box-shadow:none;text-shadow:none}
-#bw .catalog33.city nav button[hidden]{display:none}
-#bw .catalog33.city nav button:is(:hover,:focus-visible){background:#162C46;border-color:#5b7187}
-#bw .catalog33.city nav button[aria-pressed=true]{background:#162C46;border-color:#F5C97B;color:#F5C97B}
-#bw .catalog33.city :is(button,input,select):focus-visible{outline:2px solid #F5C97B;outline-offset:-2px}
-#bw .catalog33.city nav .fits81{display:grid;grid-template-columns:.8fr .92fr 1.28fr;gap:2px;background:#162C46;padding:3px;border-radius:12px;margin-bottom:6px}
-#bw .catalog33.city nav .fits81 button{padding:5px 1px;min-height:35px;font-size:13px;border-radius:9px;justify-content:center}
-#bw .catalog33.city nav .fits81 button[aria-pressed=true]{background:#F5C97B;color:#0F2137}
-#bw .catalog33.city .section36{color:#F5C97B}
-#bw .catalog33.city .filters33 select{
- appearance:none;-webkit-appearance:none;color-scheme:dark;padding-right:21px;
- background:#0F2137 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23F5C97B' stroke-width='1.5'/%3E%3C/svg%3E") right 7px center no-repeat
-}
-#bw .catalog33 .section36,#bw .catalog33.city h3[data-group]:not([data-group=""])::before{font:800 11px/1.4 system-ui;color:#eaca87;letter-spacing:.13em;text-transform:uppercase}
-#bw .catalog33 .section36{padding:13px 7px 4px}
-#bw .catalog33.city h3[data-group]:not([data-group=""])::before{content:attr(data-group);display:block}
-#bw .catalog33.city .heading33 h3{font-size:17px;line-height:1.17;text-wrap:balance}
-#bw .catalog33 .heading33 span{white-space:nowrap}
-#bw .catalog33.city nav button{padding:8px 7px}
-#bw .catalog33.city nav button svg{flex:none}
-#bw .catalog33 .charm36{position:absolute;left:9px;top:8px;color:#feecbe;background:#072838e6;border-radius:5px;font:700 10px/1.5 system-ui;padding:3px 6px}
-#bw .catalog33 .rack33 button span+.charm36{display:none}
-#bw .catalog33 .rack33 .eva36 figure{--studio:#54737c}
-#bw .catalog33 .rack33 .cosmic36 figure{--studio:#3c387d}
-#bw .catalog33.paws{--mint:#ffd2a3;--tint:#71443f;--studio:#69536a}
-#bw .catalog33 nav{display:flex;flex-direction:column;background:#03132754;overflow:auto;gap:2px;padding:8px;border-right:1px solid #ffffff1c}
-#bw .catalog33 nav,#bw .catalog33 .main33{box-sizing:border-box;height:min(65svh,662px);min-height:0}
-#bw .catalog33 nav button{display:flex;align-items:center;gap:8px;font-size:13px;text-align:left;min-height:39px;flex:none;background:transparent;border:1px solid transparent;color:#d0e5f4}
-#bw .catalog33 nav button[aria-pressed=true]{background:var(--tint);color:var(--mint);border-color:var(--mint)}
-#bw .catalog33 nav button small{margin-left:auto;opacity:.76}
-#bw .catalog33 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
-#bw .catalog33 .main33{display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:14px 14px 0;gap:10px}
-#bw .catalog33 .filters33{display:flex;gap:7px}
+#bw .boutique17:has(.catalog33) .bw-card{--gold:#f5c97b;--brand:#ffdda1;--line:#314961;width:min(100%,1510px);max-width:1510px;height:min(96dvh,1010px);background:#0f2137;overflow:hidden;border:1px solid #465a70;box-shadow:0 16px 54px #020b1899}
+#bw .boutique17:has(.catalog33.paws) .bw-card{--brand:#ffb79a}
+#bw .boutique17:has(.catalog33) .bw-scroll{padding:0;overflow:hidden;min-height:0;flex:1}
+#bw .boutique17:has(.catalog33) header{position:relative;display:block;background:linear-gradient(95deg,#0c1d30,#122942,#0c1d30);padding:clamp(8px,1.45svh,18px) 50px;border-bottom:1px solid var(--line)}
+#bw .boutique17:has(.catalog33) header h2{margin:0;text-align:center;color:var(--brand);font:900 clamp(26px,min(5.25vw,7.65svh),80px)/1 Georgia,serif;letter-spacing:.025em;text-shadow:0 2px 0 #96663e,0 4px 7px #0006}
+#bw .boutique17:has(.catalog33) header [data-x]{position:absolute;right:2%;top:50%;transform:translateY(-50%);padding:0;width:42px;height:42px;min-width:0;min-height:0;border-radius:50%;background:#192d43;border:1px solid #52677b}
+#bw .collection115{display:flex;align-items:center;justify-content:center;gap:.48em;color:#ffedcc;font:800 clamp(11px,min(2vw,3svh),26px)/1.25 system-ui;letter-spacing:.04em;text-shadow:none;text-transform:uppercase;margin-top:4px}
+#bw .collection115:before,#bw .collection115:after{content:'';height:1px;width:1.1em;background:var(--brand)}
+#bw .collection115 svg,#bw .catalog33 svg{width:1.23em;height:1.23em;stroke:var(--brand);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none;flex:none}
+#bw .boutique17 .catalog33{height:100%;display:grid;grid-template-columns:clamp(226px,19vw,279px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;line-height:1.25}
+#bw .catalog33 :is(nav,.rack33){overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#435a71 transparent;touch-action:pan-y}
+#bw .catalog33 nav{padding:0 10px 12px;background:#13273e;border-right:1px solid var(--line);grid-row:1/3}
+#bw .catalog33 nav button{width:100%;display:flex;gap:.6em;padding:5px 8px;align-items:center;text-align:left;white-space:nowrap;background:#13273e;border:1px solid transparent;min-height:clamp(30px,3.77svh,44px);font:550 clamp(13px,1.09vw,16px)/1.2 system-ui;color:#f2f5fa;border-radius:8px}
+#bw .catalog33 nav button:first-child{position:sticky;top:0;z-index:2;min-height:43px;box-shadow:0 2px #273e56}
+#bw .catalog33 nav button[aria-pressed=true]{background:#393c3e;color:var(--gold);border-color:#a68452}
+#bw .catalog33 .section36{display:block;font-size:clamp(11px,1vw,14px);font-weight:800;color:var(--gold);letter-spacing:.05em;text-transform:uppercase;border-top:1px solid var(--line);margin:6px 4px 2px;padding:8px 4px 2px}
+#bw .catalog33 .main33{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+#bw .catalog33 .filters33,#bw .catalog33 .foot33{display:flex;align-items:center;gap:clamp(7px,1vw,18px);background:#162c46;padding:clamp(8px,1.4svh,16px) clamp(10px,1.5vw,22px);border-bottom:1px solid var(--line)}
+#bw .catalog33 .filters33 :is(input,select){min-height:39px;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid #51687c;background:#0f2137;color:white;font:500 14px system-ui;color-scheme:dark}
+#bw .catalog33 .filters33 input{cursor:text;flex:1;font-size:16px}
+#bw .catalog33 input::placeholder{color:#aebecd}
+#bw .catalog33 .filters33 select{background:#223d55}
+#bw .catalog33 .filters33 span{white-space:nowrap;color:#cbd7e0;font-weight:600}
 #bw .catalog33 .picker33{display:none}
-#bw .catalog33 input,#bw .catalog33 select{width:100%;min-width:0;padding:7px 10px;background:#081c31;font-size:14px;border:1px solid #436582;color:#f5faff;min-height:39px;border-radius:10px}
-#bw .catalog33 input{cursor:text;font-size:16px;font-weight:500}
-#bw .catalog33 input::placeholder{color:#aec6d8}
-#bw .catalog33 select{font-weight:700;cursor:pointer;width:auto;flex-shrink:0;min-width:105px;padding-right:22px}
-#bw .catalog33 .heading33,#bw .catalog33 .foot33{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#bw .catalog33 .heading33 span{color:var(--mint);font-weight:700}
-#bw .catalog33 .foot33{grid-column:1/-1;padding:10px 15px;background:#07172aab;border-top:1px solid #ffffff26}
-#bw .catalog33 .foot33 button{padding-inline:22px;flex-shrink:0}
-#bw .catalog33 .rack33{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;padding:3px 4px 12px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#417591 transparent}
-#bw .catalog33 .rack33 .dept81{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:14px 4px 0;padding-bottom:6px;border-bottom:1px solid #ffffff26;color:#fff;font:800 16px/1.25 system-ui}
-#bw .catalog33 .rack33 .dept81:first-child{margin-top:2px}
-#bw .catalog33 .rack33 .dept81 small{margin-left:auto;color:var(--mint);font:700 13px/1.25 system-ui}
-#bw .catalog33 .rack33 button{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:6px;background:linear-gradient(#1a3b55,#122c45);border-color:#355677;border-radius:14px;padding:5px 5px 10px}
-#bw .catalog33 .rack33 button:is(:hover,:focus-visible){border-color:var(--mint);background:var(--tint)}
-#bw .catalog33 figure{flex:none;display:grid;place-items:center;aspect-ratio:304/276;width:100%;background:radial-gradient(ellipse at 50% 57%,var(--studio),#192f49 93%);border-radius:10px;overflow:hidden}
-#bw .catalog33 canvas{width:100%;display:block}
-#bw .catalog33 .live35{position:absolute;right:8px;top:9px;background:#091d32ed;font-weight:750;line-height:1.3;font-style:normal;font-size:10px;letter-spacing:.015em;color:#d2fcff;padding:4px 7px;border-radius:10px;border:1px solid var(--spark35);pointer-events:none}
-#bw .catalog33 figure i{width:24px;height:24px;border-radius:50%}
-#bw .catalog33 .rack33 button b,#bw .catalog33 .rack33 button small{margin:0 4px;line-height:1.27}
-#bw .catalog33 .rack33 button small{margin-top:auto;color:#ffda83;font-size:13px}
-#bw .catalog33 .rack33 button span + .live35{right:7px;font-size:9px;padding:3px 4px}
-@media(max-width:390px){#bw .catalog33 .rack33 button span + .live35{top:auto;bottom:8px;right:7px;font-size:0}#bw .catalog33 .rack33 button span + .live35::after{content:'✦';font-size:11px}}
-#bw .catalog33 .rack33 button span{position:absolute;top:9px;left:9px;color:var(--mint);font-size:11px;background:#071c31f7;border-radius:6px;padding:3px 6px}
-#bw .catalog33 .rack33 .more33{grid-column:1/-1;align-items:center;justify-content:center}
-@media(max-width:896px){#bw .catalog33 .rack33{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:710px){
- #bw .boutique17 .catalog33{display:block}
+#bw .catalog33 .fits81{display:flex;border-radius:40px;background:#223c55;padding:3px}
+#bw .catalog33 .fits81 button{border-radius:24px;background:none;border:none;min-height:33px;font-weight:600;padding:4px clamp(9px,1.2vw,19px)}
+#bw .catalog33 .fits81 button[aria-pressed=true],#bw .catalog33 .foot33 .gold{background:#f5c97b;color:#0f2137}
+#bw .catalog33 .rack33{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;padding:clamp(10px,1.55vw,22px);gap:clamp(8px,1.1vw,16px)}
+#bw .catalog33 .rack33 button{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:center;padding:0 0 8px;gap:3px;min-width:0;font:700 clamp(12px,.96vw,15px)/1.2 system-ui;border-radius:12px;background:#162c46;color:white;border:1.5px solid #b5a283;overflow:hidden}
+#bw .catalog33 .rack33 button b{padding:2px 6px 0;line-height:1.22;text-wrap:balance}
+#bw .catalog33 .rack33 button small{margin-top:auto;font:500 .97em/1.2 system-ui;color:#ffdfaa}
+#bw .catalog33 .rack33 figure{display:grid;place-items:center;width:100%;margin:0;aspect-ratio:1.83;overflow:hidden;background:radial-gradient(ellipse at 54% 55%,#365470,#162c46 78%)}
+#bw .catalog33 .rack33 figure :is(.photo692,canvas){display:block;width:95%!important;height:auto}
+#bw .catalog33 .rack33 figure{grid-template:100%/100%}
+#bw .catalog33 .rack33 button:not(.shoe115) figure{aspect-ratio:1.15}
+#bw .catalog33 .rack33 button:not(.shoe115) figure :is(.photo692,canvas){width:92%!important}
+#bw .catalog33 .rack33 figure i{width:18px;height:18px;border-radius:50%}
+#bw .catalog33 .rack33 button span,#bw .catalog33 .live35{position:absolute;top:5px;left:6px;font:700 10px/1.4 system-ui;background:#081a30ef;color:var(--gold);padding:2px 6px;border-radius:6px}
+#bw .catalog33 .live35{right:6px;left:auto;color:#caf4ff}
+#bw .catalog33 button span+.live35{top:25px}
+#bw .catalog33 .charm36{display:none}
+#bw .catalog33 .rack33 .more33,#bw .catalog33 .rack33 .dept81{grid-column:1/-1;padding:10px 4px 6px;border-bottom:1px solid var(--line);color:var(--brand);font:750 14px system-ui;margin:0;text-transform:uppercase}
+#bw .catalog33 .rack33 .more33{align-items:center;font-weight:500;text-transform:none;text-align:center}
+#bw .catalog33 .foot33{justify-content:space-between;border-top:1px solid var(--line);border-bottom:0;font-size:clamp(14px,1.24vw,19px)}
+#bw .catalog33 .foot33 button{flex:none;padding-inline:24px}
+#bw .catalog33 button:hover{border-color:var(--gold);background-color:#29405b}
+#bw .catalog33 :is(button,input,select):focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+@media(min-width:1151px) and (min-height:730px){
+ #bw .catalog33 .rack33:has(.shoe115:nth-child(15):last-child){grid-template-rows:repeat(3,minmax(147px,1fr));padding-block:11px;row-gap:12px}
+ #bw .catalog33 .rack33:has(.shoe115:nth-child(15):last-child) .shoe115 figure{flex:1;min-height:0;aspect-ratio:auto}
+ #bw .catalog33 .rack33:has(.shoe115:nth-child(15):last-child) .shoe115 figure .photo692{width:min(94%,20.7svh)!important}
+}
+@media(max-width:1150px){#bw .catalog33 .rack33{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:950px){#bw .catalog33 .rack33{grid-template-columns:repeat(3,minmax(0,1fr))}#bw .catalog33 .filters33 span{font-size:12px}}
+@media(max-width:814px){
+ #bw .boutique17 .catalog33{grid-template-columns:100%}
  #bw .catalog33 nav{display:none}
- #bw .catalog33 .main33{padding:9px 8px 0;height:min(67svh,640px);gap:7px}
- #bw .catalog33 select.picker33{display:block;color:var(--mint);flex:1;min-width:0;text-overflow:ellipsis}
- #bw .catalog33.city input{flex:1 0 100%}
- #bw .catalog33.city select[aria-label='Fit']{min-width:80px;width:80px}
- #bw .catalog33.city select[aria-label='Sort by']{min-width:92px;width:92px}
- #bw .catalog33.city .heading33 h3{font-size:15px}
- #bw .catalog33 .filters33{flex-wrap:wrap}
- #bw .catalog33 input{order:-1}
- #bw .catalog33 h3{font-size:18px}
- #bw .catalog33 select{padding:5px;min-width:88px;min-height:38px;font-size:13px}
- #bw .catalog33 .rack33{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- #bw .catalog33 .foot33{font-size:11px;padding:8px}
- #bw .catalog33 .foot33 button{font-size:12px;padding-inline:10px}
- #bw .catalog33 .rack33 button{font-size:13px}
+ #bw .catalog33 .filters33{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #bw .catalog33 .filters33 input{grid-column:1/2;grid-row:1}
+ #bw .catalog33 .filters33 span{grid-column:2;grid-row:1;text-align:center}
+ #bw .catalog33 .filters33 select{padding:5px;font-size:13px;width:100%}
+ #bw .catalog33 .picker33{display:block;color:var(--gold)}
+ #bw .catalog33 .fits81{grid-column:1/-1;grid-row:3}
+ #bw .catalog33 .fits81 button{flex:1}
+ #bw .catalog33 .foot33{font-size:12px}
+ #bw .catalog33 .foot33 button{padding-inline:10px}
+ #bw .boutique17:has(.catalog33) header [data-x]{width:36px;height:36px}
+ #bw .collection115:before,#bw .collection115:after{display:none}
 }
-@media(max-width:374px){
- #bw .catalog33.city .filters33{display:grid;grid-template-columns:minmax(0,1fr) 92px}
- #bw .catalog33.city .filters33 :is(input,select){width:100%;min-width:0}
- #bw .catalog33.city .filters33 select[aria-label='Sort by']{order:-1}
-}
+@media(max-width:540px){#bw .catalog33 .rack33{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 `;

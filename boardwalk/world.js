@@ -693,7 +693,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const wear=rec.wear={...(p.wear??p.avatar?.wear??rec.wear??{})};
   rec.bubble=wear.bubble;rec.striped=wear.rodskin==='Striped Rod';
   nameplate(rec);paintSpeech(rec);
-  const city17=streetShop17?.gear(rec.id).filter(item=>item.shop==='city').map(({sku,color})=>({sku,color}))||[];
+  const city17=streetShop17?.gear(rec.id).filter(item=>item.shop==='city').map(({sku,color,trim115,sole115})=>({sku,color,trim115,sole115}))||[];
   const modelWear={...wear};rec.pack17=city17.some(i=>streetShop17.entry26(i.sku)?.slot==='back');
   if(rec.pack17)delete modelWear.back;
   // Classic renders the star cape as a regular wearable. Only the new

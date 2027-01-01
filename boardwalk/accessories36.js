@@ -1,5 +1,6 @@
 // Design identity is independent of the selected dye, attachment or preview.
-export const accessories36=[];
+import {coast115} from './collection115.js';
+export const accessories36=[...coast115];
 function stock(slot,area26,department33,lines){
  for(const [index,[sku,name,cut,color,price,fabric34,edition35]] of lines.entries()){
   accessories36.push({sku,name,slot,cut,color:'#'+color,price,fabric34,edition35,area26,department33,
@@ -86,3 +87,4 @@ stock('shoes','shoes','shoes',[
  ['reefdive','Reef trail sneakers','runners','797d50',5850,'webbing','olive'],
  ['emberstep','Ember line glow slip-ons','skate','88473d',8500,'cotton','coral']
 ]);
+for(const p of accessories36)if(p.slot==='shoes'&&!p.last115)p.retired36=true;

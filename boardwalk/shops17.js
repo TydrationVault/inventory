@@ -12,7 +12,21 @@ import {inspect19,palette19,cards19,colorName,releasePreviews691} from './inspec
 import {receipts19} from './receipt19.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
 const money=n=>Number(n).toLocaleString('en-US')+' tickets';
+import {lasts115} from './collection115.js';
 const style=`
+#bw .boutique17 .s17.inspect19 .turntable canvas{position:absolute;inset:0;display:block;object-fit:contain}
+#bw .boutique17 .s17.inspect19 .turntable canvas[hidden]{display:none}
+#bw .boutique17:has(.inspect19) .bw-card{background:#0f2137;border-color:#526177}
+#bw .boutique17 .s17.inspect19 .strip h3{font:750 18px/1.22 system-ui;letter-spacing:normal;text-transform:none;text-wrap:balance}
+#bw .boutique17 .s17.inspect19 button:is(.try19,.active,.gold){background:#f5c97b;color:#0f2137;border-color:#fbd699}
+#bw .boutique17 .s17.inspect19 .turntable{background:radial-gradient(ellipse at 50% 55%,#426482,#162c46);margin:0}
+#bw .s17 .choice19:has(.zones115){display:block}
+#bw .s17 .zones115{display:flex;gap:6px;margin-bottom:7px}
+#bw .s17 .zones115 button{flex:1;display:flex;gap:5px;justify-content:center;align-items:center;font-size:13px;min-height:37px;padding:3px 4px}
+#bw .s17 .zones115 button::before{content:'';width:15px;height:15px;border-radius:50%;border:1px solid #ffffff70;background:var(--dye)}
+#bw .s17 .zones115 button[aria-pressed=true]{color:#f5c97b;border-color:#f5c97b;background:#162c46}
+#bw .s17 .zones115+.picker115{display:grid;gap:6px}
+
 #bw .boutique17 .bw-card{width:min(96vw,540px);max-width:540px;background:linear-gradient(145deg,#113553,#091932);color:#efffff;border:1px solid #408ca7}
 #bw .boutique17 .bw-scroll{padding:14px;overflow-y:auto;overscroll-behavior:contain}
 #bw .boutique17 .s17{display:grid;gap:12px;font:500 14px/1.45 system-ui;color:#d4eaf4;text-align:left}
@@ -142,6 +156,28 @@ function make(tag,text,cls=''){
 }
 function button(text,cb,cls=''){const b=make('button',text,cls);b.type='button';b.onclick=cb;return b}
 function strip(...nodes){const line=make('div',null,'strip');line.append(...nodes);return line}
+// The same controls serve inspection, cart edits, and free recolors.
+function dyePicker115(node,item,start,change){
+ if(!item.last115)return palette19(node,item,start.color,change);
+ const stock=lasts115.get(item.sku),bar=make('div',null,'zones115'),picker=make('div',null,'picker115');
+ const values={color:start.color,trim115:start.trim115||stock.trim115,sole115:start.sole115||stock.sole115};
+ node.append(bar,picker);
+ const tabs=[];
+ function focus(key){
+  picker.replaceChildren();
+  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.zone===key));
+  palette19(picker,{...item,color:stock[key]},values[key],next=>{
+   values[key]=next;
+   for(const b of tabs)b.style.setProperty('--dye',values[b.dataset.zone]);
+   change(values.color,{trim115:values.trim115,sole115:values.sole115})
+  })
+ }
+ for(const [key,name] of [['color',item.open115?'Straps':'Upper'],['trim115','Trim'],['sole115','Sole']]){
+  const b=button(name,()=>focus(key));b.dataset.zone=key;tabs.push(b);bar.append(b)
+ }
+ focus('color')
+}
+const sameDye115=(row,color,z)=>row.color===color&&(!row.last115||row.trim115===z.trim115&&row.sole115===z.sole115);
 export function shops17(o){
  const {scene,cam,canvas,root,signal,player,m,meId,others,attach,openWin,notice,send,ready,rpc}=o;
  const kit=scene[Symbol.for('boardwalk.shoreKit')],doors=storesArt({...o,afterCity691:releasePreviews691,beforeCity691:()=>{releasePreviews691();o.beforeCity691?.()}}),data=new Map(),pending=new Set(),revision=new Map(),loading=new Set();
@@ -309,7 +345,7 @@ export function shops17(o){
   // absent from gear(id) when the removal frame is due.
   const prior=shown723.get(id),owner=owner723(id);
   const worn=next.filter(r=>r.worn&&!expired(r));
-  const look=shop=>worn.filter(r=>r.shop===shop).map(r=>rowKey(r)+':'+r.color).sort().join('|');
+  const look=shop=>worn.filter(r=>r.shop===shop).map(r=>rowKey(r)+':'+r.color+(r.trim115||'')+(r.sole115||'')).sort().join('|');
   const city=look('city'),paws=look('paws');
   const until=worn.reduce((t,r)=>Math.min(t,r.until||Infinity),Infinity);
   shown723.set(id,{owner,city,paws,until});
@@ -380,7 +416,7 @@ export function shops17(o){
  const valid44=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/.test(c);
  const same44=(a,b)=>!!a&&!!b&&a.sku===b.sku&&origin44(a)===origin44(b);
  const changing44=new Set();
- async function recolor44(row,color){
+ async function recolor44(row,color,zones={}){
   const err='Reopen this item to refresh your gear.';
   if(signal.aborted||!eligible44(row)||!valid44(color)||!Number.isFinite(row.gained))throw Error(err);
   const key=stamp39(row);
@@ -390,14 +426,15 @@ export function shops17(o){
   changing44.add(key);
   const serial=revision.get(meId)||0;
   try{
-   const {data:out,error}=await rpc('bw_recolor44',{p_sku:row.sku,p_color:origin44(row),
+   const {data:out,error}=await rpc(row.last115?'bw_recolor115':'bw_recolor44',{p_sku:row.sku,p_color:origin44(row),
+     ...(row.last115?{p_trim:zones.trim115,p_sole:zones.sole115,p_oldtrim:row.trim115,p_oldsole:row.sole115}:{}),
      p_stamp:Math.floor(row.gained),p_expected:row.color,p_dye:color});
    if(signal.aborted)throw Error(err);
    if(error||!out?.ok||!Array.isArray(out.items))throw Error(out?.reason||out?.message||'Could not verify this color. Try again.');
    if((revision.get(meId)||0)!==serial)throw Error(err);
    invalid(meId);pending.delete(meId);apply(meId,out.items,true);
    const next=rows(meId).find(r=>stamp39(r)===key);
-   if(!next||next.color!==color)throw Error(err);
+   if(!next||!sameDye115(next,color,zones))throw Error(err);
    return next
   }catch(e){
    // A lost response may have committed. Reload, never buy again.
@@ -409,13 +446,13 @@ export function shops17(o){
   const pane=make('div',null,'s17 color44'),choice=make('div',null,'choice19');
   const status=make('p');status.role='status';
   const title=make('b',row.name,'itemName44'),fee=make('small','Owned · Free color changes','fee44');
-  let busy=false,draft=row.color;
+  let busy=false,draft=row.color,zones={};
   const open=()=>pane.isConnected&&live()&&!signal.aborted;
   const save=button('Save color',async()=>{
-   if(!open()||busy||draft===row.color)return;
+   if(!open()||busy||sameDye115(row,draft,zones))return;
    busy=true;lock(true);pane.inert=true;status.textContent='Saving color…';
    let result;
-   try{result=await recolor44(row,draft)}
+   try{result=await recolor44(row,draft,zones)}
    catch(e){if(open())status.textContent=e?.message||'Couldn’t save. Try again.'}
    finally{lock(false);busy=false;pane.inert=false}
    if(open()&&result)done(result);
@@ -424,9 +461,9 @@ export function shops17(o){
   const cancel=button('Cancel',()=>{if(!busy&&open())done(null)},'nav148-cancel');
   function palette(color){
    choice.replaceChildren();
-   palette19(choice,{...row,color:origin44(row)},color,next=>{
-    draft=next;status.textContent='';save.disabled=next===row.color;
-    preview(next)
+   dyePicker115(choice,{...row,color:origin44(row)},{...row,color},(next,z={})=>{
+    zones=z;draft=next;status.textContent='';save.disabled=sameDye115(row,next,zones);
+    preview(next,zones)
    })
   }
   const original=button('Original color',()=>{if(!busy&&open())palette(origin44(row))},'restore44');
@@ -487,16 +524,16 @@ export function shops17(o){
   cart:shop=>inside(shop)&&carts[shop].length?()=>cart(shop):null,
   preview(stage,row){
    const view=inspect19(stage,kit,row,o,()=>gear(meId));
-   let trying=false,color=row.color;
+   let trying=false,color=row.color,zones={};
    if(!window.bw70?.blocked(row)&&row.trail37!=='tent'&&row.slot!=='groom'){
     const toggle=button('Try it on',()=>{
      trying=!trying;toggle.setAttribute('aria-pressed',String(trying));
-     toggle.textContent=trying?'View item':'Try it on';view.dye(color,trying)
+     toggle.textContent=trying?'View item':'Try it on';view.dye(color,trying,[],zones)
     },'try19');
     toggle.setAttribute('aria-pressed','false');stage.append(toggle)
    }
    view.dye(row.color);
-   return {stop:()=>view.end(),dye44:next=>{color=next;view.dye(color,trying)}}
+   return {stop:()=>view.end(),dye44:(next,z={})=>{color=next;zones=z;view.dye(color,trying,[],zones)}}
   }
  };
  function browseButton(p){
@@ -528,16 +565,16 @@ export function shops17(o){
   const choice=make('div',null,'choice19');
   const copies=previous?[]:rows(meId).filter(r=>r.sku===p.sku&&eligible44(r));
   let owned=copies.find(r=>r.worn)||copies[0];
-  let model,trying=false,current=owned?.color||p.color;
+  let model,trying=false,current=owned?.color||p.color,zones={};
   info.role='status';
   const buy=button(owned?'Save color · Free':previous?'Save color':'Add to Cart',async()=>{
    const color=current;
    if(orders[shop]){info.textContent='Checkout in progress.';return}
    if(!/^#[a-f0-9]{6}$/.test(color))return;
    if(owned){
-    if(owned.color===color){info.textContent='You already own this color.';return}
+    if(sameDye115(owned,color,zones)){info.textContent='You already own this color.';return}
     buy.disabled=true;choice.inert=true;info.textContent='Saving color…';
-    try{owned=await recolor44(owned,color);info.textContent='Color saved.'}
+    try{owned=await recolor44(owned,color,zones);info.textContent='Color saved.'}
     catch(e){info.textContent=e.message||'Could not save this color.'}
     finally{choice.inert=false;buy.disabled=false}
     return
@@ -550,7 +587,7 @@ export function shops17(o){
    }
    if(p.slot==='groom'&&rows(meId).some(t=>t.slot==='groom')){info.textContent='A treatment is active. Check its timer under Backpack.';return}
    if(!previous&&items.length>=16){info.textContent='The cart holds 16 items.';return}
-   const row={...p,color};
+   const row={...p,color,...zones};
    if(previous)items[items.indexOf(previous)]=row;
    else if(p.slot==='groom'&&items.some(i=>i.slot==='groom'))items[items.findIndex(i=>i.slot==='groom')]=row;
    else items.push(row);
@@ -575,10 +612,10 @@ export function shops17(o){
   model=inspect19(stage,kit,p,o,()=>gear(meId));
   if(!window.bw70?.blocked(p)&&p.trail37!=='tent'){
    const toggle=button('Try It On',()=>{
-    trying=!trying;toggle.setAttribute('aria-pressed',String(trying));toggle.textContent=trying?'View item':'Try It On';model.dye(current,trying)
+    trying=!trying;toggle.setAttribute('aria-pressed',String(trying));toggle.textContent=trying?'View item':'Try It On';model.dye(current,trying,[],zones)
    },'try19');toggle.setAttribute('aria-pressed','false');stage.append(toggle)
   }
-  palette19(choice,p,previous?.color||current,color=>{current=color;info.textContent='';model.dye(color,trying)})
+  dyePicker115(choice,p,previous||owned||p,(color,z={})=>{zones=z;current=color;info.textContent='';model.dye(color,trying,[],zones)})
  }
  function cart(shop){
   if(orders[shop])return notice('Checkout is still in progress.');
@@ -594,7 +631,7 @@ export function shops17(o){
   if(pics.length)cards19(kit,pics);
   if(!items.length)list.append(make('p','Select a display to choose your color and add an item.'));
   let reviewed70=false;
-  const pay=button('Pay '+money(total),()=>{
+  const pay=button('Pay '+money(total),async()=>{
    if(!atDesk(shop)||orders[shop]||!items.length)return;
    if(globalThis.BWActivities?.deny(shop,notice))return;
    if(items.some(i=>eligible44(i)&&rows(meId).some(r=>r.sku===i.sku))){
@@ -616,6 +653,18 @@ export function shops17(o){
      if(open===w){status.textContent=text;pay.disabled=keep.disabled=false;list.querySelectorAll('button').forEach(b=>b.disabled=false)}else notice(text)
     }
    };
+   const dyes=items.filter(p=>p.last115).map(({sku,color,trim115,sole115})=>({sku,color,trim115,sole115}));
+   // Stage only cosmetic data. The original room proof, ticket total and
+   // replay key are still verified by the existing cashier transaction.
+   if(dyes.length){
+    if(pay.disabled)return;
+    pay.disabled=keep.disabled=true;list.inert=true;status.textContent='Saving your colors…';
+    let ok=false;
+    try{const {data,error}=await rpc('bw_palette115',{p_request:id,p_dyes:dyes});ok=!error&&data===true}catch{}
+    list.inert=false;pay.disabled=keep.disabled=false;
+    if(signal.aborted||open!==w||orders[shop]||tokens[shop]!==id)return;
+    if(!ok||!atDesk(shop)){status.textContent='Couldn’t confirm your colors. Try again at checkout.';return}
+   }
    saveOrder(shop,id);
    orders[shop]={id,done,check:setTimeout(()=>recover(shop,id),2300),deadline:setTimeout(async()=>{
     if(!await Promise.race([recover(shop,id),new Promise(r=>setTimeout(()=>r(false),5000))]))done({})

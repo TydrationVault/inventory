@@ -100,6 +100,7 @@ function cut(body,female,thong,far,sku,city){
   if(max(p[3*a+1],p[3*b+1],p[3*c+1])>.166)continue;
   ix.push(footPoint(a),footPoint(b),footPoint(c))
  }
+ if(city?.last115)return {pos,ix,uv,weights,ids};
  for(let side=0;side<2;side++){
   // Bevelled edge around an asymmetric footbed, broader at the ball
   // than the heel, toe spring and a slight roll at the back.

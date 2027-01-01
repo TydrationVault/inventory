@@ -1,4 +1,5 @@
 import {rigidSocket} from './socket-fit.js';
+import {draft115,pair115} from '../last115.js';
 import {cityLast} from './open-footwear.js';
 import {shoe70} from './fits.js';
 import * as T from '../three.js?v=18a1fb25';
@@ -669,6 +670,7 @@ function support(actor,g,f){
    if(y<now)now=y
   }
   // Preserve the original planted sole plane, including when the foot rolls onto the toes.
+  if(f.floor115&&!actor.group.userData.tide14&&old<0&&old>-.018)old=0;
   const shift=(old-now)*(1-T.MathUtils.smoothstep(old,.06,.135));
   x[13]+=shift;z[13]+=shift
  }
@@ -683,17 +685,23 @@ export function fitFootwear(actor,items,starter){
  const {body,group,man}=actor;
  if((body!=='male'&&body!=='female')||!Array.isArray(items))return null;
  const city=items.find(p=>shoe70(p?.sku)),product=entry[city?.sku];
+ if(product?.last115){
+  const row={...product,...city,open:product.open115,customLast:true};
+  const raw=row.open?cityLast(body,row,actor.far):null;
+  const open=()=>draft115(product,body==='female',actor.far,raw?.());
+  return fitFootwear({...actor,open},[],row)
+ }
  if(product&&['sandals','slides'].includes(product.cut)){
   const row={...product,color:city.color||product.color,open:true};
   const open=cityLast(body,row,actor.far);
   return fitFootwear({...actor,open},[],row)
  }
  const row=city||
-  (starter?.ink||starter?.oxford||starter?.gilded||['shoes/sneakers','shoes/runners','shoes/skate'].includes(starter?.sku)||starter?.open&&actor.open?starter:null);
+  (starter?.customLast||starter?.ink||starter?.oxford||starter?.gilded||['shoes/sneakers','shoes/runners','shoes/skate'].includes(starter?.sku)||starter?.open&&actor.open?starter:null);
  if(!row)return null;
  const sku=row.sku,female=body==='female',base=man.geometry;
  const far=!!actor.far,key=body+sku+(far?'/far':'');
- const shared=pairs.get(key)||(row.open?actor.open():build(sku,female,far,row));
+ const shared=pairs.get(key)||(row.open||row.customLast?actor.open():build(sku,female,far,row));
  pairs.set(key,shared);shared.users++;
  let mesh,fit,closed=false;
  function dispose(){
@@ -708,15 +716,17 @@ export function fitFootwear(actor,items,starter){
    if(man.geometry===fit.geometry)man.geometry=base;
    if(!--fit.users){bodies.delete(base);fit.geometry.dispose()}
   }
-  if(!--shared.users){pairs.delete(key);shared.g.dispose();shared.tex.dispose()}
+  if(!--shared.users){pairs.delete(key);shared.g.dispose();shared.tex?.dispose()}
  }
  try{
-  mesh=instance(shared,row,far||!man.castShadow);mesh.castShadow=man.castShadow;mesh.receiveShadow=man.receiveShadow;
+  if(row.customLast){mesh=pair115(shared,row,vs);castOutfit(mesh,vs)}
+  else mesh=instance(shared,row,far||!man.castShadow);
+  mesh.castShadow=man.castShadow;mesh.receiveShadow=man.receiveShadow;
   const feet=sockets(actor,female,shared);
   fit=bodies.get(base);
   if(!fit){fit={geometry:cuff(base,feet,female),users:0};bodies.set(base,fit)}
   fit.users++;
-  for(const f of feet)f.correct=support(actor,base,f);
+  for(const f of feet){f.floor115=row.customLast;f.correct=support(actor,base,f)}
   man.geometry=fit.geometry;group.add(mesh);
   const matrices=mesh.material.uniforms.bones.value,inverseRoot=M();
   // Called after the actor's bone and root transforms are current.
