@@ -27,7 +27,7 @@ import {camera123,holdVisitors124,visitorWork124} from './visitor-model123.js';
 import * as harborUI18 from './harbor-ui18.js';
 import {shoreMotion} from './shore-motion14.js';
 import {quiet,warmHost,streamFrame124} from './avatars/warm.js';
-import {readyWorld134} from './ready134.js';
+import {readyWorld134,sooner136} from './ready134.js';
 import {stands as promenadeCounters} from './amenity-layout.js';
 import {signRenderer} from './sign-resolution.js';
 import {bridgeUV,coastRise689} from './terrain518.js';
@@ -2446,6 +2446,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     }
    })()]);
   signal.throwIfAborted();water.setLight(prefs.light);
+  const early136=new WeakSet(),sooner=()=>sooner136({renderer,scene,cam,yaw,done:early136,at:()=>m});
+  sooner();
   benchFade131(scene,signal,benchDepth131);
   startVisitors124();
   water.setSky15(window.bwSky15||'auto');
@@ -2566,13 +2568,14 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      !player.air.flying&&!player.kind&&!surf.wet&&surf.pose==='idle'&&!town.entering});
   position(player,0,true,false);for(const a of others.values())position(a,0,false);
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=support(m.x,m.z,m.y)?.[0]??m.y;
+  sooner();
   await yieldBuild39(signal);
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(.06);
   // Let the first visible materials upload and present before releasing the
   // loading overlay. Bound the wait even on a consistently slow device.
   const presented124=performance.now();
   let stamp124=presented124,stable124=0;
-  while(stable124<3&&performance.now()-presented124<1300&&!document.hidden){
+  while(stable124<3&&performance.now()-presented124<600&&!document.hidden){
    await new Promise(resolve=>requestAnimationFrame(resolve));
    signal.throwIfAborted();
    const now=performance.now();

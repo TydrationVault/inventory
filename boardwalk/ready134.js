@@ -128,3 +128,22 @@ export function readyWorld134({renderer,scene,cam,at,signal,extra=()=>[]}){
   waiting=[];queue=[];lights=[];sent=new WeakSet();built=new WeakMap();scan=0
  }}
 }
+// Hand the driver the shaders of whatever the first frame will show, while
+// the rest of the world is still being built. Nothing here waits for them.
+export function sooner136({renderer,scene,cam,at,yaw,done}){
+ try{
+  const wide=Math.min(1.2,Math.tan(cam.fov*Math.PI/360)*cam.aspect+.12);
+  const me=at(),sx=Math.sin(yaw),sz=-Math.cos(yaw),p=new Vector3(),list=[];
+  scene.updateMatrixWorld();
+  scene.traverseVisible(o=>{
+   if(!o.isMesh||!o.material||!o.geometry||done.has(o))return;
+   const s=o.geometry.boundingSphere;p.setFromMatrixPosition(o.matrixWorld);
+   if(s)p.copy(s.center).applyMatrix4(o.matrixWorld);
+   const x=p.x-me.x,z=p.z-me.z,r=s?s.radius*o.matrixWorld.getMaxScaleOnAxis():1,ahead=x*sx+z*sz;
+   if(ahead<-r||Math.abs(x*sz-z*sx)>Math.max(0,ahead)*wide+r+4)return;
+   done.add(o);list.push(o)
+  });
+  if(list.length)renderer.compile({traverse:fn=>list.forEach(fn),traverseVisible(){}},cam,scene);
+  return list.length
+ }catch(error){console.warn('[Boardwalk] early preparation',error?.message)}
+}
