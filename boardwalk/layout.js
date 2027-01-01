@@ -46,9 +46,9 @@ export const shopBuilt=12.6;
 const counterBay=z=>({...service(4.45,z,east),width:11.5,depth:3.55,reach:5.63});
 export const arcadeSeats=[[-pierPlan.bench,73,west],[-pierPlan.bench,81,west],[-pierPlan.bench,89,west]];
 export const market149=counterBay(84.85),trainer149={
- ...service(-30.65,-39.9,0),
+ ...service(-27.6,-42.45,0),
  near(m,width,range){
-  return Math.abs(m.y)<.7&&Math.abs(m.x+30.65)<Math.min(width,1.26)&&m.z> -40.6&&m.z< -39.9+Math.min(2.45,range)
+  return Math.abs(m.y)<.7&&Math.abs(m.x-this.x)<Math.min(width,1.35)&&m.z>this.z-.65&&m.z<this.z+Math.min(2.45,range)
  }
 };
 // Each station faces the catapult. Use its local frame for all approach

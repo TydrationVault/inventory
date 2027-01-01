@@ -99,11 +99,16 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   try{sprintUses=Math.max(sprintUses,Math.min(2,parseInt(localStorage.getItem(sprintKey),10)||0))}catch{}
  }
  readSprintUses();
+ // LT is used for tricks and tug only when those actions are available.
+ function reserveLT(){
+  const w=visit()?.world?.(),pet=w?.town?.dogs;
+  return w?.sovereignActive?.()||pet?.tugging||pet?.canTug?.()
+ }
  function canAutoPad(){
   if(root.dataset.shore173||water||boostMode||paused||document.hidden||thumb||window.hall516?.fighting)return false;
   if(document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]'))return false;
   const world=visit()?.world?.();
-  return (!world?.surf?.wet||world?.surf?.sea?.wading)&&!world?.town?.entering
+  return !world?.sovereignActive?.()&&(!world?.surf?.wet||world?.surf?.sea?.wading)&&!world?.town?.entering
  }
  function indicate(){
   const mode=autoRun?'auto':thumb&&dy<-.85&&!water&&!boostMode?'running':'idle';
@@ -119,7 +124,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   thumb=null;dx=dy=0;dot.style.transform='';disarm()
  }
  function trackHold(){
-  if(root.dataset.shore173)return;
+  if(root.dataset.shore173||visit()?.world?.()?.sovereignActive?.())return;
   if(autoRun||paused||document.hidden||boostMode||water||crouch)return;
   const forward=thumb?dy<-.85:pressed.has('KeyW')&&(pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
   if(forward&&!pressed.has('KeyA')&&!pressed.has('KeyS')&&!pressed.has('KeyD'))holdStart??=performance.now();
@@ -544,7 +549,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
     return !(atv&&atvPad(button)||ski&&(name==='zoomin'||name==='zoomout'))&&!punchReserved(button)&&BWPad.pressed(name,pad)
    };
    const b=!atv&&live('menu'),south=live('jump'),j=live('jog'),low=live('crouch');
-   const closer=!aiming24&&live('zoomin'),farther=!aiming24&&live('zoomout');
+   const closer=!aiming24&&live('zoomin')&&!reserveLT(),farther=!aiming24&&live('zoomout');
    if(!blocked){
     if(b&&!menu){cancelRun();endLook();onMenu()}
     else if(!b){

@@ -125,15 +125,7 @@ export function storesArt(o){
   }
   if(paw)box(0,.023,-30.26,2.82,.021,1.31,trim);
   if(paw)for(const s of [-1,1])box(s*1.26,.041,-30.26,.046,.018,1.23,light);
-  // Cash desk, pin terminal, service bell and full-width feature wall.
-  box(0,.497,-42.45,3.82,.972,1.03,trim);box(0,1.01,-42.45,3.92,.105,1.115,paw?oak:'stone:#fffafb');
-  for(let j=0;j<24;j++)box(-1.807+j*.157,.485,-41.91,.108,.834,.053,paw?oak:'paint:#3f586b');
-  box(0,.638,-41.836,2.26,.498,.078,trim);
-  sign('CHECKOUT',0,.641,-41.791,2.12,.456,'#122638','#fff6cf');
   box(0,3.09,-44.136,5.9,1.3,.064,ink);sign(name.toUpperCase(),0,3.09,paw?-44.098:-44.068,5.84,1.23,'#10283f',paw?'#85f7db':'#f1ffff');
-  box(-.96,1.232,-42.46,.15,.39,.15,ink);box(-.96,1.5,-42.45,.819,.49,.082,ink,-.15);
-  box(-.96,1.5,-42.394,.739,.399,.027,light,-.15);
-  ball(1.5,1.145,-42.235,.133,.112,.133,gold);
   retail19({b:fittings,scene,signal,X,id,paw,sign,models,kit});
   const fixtures=fittings.finish(),labels=finish();
   displayLight26(fixtures,signal,paw);

@@ -20,7 +20,6 @@ export function showroom26({scene,signal,X,b,paw=false}){
   box(side*4.341,2.368,-44.095,.159,4.632,.18,night);
   box(side*4.341,2.368,-43.991,.067,4.553,.044,ice);
   box(side*3.076,3.081,-44.09,.044,1.563,.054,sunset);
-  box(side*1.873,.568,-41.867,.035,.89,.055,ice);
   // Luminous fins above the windows carry the shelf colour into the cove.
   for(let i=0;i<11;i++){
    const z=-29.51-i*1.364;
@@ -39,8 +38,6 @@ export function showroom26({scene,signal,X,b,paw=false}){
    }
   }
  }
- box(0,.115,-41.864,3.795,.053,.059,ice);
- box(0,.957,-41.862,3.795,.032,.057,milk);
  box(0,4.709,-36.5,2.643,.084,15.682,shell);
  for(let j=-4;j<=4;j++)box(j*.269,4.652,-36.5,.027,.049,15.691,'paint:#bfd6df');
  porcelain(scene,signal,X,paw)

@@ -11,12 +11,18 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
  const braid=is('braid'),slip=is('jute','spiral'),rubber=is('reef','chelsea'),open=p.open115;
  const pos=[],surface=[],faces=[],ids=[],wt=[],points=[[],[]];
  const pair=display?64:120,N=far?44:80,steps=far?10:20,cloth=weights115[p.fabric34];
+ // The source rig includes an oversized shoe in its bind mesh. Grade only
+ // the worn City lasts to the actual ankle and leg, retaining the original
+ // display patterns. All surfaces, including the sole contacts, skin and
+ // toe post, share this frame. Nothing to resize on a moving avatar.
+ const grade=display?1:female?.941:.925;
+ const trimHeel=!display&&!open&&!high?11:0;
  const thick=({thong:17,slide:30,cork:22,braid:15,sport:23,high:24,canvas:25,reef:17,deck:19,trail:33,aqua:23,retro:32,chelsea:27,jute:20,spiral:19})[k];
  let side=0,sign=1;
  // Zone 0 upper, 1 trim, 2 outsole, 3 thread, 4 lining, 5 hardware,
  // 6 skin, 7 traction rubber, 8 undyed quarter insert.
  function vertex(pt,zone,grain,shade=1){
-  const {x,y,z}=pt,id=pos.length/3,t=S(z,49,155),X=sign*(pair+x)*.001;
+  const {x,y,z}=pt,id=pos.length/3,t=S(grade*z,49,155),X=sign*(pair+x)*.001;
   pos.push(X,y*.001,(z+(display?sign*15:0))*.001);
   surface.push(zone,grain,shade,sign*(96+x));
   if(!display){
@@ -55,7 +61,7 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
  function bind(path,r,zone=1,g=1,n=steps){tape(path,r,r,zone,g,n,V(0,1,0),1,1)}
  // Individual sole patterns measured along the medial axis. Each section
  // gives the height of the crown, toe spring and fullness at the waist.
- const [toe,back,ball,heel,waist,shape,spring]={
+ const [toe,rearLast,ball,heel,waist,shape,spring]={
   thong:[188,-69,55,44,43,.80,5], slide:[193,-76,59,50,51,.69,13],
   cork:[191,-72,57,48,45,.75,9],sport:[192,-76,58,49,45,.76,13],
   braid:[187,-69,53,43,42,.82,6], deck:[190,-75,55,45,46,.75,9],
@@ -65,6 +71,7 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
   trail:[202,-82,60,51,49,.73,19],reef:[190,-70,53,42,42,.83,12],
   chelsea:[197,-78,56,46,46,.78,12]
  }[k];
+ const back=rearLast+trimHeel;
  const lift=z=>spring*pow(clamp((z-121)/(toe-121)),2)+4*pow(clamp((-z-32)/(-back-32)),2);
  function outline(a,front=toe,rear=back,width=ball,h=heel,w=waist,n=shape){
   const c=cos(a),s=sin(a),q=sp(c,.87);
@@ -254,6 +261,26 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
    aqua:[[190,48,54,-74,47,45,41,43],[176,55,52,-72,46,45,54,61],[140,61,49,-71,45,44,65,76],[98,69,46,-70,44,43,73,87],[68,84,43,-68,43,43,79,94],[49,98,41,-66,41,42,84,100],[38,109,40,-64,41,41,88,106]],
    chelsea:[[194,54,55,-76,45,45,45,51],[181,63,52,-75,44,44,62,73],[148,69,48,-74,43,43,75,92],[109,75,45,-72,42,42,90,109],[71,88,43,-70,41,41,103,125],[47,111,41,-67,40,40,118,139],[40,139,40,-66,40,40,139,153],[39,166,41,-66,41,41,163,168]]
   }[k];
+  const quarter=k==='retro',athletic=quarter||trail,ankle=k==='high';
+  const lip=athletic?6.4:deck?4:slip?1.85:3.1;
+  if(!display){
+   // Draw the quarter gradually onto the Achilles. Match the *inside*
+   // edge of the rolled lining, so a padded trainer and a thin linen
+   // slip-on have the same ankle room. Leave the toe and vamp intact.
+   const end=stations[stations.length-1],pad=2*lip;
+   const rise=S(end[7],86,121);
+   const heelRest=high?-(female?46:44)-pad-5*S(end[7],152,168):-(female?31:34)-6*rise-pad;
+   const width=high?29+pad+2*S(end[7],152,168):26+rise+pad;
+   const fore=high?(female?26:30)+pad:(female?31:34)+pad;
+   const heelDelta=heelRest-end[3]-trimHeel;
+   const frontDelta=fore-end[0];
+   for(let i=0;i<stations.length;i++){
+    const r=stations[i],u=(i+1)/stations.length;
+    r[3]+=trimHeel+heelDelta*S(u,.16,1);
+    r[0]+=frontDelta*S(u,.72,1);
+    for(const j of [2,4,5])r[j]+=(width-end[j])*S(u,j===2?.62:.18,1)
+   }
+  }
   const rows=[[toe-2,deckY(toe)-1,ball-2,back+2,heel-2,waist-2,thick-1,deckY(back)-1],...stations];
   const cache=new Map();
   function shell(a,t,d=0){
@@ -269,11 +296,9 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
    }
    return p
   }
-  const quarter=k==='retro',athletic=quarter||trail,ankle=k==='high';
   const liner=slip?1:deck?1:quarter||k==='trail'?8:4;
   grid(N,rows.length*(far?2:4),(u,v)=>shell(u*TAU,v),0,cloth,(u,v)=>.73+.27*S(v,.025,.18)-.15*S(v,.87,1));
   // Rolled topline with recessed lining, no cap across the ankle aperture.
-  const lip=athletic?6.4:deck?4:slip?1.85:3.1;
   grid(N,10,(u,v)=>{
    const a=u*TAU,r=shell(a,1,-2*lip),p=shell(a,1,-6);
    p.y=thick+1;return r.lerp(p,v)
@@ -446,7 +471,7 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
  const g=new T.BufferGeometry();
  for(const [name,data,n] of [['position',pos,3],['zone115',surface,4],['ids',ids,4],['weights',wt,4]])if(data.length)g.setAttribute(name,new T.Float32BufferAttribute(data,n));
  g.setIndex(faces);g.computeVertexNormals();
- return {g,item34:p,points,users:0}
+ return {g,item34:p,points,grade,users:0}
 }
 // One shareable tile atlas. RG encodes micro normals, B occlusion and
 // A surface roughness. Dye is evaluated independently of material relief.

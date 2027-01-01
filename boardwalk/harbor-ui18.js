@@ -3,6 +3,7 @@ import { coach } from './coaching18.js'
 export { chart } from './chart18.js'
 
 const glyphs={
+ items128:'M3 8l9-5 9 5v9l-9 5-9-5z M3 8l9 5 9-5 M12 13v9 M7.5 5.5l9 5v4',
  cup150:'M6 7h12l-2 14H8zM4 7h16M13 7l2-5h4M8 12h8',
  chat:'M3 4h18v13H9l-6 4zM8 9h8M8 13h5',
  private:'M3 5h18v14H3zM3 6l9 7 9-7',
@@ -96,6 +97,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  const secondary=document.createDocumentFragment()
  add('map','Map',openMap)
  add('bag','Backpack',()=>click('.bb-launch'))
+ add('items128','Items',()=>A.flag('items128')?.()).setAttribute('aria-haspopup','dialog')
  add('dogs','Animal',()=>s.paw.click())
  // The menu keeps its public roster. Only mount this shortcut while the
  // verified owner and the active visit are the same account.
@@ -135,7 +137,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  }
  add('guide','Tutorials',routeControl.toggle,'Tutorials',secondary)
  const bindings=new Map(),bindLabels=new Map(),steering=new Set(),quickLife=new AbortController()
- const padBindings={menu:'menu',bag:'bag',emote:'emote',dogs:'pets',guide:'guide'};
+ const padBindings={items128:'door',menu:'menu',bag:'bag',emote:'emote',dogs:'pets',guide:'guide'};
  for(const id of ['menu','guide'])rows[id].append(el('kbd',''));
  const refreshKeys=()=>{
   const map=window.BWPad,mode=map?.mode()||'keyboard',pad=mode==='pad'?map.current():null;
@@ -160,7 +162,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   if(badge){const key=pad?map.prompt('chat',pad):mode==='touch'?'':'Enter';if(badge.hidden!==!key)badge.hidden=!key;if(key)set(badge,key.replace('D-pad ','D-'))}
  };
  window.addEventListener('bwinputchange',refreshKeys,{signal:quickLife.signal});
- for(const [id,key] of [['map','M'],['bag','B'],['emote','G'],['dogs','P'],['book','Q']]){
+ for(const [id,key] of [['map','M'],['bag','B'],['items128','I'],['emote','G'],['dogs','P'],['book','Q']]){
   const b=rows[id]
   b.dataset.open=id;b.title+=' ('+key+')';b.setAttribute('aria-keyshortcuts',key)
   b.append(el('kbd','',key));bindLabels.set(id,key);bindings.set('Key'+key,b)
@@ -175,8 +177,9 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   if(/^Key[WASD]$/.test(e.code)){steering.add(e.code);return}
   const b=bindings.get(e.code)
   // G already has press, hold, release and contextual emote handling.
-  if(!b||e.code==='KeyG'||quick.hidden||b.hidden||e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
+  if(!b||e.code==='KeyG'||quick.hidden||b.hidden||e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey&&e.code!=='KeyI')return
   if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),[role="textbox"],[role="dialog"]')||!(A.hudFree22?.()??A.free())||A.flag('fishing')||s.v.world?.tools173?.flying)return
+  if(e.code==='KeyI'&&s.v.fishKey==='KeyI'&&A.flag('fishingHere5166')?.())return
   if(e.code==='KeyQ'&&(steering.size||performance.now()-lastSteer<115))return
   e.preventDefault();e.stopImmediatePropagation();b.click()
  },{signal:quickLife.signal,capture:true})
@@ -324,6 +327,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
    const hide=(id,v)=>{if(rows[id].hidden!==v)rows[id].hidden=v}
    hide('book',!s.quests);hide('home',!inside||!!arena)
    hide('arena',!arena);hide('exit',!arena)
+   hide('items128',!!(arena||riding||inside||w?.surf?.patrol?.riding||w?.surf?.voyage?.riding||A.flag('fishing')))
    hide('dogs',!!arena||riding);hide('emote',riding)
    const active=String(routeControl.enabled())
    if(rows.guide.getAttribute('aria-pressed')!==active){

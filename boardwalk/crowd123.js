@@ -41,18 +41,30 @@ async function geometry(a,sources,cell,capacity,signal){
  const p=V(),n=V(),rgb=new T.Color();
  for(const part of sources.parts){
   const {mesh,g,attr,skinned,foot,bind,joint}=part,k=part.kind,mat=mesh.material;
-  const triangles=new Set();
+  const triangles=new Set(),cut=g.userData.portrait128,glasses=!skinned&&!foot&&k===0&&
+   (mesh.userData.item34?.slot==='glasses'||mesh.parent?.name==='Head mounts'||mesh.parent?.parent?.name==='Head mounts');
   const source=g.index.array,remap=new Int32Array(attr.position.count).fill(-1),cells=new Map();
   const fn=(v)=>{
    if(remap[v]!==-1)return remap[v];
    p.fromBufferAttribute(attr.position,v).applyMatrix4(bind);
-   const head=k===1&&p.y>1.405||k===2;
-   const space=cell<.015&&(k===1||k===2||k===7)?0:cell*(foot?(cell>.05?.59:.47):head?.38:k===6?.81:1);
+   // Preserve the same stitched boundary on both sides of the portrait.
+   // Quantizing the two meshes separately opens holes around the temples.
+   const join=attr.joinAlpha?.getX(v)||0;
+   const stitched=join===1||cut&&v>=cut.first&&v<cut.end;
+   const head=k===1&&p.y>1.405||k===2||k===7||glasses;
+   // Use a finer grid over the face than on clothing. The middle LOD
+   // used to collapse opposing surfaces around the nose onto each other.
+   const far=cell>.05;
+   const portrait=k===1&&p.y>1.385&&p.z>.029&&Math.abs(p.x)<.084;
+   // Only refine the front of the face at the most distant level.
+   // Frames still need enough samples to keep the lens outline intact.
+   const spacing=glasses?(far?.161:.20):portrait?(far?.149:.205):foot?(far?.59:.47):head?.38:k===6?.81:1;
+   const space=stitched||cell<.015&&(k===1||head&&!glasses)?0:cell*spacing;
    if(space){
     const x=Math.round(p.x/space),y=Math.round(p.y/space),z=Math.round(p.z/space);
-    let key=(x*4096+y)*4096+z+(head?1e11:0);
+    let key=(x*4096+y)*4096+z+(cut&&v>=cut.end?2e11:head?1e11:0);
     // Retain the portrait's UV islands and finger joints across cuts.
-    if(k===1&&attr.uv&&cell<.05)key=key*64+Math.floor(attr.uv.getX(v)*7)*8+Math.floor(attr.uv.getY(v)*7);
+    if(k===1&&attr.uv&&(cell<.05||p.y>1.26))key=key*64+Math.floor(attr.uv.getX(v)*7)*8+Math.floor(attr.uv.getY(v)*7);
     const other=cells.get(key);if(other!=null)return remap[v]=other;
     cells.set(key,kind.length)
    }
@@ -73,12 +85,17 @@ async function geometry(a,sources,cell,capacity,signal){
     }
     if(total>0&&total!==1)for(let i=start;i<start+4;i++)weights[i]/=total
    }else{ids.push(joint,0,0,0);weights.push(1,0,0,0)}
-   kind.push(k);
+   // Occipital is skin, including the ears, temples, jaw and neck.
+   // Only the last (sweater) material group belongs to the top.
+   const layer=cut&&v>=cut.end?3:k;
+   kind.push(layer);
    if(foot){
     const ch=Math.round(attr.zone115.getX(v)),u=mat.uniforms;
     rgb.copy((ch===0?u.upper115:ch===2?u.sole115:u.edge115).value);
     if(ch===3||ch===4)rgb.set('#e6e3db')
-   }else if(k===0&&attr.color)rgb.fromBufferAttribute(attr.color,v);
+   }else if(k===1)rgb.setRGB(join,0,0); // reuse the portrait's unused dye channel
+   else if(layer===3&&k===7)rgb.setRGB(1,1,1);
+   else if((k===0||k===7)&&attr.color)rgb.fromBufferAttribute(attr.color,v);
    else if(k===0&&mat.color)rgb.copy(mat.color);
    else if(k===3||k===4){
     const f=attr.shade706?.getX(v);
@@ -114,10 +131,10 @@ async function geometry(a,sources,cell,capacity,signal){
 function summer(a,parts,texture){
  const female=a.man.name==='BoardwalkFemale';
  const mat=new MeshStandardMaterial({map:a.man.material.map,side:T.DoubleSide,roughness:.91,metalness:0});
- mat.name='Boardwalk • crowd';mat.customProgramCacheKey=()=> 'crowd-123'+female;
+ mat.name='Boardwalk • crowd';mat.customProgramCacheKey=()=> 'crowd-128'+female;
  mat.onBeforeCompile=program=>{
   Object.assign(program.uniforms,{pose123:{value:texture},face123:{value:a.mask123||mat.map},strand123:{value:parts.mapHair||mat.map}});
-  const vars='varying vec3 tone123,root123,hairTint123; varying float piece123;\n';
+  const vars='varying vec3 tone123,root123,hairTint123; varying float piece123,rim128;\n';
   program.vertexShader=vars+`
    uniform highp sampler2D pose123;
    attribute vec4 joint123,weight123;
@@ -136,7 +153,8 @@ function summer(a,parts,texture){
     if(weight123.w>0.)m123+=at123(joint123.w)*weight123.w;
     vec3 objectNormal=mat3(m123)*normal;
     piece123=layer123;hairTint123=hair123;root123=position;
-    tone123=tint123*(layer123==1.||layer123==6.?skin123:layer123==3.?top123:layer123==4.?bottom123:vec3(1.));
+    rim128=layer123==1.?tint123.r:0.;
+    tone123=layer123==1.?skin123:tint123*(layer123==6.||layer123==7.?skin123:layer123==3.?top123:layer123==4.?bottom123:vec3(1.));
    `).replace('#include <begin_vertex>','vec3 transformed=(m123*vec4(position,1.)).xyz;');
   program.fragmentShader=vars+'uniform sampler2D face123,strand123;\n'+program.fragmentShader.replace('#include <map_fragment>',`
     float layer=floor(piece123+.5);vec3 cloth=tone123;
@@ -148,12 +166,17 @@ function summer(a,parts,texture){
      vec3 dyed=mix(vec3(l/dot(ref,vec3(.3,.6,.1))),original/ref,.56)*tone123;
      cloth=mix(original,dyed,mask123.r);
      if(root123.y<1.26)cloth=tone123*clamp(sqrt(l/.48),.76,1.22);
-     if(root123.y>1.34)cloth=mix(cloth,hairTint123*clamp(sqrt(l/.062),.16,2.2),max(mask123.g,mask123.b));
+     if(root123.y>1.34)cloth=mix(cloth,min(vec3(1.),hairTint123*clamp(sqrt(l/.062),.16,2.2)),max(mask123.g,mask123.b));
+     if(rim128>0.){
+      float cheek=smoothstep(.038,.068,abs(root123.x))*(1.-smoothstep(.007,.045,abs(root123.y-1.52)));
+      float brow=smoothstep(1.568,1.598,root123.y);
+      vec3 rim=vec3(.965)-vec3(0.,.255,.255)*cheek+vec3(.071,.175,.198)*brow;
+      cloth=mix(cloth,tone123*rim,rim128);
+     }
     }else if(layer==2.){
      float fibre=dot(texture2D(strand123,vMapUv).rgb,vec3(.3,.6,.1));
-     cloth=hairTint123*clamp(sqrt(fibre/.105),.5,2.);
+     cloth=min(vec3(1.),hairTint123*clamp(sqrt(fibre/.105),.5,2.));
     }
-    if(layer==7.)cloth=hairTint123;
     diffuseColor.rgb=cloth;
   `)
  };

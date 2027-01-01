@@ -304,7 +304,7 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
   palm(b,s*2.448,-43.71,1.36);
   if(!paw)surfArt(b,s*3.574,-43.964,.852,3.457,0);
   else{
-   // Sculpted brass paw medallions inlaid with sea glass, either side of checkout.
+   // Sculpted brass paw medallions inlaid with sea glass, either side of the training mat.
    const x=s*3.65;
    torus(x,2.77,-43.981,.515,.034,gold,0,0,0,36);
    torus(x,2.77,-43.949,.467,.018,lamp,0,0,0,36);
@@ -357,9 +357,6 @@ export function retail19({b,scene,signal,X,id,paw,sign,models,kit}){
  if(paw){
   petStore({b,list,hanging,pet,sign,X,trim,lamp,theme,scene,models,shelf,place});return
  }
- const size=stock36.length;
- box(0,2.037,-44.12,4.263,.438,.058,trim);
- sign(size+' STYLES   •   CUSTOM COLORS',0,2.04,-44.084,4.22,.421,'#13283e','#8bffff');
  // The outfits keep their individual plinths and interaction bounds.
  const short={mshorts:'SHORTS',mtees:'TEES',mshirts:'SHIRTS',mknit:'HOODIES',wknit:'HOODIES',wtees:'TOPS',wdresses:'DRESSES',wswim:'SWIM',head:'HATS',glasses:'SUNGLASSES',bags:'BAGS',shoes:'SHOES'};
  for(const p of list){

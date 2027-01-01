@@ -1,12 +1,10 @@
-import {styleVisitor} from './visitor-closet24.js';
+import {trainer149} from './layout.js';
 import {aisles33} from './aisles33.js';
 import {displayPoints691} from './retail-floor19.js';
 import {featuredSets33} from './city-stock26.js';
 import {productCategory122,openCatalog33,catalogStyles33,warmDepartment39} from './catalog33.js';
-import {staff32} from './staff32.js';
-import {person,dispose} from './person.js?v=18cdd21ccb';
 import * as T from './three.js?v=18a1fb25';
-import {stores,desks,entry,mirrors,extras} from './store-layout6817.js';
+import {stores,entry,mirrors,extras} from './store-layout6817.js';
 import {storesArt} from './store-art17.js';
 import {inspect19,palette19,cards19,colorName,releasePreviews691} from './inspect19.js';
 import {receipts19} from './receipt19.js';
@@ -55,15 +53,40 @@ const style=`
 #bw .card17 b{color:white;font-size:15px}
 #bw .card17 small{display:block;color:#ade9ee}
 #bw .s17 .items17{display:grid;gap:7px;max-height:48svh;overflow:auto;overscroll-behavior:contain;scroll-padding:7px;padding:4px}
-#bw .cashier41{position:absolute;inset:0;pointer-events:none;z-index:36}
-#bw .cashier41[hidden],#bw:has(.bw-win,dialog[open]) .cashier41{display:none!important}
-#bw .cashier41 p{position:absolute;left:50%;top:18%;transform:translateX(-50%);margin:0;padding:10px 16px;width:max-content;max-width:min(78%,400px);border:1px solid #fad893;border-radius:15px;background:#08213bf2;color:#ffedbd;font:700 14px/1.35 system-ui;text-align:center;box-shadow:0 4px 20px #01122677;text-wrap:balance}
-@media(max-width:650px){
- #bw .cashier41 p{top:13%;box-sizing:border-box;max-width:calc(100% - 158px);font-size:13px;padding:8px 10px}
+#bw .boutique17 .wallet128{flex:none;display:flex;align-items:center;justify-content:center;gap:9px;min-height:29px;padding:2px 6px;background:#0c1e32;border-block:1px solid #39516a;color:#cedfea;font:600 13px/1.2 system-ui;font-variant-numeric:tabular-nums}
+#bw .wallet128 strong{color:#ffdb93;font-size:15px}
+#bw .checkout128 .bw-card{--accent128:#f5c97b;width:min(95vw,660px);max-width:100%;max-height:94dvh;background:#0f2137;border:1px solid var(--accent128);overflow:hidden}
+#bw .checkout128.pet128 .bw-card{--accent128:#76e3d0}
+#bw .checkout128 .bw-card header{display:grid;grid-template-columns:1fr 2fr 1fr;gap:4px;padding:12px;align-items:center}
+#bw .checkout128 .bw-card header h2{margin:0;text-align:center;font:700 clamp(17px,3vw,23px)/1.2 system-ui;white-space:normal;overflow:visible}
+#bw .checkout128 .bw-card header small{display:block;color:var(--accent128);font:700 12px/1.6 system-ui;text-transform:uppercase;letter-spacing:.06em}
+#bw .checkout128 header button{justify-self:end}
+#bw .checkout128 header button:first-child{justify-self:start;white-space:nowrap;padding:8px 10px;width:auto;font:700 14px system-ui;color:#fff;background:#162c46;border:1px solid #69839c;border-radius:12px;min-height:42px}
+#bw .checkout128 .bw-scroll{display:flex;overflow:hidden;min-height:0;padding:clamp(9px,2vw,18px)}
+#bw .checkout128 .s17.basket128{width:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto auto;gap:9px;grid-template-columns:minmax(0,1fr)}
+#bw .checkout128 .lines128{display:flex;flex-direction:column;gap:9px;overflow:auto;overscroll-behavior:contain;scroll-padding:6px;padding:4px}
+#bw .checkout128 .lines128 .card17{flex:none;background:#162c46;border:1px solid #36506a;overflow-wrap:anywhere}
+#bw .checkout128 .lines128 .card17 small{font-size:13px;color:#c0d6e9}
+#bw .checkout128 .card17 .qty128,#bw .checkout128 .step128,#bw .checkout128 .sum128{display:flex;align-items:center;gap:9px;justify-content:space-between}
+#bw .checkout128 .step128{gap:1px;background:#0b1c2d;border-radius:12px;padding:2px}
+#bw .checkout128 .qty128 b{min-width:30px;text-align:center;font-variant-numeric:tabular-nums}
+#bw .checkout128 .qty128 strong{color:var(--accent128)}
+#bw .checkout128 .s17 .qty128 button{padding:5px;min-width:38px;min-height:40px;font-size:19px;border-radius:10px}
+#bw .checkout128 .s17 .qty128 .remove128{font-size:14px;background:transparent;border:none;color:#ffb7a7}
+#bw .checkout128 .sum128{border-top:1px solid #37516c;padding:13px 5px 3px}
+#bw .checkout128 .sum128 small{display:block;font-size:13px}
+#bw .checkout128 .sum128 strong{color:var(--accent128);font:750 clamp(16px,3vw,20px) system-ui}
+#bw .checkout128 .sum128 button.gold{width:44%;min-height:48px;background:var(--accent128);font-size:17px;color:#091930}
+#bw .checkout128 button:disabled{opacity:.48}
+#bw .checkout128 .s17>[role=status]:empty{margin:0;height:0;display:block}
+#bw .product122 .details122 button.recolor128{align-self:start;min-height:42px;font-size:14px}
+@media(max-width:600px){
+ #bw .checkout128 .bw-card header{padding:8px;grid-template-columns:auto minmax(0,1fr) auto}
+ #bw .checkout128 .lines128 .card17:has(.photo26){grid-template-columns:44px minmax(0,1fr);padding:10px}
+ #bw .checkout128 .lines128 .qty128{grid-column:1/-1;padding-top:5px;border-top:1px solid #33495f}
+ #bw .checkout128 .s17 .qty128 button{min-width:44px;min-height:44px}
+ #bw .checkout128 .sum128 button.gold{padding-inline:6px}
 }
-#bw .cashier41 i{position:absolute;width:44px;height:44px;display:grid;place-items:center;filter:drop-shadow(0 3px 4px #092447);transform:translate(-50%,-50%) rotate(var(--angle));}
-#bw .cashier41 svg{width:100%;height:100%;stroke:#172f45;stroke-width:1.5;stroke-linejoin:round;fill:#ffdb65}
-@media(prefers-reduced-motion:no-preference){#bw .cashier41 svg{animation:guide41 .85s ease-in-out alternate infinite}@keyframes guide41{to{transform:translateY(7px)}}}
 #bw .shopHint17{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);z-index:38;background:linear-gradient(#ffe492,#ffbf43);color:#102945;border:1px solid #fff0bd;box-shadow:0 3px 20px #06153160;padding:12px 17px;border-radius:15px;font:850 15px/1.2 system-ui;max-width:82%;width:max-content;cursor:pointer;pointer-events:auto;touch-action:manipulation}
 #bw .shopHint17[hidden],#bw:has(.bw-win) .shopHint17,#bw:has(.shopHint17:not([hidden])) .bw-use{display:none!important}
 #bw .s17 [role=status]{font-weight:600;color:#ffce8c}
@@ -212,7 +235,7 @@ const style=`
 #bw .product122 .s17 .title122 h3{text-transform:capitalize}
 
 `;
-const stock=[...aisles33,...extras,...mirrors,...desks];
+const stock=[...aisles33,...extras,...mirrors];
 const use37={
  apparel:'The leash clips to this coat. Equipping it removes your harness.',
  harness:'Fits over a collar. Equipping it removes any coat or life jacket.',
@@ -233,7 +256,7 @@ function make(tag,text,cls=''){
 }
 function button(text,cb,cls=''){const b=make('button',text,cls);b.type='button';b.onclick=cb;return b}
 function strip(...nodes){const line=make('div',null,'strip');line.append(...nodes);return line}
-// The same controls serve inspection, cart edits, and free recolors.
+// The same controls serve inspection and free recolors.
 function dyePicker115(node,item,start,change){
  if(!item.last115)return palette19(node,item,start.color,change);
  const stock=lasts115.get(item.sku),bar=make('div',null,'zones115'),picker=make('div',null,'picker115');
@@ -294,53 +317,6 @@ export function shops17(o){
  const carts={paws:[],city:[]},orders={},tokens={},empty=[],savedView41={};
  let open=null,clock=0,refresh=0,lastHint='',press=null;
  const feedback=receipts19({...o,equip,colorName,view:shop=>{if(shop==='bag'){globalThis.BWBag?.view19?.();return}inventory(shop)},renderCards:pics=>cards19(kit,pics)});
- // Only claim the hint after the player has items and is walking inside a shop.
- // One account flag covers both stores. Avoid requests at spawn or on an empty cart.
- const guide=make('div',null,'cashier41'),arrow=make('i'),target41=new T.Vector3();
- guide.hidden=true;guide.role='status';arrow.ariaHidden='true';
- arrow.innerHTML='<svg viewBox="0 0 36 36"><path d="M12 4h12v13h9L18 33 3 17h9z"/></svg>';
- guide.append(make('p',"If you're ready to check out, head to the cashier."),arrow);
- root.append(guide);
- const guideKey='bw.checkout41.'+meId;
- let claimed=false,claiming=false,guideShop=null,checked=false,retryGuide=0;
- try{claimed=localStorage.getItem(guideKey)==='seen'}catch{}
- async function claim41(){
-  claiming=true;retryGuide=clock+8;
-  try{
-   const {data,error}=await rpc('bw_checkout41',{});
-   if(signal.aborted)return;
-   if(!error&&typeof data==='boolean'){
-    claimed=!data;checked=true;
-    if(claimed)try{localStorage.setItem(guideKey,'seen')}catch{}
-   }
-  }catch{}finally{claiming=false}
- }
- function guideTick41(){
-  if(guideShop&&(!inside(guideShop)||atDesk(guideShop)||!carts[guideShop].length)){
-   guideShop=null;guide.hidden=true;return
-  }
-  if(!guideShop){
-   if(claimed||claiming||open||!carts.city.length&&!carts.paws.length)return;
-   const shop=carts.city.length&&inside('city')?'city':carts.paws.length&&inside('paws')?'paws':null;
-   if(!shop||atDesk(shop)||!ready()||document.hidden||root.querySelector('dialog[open]'))return;
-   if(!checked){if(clock>=retryGuide)claim41();return}
-   guideShop=shop;claimed=true;
-   try{localStorage.setItem(guideKey,'seen')}catch{}
-  }
-  guide.hidden=!!open||!ready()||document.hidden;
-  if(guide.hidden)return;
-  // A pointer floats above the cashier. At the edge it turns toward an
-  // offscreen target, including when the camera looks back at the door.
-  target41.set(stores[guideShop].x,2.12,-43.49).applyMatrix4(cam.matrixWorldInverse);
-  const behind=target41.z>=-.01,side=target41.x;
-  target41.applyMatrix4(cam.projectionMatrix);
-  const cx=behind?(side<0?-3:3):target41.x,cy=behind?-1:target41.y;
-  const edge=Math.max(.32,Math.min(.83,1-208/window.innerWidth));
-  const x=Math.max(-edge,Math.min(edge,cx)),y=Math.max(-.28,Math.min(.25,cy+.135));
-  const angle=Math.atan2((x-cx)*cam.aspect,y-cy);
-  arrow.style.left=(50+50*x)+'%';arrow.style.top=(50-50*y)+'%';
-  arrow.style.setProperty('--angle',angle+'rad')
- }
  const memory='bw.shop19.pending.'+meId+'.';
  const saveOrder=(shop,id)=>{try{if(id)localStorage.setItem(memory+shop,id);else localStorage.removeItem(memory+shop)}catch{}};
  // The payment and the receipt have separate lifetimes. Never resubmit a cart
@@ -379,6 +355,7 @@ export function shops17(o){
   invalid(meId);pending.add(meId);
   load([meId]).then(()=>{if(!signal.aborted&&pending.has(meId))refresh=0});
  }
+ const receiptRows128=lines=>lines.map(i=>({...entry[i.sku],...i,original44:i.color,color:valid44(i.dye44)?i.dye44:i.color}));
  function restore(r){
   if(signal.aborted||!r?.ok||!r.id||!Object.hasOwn(stores,r.shop)||!r.cart?.length||!Number.isInteger(r.paid)||r.paid<=0)return false;
   const {id,shop}=r;
@@ -386,7 +363,7 @@ export function shops17(o){
    if(shown.has(id))presented(id);
    return true
   }
-  const paid=r.cart.map(i=>({...entry[i.sku],color:i.color}));
+  const paid=receiptRows128(r.cart);
   if(paid.some(i=>i.shop!==shop||!/^#[a-f0-9]{6}$/i.test(i.color)))return false;
   // Use the historical paid total even if a catalog price has changed.
   if(orders[shop]?.id===id)orders[shop].done(r);
@@ -516,7 +493,17 @@ export function shops17(o){
  }
  function sheet(shop,title,body,close){
   const w=openWin({title,cls:'boutique17',node:body,onClose:()=>{if(open===w)open=null;close?.();if(spaPending)queueMicrotask(()=>{if(!open&&spaPending&&!signal.aborted){o.town?.dogs?.groom19?.(spaPending);spaPending=null}})}});
-  open=w;return w
+  if(!w)return w;
+  w.el.classList.toggle('pet128',shop==='paws');
+  const wallet=make('div',null,'wallet128'),balance=make('strong','…');
+  wallet.append(make('span','Your balance'),balance);
+  w.el.querySelector('header').after(wallet);
+  let shown;
+  w.refreshWallet128=()=>{
+   const n=window.bwShopTickets128?.();
+   if(shown!==n&&Number.isSafeInteger(n)){shown=n;balance.textContent=money(n)}
+  };
+  w.refreshWallet128();open=w;return w
  }
  function rowCard(row,subtitle,b,pics){
   const node=make('div',null,'card17'),i=make('i'),n=make('div');
@@ -528,7 +515,6 @@ export function shops17(o){
   node.append(n,b);return node
  }
  function inside(shop){return Math.abs(m.x-stores[shop].x)<5.06&&m.z< -28.46&&m.z> -44.54&&Math.abs(m.y)<.4}
- function atDesk(shop){return inside(shop)&&Math.abs(m.x-stores[shop].x)<2.44&&m.z< -39.6&&m.z> -43.63}
  async function equip(row,on){
   if(on&&window.bw70?.blocked(row))throw Error(window.bw70.notice+('. You can wear it when it’s ready.'));
   if(on&&row.trail37==='tent')throw Error('Place your tent from Animal.');
@@ -590,15 +576,16 @@ export function shops17(o){
    else if(open())save.focus({preventScroll:true})
   },'save44');
   const cancel=button('Cancel',()=>{if(!busy&&open())done(null)},'nav148-cancel');
+  const storeShade=entry[row.sku]?.color||row.color;
   function palette(color){
    choice.replaceChildren();
-   dyePicker115(choice,{...row,color:origin44(row)},{...row,color},(next,z={})=>{
+   dyePicker115(choice,{...row,color:storeShade},{...row,color},(next,z={})=>{
     zones=z;draft=next;status.textContent='';save.disabled=sameDye115(row,next,zones);
     preview(next,zones)
    })
   }
-  const original=button('Original color',()=>{if(!busy&&open())palette(origin44(row))},'restore44');
-  original.style.setProperty('--origin',origin44(row));
+  const original=button('Store color',()=>{if(!busy&&open())palette(storeShade)},'restore44');
+  original.style.setProperty('--origin',storeShade);
   const actions=make('div',null,'actions44');actions.append(cancel,save);
   pane.append(title,fee,choice,original,status,actions);host.replaceChildren(pane);
   palette(row.color);
@@ -673,7 +660,7 @@ export function shops17(o){
  }
  function catalog(state){
   const shop=state.shop;
-  openCatalog33({shop,kit,button,make,sheet,items:carts[shop],inspect:(p,back)=>item(p,null,back),
+  openCatalog33({shop,kit,button,make,sheet,items:carts[shop],inspect:(p,back)=>item(p,back),
    cart,money,remember:state=>savedView41[shop]=state,owned:sku=>rows(meId).some(r=>r.sku===sku)},state)
  }
  function fittingRoom(){
@@ -691,51 +678,43 @@ export function shops17(o){
   function render(){toggle.textContent=trying?'Show saved outfit':'Try on cart';model.dye('',true,trying?items:[])}
   render()
  }
- function item(p,previous,back){
+ function item(p,back){
   const shop=p.shop,items=carts[shop],node=make('div',null,'s17 inspect19'+(shop==='city'?' city':'')),info=make('p'),stage=make('figure',null,'turntable');
   const choice=make('div',null,'choice19');
-  const copies=previous?[]:rows(meId).filter(r=>r.sku===p.sku&&eligible44(r));
+  const copies=rows(meId).filter(r=>r.sku===p.sku&&eligible44(r));
   let owned=copies.find(r=>r.worn)||copies[0];
   let model,trying=false,current=owned?.color||p.color,zones={};
   info.role='status';
-  const buy=button(owned?'Save color · Free':previous?'Save color':'Add to Cart',async()=>{
+  const recolor=button('Save color · Free',async()=>{
+   if(!owned||!valid44(current)||orders[shop])return;
+   if(sameDye115(owned,current,zones)){info.textContent='You already own this color.';return}
+   buy.disabled=recolor.disabled=choice.inert=true;info.textContent='Saving color…';
+   try{owned=await recolor44(owned,current,zones);info.textContent='Color saved.'}
+   catch(e){info.textContent=e.message||'Could not save this color.'}
+   finally{choice.inert=buy.disabled=recolor.disabled=false}
+  },'recolor128');
+  const buy=button('Add to Cart',()=>{
    const color=current;
    if(orders[shop]){info.textContent='Checkout in progress.';return}
-   if(!/^#[a-f0-9]{6}$/.test(color))return;
-   if(owned){
-    if(sameDye115(owned,color,zones)){info.textContent='You already own this color.';return}
-    buy.disabled=true;choice.inert=true;info.textContent='Saving color…';
-    try{owned=await recolor44(owned,color,zones);info.textContent='Color saved.'}
-    catch(e){info.textContent=e.message||'Could not save this color.'}
-    finally{choice.inert=false;buy.disabled=false}
-    return
-   }
-   if(items.some(i=>i!==previous&&i.sku===p.sku)){
-    info.textContent='Already in your cart. Edit the color there.';return
-   }
-   if(rows(meId).some(i=>i.sku===p.sku&&eligible44(i))){
-    info.textContent='Owned · Change colors for free in Backpack.';return
-   }
+   if(!valid44(color))return;
    if(p.slot==='groom'&&rows(meId).some(t=>t.slot==='groom')){info.textContent='A treatment is active. Check its timer under Backpack.';return}
-   if(!previous&&items.length>=16){info.textContent='The cart holds 16 items.';return}
+   if(items.length>=16){info.textContent='The cart holds 16 items.';return}
    const row={...p,color,...zones};
-   if(previous)items[items.indexOf(previous)]=row;
-   else if(p.slot==='groom'&&items.some(i=>i.slot==='groom'))items[items.findIndex(i=>i.slot==='groom')]=row;
+   if(p.slot==='groom'&&items.some(i=>i.slot==='groom'))items[items.findIndex(i=>i.slot==='groom')]=row;
    else items.push(row);
    delete tokens[shop];
-   if(previous)return cart(shop);
    if(back)return catalog({...back,notice:p.name+' added to cart'});
-   w.close();notice(p.name+' added · '+items.length+' in cart · '+money(items.reduce((a,b)=>a+b.price,0))+' · Pay at the cashier')
+   w.close();notice(p.name+' added · '+items.length+' in cart · '+money(items.reduce((a,b)=>a+b.price,0)))
   },'gold');
-  const goBack=()=>previous?cart(shop):catalog(back||savedView41[shop]||{shop});
+  const goBack=()=>catalog(back||savedView41[shop]||{shop});
   const back122=button('Back',goBack,'back122');back122.dataset.return148='';
   const actions=make('div',null,'purchase122');
   actions.append(button('Cart ('+items.length+')',()=>cart(shop)),buy);
   const offer=featuredSets33[p.sku];
-  const hint=make('p',(p.trail37==='tent'?'Place this tent outdoors. Choose Use in Animal or Backpack to set it up.':p.trail37==='bumper'&&p.kind33==='rope'?'Equip in Toys & Fetch for Tug-of-War or Fetch.':p.trail37&&use37[p.slot]?use37[p.slot]:offer?'Sold as one set · '+offer.pieces.join(' + ')+'.':p.slot==='keychain'?'Clips onto your equipped bag. The preview uses a sample bag if needed. Bag sold separately.':p.area26==='wetsuit'?'Full-body surf suit · uses the outfit slot in Sets & Wetsuits.':p.slot==='apparel'&&[1,4,9,10,11,12].includes(p.style33)?'Built-in leash ring. Wear this jacket over your harness. Remove it to use the harness again.':p.cloth36&&p.slot==='set'?'Wear as a single outfit.':p.area26==='dresses'?'A coordinated top and skirt worn together.':(p.kind33||p.sku)==='rope'?'Equip in hand to play Tug-of-War.':desc[p.slot]||'Choose a shade and pay at the cashier.'),'inspectBar19');
+  const hint=make('p',(p.trail37==='tent'?'Place this tent outdoors. Choose Use in Animal or Backpack to set it up.':p.trail37==='bumper'&&p.kind33==='rope'?'Equip in Toys & Fetch for Tug-of-War or Fetch.':p.trail37&&use37[p.slot]?use37[p.slot]:offer?'Sold as one set · '+offer.pieces.join(' + ')+'.':p.slot==='keychain'?'Clips onto your equipped bag. The preview uses a sample bag if needed. Bag sold separately.':p.area26==='wetsuit'?'Full-body surf suit · uses the outfit slot in Sets & Wetsuits.':p.slot==='apparel'&&[1,4,9,10,11,12].includes(p.style33)?'Built-in leash ring. Wear this jacket over your harness. Remove it to use the harness again.':p.cloth36&&p.slot==='set'?'Wear as a single outfit.':p.area26==='dresses'?'A coordinated top and skirt worn together.':(p.kind33||p.sku)==='rope'?'Equip in hand to play Tug-of-War.':desc[p.slot]||'Choose a shade and check out in your cart.'),'inspectBar19');
   const fit=shop==='city'?(window.bw70?.unisex731?.('city',p.sku)?'Unisex':
     window.bwFits22?.label('city',p.sku)||({male:'Men',female:'Women'})[p.fit26]||'Unisex'):'';
-  if(owned)hint.textContent='Preview and save free color changes.'+(copies.length>1?' Edit individual copies in Backpack.':'');
+  if(owned)hint.textContent='Save a free color change or buy another copy.'+(copies.length>1?' Edit individual copies in Backpack.':'');
   if(window.bw70?.blocked(p)){hint.textContent=window.bw70.notice+('. You can wear it when it’s ready.');hint.classList.add('bw70note')}
   const image=make('div',null,'image122'),controls=make('div',null,'controls122');
   image.append(stage,controls,make('p','Drag to spin · Pinch, scroll or use the right stick to zoom.','drag122'));
@@ -744,7 +723,7 @@ export function shops17(o){
   if(fit)name.append(make('span',fit,'fit122'));
   if(owned)name.append(make('span','Owned','fit122'));
   title.append(name,make('b',money(p.price),'price'));
-  details.append(title,choice,hint,info,actions);
+  details.append(title,choice,hint,...(owned?[recolor]:[]),info,actions);
   node.append(image,details);
   const w=sheet(shop,stores[shop].name,node,()=>model?.end());if(!w)return;
   w.el.classList.add('product122',shop==='city'?'surf122':'paws122');
@@ -758,38 +737,88 @@ export function shops17(o){
     trying=!trying;toggle.setAttribute('aria-pressed',String(trying));toggle.textContent=trying?'View item':'Try It On';model.dye(current,trying,[],zones)
    },'try19');toggle.setAttribute('aria-pressed','false');controls.prepend(toggle)
   }
-  dyePicker115(choice,p,previous||owned||p,(color,z={})=>{zones=z;current=color;info.textContent='';model.dye(color,trying,[],zones)})
+  dyePicker115(choice,p,owned||p,(color,z={})=>{zones=z;current=color;info.textContent='';model.dye(color,trying,[],zones)})
  }
- function cart(shop){
+ function cart(shop,review=false){
   if(orders[shop])return notice('Checkout is still in progress.');
-  const items=carts[shop],node=make('div',null,'s17'),list=make('div',null,'items17'),status=make('p');list.dataset.padScroll='';status.role='status';
-  const w=sheet(shop,stores[shop].name+' · Cart',node);if(!w)return;
-  const total=items.reduce((sum,row)=>sum+row.price,0);
-  const pics=[];
-  const remove=row=>{items.splice(items.indexOf(row),1);delete tokens[shop];cart(shop)};
+  const items=carts[shop],node=make('div',null,'s17 basket128'),list=make('div',null,'lines128'),status=make('p');
+  list.dataset.padScroll='';status.role='status';
+  const w=sheet(shop,review?'Review order':'Cart',node);if(!w)return;
+  w.el.classList.add('checkout128');
+  const head=w.el.querySelector('header'),keep=button('← Back',()=>review?cart(shop):catalog(savedView41[shop]||{shop}));
+  keep.dataset.return148='';head.prepend(keep);head.querySelector('h2').prepend(make('small',stores[shop].name));
+  const footer=make('div',null,'sum128'),amount=make('div'),label=make('small'),cost=make('strong');
+  amount.append(label,cost);
+  let total=0;
+  function refreshTotal(){
+   total=items.reduce((sum,row)=>sum+row.price,0);
+   label.textContent='Total · '+items.length+(items.length===1?' item':' items');cost.textContent=money(total);
+   pay.disabled=!items.length||!!orders[shop];
+   list.querySelectorAll('[data-add]').forEach(b=>b.disabled=items.length>=16);
+   if(!review)status.textContent=items.length===16?'Your cart holds up to 16 items.':''
+  }
+  // Group identical finishes for display only. Every unit has its own
+  // receipt line, inventory identity and color zones.
+  const groups=new Map(),pics=[];
   for(const row of items){
-   const group=strip(button('Color',()=>item(row,row)),button('Remove',()=>remove(row)));
-   list.append(rowCard(row,colorName(row.color)+' · '+money(row.price),group,pics))
+   const key=JSON.stringify([row.sku,row.color,row.trim115,row.sole115]);
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(row)
+  }
+  const empty=()=>list.append(make('p','Your cart is empty. Go back to choose a style.'));
+  for(const group of groups.values()){
+   const row=group[0],actions=make('div',null,'qty128'),line=rowCard(row,'',actions,pics);
+   const sub=line.querySelector('small'),count=make('b'),step=make('div',null,'step128');
+   count.ariaLive='polite';
+   const single=row.slot==='groom';
+   function update(){
+    sub.textContent=colorName(row.color)+' · '+money(row.price)+(group.length>1?' each':'');
+    count.textContent=(review||single?'Qty ':'')+group.length;
+    minus.disabled=group.length<=1;
+    if(review)actions.lastChild.textContent=money(row.price*group.length)
+   }
+   function change(delta){
+    if(review||orders[shop]||delta>0&&(single||items.length>=16)||delta===-1&&group.length<=1)return;
+    if(delta>0){const copy={...row};items.push(copy);group.push(copy)}
+    else{
+     const n=delta<0?1:group.length;
+     for(let j=0;j<n;j++)items.splice(items.indexOf(group.pop()),1)
+    }
+    delete tokens[shop];refreshTotal();
+    if(group.length){
+     update();
+     if(delta>0&&plus.disabled)minus.focus({preventScroll:true});
+     if(delta<0&&minus.disabled)plus.focus({preventScroll:true})
+    }else{
+     const next=line.nextElementSibling||line.previousElementSibling;
+     line.remove();if(!items.length)empty();
+     (next?.querySelector('button')||keep).focus({preventScroll:true})
+    }
+   }
+   const minus=button('−',()=>change(-1)),plus=button('+',()=>change(1)),remove=button('Remove',()=>change(0),'remove128');
+   plus.dataset.add='';plus.ariaLabel='Add one '+row.name;minus.ariaLabel='Subtract one '+row.name;
+   remove.ariaLabel='Remove '+row.name;
+   if(review)actions.append(count,make('strong'));
+   else{
+    if(single)step.append(count);else step.append(minus,count,plus);
+    actions.append(remove,step)
+   }
+   update();list.append(line)
   }
   if(pics.length)cards19(kit,pics);
-  if(!items.length)list.append(make('p','Select a display to choose your color and add an item.'));
-  let reviewed70=false;
-  const pay=button('Pay '+money(total),async()=>{
-   if(!atDesk(shop)||orders[shop]||!items.length)return;
+  if(!items.length)empty();
+  if(review&&items.some(row=>window.bw70?.blocked(row)))status.textContent=window.bw70.notice+'. Some items can’t be worn yet.';
+  const pay=button(review?'Buy':'Checkout',async()=>{
+   if(pay.disabled||orders[shop]||!items.length)return;
+   if(!inside(shop)){status.textContent='Step inside '+stores[shop].name+' to check out.';return}
    if(globalThis.BWActivities?.deny(shop,notice))return;
-   if(items.some(i=>eligible44(i)&&rows(meId).some(r=>r.sku===i.sku))){
-    status.textContent='Remove owned items from the cart. Color changes are free in Backpack.';return
-   }
-   if(!reviewed70&&items.some(row=>window.bw70?.blocked(row))){
-    reviewed70=true;status.textContent=window.bw70.notice+('. Some items can’t be worn yet.')+' Select Confirm to buy.';
-    status.classList.add('bw70note');pay.textContent='Confirm '+money(total);return
-   }
+   if(!review)return cart(shop,true);
    const id=tokens[shop]??=crypto.randomUUID();
    const done=(msg)=>{
     if(orders[shop]?.id!==id)return;
     clearTimeout(orders[shop].check);clearTimeout(orders[shop].deadline);delete orders[shop];
     if(msg.ok){
-     success(shop,id,items,total)
+     success(shop,id,Array.isArray(msg.cart)&&msg.cart.length===items.length?receiptRows128(msg.cart):items,total)
     }else{
      if(!msg.message||/confirm payment/i.test(msg.message))setTimeout(()=>{if(!signal.aborted)recover(shop,id)},1200);
      const text=msg.message||'Check your gear before retrying this cart.';
@@ -798,7 +827,7 @@ export function shops17(o){
    };
    const dyes=items.filter(p=>p.last115).map(({sku,color,trim115,sole115})=>({sku,color,trim115,sole115}));
    // Stage only cosmetic data. The original room proof, ticket total and
-   // replay key are still verified by the existing cashier transaction.
+   // replay key are still verified by the existing checkout transaction.
    if(dyes.length){
     if(pay.disabled)return;
     pay.disabled=keep.disabled=true;list.inert=true;status.textContent='Saving your colors…';
@@ -806,7 +835,7 @@ export function shops17(o){
     try{const {data,error}=await rpc('bw_palette115',{p_request:id,p_dyes:dyes});ok=!error&&data===true}catch{}
     list.inert=false;pay.disabled=keep.disabled=false;
     if(signal.aborted||open!==w||orders[shop]||tokens[shop]!==id)return;
-    if(!ok||!atDesk(shop)){status.textContent='Couldn’t confirm your colors. Try again at checkout.';return}
+    if(!ok||!inside(shop)){status.textContent='Couldn’t confirm your colors. Try again at checkout.';return}
    }
    saveOrder(shop,id);
    orders[shop]={id,done,check:setTimeout(()=>recover(shop,id),2300),deadline:setTimeout(async()=>{
@@ -816,30 +845,24 @@ export function shops17(o){
    list.querySelectorAll('button').forEach(b=>b.disabled=true);
    if(!send({t:'shop17',op:'pay',shop,id,total,cart:items.map(({sku,color})=>({sku,color}))}))done({message:'Reconnect to check out.'})
   },'gold');
-  pay.disabled=!items.length||!!orders[shop];
-  const paying=atDesk(shop)&&items.length;
-  const keep=button('Keep shopping',()=>catalog(savedView41[shop]||{shop}),paying?'active':'gold');
-  keep.dataset.return148='';
-  node.append(list,status,strip(button('My gear',()=>inventory(shop)),keep,...(paying?[pay]:[])));
-  if(!atDesk(shop)&&items.length)node.prepend(make('p','Walk to the cashier at the back to pay '+money(total)+'.'))
+  pay.dataset.primary654='';footer.append(amount,pay);node.append(list,status,footer);refreshTotal()
  }
  function show(p){
   if(!p||!inside(p.shop)||!ready())return false;
   if(globalThis.BWActivities?.deny(p.shop,notice))return true;
   if(orders[p.shop]){notice('Checkout is in progress.');return true}
   document.exitPointerLock?.();
-  if(p.desk)cart(p.shop);
-  else if(p.mirror)fittingRoom();
+  if(p.mirror)fittingRoom();
   else if(p.shop==='city'&&p.department==='featured'){
    // Both a ray hit and a proximity action identify exactly one mannequin.
    const target=p.view691||entry[p.sku];
-   item(target,null,{shop:p.shop,department:'all',section:p.department,sku:target.sku})
+   item(target,{shop:p.shop,department:'all',section:p.department,sku:target.sku})
   }
   else if(p.shop==='city'){
    // Every shelf opens the whole head-to-toe catalog at its own department.
    catalog({shop:p.shop,department:'all',section:p.department})
   }
-  else if(p.view691)item(p.view691,null,{shop:p.shop,department:p.department,sku:p.view691.sku});
+  else if(p.view691)item(p.view691,{shop:p.shop,department:p.department,sku:p.view691.sku});
   else catalog(p);
   return true
  }
@@ -866,11 +889,10 @@ export function shops17(o){
   return sku?{shop:p.shop,department:p.department,view691:entry[sku],score691:best}:p
  }
  function find(){
-  if(m.z> -28.46||!ready()||m.x> -31.92&&m.x< -29.3&&m.z> -40.6&&m.z< -37.45)return null;
+  if(m.z> -28.46||!ready()||trainer149.near(m,2.16,2.93))return null;
   let best=null,focused=null,d=Infinity;
   for(const p of stock){
    if(!inside(p.shop))continue;
-   if(p.desk){if(atDesk(p.shop))return p;continue}
    const range=gap33(p,m);
    if(range>1.35)continue;
    const seen=displayAt(p);
@@ -891,11 +913,11 @@ export function shops17(o){
   const eye=cam.position;
   let dist=Infinity,choice=null;
   for(const p of stock){
-   if(!inside(p.shop)||p.desk&&!atDesk(p.shop))continue;
-   const h=p.desk?.95:p.slot==='back'?.64:p.shop==='paws'?.81:p.slot==='set'?1.95:1.93;
-   const d=p.desk?1.93:p.slot==='set'?.46:p.shop==='paws'?.56:.41;
-   const [height,dx,dz]=p.hit19||[h,d,p.desk?.54:d];
-   const axes=[[p.x,dx],[p.y+height*.5-(p.desk?.89:0),height*.5],[p.z,dz]];
+   if(!inside(p.shop))continue;
+   const h=p.slot==='back'?.64:p.shop==='paws'?.81:p.slot==='set'?1.95:1.93;
+   const d=p.slot==='set'?.46:p.shop==='paws'?.56:.41;
+   const [height,dx,dz]=p.hit19||[h,d,d];
+   const axes=[[p.x,dx],[p.y+height*.5,height*.5],[p.z,dz]];
    let lo=0,hi=dist;
    for(const [i,[mid,r]] of axes.entries()){
     const k='xyz'[i],n=dir[k]||1e-8,r0=(mid-r-eye[k])/n,r1=(mid+r-eye[k])/n;
@@ -933,34 +955,13 @@ export function shops17(o){
    if(msg.ok&&!delivered.has(msg.id))nextInbox=0
   }
  }
- const crew=[];
- for(const [key,shop] of Object.entries(stores)){
-  const paws=key==='paws';
-  const uniform={body:paws?'fem':'masc',build:'average',hair:paws?'ponytail':'quiff',
-   skin:paws?'#ba805e':'#e3a679',hairColor:paws?'#391f15':'#935339',
-   top:paws?'polo':'tee',topColor:paws?'#1cafa3':'#f27648',bottom:'jeans',
-   bottomColor:paws?'#214160':'#324468',shoes:'sneakers',shoeColor:'#f9f5ed'};
-  person(styleVisitor(uniform,paws?42:43,'staff'),signal).then(mdl=>{
-   if(signal.aborted){dispose(mdl.group);return}
-   mdl.group.name=shop.name+' • Cashier';
-   mdl.group.position.x=shop.x;mdl.group.position.z=-43.49;
-   mdl.animate32=staff32(mdl,signal);mdl.store32=key;
-   scene.add(mdl.group);crew.push(mdl);mdl.update(0,0,0)
-  }).catch(e=>{if(!signal.aborted)console.warn('Shop staff',e)})
- }
- signal.addEventListener('abort',()=>{for(const a of crew){a.group.removeFromParent();dispose(a.group)}},{once:true});
  // Proximity only shows the action and warms a department image. Opening
  // a window requires an explicit button, keyboard, controller or rack tap.
  let rack39=null,warmAt39=0;
  function tick(dt){
   doors(dt);
-  for(const a of crew){
-   const g=a.group,dx=m.x-g.position.x,dz=m.z-g.position.z;
-   g.visible=doors.visible32(a.store32);
-   if(g.visible){a.animate32(cam,dt);g.rotation.y+=((dz>0&&dz<6?Math.min(.71,Math.max(-.71,Math.atan2(dx,dz))):0)-g.rotation.y)*(1-Math.exp(-dt*6))}
-  }
   clock+=dt;
-  guideTick41();
+  open?.refreshWallet128?.();
   if(clock>=nextInbox&&!checking&&!document.hidden&&ready())reconcile();
   if(clock>=refresh){
    if(data.get(meId)?.some(r=>r.unread&&expired(r))){feedback.update(rows(meId));for(const r of data.get(meId))if(expired(r))r.unread=false}
@@ -979,7 +980,7 @@ export function shops17(o){
   const rack=!open&&p?.department&&!p.view691?p:null;
   if(rack!==rack39){rack39=rack;warmAt39=clock+.16}
   if(rack&&clock>=warmAt39){warmAt39=Infinity;warmDepartment39(rack.shop,rack.department)}
-  const label=!p||open?'':p.desk?'Checkout • '+carts[p.shop].length+' in cart':p.mirror?'Fitting room':p.shop==='city'&&p.department==='featured'?'View '+(p.view691||p).name:p.shop==='city'?'View clothes':p.view691?'View '+p.view691.name:'Browse '+p.name;
+  const label=!p||open?'':p.mirror?'Fitting room':p.shop==='city'&&p.department==='featured'?'View '+(p.view691||p).name:p.shop==='city'?'View clothes':p.view691?'View '+p.view691.name:'Browse '+p.name;
   if(label!==lastHint){hint.hidden=!label;hintName.textContent=label;lastHint=label}
   if(label&&hintKey.textContent!==key)hintKey.textContent=key
  }
@@ -1017,7 +1018,7 @@ export function shops17(o){
   recoverCity691(){
    const outside=doors.nearCity691();
    doors.reset691();releasePreviews691();
-   hint.hidden=guide.hidden=true;lastHint='';press=null;
+   hint.hidden=true;lastHint='';press=null;
    if(outside){
     if(open)open.close();
     o.relocate({x:stores.city.x,y:0,z:-26.45,yaw:Math.PI});
@@ -1027,6 +1028,6 @@ export function shops17(o){
   stowToy22,feedback,open:inventory,recheck,gear,owns:sku=>rows(meId).some(i=>i.sku===sku),ask,receive,tick};
  if(o.entry124)apply(meId,o.entry124);
  globalThis.bwStreet17=api;
- signal.addEventListener('abort',()=>{if(globalThis.bwStreet17===api)delete globalThis.bwStreet17;css.remove();hint.remove();guide.remove();for(const o of Object.values(orders)){clearTimeout(o.check);clearTimeout(o.deadline)}},{once:true});
+ signal.addEventListener('abort',()=>{if(globalThis.bwStreet17===api)delete globalThis.bwStreet17;css.remove();hint.remove();for(const o of Object.values(orders)){clearTimeout(o.check);clearTimeout(o.deadline)}},{once:true});
  return api
 }

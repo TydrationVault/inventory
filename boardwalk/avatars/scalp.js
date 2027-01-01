@@ -1,6 +1,9 @@
 import {buildState,garmentBase,releaseGarment} from './builds.js';
 const bits=['/4CPBwCEwB4AfyD4H/D//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////xn/f/Cwv/w8/A//55+/P87/n5/dn0ccj/8Mn48Z/j2PQz4c/3v8Z/R+/tyD+RTA+X5OCD/wh4b+l/+DiAOMAfgHn78wEvjY4pl53ufhRHguDh0gtucfSE8BAHA4B4bAED4AAh84eACa9xAQBnMwz4N/2McPGIQBwGPIEAQAA1pwGAAAzvhpwAZA0AAANE8/hgDHZwfDGXAAYCbEA/sDABAGwIAG/nAAwBoB8COAGQ4g8BE4IuIAAPz5AxhyEjgjyICBAMEYwLNATCJwkAcQEANgAAAICAAABATCDowDgBPAAPAgEAEMEcAPcILAPASAAwIAIAAAIPIBHMCRocBAMACGB3yeIRAGjB0nAAADBABABDAAHUAACR7BIAeMIjhMfkhPyPEQEBAERgBQAAngAGBSCwgAAAQABwAABwFiBPAAMAAAAxAAAGAA0ICBAAAARs8AQgDJ8AcAAAEAGnJgADpZAAA4QAAQ4AAGACHHsAFi2IBjCBgxEJgOQEATAAQIJMAYQABuQBRAYAAAAAAAACAAAAdoRkjMEHkH0IaYCSA6IhxgABDDwKAgCAcAGACCLKAcACDAgQAADyiAGQOM6cADJigTGM7BAACfNcCADcAy4AjmOAh3MIwDG204fOHgDwAAwA3AwAGwQRQ5HHA3kGHAAfAwPiAAAIIpAAZmGDyAAYAhBAAAA3gACDwAgGAmMCwAwaQBdgCeYwggHIQFwAgIAGAwQAZDQMBHCAAAwwCADQ8DBgCA4HCQAAA4MAJEvn6jACBQCAFwAEAIIODgCTg6AAjBCYTNQALxgNMcCCAAAMASAAIA4QMAYAAAAABOIABgASYLFgwU4OAUAAIcBHCAYYAEdAAATADIXwC7MDikIPh+AGByQCCQEQ8WAAKcfIEBAACABIAABhgBgANjJwAcGBDggEAAABnAAAB4gAeAAAAIAAQABACAgAEUBAwEDhzBBwADEAIAAAAAn3kBAgAITAg8wgCEAAAAuIEcAGAIEAAEBh4A4CYBQIAPQICFAcBpIgCCGOQAQAAMDIXgA3AObAR4COAB4IeEAADAMQzhD4w98FlA/AA+cZjJAxYQNIMCA1yq5yObEIjgAQIAAEgAj4ziMRzABgiIXzBArAMXcDyAxU/gAOBPAQ4QoD4CCZghRAQABsBMCIkIAxQHBXIYIzQADGAwDgB4MBAAAAAQwPQWjokGDQhkFFBAMAIgH1kAAGLkrAHzEbBHACCBnIUeABcYAAgAAAYIAAIAAIgEAwDGQAgSAgAbYAgAQwAAAEIASAAEADjMIQgDPMAghgAEGAcsAAA4AIQMAAJBDABAAqCwCgAACCDAEnxwAAGAAICACGCOngEAAGAQAAAABEj4EWgeDgCIBwB0AUQAAEQB4AEEAAAwiyBNAESBFQBaF8CEAxQEAgAkHBiMAuCIgHwAaBhY+MTABNBy+AAUyIEAAFMAAANrASIAAEACAGjgMVgQAIQBcCRJBoAGAQYQD9kAAABA4xAfmbBJB3D6MQQMRQATFAEBCEERAgAgAAF8HxwjKsdwjuD7Rx8aDXgQC+VAQAB0aCEKMCBybhkMgOMQAJAIYIDABgxhGIACAYABWAACQAFAphEFACwAGgAQAGABAGCAYAwMgCgAMYAACGAoADgESQQAAAAAIAAYAAAEgDqAJGAABQgAQgAAQAARAAQAEOEBYBDIgQEAIAUQhAAEgAQAAEaAA2AEAACSkC1AAEKFAQQAQQCCEAAAyCAwAFwEUAQBQAIEjAEAIA+YHwAwDAAAAGiESQCAAE8AcANAIAAAAGQwYISIBBCBAYhBeAEOKGAB2LgOkGDBAxEQAAAAZACoSSQEqAkQgRIQBAA4CAEYKGACzoMACQAwQQEAQAABkYACADhAAAhCXPAJAAUwBgAEAAwKSGMDgIV4EBB5AYfTgSuHBQhzBDsA4GEeAAEAHxAOUCaHAwcC8OfjYCABN4ABAeAZQ5gCADCA5IP53w4SADsgBACCwwJgAOCj80H4OQEAYwAAgBFwDgDoAgMAkCCnECACAAA4oRcGBRwAABgDADwBAAAFAw7CAQQPAAgEAODBgAMADACAHwPBAAN8AjgAMAABAwDgIQwABIIBACA8AUDgQYAPHMAZACgAAMBgFgA4AAgAAOAAADgAQAAMAAMBADTAA0AwEAIBOAA5AABiAACB0xAAAvSAAASABwAgGBgAMgvgBABARRACQCIeCAIOyQEGCAaAA8LBANAwIAIAAmSAGBwIAAiAcwAMTMDmwABOAA//ATADYwAoCDgaAIABAcFwCAAZXAAgABFggAMwAEECGABvwCMGAgeSoQFgMwx4ADIAQAD2NMbhAAxgeEAA0AAWAAYFVoMAAADkAXGGBQAzcQDAAADY8HhwcAAAwm9GMABn8Ag8AeDgAAAQBgxAeGkmEgZggMADFQaAAROcEAIE3mHAD46OpzxwBJCEHggAcIgBAEAg4AR8gAMcAQgyxEQUPpBYAAMOAICCBIAI4iEMxxCgA2AIhAAPHsAQAAIDIGAA8AweoADNPDAA2ARTExjAMBA8IAFAALTAFBQIQAIBgABk4DEDAIGBQHAgIw9hAgIMCgAAGAAOYKIAA+GAGEbAAEAwQCD3aIwHEAAAAAAIAAcAOx4DEQAAwBAAnxpoBAMCPGCACIYDHAQPADwQTOEMkH8RXg6kMACQC2iAQ3gBJoAZIQI2Rgw/4PsBGJ4RAAcMAWKAw4AeAAhg4GEPDgACACMIgAGYAh+PEAeAMHhIwniAwBj4fQYWNvITIwDHAW6c+MDgOQBlGCDAg4/hBxlPO8Y3onv8kDH/584TNp49/vy/NH/z8fue9Xz/O+//Pz/78eT/359/zv+P9P9///7/f8/+3/9/fv79/z/4////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////P/w/APiRv+f////////////////////////////////////////////////////////////////////////////////////////////////+/////59//x8AwOX////////z////////P//f///x/cD/////AYD/////////////D/z///8f/P//////////z////4D//wf+//////z///f//x/g/4///QEAAPj///////////////////////////////////////////////////////+L//////f/////////////////////x/9/AAAAAAD4A/4DAMAP/+8GgPv/+/8fAAAAAPD/HwA+/v/7AwAAAP+z/wHA////////7/////////j/x/////8PAOD///x//Qfg9/+/p///////v///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8fv//////////////////////////////+//////////WBv+///9/3/wg0vwB//v/////3/4/3/A/4M/8P9ngEcA/wWA////////////////f/////8PBgQAAAcAIG4AeA7gAACPA/DzAfj/+yF+8J+xA2T/GP/8////////h/////////////////////////////////////////////////////////////////////3//////////////////////////////////////////////////////////////////////////////////////////////////wP/7z/M////f/7///////////////////////////////////////////////////////////////////////////////////////////+v//85AB+8A8cfnweCxxD+3///AcAgYQAACDlw+Qc/CT7Y/////////////////////f////7//3Hu////////////////z//+////////////////////wQf0OmJYPPA/gAAQJnke/////////////////3/+/+z////////////h////////fw==', 'fwD4////////////////////////////////////////////////////////////////////////////////P3nAPwHw/x8+HPzAjwEAA/zAE3gAsBkCBDAAAADweIDBEAgCAARMGAAAAAAAAEDA4AEAAQKAAQAGAgMAAAAAkAEAA8BgGAAABAAAMgAwBiDQYQAgAAAEwAxAAAYQAAEAABAPABDMAAAFRgAAiEEAAMAzABAAAEAgAAwAeACAAQAAAEAAAIAGDwAAgAfAAQTAcAAIYAAAAAAAAQAAAAAYQAAEAA4DgBEAAAMAAAAAAAAAAAwGDGAAAAAADAAAAIAAAAAABgAAAAAAABwOADgAAPAAsIEDAHDDAA5ICCAAABgOAABgwAAAXAAAEAEEFwIAAACAARgAAACAHgAAAAAxARABiEBIAAAMAADAEACAAQDYBwHAAQAAgAEAwADAAQAEAzAABAAAAAABAAAAABgACAAAAAAQAAwCAByAAAAMCAAAAAAPAECCgAAKACAAABIPgAOAHyAwAQAoAAAAYACAAQAAAAA8OGBoAAAABgCIgAEIYAAAAAAAAMAAAIBBAMAAAAwAAAACACAABAAw4ABgAAAAAAAB2BMAAgAGAAAAAIDgAeDAAPAAgAACgAEAMAAAOAYAAwjH4IAAACAwAAAE+AAAAQACAAAAnAEeAIAAAAhCAEMgAAAADwDgAACIQQAAI0QIADA8PWAOgDsAAQCAAAd4AgQAA+gBMAz82Tl+/uH35//Px/////////////////////////////////////////////////////////////////////////////////////////8f6///////////vx/4/5nvA/4/Dz/H/xdMAAD8///////3/78AyAAcwAMKwOG//wH4//3/////////////////////////////8P///////wf/Zhj+fwjH/w8AcEAAAPA3BYT/5//////////////////////////n/////////////wPgB3f/hQAAAP7/fX/g//////8XyAEAgPz/3/8/'];
 import {anatomy5165} from '../anatomy5165.js';
+// Both fixed portrait topologies use their original, unsculpted bind
+// positions for this edge blend. Share only the immutable CPU bytes.
+const portraitEdges128=new Map();
 // Rear skull and neck from Boardwalk's hm08 surface (CC0).
 export async function scalp(T,man,far,spec,signal,hat,jacket){
  // The sealed EVA visor encloses the entire head. Restore the selected
@@ -241,6 +244,9 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
    last=base;
   }
  }
+ // The rear head scan includes the sweater facing in its last material
+ // group. Record both cuts before packing the crowd draw.
+ geo.userData.portrait128={first:cnt,end:border};
  geo.setIndex(index);
  geo.addGroup(0,skinEnd,0);if(index.length>skinEnd)geo.addGroup(skinEnd,index.length-skinEnd,1);
 
@@ -251,35 +257,42 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
  const head=new T.SkinnedMesh(geo,[mat,wool]);
  head.name='Occipital';head.frustumCulled=false;
  head.bind(man.skeleton,man.bindMatrix);man.parent.add(head);
- // Feather the painted complexion into the scanned side of the cheek.
+ // Feather the painted complexion into the entire sewn portrait edge.
  // In bind space the narrow transition stays registered through sculpting.
- const soft=new T.BufferAttribute(new Uint8Array(2*count),1,true);
- const limit=far?.019:.014;
- for(let i=0;i<count;i++){
-  const x=Math.abs(bind.getX(i)),y=bind.getY(i),z=bind.getZ(i);
-  if(x<.032||y<1.460||y>1.595)continue;
-  let best=limit*limit;
-  for(const j of face){
-   const dx=x-Math.abs(bind.getX(j)),dy=y-bind.getY(j),dz=z-bind.getZ(j);
-   best=Math.min(best,dx*dx+dy*dy+dz*dz)
+ const edge=portraitEdges128.get(count);
+ const soft=new T.BufferAttribute(edge||new Uint8Array(2*count),1,true);
+ if(!edge){
+  const limit=far?.019:.014;
+  for(let i=0;i<count;i++){
+   const x=Math.abs(bind.getX(i)),y=bind.getY(i),z=bind.getZ(i);
+   if(y<1.400||y>1.700)continue;
+   let best=limit*limit;
+   for(const j of face){
+    const dx=x-Math.abs(bind.getX(j)),dy=y-bind.getY(j),dz=z-bind.getZ(j);
+    best=Math.min(best,dx*dx+dy*dy+dz*dz)
+   }
+   // Protect the brows, eyes and mouth as the edge turns up the temple
+   // and down beneath the jaw. Corresponding vertices agree exactly.
+   const guard=best<1e-10?1:Math.max(sm(x,.032,.057),sm(y,1.570,1.598),1-sm(y,1.445,1.470));
+   const value=guard*(1-sm(Math.sqrt(best),0,limit));
+   soft.setX(i,value);soft.setX(i+count,value)
   }
-  const guard=sm(x,.032,.057)*sm(y,1.46,1.493)*(1-sm(y,1.546,1.555));
-  const value=guard*(1-sm(Math.sqrt(best),0,limit));
-  soft.setX(i,value);soft.setX(i+count,value)
+  portraitEdges128.set(count,soft.array)
  }
  mirror.setAttribute('joinAlpha',soft);
  g.setAttribute('joinAlpha',new T.BufferAttribute(new Uint8Array(p.count),1,true));
  const originalMaterial=man.material,skinMat=man.material=originalMaterial.clone();
  const basePatch=originalMaterial.onBeforeCompile;
  const skinTone=new T.Color(),browTone=new T.Color();
- skinMat.customProgramCacheKey=()=>originalMaterial.customProgramCacheKey()+'/contour91';
+ skinMat.customProgramCacheKey=()=>originalMaterial.customProgramCacheKey()+'/contour128';
  skinMat.onBeforeCompile=function(s,r){
   basePatch.call(this,s,r);
   s.uniforms.browSkin={value:skinTone};s.uniforms.browFibre={value:browTone};
   s.vertexShader='attribute float joinAlpha; varying float blendRim; varying vec3 temple;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n blendRim=joinAlpha; temple=position;');
   s.fragmentShader='varying float blendRim; varying vec3 temple;uniform vec3 browSkin,browFibre;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   float cheek=smoothstep(.038,.068,abs(temple.x))*(1.-smoothstep(.007,.045,abs(temple.y-1.52)));
-  diffuseColor.rgb=mix(diffuseColor.rgb,browSkin*(vec3(.965)-vec3(0.,.255,.255)*cheek),blendRim);
+  float brow128=smoothstep(1.568,1.598,temple.y);
+  vec3 rim128=vec3(.965)-vec3(0.,.255,.255)*cheek+vec3(.071,.175,.198)*brow128;
   // The UV border includes the old face colour in the fine brow hairs.
   // Recompose that fringe on the wearer's complexion, preserving its grain.
   float tx=abs(temple.x);
@@ -293,6 +306,7 @@ export async function scalp(T,man,far,spec,signal,hat,jacket){
    vec3 blended=mix(browSkin*clamp(grey/.43,.75,1.08),browFibre*clamp(sqrt(grey/.041),.37,1.47),coverage);
    diffuseColor.rgb=mix(diffuseColor.rgb,blended,windowBrow*dark);
   }
+  diffuseColor.rgb=mix(diffuseColor.rgb,browSkin*rim128,blendRim);
   float neckPatch=smoothstep(1.365,1.389,temple.y)*(1.-smoothstep(.030,.049,abs(temple.x)))*(1.-smoothstep(1.414,1.442,temple.y));
   diffuseColor.rgb=mix(diffuseColor.rgb,browSkin*vec3(1.035,1.027,1.022),neckPatch*.87);
   if(temple.y>1.390&&temple.y<1.411&&abs(temple.x)<.045&&temple.z>-.004)diffuseColor.rgb=browSkin*vec3(1.02,1.04,1.02);

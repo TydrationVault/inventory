@@ -13,7 +13,7 @@ import {vs,fs} from './footwear-shaders.js';
 const V=(...a)=>new T.Vector3(...a),M=()=>new T.Matrix4();
 // Private resources belong to each actor. Geometry and the neutral RGB dye
 // swatch are shared while in use, including across different player colors.
-const pairs=new Map(),bodies=new WeakMap();
+const pairs=new Map(),bodies=new WeakMap(),tuckedBodies=new WeakMap();
 // Build a private fitted pair from the store's court41. The City mesh and
 // swatch belong to the catalog and are also used by the Classic wardrobe.
 function tailor(A,female,pine,starter){
@@ -537,8 +537,9 @@ function instance(shared,row,quiet){
 // Keep everything above the lower trouser cuff (male) or ankle (female).
 // Split boundary faces exactly at a horizontal section, tapering the last
 // ring into the closed shoe's throat. The source geometry is never modified.
-function cuff(source,feet,female){
+function cuff(source,feet,female,tall){
  const cut=female?.139:.144,start=female?.171:.200;
+ const limit=tall&&!female ? .267 : start;
  const attrs=source.attributes,src=source.index.array;
  const additions=Object.fromEntries(Object.keys(attrs).map(k=>[k,[]]));
  const edges=new Map(),tris=[],ring=new Set(),count=attrs.position.count;
@@ -594,16 +595,19 @@ function cuff(source,feet,female){
  }
  const {position:p,skinIndex:ids,skinWeight:wt}=g.attributes;
  for(let j=0;j<p.count;j++){
-  const h=p.getY(j);if(h>=start||j<count&&h<cut)continue;
+  const h=p.getY(j);if(h>=limit||j<count&&h<cut)continue;
   const f=feet[+(p.getX(j)<0)],v=V().fromBufferAttribute(p,j);
-  const taper=Math.min(1,(start-h)/(start-cut));
+  const taper=Math.max(0,Math.min(1,(start-h)/(start-cut)));
   const local=v.clone().applyMatrix4(f.inverse);
   const dx=local.x,dz=local.z+(female?.017:.003),angle=Math.atan2(dx/.038,dz/.05);
-  const inset=V(.023*Math.sin(angle),.049,.004+.029*Math.cos(angle)).applyMatrix4(f.fit);
-  // Give the denim a little extra room at the heel during the deepest run bend.
-  const fittedHeight=v.y+(inset.y-v.y)*taper;
-  v.lerp(inset,female?taper:taper+.204*Math.sin(Math.PI*taper));p.setXYZ(j,v.x,fittedHeight,v.z);
-  const foot=f.index,blend=T.MathUtils.smoothstep(taper,.08,.52);
+  // With no separate trouser layer the original ankle surface remains visible.
+  // A high boot needs that same cuff tucked into its shaft on toe-off.
+  const fittedHeight=v.y+(.049*f.bindScale-v.y)*taper;
+  const tuck=tall?1-T.MathUtils.smoothstep(fittedHeight,female?.158:.184,female?.192:.267):0;
+  const inset=V((.023+.001*tuck)*Math.sin(angle),.049,.004-.010*tuck+(.029+.002*tuck)*Math.cos(angle)).applyMatrix4(f.fit);
+  v.lerp(inset,Math.max(tuck,female?taper:taper+.204*Math.sin(Math.PI*taper)));
+  p.setXYZ(j,v.x,fittedHeight,v.z);
+  const foot=f.index,blend=Math.max(tuck,T.MathUtils.smoothstep(taper,.08,.52));
   const weights=new Map([[foot,blend]]);
   if(!ring.has(j))for(let k=0;k<4;k++){
    const bone=ids.array[j*4+k];weights.set(bone,(weights.get(bone)||0)+(1-blend)*wt.array[j*4+k])
@@ -625,11 +629,14 @@ function sockets(actor,female,shared){
   const scale=female?1.072:1.20,angle=Math.atan2(forward.x,forward.z)-sign*Math.atan(.04);
   origin.setY(0).addScaledVector(forward,female?.0234:.0040).addScaledVector(V(forward.z,0,-forward.x),sign*(female?.0038:.0066));
   const fit=M().makeTranslation(origin.x,0,origin.z).multiply(M().makeRotationY(angle)).multiply(M().makeScale(scale,scale,scale));
-  const inverse=fit.clone().invert(),socket=fit.clone().multiply(M().makeTranslation(-sign*.12,0,0));
+  // Scale the worn pair about the two ankle pivots independently.
+  // Keep the unscaled bind frame for cuff fitting and pattern coordinates.
+  const grade=shared.grade??1;
+  const inverse=fit.clone().invert(),socket=fit.clone().scale(V(grade,grade,grade)).multiply(M().makeTranslation(-sign*.12,0,0));
   const points=shared.points[i],toeBone=bones[side+'ToeBase'],toeIBM=sk.boneInverses[sk.bones.indexOf(toeBone)];
   const original=[],body=man.geometry.attributes.position;
   for(let v=0;v<body.count;v++)if(body.getY(v)<.047&&body.getX(v)*sign>0)original.push(v);
-  return {fit,inverse,socket,sign,index:idx,invBind,scale,angle,origin,points,original,foot:bones[side+'Foot'],matrix:M(),toeBone,toeIBM,toeMatrix:M()}
+  return {fit,inverse,socket,sign,index:idx,invBind,bindScale:scale,scale:scale*grade,angle,origin,points,original,foot:bones[side+'Foot'],matrix:M(),toeBone,toeIBM,toeMatrix:M()}
  })
 }
 // The shoe mesh is shared across actors. Pack contacts only once, and
@@ -738,6 +745,8 @@ export function fitFootwear(actor,items,starter){
   (starter?.customLast||starter?.ink||starter?.oxford||starter?.gilded||['shoes/sneakers','shoes/runners','shoes/skate'].includes(starter?.sku)||starter?.open&&actor.open?starter:null);
  if(!row)return null;
  const sku=row.sku,female=body==='female',base=man.geometry;
+ const tall=row.customLast&&entry[sku]?.cut==='hightops';
+ const cache=tall?tuckedBodies:bodies;
  const far=!!actor.far,key=body+sku+(far?'/far':'');
  const shared=pairs.get(key)||(row.open||row.customLast?actor.open():build(sku,female,far,row));
  pairs.set(key,shared);shared.users++;
@@ -752,7 +761,7 @@ export function fitFootwear(actor,items,starter){
   }
   if(fit){
    if(man.geometry===fit.geometry)man.geometry=base;
-   if(!--fit.users){bodies.delete(base);fit.geometry.dispose()}
+   if(!--fit.users){cache.delete(base);fit.geometry.dispose()}
   }
   if(!--shared.users){pairs.delete(key);shared.g.dispose();shared.tex?.dispose()}
  }
@@ -761,8 +770,8 @@ export function fitFootwear(actor,items,starter){
   else mesh=instance(shared,row,far||!man.castShadow);
   mesh.castShadow=man.castShadow;mesh.receiveShadow=man.receiveShadow;
   const feet=sockets(actor,female,shared);
-  fit=bodies.get(base);
-  if(!fit){fit={geometry:cuff(base,feet,female),users:0};bodies.set(base,fit)}
+  fit=cache.get(base);
+  if(!fit){fit={geometry:cuff(base,feet,female,tall),users:0};cache.set(base,fit)}
   fit.users++;
   for(const f of feet){f.floor115=row.customLast;f.correct=support(actor,base,f)}
   man.geometry=fit.geometry;group.add(mesh);

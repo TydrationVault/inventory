@@ -16,7 +16,7 @@ import {waterline} from './shore-depth20.js';
 import {pierY,rampHeight,rampEnd,promenadeY,stairPairs} from './promenade-layout.js';
 
 export const walk121=1.90;
-const cruise=walk121*1.5,surge=walk121*1.9,minLip=cruise*.61,gravity=18.6,hover=.5,coreGap=.405;
+const cruise=7.5,surge=2*cruise,minLip=cruise*.61,gravity=18.6,hover=.5,coreGap=.405;
 // From a standing start the rise clears all sixteen risers over six metres,
 // then meets the 3.15 m upper deck on descent, before the opposite stairs.
 const impulse=Math.sqrt(2*gravity*(pierY+1.35));

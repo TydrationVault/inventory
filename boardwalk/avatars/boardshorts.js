@@ -574,10 +574,33 @@ function distantPockets(g,item){
  }
  g.setIndex(new T.BufferAttribute(idx,1))
 }
-function sharedFit(man,source,female,shod,data,tailor,item,A){
+// The moving shaft of a tall City shoe surrounds the lower shin. Tuck
+// the turned hem into the shaft and release it toward the calf. A shared
+// foot weight keeps the cuff inside when the foot rolls in a long stride.
+function bootCuff(g,feet,female,cloth){
+ const {position:p,skinIndex:ids,skinWeight:wt}=g.attributes;
+ const scale=female?1.072:1.20;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=y/scale;
+  if(h>=.234)continue;
+  const sign=x<0?-1:1,{ankle,forward,foot,leg}=feet[+(x<0)];
+  const ramp=1-smooth(h,.15,.234);
+  if(cloth){
+   const rise=female?.014:-.005,side=sign*(female?.0038:.0066);
+   const cx=ankle.x+rise*forward.x+side*forward.z;
+   const cz=ankle.z+rise*forward.z-side*forward.x;
+   const a=(x-ankle.x)*(female?.50:.56),b=(z-ankle.z+.006)*(female?.535:.59);
+   p.setXYZ(i,x+ramp*(cx+a-x),y,z+ramp*(cz+b-z))
+  }
+  const amount=1-smooth(h,.147,.234);
+  ids.setXYZW(i,foot,leg,0,0);wt.setXYZW(i,amount,1-amount,0,0)
+ }
+ if(cloth)g.computeVertexNormals()
+}
+function sharedFit(man,source,female,shod,data,tailor,item,A,boot){
  let group=cache.get(source);
  if(!group)cache.set(source,group=new Map());
- const key=(item.cityBottom?item.shape36+'/'+tier34(item):item.sku)+'/'+Number(shod)+'/'+Number(!!tailor)+'/'+A.img.width;
+ const key=(item.cityBottom?item.shape36+'/'+tier34(item):item.sku)+'/'+(boot?'boot':Number(shod))+'/'+Number(!!tailor)+'/'+A.img.width;
  const saved=group.get(key);
  if(saved){saved.users++;return saved}
  const feet=['Left','Right'].map(s=>anchor(man,s));
@@ -603,6 +626,13 @@ function sharedFit(man,source,female,shod,data,tailor,item,A){
   }
   for(let i=0;i<I.length;i+=3)if(Math.min(attr.getY(I[i]),attr.getY(I[i+1]),attr.getY(I[i+2]))<(A.maxi?.413:female?.19:.174))near.push(I[i],I[i+1],I[i+2]);
   g.setIndex(near)
+ }
+ if(boot){
+  if(!item.cut||A.maxi)bootCuff(savedFit.legs,feet,female,false);
+  else{
+   bootCuff(savedFit.cloth,feet,female,true);
+   savedFit.legs.setIndex([]) // The ankle now lies wholly inside the cuff and boot.
+  }
  }
  if(high||A.swim)sew(savedFit.cloth,savedFit.legs,female,A.swim);
  if(tailor&&item.cityBottom&&['cutoffs','linen','romper','hybrid','wide','knee','chino','bikini','onepiece'].includes(item.shape36))distantPockets(savedFit.cloth,item);
@@ -986,7 +1016,8 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
  // The actor knows whether the original shoes were replaced. Keep
  // the old City lookup for an older actor already loaded in a tab.
  shod??=!!(group.getObjectByName('coveglow')||group.getObjectByName('pineslip'));
- const source=man.geometry,material=man.material,shared=sharedFit(man,source,female,shod,data,tailor,item,A);
+ const boot=shod&&group.children.some(o=>o.userData.item34?.last115&&o.userData.item34.cut==='hightops');
+ const source=man.geometry,material=man.material,shared=sharedFit(man,source,female,shod,data,tailor,item,A,boot);
  const objects=[];
  let closed=false,shirt,points;
  function dispose(){

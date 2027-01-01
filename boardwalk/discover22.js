@@ -40,7 +40,7 @@ export const spots22=[
  house('cottage','Cottage',22,9.31,4.55),
  house('beach_house','Beach House',0,12.2,4.55),
  coast('juniper','Juniper',48.8,-26.6,3.42,2,near(48.8,-26.6,2.6),'stories'),
- coast('trainer','Pet Trainer',trainer149.x,-39.9,3.38,2.35,m=>trainer149.near(m,2.16,2.93)),
+ coast('trainer','Pet Trainer',trainer149.x,trainer149.z,3.38,2.35,m=>trainer149.near(m,2.16,2.93)),
  coast('bike','E-Bikes',bikePavilion.x,bikePavilion.z,3.63,4.3,room(...bikeLaunch,2.12,1.32)),
  ...stands.map(s=>coast(s.kind,s.label,s.x,s.z,s.kind==='snacks'?5.38:3.82,4.5,room(s.x,s.z,2.4,2.9))),
  coast('welcome','Welcome Guide',welcome.x,welcome.z,4.68,2.5,near(welcome.x,welcome.z,2.62)),

@@ -113,7 +113,7 @@ export const tourStops=[
   'At the far left end of Shore Street, step through the doors beside Salty Paws. Meet Coach Rook, challenge another fighter or watch from the stands.',
   shot(-43,4.1,-27.5,0,16.2,.64,14.6)),
  stop('citySurf','Shore Street · Shops','Find a new look',
-  'Step inside Salty Paws for pet care and toys or City N Surf for clothing and backpacks. Choose a color, add items to your cart and pay at the back counter.',
+  'Step inside Salty Paws for pet care and toys or City N Surf for clothing and backpacks. Choose a color, add items to your cart and check out right from your cart.',
   shot(-22.5,3.37,-28.5,0,14.2,.82,20.46)),
  stop('villa','Shore Street · Level 3','Visit the Beach House',
   'Tour two bedrooms, 43 displays and the pool terrace. Take the stairs to the gallery and ocean balcony. Once you own it, open Guests & privacy to invite friends over.',

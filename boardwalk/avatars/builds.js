@@ -452,25 +452,94 @@ function anatomy(q,p,x,y,z,code){
 
 // Profiles describe construction, independent of the print or catalog ID.
 // The bind shape already includes the tailor's ease. Keep a small outer
-// allowance and transfer the seat displacement down loose panels.
+// allowance. A turned leg and its skin facing must agree at the hem.
 function profileFor(mesh,row,bottom){
- if(mesh.name==='Calves703'||mesh.name==='SleeveSkin')return null;
+ if(mesh.name==='SleeveSkin')return null;
+ const shape=mesh.userData.item34?.shape36||row?.shape36;
+ if(mesh.name==='Calves703'){
+  if(/bikini|onepiece/.test(shape))return 'swim-facing';
+  if(/cutoffs|linen|romper/.test(shape))return 'thigh-facing';
+  if(shape==='scallop')return 'short-facing';
+  const plainShorts=row?.slot==='bottom'&&!row.cut&&!/skirt|dress/.test(row.sku);
+  return shape==='board'||shape==='hybrid'||row?.cut==='shorts'||plainShorts?'low-facing':null
+ }
  if(!bottom)return 'fitted';
  const kind=row?.parts36?.bottom||mesh.userData.item34?.cut||row?.cut||'';
  if(/skirt|dress/.test(kind)||/skirt|dress/.test(mesh.name))return 'flared-skirt';
- if(mesh.userData.item34?.swim||/bikini|onepiece|leggings/.test(row?.shape36))return 'fitted';
- return 'relaxed-hang'
+ if(mesh.userData.item34?.swim||/bikini|onepiece|leggings/.test(shape))return 'fitted-seat';
+ return /board|scallop|hybrid/.test(shape)||(!mesh.userData.item34?.cut&&!shape)?'board-cut':'relaxed-hang'
 }
 function deformBodyPoint(q,p,x,y,z,profile,code){
+ // Correct the actual cut before applying the wearer's measurements.
+ // This also carries pocket bags, rivets, double seams and the underside
+ // of the hem through the exact same field and normal derivative.
+ const board=profile==='board-cut',loose=board||profile==='relaxed-hang';
+ const facing=profile==='thigh-facing'||profile==='short-facing'||profile==='low-facing';
+ const stock=profile==='stock-seat',swim=profile==='swim-facing',brief=profile==='fitted-seat'||swim;
+ // The two scans place the same cut 27 mm apart at the upper thigh.
+ const f=p.female,h=f?y:y+.027;
+ if((loose||facing||brief||stock)&&h>.426&&h<.978){
+  const ax=Math.abs(x),hem=profile==='thigh-facing'?.722:profile==='short-facing'?.695:.624;
+  if(facing||swim){
+   // Restore thigh width along the interpolated rows that join the
+   // lower-leg scan to a high hem. Ease the kneecap into the thigh.
+   if(profile==='thigh-facing'){
+    const quad=hill(h,.512,hem-.077,hem);
+    const centre=x<0?-.111:.111;
+    x+=(.117+.135*ramp(ax,.072,.152))*quad*(x-centre);
+    z-=.018*quad*(1-ramp(z,-.039,.020))
+   }
+   z-=.011*hill(h,.426,.548,.644)*ramp(z,f?0:-.015,f?.077:.051)
+  }
+  if(!stock&&!brief&&z>-.036){
+   // The old rise projected the front thigh beyond both the waist
+   // and kneecap. Ease back to the patella, keeping the fly intact.
+   const quad=hill(h,.546,.692,.845),fold=hill(h,.68,.78,.885);
+   const front=ramp(z,-.036,f?.104:.083);
+   const drop=board?ramp(h,.525,.62)*(1-ramp(h,.715,.85)):quad;
+   const release=facing?ramp(h,hem-.059,hem):1;
+   z-=front*release*((f?.036:.023)*drop-.002*fold);
+  }
+  if(z<-.037){
+   // A continuous arc on each side of the centre seam, then release
+   // under the seat. Keep the waistband and side joins stationary.
+   const back=ramp(-z,.037,.138);
+   // On the original one-piece outfit the jacket overlaps the rise.
+   // Release below it to avoid pulling the coat up with the trousers.
+   const strength=(f?1:.43)*(stock?.75*(1-ramp(h,.784,.852))*(1-ramp(ax,.175,.221)):1);
+   const arc=hill(h,.706,.805,.948);
+   const fold=hill(h,.61,.696,.779);
+   const cheek=hill(ax,.001,.079,.183);
+   const centre=1-ramp(ax,.002,.049);
+   const fullness=Math.max(0,p.hip+Math.max(0,p.glutes)*.27);
+   const under=hill(h,.708,.776,.847);
+   z+=strength*back*((.013*centre-(.014-.009*fullness)*cheek)*arc+.007*fold-.008*cheek*under);
+  }
+ }
  if(p.onlyFace117){
   q.x=x;q.y=y;q.z=z;
   if(y>1.40)face117(q,p,x,y,z,code)
  }else if(!p.neutral)anatomy(q,p,x,y,z,code);
  else {q.x=x;q.y=y;q.z=z}
- if(!profile)return;
+ if(!p.neutral&&(loose||facing)&&h>.57&&h<.87){
+  // Let high hip and low leg settings meet continuously through the
+  // rise. A lateral pocket has the same local projection as its panel.
+  const thigh=hill(h,.57,.725,.87);
+  const gain=.066*p.hip+.018*p.leg+.005*p.strong;
+  q.z=mix(q.z,z+gain,thigh*ramp(z,0,.08));
+  if(z<-.03){
+   // At full measurements the back of the thigh must still meet
+   // the fold on a tangent. Spread the extra volume along the leg
+   // rather than stacking the hip, seat and muscle peaks together.
+   const rear=ramp(-z,.03,.126);
+   const bridge=hill(h,.602,.689,.777)*(.028*Math.max(0,p.leg)+.005*p.strong);
+   q.z-=rear*(hill(h,.616,.726,.859)*(.042*p.hip+.007*p.glutes)+bridge)
+  }
+ }
+ if(!profile||facing||swim||stock)return;
  const ax=Math.abs(x),side=x<0?-1:1;
  const rise=ramp(y,.261,.58);
- const skirt=profile==='flared-skirt',loose=profile==='relaxed-hang';
+ const skirt=profile==='flared-skirt';
  // Keep the complete lining and bottom edge on the same profile, even
  // below the ankle cutoff for anatomy. Never inherit negative leg taper.
  if(skirt&&y<.914){
@@ -485,11 +554,14 @@ function deformBodyPoint(q,p,x,y,z,profile,code){
  if(loose&&y<.913){
   const rear=1-ramp(z,-.09,-.008),outer=ramp(ax,.07,.171);
   const carry=(1-ramp(y,.686,.913))*rise;
-  const width=(p.female?.173:.163)*p.hip+.006;
-  const back=.139*p.hip+.012*p.h+.030*p.glutes+.030;
+  // Release hip and seat fullness above the thigh. Only the tailoring
+  // ease continues to the lower panel, independent of glute adjustment.
+  const taper=ramp(y,p.female?.605:.573,p.female?.875:.852);
+  const width=(p.female?.173:.163)*p.hip*taper+.006;
+  const back=(.139*p.hip+.012*p.h)*taper+(board?.014:.009);
   q.x+=side*carry*outer*Math.max(0,width-side*(q.x-x));
   q.z-=carry*rear*Math.max(0,back+q.z-z);
-  q.z+=carry*ramp(z,.003,.085)*Math.max(0,.084*p.hip+.004-(q.z-z));
+  q.z+=carry*ramp(z,.003,.085)*Math.max(0,.084*p.hip*taper+.004-(q.z-z));
   // The rig rotates the legs inward from bind to standing. Offset
   // the inner panels by that convergence without moving the rise.
   const seam=(1-ramp(y,.585,.765))*ramp(y,.43,.572);
@@ -640,7 +712,7 @@ export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108
   }
   if(!entry.users++){
    bandWeights(entry.g,stock);
-   resculpt(src,entry.g,p,null,stock,null,false,anatomical)
+   resculpt(src,entry.g,p,null,stock,'stock-seat',false,anatomical)
   }
   man.geometry=entry.g;
   man.boundingBox=man.boundingSphere=null
@@ -661,7 +733,7 @@ export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108
    const src=mesh.geometry;
    const hand=mesh===man?(src.attributes.cuffPigment?{frames,long:src.userData.fullWrist108}:stock):
     mesh.name==='SleeveSkin'?{frames,arm:true}:null;
-   const profile=mesh===man?null:profileFor(mesh,row,bottoms?.includes(mesh));
+   const profile=mesh===man?(bottoms?.length?null:'stock-seat'):profileFor(mesh,row,bottoms?.includes(mesh));
    if(!mutable&&p.neutral&&!hand&&!profile)continue;
    const dst=own(src,hand?.arm?['position','normal','tangent','color']:undefined);
    dst.morphTargetsRelative=src.morphTargetsRelative;
@@ -691,7 +763,7 @@ export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108
    for(const {mesh,src,dst,hand,profile}of stack){
     resculpt(src,dst,p,null,hand,profile,drag,mesh===man?anatomical:null);mesh.boundingSphere=mesh.boundingBox=null
    }
-  }else resculpt(src,entry.g,p,man.geometry,stock,null,drag,anatomical);
+  }else resculpt(src,entry.g,p,man.geometry,stock,'stock-seat',drag,anatomical);
   state.version++;
   man.boundingBox=man.boundingSphere=null;
   return true

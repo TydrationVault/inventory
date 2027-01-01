@@ -26,14 +26,16 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
  use.append(glyph,title,keyHint,bar);hud.append(use,stowBtn);hint.hidden=hud.hidden=true;root.append(hint,hud);
  const storage='bw.tech42.orders.'+meId;
  const active=()=>!signal.aborted&&typeof BWK!=='undefined'&&BWK._?.S?.id===meId;
- let item,held,vehicle,car,rig,expires=0,started=0,readyAt=0,roll=0,wnd,busy=false,recovering=false,restoreAt=now()+2;
+ let loaded128=false,item,held,vehicle,car,rig,expires=0,started=0,readyAt=0,roll=0,wnd,busy=false,recovering=false,restoreAt=now()+2;
  const inventory=new Set(),cooling=new Map(),state={kind:'',use:0,swing:0},chassis={steer:0,crank:0};
  const getKey=()=>item?.key;
  function sync(rows){
   if(!active()||!Array.isArray(rows))return;
   inventory.clear();
   for(const row of rows)if(techItem42(row.key)&&row.qty>0)inventory.add(row.key);
-  if(item&&!inventory.has(item.key))pack()
+  if(item&&!inventory.has(item.key))pack();
+  loaded128=true;
+  if(root.closest('#bw')?.hasAttribute('data-items128'))window.dispatchEvent(new Event('bw:gear128'))
  }
  let motorOn722=false,motorCue722=0;
  let pointer=null,padHeld=false,fan=0,power=0,heldByKey=false;
@@ -394,7 +396,7 @@ export function tech42({scene,root,canvas,signal,player,meId,m,cam,audio,town,op
    e.preventDefault();e.stopImmediatePropagation();pack()
   }
  },{capture:true,signal});
- const api={snapshot722,peer722:peers.peer722,pre722:peers.pre722,pose722:peers.pose722,drop722:peers.drop722,impact722:peers.impact722,
+ const api={get loaded128(){return loaded128},available128:()=>techItems42.filter(r=>inventory.has(r.key)),snapshot722,peer722:peers.peer722,pre722:peers.pre722,pose722:peers.pose722,drop722:peers.drop722,impact722:peers.impact722,
   ask,sync,syncHint691,tick,towing,place,prepare,pose,equip,pack,activate,speed,receipt,item:techItem42,icon:techIcon42,
   get towPower(){return item?.key===sub&&water()&&canUse()?power:0},
   get key(){return getKey()},get driving(){return !!car},get car(){return car&&{...car}},

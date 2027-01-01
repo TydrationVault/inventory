@@ -379,6 +379,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  }
  function step(dt,x,z,dx,dy,jog,jump){
   if(!flight&&!hunt)return;
+  if(hunt&&root.closest('#bw')?.hasAttribute('data-items128'))return;
   if(!ok()){end();return}
   if(flight){flyStep(dt,x,z,dx,dy,jog,jump);return}
   if(globalThis.BWActivities?.deny('detect',report))return end();

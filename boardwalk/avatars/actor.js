@@ -528,7 +528,14 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
     signal?.throwIfAborted?.()
    }
    const setRow=items.find(r=>garmentSlot703(r?.sku)==='set');
-   const shortsRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='bottom')||savedBottom;
+   const jacketRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='top')||savedTop;
+   // A crop exposes the stock scan's cut-off legs. Give those legs
+   // the continuous rise and skin weights of our plain trousers
+   // instead of mounting a rigid waistband over the two thigh pieces.
+   // Render only. Equipped, saved, and explicitly cleared slots take priority.
+   const crop=jacketRow?.sku==='top/croptop'||['croplaid','boxy','utility'].includes(clothing728[jacketRow?.sku]?.shape36);
+   const shortsRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='bottom')||savedBottom||
+    (crop?savedShorts728(body==='female'?{bottom:'chinos',bottomColor:'#141f42'}:{bottom:'jeans',bottomColor:'#192638'}):null);
    if(!sampler124&&shortsRow){
     const {addShorts}=await part('boardshorts',()=>import('./boardshorts.js'));
     signal?.throwIfAborted?.();
@@ -537,7 +544,6 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
     signal?.throwIfAborted?.();
     if(!shorts)throw Error('Unable to fit '+shortsRow.sku)
    }
-   const jacketRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='top')||savedTop;
    if(!sampler124&&jacketRow){
     const {addJacket}=await part('jacket',()=>import('./jacket.js'));
     signal?.throwIfAborted?.();
