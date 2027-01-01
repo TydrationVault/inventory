@@ -86,7 +86,7 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  admin.title='Owner Controls';admin.append(icon('owner'),el('span','','Owner'))
  admin.setAttribute('aria-label','Owner Controls');admin.setAttribute('aria-haspopup','dialog')
  admin.onclick=()=>{closeChat();expand(false);if(canManage?.())manage()}
- admin.hidden=true;status.append(admin);root.append(status)
+ admin.hidden=true;status.append(admin);shell.append(status)
  const nav=add('menu','Menu',()=>click('.bw-top [data-a="menu"]'),'Menu',shell)
  nav.classList.add('toggle18');nav.setAttribute('aria-haspopup','dialog')
  // Secondary destinations use this same handler from Menu and their hotkeys.

@@ -15,7 +15,8 @@ import {tables,bridgeJump,C,S,width62,bermEdge} from './terrain518.js';
 import {waterline} from './shore-depth20.js';
 import {pierY,rampHeight,rampEnd,promenadeY,stairPairs} from './promenade-layout.js';
 
-const cruise=9.25,surge=21,gravity=18.6,hover=.5,coreGap=.405;
+export const walk121=1.90;
+const cruise=walk121*1.5,surge=walk121*1.9,minLip=cruise*.61,gravity=18.6,hover=.5,coreGap=.405;
 // From a standing start the rise clears all sixteen risers over six metres,
 // then meets the 3.15 m upper deck on descent, before the opposite stairs.
 const impulse=Math.sqrt(2*gravity*(pierY+1.35));
@@ -27,7 +28,7 @@ const decay=(rate,h)=>-Math.expm1(-rate*h);
 // The crossing is evaluated on each accepted sweep, even at low frame rates.
 const floatGravity=14.4,duckHeight=1.64;
 function rampLift(x,z,px,pz,vx,vz,height){
- const lift=(speed,grade)=>speed<3?0:Math.min(7.3,3.72+speed*(.054+.31*grade));
+ const lift=(speed,grade)=>speed<minLip?0:Math.min(7.3,3.72+speed*(.054+.31*grade));
  if(x<bermEdge){
   if(height>3.5){
    const u=Math.abs((x+124)*C-(z-30)*S);
@@ -127,13 +128,21 @@ export function createSovereignMotion(){
   fall=gravity;state.under=false;
   state.active=state.wet=state.coasting=state.tookOff=state.landed=false;
   state.boost=state.boostStarted=boostHeld=false;
-  state.boostLeft=state.speed=state.progress=trickTime=vx=vz=spring=ground=hold=0;
+  state.rechargeLeft=state.boostLeft=state.speed=state.progress=trickTime=vx=vz=spring=ground=hold=0;
   state.trick=null;clearance=2.1
  }
- // Menus suspend displacement but cannot extend the four-second clock.
+ // Consume time once, including fractional frames crossing the end of boost.
+ function tick(dt){
+  const remaining=state.boostLeft-dt;
+  if(state.boostLeft>0&&remaining<1e-8)state.rechargeLeft=3;
+  state.boostLeft=remaining<1e-8?0:remaining;
+  state.rechargeLeft=Math.max(0,state.rechargeLeft+Math.min(0,remaining));
+  if(state.rechargeLeft<1e-8)state.rechargeLeft=0
+ }
+ // Menus suspend displacement but never extend boost.
  function pause(dt){
   state.boostStarted=state.tookOff=state.landed=false;
-  state.boostLeft=Math.max(0,state.boostLeft-dt);
+  tick(dt);
   state.boost=state.boostLeft>0;
   if(!state.boost&&state.speed>cruise){
    vx*=cruise/state.speed;vz*=cruise/state.speed;state.speed=cruise
@@ -148,9 +157,10 @@ export function createSovereignMotion(){
   }
   if(!state.coasting){
    fall=gravity;
-   state.speed=clamp(speed,0,surge);
+   state.speed=clamp(speed,0,cruise);
    vx=Math.sin(m.yaw)*state.speed;vz=-Math.cos(m.yaw)*state.speed
   }
+  if(state.speed>cruise)pause(0);
   state.coasting=false;state.under=bed.under;state.wet=bed.wet;ground=bed.ground;
   state.tookOff=state.landed=false;
   air.glide=false;air.land=spring=hold=0;
@@ -162,6 +172,7 @@ export function createSovereignMotion(){
  function dismount(m,air){
   if(!state.active)return state.speed;
   state.active=state.boost=state.boostStarted=boostHeld=false;
+  if(state.boostLeft)state.rechargeLeft=3;
   state.boostLeft=state.progress=0;state.trick=null;
   state.coasting=air.flying||m.y>ground+hover+.27;
   if(state.coasting){
@@ -185,7 +196,7 @@ export function createSovereignMotion(){
   else {vx=vz=0;down(m.x,m.z,m.y,reach,time,bed)}
   state.speed=Math.hypot(vx,vz);
   if(state.active&&!air.flying&&!bed.under&&bed.ceiling>m.y+.35){
-   const kick=state.speed>=3?rampLift(m.x,m.z,px,pz,vx,vz,bed.ground):0;
+   const kick=state.speed>=minLip?rampLift(m.x,m.z,px,pz,vx,vz,bed.ground):0;
    if(kick||ground-bed.ground>1.5){
     // Release the suspension. The deck keeps its heading and the same
     // ballistic arc through tricks, boost expiry and midair toggles.
@@ -253,7 +264,7 @@ export function createSovereignMotion(){
      vx+=(u*target-vx)*rate;vz+=(w*target-vz)*rate
     }else if(air.flying&&state.speed>cruise){
      // Off-throttle jumps preserve cruise momentum. Drain only the excess
-     // from a finished boost, matching the room's four-second speed band.
+     // from a finished boost.
      const drag=1-(1-cruise/state.speed)*rate;
      vx*=drag;vz*=drag
     }else if(!air.flying){
@@ -265,8 +276,7 @@ export function createSovereignMotion(){
     vx+=(ax*speed/stick-vx)*rate;vz+=(az*speed/stick-vz)*rate
    }
    move(m,h,air,time-left);
-   if(boosting)state.boostLeft-=h;
-   if(state.boostLeft<1e-8)state.boostLeft=0;
+   tick(h);
    if(!state.active&&!state.coasting)break
   }
   state.boost=state.boostLeft>0;
@@ -277,8 +287,8 @@ export function createSovereignMotion(){
   state.tookOff=state.landed=state.boostStarted=false;
   if(!state.active||dt<=0)return state;
   clearance=input.clearance??clearance;
-  if(boost&&!boostHeld&&!state.boostLeft){
-   state.boostStarted=true;state.boostLeft=4
+  if(boost&&!boostHeld&&!state.boostLeft&&!state.rechargeLeft){
+   state.boostStarted=true;state.boostLeft=3
   }
   boostHeld=!!boost;
   if(jump&&!air.flying&&!state.under&&m.y+.08<bed.ceiling){

@@ -87,7 +87,8 @@ import {coast,yieldBuild39} from './scene.js?v=2612271115';
 import {controls,anchorTouchActions} from './controls.js?v=2612271115';
 import {soundscape} from './audio.js?v=c4d75a3f08';
 export {slots,nearestGame};
-const WALK_SPEED=1.90,WATER_WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
+import {walk121 as WALK_SPEED} from './sovereign-motion29.js';
+const WATER_WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 // Anticipate the lamp and kiosks with a rounded clearance envelope.
 // The normal camera sweep still stops the lens at a real collision.
 const streetProps=boxes516.filter(street.cameraSolid).filter(([l,r,t,b,y,h])=>l<44&&r> -60&&t< -1&&b> -45&&h>1.1);
@@ -1750,9 +1751,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const vertical=input.swim(!hover29&&!mobility682?.busy()&&(swimming||surf.sea.swim())&&!player.air.flying,surf.patrol.boostLabel,surf.patrol.riding||mobility682?.driving(),!mobility682?.busy()&&!surf.sea.climbing&&canClimb,pool?.climbing||surf.sea.climbing);
    if(pool)pool.vertical(m,paused?0:dt,held?0:jump&&swimming?1:vertical);
    if(!hover29)surf.sea.vertical(paused?0:dt,held?0:jump&&surf.sea.swim()?1:vertical,pitch,paused?0:-z);
+   if(!hover29&&board.rechargeLeft)board.pause(sceneDelta);
    if(hover29){
     const command=deck.controls();
-    if(sceneDelta>dt&&board.boost)board.pause(sceneDelta-dt);
+    if(sceneDelta>dt&&(board.boost||board.rechargeLeft))board.pause(sceneDelta-dt);
     if(paused||document.hidden){board.pause(dt);drive=0}
     else if(board.active){
      board.step(dt,m,air,{ax,az,jump,clearance:player.model.clearance,...command});

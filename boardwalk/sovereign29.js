@@ -12,7 +12,7 @@ export function sovereign29(T,scene,root,signal,{available,paused,toggle,preflig
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const keys=document.createElement('div'),lines=document.createElement('div');
  keys.dataset.sovereign29='';keys.hidden=lines.hidden=true;
- keys.style.cssText='position:absolute;right:clamp(20px,8vw,72px);bottom:calc(146px + env(safe-area-inset-bottom));width:126px;pointer-events:none;text-align:right;z-index:4';
+ keys.style.cssText='position:absolute;right:max(15px,calc(var(--right65,14px) + (var(--tile65,72px) + 6px) * var(--ui63,1)));bottom:calc(146px + env(safe-area-inset-bottom));width:126px;pointer-events:none;text-align:right;z-index:4';
  const labels=['Board','Boost','Ollie','Kickflip'],actions=['toggle','boost','ollie','kickflip'];
  const buttons=actions.map((name,i)=>{
   const b=document.createElement('button');b.type='button';b.textContent=labels[i];b.dataset.deck=name;
@@ -39,12 +39,17 @@ export function sovereign29(T,scene,root,signal,{available,paused,toggle,preflig
  const rays=document.createElement('div');
  rays.style.cssText='position:absolute;inset:-25%;background:repeating-conic-gradient(from 7deg,#9efaffb5 0deg,transparent .24deg 8deg,#ffe9a59e 8.16deg,transparent 8.35deg 19deg)';
  lines.append(rays);
+ const boostButton=buttons[1],ring=document.createElement('span'),caption=document.createElement('span');
+ ring.setAttribute('aria-hidden','true');
+ ring.style.cssText='display:inline-block;vertical-align:middle;width:21px;height:21px;margin-right:6px;border-radius:50%;background:conic-gradient(#102942 var(--boost121,100%),#10294230 0);-webkit-mask:radial-gradient(closest-side,transparent 63%,black 69%);mask:radial-gradient(closest-side,transparent 63%,black 69%)';
+ boostButton.replaceChildren(ring,caption);
+ boostButton.style.width='96px';boostButton.style.fontVariantNumeric='tabular-nums';
  root.append(lines,keys);
  function handle(name){
   if(paused()||document.hidden)return false;
   if(name==='toggle')return toggle();
   if(!motion.active)return false;
-  if(name==='boost')pulse=true;else move=name;
+  if(name==='boost'){if(!motion.boost&&!motion.rechargeLeft)pulse=true}else move=name;
   return true
  }
  function clear(){pulse=false;move=null}
@@ -55,7 +60,8 @@ export function sovereign29(T,scene,root,signal,{available,paused,toggle,preflig
  function frame(dt,air){
   const on=motion.active,blur=paused()||document.hidden;
   if(blur)clear();
-  const show=touch&&owned&&!blur&&BWPad.mode()!=='pad'&&(on||available());
+  const interactive=touch&&BWPad.mode()!=='pad';
+  const show=owned&&!blur&&(on||interactive&&available());
   if(keys.hidden===show)keys.hidden=!show;
   if(show){
    // Stay above Dive or Punch on the shoreline. The trick pair only
@@ -67,9 +73,24 @@ export function sovereign29(T,scene,root,signal,{available,paused,toggle,preflig
    const label=on?'Stow':'Board';
    if(buttons[0].textContent!==label)buttons[0].textContent=label;
    if(buttons[1].hidden===on)buttons[1].hidden=!on;
-   const value=motion.boost?motion.boostLeft.toFixed(1)+' s':'Boost';
-   if(buttons[1].textContent!==value)buttons[1].textContent=value;
-   if(buttons[2].hidden===(on&&air.flying))buttons[2].hidden=buttons[3].hidden=!on||!air.flying;
+   if(buttons[0].hidden===interactive)buttons[0].hidden=!interactive;
+   const charging=motion.rechargeLeft>0,locked=charging||motion.boost;
+   const pct=Math.round((motion.boost?motion.boostLeft:3-motion.rechargeLeft)*100/3);
+   if(boostButton.dataset.level!==String(pct)){
+    boostButton.dataset.level=pct;ring.style.setProperty('--boost121',pct+'%')
+   }
+   const value=charging?'Refill':motion.boost?motion.boostLeft.toFixed(1)+' s':'Boost';
+   if(caption.textContent!==value)caption.textContent=value;
+   const mode=(interactive?'touch':'read')+(locked?'locked':'ready')+(charging?'charging':'');
+   if(boostButton.dataset.mode!==mode){
+    boostButton.dataset.mode=mode;boostButton.disabled=!interactive||locked;
+    boostButton.style.pointerEvents=interactive?'auto':'none';
+    boostButton.style.opacity='1';boostButton.style.webkitTextFillColor='#152440';
+    boostButton.style.background=charging?'#c1dfed':'linear-gradient(120deg,#fff1a8,#ffbd39)';
+    boostButton.setAttribute('aria-label',charging?'Boost recharging':motion.boost?'Boost active':'Boost ready')
+   }
+   const tricksOn=interactive&&on&&air.flying;
+   if(buttons[2].hidden===tricksOn)buttons[2].hidden=buttons[3].hidden=!tricksOn;
   }
   const surge=on&&!blur&&motion.boost&&!reduce.matches;
   warp=on&&!blur&&!reduce.matches?warp+((surge?1:0)-warp)*(1-Math.exp(-(surge?12:6)*dt)):0;
