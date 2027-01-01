@@ -74,6 +74,6 @@ export function person(look,signal,valid){
  signal?.addEventListener('abort',close,{once:true});
  // A hidden, superseded preview must not block the next one in a shared queue.
  if(valid)watch=setInterval(live,160);
- loadAppearance({avatar:look,signal:life.signal,install,hasModel:()=>!!current,local:true,notice:()=>{}});
+ loadAppearance({avatar:look,signal:life.signal,install,hasModel:()=>!!current,warm:(model,s)=>instance.warm703?.(model,s),local:true,notice:()=>{}});
  return ready
 }

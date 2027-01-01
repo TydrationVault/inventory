@@ -1,3 +1,4 @@
+import {warmWorld} from './warm.js';
 let pending702,failed702=false;
 function actorModule702(){
  // An ES module network error can stay cached for the life of the page.
@@ -12,7 +13,7 @@ async function selectedBody(appearance,signal){
 }
 // A saved character is authoritative. Keep its first usable model visible while
 // streaming the close view. Stop a superseded job, never the world or account.
-export function loadAppearance({avatar,signal,request=selectedBody,install,hasModel,local,notice}){
+export function loadAppearance({avatar,signal,request=selectedBody,install,hasModel,local,notice,warm=warmWorld}){
  const life=new AbortController(),tier=avatar.far70?'far':'near';
  let first,done=false,shown=false;
  const ready=new Promise(resolve=>{first=resolve});
@@ -45,6 +46,11 @@ export function loadAppearance({avatar,signal,request=selectedBody,install,hasMo
     model=await request(choice,life.signal);
     if(done||preview&&shown){model.dispose();return}
     if(model.group?.userData?.avatar70!==avatar.island70.body||!!model.far70!==(kind==='far'))throw Error('Requested character unavailable');
+    // The current outfit stays on until the next one can be drawn at once.
+    if(hasModel()){
+     await warm(model,life.signal);
+     if(done||preview&&shown){model.dispose();return}
+    }
     install(model);
     model=null;shown=true;first();
     if(!preview)stop();

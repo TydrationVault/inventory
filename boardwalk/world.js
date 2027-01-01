@@ -23,6 +23,7 @@ import {belowPier30} from './sovereign-motion29.js';
 import {shoreDepth,shoreSpeed,swimDepth} from './shore-depth20.js';
 import * as harborUI18 from './harbor-ui18.js';
 import {shoreMotion} from './shore-motion14.js';
+import {quiet,warmHost} from './avatars/warm.js';
 import {stands as promenadeCounters} from './amenity-layout.js';
 import {signRenderer} from './sign-resolution.js';
 import {bridgeUV,coastRise689} from './terrain518.js';
@@ -1530,9 +1531,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   cam.position.set(p.x+reach*Math.sin(angle),approach(cam.position.y,mountEye.y,k),p.z+reach*Math.cos(angle));
   cam.quaternion.slerp(mountAim,k);cam.updateMatrixWorld()
  }
+ // A computer paints on every refresh of its monitor. Phones stay at 60.
  // Let requestAnimationFrame schedule paints. Carry the fractional
  // refresh interval forward so e.g. 90Hz does not round down to 45.
- const worldInterval=1000/(mobile()?60:240);
+ const worldInterval=mobile()?1000/60:0;
  let nextPaint=-Infinity,lastMenuPaint39=-Infinity;
  // Avoid submitting a full boardwalk scene on every refresh behind an
  // idle dialog. Input, catalog thumbnails and UI use independent loops.
@@ -2189,6 +2191,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   // Native MSAA covers cables, railings and rooflines in the default
   // framebuffer without a second full-resolution colour/depth target.
   renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
+  quiet(renderer);warmHost({renderer,scene,camera:cam,signal});
   signRenderer(renderer);
   previewFrames=fittingFrames517(renderer,signal);
   if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))

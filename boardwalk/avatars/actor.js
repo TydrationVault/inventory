@@ -10,6 +10,7 @@ import {handTask,handoff} from './handoff.js';
 import {waterBridge} from './water-bridge.js';
 import {applyColors} from './colors.js';
 import {buildState,fitBody,poseBuild,drape708} from './builds.js';
+import {mobile} from '../coast-performance.js';
 import * as T from '../three.js?v=18a1fb25';
 import {GLTFLoader} from '../gltf34.js';
 import {entry as clothing728} from '../store-layout6817.js';
@@ -63,6 +64,15 @@ async function file(body,name){
 }
 async function texture(body,name){
  const bytes=await file(body,name+'.webp');
+ // Decode away from the main thread where the browser can. The pixels are
+ // the same: no colour conversion, no premultiplied alpha and no flip.
+ if(globalThis.createImageBitmap)try{
+  const image=await createImageBitmap(new Blob([bytes],{type:'image/webp'}),{premultiplyAlpha:'none',colorSpaceConversion:'none',imageOrientation:'none'});
+  const t=new T.Texture(image);
+  t.flipY=false;t.anisotropy=4;t.needsUpdate=true;
+  if(name==='default'||name==='far')t.colorSpace=T.SRGBColorSpace;
+  return t
+ }catch{ /* The ordinary decoder below also reports a damaged file. */ }
  const url=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
  try{
   const t=await new T.TextureLoader().loadAsync(url);
@@ -78,13 +88,13 @@ function clipsFor(body){
  if(!motion.has(body))motion.set(body,file(body,'motion.bin').then(buf=>decodeMotion(T,buf)).catch(err=>{failedFiles.add(body+'/motion.bin');motion.delete(body);throw err}));
  return motion.get(body)
 }
-async function prepare(body,far){
+async function prepare(body,far,small){
  const meshName=far?'far.glb':'fit.glb';
  const results=await Promise.allSettled([
   file(body,meshName).then(buf=>new GLTFLoader().parseAsync(buf,'').catch(e=>{
    failedFiles.add(body+'/'+meshName);throw new Error(body+'/'+meshName+' — '+e.message,{cause:e})
   })),
-  texture(body,far?'far':'default'),far?null:texture(body,'detail'),far?null:texture(body,'orm'),clipsFor(body)]);
+  texture(body,far?'far':'default'),far?null:texture(body,small?'detail-phone':'detail'),far?null:texture(body,small?'orm-phone':'orm'),clipsFor(body)]);
  const [asset,map,normalMap,orm,anim]=results.map(r=>r.value);
  const bad=results.find(r=>r.status==='rejected');
  if(bad){
@@ -106,18 +116,25 @@ async function prepare(body,far){
  return {source:asset.scene,skin,anim,dispose(){for(const x of [map,normalMap,orm,skin.geometry,skin.skeleton,mat])x?.dispose()}}
 }
 // A material and geometry per model and distance. Skeletons, equipment and samplers are per person.
-async function acquire(body,far,signal){
- const key=body+(far?'-far':'');
+// Phones use half-size relief and gloss maps in the game, where a texel is
+// already smaller than a pixel. The avatar editor always gets the full maps.
+async function acquire(body,far,signal,closeup){
+ const small=!far&&!closeup&&mobile(),key=body+(far?'-far':small?'-phone':'');
  let e=models.get(key);
  if(!e){
-  e={users:0,ready:prepare(body,far)};models.set(key,e)
+  e={users:0,ready:prepare(body,far,small)};models.set(key,e)
  }
  clearTimeout(e.timer);e.users++;
  let asset;
  try{asset=await e.ready}catch(err){if(models.get(key)===e)models.delete(key);throw err}
  const release=()=>{
   if(--e.users)return;
-  e.timer=setTimeout(()=>{if(!e.users&&models.get(key)===e){models.delete(key);asset.dispose()}},1500)
+  // Switching back and forth should not fetch and decode a body again. A
+  // phone holds on to one unused body at most, and for a shorter time.
+  e.drop=()=>{clearTimeout(e.timer);if(!e.users&&models.get(key)===e){models.delete(key);asset.dispose()}};
+  const phone=mobile();
+  if(phone&&!far)for(const [k,other] of models)if(other!==e&&!other.users&&!k.endsWith('-far'))other.drop?.();
+  e.timer=setTimeout(e.drop,phone?45000:180000)
  };
  if(signal?.aborted){release();throw signal.reason||Error('Cancelled')}
  const group=asset.source.clone(true),bones={};
@@ -400,12 +417,18 @@ function changeSteps708(group,bones,geometry,man,launch=false){
   }
  }
 }
+// A player who took their own top or bottoms off gets a plain white tee and
+// shorts. Empty profiles keep the character's original outfit. Display only.
+function plain70(look,slot){
+ if(look[slot]||look.wear?.[slot]||!look.plain70?.includes(slot))return null;
+ return slot==='top'?savedHoodie734({top:'tee',topColor:'#ffffff',accent:'#ffffff'}):savedShorts728({bottom:'shorts'})
+}
 export async function createAvatar(avatar,signal){
  const spec=avatar.island70,body=spec.body==='female'?'female':'male',far=!!avatar.far70;
- const {group,bones,man,anim,release}=await acquire(body,far,signal);
+ const {group,bones,man,anim,release}=await acquire(body,far,signal,!!avatar.edit705);
  if(avatar.light70)man.castShadow=false;
- const savedBottom=avatar.welcome70||avatar.city17?.some(r=>['bottom','set'].includes(clothing728[r?.sku]?.slot))?null:savedShorts728(avatar);
- const savedTop=avatar.welcome70||avatar.city17?.some(r=>['top','set'].includes(clothing728[r?.sku]?.slot))?null:savedHoodie734(avatar);
+ const savedBottom=avatar.welcome70||avatar.city17?.some(r=>['bottom','set'].includes(clothing728[r?.sku]?.slot))?null:savedShorts728(avatar)||plain70(avatar,'bottom');
+ const savedTop=avatar.welcome70||avatar.city17?.some(r=>['top','set'].includes(clothing728[r?.sku]?.slot))?null:savedHoodie734(avatar)||plain70(avatar,'top');
  const garment=!avatar.welcome70&&(!!savedTop||!!savedBottom||(avatar.city17||[]).some(x=>garmentSlot703(x?.sku)));
  const shape=fitBody(man,body,spec,{mutable:!!avatar.edit705,garment,stockWrist108:!avatar.welcome70&&wristChannels(avatar)});
  const soleGeometry707=man.geometry;

@@ -374,6 +374,7 @@ export function dispose(root){
  });
  root.removeFromParent();
 }
+const reach27=()=>new T.Sphere(new T.Vector3(0,1,0),2.4);
 export async function person(avatar,signal,visitor=false){
  if(!visitor&&['male','female'].includes(avatar?.island70?.body)){
   try{return await (await import('./avatars/actor.js')).createAvatar(avatar,signal)}
@@ -459,7 +460,10 @@ export async function person(avatar,signal,visitor=false){
    mat.uniforms.girth23={value:v.girth23=new Float32Array(2)};
    mat.uniforms.freeHand67={value:v.freeHand67=new Float32Array(2)};
   }
-  const mesh=new T.Mesh(g,mat); mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;
+  const mesh=new T.Mesh(g,mat);mesh.matrixAutoUpdate=false;
+  // The shader poses the vertices, so test one generous sphere around the
+  // whole figure. A GLB that replaces this part brings its own bounds.
+  if(x.item34)mesh.frustumCulled=false;else g.boundingSphere=reach27();
   castOutfit(mesh,vs);
   mesh.name=slot;
   if(!visitor&&(x.item34||['top','bottom','shoes','hat'].includes(slot))){
@@ -683,6 +687,8 @@ export async function person(avatar,signal,visitor=false){
     mesh.visible=false;continue
    }
    mesh.visible=x.slot==='face/closed' ?shut:x.slot==='face/eyes'?!shut:true;
+   // Open and closed eyes take turns. Pose only the pair being drawn.
+   if(!mesh.visible)continue;
    if(x.A.skin)mesh.material.uniforms.bones.value.set(joints(v,x.A));
    else {
     const a=seat(v,x);

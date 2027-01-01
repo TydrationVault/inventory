@@ -50,14 +50,14 @@ function latex(night,double=false){
 }
 // Unit balloon, neck up. One radius wide, 1.16 tall either way, then the
 // tied neck, the knot and the rolled lip.
-function balloonShape(){
+function balloonShape(n=16,turns=11){
  const rows=[];
- for(let i=0;i<=11;i++){
-  const a=pi*i/12.4,h=-cos(a)*1.16,taper=1-.17*Math.max(0,h)**2;
+ for(let i=0;i<=turns;i++){
+  const a=pi*i/(turns*12.4/11),h=-cos(a)*1.16,taper=1-.17*Math.max(0,h)**2;
   rows.push([Math.max(.001,sin(a)*taper),h])
  }
- rows.push([.15,1.20],[.075,1.26],[.12,1.31],[.115,1.36],[.06,1.385],[.15,1.47],[.12,1.475]);
- const n=16,p=[],index=[];
+ rows.push(...(n>9?[[.15,1.20],[.075,1.26],[.12,1.31],[.115,1.36],[.06,1.385],[.15,1.47],[.12,1.475]]:[[.09,1.28],[.14,1.47]]));
+ const p=[],index=[];
  for(let j=0;j<rows.length;j++)for(let i=0;i<=n;i++){
   const a=i*tau/n;p.push(rows[j][0]*sin(a),rows[j][1],rows[j][0]*cos(a));
   if(i&&j){const k=j*(n+1)+i;index.push(k-n-2,k-n-1,k,k-n-2,k,k-1)}
@@ -281,25 +281,84 @@ function wheel(b,p){
   button(b,.418*sin(a+pi/6),.418*cos(a+pi/6),.026,.013,glass,7)}
  b.tube(0,0,-.01,0,0,.040,.062,.054,p.ink,16);b.tube(0,0,.04,0,0,.050,.040,.034,brass,14);b.tube(0,.072,.02,0,.072,.115,.0052,.0042,brass,5)
 }
+// Everything that holds still is one mesh. Parts come out of the coast kit as
+// joinery, instanced boards and repeated props; their vertices are written out
+// in the stand's own frame with the same pigment, atlas tile and normal the
+// shader would have used, so the picture is the same with a single draw.
+const shadowCount=o=>{if(!o.castShadow)return 0;const g=o.geometry;o.onBeforeShadow();const n=g.drawRange.count;o.onAfterShadow();return n};
+function collect(out,root,parts){
+ const m=new T.Matrix4(),inv=new T.Matrix4(),one=new T.Matrix4(),v=new T.Vector3();
+ root.updateMatrixWorld(true);inv.copy(root.matrixWorld).invert();
+ for(const part of parts)part.traverse(o=>{
+  if(!o.isMesh)return;
+  const g=o.geometry,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,C=g.attributes.color,I=g.index.array,tile=g.attributes.coastTile;
+  // Joinery lists its shadow casters first and its smallest hardware last.
+  const cast=o.isInstancedMesh?0:shadowCount(o);let split=I.length,drop=300;
+  if(o.isInstancedMesh){if(/^(Spent BBs|Brass balloon hooks)$/.test(o.name))split=0}
+  else for(let i=Math.max(3,cast+3);i<I.length;i+=3)if(I[i-3]-I[i]>drop){drop=I[i-3]-I[i];split=i}
+  for(let c=0;c<(o.isInstancedMesh?o.count:1);c++){
+   m.multiplyMatrices(inv,o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(c,one);m.multiply(one)}
+   const e=m.elements,base=out.p.length/3,sx=e[0]*e[0]+e[1]*e[1]+e[2]*e[2],sy=e[4]*e[4]+e[5]*e[5]+e[6]*e[6],sz=e[8]*e[8]+e[9]*e[9]+e[10]*e[10];
+   const ink=o.instanceColor?.array,R=ink?ink[3*c]:1,G=ink?ink[3*c+1]:1,B=ink?ink[3*c+2]:1;
+   for(let i=0;i<P.count;i++){
+    v.fromBufferAttribute(P,i).applyMatrix4(m);out.p.push(v.x,v.y,v.z);
+    const x=N.getX(i)/sx,y=N.getY(i)/sy,z=N.getZ(i)/sz;
+    v.set(e[0]*x+e[4]*y+e[8]*z,e[1]*x+e[5]*y+e[9]*z,e[2]*x+e[6]*y+e[10]*z).normalize();
+    out.n.push(Math.round(v.x*32767),Math.round(v.y*32767),Math.round(v.z*32767));
+    let u=U.getX(i),w=U.getY(i);if(tile){u=tile.array[4*c]+tile.array[4*c+2]*u;w=tile.array[4*c+1]+tile.array[4*c+3]*w}
+    out.u.push(Math.round(u*65535),Math.round(w*65535));
+    out.c.push(Math.round(C.getX(i)*R*65535),Math.round(C.getY(i)*G*65535),Math.round(C.getZ(i)*B*65535))
+   }
+   for(let i=0;i<I.length;i++)(i<cast?out.cast:i<split?out.main:out.fine).push(base+I[i])
+  }
+ });
+ return out
+}
+// The trimmed three.js keeps its Sphere to itself; any geometry carries one.
+function sphere(x,y,z,r){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(3),3));g.computeBoundingSphere();const s=g.boundingSphere;s.center.set(x,y,z);s.radius=r;return s}
+const sheet=()=>({p:[],n:[],u:[],c:[],cast:[],main:[],fine:[]});
+function geometry(out,index=[...out.cast,...out.main,...out.fine]){
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.BufferAttribute(new Float32Array(out.p),3));g.setAttribute('normal',new T.BufferAttribute(new Int16Array(out.n),3,true));
+ g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(out.u),2,true));g.setAttribute('color',new T.BufferAttribute(new Uint16Array(out.c),3,true));
+ g.setIndex(new T.BufferAttribute(out.p.length>196605?new Uint32Array(index):new Uint16Array(index),1));g.computeBoundingSphere();return g
+}
 export function balloonStand(scene,k,bulbs){
  const group=new T.Group();group.name=k.name;group.position.set(k.x,pierY,k.z);group.rotation.y=k.yaw;scene.add(group);
- const night={value:0},skin=latex(night),shape=balloonShape();
+ const night={value:0},skin=latex(night),shape=balloonShape(),plainShape=balloonShape(9,6);
  const make=(geo,mat,n,name)=>{
   const mesh=new InstancedMesh(geo,mat,n);mesh.name='Balloon Pop • '+name;mesh.frustumCulled=false;mesh.castShadow=false;mesh.count=0;mesh.visible=false;group.add(mesh);
   const free=()=>{geo.removeEventListener('dispose',free);mesh.dispose()};geo.addEventListener('dispose',free);return mesh
  };
  const balloons=make(shape,skin,COUNT,'latex balloons');balloons.receiveShadow=true;
- const marks=new InstancedBufferAttribute(new Float32Array(COUNT),1);shape.setAttribute('mark',marks);
+ const marks=new InstancedBufferAttribute(new Float32Array(COUNT),1);shape.setAttribute('mark',marks);plainShape.setAttribute('mark',marks);
+ shape.addEventListener('dispose',()=>plainShape.dispose());
+ const range=sphere(0,2,-2.05,1.95);balloons.boundingSphere=range;balloons.frustumCulled=true;
  // Soft contact shade on the planks, thrown down and to one side.
  const el=document.createElement('canvas');el.width=el.height=64;const ctx=el.getContext('2d'),grad=ctx.createRadialGradient(32,32,6,32,32,32);
  grad.addColorStop(0,'#000000a8');grad.addColorStop(.55,'#00000060');grad.addColorStop(1,'#00000000');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64);
- const shade=make(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(el),transparent:true,depthWrite:false,fog:false}),COUNT,'contact shade');
+ const shade=make(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(el),transparent:true,depthWrite:false,fog:false}),COUNT,'contact shade');shade.boundingSphere=range;shade.frustumCulled=true;
  const scraps=make(scrapShape(),latex(night,true),96,'torn latex');scraps.geometry.setAttribute('mark',new InstancedBufferAttribute(new Float32Array(96),1));
  const bbGeo=new T.SphereGeometry(1,10,7),shot=make(bbGeo,new T.MeshBasicMaterial({color:0xffe23d}),8,'BBs');
  const tail=new T.CylinderGeometry(1,.05,1,7,1,true);tail.rotateX(pi/2);tail.translate(0,0,-.5);
  const streak=make(tail,new T.MeshBasicMaterial({color:0xffd93b,transparent:true,opacity:.42,depthWrite:false,blending:T.AdditiveBlending}),8,'tracers');
  const net=netting(group),d=new T.Object3D(),tint=new T.Color(),at={x:0,y:0},zero=new T.Matrix4().makeScale(0,0,0);
- const wheels=[],carriages=[],glows=[];let gun=null,step=null,material=null,shown=hang(1,20261231),live=false,near=true,clock=0,wait=0;
+ const wheels=[],carriages=[],glows=[];let gun=null,step=null,material=null,shown=hang(1,20261231),live=false,clock=0,wait=0;
+ // What is worth drawing from here. Steps are crossed a tenth later on the way
+ // back, so nothing flickers at an edge. lens: metres as the camera's zoom
+ // makes them look.
+ let body=null,idleShape=null,liveShape=null,far=0,lamps=null,lens=1e9,metres=1e9,seen=0;const at3=new T.Vector3(),show8=[true,true,true,true,true];
+ const inside=(i,d,limit)=>show8[i]=d<limit*(show8[i]?1.05:.95);
+ function detail(){
+  const d=live?0:lens;
+  tether.visible=inside(0,d,20);
+  const small=inside(1,d,34);for(const g of carriages)g.visible=small;
+  shade.visible=inside(2,d,48);net.visible=inside(3,d,48);
+  balloons.visible=inside(4,d,75);balloons.geometry=small?shape:plainShape;
+  if(lamps)lamps.visible=live||metres<70;
+  if(body){body.geometry=live?liveShape:idleShape;if(!live)idleShape.setDrawRange(0,small?Infinity:far);
+   for(const w of wheels)w.visible=live;if(gun)gun.visible=live}
+ }
  function paint(){
   for(const b of shown){
    marks.array[b.i]=b.kind;
@@ -308,7 +367,7 @@ export function balloonStand(scene,k,bulbs){
   marks.needsUpdate=true;balloons.instanceColor.needsUpdate=true
  }
  function pose(round,ms,sway){
-  balloons.count=shade.count=COUNT;balloons.visible=shade.visible=true;
+  balloons.count=shade.count=COUNT;
   for(const b of shown){
    if(!b.live&&!b.hold){balloons.setMatrixAt(b.i,zero);shade.setMatrixAt(b.i,zero);continue}
    place(b,round,ms,at);
@@ -383,7 +442,7 @@ export function balloonStand(scene,k,bulbs){
  const N=30,S=5,cord=new T.BufferGeometry(),cp=new Float32Array((N+1)*(S+1)*3),cn=new Float32Array(cp.length),ci=[];
  for(let j=1;j<=N;j++)for(let i=1;i<=S;i++){const q=j*(S+1)+i;ci.push(q-S-2,q-S-1,q,q-S-2,q,q-1)}
  cord.setAttribute('position',new T.BufferAttribute(cp,3));cord.setAttribute('normal',new T.BufferAttribute(cn,3));cord.setIndex(ci);
- const tether=new T.Mesh(cord,new T.MeshLambertMaterial({color:0xd8402f}));tether.name='Balloon Pop • tether';tether.frustumCulled=false;group.add(tether);
+ const tether=new T.Mesh(cord,new T.MeshLambertMaterial({color:0xd8402f}));tether.name='Balloon Pop • tether';cord.boundingSphere=sphere(0,1.3,0,1.3);group.add(tether);
  const end=V(),eye=V().set(GUN_X+.11,COUNTER+.018,-.44);
  function lash(){
   if(!gun)return;gun.updateMatrix();end.set(0,-.046,.522).applyMatrix4(gun.matrix);
@@ -401,47 +460,70 @@ export function balloonStand(scene,k,bulbs){
   const hue=themes[k.id],p={ink:'paint:'+hue.dark,base:'paint:'+hue.base,trim:'paint:'+hue.bright,stripe:'fabric:'+hue.bright,shadow:'fabric:'+hue.base};
   const part=(label,build,parent=group)=>{const b=kit.build(k.name+' • '+label,k.x,pierY,k.z);build(b);const g=b.finish();g.position.set(0,0,0);parent.add(g);return g};
   const lights=[];
-  const main=part('gallery',b=>booth(b,p,k,lights));main.traverse(o=>{if(!material&&o.isMesh)material=o.material});
-  for(const w of WHEELS){const g=part('wheel',b=>wheel(b,p));g.position.set(w.x/1000,w.y/1000,-2.135);wheels.push(g)}
-  RAILS.forEach((r,j)=>carriages.push(part('carriage',b=>{for(let i=-2;i<=2;i++){const x=i*.43,y=r.y/1000;b.box(x,y+.160,-2.075,.050,.036,.030,p.trim);b.tube(x,y+.150,-2.062,x,y+.134,-2.030,.004,.004,brass,5);b.torus(x,y+.126,-2.022,.011,.003,brass,0,0,0,8)}})));
-  gun=new T.Group();gun.name='Toy air rifle';group.add(gun);const model=part('toy rifle',rifle,gun);
-  for(const x of [.62,1.32]){const g=model.clone();g.position.set(x,rest.p.y,rest.p.z);g.quaternion.copy(rest.q);group.add(g)}
-  step=part('step',b=>{b.box(0,.5,0,.74,1,.56,walnut);b.box(0,.965,0,.80,.07,.62,oak);b.box(0,.965,.318,.80,.06,.018,brass)});step.visible=false;
-  // The gallery is brighter inside at night than the open deck. Its copies of
-  // the shared finishes keep every patch the coast has made to them.
-  const own=new Map();
-  group.traverse(o=>{
-   const from=o.isMesh&&o.material;if(!from?.name||!/coastal|engraved/.test(from.name))return;
-   if(!own.has(from)){
-    const c=from.clone();c.name=from.name+' • gallery';own.set(from,c);
-    // Warm light from the bulb rows, strongest on faces that look up or out.
-    c.onBeforeCompile=(s,r)=>{
-     from.onBeforeCompile.call(from,s,r);s.uniforms.lampPop=night;
-     s.fragmentShader='uniform float lampPop;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  const parts=[part('gallery',b=>booth(b,p,k,lights))];parts[0].traverse(o=>{if(!material&&o.isMesh)material=o.material});
+  const turning=WHEELS.map(w=>{const g=part('wheel',b=>wheel(b,p));g.position.set(w.x/1000,w.y/1000,-2.135);return g});
+  const travelling=RAILS.map(r=>part('carriage',b=>{for(let i=-2;i<=2;i++){const x=i*.43,y=r.y/1000;b.box(x,y+.160,-2.075,.050,.036,.030,p.trim);b.tube(x,y+.150,-2.062,x,y+.134,-2.030,.004,.004,brass,5);b.torus(x,y+.126,-2.022,.011,.003,brass,0,0,0,8)}}));
+  const model=part('toy rifle',rifle);
+  for(const x of [.62,1.32]){const g=model.clone();g.position.set(x,rest.p.y,rest.p.z);g.quaternion.copy(rest.q);group.add(g);parts.push(g)}
+  const block=part('step',b=>{b.box(0,.5,0,.74,1,.56,walnut);b.box(0,.965,0,.80,.07,.62,oak);b.box(0,.965,.318,.80,.06,.018,brass)});
+  // The gallery is brighter inside at night than the open deck. Its copy of
+  // the shared finish keeps every patch the coast has made to it.
+  const from=material,c=from.clone();c.name=from.name+' • gallery';
+  // Warm light from the bulb rows, strongest on faces that look up or out.
+  c.onBeforeCompile=(s,r)=>{
+   from.onBeforeCompile.call(from,s,r);s.uniforms.lampPop=night;
+   s.fragmentShader='uniform float lampPop;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
      outgoingLight+=diffuseColor.rgb*vec3(.52,.385,.25)*lampPop*(.40+.22*dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)+.16*normal.z);
      #include <opaque_fragment>`)
-    };
-    c.customProgramCacheKey=()=>from.customProgramCacheKey()+'-pop'
-   }
-   o.material=own.get(from)
-  });
-  glows.push(...own);
+  };
+  c.customProgramCacheKey=()=>from.customProgramCacheKey()+'-pop';
+  glows.push([from,c]);
+  const solid=(name,geo,parent=group,cast=0)=>{
+   const mesh=new T.Mesh(geo,c);mesh.name=name;mesh.receiveShadow=true;parent.add(mesh);
+   if(cast){let was;mesh.castShadow=true;mesh.onBeforeShadow=()=>{const g=mesh.geometry;was=g.drawRange.count;g.setDrawRange(0,cast)};mesh.onAfterShadow=()=>mesh.geometry.setDrawRange(0,was)}
+   return mesh
+  };
+  const own=(name,o,cast)=>{const q=collect(sheet(),o,[o]),g=new T.Group();g.name=k.name+' • '+name;solid(name,geometry(q),g,cast?q.cast.length:0);group.add(g);return g};
+  for(const o of turning){const g=own('wheel',o);g.position.copy(o.position);wheels.push(g)}
+  for(const o of travelling)carriages.push(own('carriage',o));
+  gun=own('toy rifle',model);gun.name='Toy air rifle';
+  step=own('step',block,true);step.visible=false;
+  // At rest the wheels and the nearest rifle belong to the one mesh as well.
+  model.position.copy(rest.p);model.quaternion.copy(rest.q);
+  const fixed=collect(sheet(),group,parts),cast=fixed.cast.length,main=fixed.main.length,fine=fixed.fine.length;
+  const quiet=[...fixed.cast,...fixed.main,...fixed.fine];
+  collect(fixed,group,[...turning,model]);
+  const index=[...fixed.cast,...fixed.main];far=index.length;index.push(...fixed.fine);
+  if(fixed.cast.length!==cast||main+fine>fixed.main.length+fixed.fine.length)throw Error('Balloon Pop gallery');
+  idleShape=geometry(fixed,index);liveShape=new T.BufferGeometry();
+  for(const n in idleShape.attributes)liveShape.setAttribute(n,idleShape.attributes[n]);
+  liveShape.setIndex(new T.BufferAttribute(new idleShape.index.array.constructor(quiet),1));liveShape.boundingSphere=idleShape.boundingSphere;
+  let closing=false;const shut=other=>()=>{if(closing)return;closing=true;other.dispose()};
+  idleShape.addEventListener('dispose',shut(liveShape));liveShape.addEventListener('dispose',shut(idleShape));
+  body=solid(k.name+' • gallery',idleShape,group,cast);
+  body.onBeforeRender=(_,__,cam)=>{
+   if(!cam.isPerspectiveCamera)return;
+   metres=at3.setFromMatrixPosition(cam.matrixWorld).distanceTo(group.position);
+   lens=metres*1.963/cam.projectionMatrix.elements[5];seen=20;detail()
+  };
+  for(const o of [...parts,...turning,...travelling,model,block])o.removeFromParent();
   kit.signal?.addEventListener('abort',()=>{for(const [,c] of glows)c.dispose();glows.length=0},{once:true});
-  lay();group.userData.updateLamps=bulbs(group,lights)
+  lay();const before=group.children.length;group.userData.updateLamps=bulbs(group,lights);lamps=group.children.length>before?group.children[before]:null;detail()
  }
  const q=carnivalEntry(scene);if(q.kit)mount(q.kit);else q.pending.push(mount);
  paint();pose(1,0,0);
  group.userData.pop={group,lash,rest,lay,burst,launch,bounce,effects,pose,get gun(){return gun},get step(){return step},
   show(list){shown=list;paint()},
-  active(v){live=v;if(!v){shown=hang(1,20261231);paint();pose(1,clock*1000,clock);effects(9,1);lay();if(step)step.visible=false}},
+  active(v){live=v;detail();if(!v){shown=hang(1,20261231);paint();pose(1,clock*1000,clock);effects(9,1);lay();if(step)step.visible=false}},
   idle(dt,t,m){
    if(material)night.value=Math.max(0,Math.min(1,(material.emissiveIntensity-.19)/1.32));
    for(const [from,c] of glows)c.emissiveIntensity=from.emissiveIntensity;
    if(live)return;
-   const away=m?Math.hypot(m.x-k.x,m.z-k.z):0;
-   if(near!==(away<75)){near=away<75;balloons.visible=shade.visible=tether.visible=net.visible=near}
-   // Idle motion is only worth its uploads while someone can see it.
-   if(away>26)return;
+   // Idle motion is only worth its uploads while someone can see it: near by
+   // and drawn in the last few frames. It carries on from where it stopped.
+   if(seen>0)seen--;
+   const away=Math.min(m?Math.hypot(m.x-k.x,m.z-k.z):0,lens);
+   if(!seen||away>26)return;
    clock+=Math.min(.05,dt||0);wait-=dt;if(wait>0)return;wait=away<9?0:.05;
    pose(1,clock*1000,clock)
   }};

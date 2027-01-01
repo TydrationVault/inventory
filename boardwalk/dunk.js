@@ -6,6 +6,7 @@ import {MeshStandardMaterial} from './coast-pbr.js';
 import {pierY} from './promenade-layout.js';
 import {layoutSpeech,speak,clearSpeech} from './social.js?v=95408f1d';
 import {bulbs} from './fair-stage.js?v=0728212e06';
+import {coastAtlas} from './coast-atlas.js';
 import {dunkClown,site,beats} from './dunk-clown.js';
 const pi=Math.PI,tau=2*pi,sin=Math.sin,cos=Math.cos,both=[-1,1];
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=t=>(t=clamp(t),t*t*(3-2*t)),mix=(a,b,t)=>a+(b-a)*t;
@@ -130,24 +131,43 @@ function structure(b,lights){
  for(let i=0;i<16;i++){const row=i%2,c=i>>1;b.repeat('Dunk Tank • throwing balls',rx-.42+c*.12+row*.02,.868+row*.036,rz+.075-row*.105,i*1.7,ball)}
  for(let i=0;i<9;i++)b.repeat('Dunk Tank • throwing balls',rx-.36+(i%5)*.18+(i>4?.09:0),.468+(i>4?.065:0),rz+(i%2?.05:-.05),i*2.3,ball)
 }
-function wave(mat,uniforms,top){
+// Flat copies of several geometries as one, drawn in the order given.
+function fuse(parts){
+ const names=Object.keys(parts[0].geo.attributes),out=new T.BufferGeometry();
+ const total=parts.reduce((n,p)=>n+p.geo.attributes.position.count,0),idx=[];
+ for(const name of names){
+  const a=parts[0].geo.attributes[name];
+  out.setAttribute(name,new T.BufferAttribute(new a.array.constructor(total*a.itemSize),a.itemSize,a.normalized))
+ }
+ let v=0;
+ for(const {geo,at=[0,0,0]} of parts){
+  for(const name of names)out.attributes[name].array.set(geo.attributes[name].array,v*out.attributes[name].itemSize);
+  const p=out.attributes.position.array,n=geo.attributes.position.count;
+  for(let i=v;i<v+n;i++){p[i*3]+=at[0];p[i*3+1]+=at[1];p[i*3+2]+=at[2]}
+  for(const i of geo.index.array)idx.push(v+i);
+  v+=n
+ }
+ out.setIndex(idx);out.computeBoundingSphere();return out
+}
+function wave(mat,uniforms){
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,uniforms);
   const code=`uniform float dunkTime,dunkStir;
    float lap(vec2 p){float r=length(p-vec2(${site.x.toFixed(2)},-1.30));
     return .006*sin(p.x*9.+dunkTime*2.1)+.005*sin(p.y*11.-dunkTime*1.7+p.x*4.)+dunkStir*(.085*sin(r*15.-dunkTime*12.)*exp(-r*.8)+.030*sin(p.x*21.+dunkTime*9.)*sin(p.y*17.-dunkTime*8.));}`;
-  s.vertexShader=code+'\nvarying vec2 dunkAt;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',top?`
-   float e79=.02;float h79=lap(position.xz);
-   vec3 objectNormal=normalize(vec3(h79-lap(position.xz+vec2(e79,0.)),e79,h79-lap(position.xz+vec2(0.,e79))));`:'#include <beginnormal_vertex>')
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n dunkAt=position.xz;'+(top?'transformed.y+=h79;':'if(position.y>1.)transformed.y+=lap(position.xz);'));
-  s.fragmentShader='uniform float dunkTime,dunkStir;varying vec2 dunkAt;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  // lid: 1 on the open surface, 0 on the four clear sides. tone: opacity.
+  s.vertexShader=code+'\nattribute vec2 body79;varying vec2 dunkAt,vBody79;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`
+   float e79=.02,h79=lap(position.xz);vec3 objectNormal=normal;
+   if(body79.x>.5)objectNormal=normalize(vec3(h79-lap(position.xz+vec2(e79,0.)),e79,h79-lap(position.xz+vec2(0.,e79))));`)
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n dunkAt=position.xz;vBody79=body79;if(position.y>1.)transformed.y+=h79;');
+  s.fragmentShader='uniform float dunkTime,dunkStir;varying vec2 dunkAt,vBody79;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    float rim79=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),3.);
    float net79=pow(.5+.5*sin(dunkAt.x*15.+1.5*sin(dunkAt.y*9.+dunkTime*1.3)+dunkTime),7.)*(.45+.55*sin(dunkAt.y*17.-dunkTime*1.1+2.*sin(dunkAt.x*7.)));
-   outgoingLight+=diffuseColor.rgb*(rim79*.55+net79*${top?'.30':'.10'})+vec3(.8,.95,1.)*dunkStir*.16*net79;
-   diffuseColor.a=min(.92,diffuseColor.a+rim79*.30+dunkStir*.12);
+   outgoingLight+=diffuseColor.rgb*(rim79*.55+net79*mix(.10,.30,vBody79.x))+vec3(.8,.95,1.)*dunkStir*.16*net79;
+   diffuseColor.a=min(.92,vBody79.y+rim79*.30+dunkStir*.12);
    #include <opaque_fragment>`)
  };
- mat.customProgramCacheKey=()=>'dunk-water-'+top
+ mat.customProgramCacheKey=()=>'dunk-water-all'
 }
 export function dunkTank(scene,k,prefs={}){
  const group=new T.Group(),display=new T.Group();
@@ -158,24 +178,35 @@ export function dunkTank(scene,k,prefs={}){
  arm.add(disc);live.add(seat,arm);group.add(live);
  const garbage=[],own=o=>{garbage.push(o);return o};
  const registry=Symbol.for('boardwalk.carnival'),q=scene[registry]??={pending:[],kit:null};
- const lifetime=new AbortController();let lamps=null;
+ const lifetime=new AbortController();let lamps=null,parked=null,spare=null;
  function mount(kit){
   const join=(b,parent)=>{const parts=b.finish();parts.position.set(0,0,0);parent.add(parts);return parts};
   const lights=[],b=kit.build(k.name+' • tank',k.x,pierY,k.z);structure(b,lights);join(b,group);
-  let c=kit.build('Pier • dunk seat',k.x,pierY,k.z);
-  for(let i=0;i<4;i++)c.box(0,.012,.075+i*.113,.60,.036,.106,i%2?pine:oak);
-  for(const x of [-.22,.22]){c.box(x,-.018,.235,.045,.026,.46,iron);c.tube(x-.03,0,0,x+.03,0,0,.030,.030,iron,10)}
-  c.box(0,.012,.47,.61,.040,.022,brass);join(c,seat);
-  c=kit.build('Pier • dunk arm',k.x,pierY,k.z);
-  c.tube(0,-.10,0,0,.10,0,.036,.036,iron,12);c.tube(0,0,.0,bull.x-arm.position.x+.03,0,.055,.024,.020,steel,10);c.tube(bull.x-arm.position.x,0,.05,bull.x-arm.position.x,0,.145,.030,.030,iron,10);
-  // A real wound return spring round the pivot.
-  for(let i=0;i<44;i++){const p=n=>[.050*cos(n*.62),.105+n*.0042,.050*sin(n*.62)];c.tube(...p(i),...p(i+1),.0065,.0065,brass,5)}
-  join(c,arm);
-  c=kit.build('Pier • dunk bullseye',k.x,pierY,k.z);
-  const R=bull.radii[0];
-  c.tube(0,0,-.03,0,0,-.002,R+.012,R+.012,iron,36);c.torus(0,0,0,R+.004,.012,brass,0,0,0,40);
-  [[1,red],[.80,cream],[.60,red],[.40,cream],[.21,gold]].forEach(([s,m],i)=>c.tube(0,0,-.004,0,0,.002+i*.0022,R*s,R*s,m,36));
-  join(c,disc);
+  // Each moving part is one mesh. From across the pier the same three are
+  // drawn as a single still one.
+  const atlas=coastAtlas().material,still=[];
+  const piece=(name,parent,at,make)=>{
+   const c=kit.build('',0,0,0,true);make(c);const geo=own(c.finish()),mesh=new T.Mesh(geo,atlas);
+   mesh.name=name;mesh.receiveShadow=true;parent.add(mesh);still.push({geo,at})
+  };
+  const hinge=arm.position,eye=[hinge.x+disc.position.x,hinge.y,hinge.z+disc.position.z];
+  piece('Dunk seat',seat,seat.position.toArray(),c=>{
+   for(let i=0;i<4;i++)c.box(0,.012,.075+i*.113,.60,.036,.106,i%2?pine:oak);
+   for(const x of [-.22,.22]){c.box(x,-.018,.235,.045,.026,.46,iron);c.tube(x-.03,0,0,x+.03,0,0,.030,.030,iron,10)}
+   c.box(0,.012,.47,.61,.040,.022,brass)
+  });
+  piece('Dunk arm',arm,hinge.toArray(),c=>{
+   c.tube(0,-.10,0,0,.10,0,.036,.036,iron,12);c.tube(0,0,.0,bull.x-hinge.x+.03,0,.055,.024,.020,steel,10);c.tube(bull.x-hinge.x,0,.05,bull.x-hinge.x,0,.145,.030,.030,iron,10);
+   // A real wound return spring round the pivot.
+   for(let i=0;i<44;i++){const p=n=>[.050*cos(n*.62),.105+n*.0042,.050*sin(n*.62)];c.tube(...p(i),...p(i+1),.0065,.0065,brass,5)}
+  });
+  piece('Dunk bullseye',disc,eye,c=>{
+   const R=bull.radii[0];
+   c.tube(0,0,-.03,0,0,-.002,R+.012,R+.012,iron,36);c.torus(0,0,0,R+.004,.012,brass,0,0,0,40);
+   [[1,red],[.80,cream],[.60,red],[.40,cream],[.21,gold]].forEach(([s,m],i)=>c.tube(0,0,-.004,0,0,.002+i*.0022,R*s,R*s,m,36))
+  });
+  parked=new T.Mesh(own(fuse(still)),atlas);parked.name='Dunk seat and target, far';parked.receiveShadow=true;parked.visible=false;group.add(parked);
+  group.traverse(n=>{if(n.name==='Dunk Tank • throwing balls')spare=n});
   lamps=bulbs(group,lights)
  }
  if(q.kit)mount(q.kit);else q.pending.push(mount);
@@ -183,22 +214,34 @@ export function dunkTank(scene,k,prefs={}){
  // ---- water, glass and spray ----
  const {left:l,right:r,front:f,back:bz,base,glass}=tank,inL=l+.045,inR=r-.045,inF=f-.03,inB=bz+.02,W=inR-inL,D=inF-inB,cx=(inL+inR)/2,cz=(inF+inB)/2;
  const uniforms={dunkTime:{value:0},dunkStir:{value:0}};
- const water=o=>own(new MeshStandardMaterial({color:0x2fb9c9,roughness:.10,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide,...o}));
- const surfaceGeo=own(new T.PlaneGeometry(W,D,prefs.light?18:34,prefs.light?18:34));surfaceGeo.rotateX(-pi/2);surfaceGeo.translate(cx,0,cz);
- const surfaceMat=water({opacity:.50});wave(surfaceMat,uniforms,true);
- const surface=new T.Mesh(surfaceGeo,surfaceMat);surface.position.y=site.water;surface.renderOrder=3;surface.receiveShadow=false;
- const sheet=(w,x,z,ry,order,opacity)=>{
-  const g=own(new T.PlaneGeometry(w,site.water-base-.02,24,1)),m=water({opacity});g.rotateY(ry);g.translate(x,(site.water+base+.02)/2,z);wave(m,uniforms,false);
-  const o=new T.Mesh(g,m);o.renderOrder=order;group.add(o);return o
+ // All the water is one mesh. Its faces are stored back to front, the order
+ // they blend in. Bubbles belong in the middle, so two halves take over
+ // while there are any.
+ const cut=prefs.light?18:34,body=[[inB+.012,.30,W,cx,0],[cz,.26,D,inL,pi/2],[cz,.26,D,inR,-pi/2],null,[inF,.24,W,cx,0]].map(row=>{
+  let g,tone=.50,lid=0;
+  if(row){const [z,t,w,x,ry]=row;tone=t;g=new T.PlaneGeometry(w,site.water-base-.02,24,1);g.rotateY(ry);g.translate(x,(site.water+base+.02)/2,z)}
+  else{lid=1;g=new T.PlaneGeometry(W,D,cut,cut);g.rotateX(-pi/2);g.translate(cx,site.water,cz)}
+  const n=g.attributes.position.count,a=new Float32Array(n*2);for(let i=0;i<n;i++){a[i*2]=lid;a[i*2+1]=tone}
+  g.setAttribute('body79',new T.BufferAttribute(a,2));return {geo:g}
+ });
+ const waterMat=own(new MeshStandardMaterial({color:0x2fb9c9,roughness:.10,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide}));
+ waterMat.forceSinglePass=true;wave(waterMat,uniforms);
+ const wholeGeo=own(fuse(body)),seam=3*24*2*3,slice=(from,to)=>{
+  const g=own(new T.BufferGeometry());for(const n in wholeGeo.attributes)g.setAttribute(n,wholeGeo.attributes[n]);
+  g.setIndex(new T.BufferAttribute(wholeGeo.index.array.slice(from,to),1));g.boundingSphere=wholeGeo.boundingSphere;return g
  };
- sheet(W,cx,inB+.012,0,1,.30);sheet(D,inL,cz,pi/2,2,.26);sheet(D,inR,cz,-pi/2,2,.26);const face=sheet(W,cx,inF,0,4,.24);group.add(surface);
+ const pool=(name,g,order)=>{const o=new T.Mesh(g,waterMat);o.name=name;o.renderOrder=order;group.add(o);return o};
+ const whole=pool('Dunk water',wholeGeo,1),rear=pool('Dunk water, rear',slice(0,seam),1),fore=pool('Dunk water, front',slice(seam),3);
+ rear.visible=fore.visible=false;for(const {geo} of body)geo.dispose();
  const acrylic=own(new MeshStandardMaterial({color:0xe6fbff,roughness:.05,transparent:true,opacity:.09,depthWrite:false,side:T.DoubleSide}));
- const paneGeo=own(new T.PlaneGeometry(W+.04,glass-base-.06)),pane=new T.Mesh(paneGeo,acrylic);pane.position.set(cx,(glass+base)/2+.02,f+.004);pane.renderOrder=6;group.add(pane);
- for(const x of [l,r]){const g=own(new T.PlaneGeometry(D,glass-base-.06)),o=new T.Mesh(g,acrylic);o.position.set(x,(glass+base)/2+.02,cz);o.rotation.y=pi/2;o.renderOrder=6;group.add(o)}
+ acrylic.forceSinglePass=true;
+ const paneGeo=own(new T.PlaneGeometry(W+.04,glass-base-.06)),mid=(glass+base)/2+.02;
+ const panesGeo=own(fuse([{geo:paneGeo,at:[cx,mid,f+.004]},...[l,r].map(x=>{const g=own(new T.PlaneGeometry(D,glass-base-.06));g.rotateY(pi/2);return {geo:g,at:[x,mid,cz]}})]));
+ const pane=new T.Mesh(panesGeo,acrylic);pane.name='Dunk acrylic';pane.renderOrder=6;group.add(pane);
  // Reflections on the clear front, then sheets of water running down it.
- const runs={run:{value:9},day:{value:1}};
+ const runs={run:{value:9},day:{value:1},fade:{value:1}};
  const glazeMat=own(new T.ShaderMaterial({uniforms:runs,transparent:true,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 v;uniform float run,day;
+  fragmentShader:`varying vec2 v;uniform float run,day,fade;
   float h(float n){return fract(sin(n*91.7)*4373.5);}
   void main(){
    float d=v.x*1.35+v.y;
@@ -210,15 +253,16 @@ export function dunkTank(scene,k,prefs={}){
     wet+=tail*(1.-smoothstep(.09,.24*(.4+s),abs(x)))*step(.25,s);
    }
    float sheet=(1.-smoothstep(0.,.55,run))*(.35+.65*smoothstep(.2,.9,.5+.5*sin(v.x*97.+1.6*sin(v.y*5.-run*8.)+3.*sin(v.x*23.))));
-   gl_FragColor=vec4(vec3(.86,.96,1.)*(.35+.65*day),min(.75,shine+wet*.55*(1.-smoothstep(1.6,3.4,run))+sheet*.30));
+   gl_FragColor=vec4(vec3(.86,.96,1.)*(.35+.65*day),fade*min(.75,shine+wet*.55*(1.-smoothstep(1.6,3.4,run))+sheet*.30));
   }`}));
- const glaze=new T.Mesh(paneGeo,glazeMat);glaze.position.copy(pane.position);glaze.position.z+=.004;glaze.renderOrder=7;group.add(glaze);
+ const glaze=new T.Mesh(paneGeo,glazeMat);glaze.name='Dunk reflections';glaze.position.set(cx,mid,f+.008);glaze.renderOrder=7;group.add(glaze);
  // Puddles on the deck and on the planks in front of it.
  const puddleMap=(()=>{const el=document.createElement('canvas');el.width=512;el.height=256;const c=el.getContext('2d');
   for(let i=0;i<70;i++){const a=i*2.4,x=256+180*cos(a)*Math.sqrt((i%23)/23),y=128+82*sin(a)*Math.sqrt((i%23)/23),s=14+(i*37%38);const g=c.createRadialGradient(x,y,s*.5,x,y,s);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.ellipse(x,y,s*1.5,s*.7,0,0,tau);c.fill()}
   return own(new T.CanvasTexture(el))})();
  const puddleMat=own(new MeshStandardMaterial({color:0x4a2c1b,alphaMap:puddleMap,transparent:true,opacity:.62,depthWrite:false,roughness:.10,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
- const puddles=[[.05,.135,-.16,1.1,.30],[.2,.012,.62,2.5,1.0]].map(([x,y,z,w,h])=>{const g=own(new T.PlaneGeometry(w,h));g.rotateX(-pi/2);const o=new T.Mesh(g,puddleMat);o.position.set(x-.6,y,z);o.receiveShadow=true;group.add(o);return o});
+ const puddle=new T.Mesh(own(fuse([[.05,.135,-.16,1.1,.30],[.2,.012,.62,2.5,1.0]].map(([x,y,z,w,h])=>{const g=own(new T.PlaneGeometry(w,h));g.rotateX(-pi/2);return {geo:g,at:[x-.6,y,z]}}))),puddleMat);
+ puddle.name='Dunk puddles';puddle.receiveShadow=true;group.add(puddle);
  // One pool of drops serves the crown, the spray and the shake-off.
  const drops=prefs.light?70:150,dropGeo=own(new T.SphereGeometry(.017,8,6)),dropMat=own(new MeshStandardMaterial({color:0xcdf6ff,roughness:.08,transparent:true,opacity:.78,emissive:0x3a7a88,emissiveIntensity:.35}));
  const spray=own(new T.InstancedMesh(dropGeo,dropMat,drops));spray.frustumCulled=false;spray.count=0;spray.renderOrder=8;group.add(spray);
@@ -239,7 +283,7 @@ export function dunkTank(scene,k,prefs={}){
 
  // ---- state ----
  const say=pick(),voice={speech:null,anchor:null,bubble:'Sunset Bubble'},speakers=[voice],B=new T.Vector3();
- let clown=null,loading=false,failed=0,retry=0,active=false,level=0,seatA=0,seatV=0,armA=0,armV=0,scale=1,stir=0,crownAge=9,runAge=9,clock=0,nextLine=4,pending=null,lineDue=0,sound=null,shook=false,lastFall=-1,seen=false,root2=null;
+ let clown=null,loading=false,failed=0,retry=0,active=false,level=0,seatA=0,seatV=0,armA=0,armV=0,scale=1,stir=0,crownAge=9,runAge=9,clock=0,nextLine=4,pending=null,lineDue=0,sound=null,shook=false,lastFall=-1,seen=false,root2=null,far=false,stay=0,mx=0,mz=0,skip=0,late=0;
  const honk=(cue)=>{if(sound)sound.launch674?.(cue,group.position,active)};
  function tell(kind,delay=0){pending=kind;lineDue=clock+delay}
  function line(kind){
@@ -264,6 +308,7 @@ export function dunkTank(scene,k,prefs={}){
  }
  const api={
   get ready(){return !clown||clown.ready},get radius(){return bull.radii[level]},get level(){return level},
+  get close(){return !!clown?.close},
   active(on){active=on;if(on){nextLine=clock+5;tell('start',.5)}else{nextLine=clock+6;tell('end',.3)}},
   setLevel(n){level=clamp(Math.trunc(n)||0,0,bull.radii.length-1)},
   taunt(){if(!pending&&clown?.ready)tell('aim')},
@@ -283,8 +328,15 @@ export function dunkTank(scene,k,prefs={}){
   const dist=m?Math.hypot(m.x-k.x,m.z-k.z):999,eye=cam?cam.position.distanceTo(group.position):999;
   const near=!hidden&&Math.min(dist,eye)<62;
   seen=near&&Math.min(dist,eye)<44;
-  live.visible=true;
-  if(!near){if(voice.speech)clearSpeech(voice);if(clown)clown.group.visible=false;spray.count=fizz.count=0;return}
+  // What the player can make out: metres from the lens, less any zoom.
+  const look=active?0:Math.min(dist,eye/Math.max(1,cam?.zoom||1));
+  const busy=clown?clown.falling>=0:seatA<-.01;
+  far=!busy&&look>(far?18.5:20);
+  live.visible=!parked||!far;if(parked)parked.visible=far;if(spare)spare.visible=look<(spare.visible?58:56);
+  // Clear sheets with a tenth of an opacity melt away before they vanish.
+  const clear=clamp((20-look)/5);
+  acrylic.opacity=.09*clear;puddleMat.opacity=.62*clear;runs.fade.value=clear;pane.visible=puddle.visible=glaze.visible=clear>0;
+  if(!near){if(voice.speech)clearSpeech(voice);if(clown){clown.show(false);clown.detail(false,dt)}spray.count=fizz.count=0;spray.visible=fizz.visible=crown.visible=false;return}
   lamps?.(t,prefs.light);
   if(!clown&&!loading&&dist<48&&clock>retry)load();
   uniforms.dunkTime.value=t%1000;stir=Math.max(0,stir-dt*.55);uniforms.dunkStir.value=stir*stir;
@@ -302,7 +354,15 @@ export function dunkTank(scene,k,prefs={}){
   seat.rotation.x=-seatA;arm.rotation.y=-armA;
   const want=bull.radii[level]/bull.radii[0];scale+=(want-scale)*Math.min(1,dt*6);disc.scale.set(scale,scale,1);
   if(clown){
-   clown.group.visible=true;clown.lamp(.42*(1-runs.day.value));clown.update(dt,t,eye<62);
+   // The full avatar is for someone who steps up or stops to watch him.
+   // Walking past along the pier keeps the small one.
+   const pace=m&&dt>0?Math.hypot(m.x-mx,m.z-mz)/dt:0;if(m){mx=m.x;mz=m.z}
+   stay=dist<9&&pace<1.4?stay+dt:0;
+   clown.detail(active||dist<4.6||stay>.45||clown.close&&dist<16,dt);
+   clown.show(true);clown.lamp(.42*(1-runs.day.value));
+   // Past thirty metres twenty-five poses a second carry the same motion.
+   late+=dt;skip=look>30&&!busy&&late<.04?1:0;
+   if(!skip){clown.update(late,t,eye<62);late=0}
    const fall=clown.falling;
    if(lastFall<beats.splash&&fall>=beats.splash)splash();
    if(lastFall<beats.surface&&fall>=beats.surface){stir=Math.max(stir,.62);burst(18,1.7);honk('dunk-pop')}
@@ -333,7 +393,7 @@ export function dunkTank(scene,k,prefs={}){
    const s=(i*.6180339)%1,q=(under*(.75+.8*s)+s*1.7)%1,y=mix(base+.12,site.water-.02,q),spread=.30+.10*s;
    M.compose(pos.set(clamp(site.x+spread*cos(i*2.4+q*2)+.02*sin(under*9+i),inL+.03,inR-.03),y,clamp(-1.24+spread*sin(i*2.4+q*2),inB+.03,inF-.03)),turn,scl.setScalar((.35+1.1*s)*(.6+.6*q)));fizz.setMatrixAt(i,M)
   }
-  fizz.count=amount;fizz.visible=amount>0;if(amount)fizz.instanceMatrix.needsUpdate=true;
+  fizz.count=amount;fizz.visible=rear.visible=fore.visible=amount>0;whole.visible=!amount;if(amount)fizz.instanceMatrix.needsUpdate=true;
   crownAge+=dt;crown.visible=crownAge<.9;
   if(crown.visible){const u=crownAge/.9,rise=sin(pi*Math.min(1,.12+u*.95));crownU.age.value=crownAge;crown.scale.set(.30+.42*ease(u*1.6),.95*Math.max(.02,rise),.30+.36*ease(u*1.6))}
   // Talk

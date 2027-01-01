@@ -131,6 +131,23 @@ function trousers(index){
  return g
 }
 // Webbing measured over the shirt itself, front and back.
+// Braces, buttons, collar, shoes, nose (and the far wig) share one mesh. The
+// finish of each vertex is its roughness, metalness and lacquered nose.
+function sew(parts){
+ let n=0,k=0;for(const [g] of parts){n+=g.attributes.position.count;k+=g.index.count}
+ const out=new T.BufferGeometry(),idx=n>65535?new Uint32Array(k):new Uint16Array(k),put={};
+ for(const [name,size] of [['position',3],['normal',3],['color',3],['skinIndex',4],['skinWeight',4],['finish',3]])
+  out.setAttribute(name,put[name]=new T.BufferAttribute(new (name==='skinIndex'?Uint16Array:Float32Array)(n*size),size));
+ let v=0,i=0;
+ for(const [g,finish,tint] of parts){
+  const count=g.attributes.position.count;
+  for(const name of ['position','normal','color','skinIndex','skinWeight'])if(g.attributes[name])put[name].array.set(g.attributes[name].array,v*put[name].itemSize);
+  for(let j=v;j<v+count;j++){put.finish.array.set(finish,j*3);if(tint){put.color.array[j*3]=tint.r;put.color.array[j*3+1]=tint.g;put.color.array[j*3+2]=tint.b}}
+  for(const j of g.index.array)idx[i++]=v+j;
+  v+=count;g.dispose()
+ }
+ out.setIndex(new T.BufferAttribute(idx,1));return out
+}
 function braces(man,index){
  const {position:p,skinIndex:si,skinWeight:sw}=man.geometry.attributes,P=[],C=[],I=[],W=[],F=[];
  const main=new T.Color(sun),dark=new T.Color(0xc2362a),bins=42,v=V();
@@ -221,8 +238,8 @@ function shoes(index){
 }
 // One sprung yarn curl. Two hundred of them, each with its own lean and
 // tint, make the wig. They sag against the head when it is wet.
-function curl(){
- const P=[],F=[],turns=2.6,n=21,s=4;
+function curl(n=21,s=4){
+ const P=[],F=[],turns=2.6;
  for(let i=0;i<=n;i++){
   const t=i/n,a=t*turns*tau,r=.0135*(.65+.55*sin(pi*Math.min(1,t*1.05))),x=r*cos(a),z=r*sin(a),y=.064*t;
   const thick=.0066*(1-.45*t*t);
@@ -344,10 +361,12 @@ function dunked(o,t){
  }
 }
 
-export async function dunkClown(stand,signal,light){
+// One body in costume. The far one is the small crowd model with its curls
+// sewn in, the near one is the full avatar. Both take exactly the same pose.
+async function figure(stand,signal,light,far){
  const {createAvatar}=await import('./avatars/actor.js');
- const model=await createAvatar({island70:{body:'male',hair:0,shoulders:-10,stature:70,facial:'none',skinColor:'#e9a27f',hairColor:teal,browColor:teal,eyeColor:'#4a86a8'},light70:true,wear:{}},signal);
- const {group,bones,man}=model;stand.add(group);group.name='Bubbles the clown';
+ const model=await createAvatar({island70:{body:'male',hair:0,shoulders:-10,stature:70,facial:'none',skinColor:'#e9a27f',hairColor:teal,browColor:teal,eyeColor:'#4a86a8'},light70:true,far70:far,wear:{}},signal);
+ const {group,bones,man}=model;stand.add(group);group.name='Bubbles the clown';group.visible=false;group.userData.far79=far;
  const garbage=[],wet={value:0},glow={value:0},index={};man.skeleton.bones.forEach((b,i)=>{index[b.name]=i});
  const unpaint=paintBody(man,wet,glow);
  // Leave out the legs and trainers the costume covers. Every buffer but the
@@ -361,40 +380,64 @@ export async function dunkClown(stand,signal,light){
   trimmed.setIndex(new T.BufferAttribute(new all.constructor(keep),1));
   trimmed.boundingSphere=worn.boundingSphere;trimmed.boundingBox=worn.boundingBox;man.geometry=trimmed
  }
- const mats=[];
- const cloth=(o)=>{const m=new MeshStandardMaterial({roughness:.86,...o});m.onBeforeCompile=s=>{s.uniforms.glow79=glow;s.fragmentShader='uniform float glow79;\n'+s.fragmentShader.replace(litHook,litCode)};m.customProgramCacheKey=()=>'clown-cloth79';garbage.push(m);mats.push([m,m.color.clone(),m.roughness]);return m};
- function wear(name,geo,mat,cast=false){
+ // The pose never leaves this ball around the middle of the body, so the
+ // whole figure can be skipped whenever it is out of view.
+ group.updateWorldMatrix(true,true);
+ const bounds=new T.Sphere(group.localToWorld(V(0,.95,0)),1.45*group.scale.x).applyMatrix4(M.copy(man.matrixWorld).invert());
+ man.boundingSphere=bounds;man.frustumCulled=true;
+ const cloth=(o,extra)=>{const m=new MeshStandardMaterial({roughness:.86,side:T.DoubleSide,...o});
+  m.onBeforeCompile=s=>{s.uniforms.glow79=glow;s.fragmentShader='uniform float glow79;\n'+s.fragmentShader.replace(litHook,litCode);extra?.(s)};
+  m.customProgramCacheKey=()=>'clown-cloth79'+(extra?'/sewn':'');garbage.push(m);return m};
+ function wear(name,geo,mat){
   const mesh=new T.SkinnedMesh(geo,mat);mesh.name='Clown '+name;mesh.bind(man.skeleton,man.bindMatrix);
-  mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=true;man.parent.add(mesh);
+  mesh.boundingSphere=bounds;mesh.castShadow=false;mesh.receiveShadow=true;man.parent.add(mesh);
   mesh.position.copy(man.position);mesh.quaternion.copy(man.quaternion);mesh.scale.copy(man.scale);garbage.push(geo);return mesh
  }
  const {map,bump}=dotted();garbage.push(map,bump);
- wear('trousers',trousers(index),cloth({map,bumpMap:bump,bumpScale:.8,side:T.DoubleSide}));
- wear('braces',braces(man,index),cloth({vertexColors:true,side:T.DoubleSide,roughness:.7}));
- wear('buttons',brassButtons(index),cloth({color:0xf2b645,metalness:.35,roughness:.35}));
- wear('collar',ruffle(index),cloth({vertexColors:true,side:T.DoubleSide,roughness:.8}));
- wear('shoes',shoes(index),cloth({vertexColors:true,roughness:.30,side:T.DoubleSide}));
- // Nose and wig ride on the head bone in bind-space coordinates.
- const head=new T.Group();head.matrixAutoUpdate=false;head.matrix.copy(man.skeleton.boneInverses[index.Head]);bones.Head.add(head);
+ const twill=cloth({map,bumpMap:bump,bumpScale:.8});wear('trousers',trousers(index),twill);
+ // Nose, wig and costume are all cut in bind space.
  let tip=.10;{const p=man.geometry.attributes.position;for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))<.010&&p.getY(i)>1.615&&p.getY(i)<1.65)tip=Math.max(tip,p.getZ(i))}
- const noseGeo=new T.SphereGeometry(.0205,24,18),nose=new T.Mesh(noseGeo,new MeshStandardMaterial({color:0xd9140f,roughness:.22,emissive:0x4a0303,emissiveIntensity:.35}));
- nose.position.set(0,1.634,tip-.004);head.add(nose);garbage.push(noseGeo,nose.material);
- const spots=wigSpots(light),curlGeo=curl(),yarn=cloth({color:0xffffff,roughness:.92,side:T.DoubleSide}),wig=new T.InstancedMesh(curlGeo,yarn,spots.length);
- wig.name='Clown wig';wig.frustumCulled=false;wig.receiveShadow=false;head.add(wig);garbage.push(curlGeo,wig);
- const base=new T.Color(teal),tone=new T.Color();
- spots.forEach((s,i)=>{tone.copy(base).offsetHSL(.018*s.tint,0,.075*s.tint+.035*s.d.y);wig.setColorAt(i,tone)});
+ const noseGeo=new T.SphereGeometry(.0205,24,18);noseGeo.translate(0,1.634,tip-.004);
+ const shine=new T.Color(0x4a0303).multiplyScalar(.35),sewn=[
+  [braces(man,index),[.7,0,0]],[brassButtons(index),[.35,.35,0],new T.Color(0xf2b645)],[ruffle(index),[.8,0,0]],[shoes(index),[.30,0,0]],
+  [join([noseGeo],index.Head),[.22,0,1],new T.Color(0xd9140f)]];
+ const spots=wigSpots(light),base=new T.Color(teal),tone=new T.Color();
+ const tintAt=s=>tone.copy(base).offsetHSL(.018*s.tint,0,.075*s.tint+.035*s.d.y);
  const up=V(0,1,0),down=V(0,-1,.02),dirv=V(),qq=new T.Quaternion(),q2=new T.Quaternion(),sc=V(),pp=V();
- let hung=-1;
+ // Wet yarn hangs off the crown and clings beside the face.
+ function curlAt(s,w){
+  dirv.copy(s.d).add(s.lean).normalize();
+  dirv.lerp(down,w*.78).addScaledVector(s.d,w*.20).normalize();
+  qq.setFromUnitVectors(up,dirv).multiply(q2.setFromAxisAngle(up,s.spin));
+  sc.set(1.12-.42*w,s.len*(1+.30*w),1.12-.42*w);pp.copy(s.p);pp.y-=.012*w*s.len;
+  return M.compose(pp,qq,sc)
+ }
+ let wig=null,head=null,hung=-1;
+ if(far){
+  // Same spots, same lean, fewer turns of yarn.
+  const thin=curl(9,3),parts=[],tints=[];
+  for(const s of spots){const g=thin.clone();g.applyMatrix4(curlAt(s,0));parts.push(g);tints.push('#'+tintAt(s).getHexString())}
+  thin.dispose();sewn.push([join(parts,index.Head,tints),[.92,0,0]])
+ }else{
+  head=new T.Group();head.matrixAutoUpdate=false;head.matrix.copy(man.skeleton.boneInverses[index.Head]);bones.Head.add(head);
+  const curlGeo=curl(),yarn=cloth({color:0xffffff,roughness:.92});
+  wig=new T.InstancedMesh(curlGeo,yarn,spots.length);wig.name='Clown wig';wig.boundingSphere=new T.Sphere(V(0,1.72,0),.34);
+  wig.receiveShadow=false;head.add(wig);garbage.push(curlGeo,wig);wig.userData.yarn=yarn;
+  spots.forEach((s,i)=>wig.setColorAt(i,tintAt(s)))
+ }
+ wear('costume',sew(sewn),cloth({color:0xffffff,roughness:1,metalness:1,vertexColors:true},s=>{
+  s.uniforms.soak79=wet;s.uniforms.shine79={value:shine};
+  s.vertexShader='attribute vec3 finish;varying vec3 vFinish79;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vFinish79=finish;');
+  s.fragmentShader='uniform float soak79;uniform vec3 shine79;varying vec3 vFinish79;\n'+s.fragmentShader
+   .replace('#include <color_fragment>','#include <color_fragment>\n float dry79=vFinish79.z;diffuseColor.rgb*=1.-.36*soak79*(1.-dry79);')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(vFinish79.x,.30,.7*soak79*(1.-dry79));')
+   .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor=vFinish79.y;')
+   .replace('totalEmissiveRadiance+=diffuseColor.rgb*glow79;','totalEmissiveRadiance+=mix(diffuseColor.rgb*glow79,shine79,dry79);')
+ }));
+ const soft=wig?[twill,wig.userData.yarn]:[twill],dryRough=soft.map(m=>m.roughness);
  function drapeWig(w){
-  if(Math.abs(w-hung)<.03&&!(w===0&&hung>0))return;hung=w;
-  spots.forEach((s,i)=>{
-   dirv.copy(s.d).add(s.lean).normalize();
-   // Wet yarn hangs off the crown and clings beside the face.
-   dirv.lerp(down,w*.78).addScaledVector(s.d,w*.20).normalize();
-   qq.setFromUnitVectors(up,dirv).multiply(q2.setFromAxisAngle(up,s.spin));
-   sc.set(1.12-.42*w,s.len*(1+.30*w),1.12-.42*w);pp.copy(s.p);pp.y-=.012*w*s.len;
-   M.compose(pp,qq,sc);wig.setMatrixAt(i,M)
-  });
+  if(!wig||Math.abs(w-hung)<.03&&!(w===0&&hung>0))return;hung=w;
+  spots.forEach((s,i)=>wig.setMatrixAt(i,curlAt(s,w)));
   wig.instanceMatrix.needsUpdate=true
  }
  drapeWig(0);
@@ -402,9 +445,7 @@ export async function dunkClown(stand,signal,light){
  const rest=Object.entries(bones).map(([,b])=>[b,b.quaternion.clone()]),restHip=bones.Hips.position.clone();
  group.position.set(0,0,0);group.rotation.set(0,0,0);group.updateWorldMatrix(true,true);
  const pelvis=group.worldToLocal(V().setFromMatrixPosition(bones.Hips.matrixWorld));
- const o={},from={},shown={};for(const f of fields)o[f]=from[f]=shown[f]=0;
  const target=V(),pole=V(),axis=V(),spin=new T.Quaternion(),frame=new T.Quaternion(),order=new T.Euler(0,0,0,'YXZ');
- let act=null,actAge=0,actLen=2,fade=1,fall=-1,first=true,soaked=0;
  function solve(s){
   for(const [b,q] of rest)b.quaternion.copy(q);bones.Hips.position.copy(restHip);
   order.set(s.pitch,s.yaw,s.roll);group.quaternion.setFromEuler(order);
@@ -432,9 +473,43 @@ export async function dunkClown(stand,signal,light){
    limb(bones[side+'Arm'],bones[side+'ForeArm'],bones[side+'Hand'],world(s[a+'hx'],s[a+'hy'],s[a+'hz']),pole)
   }
  }
- function begin(){Object.assign(from,shown);fade=0}
- return {model,group,lamp(v){glow.value=v},get ready(){return fall<0},get falling(){return fall},get wet(){return soaked},
+ return {group,far,
+  pose(shown,soaked,light){
+   solve(shown);wet.value=soaked;glow.value=light;drapeWig(soaked>.02?soaked:0);
+   for(let i=0;i<soft.length;i++){soft[i].color.setScalar(1-.36*soaked);soft[i].roughness=mix(dryRough[i],.30,.7*soaked)}
+  },
+  light(v){glow.value=v},
   headAt(out){return out.set(0,1.99,0).applyMatrix4(M.multiplyMatrices(bones.Head.matrixWorld,man.skeleton.boneInverses[index.Head]))},
+  dispose(){unpaint();man.geometry=worn;for(const n in trimmed.attributes)trimmed.deleteAttribute(n);trimmed.dispose();for(const g of garbage)g.dispose();head?.removeFromParent();for(const n of [...man.parent.children])if(n.name.startsWith('Clown '))n.removeFromParent();model.dispose()}
+ }
+}
+// The act itself belongs to no particular body. The small one is always
+// ready, the full one is fetched when somebody stops to look or to throw.
+export async function dunkClown(stand,signal,light){
+ const small=await figure(stand,signal,light,true);
+ let full=null,body=small,asked=false,idle=0,retry=0,closed=false,shine=0;
+ const o={},from={},shown={};for(const f of fields)o[f]=from[f]=shown[f]=0;
+ let act=null,actAge=0,actLen=2,fade=1,fall=-1,soaked=0;
+ function begin(){Object.assign(from,shown);fade=0}
+ async function fetchFull(){
+  asked=true;
+  try{const next=await figure(stand,signal,light,false);if(closed||signal.aborted)next.dispose();else full=next}
+  catch(e){if(!closed&&!signal.aborted){retry=30;console.warn('Dunk tank close-up',e.message)}}
+  finally{asked=false}
+ }
+ return {get group(){return body.group},get close(){return !body.far},
+  // Called every frame. Keep the full body for a while after the player
+  // leaves, so stepping back and forth never swaps or downloads again.
+  detail(want,dt){
+   retry=Math.max(0,retry-dt);
+   if(want){idle=0;if(!full&&!asked&&!retry)fetchFull()}
+   else if(full&&(idle+=dt)>25){const old=full;full=null;if(body===old){body=small;old.group.visible=false}old.dispose()}
+   const next=full||small;
+   if(next!==body){next.group.visible=body.group.visible;body.group.visible=false;body=next;body.pose(shown,soaked,shine)}
+  },
+  show(on){body.group.visible=on},
+  lamp(v){shine=v;body.light(v)},get ready(){return fall<0},get falling(){return fall},get wet(){return soaked},
+  headAt(out){return body.headAt(out)},
   gesture(name,seconds=2.2){if(fall>=0||!gestures[name])return;begin();act=name;actAge=0;actLen=seconds},
   drop(){if(fall>=0)return false;begin();fall=0;act=null;return true},
   update(dt,t,seen=true){
@@ -442,7 +517,7 @@ export async function dunkClown(stand,signal,light){
    if(fall>=0){
     const before=fall;fall+=dt;
     if(before<beats.splash&&fall>=beats.splash)soaked=1;
-    if([beats.surface,beats.ladder,beats.top].some(b=>before<b&&fall>=b))begin();
+    if(before<beats.surface&&fall>=beats.surface||before<beats.ladder&&fall>=beats.ladder||before<beats.top&&fall>=beats.top)begin();
     if(fall>=beats.seated){fall=-1;begin();act='shake';actAge=0;actLen=1.05}
    }else soaked=Math.max(0,soaked-dt/9);
    fade=Math.min(1,fade+dt/(fall>=0?.17:.24));
@@ -451,10 +526,8 @@ export async function dunkClown(stand,signal,light){
    if(fall>=0)dunked(o,fall);
    else{sit(o,t);if(act)gestures[act](o,actAge,ease(actAge/.26)*(1-ease((actAge-actLen+.3)/.3)))}
    const k=ease(fade);for(const f of fields)shown[f]=k<1?mix(from[f],o[f],k):o[f];
-   solve(shown);
-   wet.value=soaked;drapeWig(soaked>.02?soaked:0);
-   for(const [m,c,r] of mats){m.color.copy(c).multiplyScalar(1-.36*soaked);m.roughness=mix(r,.30,.7*soaked)}
+   body.pose(shown,soaked,shine)
   },
-  dispose(){unpaint();man.geometry=worn;for(const n in trimmed.attributes)trimmed.deleteAttribute(n);trimmed.dispose();for(const g of garbage)g.dispose();head.removeFromParent();for(const n of [...man.parent.children])if(n.name.startsWith('Clown '))n.removeFromParent();model.dispose()}
+  dispose(){if(closed)return;closed=true;full?.dispose();full=null;small.dispose()}
  }
 }

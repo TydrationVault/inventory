@@ -83,6 +83,7 @@ export function crowd746(mesh){
    const g=new T.BufferGeometry();
    for(const name in full.attributes)g.setAttribute(name,full.attributes[name]);
    g.setIndex(new T.BufferAttribute(index,1));
+   if(full.boundingSphere)g.boundingSphere=full.boundingSphere.clone();
    g.addEventListener('dispose',close);levels.push(g)
   }
   state=2

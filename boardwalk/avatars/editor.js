@@ -1,6 +1,7 @@
 import {colorSource,dropper} from '../dropper.js';
 import * as T from '../three.js?v=18a1fb25';
 import {person,dispose} from './scene703.js';
+import {quiet,warmPreview} from './warm.js';
 import {builds} from './builds.js';
 import {detailKeys} from './skin-detail.js';
 const dimensions=['build','muscle','height','shoulders','chest','arms','waist','hips','glutes','legs'];
@@ -584,12 +585,13 @@ export function edit({body,avatar,city17,wear,save,light,deadzone,autoSave117=fa
    const signal=pending.signal;
    const next=await person(look,signal,same);
    if(requiresLayers&&!await readyLayers(next,signal)){dispose(next.group);return}
+   if(renderer&&scene)await warmPreview(next,{renderer,scene,camera:cam,signal});
    if(!same()){dispose(next.group);return}
    clearTimeout(watch);retry.hidden=true;
    actor=next;
    if(!classic)actor.setBody?.(looks[active]);
    if(!renderer){
-    renderer=new T.WebGLRenderer({alpha:true,antialias:!light,powerPreference:'low-power'});
+    renderer=quiet(new T.WebGLRenderer({alpha:true,antialias:!light,powerPreference:'low-power'}));
     const canvas=renderer.domElement;
     canvas.addEventListener('webglcontextlost',showFallback);
     stage.prepend(canvas);
