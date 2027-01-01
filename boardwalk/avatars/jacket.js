@@ -1350,7 +1350,7 @@ function pullover(T,A,item,far,female,lined){
  return {geometry,material,glow:glowing?glow:null,release(){texture.dispose()}}
 }
 
-export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar},item){
+export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar,pause124},item){
  const bands108=wristChannels(avatar);
  if(bands108)channels.set(man.skeleton,bands108);else channels.delete(man.skeleton);
  if(entry[item?.sku]?.bundle36){
@@ -1360,22 +1360,22 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const dept=entry[item?.sku]?.department33;
  if(dept==='wdresses'){
   const {addDress}=await import('./dresses.js');signal?.throwIfAborted?.();
-  return addDress({THREE:T,man,body,bones,far,signal,avatar},item)
+  return addDress({THREE:T,man,body,bones,far,signal,avatar,pause124},item)
  }
  if(dept==='wswim'){
   const {addSwim}=await import('./swim.js');signal?.throwIfAborted?.();
-  return addSwim({THREE:T,man,body,bones,far,signal,avatar},item)
+  return addSwim({THREE:T,man,body,bones,far,signal,avatar,pause124},item)
  }
  const set=item?.sku==='cvlace'?await import('./maxi.js'):null;
  if(set)item=set.part(item,'top');
  const stock=entry[item?.sku],shape=stock?.shape36;
  if(stock?.cloth36&&['mtees','mshirts','wtees'].includes(stock.department33)){
   const {addCityTop}=await import('./city-tops.js');
-  return addCityTop({THREE:T,man,body,bones,far,signal,avatar},item)
+  return addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause124},item)
  }
  if(stock?.cloth36&&['quarter','ombre','chunky','cardi','shacket','utility','sherpa','puff','vest'].includes(shape)){
   const {addOuter}=await import('./city-outer.js');
-  return addOuter({THREE:T,man,body,bones,far,signal,avatar},{...stock,color:item.color||stock.color})
+  return addOuter({THREE:T,man,body,bones,far,signal,avatar,pause124},{...stock,color:item.color||stock.color})
  }
  const city=stock?.cloth36&&['canvas','wind','pullover','baja','big'].includes(shape);
  const suit=item?.sku==='top/suit'||item?.sku==='P059'||item?.sku==='P147';
@@ -1389,7 +1389,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const source=man.geometry,sk=man.skeleton,female=body==='female';
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
  const sleeves=short?await import('./short-sleeves.js'):null;
- const anchor=short?await sleeves.anchorSkin(T,body,sk,arms,short,far,signal,man.parent.children.some(o=>o.userData.shorts728)):null;
+ const anchor=short?await sleeves.anchorSkin(T,body,sk,arms,short,far,signal,man.parent.children.some(o=>o.userData.shorts728),null,pause124):null;
  signal?.throwIfAborted?.();
  const cut=city?catalogCut35('top',row.cut,row):set?catalogCut35('top','tank',entry[item.sku]):short==='croptop'?sleeves.cropPattern(catalogCut35('top','tee'),female):short?catalogCut35('top',short):puffer?stormPattern():suit?catalogCut35('top','suit'):zip?catalogCut35('top','zipup'):leather?leatherPattern():bomber?catalogCut35('top','jacket'):catalogCut35('top','hoodie');
  const team=item.sku==='N114'||item.sku==='striped-jacket';

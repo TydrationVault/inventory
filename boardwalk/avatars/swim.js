@@ -257,7 +257,7 @@ function contact(anchor,female){
  return {attributes:{...anchor.attributes,position},index:anchor.index,openSwim:true}
 }
 
-export async function addSwim({THREE:T,man,body,bones,far,signal,avatar},item){
+export async function addSwim({THREE:T,man,body,bones,far,signal,avatar,pause124},item){
  const row=entry[item.sku],shape=row.shape36;
  const {sku}=row,meta={...row,color:item.color||row.color};
  const band=shape==='bikini',single=shape==='onepiece',guard=shape==='rash',tank=band||single;
@@ -265,7 +265,7 @@ export async function addSwim({THREE:T,man,body,bones,far,signal,avatar},item){
  const separate=man.parent.children.some(o=>o.userData.shorts728);
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
  signal?.throwIfAborted?.();
- const anchor=guard?null:await anchorSkin(T,body,sk,arms,tank?'tank':'tee',far,signal,separate,band?'bikini':single?'tank':'cover');
+ const anchor=guard?null:await anchorSkin(T,body,sk,arms,tank?'tank':'tee',far,signal,separate,band?'bikini':single?'tank':'cover',pause124);
  if(tank)bareShoulder(anchor,female,band);else if(anchor)coveredArms(anchor,arms,T);
  signal?.throwIfAborted?.();
  const rack=displayCity19(sku,meta.color),sample=rack.getObjectByProperty('isMesh',true);

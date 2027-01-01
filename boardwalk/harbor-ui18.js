@@ -63,7 +63,10 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  compact.title='Show quest directions'
  arrow.setAttribute('aria-label',arrow.title)
  compact.setAttribute('aria-label',compact.title)
- arrow.onclick=()=>{minimize(true);compact.focus({preventScroll:true})}
+ arrow.onclick=()=>{
+  if(s.route125&&!s.request){expand(false);s.tip.click();return}
+  minimize(true);compact.focus({preventScroll:true})
+ }
  compact.onclick=()=>{minimize(false);arrow.focus({preventScroll:true})}
  panel.append(bar,details);panel.hidden=true;root.append(panel,shell);root.classList.add('tidy18')
  const rows={},signal=s.v.ac.signal,cuing=coach(root,s)
@@ -115,8 +118,8 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
  const stops=new Set(['wheel516','vaultlive','itemwheel517','kaiGuide'])
  const routeControl=s.town.questPath27=window.BWTutorial={
   get on(){return !s.navOff},
-  enabled:()=>!s.navOff,
-  toggle:()=>s.coast.toggle(),
+  enabled:()=>s.tutorialOn125??!s.navOff,
+  toggle:()=>s.v.tutorialToggle125?.(),
   quest:()=>s.quests?.guide18()?.q||null,
   done:()=>s.quests?.done()||[],
   at:key=>stops.has(key)&&!!at(key),
@@ -322,10 +325,10 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
    hide('book',!s.quests);hide('home',!inside||!!arena)
    hide('arena',!arena);hide('exit',!arena)
    hide('dogs',!!arena||riding);hide('emote',riding)
-   const active=String(!s.navOff)
+   const active=String(routeControl.enabled())
    if(rows.guide.getAttribute('aria-pressed')!==active){
     rows.guide.setAttribute('aria-pressed',active)
-    rows.guide.title='Tutorials '+(s.navOff?'off':'on')
+    rows.guide.title='Tutorials '+(routeControl.enabled()?'on':'off')
    }
   }
   const n=s.ticketStop||s.town.tourGuide?{}:s.quests?.guide18?.()||{},route=!arena&&!s.tip.hidden,active=find('.q517-hud:not([hidden])')
@@ -345,15 +348,18 @@ export function mount(s,{A,guide,openWallet,openMap,book,canManage,manage,at,upd
   else if(!own&&n.q?.state==='open'&&name)instruction='Meet '+(/^(.+) has a story for you$/.exec(n.title||'')?.[1]||name.split(' the ')[0])
   else if(own&&dist&&next&&!/arrow|follow|look for|walk to|head toward/i.test(next)&&next.length<30)instruction=next+' · '+name
   if(!instruction||instruction==='Meet ')instruction=action||next
-  const id=[s.target,n.q?.id,n.q?.state,n.step?.i].join('|')
+  const stop=s.route125&&!s.request
+  const id=[s.route125?.key,s.target,n.q?.id,n.q?.state,n.step?.i].join('|')
   if(previous!==id){expand(false);previous=id}
-  const change=[instruction,dist,next,action,n.sub,n.how,dir,own].join('|')
+  const change=[instruction,dist,next,action,n.sub,n.how,dir,own,!!stop].join('|')
   if(change!==last){
    last=change;set(range,dist);range.hidden=!dist;set(label,instruction)
    head.title=instruction;arrow.classList.toggle('idle18',!dir&&!s.petGuide)
    set(sub,(own?name:n.sub)||action||'Your route')
    set(how,[!own&&action!==instruction?action:'',!own&&n.how,next].filter((x,i,a)=>x&&x!==instruction&&a.indexOf(x)===i).join(' · '))
-   set(go,own?'View destination':'Open Harbor Book')
+   arrow.title=stop?'Cancel directions':'Hide quest directions'
+   arrow.setAttribute('aria-label',arrow.title)
+   set(go,stop?'Cancel directions':own?'View destination':'Open Harbor Book')
    go.onclick=()=>{expand(false);own||!s.quests?s.tip.click():book()}
   }
  }

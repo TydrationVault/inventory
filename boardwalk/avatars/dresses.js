@@ -389,7 +389,7 @@ function liningOverlap(man){
  }
 }
 
-export async function addDress({man,body,far,signal,avatar},item){
+export async function addDress({man,body,far,signal,avatar,pause124},item){
  const row=entry[item?.sku];
  if(row?.department33!=='wdresses')return null;
  signal?.throwIfAborted?.();
@@ -397,7 +397,7 @@ export async function addDress({man,body,far,signal,avatar},item){
  const source=man.geometry,sk=man.skeleton,arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
  const color=item.color||row.color,meta={...row,color,part34:'top'};
  const short=romper?'tee':'tank';
- const anchor=await anchorSkin(T,body,sk,arms,short,far,signal,true,row.cut);
+ const anchor=await anchorSkin(T,body,sk,arms,short,far,signal,true,row.cut,pause124);
  if(!romper){
   // The inner underarm row is shared with the shoulder. Recess
   // the hidden chest side while retaining the raised arm contour.

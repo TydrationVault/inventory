@@ -68,18 +68,28 @@ function distant(g,cut,collar=false,openShoulder=false){
  for(const [name,attrs]of Object.entries(g.morphAttributes))g.morphAttributes[name]=attrs.map(clone);
  g.setIndex(index)
 }
-export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCut=null){
+export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCut=null,pause124){
  const coveredArms=cityCut==='flannel',loose=cityCut==='loose';
  const f=body==='female',tank=short==='tank',crop=short==='croptop'||cityCut==='bikini';
  const waist=crop&&['Hips','Spine02','Spine01','Spine'].map(n=>sk.bones.findIndex(b=>b.name===n));
  const a=await anatomy5165.body({body:f?'fem':'masc'});
  signal?.throwIfAborted?.();
+ // Visitors share the existing fitting scheduler. Keep interactive
+ // player fittings synchronous and all geometry math in the same order.
+ let deadline=0;
+ async function resume(){
+  await pause124();
+  signal?.throwIfAborted?.();
+  deadline=performance.now()+3
+ }
+ if(pause124)await resume();
  const pos=[],color=[],weights=[],joints=[],idx=[],used=new Map();
  const jid=n=>sk.bones.findIndex(b=>b.name===n);
  const join=['Left','Right'].map(side=>[jid(side+'Shoulder'),jid(side+'Arm'),jid(side+'ForeArm'),jid(side+'Hand')]);
  const rib=jid('Spine'),neck=jid('neck');
  const torso=crop&&new Set();
  if(crop)for(let i=0;i<a.idx.length;i+=3){
+  if(pause124&&!(i&255)&&performance.now()>=deadline)await resume();
   const zone=a.area[i/3];
   if(zone==='hips'||zone==='torso')for(let j=0;j<3;j++)torso.add(a.idx[i+j])
  }
@@ -207,12 +217,14 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCu
   return n
  }
  for(let i=0;i<a.idx.length;i+=3){
+  if(pause124&&!(i&255)&&performance.now()>=deadline)await resume();
   const A=a.idx[i],B=a.idx[i+1],C=a.idx[i+2],region=a.area[i/3];
   const y=(a.pos[A*3+1]+a.pos[B*3+1]+a.pos[C*3+1])/3;
   if(crop&&region==='torso'&&y>(separate?.964:.944)&&y<1.228||
      !coveredArms&&(region==='hands'&&y>.930||(region==='arms'||region==='upperArm')&&(tank||y<(loose?1.252:1.278)))||
      tank&&region==='torso'&&y>(cityCut?1.18:1.252)&&y<1.435)idx.push(vertex(A),vertex(B),vertex(C))
  }
+ if(pause124&&performance.now()>=deadline)await resume();
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  g.setAttribute('color',new T.Float32BufferAttribute(color,3));
@@ -234,7 +246,14 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCu
   }
  }
  if(crop&&separate&&cityCut&&cityCut!=='bikini')g.userData.cityWaist=true;
- if(far)distant(g,null,false,tank&&!!cityCut);
+ try{
+  if(far){
+   if(pause124&&performance.now()>=deadline)await resume();
+   distant(g,null,false,tank&&!!cityCut)
+  }
+  // Keep the garment cut in a separate task from the skin surface.
+  if(pause124)await resume()
+ }catch(error){g.dispose();throw error}
  return g
 }
 // The waistband sits higher on linen shorts and denim cutoffs. Follow

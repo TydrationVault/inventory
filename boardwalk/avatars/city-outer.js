@@ -185,7 +185,7 @@ function distantPattern(mat,fabric){
  }
 }
 
-export async function addOuter({THREE:T,man,body,bones,far,signal,avatar},row){
+export async function addOuter({THREE:T,man,body,bones,far,signal,avatar,pause124},row){
  const {sku,shape36:shape}=row;
  const vest=shape==='vest',crop=shape==='utility',quilt=vest||shape==='puff';
  const outer=quilt||crop||shape==='shacket'||shape==='sherpa';
@@ -195,7 +195,7 @@ export async function addOuter({THREE:T,man,body,bones,far,signal,avatar},row){
  const separate=man.parent.children.some(m=>m.userData.shorts728);
  const arms=[1,-1].map(s=>sleeve(T,sk,female,s));
  signal?.throwIfAborted?.();
- const anchor=short?await anchorSkin(T,body,sk,arms,short,far,signal,separate,vest?'tank':'flannel'):null;
+ const anchor=short?await anchorSkin(T,body,sk,arms,short,far,signal,separate,vest?'tank':'flannel',pause124):null;
  signal?.throwIfAborted?.();
  // A tank exposes more of the ribcage than a padded vest. Ease the
  // hidden torso under the facing, leaving the arm rig untouched.

@@ -120,7 +120,7 @@ export function sleevePrint(T,g,mat,span,first=torso+stand){
  }
 }
 
-export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar},item){
+export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause124},item){
  const row=entry[item?.sku];
  if(!row?.cloth36||!['mtees','mshirts','wtees'].includes(row.department33))return null;
  const {sku,cut}=row,meta={...row,color:item.color||row.color};
@@ -132,7 +132,7 @@ export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar},item
  const separate=man.parent.children.some(o=>o.userData.shorts728);
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
  signal?.throwIfAborted?.();
- const anchor=exposed?await anchorSkin(T,body,sk,arms,exposed,far,signal,separate,row.shape36==='boxy'||row.shape36==='wash'?'loose':cut):null;
+ const anchor=exposed?await anchorSkin(T,body,sk,arms,exposed,far,signal,separate,row.shape36==='boxy'||row.shape36==='wash'?'loose':cut,pause124):null;
  signal?.throwIfAborted?.();
  const sample=displayCity19(sku,meta.color).getObjectByProperty('isMesh',true);
  const g=sample.geometry,A=pattern(row,g,collar,span);

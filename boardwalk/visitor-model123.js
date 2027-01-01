@@ -27,9 +27,19 @@ export function visitorWork124(){
 let textUntil124=0;
 export function camera123(camera,signal){
  textUntil124=0;
- if(typeof document!=='undefined')document.addEventListener('beforeinput',()=>{
-  textUntil124=performance.now()+110
- },{capture:true,signal});
+ if(typeof document!=='undefined'){
+  // Give text input first use of the main thread, including IME and
+  // mobile keyboards. A focused but idle field never holds the queue.
+  const hold=()=>{textUntil124=performance.now()+180};
+  const options={capture:true,signal};
+  for(const event of ['beforeinput','compositionstart','compositionupdate','compositionend']){
+   document.addEventListener(event,hold,options)
+  }
+  document.addEventListener('keydown',e=>{
+   const el=e.target;
+   if(e.isComposing||el?.isContentEditable||el?.matches?.('textarea,input:not([type]),input:is([type=text],[type=search],[type=email],[type=tel],[type=url],[type=password],[type=number])'))hold()
+  },options)
+ }
  world=camera;
  signal.addEventListener('abort',()=>{if(world===camera)world=null},{once:true})
 }
@@ -38,6 +48,7 @@ function post(){
  queued=true;channel.port2.postMessage(0)
 }
 channel.port1.onmessage=()=>{
+ if(!steps.length){queued=false;return}
  const defer=textUntil124-performance.now();
  if(defer>0){
   setTimeout(()=>{queued=false;post()},Math.ceil(defer));
@@ -53,9 +64,21 @@ channel.port1.onmessage=()=>{
  job.resolve();
  post()
 };
-export function turn124(priority=0){
+export function turn124(priority=0,signal){
  return new Promise(resolve=>{
-  steps.push({priority,resolve,start:performance.now()});post()
+  if(signal?.aborted){resolve();return}
+  const step={priority,start:performance.now(),resolve(){
+   signal?.removeEventListener('abort',cancel);resolve()
+  }};
+  // Unwind interrupted fits immediately, even during extended typing.
+  // The awaiting owner checks the signal and releases its own resources.
+  function cancel(){
+   const i=steps.indexOf(step);
+   if(i>=0)steps.splice(i,1);
+   resolve()
+  }
+  signal?.addEventListener('abort',cancel,{once:true});
+  steps.push(step);post()
  })
 }
 function pump(){
@@ -83,7 +106,7 @@ export function fit123(look,signal,far=true,urgent=false,{sampler=false,display=
   const work=async()=>{
    try{
     signal?.throwIfAborted();
-    const pause=()=>turn124(priority);
+    const pause=()=>turn124(priority,signal);
     await pause();signal?.throwIfAborted();
     const {createAvatar}=await import('./avatars/actor.js');
     signal?.throwIfAborted();

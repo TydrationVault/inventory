@@ -542,7 +542,7 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
     const {addJacket}=await part('jacket',()=>import('./jacket.js'));
     signal?.throwIfAborted?.();
     if(pause124){await pause124();signal?.throwIfAborted()}
-    jacket=await addJacket({THREE:T,man,group,body,avatar,bones,far,tailor,signal},jacketRow);
+    jacket=await addJacket({THREE:T,man,group,body,avatar,bones,far,tailor,signal,pause124},jacketRow);
     signal?.throwIfAborted?.();
     if(!jacket)throw Error('Unable to fit '+jacketRow.sku)
    }

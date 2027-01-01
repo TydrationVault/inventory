@@ -125,7 +125,7 @@ export function chart(s,{pick,title,area,extra,tourAction,companions44}){
  where.title=near?'Your location · '+Math.round(distance(near))+' m from '+name(near):'Head outside to follow directions'
  tools.append(where)
  if(tourAction){const tour=el('button','tour64','Watch tour');tour.onclick=tourAction;tools.append(tour)}
- const note=el('span','',s.navOff?'Turn on Tutorials to see route arrows.':s.town.tourGuide?'Your route follows the welcome stops.':'Pick a stop for directions.')
+ const note=el('span','',s.navOff?'Pick a stop for directions. Quests will stay off.':s.town.tourGuide?'Your route follows the welcome stops.':'Pick a stop for directions.')
  hint.append(note)
  board.append(nav,tools,body,hint,list)
  // Preview the racing lines without routing a pedestrian over water or
@@ -138,7 +138,7 @@ export function chart(s,{pick,title,area,extra,tourAction,companions44}){
  function link(k,label,cls){
   const key=destination(k),b=el('button',cls,label)
   b.dataset.stop=key;b.dataset.place=k;b.title=name(k)+(key===k?'':' · Start at '+name(key))
-  b.setAttribute('aria-current',String(s.target===key));b.onclick=()=>pick(key)
+  b.setAttribute('aria-current',String((s.route125?.key||s.target)===key));b.onclick=()=>pick(key,name(key))
   s.quests?.mapMark(k,b)
   return b
  }
@@ -190,7 +190,7 @@ export function chart(s,{pick,title,area,extra,tourAction,companions44}){
   const b=el('button','',name);b.onclick=()=>draw(i);nav.append(b)
  }
  draw(Math.max(0,pages.findIndex(([n])=>n===area)))
- if(s.target){
+ if(s.route125||s.target){
   const stop=el('button','stop18','Stop directions');stop.onclick=()=>pick(null);hint.append(stop)
  }
  if(extra.length){const q=el('details','');q.append(el('summary','','Mission routes'),...extra);board.insertBefore(q,list)}
