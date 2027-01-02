@@ -206,10 +206,13 @@ export function createGear(actor){
   // Only a floating halo sits above loose hair. Never use a hairstyle
   // to enlarge or lift a fitted hat or change the wearer's crown.
   if(halo&&!hat&&flow?.mesh?.geometry){
-   const g=flow.mesh.geometry;
-   if(!g.boundingBox)g.computeBoundingBox();
+   // Morph bounds include the sum of every independent sway target.
+   // Measure the actual crown once in head space, not the animation envelope.
+   const p=flow.mesh.geometry.attributes.position;
+   let crown=-Infinity;
+   for(let i=0;i<p.count;i++)crown=Math.max(crown,p.getY(i));
    const bottom=halo.geometry.boundingBox.min.y*halo.scale.y;
-   halo.position.y=Math.max(halo.position.y,g.boundingBox.max.y+.021-bottom)
+   halo.position.y=Math.max(halo.position.y,crown+.021-bottom)
   }
   if(!female||hair<2||hair===8)style.set({hair:hair===1?1:0,hat:cover,glasses,back});
   else if(hat?.userData.crown108)style.set({hair:0,hat,hairOnly:true});
