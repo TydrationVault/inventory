@@ -2266,7 +2266,7 @@ function pocket737(source,design,near){
 // and the animated plankton at each heel stay in the original atlas.
 export function shoeInk(source,name,near){
  const row=piers515.get(name);
- if(row?.slot==='shoes'&&[8,104,13,38,53,118].includes(row.id))return thread515(source,row,near);
+ if(row?.slot==='shoes'&&[8,104,13,38,53,118,48,3,33,68,18,23,28,43,63,73,58,115,78,82].includes(row.id))return thread515(source,row,near);
  const vault=atelier516.get(name);
  if(vault?.slot==='shoes'&&vault.newDesign)return sew516(source,vault,near);
  throw Error('Unknown shoe print')
@@ -2275,7 +2275,7 @@ export function shoeInk(source,name,near){
 export async function headPattern(key,name,near,signal){
  const design=atelier516.get(name);
  if(key==='hat/-'&&design?.slot==='head'&&design.solid)return sew516(null,design,near);
- if(!/^(?:hat\/(?:cap|backcap|trucker|snapback|headset|fedora|cowboy|beanie|bucket|beret|durag|tophat|headband|bandana|viking|halo|crown)|premium\/(?:halo-of-first-light|ringmaster-hat|crown-of-the-deep|golden-sand-crown|reef-snapback|admirals-golden-hat|frostbite-beanie))$/.test(key))throw Error('Unsupported headwear');
+ if(!/^(?:hat\/(?:cap|backcap|trucker|snapback|headset|fedora|cowboy|beanie|bucket|beret|durag|tophat|headband|bandana|viking|halo|crown|catears|hardhat|chef|party|santa|propeller)|premium\/(?:halo-of-first-light|ringmaster-hat|crown-of-the-deep|golden-sand-crown|reef-snapback|admirals-golden-hat|frostbite-beanie|angler-hat|thunder-headphones))$/.test(key))throw Error('Unsupported headwear');
  const source=await file(key+'.glb',false,2,signal);
  signal?.throwIfAborted();
  if(!source.img)throw Error('Missing headwear texture '+key);
@@ -2371,4 +2371,16 @@ export function ownedLensInk(source,name,near=false){
  if(d?.newDesign&&d.slot==='glasses')return sew516(source,d,near);
  if(p?.slot==='glasses')return thread515(source,p,near);
  throw Error('Unknown lens print')
+}
+
+// Reuse the selected design's own artwork on the Island tailoring panels.
+export function apparelPrint158(source,name,near,zip=false){
+ const d=atelier516.get(name),p=piers515.get(name);
+ if(d?.newDesign&&['top','bottom'].includes(d.slot))return sew516(source,d,near,zip);
+ if(p&&['top','bottom'].includes(p.slot))return thread515(source,p,near,zip);
+ throw Error('Unknown apparel print')
+}
+export function shoeSource158(cut,signal){
+ if(!/^(boots|combat|chelsea|cowboy|loafers|flats|heels|lightup|flame)$/.test(cut))throw Error('Unknown shoe cut');
+ return file(cut==='flame'?'premium/flame-walkers.glb':'shoes/'+cut+'.glb',true,1,signal)
 }

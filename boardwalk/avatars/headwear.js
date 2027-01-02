@@ -4,8 +4,38 @@ import {headPattern} from '../wardrobe.js';
 import {coastOutfit} from '../coast-avatars.js';
 import {fs,vs} from './footwear-shaders.js';
 
-const stock=new Set(['headset','cap','backcap','trucker','beanie','fedora','cowboy']);
+const stock=new Set(['snapback', 'bucket', 'tophat', 'beret', 'durag', 'bandana', 'headband', 'catears', 'hardhat', 'chef', 'party', 'santa', 'propeller', 'viking', 'crown', 'halo','headset','cap','backcap','trucker','beanie','fedora','cowboy']);
 const editions=new Map([
+ ["Last Ferry Knit Cap", "hat/beanie"],
+ ["Morning Paper Cap", "hat/beret"],
+ ["Paper Boat Admiral", "hat/cap"],
+ ["Sundae Sombrero", "hat/cowboy"],
+ ["Tackle Box Bucket", "hat/bucket"],
+ ["Extra Cheese Chef Hat", "hat/chef"],
+ ["Storm Chaser Headset", "hat/headset"],
+ ["Fly Agaric Bonnet", "hat/beanie"],
+ ["Jellyfish Bucket Hat", "hat/bucket"],
+ ["Maraschino Beret", "hat/beret"],
+ ["Sunset Sheriff Stetson", "hat/cowboy"],
+ ["All Aboard Cap", "hat/cap"],
+ ["Break Point Visor", "hat/cap"],
+ ["Signal Buoy Beanie", "hat/beanie"],
+ ["Bass Bin Earmuffs", "hat/headset"],
+ ["Perfect Game Hairpins", "hat/-"],
+ ["Thunder Headphones", "premium/thunder-headphones"],
+ ["Popcorn Panic", "hat/tophat"],
+ ["The Fry Heist", "hat/bucket"],
+ ["Frost Festival Crown", "hat/crown"],
+ ["Ghost Captain Tricorn", "hat/fedora"],
+ ["Pina Colada Fedora", "hat/fedora"],
+ ["Tiny Frog Friend", "hat/backcap"],
+ ["The Lighthouse Is Occupied", "hat/bucket"],
+ ["The Moon Has Visitors", "hat/-"],
+ ["Sunwing Diadem", "hat/crown"],
+ ["Kitsune Cat Ears", "hat/catears"],
+ ["Cove Club Cap", "hat/cap"],
+ ["Stormline Beanie", "hat/beanie"],
+ ["Angler Hat", "premium/angler-hat"],
  ['Garden Plot Sunhat','hat/bucket'],
  ['Sandpiper Fascinator','hat/-'],
  ['Orbiting Saturn Halo','hat/halo'],
@@ -71,6 +101,21 @@ async function original(key,stamp,near,signal){
 }
 // Vault color belongs to the selected design, never to a shared GLB.
 const rarity=new Map([
+ ["All Aboard Cap", [291, 0.65]],
+ ["Break Point Visor", [28, 1]],
+ ["Signal Buoy Beanie", [32, 1]],
+ ["Bass Bin Earmuffs", [35, 1]],
+ ["Perfect Game Hairpins", [36, 1]],
+ ["Thunder Headphones", [67, 1]],
+ ["Popcorn Panic", [83, 2]],
+ ["The Fry Heist", [84, 2]],
+ ["Frost Festival Crown", [104, 2]],
+ ["Ghost Captain Tricorn", [105, 2]],
+ ["Pina Colada Fedora", [106, 2]],
+ ["Tiny Frog Friend", [107, 2]],
+ ["The Lighthouse Is Occupied", [127, 3]],
+ ["The Moon Has Visitors", [128, 3]],
+ ["Sunwing Diadem", [140, 3]],
  ["King of the Sandbar",[298,1.2]],
  ["Boardwalk Rodeo Hat",[27,1]],
  ["Funnel Cake Fascinator",[29,1]],
@@ -91,7 +136,7 @@ function finish(T,A,key,color,level,dye){
  const map=new T.Texture(A.img);
  map.flipY=false;map.needsUpdate=true;map.anisotropy=4;
  const tint=vector(color),glow=new Float32Array([level,0,0,0]);
- const headset=key==='hat/headset',metal=['hat/halo','hat/crown','hat/viking'].includes(key)||key==='premium/halo-of-first-light'||key==='premium/crown-of-the-deep'||key==='premium/golden-sand-crown';
+ const headset=key==='hat/headset'||key==='premium/thunder-headphones',metal=['hat/halo','hat/crown','hat/viking'].includes(key)||key==='premium/halo-of-first-light'||key==='premium/crown-of-the-deep'||key==='premium/golden-sand-crown';
  const mat=coastOutfit(metal?'head':'hat',map,metal||headset?{}:{WEAVE:1},T.DoubleSide,{
   bias:{value:0},base:{value:tint},accent:{value:tint},
   lining516:{value:vector('#ffffff')},glow516:{value:glow}
@@ -175,7 +220,7 @@ function detailing(T,mesh,key,source){
 }
 // Cups, pads and microphone retain one scale. Adjust the span in the
 // spring band between the rigid ends, and move the boom past the cheek.
-function earphones(mesh,f){
+function earphones(mesh,f,thunder){
  mesh.userData.earcups=true;
  const {position:p,normal:n}=mesh.geometry.attributes,s=f?.893:.817;
  const ear=(f?99:76)-102.3*s,lip=f?19:16;
@@ -185,7 +230,11 @@ function earphones(mesh,f){
   const shift=ear*Math.sign(x)*u*(1.5-.5*u*u);
   p.setXYZ(i,.001*(x*s+shift),(f?1.523:1.635)+.001*(y-85.4)*s,
    (f?-.012:-.026)+.001*(z*s+lip*v*v*(3-2*v)));
-  const X=n.getX(i)*s/(s+ear*1.5/102*(1-u*u)),Y=n.getY(i),Z=n.getZ(i)*s/(s+lip*6*v*(1-v)/61);
+  // Thunder has a deeper spring. Shorten only its arch above
+  // the rigid cups, leaving both drivers seated at the ear.
+  const arch=thunder?Math.min(1,Math.max(0,(y-148)/159)):0;
+  if(thunder)p.setY(i,p.getY(i)-.026*arch*arch*(3-2*arch));
+  const X=n.getX(i)*s/(s+ear*1.5/102*(1-u*u)),Y=n.getY(i)*s/(s-26*6*arch*(1-arch)/159),Z=n.getZ(i)*s/(s+lip*6*v*(1-v)/61);
   const r=Math.hypot(X,Y,Z)||1;
   n.setXYZ(i,X/r,Y/r,Z/r)
  }
@@ -249,7 +298,7 @@ export async function savedHat(T,female,far,profile,name,signal){
  const source=await original(key,stamp,!far,signal),sku=name||key;
  signal?.throwIfAborted();
  const [id,level]=rarity.get(name)||[0,0];
- const selected=[27,29,30,31,33,34,37,85,103,138,139,141].includes(id)&&profile?.vaultDyes21?.['P'+String(id).padStart(3,'0')];
+ const selected=[28,32,35,36,67,83,84,104,105,106,107,127,128,140,27,29,30,31,33,34,37,85,103,138,139,141].includes(id)&&profile?.vaultDyes21?.['P'+String(id).padStart(3,'0')];
  const dye=/^#[a-f0-9]{6}$/i.test(selected)?selected:null;
  return {sku,color:dye||color,create(under){
   const g=new T.BufferGeometry();
@@ -286,11 +335,12 @@ export async function savedHat(T,female,far,profile,name,signal){
    mesh.position.set(0,female?1.458:1.552,female?-.006:-.017);
    mesh.scale.setScalar(female?1:.89);
    mesh.userData.ornament111=true
-  }else if(key==='hat/headset')earphones(mesh,female);
+  }else if(key==='hat/headset'||key==='premium/thunder-headphones')earphones(mesh,female,key==='premium/thunder-headphones');
   else shapeHeaddress(mesh,key,female);
   if(source.motion516&&mesh.userData.crown108)hinge516(g,source,female);
   if(!far&&!source.motion516)detailing(T,mesh,key,source);
-  if(name==='Sun Tea Visor')mesh.userData.lowDome=true;
+  if(key==='hat/durag'||key==='hat/bandana'||key==='hat/propeller'||key==='premium/angler-hat'||key==='hat/bucket')mesh.userData.lowDome=true;
+  if(name==='Sun Tea Visor'||name==='Break Point Visor')mesh.userData.lowDome=true;
   if((level||source.motion516)&&!far&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
    const glow=mesh.material.uniforms.glow516.value;
    mesh.userData.glow=({time=0,speed=0})=>{

@@ -145,7 +145,7 @@ export function createGear(actor){
   }
   const covered=!!suit||!!look.hat||fullSet||items.some(i=>i?.slot==='hat'||i?.slot==='head');
   const selectedHead=wear?.hat||wear?.head;
-  const haloOnly=!covered&&(selectedHead==='Halo of First Light'||selectedHead==='Aurora Halo'||selectedHead==='Orbiting Saturn Halo');
+  const haloOnly=!covered&&(!selectedHead&&profile?.hat==='halo'||selectedHead==='Halo of First Light'||selectedHead==='Aurora Halo'||selectedHead==='Orbiting Saturn Halo');
   const saved=()=>import('./headwear.js').catch(error=>{
    signal?.throwIfAborted();
    return import('./headwear.js?retry='+Date.now())
