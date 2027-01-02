@@ -451,19 +451,21 @@ for(const [name,slot,key,palette,theme,id] of [["Neon Loop Cap","hat","snapback"
  piers515.set(name,{name,slot,key,palette,theme,id})
 }
 const pierMeshes515=new WeakMap();
-function thread515(a,d,near=false,jacket=false){
+function thread515(a,d,near=false,jacket=false,classic=false){
  let cache=pierMeshes515.get(a);
  if(!cache)pierMeshes515.set(a,cache=new Map());
- const key=jacket?d.id+'/'+jacket+'/'+Number(near):near?d.id+'/near':d.id;
+ const key=classic?d.id+'/classic':jacket?d.id+'/'+jacket+'/'+Number(near):near?d.id+'/near':d.id;
  if(cache.has(key))return cache.get(key);
  const hat=d.slot==='hat',legs=d.slot==='bottom',shoe=d.slot==='shoes',top=d.slot==='top',glass=d.slot==='glasses';
  const img=document.createElement('canvas');// Redraw the vector ink at the close garment's native aspect. Distant
  // avatars and Classic still use the existing small atlas.
  img.width=near?(legs?512:768):top||legs?256:128;
  img.height=near?(legs?1024:768):img.width;
- if(jacket)img.height*=2;
+ if(classic)classicInk516.add(img);
+ const back=classic&&['suit','puffer','jacket','zipup','leather','denim','flannel'].includes(d.key);
+ if(jacket||back)img.height*=2;
  const g=img.getContext('2d'),C=d.palette.split(' ').map(x=>'#'+x); C.push('#fff5d4','#160f23','#ffffff');
- g.scale(img.width/256,img.height/(jacket?512:256));g.lineCap='round';g.lineJoin='round';
+ g.scale(img.width/256,img.height/(jacket||back?512:256));g.lineCap='round';g.lineJoin='round';
  const tone=k=>typeof k==='number'?C[k]:k;
  function plate(x,y,w,h,k){g.fillStyle=tone(k);g.fillRect(x,y,w,h)}
  function dot(x,y,r,k,ry=r){g.beginPath();g.ellipse(x,y,r,ry,0,0,Math.PI*2);g.fillStyle=tone(k);g.fill()}
@@ -564,8 +566,8 @@ function thread515(a,d,near=false,jacket=false){
     }
     if(top){
      for(const x of [0,198])for(let i=0;i<4;i++)plate(x,122+i*14,58,8,i%2?3:1);
-     if(jacket)g.drawImage(img,0,0,img.width,img.width,0,256,256,256);
-     else {plate(124,0,8,220,3);plate(127,0,2,220,1)}
+     if(jacket||back)g.drawImage(img,0,0,img.width,img.width,0,256,256,256);
+     if(!jacket){plate(124,0,8,220,3);plate(127,0,2,220,1)}
      dot(159,87,20,3);rays(159,87,17,1,6);rays(159,87,7,6,6)
     }else if(legs){
      for(const x of [30,170]){
@@ -634,7 +636,7 @@ function thread515(a,d,near=false,jacket=false){
      for(const [y,w,k] of [[66,9,3],[72,4,1],[84,8,2],[91,2,6]]){
       line(k,w,63,y,128,y+37,193,y)
      }
-     if(jacket==='zipup'){
+     if(jacket==='zipup'||back){
       // Preserve Laserline's chevron and hem on the rear panel
       // without projecting the pull tab or pockets through the back.
       g.drawImage(img,0,0,img.width,img.width,0,256,256,256);
@@ -715,11 +717,11 @@ function thread515(a,d,near=false,jacket=false){
   for(const x of [74,180])plate(x,30,2,168,1);
   for(const y of [197,205,211])plate(0,y,256,y===205?5:2,y===205?1:2);
   plate(0,10,256,14,1);
-  if(jacket){
+  if(jacket||back){
    // Use the unfastened artwork for the rear and the two inner
    // sleeves. A separate atlas row keeps the buttons on the front.
    g.drawImage(img,0,0,img.width,img.width,0,256,256,256);
-   if(jacket!=='zipup'){
+   if(jacket!=='zipup'&&(!back||d.key!=='zipup')){
     dot(128,346,24,3);dot(128,346,22,1);dot(128,346,20,3);
     g.save();g.translate(256,0);g.scale(-1,1);draw(128,346,22/29);g.restore()
    }
@@ -1070,7 +1072,7 @@ function style516(v,av){
     cache=atelierCache516.get(mesh);
     if(!cache)atelierCache516.set(mesh,cache=new Map())
    }
-   if(!cache.has(d.id))cache.set(d.id,sew516(mesh,d));
+   if(!cache.has(d.id))cache.set(d.id,sew516(mesh,d,false,false,slot==='top'));
    x.A=cache.get(d.id);x.t=[W1,W1];
    if(d.id==='N005')x.e={...x.e,covers:['hips']};
    x.e={...x.e,twoSided:true};x.shine=['watch','earrings','glasses','neck','bracelet'].includes(slot)?.36:.11;
@@ -1082,7 +1084,7 @@ function style516(v,av){
   }
  }
 }
-function sew516(a,d,near=false,zip=false){
+function sew516(a,d,near=false,zip=false,classic=false){
  const {id,slot,premium}=d,{PI,cos,sin,hypot}=Math,TAU=2*PI;
  const hat=slot==='hat'||slot==='head',legs=slot==='bottom',shoe=slot==='shoes',top=slot==='top',glass=slot==='glasses',skin=!!a?.skin;
  const pos=Array.from(a?.pos||[]),nrm=Array.from(a?.nrm||[]),idx=Array.from(a?.idx||[]),uv=[];
@@ -1090,9 +1092,12 @@ function sew516(a,d,near=false,zip=false){
  const velvet=id==='P059';
  const img=document.createElement('canvas');img.width=near?(legs?512:768):velvet?512:top||legs||shoe?256:a?128:64;
  img.height=near?(legs?1024:768):img.width;
- if(zip)img.height*=2;
+ if(classic&&!velvet)classicInk516.add(img);
+ // Classic front-only plackets, appliqués, lapels, buckles and pockets.
+ const back=classic&&['N038','N039','N040','N041','N043','N045','N076','N077','N078','N079','N080','N144','N145','N150','P052','P053','P057','P060','P090','P091','P092','P131'].includes(id);
+ if(zip||back)img.height*=2;
  const ctx=img.getContext('2d'),C=d.colors.map(x=>'#'+x).concat(['#131430','#fff7e7','#e93e47','#48ceb7','#f5be56','#4c80cc','#a37650','#d386fb','#ff99a6','#c5d7e6','#487253','#683445','#000018']);
- ctx.scale(img.width/256,img.height/(zip?512:256));ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.scale(img.width/256,img.height/(zip||back?512:256));ctx.lineCap='round';ctx.lineJoin='round';
  const color=k=>typeof k==='number'?C[k]:k;
  const rect=(k,x,y,w,h)=>{ctx.fillStyle=color(k);ctx.fillRect(x,y,w,h)};
  const dot=(k,x,y,r,h=r)=>{ctx.fillStyle=color(k);ctx.beginPath();ctx.ellipse(x,y,r,h,0,0,TAU);ctx.fill()};
@@ -1131,10 +1136,12 @@ function sew516(a,d,near=false,zip=false){
    uv.push(Math.max(1,Math.min(254,u))/256,Math.max(1,Math.min(229,v))/256)
   }
   if(top){
-   for(const x of [0,192]){rect(gradient(0,3),x,0,64,222);rect(1,x,162,64,7);rect(2,x,174,64,3)}
+   // The checks and palm fabrics need a continuous base across the side seam.
+   if(!classic||!['N042','N043','N076'].includes(id))
+    for(const x of [0,192]){rect(gradient(0,3),x,0,64,222);rect(1,x,162,64,7);rect(2,x,174,64,3)}
    rect(1,0,24,256,5);rect(2,0,204,256,4);
    rect(3,0,212,256,4);
-   if(zip)ctx.drawImage(img,0,0,img.width,img.width,0,256,256,256);
+   if(zip||back)ctx.drawImage(img,0,0,img.width,img.width,0,256,256,256);
    if(/jacket|denim|zipup|suit/.test(d.key)){
     line(3,8,128,32,128,215);line(1,3,128,32,128,215);
     for(const i of signs){line(2,2,128+i*12,26,128+i*23,56,128+i*2,109);line(1,4,128+i*46,164,128+i*24,173)}
@@ -1450,6 +1457,11 @@ function sew516(a,d,near=false,zip=false){
  // Fabrics use the original skinned garment geometry with new patterns,
  // stitching and joint-weighted accessories that bend with each limb.
  if(top){
+  // Repeat the textile, but leave front fasteners out of the rear atlas.
+  const fabric=draw=>{
+   draw();
+   if(back){ctx.save();ctx.translate(0,256);draw();ctx.restore()}
+  };
   const buttons=(k,x=128,r=3)=>seq(6,j=>dot(k,x,52+j*25,r));
   const pockets=()=>both(i=>{const x=128+i*30;rect(3,x-16,125,32,36);rect(1,x-17,125,34,9);dot(2,x,130,2.5)});
   const lapels=()=>both(i=>{line(3,0,128,102,128+i*43,50,128+i*23,42,128+i*31,27,128+i*19,24);line(2,2,128,102,128+i*43,50,128+i*23,42)});
@@ -1458,27 +1470,27 @@ function sew516(a,d,near=false,zip=false){
   switch(id){
    case 'N038':rect(1,140,66,29,37);for(let i=0;i<5;i++)line(2,3,154,96,143+i*6,76-Math.sin(i*.75)*6);break;
    case 'N039':rect(3,118,25,19,180);buttons(2,114);pockets();for(let i of signs)line(2,3,128+i*55,31,128+i*45,110);break;
-   case 'N040':rect(1,122,36,13,56);for(let i=0;i<3;i++)dot(2,128,49+i*16,4);wave(1,35,5,.12,8);break;
-   case 'N041':stripes(0,62,256,62,15,4,0,30,1);stripes(0,164,256,164,2,6,0,4,2);line(2,8,76,39,128,91,180,39);break;
+   case 'N040':rect(1,122,36,13,56);for(let i=0;i<3;i++)dot(2,128,49+i*16,4);fabric(()=>{wave(1,35,5,.12,8);});break;
+   case 'N041':fabric(()=>{stripes(0,62,256,62,15,4,0,30,1);stripes(0,164,256,164,2,6,0,4,2);});line(2,8,76,39,128,91,180,39);break;
    case 'N042':checks(0,15,256,203,14,1);stripes(0,0,0,223,3,15,28,0,2);bone=1;both(i=>ball(1,i*22,995,133,30,16,18));bead(2,0,990,141,16);break;
-   case 'N043':for(let y=48;y<188;y+=38)for(let x=47;x<228;x+=45)palm(x+y%3*6,y,.85);lapels();buttons(4);break;
+   case 'N043':fabric(()=>{for(let y=48;y<188;y+=38)for(let x=47;x<228;x+=45)palm(x+y%3*6,y,.85);});lapels();buttons(4);break;
    case 'N044':for(let i of signs)line(1,0,128+i*28,28,128+i*96,62,128+i*36,166,128+i*64,101);wave(2,166,16,.10);break;
    case 'N045':dot(2,75,57,14,17);for(let j=0;j<5;j++)line(2,5,63+6*j,55,56+10*j,39-11*sin(j*.77));star(1,163,92,14,9);break;
-   case 'N076':for(let x=24;x<256;x+=57)for(let y=61;y<205;y+=64){palm(x,y,1);fish(2,x+19,y+18,.72)}belt(170,9);lapels();break;
+   case 'N076':fabric(()=>{for(let x=24;x<256;x+=57)for(let y=61;y<205;y+=64){palm(x,y,1);fish(2,x+19,y+18,.72)}});belt(170,9);lapels();break;
    case 'N077':dot(4,128,88,48,56);seq(14,(i,a)=>dot(4,128+46*cos(a),88+55*sin(a),8));for(let j=0;j<5;j++)dot(1,128,84+j*11,16-j*2,8);both(i=>{line(2,5,128,96,128+i*27,88,128+i*31,62);dot(1,128+29*i,63,12,18);line(4,0,128+29*i,64,128+i*22,39,128+i*37,39);dot(3,128+i*8,81,3)});break;
-   case 'N078':for(let i of signs){const x=128+i*31;rect(2,x-15,25,30,180);line(1,5,x,103,x-i*11,78,x,62,x+i*7,69);dot(1,x,104,15,9);dot(3,x+i*7,69,4);line(1,2,x,109,x,139);line(1,2,x,109,x+i*17,119,x,125)}buttons(2);break;
+   case 'N078':fabric(()=>{for(let i of signs){const x=128+i*31;rect(2,x-15,25,30,180);line(1,5,x,103,x-i*11,78,x,62,x+i*7,69);dot(1,x,104,15,9);dot(3,x+i*7,69,4);line(1,2,x,109,x,139);line(1,2,x,109,x+i*17,119,x,125)}});buttons(2);break;
    case 'N079':
     line(1,11,110,202,110,91,158,31);line(2,3,110,202,110,91,158,31);
-    for(const y of zip?[0,256]:[0])for(let i=0;i<12;i++){
+    for(const y of zip||back?[0,256]:[0])for(let i=0;i<12;i++){
      dot(2,66+i*10,y+35+14*sin(i),3,8);line(1,1,66+i*10,y+35+14*sin(i),66+i*10,y+58)
     }
     break;
    case 'N080':rect(3,91,133,74,48);rect(1,91,134,74,9);bone=2;slab(2,19,1214,131,10,78,7,-.38);hoop(1,34,1251,131,15,5);slab(1,4,1177,137,34,25,8,-.38);break;
    case 'N144':both(i=>{for(let j=0;j<4;j++)line(j%2?0:14,9,128+i*(18+j*9),40,128+i*(36+j*7),118,128+i*(15+j*9),191);line(2,3,128+i*11,109,128+i*20,119,128+i*28,115);dot(2,128+i*18,102,5)});wave(1,137,4,.47);lapels();break;
-   case 'N145':for(let y=0;y<4;y++)wave(y%2?1:4,54+y*7,18,.128);stripes(55,119,190,119,3,2,0,6,2);stripes(70,119,70,153,4,8,14,0,2);wave(1,148,5,.41);break;
-   case 'N150':buttons(2,109,4);buttons(2,147,4);wave(1,119,35,.19,10);seq(13,j=>dot(2,j*14+35,113+35*sin((35+j*14)*.19/4),2.3));dot(1,151,144,14,9);dot(4,157,141,3);lapels();break;
+   case 'N145':fabric(()=>{for(let y=0;y<4;y++)wave(y%2?1:4,54+y*7,18,.128);stripes(55,119,190,119,3,2,0,6,2);stripes(70,119,70,153,4,8,14,0,2);wave(1,148,5,.41);});break;
+   case 'N150':buttons(2,109,4);buttons(2,147,4);fabric(()=>{wave(1,119,35,.19,10);seq(13,j=>dot(2,j*14+35,113+35*sin((35+j*14)*.19/4),2.3));});dot(1,151,144,14,9);dot(4,157,141,3);lapels();break;
    case 'P051':for(let x of [35,221]){dot(2,x,130,25,29);dot(1,x,130,21,23);star(2,x,130,16)}line(1,13,81,74,128,99,179,74);line(2,4,81,90,128,115,179,90);break;
-   case 'P052':stripes(-50,20,40,196,7,15,22,0,[1,2]);sleeves(i=>anim(12,i*236,1240,0,()=>seq(4,j=>rod(j%2?2:1,i*273,1329-j*31,0,17,i*(334-j*6),1281-j*35,-23,1,4))));break;
+   case 'P052':fabric(()=>{stripes(-50,20,40,196,7,15,22,0,[1,2]);});sleeves(i=>anim(12,i*236,1240,0,()=>seq(4,j=>rod(j%2?2:1,i*273,1329-j*31,0,17,i*(334-j*6),1281-j*35,-23,1,4))));break;
    case 'P053':pockets();bone=2;anim(10,0,0,0,()=>{rod(2,0,1229,141,2,0,1261,141,15);hoop(2,0,1272,141,15,6)});break;
    case 'P054':for(let x of [0,190])checks(x,35,64,135,12,2);line(1,31,62,167,197,61);line(2,8,74,170,199,76);rect(2,130,58,21,5);rect(2,133,57,6,25);break;
    case 'P055':line(1,0,102,79,155,79,144,143,113,143);line(2,6,132,90,143,53,165,41);for(let j=0;j<5;j++)dot(4,106+j*11,72,9,9+7*sin(j*.78));dot(5,121,57,8);line(2,6,89,153,166,153);star(2,84,67,9);break;
@@ -1532,11 +1544,11 @@ function sew516(a,d,near=false,zip=false){
     }
     break;
    }
-   case 'P060':for(let j of signs)for(let k=0;k<5;k++)line(k%2?2:4,3,128+j*6,62,128+j*(23+k*7),88,128+j*(36+k*6),142);break;
-   case 'P090':for(let j=0;j<7;j++){const x=63+j*19,y=154+16*sin(j*2);rect(3,x,y,18,47);rect(j%2?1:2,x,y,18,7);for(let k=0;k<3;k++)rect(k%2?2:1,x+3,y+10+k*7,4,4)}star(2,161,73,17);break;
+   case 'P060':fabric(()=>{for(let j of signs)for(let k=0;k<5;k++)line(k%2?2:4,3,128+j*6,62,128+j*(23+k*7),88,128+j*(36+k*6),142);});break;
+   case 'P090':fabric(()=>{for(let j=0;j<7;j++){const x=63+j*19,y=154+16*sin(j*2);rect(3,x,y,18,47);rect(j%2?1:2,x,y,18,7);for(let k=0;k<3;k++)rect(k%2?2:1,x+3,y+10+k*7,4,4)}});star(2,161,73,17);break;
    case 'P091':bone=3;for(let j=-2;j<=2;j++)anim(14,j*44,1220,-122,()=>{ball(2,j*43,1268,-124,16,45,12);bead(4,j*43,1321,-124,12);slab(1,j*43,1303,-136,15,8,6)});dot(1,128,83,27);for(let j=0;j<3;j++)dot(3,128+9*cos(2*j),83+9*sin(2*j),4);break;
    case 'P092':lapels();for(let i of signs){const x=128+i*31;line(2,0,x-13,69,x+13,69,x,85);line(1,3,x,81,x,98);line(1,4,x-7,98,x+7,98)}bead(1,0,1447,108,14);break;
-   case 'P131':lapels();for(let j=0;j<7;j++)wave(j%2?2:1,123+j*10,10,.34);bone=0;both(i=>{for(let j=0;j<5;j++)anim(2,120*i,980,-115,()=>{rod(j%2?1:0,(128-j*22)*i,992,-90,26,(158-j*22)*i,801+j*15,-172,12);bead(2,(158-j*22)*i,801+j*15,-172,15)})});break;
+   case 'P131':lapels();fabric(()=>{for(let j=0;j<7;j++)wave(j%2?2:1,123+j*10,10,.34);});bone=0;both(i=>{for(let j=0;j<5;j++)anim(2,120*i,980,-115,()=>{rod(j%2?1:0,(128-j*22)*i,992,-90,26,(158-j*22)*i,801+j*15,-172,12);bead(2,(158-j*22)*i,801+j*15,-172,15)})});break;
    default:throw Error('Missing top '+id)
   }
  }
@@ -2022,6 +2034,103 @@ function wristSeat659(v,x,i,hand,out){
    }
    v.body=cuts.get(code);
   }
+// Only the printed Classic shells use the skinned GLB plus replacement
+// sleeves. Keep the Island print API, City cloth and authored UVs separate.
+const classicInk516=new WeakSet(),sewn516=new WeakMap();
+function finishPrint516(piece,source){
+ const A=piece.A;
+ if(sewn516.has(A)){piece.A=sewn516.get(A);return}
+ const id=piece.design516,pier=piece.pierId,dual=A.img.height===2*A.img.width;
+ const picnic=id==='N042',palm=id==='N043'||id==='N076';
+ // The first vertices are the original garment and any attached hardware.
+ // sleeves() appends two sets of 28-point rings, starting on the front arm.
+ const count=A.pos.length/3,first=source.pos.length/3,circ=28;
+ const rows=(count-first)/(2*circ),wrap=rows===17||rows===31;
+ if(!wrap&&!dual)return;
+ const idx=A.idx.slice(),uv=Array.from(A.uv),extra=[],seam=new Map();
+ const copy=i=>{
+  if(seam.has(i))return seam.get(i);
+  const j=count+extra.length;
+  extra.push(i);seam.set(i,j);uv.push(uv[i*2],uv[i*2+1]);return j
+ };
+ const phase=i=>(i-first+circ/4)%circ;
+ const rear=new Uint8Array(idx.length/3),face=new Uint8Array(count);
+ // Directional crests use the same ink, oriented from the outside.
+ if(dual||pier||id==='P054'||id==='P055')for(let k=0;k<idx.length;k+=3){
+  const a=idx[k],b=idx[k+1],c=idx[k+2];
+  if(a>=first)continue;
+  const swatch=A.uv[a*2+1]>.90&&A.uv[b*2+1]>.90&&A.uv[c*2+1]>.90;
+  const panel=!swatch&&A.pos[a*3+2]+A.pos[b*3+2]+A.pos[c*3+2]<0?2:1;
+  rear[k/3]=panel===2?1:0;
+  face[a]|=panel;face[b]|=panel;face[c]|=panel
+ }
+ const sleeveU=(side,t)=>{
+  // Extend the original checks, palms and stripes around the whole arm.
+  // A complete number of repeats meets on the underside of each sleeve.
+  if(picnic||palm||id==='P052'){
+   const width=picnic?112:id==='N043'?135:id==='N076'?114:132;
+   return (128+side*width*(t-.5))/256
+  }
+  // Centre each embroidered patch on the outer biceps, away from the pit.
+  // Map the full panel rather than borrowing the nearest source vertex.
+  const center=pier&&pier<101?38:id==='P051'?35:32;
+  // Keep the badge aspect ratio on the visible side, easing toward
+  // the plain inner seam. A short sleeve also compresses the vertical span.
+  const span=Math.min(30,62-center),r=t-.5;
+  const offset=span*(pier&&pier<101?Math.tanh((rows===17?7.6:5.6)*r):Math.sin(Math.PI*r));
+  return (128+side*(128-center+offset))/256
+ };
+ for(let i=0;i<count;i++){
+  const j=i*2;
+  if(wrap&&i>=first){
+   const side=A.pos[3*i]<0?-1:1,t=phase(i)/circ;
+   uv[j]=sleeveU(side,t);
+   let v=(1.57-A.pos[3*i+1])*(pier?351:347);
+   // Short Pier sleeves end at row 106, just above the emblem centre
+   // at 108. Fit the whole badge and its braid between shoulder and cuff.
+   if(rows===17&&pier&&pier<101)v=36+(v-36)*1.44;
+   uv[j+1]=(Math.max(2,Math.min(226,v))/256+(dual&&!pier?1:0))/(dual?2:1)
+  }else{
+   if((picnic||palm)&&uv[j+1]<.90){
+    // Allow for the length of cloth turning around the flank instead of
+    // stretching one column of the pattern along the entire side.
+    const x=A.pos[3*i],z=Math.abs(A.pos[3*i+2]);
+    const turn=Math.max(0,1-z/.095)*Math.min(1,Math.abs(x)/.13);
+    uv[j]+=Math.sign(x)*turn*(84-Math.abs(uv[j]*256-128))/256
+   }
+   if(dual)uv[j+1]*=.5;
+   if(face[i]&2){
+    const b=2*(face[i]===3?copy(i):i);
+    if(dual)uv[b+1]+=.5;
+    else if(uv[b]<=1)uv[b]=1-uv[b]
+   }
+  }
+ }
+ // Duplicate just the panel boundary. No triangle may interpolate across
+ // two texture rows or across the underarm wrap. Swatches on attached
+ // buttons, animated hardware, and the lining flag in U are preserved.
+ for(let k=0;k<idx.length;k+=3){
+  const a=idx[k],b=idx[k+1],c=idx[k+2];
+  if(wrap&&a>=first){
+   if(Math.max(phase(a),phase(b),phase(c))!==circ-1)continue;
+   for(let q=k;q<k+3;q++){
+    const i=idx[q];if(phase(i)!==0)continue;
+    const j=idx[q]=copy(i);uv[2*j]=sleeveU(A.pos[i*3]<0?-1:1,1)
+   }
+   continue
+  }
+  if(rear[k/3])for(let q=k;q<k+3;q++)idx[q]=seam.get(idx[q])??idx[q]
+ }
+ const B={...A,idx,uv:Float32Array.from(uv),map:null,g:null,area:null};
+ for(const [key,size] of [['pos',3],['nrm',3],['jidx',4],['wts',4],['motion516',4]]){
+  const src=A[key];if(!src)continue;
+  const dst=B[key]=new src.constructor(src.length+extra.length*size);
+  dst.set(src);
+  for(let i=0;i<extra.length;i++)for(let j=0;j<size;j++)dst[(count+i)*size+j]=src[extra[i]*size+j]
+ }
+ sewn516.set(A,B);piece.A=B
+}
+
   async function dress(v, av, pri, signal) {
     av=plan17(av);
     await list(signal); signal?.throwIfAborted(); const my = v.run = (v.run || 0) + 1, p = plan(av); if (v.pic) BELOW.forEach(k => delete p.parts[k]); for(const [slot,k] of Object.entries(p.parts))if(/^(?:face\/|hair$|facial$)/.test(slot)&&!k.startsWith("premium/"))delete p.parts[slot];
@@ -2035,7 +2144,7 @@ function wristSeat659(v,x,i,hand,out){
       for(const x of on){
        const d=piers515.get(av?.wear?.[x.slot]);
        if(!d||x.slot!==d.slot)continue;
-       x.A=thread515(x.A,d);x.t=[W1,W1];x.shine=x.slot==='glasses'?.44:.08;
+       x.A=thread515(x.A,d,false,false,x.slot==='top');x.t=[W1,W1];x.shine=x.slot==='glasses'?.44:.08;
        x.e={...x.e,twoSided:x.slot==='hat'||x.e.twoSided};x.pierId=d.id;
        if(d.id>=101&&d.id<=121){
         x.code516=d.id;x.fx516=d.id===109?2.7:d.id===105||d.id===108?1.25:.65;
@@ -2048,7 +2157,9 @@ function wristSeat659(v,x,i,hand,out){
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
       fitMidriff(v,B);anatomy5165.fit(v.cfg);
       for(const item of v.cfg.parts){
+       const original=item.A;
        tailoring7(item,av?.cityPieces17?.[item.slot]);
+       if(item.slot==='top'&&classicInk516.has(original.img))finishPrint516(item,original);
        refitShoe18(item,v.cfg.skin,av?.cityPieces17?.shoes);
        if(item.A?.open18)item.e.twoSided=true
       }

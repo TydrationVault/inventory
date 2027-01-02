@@ -1,7 +1,7 @@
 // Only catalog identifiers and the two fit flags cross into this worker.
 // Both paths run the same last, including the foot panels for open shoes.
 import {lasts115} from '../collection115.js?v=bw-fd3f204967bc';
-import {draft115} from '../last115.js?v=bw-4831ef590c06';
+import {draft115} from '../last115.js?v=bw-169220a3b9df';
 self.onmessage=async({data:{id,sku,female,far}})=>{
  try{
   const product=lasts115.get(sku);
