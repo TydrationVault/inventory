@@ -12,8 +12,8 @@ export const taper146=22;
 export const streetEast146=70;
 export const deckCuts146=[westEdge146,westEdge146+taper146,-210,-180,-152,-124,-88,-66,-38,-5,31,streetEast146,90,114,138,eastEdge146-taper146,eastEdge146];
 export const curbOpen146=x=>x>=-sidewalkEdge&&x<=streetEast146-.5;
-export const flights=[[-60,-50,-1,1.2],[-12,-5.3,-1,1.2],[31,41,-1,1.2],[-105,-98.5,-1,1.2],[87.5,94.5,-1,1.2]];
-export const rails=[[westEdge146,-105],[-98.5,-60],[-50,-12],[-5.3,-5],[5,5.812],[9.488,31],[41,87.5],[94.5,eastEdge146]];
+export const flights=[[-60,-50,-1,1.2],[-12,-5.3,-1,1.2],[31,41,-1,1.2],[-100.94,-97.66,-1,1.2],[87.5,94.5,-1,1.2]];
+export const rails=[[westEdge146,-100.94],[-97.66,-60],[-50,-12],[-5.3,-5],[5,5.812],[9.488,31],[41,87.5],[94.5,eastEdge146]];
 export const boothX45=7.65;
 export const welcomeArc45=Array.from({length:21},(_,i)=>{
  const a=(i-10)*Math.PI/20;

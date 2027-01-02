@@ -109,7 +109,7 @@ function run(kit,left,right,seed){
 }
 
 function stairs(kit){
- const b=kit.build('Promenade • beach landings');
+ const b=kit.build('Promenade • '+flights.length+' beach landings');
  b.caster(false);
  for(const [l,r,a,c] of flights){
   const w=r-l,n=Math.ceil(w/3.75),dz=(c-a)/risers;
