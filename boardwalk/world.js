@@ -529,7 +529,7 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
  const deck=sovereign29(T,scene,root,signal,{available:()=>!tools42?.key&&canRide29(),paused:()=>paused||dead,
   toggle:toggleSovereign,preflight:()=>send518({t:'hover29'})});
  const board=deck.motion;
- function canRide29(){return !techFloor42(m.x,m.z)&&onFoot737()}
+ function canRide29(){return !shores?.playing&&!techFloor42(m.x,m.z)&&onFoot737()}
  function onFoot737(){
   return !dead&&!room&&!arcade&&!current&&!tour&&!job&&!spin&&!tidal?.busy()&&!race?.competing&&
    !water673?.busy()&&!launch674?.busy()&&!mobility682?.busy()&&!tools173?.flying&&!tools173?.scanning&&
@@ -1754,7 +1754,7 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
    player.position.set(m.x,m.y,m.z);player.pivot.position.copy(player.position)
    onMove(snapshot(),true);return true
   }
-  golfBuild143=import('./golf/boardwalk.js').then(({dock})=>dock({scene,cam,renderer,me,m,player,signal,adapter:golf142,enter,place,canOpen,lite:prefs.light}))
+  golfBuild143=import('./golf/boardwalk.js').then(({dock})=>dock({scene,cam,renderer,me,m,player,signal,adapter:golf142,enter,place,canOpen,deadzone:()=>prefs.deadzone/100,lite:prefs.light}))
    .then(value=>{shores=value}).catch(e=>{afterRetry=performance.now()+6500;console.warn('Golf will retry',e.message)}).finally(()=>loadingShores=false)
  }
  function draw124(){
@@ -2477,7 +2477,7 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
   refreshQuality=()=>{if(!dead){size();water?.setLight(prefs.light)}};
   input=controls(canvas,root,signal,prefs,onMenu,zoom,button=>tools42?.reserved(button)||board.active&&button===6||!tidal?.canZoom()&&(nudge25?.holds(button)||
     button===(window.BWPad?.button("zoomout")??7)&&!!(town?.dogs?.canToss()||town?.dogs?.throwing||town?.dogs?.tugging)),
-    ()=>!paused&&(water673?.normal140()||tidal?.canZoom()),()=>town?.tug20?.(),()=>!paused&&!!water673?.normal140());audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
+    ()=>!paused&&(water673?.normal140()||tidal?.canZoom()),()=>town?.tug20?.(),()=>!paused&&!!water673?.normal140(),()=>shores);audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
    // Before the spawn is confirmed the camera can paint, but movement
    // must not run invisibly behind the loading overlay.
    if(waitForEntry138)input.pause(true);
@@ -2780,6 +2780,8 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
     if(Number.isInteger(n)&&n>=1&&n<=9)peerRods.set(id,n);else peerRods.delete(id)
    },
    previewFrames,setSovereignOwned:deck.setOwned,sovereignOwned:()=>deck.owned,toggleSovereign:()=>toggleSovereign(),
+   golfKey:code=>!!shores?.owns(code),
+   golfPad:south=>!!(shores?.grab||south&&shores?.prompt),
    denySovereign,sovereignInput:deck.handle,sovereignActive:()=>board.active,
    town,surf,vaultStation,wardrobePrize658:wardrobePrize658(previewFrames,signal),harborUI18,setRodLevel:n=>{rodTier=Math.max(1,Math.min(9,Math.trunc(Number(n))||1))},
    speak46:i=>speak46(i,()=>prefs),

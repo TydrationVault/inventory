@@ -9,8 +9,8 @@ export async function walkway(d,onProgress,look={}){
  const clerkPos=clerk.group,club=putter(base)
  base.add(clerkPos);clerkPos.position.set(.213,.093,14.87)
  const actor=await newActor(look,signal).catch(e=>{clerk.dispose();throw e})
- const golfer=view(base,actor)
- let held=false
+ const golfer=view(base,actor),crown=V()
+ let held=false,stride=0,airLift=0,settle=0,wasAir=false,pace=0
  function rest(){golfer.show(false);club.visible=false;visible(false)}
  function display(dt){
   rest()
@@ -19,13 +19,18 @@ export async function walkway(d,onProgress,look={}){
   const size=model.height/1.8,Q=model.group.getWorldQuaternion(new T.Quaternion())
   const arm=model.bones.RightHand,air=player.air?.flying
   const side=Math.sign(model.group.worldToLocal(arm.getWorldPosition(V())).x)||-1
-  const pace=Math.min(1,player.speed/4.5),lift=air?.16:0
+  pace+=(Math.min(1,(player.speed||0)/4.5)-pace)*(1-Math.exp(-dt*11))
+  if(wasAir&&!air)settle=.058
+  wasAir=air;settle*=Math.exp(-dt*13)
+  airLift+=((air?.124:0)-airLift)*(1-Math.exp(-dt*12))
+  stride=(stride+dt*(4.6+4.1*pace)*Math.min(1,pace*4))%(2*PI)
+  const lift=airLift-settle+Math.sin(2*stride)*.019*pace
   const point=model.group.worldToLocal(arm.getWorldPosition(V()))
   point.x=side*Math.max(.335,Math.min(.43,Math.abs(point.x)))
   point.y=Math.max(.74,Math.min(.96,point.y-.07))+lift
-  point.z=Math.max(-.19,Math.min(.25,point.z))*.57
+  point.z=Math.max(-.19,Math.min(.25,point.z))*.33+.072*pace*Math.sin(stride)
   const target=model.group.localToWorld(point)
-  const axis=V(-side*.14,.48-.2*pace,1).normalize().applyQuaternion(Q)
+  const axis=V(-side*.155,.43-.19*pace+.065*pace*Math.sin(stride-.56)-.39*airLift,1).normalize().applyQuaternion(Q)
   const direction=V(0,-.89,.26).applyQuaternion(Q)
   grip(model,'Right',target,direction,axis)
   club.visible=true
@@ -40,13 +45,7 @@ export async function walkway(d,onProgress,look={}){
  function visible(v){spray.visible=v}
  function stroke(h,from,a,power,shot,t,dt){
   golfer.show(true);club.visible=false;visible(false)
-  const [eye,target,f]=golfer.frame(h,from,a,power,shot,t,dt)
-  if(cam.aspect<.95&&t<.92){
-   const k=1-Math.max(0,t/.92)
-   eye[1]+=.18*k;target[1]+=.22*k
-   const dx=eye[0]-target[0],dz=eye[2]-target[2]
-   eye[0]+=dx*.21*k;eye[2]+=dz*.21*k
-  }
+  const [eye,target,f]=golfer.frame(h,from,a,power,shot,t,dt,cam.aspect)
   if(shot?.fail){
    const event=shot.events.find(e=>e.type===shot.fail)
    if(event&&t>=event.t&&t-event.t<.75&&['water','lava'].includes(event.type)){
@@ -57,7 +56,7 @@ export async function walkway(d,onProgress,look={}){
     }dots.attributes.position.needsUpdate=true
    }
   }
-  d.render(eye,target,Math.min(78,f+Math.max(0,1-cam.aspect)*37))
+  d.render(eye,target,f,golfer.ball.position.toArray(),t,actor.crown(crown))
  }
 
  rest()
@@ -66,7 +65,7 @@ export async function walkway(d,onProgress,look={}){
    rest();held=true;club.visible=true
    if(player.model?.bones?.RightHand)handover(player.model,clerk,club,u)
   },
-  equip(){held=true},arrive(){held=false;rest()},release(){held=false;rest()},resume(){held=true},
+  equip(){held=true},arrive(){held=false;rest()},release(){held=wasAir=false;stride=airLift=settle=pace=0;rest()},resume(){held=true},
   next(){rest()},win(did){held=false;rest();if(did)player.model?.act?.('cheer',0)},
   tick(t,id,phase,near,dt){
    if(near<23)clerk.update(dt,0,0,null)

@@ -1,63 +1,172 @@
-import {clearance} from './segments.js'
+import {cameraTop} from './terrain143.js'
 import {T,group,mesh,V,PI,cos,sin} from './craft.js'
-import {greens,center,level} from './holes.js'
-import {shoot,lineTo,sample} from './shot.js'
-import {newActor,address,ballAt,swing,golfball} from './golfer.js'
+import {level} from './holes.js'
+import {sample} from './shot.js'
+import {address,ballAt,swing,golfball} from './golfer.js'
 import {r,cap} from './greens.js'
-export function view(root,actor){
- const player=address(root,actor),ball=golfball(root),aim=group(root);
- const trace=new T.BufferGeometry(),points=new T.BufferAttribute(new Float32Array(22*3),3);
- trace.setAttribute('position',points);
- const mark=new T.LineSegments(trace,new T.LineBasicMaterial({color:0xfffae1}));
- mark.frustumCulled=false;aim.add(mark);
- const pin=mesh(aim,new T.TorusGeometry(.066,.004,6,32),new T.MeshBasicMaterial({color:0xffeb95,side:T.DoubleSide}));pin.rotation.x=-PI/2;
- function frame(h,from,angle,power,shot,t,dt=.016){
-  let course=h.a+angle;
-  player.place(h,from,angle);player.pose(swing(t,power));
-  let p=t<=0||!shot?[0,from[0],h.floor(...from)+r,from[1]]:sample(shot.frames,t);
-  ballAt(ball,h,p);aim.visible=t<-.01;
-  for(let j=0;j<22;j++){
-   let u=.037+j*.071,x=from[0]+cos(angle)*u,z=from[1]+sin(angle)*u;
-   points.setXYZ(j,...h.pos(x,z,h.floor(x,z)+.015))
-  }
-  points.needsUpdate=true;
-  pin.position.set(...h.pos(...h.end,h.floor(...h.end)+.022));
-  const origin=V(...h.pos(...from,h.floor(...from)+.009));
-  let dir=V(cos(course),0,sin(course)),lat=V(-sin(course),0,cos(course));
-  let eye=origin.clone().addScaledVector(dir,-2.34).addScaledVector(lat,.79).add(V(0,.781,0)),
-      target=origin.clone().addScaledVector(dir,.92).addScaledVector(lat,-.14).add(V(0,.21,0));
-  const blend=T.MathUtils.smootherstep(t,.05,.82);
-  if(shot&&blend>0){
-   let a=sample(shot.frames,Math.max(0,t-.14)),b=sample(shot.frames,Math.min(shot.duration,t+.125)),dx=b[1]-a[1],dz=b[3]-a[3];
-   if(Math.hypot(dx,dz)>.002)lastDir=h.a+Math.atan2(dz,dx);
-   let turned=dir.angleTo(facing);
-   facing.lerp(V(cos(lastDir),0,sin(lastDir)),1-Math.exp(-dt*9)).normalize();
-   let pos=ball.position.clone(),behind=pos.clone().addScaledVector(facing,-1.4).add(V(0,.58,0));
-   const head=V(...h.pos(...h.end,h.floor(...h.end)+.01));
-   if(shot.holed&&shot.duration-t<.48)pos.lerp(head,1-cap((shot.duration-t)/.48));
-   eye.lerp(behind,blend);target.lerp(pos.addScaledVector(facing,.27).add(V(0,.051,0)),blend)
-  }else {facing.copy(dir);lastDir=course}
-  player.base.visible=t<.85||ball.position.distanceTo(origin)>2;
-  const k=h.inv(eye.x,eye.z);eye.y=Math.max(h.enclose(...k)?level+h.floor(...k)+.21:.26,eye.y);
-  // Test the full view segment against the elevated attraction and the terrain.
-  for(let j=1;j<=12;j++){
-   const f=j/12,pt=target.clone().lerp(eye,f),[x,z]=h.inv(pt.x,pt.z);
-   let high=h.enclose(x,z)?level+h.floor(x,z):level;
-   for(let [u,v,r] of h.posts||[])if(Math.hypot(x-u,z-v)<r+.18)high+=1.45;
-   if(pt.y<high+.06)eye.y+=(high+.06-pt.y)/f
-  }
-  const obstacles=root.getObjectByName(h.name)?.getObjectByName('Attraction');
-  if(obstacles&&obstacles.children.length){
-   const near=clearance(root,obstacles,target,eye)
-   if(near<eye.distanceTo(target)-.00001){
-    const len=Math.max(.175,near-.09)
-    eye.sub(target).setLength(len).add(target)
-    eye.y=Math.max(eye.y,target.y+.12,level+.16)
+
+// Project a narrow dashed stripe onto the green. A mesh keeps it readable
+// where WebGL implements line width as one physical pixel.
+function guideline(aim){
+ const n=28,geo=new T.BufferGeometry(),points=new T.BufferAttribute(new Float32Array(n*12),3),indices=[]
+ for(let i=0;i<4*n;i+=4)indices.push(i,i+1,i+2,i+2,i+1,i+3)
+ geo.setIndex(indices);geo.setAttribute('position',points)
+ const mark=mesh(aim,geo,new T.MeshBasicMaterial({color:0xfff4cc,side:T.DoubleSide}))
+ mark.frustumCulled=mark.castShadow=mark.receiveShadow=false
+ let old=''
+ return (h,from,a)=>{
+  const id=h.id+'/'+from[0]+'/'+from[1]+'/'+a
+  if(old===id)return
+  old=id
+  const dx=cos(a),dz=sin(a)
+  let count=0,limit=Infinity
+  if(h.loop){
+   // Do not project through the timber or under the rising channel.
+   const gate=(h.loop.x-from[0])/dx
+   if(gate>=0)limit=gate
+   for(let i=h.railCount;i<h.bounds.length;i++){
+    const b=h.bounds[i],det=dx*b.dz-dz*b.dx
+    if(Math.abs(det)<1e-9)continue
+    const x=b.ax-from[0],z=b.az-from[1]
+    const run=(x*b.dz-z*b.dx)/det,side=(x*dz-z*dx)/det
+    if(run>=0&&side>=0&&side<=1)limit=Math.min(limit,run-r)
    }
   }
-  return [eye.toArray(),target.toArray(),58-blend*14]
+  for(let j=0;j<n;j++){
+   const u=.062+j*.119,end=u+.075
+   const x=from[0]+dx*end,z=from[1]+dz*end
+   if(end>limit||!h.enclose(x,z)||Math.hypot(x-h.end[0],z-h.end[1])<.087)break
+   for(let i=0;i<4;i++){
+    const t=i<2?u:end,l=i%2?.012:-.012
+    const px=from[0]+dx*t-l*dz,pz=from[1]+dz*t+l*dx
+    points.setXYZ(4*j+i,...h.pos(px,pz,h.floor(px,pz)+.017))
+   }
+   count+=6
+  }
+  geo.setDrawRange(0,count);points.needsUpdate=true
  }
-
- let lastDir=0,facing=V(1,0,0);
- return {frame,player,ball,aim,show(yes){player.base.visible=ball.visible=aim.visible=yes}}
+}
+// Open a small, feathered sightline only through scenery actually between
+// the lens and the ball. Allows a stable view through loops, bridges and
+// covered passages without teleporting the camera to the inside of a prop.
+function sightline(root){
+ const focus={value:V()},radius={value:0},seen=new Set()
+ root.traverse(obj=>{
+  const m=obj.material
+  if(!m||m.userData.paving144||seen.has(m)||!(m.isMeshBasicMaterial||m.isMeshStandardMaterial))return
+  seen.add(m)
+  const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
+  m.customProgramCacheKey=()=>key+'-putt-window144'
+  m.onBeforeCompile=function(shader,renderer){
+   compile.call(this,shader,renderer)
+   shader.uniforms.pin144=focus;shader.uniforms.view144=radius
+   const pre='uniform vec3 pin144; uniform float view144; varying vec3 ray144; varying vec3 to144;\n'
+   shader.vertexShader=pre+shader.vertexShader.replace('#include <project_vertex>',`
+    #include <project_vertex>
+    ray144=mvPosition.xyz;
+    to144=(viewMatrix*vec4(pin144,1.)).xyz;`)
+   shader.fragmentShader=pre+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+    #include <clipping_planes_fragment>
+    if(view144>0.0){
+     float d2=max(.001,dot(to144,to144));
+     float u=dot(ray144,to144)/d2;
+     if(u>0.0 && u<1.0-.013*inversesqrt(d2) && dot(ray144-to144,viewMatrix[1].xyz)>0.0){
+      float aperture=view144*min(1.0,.13+u);
+      vec3 offset=ray144-u*to144;
+      float width2=dot(offset,offset);
+      if(width2<aperture*aperture){
+       float edge=smoothstep(.50,1.,width2/(aperture*aperture));
+       float pattern=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+       if(edge<=pattern)discard;
+      }
+     }
+    }`)
+  }
+  m.needsUpdate=true
+ })
+ return {focus:focus.value,radius}
+}
+export function view(root,actor){
+ const aperture=sightline(root)
+ const player=address(root,actor),ball=golfball(root),aim=group(root),guide=guideline(aim)
+ const pin=mesh(aim,new T.TorusGeometry(.066,.004,6,32),new T.MeshBasicMaterial({color:0xffeb95,side:T.DoubleSide}))
+ pin.rotation.x=-PI/2
+ let bearing=0,rise=0,lastHole=null,prevT=-1,previousShot
+ const probe=V()
+ function frame(h,from,angle,power,shot,t,dt=.016,aspect=1.6){
+  const course=h.a+angle,portrait=cap((.94-aspect)/.46)
+  player.place(h,from,angle,swing(t,power))
+  const p=t<=0||!shot?[0,from[0],h.floor(...from)+r,from[1]]:sample(shot.frames,t)
+  ballAt(ball,h,p);aim.visible=t<-.01
+  if(aim.visible)guide(h,from,angle)
+  pin.position.set(...h.pos(...h.end,h.floor(...h.end)+.022))
+  const blend=shot?T.MathUtils.smootherstep(t,0,.57):0
+  if(h!==lastHole||t<prevT||previousShot!==shot&&t>0){rise=0;bearing=course}
+  lastHole=h;prevT=t;previousShot=shot
+  // A rolling ball reverses its horizontal velocity twice during a
+  // vertical loop. Avoid steering the camera through two hairpin turns.
+  let gateView=0,trip=null
+  if(h.loop&&shot&&t>0)for(const run of shot.passages||[]){
+   const enter=T.MathUtils.smootherstep(t,Math.max(0,run.begin-.65),Math.max(.51,run.begin+.075))
+   const leave=1-T.MathUtils.smootherstep(t,run.end-.065,run.end+.67)
+   if(enter*leave>gateView){gateView=enter*leave;trip=run}
+  }
+  if(!blend)bearing=course
+  else if(trip&&t>=trip.begin-.06&&t<=trip.end){
+   bearing=h.a+((trip.clear?trip.side>0:trip.side<0)&&gateView>.99?PI:(trip.side>0?PI:0))
+  }
+  else{
+   const a=sample(shot.frames,t-.12),b=sample(shot.frames,t+.115),dx=b[1]-a[1],dz=b[3]-a[3]
+   if(Math.hypot(dx,dz)>.007&&!(h.loop&&shot.holed&&t>shot.duration-1.01)){
+    const change=h.a+Math.atan2(dz,dx)-bearing
+    const d=Math.atan2(sin(change),cos(change))
+    // Steer on the shortest arc even for a near-180 degree bank.
+    bearing+=cap(d*(1-Math.exp(-dt*8)),-dt*4.2,dt*4.2)
+   }
+  }
+  const dir=V(cos(bearing),0,sin(bearing))
+  const anchor=ball.position.clone()
+  const floor=level+(h.enclose(p[1],p[3])?h.floor(p[1],p[3]):0)
+  anchor.y=Math.max(floor+.048,anchor.y)
+  const back=(3.25+.38*portrait)*(1-blend)+2.05*blend
+  const up=(1.79+.16*portrait)*(1-blend)+2.22*blend
+  const ahead=(1.18-.22*portrait)*(1-blend)+.21*blend
+  const eye=V(),target=anchor.clone().addScaledVector(dir,ahead)
+  target.y+=.09*(1-blend)
+  player.base.visible=t<.63||ball.position.distanceTo(player.base.position)>3.6
+  // Keep a fixed horizontal trailing distance. Look slightly ahead along
+  // the recorded shot to ease up before reaching a canopy, then settle.
+  eye.copy(anchor).addScaledVector(dir,-back)
+  eye.y=anchor.y+up
+  if(trip){
+   const k=gateView,g=h.loop
+   const sideView=V(...h.pos(g.x+trip.side*.69,-2.46-1.13*portrait,1.58))
+   const delta=p[1]-g.x,pan=delta-cap(delta,-.46,.46)
+   // Follow the exit runway as soon as the ball leaves the circle, so
+   // even a full-power shot cannot outrun the narrow portrait frame.
+   const look=V(...h.pos(g.x+pan,0,.565))
+   sideView.addScaledVector(V(cos(h.a),0,sin(h.a)),pan)
+   eye.lerp(sideView,k);target.lerp(look,k)
+  }
+  const top=pt=>{
+   probe.copy(pt).applyMatrix4(root.matrixWorld)
+   return cameraTop(probe.x,probe.z)
+  }
+  const lift=Math.max(0,top(eye)-eye.y)
+  let anticipate=lift
+  if(shot&&t>=0){
+   for(const sec of [.09,.18,.27]){
+    const q=sample(shot.frames,t+sec)
+    const pos=V(...h.pos(q[1],q[3],q[2])).addScaledVector(dir,-back)
+    anticipate=Math.max(anticipate,(top(pos)-eye.y)*(1-sec*1.25)*(1-gateView))
+   }
+  }
+  rise=Math.max(lift,rise+(anticipate-rise)*(1-Math.exp(-dt*(rise>anticipate?3.9:15))))
+  eye.y+=rise
+  aperture.focus.copy(ball.position).applyMatrix4(root.matrixWorld)
+  // Keep the cup intact during the drop.
+  aperture.radius.value=p[2]<floor-level+.006?0:(.215+.095*blend)*(1-.82*gateView)
+  return [eye.toArray(),target.toArray(),52+12*portrait-blend*(7+5*portrait)+12*portrait*(1-blend)*cap((650-innerHeight)/80)]
+ }
+ return {frame,player,ball,aim,show(yes){if(!yes)aperture.radius.value=0;player.base.visible=ball.visible=aim.visible=yes}}
 }

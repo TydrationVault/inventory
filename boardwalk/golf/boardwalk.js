@@ -1,5 +1,6 @@
+import {framing} from './framing.js'
 import {readGarden} from './grounds.js'
-import {loadSurvey,trim143} from './terrain143.js'
+import {loadSurvey} from './terrain143.js'
 import {createPark} from './park.js'
 import {preloadTiles,V,T} from './craft.js'
 import {walkway} from './walk.js'
@@ -7,17 +8,18 @@ import {install} from './game.js'
 import {makeAudio} from './audio.js'
 import {center,location,desk,greens} from './holes.js'
 
-export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,place,canOpen,lite}){
+export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,place,canOpen,deadzone,lite}){
  const html=document.createElement('div'),style=document.createElement('link')
- style.rel='stylesheet';style.href=new URL('./course143.css',import.meta.url).href
+ style.rel='stylesheet';style.href=new URL('./course144.css',import.meta.url).href
  html.id='ss-stage';html.style.cssText='z-index:2147483634;color:#fff;font:15px/1.4 system-ui,sans-serif;--hud-scale:1'
  let round,base,disposed=false,prior=null,inGame=false,menu=false,dt0=0,park,timer,dt=0,lastScale
+ const fit=framing(cam,html)
  const local=()=>[center[1]-m.z,m.x-center[0]]
  const distance=()=>Math.hypot(m.x-center[0],m.z-center[1])
  const nearDesk=()=>Math.hypot(m.x-desk[0],m.z-desk[2])
  function normal(){
   if(!prior)return
-  player.pivot.visible=true;cam.fov=prior.fov;cam.near=prior.near;cam.zoom=prior.zoom
+  fit.reset();player.pivot.visible=true;cam.fov=prior.fov;cam.near=prior.near;cam.zoom=prior.zoom
   cam.updateProjectionMatrix();prior=null;html.classList.remove('ss-putting')
  }
  function restore(){
@@ -25,7 +27,7 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
  }
  function clean(){
   if(disposed)return
-  disposed=true;clearTimeout(timer);restore();round?.dispose();base?.dispose();park?.dispose();style.remove();html.remove()
+  disposed=true;clearTimeout(timer);restore();fit.dispose();round?.dispose();base?.dispose();park?.dispose();style.remove();html.remove()
  }
  signal.addEventListener('abort',clean,{once:true})
  try{
@@ -59,7 +61,7 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
    }
   })
   const eye=V(),aim=V(),screen=V()
-  base=await walkway({cam,renderer,park,scene,signal,player,render(eyes,target,fov){
+  base=await walkway({cam,renderer,park,scene,signal,player,render(eyes,target,fov,ball,t,crown){
    if(!inGame)return
    if(!prior){
     prior={near:cam.near,fov:cam.fov,zoom:cam.zoom}
@@ -67,9 +69,7 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
    }
    player.pivot.visible=false;player.spot.visible=false
    cam.fov=fov;cam.near=.025;cam.zoom=1;eye.set(...location(eyes));aim.set(...location(target))
-   const clear=trim143(aim,eye,.028)
-   if(clear<1)eye.lerp(aim,1-Math.max(.085,clear-.023))
-   cam.position.copy(eye);cam.lookAt(aim);cam.updateProjectionMatrix()
+   cam.position.copy(eye);cam.lookAt(aim);cam.updateProjectionMatrix();fit.frame(location(ball),t,crown)
   }},()=>{},me.avatar)
   if(signal.aborted){base.dispose();return}
   document.head.append(style);document.body.append(html)
@@ -107,7 +107,8 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
    },
    tick(t,id,phase){ember.value=.96+.15*Math.sin(t*4);base.tick(t,id,phase,inGame?0:distance(),dt)}
   }
-  round=install({host:html,stage:staged,transport:async q=>{
+  round=install({host:html,stage:staged,deadzone,
+   available:()=>!disposed&&!adapter.protected?.(),transport:async q=>{
    const s=await adapter.request(q)
    if(!inGame&&s.match&&['join','poll'].includes(q.action)&&!await enter())throw Error('Finish your activity to resume golf')
    return s
@@ -119,7 +120,7 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
    if(!disposed)timer=setTimeout(poll,round.data.match?245:round.data.invite||near?450:850)
   }
   poll()
-  return {get grab(){return menu&&!round.data.invite},get playing(){return inGame},frame(){
+  return {get grab(){return menu&&!round.data.invite},get prompt(){return round.prompt},owns:round.owns,get playing(){return inGame},frame(){
    const now=performance.now(),scale=adapter.scale?.()||1
    if(scale!==lastScale){lastScale=scale;html.style.setProperty('--hud-scale',String(scale))}
    dt=Math.min(.15,(now-dt0)/1000);round.draw(dt);dt0=now

@@ -1,4 +1,5 @@
-import {group,badge,mesh,mat,surface,contour,beam,sweep,panel,PI,tau,sin,cos,V,T,rng,bake,cedar,tan,brass,iron,walnut,cream,teal,bulb,ink} from './craft.js';
+import {plaque} from './plaques.js'
+import {canvas,group,badge,mesh,mat,surface,contour,beam,sweep,panel,PI,tau,sin,cos,V,T,rng,bake,cedar,tan,brass,iron,walnut,cream,teal,bulb,ink} from './craft.js';
 import {level,cup,cap,greens} from './greens.js';
 const stone=['#735d51','#645448','#806e61','#928174','#635d57'];
 export function rock(p,x,y,z,r,i=0,k=1){
@@ -83,7 +84,10 @@ export function green(p,h,materials,fx){
  const {line,width,run,floor,edge,toe,heel}=h,[cx,cz]=h.end;
  const turf=materials.turf;
  // Split the top around the actual exposed circular throat of the cup.
- const xs=[-toe];for(let k=1;k<73;k++)xs.push(-toe+(run+toe-cup)*k/72);
+ const xs=[]
+ for(let k=0;k<9;k++)xs.push(-h.apron+h.apron*k/9)
+ for(let k=0;k<44;k++)xs.push(run*k/44)
+ xs.push(run-cup)
  for(let k=1;k<=24;k++)xs.push(run-cup*cos(PI*k/24));
  for(let k=1;k<=14;k++)xs.push(run+cup+(heel-cup)*k/14);
  for(const side of [-1,1]){
@@ -96,26 +100,34 @@ export function green(p,h,materials,fx){
  const y=floor(cx,cz);
  contour(p,'#161812',cx,y,cz,[[-.093,0],[-.093,cup],[.009,cup]],36);
  contour(p,'#f6ead4',cx,y,cz,[[0,cup-.001],[.0095,cup],[.01,cup+.008]],36);
- // Narrow smooth, rolled bank. No visible bricks around turf.
- surface(p,h.rail==='wood'?walnut:h.rail==='metal'?brass:'#b39a71',h.ring.length,4,(a,b,i,j)=>{
-  let [x,z]=h.ring[i%h.ring.length],d=[0,0,.015,.056,.069][j],s=Math.max(0,Math.min(run,x)),q=z-line(s),m=Math.hypot(x-s,q);
-  return [x+(x-s)/m*d,floor(x,z)+[0,.083,.102,.098,-.012][j],z+q/m*d]
- });
- for(const [x,z,X,Z,k,H] of h.walls||[]){
-  let q=group(p,(x+X)/2,(H||.15)/2,(z+Z)/2,-Math.atan2(Z-z,X-x));
-  panel(q,k==='metal'?brass:k==='brick'?'#bc8861':cedar,0,0,0,Math.hypot(X-x,Z-z),H||.15,.085)
+ edging(p,h)
+ for(const [x,z,X,Z,k,H] of h.shell?[]:h.walls||[]){
+  const d=Math.hypot(X-x,Z-z),a=(Z-z)/d,b=(x-X)/d
+  for(const [material,profile] of [[k==='metal'?brass:k==='brick'?'#bd7956':materials.wood,[[0,-.025],[0,.91],[.003,.98],[.011,1],[.062,1],[.071,.97],[.074,.88],[.074,-.025]]],['#643c2c',[[.009,1.003],[.014,1.003]]]]){
+   surface(p,material,16,profile.length-1,(u,v,i,j)=>{
+    let [w,t]=profile[j],xx=x+u*(X-x)+a*(w-.037),zz=z+u*(Z-z)+b*(w-.037)
+    return [xx,h.floor(xx,zz)+t*(H||.15),zz,u*d,v*.21]
+   })
+  }
  }
  // Put the front on the line of approach from the preceding cup.
  const prior=greens[h.id-2],approach=prior?prior.pos(...prior.end):[0,0,17.25];
  const [u,,v]=h.pos(...h.sign),dir=Math.atan2(approach[0]-u,approach[2]-v)+h.a;
- const sign=group(p,h.sign[0],0,h.sign[1],dir);
- beam(sign,walnut,[0,0,0],[0,1.08,0],.073,.064,8);panel(sign,cedar,0,.92,0,.74,.82,.12,.055);
- for(const yaw of [0,PI]){
-  const face=group(sign,0,0,0,yaw);
-  panel(face,brass,0,.92,.068,.705,.787,.021);
-  const number=badge(face,0,.92,.088,.6615,.7035,String(h.id));
-  badge(face,0,.608,.096,.51,.117,'PAR '+h.par)
- }
+ // The sign has two faces. Split the angle between the approach and the
+ // open end so neither the arriving walker nor the player sees a thin edge.
+ const front=Math.atan2(-2.72-h.sign[0],h.start[1]-h.sign[1])
+ const turn=Math.atan2(sin(2*(front-dir)),cos(2*(front-dir)))/2
+ const sign=group(p,h.sign[0],0,h.sign[1],dir+(Math.abs(turn)>.91?turn*.5:0));
+ // Side-mounted, two-sided course chart. Keep the approach free of posts.
+ const post=group(sign)
+ surface(post,materials.wood,16,6,(u,v,i,j)=>{
+  const r=[.082,.083,.077,.073,.072,.067,.054][j],a=u*tau
+  return [r*cos(a),[-.09,.018,.115,.165,.57,.683,.699][j],r*sin(a),u,v]
+ })
+ contour(sign,'#463f34:metal',0,0,0,[[-.023,.085],[.111,.085],[.12,.081],[.124,.074]],16)
+ const chart=plaque(sign,h)
+ chart.position.y=1.045
+
 }
 export function clubhouse(p,wood){
  let g=group(p,0,0,14);
@@ -146,4 +158,53 @@ export function clubhouse(p,wood){
  beam(g,brass,[0,3.6,-2.21],[0,3.6,2.22],.061);
  for(let j=-7;j<=7;j++)contour(g,bulb,j*.314,2.158,2.19,[[0,0],[.026,.036],[.079,.03],[.1,0]],8);
  for(let j=-4;j<5;j++)panel(g,wood,0,1.1+.26*j,-1.338,4.74,.052,.25)
+}
+
+// One batch follows the exact open collision polyline. Consecutive stones
+// share the same mitre, with a recessed joint and a weathered rolled edge.
+let paver
+function cutStone(){
+ if(paver)return paver
+ const rand=rng(714)
+ const map=canvas(512,512,(ctx,w,h)=>{
+  const im=ctx.createImageData(w,h)
+  for(let i=0;i<w*h;i++){
+   const x=i%w,y=i/w|0
+   const v=(rand()-.5)*35+6*sin(y*.071+x*.137)+3*cos(.11*y)+5*sin(.042*x+.01*y)+3*sin(x*.36+sin(y*.123))
+   im.data.set([164+v,127+v,108+v,255],i*4)
+  }
+  ctx.putImageData(im,0,0)
+ })
+ return paver=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.89})
+}
+function edging(p,h){
+ const rand=rng(h.id*719),points=h.ring
+ const normals=points.map(([x,z],i)=>{
+  const a=points[Math.max(i-1,0)],b=points[Math.min(i+1,points.length-1)]
+  const nx=b[1]-a[1],nz=a[0]-b[0],d=Math.hypot(nx,nz)
+  return [nx/d,nz/d]
+ })
+ // Include the inside face, rolled shoulders, outside and foot in each cut.
+ const cut=[[0,-.04],[0,.084],[.003,.094],[.012,.10],[.116,.10],[.125,.094],[.128,.084],[.128,-.04]]
+ for(let i=1;i<points.length;){
+  const j=Math.min(i+(i<=44||i>=69?1:0),points.length-1)
+  const slice=[]
+  for(let k=i-1;k<=j;k++){
+   slice.push([k,0,k===i-1||k===j?.008:0])
+   if(k===i-1)slice.push([k,.046,0])
+   if(k===j-1)slice.push([k,.954,0])
+  }
+  slice.sort((a,b)=>a[0]+a[1]-b[0]-b[1])
+  const offset=rand()*.69,tint=rand()*.72
+  const at=(step,l)=>{
+   const [n,t,dip]=step,a=points[n],b=points[n+1]||a,m=normals[n],n2=normals[n+1]||m
+   const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,[w,y]=cut[l]
+   return [x+(m[0]+(n2[0]-m[0])*t)*w,h.floor(x,z)+y-dip,z+(m[1]+(n2[1]-m[1])*t)*w,offset+.285*(n+t-i+1)/(j-i+1),tint+l*.035]
+  }
+  surface(p,cutStone(),slice.length-1,cut.length-1,(u,v,a,b)=>at(slice[a],b))
+  for(const end of [i===1?slice[0]:null,j===points.length-1?slice.at(-1):null])if(end){
+   surface(p,cutStone(),3,1,(u,v,k,l)=>at(end,l?7-k:k))
+  }
+  i=j+1
+ }
 }

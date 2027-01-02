@@ -7,12 +7,12 @@ export function teePlates(root){
   const img=g.createImageData(w,h)
   for(let i=0;i<w*h;i++){
    const v=random()**4*25+random()*7
-   img.data.set([25+v,40+v,42+v,255],4*i)
+   img.data.set([28+v,101+v,56+v,255],4*i)
   }
   g.putImageData(img,0,0)
-  g.strokeStyle='#0c1a1c';g.lineWidth=4;g.strokeRect(9,9,w-18,h-18)
-  g.strokeStyle='#657670';g.lineWidth=2;g.strokeRect(14,14,w-28,h-28)
-  g.fillStyle='#f9d68e';g.fillRect(188,38,8,106);g.fillRect(188,368,8,106)
+  g.strokeStyle='#17482e';g.lineWidth=4;g.strokeRect(9,9,w-18,h-18)
+  g.strokeStyle='#619263';g.lineWidth=2;g.strokeRect(14,14,w-28,h-28)
+  g.fillStyle='#adca97';g.fillRect(188,38,8,106);g.fillRect(188,368,8,106)
   for(let y of [171,256,341]){
    const r=y===256?15:8
    g.beginPath();g.arc(192,y,r,0,Math.PI*2);g.fillStyle='#081314';g.fill()

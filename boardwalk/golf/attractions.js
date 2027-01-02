@@ -1,3 +1,6 @@
+import {boulder} from './river.js'
+import {detail,finishings} from './coast.js'
+import {lagoon} from './lagoon.js'
 import {T,V,group,badge,mesh,mat,surface,contour,beam,sweep,panel,PI,tau,sin,cos,rng,bake,cedar,tan,brass,iron,walnut,cream,teal,bulb,ink} from './craft.js';
 import {rock,shrub,pond,lantern} from './garden.js';
 function portal(p,x,y,z,w,h,d,c,span=.25){
@@ -27,7 +30,13 @@ function mill(p,h,fx){
   if(wind){
    for(let s of [-1,1])beam(b,cedar,[0,-.41,s*.066],[0,-R,s*.147],.018);
    for(let i=0;i<11;i++)panel(b,cream,0,-(.42+i*.097),0,.05,.079,.132+.016*i)
-  }else panel(b,cedar,0,-R+.103,0,.256,.18,.254)
+   for(let j=-1;j<=1;j++)beam(b,walnut,[-.034,-.389,j*.056],[-.034,-R,j*.122],.007)
+   for(let j=0;j<11;j++)beam(b,walnut,[-.028,-.427-j*.098,-.075-j*.008],[-.028,-.427-j*.098,.075+j*.008],.009)
+  }else{
+   for(const d of [-1,1])beam(b,walnut,[d*.116,-.083,0],[d*.116,-R+.083,0],.036,.047)
+   panel(b,cedar,0,-R+.103,0,.256,.18,.254)
+   for(const d of [-1,1])beam(b,brass,[d*.09,-R+.104,-.129],[d*.09,-R+.104,.129],.016)
+  }
  }
  for(let s of [-1,1]){
   if(!wind)for(let j of [0,.166]){
@@ -38,13 +47,11 @@ function mill(p,h,fx){
  beam(rim,brass,[-.16,0,0],[.29,0,0],.137,.135,14);
  fx.push(t=>rim.rotation.x=-t*rate);
  if(wind){
-  let house=group(p,3.74,0,.04);
-  for(let z of [-.7,.7])contour(house,'#efc697',0,0,z,[[0,.225],[1.25,.19]],8);
-  contour(house,'#ead0a4',0,0,0,[[.98,.78],[1.24,.76],[2.38,.55],[2.44,0]],18);
-  portal(house,0,0,0,.48,1,.45,walnut,.15);
-  for(let y of [1,1.27,2.22])contour(house,walnut,0,y,0,[[0,.83-.09*(y-1)],[.08,.83-.09*(y-1)]]);
-  contour(house,'#a24129',0,2.26,0,[[0,0],[0,.85],[.2,.67],[.74,.06],[.78,0]],18);
-  beam(house,walnut,[-1.02,H,0],[0,H,0],.078)
+  beam(p,walnut,[x-.091,H,0],[3.72,H,0],.084)
+  for(let k=0;k<8;k++){
+   const a=tau*k/8
+   beam(rim,brass,[-.177,.085*cos(a),.085*sin(a)],[-.211,.085*cos(a),.085*sin(a)],.014)
+  }
  }else{
   beachRock(p,3,1.24,.835,fx);for(let d of [-1,1])beam(p,walnut,[x+d*.34,0,1.06],[x+d*.34,1.16,.52],.105);
  }
@@ -52,49 +59,28 @@ function mill(p,h,fx){
 export function obstacles(p,h,fx,wood){
  const id=h.id,rand=rng(id+77);
  if(h.rotor)mill(p,h,fx);
- if(id===1){shrub(p,3.65,0,-1.7,1.57,true);rock(p,3,0,-1.77,.64,2);shrub(p,2.47,0,-1.54,1.2)}
- if(id===2){
-  const k=group(p,h.loop,.7,0);
-  for(let j of [-1,0,1]){
-   const l=surface(k,j?'#395d28':'#659e33',56,5,(u,v)=>{
-    let r=.704+(j?v*.091-.045:-.012*sin(v*PI)),t=tau*u;
-    return [r*sin(t),-r*cos(t),j?j*.398:(v-.5)*.81]
-   })
-  }for(let z of [-.466,.466])beam(k,iron,[-.54,-.67,z],[.42,-.68,z],.056)
- }
- if(id===3){
-  let m=group(p,3.8,.012,.015);
-  let a=portal(m,0,0,0,.54,1.1,.428,'#476a7b',.34);
-  surface(a,'#698496',26,12,(u,v)=>{
-   const t=u*PI,q=v*PI/2;
-   return [-.43+1.54*v,sin(t)*(1.4+.4*sin(PI*v)-.62*v),cos(t)*(.88-.17*v)]
-  });
-  fin(a,.34,1.31,0,.89,0);
-  portal(a,-.454,.01,0,.501,1.06,.037,'#bb4b42',.085);
-  portal(a,-.487,.014,0,.58,1.15,.034,'#f9eed2',.12);
-  for(let i=0;i<13;i++){
-   let t=(i+.5)*PI/13;
-   let tooth=contour(a,'#ffffe0',-.474,1.109*sin(t),.53*cos(t),[[0,.081],[.218,0]],7);tooth.rotation.x=1.5*PI-t
-  }
-  for(let s of [-1,1]){
-   let eye=contour(a,ink,-.36,1.043,.56*s,[[0,.01],[.04,.093],[.1,.085],[.132,0]],12);eye.rotation.z=1.04;
-   beam(a,bulb,[-.461,1.136,.559*s],[-.48,1.15,.559*s],.024)
-  }
- }
- if(id===4)for(let j=0;j<2;j++){shrub(p,1.36+j*2.7,0,(j?1:-1)*-1.51,1.27,true)}
+ detail(p,h,wood);finishings(p,h,wood,fx)
+ if(id===2)lagoon(p,h,wood)
  if(id===6)for(const [x,z,r] of h.posts){
   let H=1+rand()*.74;
-  contour(p,cedar,x,0,z,[[0,r],[H-.03,r],[H,r*.98],[H,0]],14);for(let i=0;i<4;i++)contour(p,cream,x,H-.21+i*.04,z,[[0,r+.007],[.02,r+.021],[.045,r+.007]],14)
+  const turn=(t,a)=>{const R=r*(1+.018*cos(11*a+z)+.026*sin(5*a-t*.8)+.023*sin(t*5+x))
+   return [x+R*cos(a),t*H,z+R*sin(a),a/PI,t*1.23]}
+  surface(p,wood,8,26,(u,v)=>turn(u,v*tau))
+  surface(p,'#936443',1,26,(u,v)=>[x+u*r*cos(v*tau),H,z+u*r*sin(v*tau)])
+  for(let i=1;i<6;i++)sweep(p,'#75452a',Array.from({length:21},(_,j)=>[x+r*.148*i*sin(j*PI/10),H+.001,z+r*.145*i*cos(j*PI/10)]),.002,21,4)
+  for(let base of [H-.146,.123])contour(p,'#695441:metal',x,base,z,[[0,r],[.014,r+.013],[.085,r+.013],[.095,r]],26)
+  for(let i=0;i<7;i++){
+   const a=i*tau/7
+   beam(p,brass,[x+r*cos(a),H-.105,z+r*sin(a)],[x+(r+.027)*cos(a),H-.105,z+(r+.027)*sin(a)],.016)
+  }
  }
  if(id===7){
   beachRock(p,3,.36,1.14,fx);
-  contour(p,'#465e75',3,0,.36,[[0,.52],[.51,.377],[.75,.243],[.97,.26],[1.1,.025]],19,.68);
-  for(let j of [-1,1])fin(p,3,.75,.39,1.09,j*.97)
  }
  if(id===8){
   let k=portal(p,3.96,.035,-.34,.62,1.33,1.15,'#423632',.317);
   for(let j=0;j<3;j++)for(let i=0;i<8;i++){
-   const t=i*PI/7;rock(k,(j-1)*.85,1.42*sin(t)+.15,.931*cos(t),.46+.122*rand(),i+j)
+   const t=i*PI/7;boulder(k,(j-1)*.85,1.42*sin(t)+.15,.931*cos(t),.48+.122*rand(),i+j,1.06)
   }
   for(let j of [-1,1]){
    lantern(k,j*.84,.559,.52)
@@ -138,19 +124,37 @@ export function obstacles(p,h,fx,wood){
  }
  if(id===13){
   let k=group(p,3,0,.52);
-  contour(k,'#543a34',0,0,0,[[-.025,1.14],[.44,.892],[1.06,.582],[1.44,.373],[1.52,.29],[1.35,.222]],22,.89,.116);
-  contour(k,'#ff9932:lit',0,1.423,0,[[0,.266],[.054,.211],[.08,0]],16);
-  for(let i=0;i<8;i++){
-   let a=i*tau/8,pts=Array.from({length:7},(_,j)=>[(.34+j*.14)*cos(a+.1*sin(4*j)),1.51-.249*j,(.34+j*.14)*sin(a+.12*sin(j*3))]);
-   sweep(k,'#f84209:lit',pts,.068,13);
-   const stream=group(k)
-   const drop=contour(stream,bulb,0,0,0,[[-.04,0],[0,.035],[.06,0]],8)
-   drop.userData.skip=true
-   fx.push(t=>{let s=(.267*t+i*.191)%1,q=Math.floor(s*6),u=6*s-q
-    stream.position.fromArray(pts[q]).lerp(V(...pts[q+1]),u);stream.position.y+=.082})
-   sweep(k,'#ffb229:lit',pts.map(([x,y,z])=>[x,y+.04,z]),.036,13)
+  const mountain=(t,a)=>{
+   const r=(1.13-.87*t+.038*sin(t*PI*2))*(1+.065*sin(a*8)+.054*cos(a*5+t*3)+.043*sin(a*19-t*5)+.023*cos(a*33+t*7))
+   return [cos(a)*r,.007+1.5*t+.043*t*sin(a*5),sin(a)*r]
   }
+  surface(k,'#493934',22,104,(u,v)=>mountain(u,v*tau))
+  surface(k,'#852b17',1,104,(u,v)=>{const [x,y,z]=mountain(1,v*tau);return [x*(1-.19*u),y-.104*u,z*(1-.19*u)]})
+  for(let j=0;j<43;j++){
+   const a=j*2.4,t=.135+(j%8)*.089,[x,y,z]=mountain(t,a)
+   boulder(k,x*.98,y-.035,z*.98,.114+.06*sin(j+2),j,.91)
+  }
+  contour(k,'#ff9932:lit',0,1.423,0,[[0,.266],[.054,.211],[.08,0]],16);
+  const ember=new T.ShaderMaterial({uniforms:{time:{value:0}},side:T.DoubleSide,vertexShader:`
+    varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`varying vec2 st;uniform float time;
+   void main(){float u=st.x*24.-time*2.7;float a=st.y-.5+.084*sin(u);
+    float heat=1.-abs(a)*1.72+.26*cos(u+sin(24.*a+u))+.135*sin(u*2.8+5.*a);
+    gl_FragColor=vec4(mix(vec3(.41,.061,.019),vec3(1.,.306,.005),smoothstep(.0,.62,heat))+vec3(.11,.51,.21)*smoothstep(.75,1.21,heat),1.);}`})
+  for(let i=0;i<8;i++){
+   const stripe=surface(k,ember,52,6,(u,v)=>{
+    const a=i*PI/4+.099*sin(u*8+i)+.051*sin(u*21)+(v-.5)*(.073+.107*(1-u)+.04*sin(15*u+i))
+    const [x,y,z]=mountain(1-u,a)
+    return [x*1.019,y+.022+.012*sin(PI*v),z*1.019]
+   })
+   stripe.userData.skip=true
+  }
+  fx.push(t=>ember.uniforms.time.value=t%3600)
   pond(k,0,-.25,1,.925,fx,'lava');
+  const glow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,color:0xff4810,opacity:.36,side:T.DoubleSide})
+  const a=surface(k,glow,10,32,(u,v)=>[(1.06+.52*u)*cos(v*tau),.022+.24*(1-u)**2,(1.06+.52*u)*sin(v*tau)])
+  a.userData.skip=true;fx.push(t=>glow.opacity=.154+.056*sin(4*t))
+
  }
  if(id===14){
   let q=group(p,3,0,.57);
@@ -167,13 +171,13 @@ export function obstacles(p,h,fx,wood){
    contour(u,'#233d46',0,0,0,[[-.136,.075],[.022,.075],[.108,.074],[.149,0]],9,.79)
    beam(u,brass,[-.041,-.141,-.089],[-.041,-.141,.089],.016)
   }
-  let k=group(q,0,3.1,0);panel(k,bulb,0,0,.35,.24,.33,.064);fx.push(t=>k.rotation.y=t*.91)
+  let k=group(q,0,3.1,0);contour(k,brass,0,-.273,-.27,[[0,.101],[.027,.125],[.41,.106],[.439,.054]],14);fx.push(t=>k.rotation.y=t*.91)
  }
  if(id===16){
   // Course itself arches across the lagoon. Rails follow its playing surface.
   for(let sign of [-1,1]){
    let pts=[];
-   for(let i=0;i<=14;i++){let x=.92+i*.27,z=h.line(x)+sign*.96,y=h.floor(x,z);
+   for(let i=0;i<=14;i++){let x=.92+i*.27,z=h.line(x)+sign*(h.width(x)+.063),y=h.floor(x,z);
     if(i%2===0)beam(p,walnut,[x,0,z],[x,y+.51,z],.054);pts.push([x,y+.49,z])
    }sweep(p,cedar,pts,.065);
    pond(p,2.82,-.3+sign*1.13,1.47,.67,fx)
@@ -202,13 +206,5 @@ export function obstacles(p,h,fx,wood){
    sweep(ship,walnut,[[x-.6,.86,0],[x,2+j*.38,0],[x+.61,.89,0]],.012)
   }
  }
- if(id===18){
-  const k=group(p,7.91,0,.18,-PI*.5);
-  panel(k,walnut,0,.334,0,1.17,.57,.59,.061);
-  for(let y of [.12,.56])panel(k,brass,0,y,0,1.22,.069,.63);
-  for(let j of [-1,1])panel(k,brass,j*.45,.346,0,.067,.528,.623);
-  panel(k,wood,0,.92,-.379,1.21,.73,.123).rotation.x=-.288;
-  for(let i=0;i<73;i++)contour(k,i%3?brass:bulb,rand()-.5,.634+rand()*.078,rand()*.39-.195,[[0,.059],[.022,.059],[.022,0]],8)
-  panel(k,brass,0,.484,.333,.199,.235,.048)
- }
+
 }

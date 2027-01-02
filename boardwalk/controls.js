@@ -72,7 +72,7 @@ export function anchorTouchActions(hud,actor,camera,point,hall=false){
   if(target.style.getPropertyValue('--head-y690')!==y)target.style.setProperty('--head-y690',y)
  }
 }
-export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved=()=>false,followZoom=()=>false,tug20=()=>false,lookHeld140=()=>false){
+export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved=()=>false,followZoom=()=>false,tug20=()=>false,lookHeld140=()=>false,golf=()=>null){
  let paused=false,blurred=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),atvKeys=new Set(),atvButtons=new Set(),stick=document.createElement('div');
  let onAtv=false,noBoost=false,atvRevision=atvBindingsVersion();
@@ -274,7 +274,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  });
  on(canvas,'contextmenu',e=>{if(!paused||freeLook||lookHeld140())e.preventDefault()});
  on(canvas,'mousedown',e=>{
-  if(e.button!==2||onAtv&&atvMouse(e.button)||paused&&!lookHeld140()||blurred||document.hidden)return;
+  if(golf()?.grab||e.button!==2||onAtv&&atvMouse(e.button)||paused&&!lookHeld140()||blurred||document.hidden)return;
   e.preventDefault();
   if(freeLook){releaseLook();return}
   if(tug20())return;
@@ -348,7 +348,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
  window.addEventListener('wheel',e=>{
-  if((paused&&!followZoom())||document.hidden||e.ctrlKey||e.metaKey||!canvas.isConnected||e.target.closest?.('.bws-chat'))return;
+  if(golf()?.grab||(paused&&!followZoom())||document.hidden||e.ctrlKey||e.metaKey||!canvas.isConnected||e.target.closest?.('.bws-chat'))return;
   if(e.target.closest?.('input,select,textarea,[contenteditable=true],[role=dialog],[aria-modal=true]'))return;
   const r=canvas.getBoundingClientRect();
   if(!r.width||!r.height||e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)return;
@@ -371,7 +371,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  },{capture:true,signal});
  on(window,'keyup',e=>atvKeys.delete(e.code));
  on(window,'keydown',e=>{
-  if(paused||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
+  if(golf()?.grab||paused||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
   if(e.code==='Space'){
    if(e.target.closest?.('button,a[href],[role=button]'))return;
    e.preventDefault();if(!e.repeat&&!pressed.has('Space'))jump=true;
@@ -523,7 +523,15 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   },3)
  }
  signal.addEventListener('abort',stopRushPad,{once:true});
+ let golfWasLocked=false,waitForSticks=false
  function poll(dt,vehicle=null,boardStep='',onFoot=false){
+  const course=golf()
+  if(course?.grab){
+   if(!golfWasLocked){reset();golfWasLocked=true}
+   waitForSticks=true
+   return [0,0,0,0,0,0]
+  }
+  if(golfWasLocked){reset();golfWasLocked=false}
   const atv=vehicle==='atv',road=vehicle==='road682',ski=vehicle==='ski'||road;
   syncAtvPrefs();
   if(onAtv!==atv){resetAtv();pressed.clear();zoomReady=false}
@@ -541,10 +549,15 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
   padIndex=index;padRevision=BWPad.revision;
   // Only the pad that owns the current fetch gesture can change zoom mode.
+  if(waitForSticks){
+   waitForSticks=!!pad&&Array.from(pad.axes||[]).slice(0,4).some(v=>Math.abs(v)>.16)
+   if(waitForSticks)return [0,0,0,0,0,0]
+  }
   const aiming24=!!pad&&!vehicle&&!blocked&&visit()?.world?.()?.town?.padHold24?.(index);
   if(racing&&!blocked)startRushPad(pad);
   if(pad){
    const live=name=>{
+    if(course?.prompt&&BWPad.button(name)===0)return false
     const button=BWPad.button(name);
     return !(atv&&atvPad(button)||ski&&(name==='zoomin'||name==='zoomout'))&&!punchReserved(button)&&BWPad.pressed(name,pad)
    };
@@ -567,7 +580,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
      onZoom((closer?-1:1)*dt*1.3)
     }
    }
-   menu=b;padHeld=south;jogHeld=j;crouchHeld=low
+   menu=b;padHeld=south||!!(course?.prompt&&pad.buttons[0]?.pressed);jogHeld=j;crouchHeld=low
   }
   // On the harness or gun only the ordinary camera remains active.
   // Leave movement, running and jumping locked until dismount.

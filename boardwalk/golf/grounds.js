@@ -3,11 +3,25 @@ import {T,mesh} from './craft.js'
 export async function readGarden(signal){
  if(!globalThis.DecompressionStream)return null
  try{
-  const resp=await fetch(new URL('./park143.bin',import.meta.url),{signal})
+  const resp=await fetch(new URL('./park144.bin',import.meta.url),{signal})
   if(!resp.ok)return null
   const bytes=await resp.arrayBuffer()
   const raw=new Uint8Array(bytes)[0]===31?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes
-  const len=new DataView(raw).getUint32(0,true)
+  const header=new DataView(raw).getUint32(0,true),len=header&0x7fffffff
+  // Exact integer deltas on separate byte planes. Convert once, in place,
+  // without rounding the floats, changing the mesh or reducing texture size.
+  let scratch=new Uint8Array(0)
+  const restore=(type,a,off)=>{
+   const stride=a.size,count=a.n/stride,w=type.BYTES_PER_ELEMENT,width=w*stride
+   const bytes=new Uint8Array(raw,off,w*a.n)
+   if(scratch.length<bytes.length)scratch=new Uint8Array(bytes.length)
+   scratch.set(bytes)
+   for(let plane=0;plane<width;plane++){
+    for(let i=plane,j=plane*count;i<bytes.length;i+=width)bytes[i]=scratch[j++]
+   }
+   const words=w===4?new Uint32Array(raw,off,a.n):new Uint16Array(raw,off,a.n)
+   for(let i=stride;i<words.length;i++)words[i]+=words[i-stride]
+  }
   const desc=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,len)))
   let off=4+Math.ceil(len/4)*4
   const result=[];result.lanes=new Map
@@ -17,17 +31,19 @@ export async function readGarden(signal){
    const geo=new T.BufferGeometry()
    for(const a of part.attributes){
     const Type={Float32Array,Uint16Array,Uint32Array}[a.type]
+    if(header>>>31)restore(Type,a,off)
     const arr=new Type(raw,off,a.n);off+=arr.byteLength
     const attr=new T.BufferAttribute(arr,a.size)
     if(a.name==='index')geo.setIndex(attr);else geo.setAttribute(a.name,attr)
    }
    off=Math.ceil(off/4)*4
    let map=null
-   if(part.png&&labels.has(part.png))map=labels.get(part.png)
+   if(part.reuse!==undefined)map=labels.get(part.reuse)
    else if(part.png){const img=new Image;img.src=part.png;await img.decode()
-    map=new T.Texture(img);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.needsUpdate=true;labels.set(part.png,map)}
+    map=new T.Texture(img);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.needsUpdate=true;labels.set(part.textureId,map)}
    const props={side:part.d,vertexColors:!!geo.attributes.color,map}
    const material=part.k?null:part.b?new T.MeshBasicMaterial(props):new T.MeshStandardMaterial({...props,roughness:part.r,metalness:part.mt})
+   if(part.chart&&map)Object.assign(material,{emissiveMap:map,emissive:new T.Color(0xf8d39b),emissiveIntensity:.37,bumpMap:map,bumpScale:.0012})
    const load=(root,tile)=>{
     const mat=material||tile(part.k)
     const obj=mesh(root,geo,mat)

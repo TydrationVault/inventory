@@ -4,7 +4,7 @@ const W=880,N=W*760
 let field
 export async function loadSurvey(signal){
  if(field)return
- const resp=await fetch(new URL('./feet143.bin',import.meta.url),{signal})
+ const resp=await fetch(new URL('./feet144.bin',import.meta.url),{signal})
  if(!resp.ok)throw Error('Course survey unavailable')
  let buf=await resp.arrayBuffer()
  if(new Uint8Array(buf)[0]===31)buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -55,4 +55,21 @@ export function trim143(a,b,pad=.13){
   }
  }
  return 1
+}
+
+// Profile clearance around the lens instead of tracing toward the far side
+// of a wall. The shoulder begins lifting the camera before it reaches a roof.
+export function cameraTop(x,z){
+ const i=index(x,z)
+ if(i<0)return 0
+ let top=0
+ for(let j=-16;j<=16;j++)for(let h=-16;h<=16;h++){
+  const k=i+j*W+h
+  if(k<0||k>=N||Math.abs(i%W-k%W)>16)continue
+  const y=(field[k+2*N]||field[k])*.001
+  if(y+.19<=top)continue
+  const d=Math.max(0,Math.sqrt(j*j+h*h)-4)
+  top=Math.max(top,y+.19-.014*d*d)
+ }
+ return top
 }

@@ -1,8 +1,9 @@
 import {greens} from './holes.js'
-const plants=[[0,5.44,2.42,1.23],[0,7.22,1.1,.44],[-12.8,-3.44],[-5,-3.1],[4,-3.43],[13,-4.42],[-10.94,-11.36],[1.78,-11.12],[11.5,-10.65],[-6.42,2.9], [6.83,3.36]]
+const plants=[[0,5.44,2.42,1.23],[0,7.22,1.1,.44],[-10.94,-11.36],[1.78,-11.12],[11.5,-10.65],[-6.42,2.9], [6.83,3.36]]
 for(let s of [-1,1])plants.push([6.49*s,9.09,2.6,2.09],[6.01*s,14.4,1.5,.94],[11.07*s,4.04,2.05,1],[8.89*s,14.84,1.1,.51],[4.93*s,6.18,1.12,.5])
 export function open(x,z){
  if(Math.abs(x)>20.56||z>19.7||z< -17.04||Math.abs(x)<3.19&&z>12.72&&z<16.85)return false
+ if(Math.abs(x)<12.94&&Math.abs(z+3.93-.155*Math.sin(.8*x))<1.07&&Math.abs(x)>.63&&Math.abs(Math.abs(x)-8.55)>.63)return false
  for(let [a,b,w=1.42,d=.91] of plants)if(((x-a)/w)**2+((z-b)/d)**2<1)return false
  for(let h of greens){
   if(Math.hypot(x-h.X,z-h.Z)>6)continue

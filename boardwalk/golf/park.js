@@ -1,3 +1,4 @@
+import {river,animateCreek} from './river.js'
 import {T,group,mesh,mat,surface,bake,grain,panel,cedar,bulb,walnut,beam,cos,sin,V,sweep,contour,rng,dispose} from './craft.js';
 import {greens,center,level} from './holes.js';
 import {green,shrub,palm,rock,lantern,clubhouse} from './garden.js';
@@ -8,7 +9,7 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
  const root=group(scene);root.name='Shipwreck Shores';
  if(world){root.rotation.y=Math.PI/2;root.position.set(center[0],0,center[1])}
  const mats={},fx=[],holes=[],grounds=group(root),jobs=[];let outer=grounds;
- const tile=(k)=>mats[k]??=grain(k);
+ const tile=(k)=>{const m=mats[k]??=grain(k);if(k==='turf'||k==='stone')m.userData.paving144=true;return m};
  let time=0;
  function path(p,x,z,w,d,h,m){return surface(p,m,48,48,(a,b)=>[x+(a-.5)*w,h,z+(b-.5)*d,w*a/4.5,d*b/4.5])}
  function* ground(){
@@ -17,10 +18,10 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
   for(let j of [-1,1]){
    for(let i=0;i<8;i++){
     const z=i*4.72-16.7;
-    if(i%3===0)palm(outer,j*21,z,.95);
+    if(i%3===0)palm(outer,j*21,j===1&&i===6?15.23:z,.95);
    }
    chunk();yield;
-   for(let i=0;i<40;i++){if(i===20){chunk();yield}let z=i*.872-17.1;shrub(outer,j*(21.18+.24*sin(i)),0,z,.78+.58*random(),i%3===1)}
+   for(let i=0;i<40;i++){if(i===20){chunk();yield}let z=i*.872-17.1;const size=.78+.58*random();if(j<0&&Math.abs(z+14.74)<1.63)continue;shrub(outer,j*(21.18+.24*sin(i)),0,z,size,i%3===1)}
    chunk();yield;
    for(let i=0;i<33;i++)shrub(outer,j*(.26+i*.646),0,-17.64,.79+.59*random(),i%4===0);
    chunk();yield;
@@ -42,6 +43,7 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
    for(let i of [-.79,.79]){for(let j of [-.22,.2])beam(q,'#21343a',[i,.01,j],[i,.45,j*.87],.041);
     beam(q,'#273035',[i,.04,-.17],[i,1,-.36],.035)}
   };
+  river(outer,tile('wood'));chunk();yield
   function bed(x,z,w,d,k){
    let p=group(outer,x,.072,z,k);
    surface(p,tile('rough'),4,48,(a,b)=>[w*a*cos(b*6.283),.083*(1-a*a),d*a*sin(b*6.283),w*a*cos(b*6.283),d*a*sin(b*6.283)]);
@@ -59,7 +61,7 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
    chunk();yield
   }
   bed(0,5.44,2.38,1.14,0);seat(0,7.22,0);
-  for(let [x,z,a] of [[-12.8,-3.44,.2],[-5,-3.1,.9],[4,-3.43,-.17],[13,-4.42,.41],[-10.94,-11.36,.31],[1.78,-11.12,.41],[11.5,-10.65,.51],[-6.42,2.9,-.32],[6.83,3.36,.19]]){
+  for(let [x,z,a] of [[-10.94,-11.36,.31],[1.78,-11.12,.41],[11.5,-10.65,.51],[-6.42,2.9,-.32],[6.83,3.36,.19]]){
    bed(x,z,1.55,.76,a)
   }
   for(let j=0;j<3;j++)panel(outer,tile('wood'),0,.042,18+j*.38,3.12,.096,.37)
@@ -71,7 +73,7 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
   holes[h.id]=p;
   const prepared=prebuilt?.lanes?.get(h.id)
   if(prepared){for(let make of prepared.base)make(k,tile)}
-  else {tile('turf');green(k,h,mats,fx)}
+  else {tile('turf');tile('wood');green(k,h,mats,fx)}
   const dyn=group(p,-h.run/2,0,0);dyn.name="Attraction";
   if(prepared?.model.length){for(let make of prepared.model)make(dyn,tile);return}
   obstacles(dyn,h,fx,tile('wood'));
@@ -84,6 +86,7 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
   }
   bake(k)
  }
+ animateCreek(grounds,fx)
  const surfaceWork=ground();
  function groundStep(){if(!surfaceWork.next().done)jobs.unshift(groundStep)}
  jobs.push(...(prebuilt?prebuilt.map(fn=>()=>fn(grounds,tile)):[groundStep]),...greens.map(h=>()=>build(h)));

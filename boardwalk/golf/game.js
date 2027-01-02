@@ -1,14 +1,16 @@
-import {controls} from './input.js'
+import {controls,golfKey} from './input.js'
 import {greens} from './holes.js'
 import {lineTo,shoot,sample} from './shot.js'
 import {tee} from './trail.js'
 const sum=a=>a.reduce((s,k)=>s+k,0)
-export function install({host,transport,stage,clock=()=>performance.now(),sound,enter=async()=>true,restore=()=>{},automatic=true}){
+export function install({host,transport,stage,clock=()=>performance.now(),sound,enter=async()=>true,restore=()=>{},automatic=true,available=()=>true,deadzone}){
  const abort=new AbortController(),options={signal:abort.signal}
  host.innerHTML='<header hidden><div><strong></strong><span></span></div><button data-cmd="card">Scores</button><button data-cmd="exit">Leave</button></header><div class="ss-arrow" hidden></div><aside hidden></aside><section class="ss-card" hidden></section><div class="ss-msg" role="status" hidden></div>'
  const $=s=>host.querySelector(s),card=$('.ss-card'),bar=$('header'),bottom=$('aside'),arrow=$('.ss-arrow'),msg=$('.ss-msg')
- const pad=()=>Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected)
- const ctrl=controls(host,async(angle,power)=>{const r=data.match?.revision;while(active)await new Promise(resolve=>setTimeout(resolve,12));if(data.match?.revision===r)await send('shot',{angle,power})})
+ const pad=()=>{try{return window.BWPad?.current?.()||Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected)}catch{return null}}
+ const usable=()=>available()&&!document.hidden&&!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=textbox]')
+ const shotOpen=()=>!popup&&usable()
+ const ctrl=controls(host,async(angle,power)=>{const r=data.match?.revision;while(active)await new Promise(resolve=>setTimeout(resolve,12));if(data.match?.revision===r)await send('shot',{angle,power})},undefined,shotOpen,deadzone)
  let last=0,active=false,data={},popup='',prev='',tip='',until=0,over=false,frame=0,menu='',shot=null,follow='',handStart=-9000,here=false,offset=0,gate='',staged=false,aimed='',timer,buttons=[],selected=new Set(),entering=false
  const btn=(c,name,style='')=>'<button type="button" class="'+style+'" data-cmd="'+c+'">'+name+'</button>'
  function message(text,ms=2200){tip=text;until=clock()+ms}
@@ -98,6 +100,7 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
   const html=dialog(g)
   if(menu!==html){card.innerHTML=html;menu=html}
   card.hidden=!html;card.classList.toggle('wide',popup==='card');stage.hold(!!html||!!inShot||!!hand||!!me?.ready)
+  if(html&&ctrl.active)ctrl.suspend()
   const activeTurn=inShot&&g.status==='aiming'&&g.turn===data.id
   if(activeTurn){
    const key=g.key+g.round+'/'+g.revision
@@ -114,7 +117,7 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
    if($('header span').innerHTML!==subtitle)$('header span').innerHTML=subtitle
    $('[data-cmd=card]').disabled=activeTurn||hand
   }
-  const walking=(!!g||stage.near?.()!==false)&&!html&&!inShot&&!hand&&(!g||g.status==='walking'&&!me.ready&&!me.watching)
+  const walking=usable()&&(!!g||stage.near?.()!==false)&&!html&&!inShot&&!hand&&(!g||g.status==='walking'&&!me.ready&&!me.watching)
   const guidance=walking&&g&&!here
   arrow.hidden=!guidance
   if(guidance){
@@ -161,17 +164,42 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
  on(host,'click',e=>{const c=e.target.closest?.('[data-cmd]');if(c)command(c.dataset.cmd)})
  on(host,'change',e=>{if(e.target.type==='checkbox'){const i=e.target.value;if(!e.target.checked)selected.delete(i);else if(selected.size<4)selected.add(i);else e.target.checked=false}})
  function activate(){if(!card.hidden)(card.querySelector('button:focus,input:focus')||card.querySelector('button'))?.click();else if(!bottom.hidden)bottom.querySelector('button')?.click()}
- on(window,'keydown',e=>{if(e.repeat||e.target?.closest?.('input,textarea,[contenteditable=true]')||card.hidden&&bottom.hidden&&!data.match)return;if(e.code==='KeyE'&&!ctrl.active&&(!card.hidden||!bottom.hidden)){e.preventDefault();activate()}else if(e.key==='Escape'&&data.match&&!ctrl.active){command(popup?'close':'exit')}})
+ const owns=code=>{
+  if(!data.match&&card.hidden&&bottom.hidden)return false
+  if(!usable())return false
+  if(!card.hidden)return golfKey(code)||code==='Escape'
+  if(code==='KeyQ'&&data.match)return true
+  if(code==='KeyE'&&!bottom.hidden)return true
+  return !!data.match&&(code==='Escape'||golfKey(code)&&!!(ctrl.active||data.match.status!=='walking'||player(data.id)?.ready||clock()-handStart<1740))
+ }
+ function back(){
+  if(!card.hidden&&popup==='invite')return command('later')
+  if(popup==='exit'||popup==='card'||popup==='home'||popup==='choose')return command('close')
+  if(data.match&&data.match.status!=='finished')command('exit')
+ }
+ window.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||!owns(e.code))return
+  e.preventDefault();e.stopImmediatePropagation()
+  if(e.repeat)return
+  if(e.code==='Escape')back()
+  else if(e.code==='KeyE'&&(!card.hidden||!bottom.hidden))activate()
+ },{...options,capture:true})
+ let device='',primed=false
  function draw(dt,p=pad()){
   const {g,h,hand,inShot,age,t}=render(),phase=(t-(g?.created||0))/1000
-  const keys=p?.buttons?.map(k=>k.pressed||k.value>.4)||[]
-  if(!ctrl.active&&(g||!card.hidden||!bottom.hidden)&&!document.activeElement?.matches('textarea,[contenteditable=true],input:not([type=checkbox])')){
-   if(keys[0]&&!buttons[0])activate()
-   if((keys[12]&&!buttons[12])||(keys[13]&&!buttons[13])){
-    const nodes=Array.from(card.querySelectorAll('button,input'))
-    if(nodes.length)nodes[(nodes.indexOf(document.activeElement)+(keys[13]?1:nodes.length-1))%nodes.length].focus()
+  const keys=p?.buttons?.map(k=>k.pressed||k.value>.4)||[],id=p?String(p.index??0)+'/'+p.id:''
+  const use=usable()
+  if(!primed||device!==id||!use)buttons=keys
+  primed=use;device=id
+  if(use&&(g||!card.hidden||!bottom.hidden)){
+   if(!ctrl.active||!card.hidden){
+    if(keys[0]&&!buttons[0])activate()
+    if(!card.hidden&&((keys[12]&&!buttons[12])||(keys[13]&&!buttons[13]))){
+     const nodes=Array.from(card.querySelectorAll('button:not([disabled]),input'))
+     if(nodes.length)nodes[(nodes.indexOf(document.activeElement)+(keys[13]?1:nodes.length-1))%nodes.length].focus()
+    }
    }
-   if(keys[1]&&!buttons[1]&&popup!=='invite'&&g?.status!=='finished')command('close')
+   if(keys[1]&&!buttons[1]&&(!card.hidden||inShot))back()
   }
   buttons=keys;ctrl.tick(dt,p)
   stage.tick(clock()/1000,inShot?h.id:0,phase)
@@ -189,5 +217,5 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
  }
  function loop(t){draw(Math.min(.15,(t-last)/1000));last=t;frame=requestAnimationFrame(loop)}
  if(automatic){send('join');last=clock();frame=requestAnimationFrame(loop)}
- return {draw,send,command,ctrl,get data(){return data},dispose(){over=true;ctrl.dispose();clearTimeout(timer);cancelAnimationFrame(frame);abort.abort();sound.dispose();stage.release();host.replaceChildren()}}
+ return {draw,send,command,ctrl,owns,get prompt(){return !bottom.hidden&&usable()},get data(){return data},dispose(){over=true;ctrl.dispose();clearTimeout(timer);cancelAnimationFrame(frame);abort.abort();sound.dispose();stage.release();host.replaceChildren()}}
 }

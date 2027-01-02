@@ -9,7 +9,10 @@ export function shoot(h,from,power,angle,phase=0,record=true){
  if(!h||!Number.isFinite(power+angle+phase)||power<=0||power>100||!Array.isArray(from)||!h.enclose(...from))throw Error('Invalid golf shot');
  // Ball centre and spin. wx and wz store contact speeds on the two rolling axes.
  const f=h.floor,[cx,cz]=h.end,events=[],frames=[],start=from.slice(),mu=.196*G,rolling=.675;
- let [x,z]=start,y=f(x,z)+r,u=velocity(power)*cos(angle),v=velocity(power)*sin(angle),w=0,wx=0,wz=0,spin=0,air=false,rest=0,fail='',fallen=0,stop=0,holed=false,tick=0,loop=0,loops=0,dir=1,last=-100,sides=0;
+ let [x,z]=start,y=f(x,z)+r,u=velocity(power)*cos(angle),v=velocity(power)*sin(angle),w=0,wx=0,wz=0,spin=0,air=false,rest=0,fail='',fallen=0,stop=0,holed=false,tick=0,last=-100,sides=0;
+ const gate=h.loop
+ let riding=null,bank=gate&&from[0]>=gate.x?1:-1
+ const passages=[]
  const emit=(type,k=0)=>{if(record)events.push({t:tick*dt,type,k,x,z,y})};
  const frame=()=>{if(record)frames.push([tick*dt,x,y,z,wx/r,wz/r,spin])};
  const lose=kind=>{if(!fail){fail=kind;stop=tick+2*hz;emit(kind,1)}};
@@ -27,16 +30,62 @@ export function shoot(h,from,power,angle,phase=0,record=true){
  // 1/600 s fixed substeps, maximum translation 18.4 mm (< one radius).
  for(tick=1;tick<=hz*25;tick++){
   const oldX=x,oldZ=z,oldY=y,base=f(x,z),t=tick*dt;
-  if(loop){
-   // Vertical circular guide. The energetic route needs enough speed to maintain contact at the crown.
-   const rad=.683;
-   const q2=loop+fallen*dt/rad;
-   fallen-=dt*(G*5/7*sin(loop)+rolling);
-   if(fallen<=0)dir=-1;
-   loop=q2;
-   x=h.loop+rad*sin(loop);z=h.loopZ;y=base+r+rad*(1-cos(loop));
-   if(loop>2*PI||loop<0){loop=0;x=h.loop+.05*dir;u=fallen;v=w=0;wx=u;wz=0;y=f(x,z)+r}
-   if(tick%5===0)frame();continue
+  if(riding){
+   // Advance a rolling sphere on the inside surface, including the lateral
+   // lead between the two channels. Its centre runs one radius inside.
+   const b=riding,R=gate.R-r,offset=gate.offset,sgn=b.side
+   const finish=clear=>{
+    if(clear)bank=-sgn
+    if(record)passages.push({begin:b.begin,end:t,side:sgn,clear,peak:min(b.peak,2*PI)})
+    x=gate.x+bank*.00001;y=r;z=bank*offset+b.cross
+    u=bank*abs(b.speed);wx=u;v=wz=b.drift;w=0;air=false;riding=null
+    emit(clear?'loopExit':'rollback',abs(u))
+   }
+   if(b.drop){
+    // A ball that loses normal force falls under gravity. It cannot pass
+    // to the exit channel through the hollow middle of the loop.
+    const d=b.drop
+    d.dy-=G*dt;d.x+=d.dx*dt;d.y+=d.dy*dt
+    x=gate.x-sgn*d.x;y=r+d.y
+    z=sgn*offset+b.cross+d.lead*cap(d.y/d.high)
+    if(d.x>=0&&d.y<R&&hypot(d.x,d.y-R)>=R){
+     b.q=atan2(d.x,R-d.y);b.speed=Math.min(0,(d.dx*cos(b.q)+d.dy*sin(b.q))*.74)
+     b.drop=null;emit('land',abs(d.dy))
+    }else if(d.y<=0){
+     b.speed=abs(d.dx)*.68;finish(false)
+     // Return to the entrance runway, conserving the projected travel.
+     x+=sgn*max(0,-d.x);emit('land',abs(d.dy))
+    }
+   }else{
+    const q=b.q,lead=.5*offset*sin(.5*q),arc=hypot(R,lead)
+    const normal=b.speed*b.speed*R/(arc*arc)+G*cos(q)
+    if(normal<0&&b.speed>0&&q<PI){
+     const tangential=b.speed*R/arc
+     b.drop={x:R*sin(q),y:R*(1-cos(q)),dx:tangential*cos(q),dy:tangential*sin(q),high:R*(1-cos(q)),lead:z-sgn*offset-b.cross}
+    }else{
+     // Bearing resistance grows under load. Gravity reverses weak putts.
+     // Scale rolling resistance near rest to prevent stiction at the tangent.
+     const drag=(.19+.031*max(0,normal))*min(1,abs(b.speed)*9)
+     let speed=b.speed-dt*(5/7)*G*R*sin(q)/arc
+     speed-=Math.sign(speed)*min(abs(speed),dt*drag)
+     b.q+=(b.speed+speed)*.5*dt/arc;b.speed=speed
+     b.peak=max(b.peak,b.q)
+     b.drift*=Math.exp(-2.5*dt);b.cross+=dt*b.drift
+     if(abs(b.cross)>gate.half-r){
+      b.cross=Math.sign(b.cross)*(gate.half-r);b.drift*=-.55
+      emit('metal',abs(b.drift))
+     }
+     if(b.q>=2*PI)finish(true)
+     else if(b.q<=0||abs(speed)<.0005&&b.q<.002)finish(false)
+     else{
+      x=gate.x-sgn*R*sin(b.q);y=r+R*(1-cos(b.q))
+      z=-sgn*gate.center(b.q)+b.cross
+      wx=-sgn*speed*cos(b.q);wz=b.drift-sgn*speed*lead/arc
+     }
+    }
+   }
+   if(tick%5===0||!riding)frame()
+   continue
   }
   let speed=hypot(u,v);
   if(air||fail){
@@ -64,7 +113,8 @@ export function shoot(h,from,power,angle,phase=0,record=true){
   let ground=f(x,z);
   if(fail){
    if(fail==='out'){
-    if(y<r-.06){y=r-.06;w=abs(w)*.31;u*=.93;v*=.93}
+    // The paved walkway is just below the carpet. Let a missed ball roll clear.
+    if(y<r-.022){y=r-.022;w=abs(w)>.35?abs(w)*.31:0;const k=max(0,1-2.8*dt/max(.00001,hypot(u,v)));u*=k;v*=k}
    }else{y=max(-.19,y);u*=.966;v*=.966}
    if(tick>=stop)break;
    if(tick%5===0)frame();continue
@@ -80,10 +130,6 @@ export function shoot(h,from,power,angle,phase=0,record=true){
    if(approach<-.42)emit('land',-approach);
    y=ground+r;w=max(0,-approach*.32);
    if(w<.27)air=false;
-  }
-  if(h.loop&&!air&&oldX<h.loop&&x>=h.loop&&abs(z-h.loopZ)<.39&&u>0&&!loops++){
-   if(u<sqrt(27*.683)){u*=-.52;wx=u;x=h.loop-.04;emit('metal',abs(u))}
-   else{loop=.00001;fallen=u;emit('loop',u);continue}
   }
   for(let b of h.bins.get(Math.floor(x*2))||[]){
    if(y-r>ground+b.height)continue;
@@ -106,7 +152,19 @@ export function shoot(h,from,power,angle,phase=0,record=true){
     }
    }
   }
+  if(gate&&(x-gate.x)*bank<=0){
+   // The only transfer across this plane is a complete circuit. This
+   // guard also applies to hard banks, airborne shots and repeat attempts.
+   const lateral=z-bank*gate.offset
+   if(!air&&abs(lateral)<=gate.half-r+1e-7&&u*bank<0&&y<=r+.002){
+    x=gate.x;y=r
+    riding={side:bank,begin:t,speed:abs(u),drift:v,cross:lateral,q:0,peak:0}
+    emit('loop',abs(u));frame();continue
+   }
+   x=gate.x+bank*r;hit(bank,0,'metal')
+  }
   if(!h.enclose(x,z)){
+   if(x<-.105){lose('out');continue}
    if(y-r>ground+.085||air){lose(h.water?'water':'out');continue}
    x=oldX;z=oldZ;u*=-.42;v*=-.42;wx=u;wz=v;sides++;
   }
@@ -137,7 +195,7 @@ export function shoot(h,from,power,angle,phase=0,record=true){
  }else frame();
  if(tick>=25*hz&&!fail&&!holed){fail='recover';emit('recover')}
  if(![x,y,z,u,v,w].every(Number.isFinite))throw Error('Non-finite golf state');
- return {start,end:fail?start:holed?h.end.slice():[x,z],fail,holed,duration:tick*dt,frames,events,sides}
+ return {start,passages,end:fail?start:holed?h.end.slice():[x,z],fail,holed,duration:tick*dt,frames,events,sides}
 }
 function mixTo(a,b,t){return a+(b-a)*t}
 export function sample(frames,t){
