@@ -3,6 +3,7 @@ import {archiveSlot131,archiveSaved131,archiveFit131,archiveRow131} from './arch
 // Keep this file free of render dependencies. Shop, wardrobe and worn previews
 // all consult the same allow-list. A blocked fit never changes the owned item.
 import {accessories36} from '../accessories36.js';
+import {accessoryFit158,accessoryRow158} from './accessory-fit158.js';
 import {savedTop158,savedBottom158,apparelFit158,apparelRow158} from './fitted158.js';
 const bySku=new Map([...accessories36,...gearCity131].map(p=>[p.sku,p]));
 const fittedCityShoes=new Set(["boardstep","clayshoe","coralarch","coveglow","dunesandal","emberstep","fibresandal","jetshoe","mosswalk","pineslip","reefdive","sandshoe","tansole","tideslip","twillstep","weavesole"]);
@@ -200,13 +201,14 @@ const accessories131=new Map([
 const prizeKeys131=new Set(Array.from(accessories131.values(),v=>v[1]).filter(Boolean));
 export function unisex731(kind,key){
  if(kind==='prize'&&prizeKeys131.has(key)||kind==='vault'&&accessories131.has(key)&&!accessories131.get(key)[1])return true;
- if(gearFits131(kind,key)||archiveFit131(kind,key)||apparelFit158(kind,key))return true;
+ if(gearFits131(kind,key)||archiveFit131(kind,key)||apparelFit158(kind,key)||accessoryFit158(kind,key))return true;
  if(kind==='prize')return key===joggers.sku||key==='striped-jacket'||key==='laserline-jacket'||key==='glowstep-high-tops'||key==='iceberg-puffer';
  return kind==='shoes'?['sneakers','sandals','slides','runners','skate','clogs','dress'].includes(key):kind==='city'?!!garmentSlot703(key):
   kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key)||inked.has(key):kind==='top'?(key==='hoodie'||key==='tank'||key==='tee'||key==='croptop'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||key==='skirt'||key==='miniskirt'||starterPants736.has(key))
 }
 export function fittedBottom731(row){
  if(!row)return false;
+ if(accessoryRow158(row))return true;
  const accessory=accessories131.get(row.name);
  if(accessory&&!row.basic24&&row.shop!=='city'&&row.slot===accessory[0]&&(!row.key||row.key===accessory[1]))return true;
  if(gearRow131(row)||archiveRow131(row)||apparelRow158(row))return true;

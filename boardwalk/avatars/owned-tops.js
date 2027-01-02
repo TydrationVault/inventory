@@ -2,7 +2,7 @@
 // The rail's full cuts share the same opening, seam and sleeve topology
 // as City tops, but these older prints are projected from a flat atlas.
 import {catalogCut35} from '../shared-tailor35.js';
-import {ownedTopPrint} from '../wardrobe.js';
+import {ownedTopPrint,apparelPrint158} from '../wardrobe.js';
 import {pullover,racingPanels} from './jacket.js';
 import {attach158} from './fitted158.js';
 
@@ -190,7 +190,7 @@ function pin(g,start,item,sample){
 }
 export function print(T,item,far,female){
  const cut=catalogCut35('top',item.cut);
- let atlas=ownedTopPrint(cut,item.name,!far);
+ let atlas=item.fit158?apparelPrint158(cut,item.name,!far):ownedTopPrint(cut,item.name,!far);
  if(item.fit158)atlas=attach158({...atlas,names:cut.names},cut.pos.length/3,item.sku,female);
  const source=item.cut==='denim'?denim(atlas,cut,female):{...atlas,uv:atlas.uv.slice()};
  const sample=pullover(T,source,item,far,female,false);

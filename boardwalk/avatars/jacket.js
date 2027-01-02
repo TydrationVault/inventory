@@ -1469,7 +1469,8 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  signal?.throwIfAborted?.();
  const cut=city?catalogCut35('top',row.cut,row):set?catalogCut35('top','tank',entry[item.sku]):short==='croptop'?sleeves.cropPattern(catalogCut35('top','tee'),female):short?catalogCut35('top',short):puffer?stormPattern():suit?catalogCut35('top','suit'):zip?catalogCut35('top','zipup'):leather?leatherPattern():bomber?catalogCut35('top','jacket'):catalogCut35('top','hoodie');
  const team=item.sku==='N114'||item.sku==='striped-jacket';
- let A=city?cut:sku==='P147'||item.fit158&&suit?racingPanels((await import('../wardrobe.js')).jacketPrint(cut,item.name,!far),cut,'',false,true):
+ const print158=item.fit158?(await import('../wardrobe.js')).apparelPrint158:null;
+ let A=city?cut:print158?(hoodie&&!zip?print158(cut,item.name,!far):racingPanels(print158(cut,item.name,!far,zip?'zipup':true),cut,...(zip?[item.sku]:suit?['',false,true]:['',puffer]))):sku==='P147'||item.fit158&&suit?racingPanels((await import('../wardrobe.js')).jacketPrint(cut,item.name,!far),cut,'',false,true):
   suit?(sku==='P059'?(await import('../wardrobe.js')).velvetPrint(cut,!far):cut):
   team?racingPanels(teamPrint(cut,item.sku,!far),cut,'',true):
   zip?racingPanels((await import('../wardrobe.js')).zipPrint(cut,item.name,!far),cut,item.sku):

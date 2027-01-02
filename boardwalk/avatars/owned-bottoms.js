@@ -3,7 +3,8 @@
 // the island leg rig, knee compression and turned ankle from boardshorts.
 import * as T from '../three.js?v=18a1fb25';
 import {catalogCut35} from '../shared-tailor35.js';
-import {skirtPanel,ownedBottomPrint} from '../wardrobe.js';
+import {skirtPanel,ownedBottomPrint,apparelPrint158} from '../wardrobe.js';
+const print=(item,...args)=>item.fit158?apparelPrint158(...args):ownedBottomPrint(...args);
 import {fs} from './footwear-shaders.js';
 const smooth=T.MathUtils.smoothstep, clamp=T.MathUtils.clamp;
 const square=x=>x*x;
@@ -11,7 +12,7 @@ export async function make(item,signal,far){
  const k=item.owned108;
  if(k==='miniskirt'||k==='skirt'){
   const [panel,mini]=await Promise.all([skirtPanel(signal,k==='skirt'),import('./miniskirt.js')]);
-  const art=ownedBottomPrint(panel,item.name,!far);
+  const art=print(item,panel,item.name,!far);
   const shell=catalogCut35('bottom','shorts'),uv=shell.uv.slice();
   // The stretch lining carries a plain swatch under the outer pleats.
   for(let i=0;i<uv.length;i+=2){uv[i]=.55;uv[i+1]=.57}
@@ -23,7 +24,7 @@ export async function make(item,signal,far){
  }
  const sport=k==='bball';
  const src=catalogCut35('bottom',k==='cargo'?'chinos':k);
- const art=ownedBottomPrint(src,item.name,!far);
+ const art=print(item,src,item.name,!far);
  const pos=art.pos.slice(0,src.pos.length),uv=art.uv.slice(0,src.uv.length);
  // Keep the authored flare and cropped length. Widen the back of the cuff
  // with the outseam so it drapes around the heel instead of lying flat.
