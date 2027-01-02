@@ -2288,7 +2288,7 @@ export async function headPattern(key,name,near,signal){
 // Pier prints and the anorak come from different pattern libraries.
 export function zipPrint(source,name,near=false){
  const design=atelier516.get(name);
- if(design?.id==='N079'&&design.key==='top/zipup')return sew516(source,design,near,true);
+ if(design?.newDesign&&design.key==='top/zipup')return sew516(source,design,near,true);
  const row=piers515.get(name);
  if(row?.slot!=='top'||row.key!=='zipup')throw Error('Unsupported zip shell');
  return thread515(source,row,near,'zipup')
@@ -2296,6 +2296,7 @@ export function zipPrint(source,name,near=false){
 export function hoodiePrint734(source,name,near=false){
  const design=atelier516.get(name);
  if(design?.id==='N080'&&design.key==='top/hoodie')return pocket737(source,design,near);
+ if(design?.newDesign&&design.key==='top/hoodie')return sew516(source,design,near);
  const row=piers515.get(name);
  if(row?.slot!=='top'||row.key!=='hoodie')throw Error('Unsupported hoodie design');
  return thread515(source,row,near)
@@ -2338,6 +2339,8 @@ export function velvetPrint(source,near){
  return cut
 }
 export function jacketPrint(source,name,near=false){
+ const design=atelier516.get(name);
+ if(design?.newDesign&&['top/jacket','top/suit'].includes(design.key))return sew516(source,design,near,true);
  const row=piers515.get(name);
  if(row?.slot!=='top'||!['jacket','leather','puffer','suit'].includes(row.key))throw Error('Unsupported jacket design');
  return thread515(source,row,near,true)
@@ -2362,8 +2365,8 @@ export function ownedTopPrint(source,name,near=false){
 }
 export function ownedBottomPrint(source,name,near=false){
  const d=atelier516.get(name),p=piers515.get(name);
- if(d?.slot==='bottom'&&['N004','N005','N007','N051','N052','P011','P014','P123'].includes(d.id))return sew516(source,d,near);
- if(p?.slot==='bottom'&&[12,107,114,117].includes(p.id))return thread515(source,p,near);
+ if(d?.slot==='bottom'&&d.newDesign)return sew516(source,d,near);
+ if(p?.slot==='bottom')return thread515(source,p,near);
  throw Error('Unknown owned bottom')
 }
 export function ownedLensInk(source,name,near=false){
