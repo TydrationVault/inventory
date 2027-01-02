@@ -209,12 +209,9 @@ export function obstacles(p,h,fx,wood){
  }
  if(id===17){
   // Laid deck, belaying pins, ratlines and bolt ropes on both masts.
-  const ship=group(p,3.06,.05,-.81);ship.rotation.x=.24;
+  const hull=h.hull,ship=group(p,hull.x,hull.y,hull.z);ship.rotation.x=hull.heel;
   pond(p,3,-1.21,1.71,.74,fx);
-  for(let i=0;i<6;i++)surface(ship,i%2?walnut:cedar,22,3,(u,v)=>{
-   let t=tau*u,y=(i+v)/6;
-   return [(1.156+.394*y)*cos(t),.15+.67*y+.21*cos(2*t),(.27+.324*y)*sin(t)*(1-.24*cos(t))]
-  });
+  for(let i=0;i<hull.bands;i++)surface(ship,i%2?walnut:cedar,hull.across,hull.rows,(u,v)=>hull.point(i,u,v));
   surface(ship,cedar,32,4,(a,b)=>[1.54*cos(a*tau),.823+.21*cos(a*tau*2),(.59-.138*cos(a*tau))*sin(a*tau)*(2*b-1)])
   for(let sign of [-1,1]){
    for(let j=0;j<6;j++){

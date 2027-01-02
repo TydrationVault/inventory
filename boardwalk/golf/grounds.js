@@ -1,4 +1,6 @@
 import {T,mesh} from './craft.js'
+import {chart} from './plaques.js'
+import {greens} from './holes.js'
 // Static landscape batches use the exact authored geometry and UVs, compressed in advance.
 export async function readGarden(signal){
  if(!globalThis.DecompressionStream)return null
@@ -53,6 +55,10 @@ export async function readGarden(signal){
    off=Math.ceil(off/4)*4
    let map=null
    if(part.reuse!==undefined)map=labels.get(part.reuse)
+   // The park151 textures predate the corrected contact outlines.
+   else if(part.chart&&[3,5,8,14,16,17].includes(part.id)&&globalThis.document){
+    map=chart(greens[part.id-1]);labels.set(part.textureId,map)
+   }
    else if(part.png){const img=new Image;img.src=part.png;await img.decode()
     map=new T.Texture(img);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.needsUpdate=true;labels.set(part.textureId,map)}
    const props={side:part.d,vertexColors:!!geo.attributes.color,map}

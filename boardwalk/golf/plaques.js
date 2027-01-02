@@ -80,7 +80,7 @@ function drawPlan(g,h){
   g.fillRect(X(a),212,X(b)-X(a),396)
  }
  if(h.shell){
-  const [a,z,b]=h.walls[0],Z=h.walls[h.walls.length/2][1]
+  const [a,z,b,Z]=h.shell.opening
   g.fillStyle='#213634aa'
   g.fillRect(X(a),Y(z),X(b)-X(a),Y(Z)-Y(z))
   g.setLineDash([7,7])
@@ -96,9 +96,8 @@ function drawPlan(g,h){
   circle(X(x),Y(z),10);fill('#80421c');ink(light,4)
  }
  if(h.id===17){
-  // The stern overhangs the rails. Keep the actual rebound posts visible.
-  const a=h.offset+3.06
-  path(between(0,tau,72,t=>[X(a+1.54*cos(t)),Y(-.81+(.59-.138*cos(t))*sin(t))]),true)
+  const a=h.offset+h.hull.x
+  path(between(0,tau,72,t=>[X(a+1.54*cos(t)),Y(h.hull.z+(.59-.138*cos(t))*sin(t))]),true)
   fill('#824927');ink('#d18c48',5)
  }
  if(h.id===18){
@@ -116,8 +115,12 @@ function drawPlan(g,h){
  if(h.id===10){
   const last=h.walls.at(-1)
   buffer([...h.walls.map(point),[X(last[2]),Y(last[3])]],10,'#db7757')
+ }else if(h.shell){
+  for(const outline of h.shell.outlines){
+   path(outline.map(point),true);fill('#74614c');ink(dark,9);ink(brass,5);ink(light,1.5)
+  }
  }else for(const [a,b,c,d,m] of h.walls||[]){
-  buffer([[X(a),Y(b)],[X(c),Y(d)]],h.shell?13:10,m==='wood'?'#d98a45':m==='brick'?'#db7757':brass)
+  buffer([[X(a),Y(b)],[X(c),Y(d)]],10,m==='wood'?'#d98a45':m==='brick'?'#db7757':brass)
  }
  for(const [x,z,r,m] of h.posts||[]){
   const a=X(x),b=Y(z),w=r*k

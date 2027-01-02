@@ -42,6 +42,7 @@ export function lane(id,name,par,X,Z,angle,run,points,opt={}){
  for(let j=1;j<ring.length;j++)wall(...ring[j-1],...ring[j],opt.rail||'stone')
  const railCount=bounds.length;
  for(let b of opt.walls||[])wall(...b);
+ for(const edge of opt.hull?.edges||[])wall(...edge);
  if(opt.loop){
   // One set of points drives the kerbs, the backstops and the collision bins.
   const track=opt.loop,{x,offset,half,neck,wing}=track
