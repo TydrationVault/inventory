@@ -1503,7 +1503,7 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
     if(!motion29&&!tidal?.running()&&!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
     const ride=surf?.patrol;
     const activity=!room&&!tour&&(ride?.vehicle==='atv'||ride?.vehicle==='surfboard'&&!ride.state?.boardStep)?ride.vehicle:null;
-    audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,tidal?.busy()?'tidal':activity,tools42?.towPower||0);
+    audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,tidal?.busy()?'tidal':shores?.playing?'golf':activity,tools42?.towPower||0);
    }catch(error){retrySound136=time+1;reportFault713('mission',error,'sound_mix')}
   }
   return landed

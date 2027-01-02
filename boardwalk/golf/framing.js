@@ -48,7 +48,7 @@ export function hudSpace(host){
 // already applied by the game, including the original camera aspect ratio.
 export function framing(cam,host){
  const point=V()
- let offset=0,zoom=1,prior,tools,header,hint,low,high,dirty=true,lastMode=''
+ let offset=0,zoom=1,prior,tools,header,hint,low,high,dirty=true,lastMode='',manualSince=null
  const resize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>{dirty=true})
  function restore(){
   if(!prior)return
@@ -56,7 +56,11 @@ export function framing(cam,host){
   cam.view=prior.view;cam.zoom=prior.zoom
   prior=null;cam.updateProjectionMatrix()
  }
- function frame(xyz,t,crown){
+ function frame(xyz,t,crown,manual=false){
+  // An orbit can put the golfer's head behind the eye or directly above
+  // it. Camera zoom now belongs to the viewer, never the projected crown.
+  if(manual)manualSince??=performance.now()
+  else manualSince=null
   if(!tools){
    tools=host.querySelector('.ss-tools')
    if(!tools)return
@@ -68,7 +72,7 @@ export function framing(cam,host){
   // Hit removes the buttons before contact. Retain the exact address view
   // during the forward stroke, then blend it away as the ball starts rolling.
   const releasing=tools.parentNode.hidden&&host.classList.contains('ss-focus')
-  if(aiming&&!header.hidden&&!releasing){
+  if(!manual&&aiming&&!header.hidden&&!releasing){
    const key=host.style.cssText+'/'+innerHeight+'/'+innerWidth+'/'+tools.parentNode.hidden+'/'+hint.hidden
    if(dirty||key!==lastMode||!resize){
     const buttons=tools.parentNode.hidden?innerHeight*.93:tools.getBoundingClientRect().top
@@ -86,7 +90,9 @@ export function framing(cam,host){
    zoom=Math.max(.32,Math.min(1,(low-high)/Math.max(1,y-top)))
    offset=Math.max(y*zoom-low,Math.min(0,top*zoom-high))
   }else dirty=true
-  const u=Math.max(0,Math.min(1,t/.7)),weight=1-u*u*(3-2*u)
+  const handoff=manual?(performance.now()-manualSince)/180:0
+  const u=Math.max(0,Math.min(1,Math.max(t/.7,handoff))),weight=1-u*u*(3-2*u)
+  if(manual&&!weight){offset=0;zoom=1}
   if(!weight||Math.abs(offset)<.01&&zoom===1)return
   prior={view:cam.view,zoom:cam.zoom}
   cam.view=null
@@ -94,5 +100,5 @@ export function framing(cam,host){
   const w=innerHeight*cam.aspect
   cam.setViewOffset(w,innerHeight,0,offset*weight,w,innerHeight)
  }
- return {frame,reset(){restore();offset=0;zoom=1;dirty=true},dispose(){restore();resize?.disconnect()}}
+ return {frame,reset(){restore();offset=0;zoom=1;dirty=true;manualSince=null},dispose(){restore();resize?.disconnect()}}
 }

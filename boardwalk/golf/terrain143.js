@@ -23,7 +23,7 @@ function deckTop(t){
 }
 export async function loadSurvey(signal){
  if(field)return
- const resp=await fetch(new URL('./feet150.bin',import.meta.url),{signal})
+ const resp=await fetch(new URL('./feet151.bin',import.meta.url),{signal})
  if(!resp.ok)throw Error('Course survey unavailable')
  let buf=await resp.arrayBuffer()
  if(new Uint8Array(buf)[0]===31)buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -53,6 +53,11 @@ function floorTop(x,z,i){
  // Interpolate only continuous surfaces. Never blend a cut edge with sand or a riser.
  if(!a||!b||!c||!d||Math.max(a,b,c,d)-Math.min(a,b,c,d)>48)return y
  return (a+(b-a)*s)*(1-t)+(c+(d-c)*s)*t
+}
+// Orbit below overhead features while keeping the eye above the putting surface.
+export function cameraFloor151(x,z){
+ const i=index(x,z)
+ return i<0?0:floorTop(x,z,i)*.001
 }
 export function surface143(x,z,feet){
  const i=index(x,z)

@@ -4,13 +4,13 @@ import {loadSurvey,clear143} from './terrain143.js'
 import {createPark} from './park.js'
 import {preloadTiles,V,T} from './craft.js'
 import {walkway} from './walk.js'
-import {install} from './game.js'
+import {install,initialAim} from './game.js'
 import {makeAudio} from './audio.js'
 import {center,location,desk,greens,kiosk} from './holes.js'
 
 export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,place,canOpen,deadzone,lite,prefs,others,afterGolfCamera,watching,remoteGolf}){
  const html=document.createElement('div'),style=document.createElement('link')
- style.rel='stylesheet';style.href=new URL('./course145.css',import.meta.url).href
+ style.rel='stylesheet';style.href=new URL('./course151.css',import.meta.url).href
  html.id='ss-stage';html.style.cssText='z-index:2147483634;color:#fff;font:15px/1.4 system-ui,sans-serif;--hud-scale:1'
  let turnPeer,ownShot=true,hiddenPeer,round,base,disposed=false,prior=null,inGame=false,menu=false,dt0=0,park,timer,dt=0,lastScale
  const fit=framing(cam,html)
@@ -71,7 +71,8 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
    }
   })
   const eye=V(),aim=V(),screen=V(),head=V()
-  base=await walkway({cam,renderer,park,scene,signal,player,prefs,others,m,lite,render(eyes,target,fov,ball,t,crown){
+  let meter,mx,my
+  base=await walkway({cam,renderer,park,scene,signal,player,prefs,others,m,lite,render(eyes,target,fov,ball,t,crown,manual){
    if(!inGame||watching?.()){normal();return}
    if(!prior){
     prior={near:cam.near,fov:cam.fov,zoom:cam.zoom}
@@ -82,8 +83,17 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
    player.pivot.visible=!ownShot
    if(ownShot)player.spot.visible=false
    cam.fov=fov;cam.near=.025;cam.zoom=1;eye.set(...location(eyes));aim.set(...location(target))
-   cam.position.copy(eye);cam.lookAt(aim);cam.updateProjectionMatrix();fit.frame(location(ball),t,ownShot||turnPeer?.posed?crown:null)
+   cam.position.copy(eye);cam.lookAt(aim);cam.updateProjectionMatrix();fit.frame(location(ball),t,ownShot||turnPeer?.posed?crown:null,manual)
    cam.updateMatrixWorld(true)
+   // Anchor next to the ball in screen space, outside the aim stripe.
+   // Keep these properties off the host so they never invalidate HUD layout.
+   if(ownShot&&t<0){
+    meter??=html.querySelector('.ss-meter')
+    screen.set(...location(ball)).project(cam)
+    const x=Math.round((1+screen.x)*innerWidth/2),y=Math.round((1-screen.y)*innerHeight/2)
+    if(mx!==x){meter.style.setProperty('--ball-x',x+'px');mx=x}
+    if(my!==y){meter.style.setProperty('--ball-y',y+'px');my=y}
+   }
    afterGolfCamera?.()
    if(turnPeer?.posed){
     hiddenPeer=turnPeer.rec
@@ -109,7 +119,7 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
     place(x,z);base.resume()
    },
    ready(h,g,id){
-    const [x,,z]=h.marker,heading=h.a
+    const [x,,z]=h.marker,heading=h.a+initialAim(h)
     if(!g.solo){
      // Leave the centre line clear of the waiting party. Each slot is
      // near enough to keep the tee's authoritative proximity check intact.
@@ -156,7 +166,7 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
    },
    tick(t,id,phase){ember.value=.96+.15*Math.sin(t*4);base.tick(t,id,phase,inGame?0:distance(),dt)}
   }
-  round=install({host:html,stage:staged,deadzone,canvas:renderer.domElement,
+  round=install({host:html,stage:staged,deadzone,prefs,canvas:renderer.domElement,
    available:()=>!disposed&&!adapter.protected?.()&&!watching?.(),transport:async q=>{
    const s=await adapter.request(q)
    if(!inGame&&s.match&&['join','poll'].includes(q.action)&&!await enter())throw Error('Finish your activity to resume golf')

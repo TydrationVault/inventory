@@ -1,17 +1,18 @@
+import {radial,amount as sensitivity} from '../controls.js'
 import {cap} from './greens.js'
 const rad=Math.PI/180
 const keys={KeyA:'left',KeyD:'right',KeyW:'less',KeyS:'more',KeyQ:'reset',ShiftLeft:'fine',ShiftRight:'fine'}
 // E, Space and arrows are reserved so that the world cannot act on a putt.
 export const golfKey=code=>Object.hasOwn(keys,code)||['KeyE','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(code)
-const padMode=p=>/054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)&&!/xbox/i.test(p.id)?'ps':'xbox'
+export const padMode=p=>/054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)&&!/xbox/i.test(p.id)?'ps':'xbox'
 const editable=el=>!!el?.closest?.('input,textarea,select,[contenteditable=true],[role=textbox]')
 const prompts={
- keys:['A or D to aim','Hold Shift and tap A or D for fine aim','Hold S to draw back','Watch the meter. More power means a faster ball.','Left-click the course to hit','Right-drag up or down to tilt','Q resets power. W eases it back.'],
- xbox:['Aim with the left stick','Hold LT and aim with the left stick','Pull the right stick down to draw','Watch the meter. More power means a faster ball.','A to hit','Y switches the right stick to camera tilt','X resets power. Push the right stick up to reduce it.'],
- ps:['Aim with the left stick','Hold L2 and aim with the left stick','Pull the right stick down to draw','Watch the meter. More power means a faster ball.','Cross to hit','Triangle switches the right stick to camera tilt','Square resets power. Push the right stick up to reduce it.'],
- touch:['Swipe sideways to aim','Make a short, slow swipe for fine aim','Pull the left slider down to draw','Watch the meter. More power means a faster ball.','Tap Hit to putt','Swipe up or down to tilt the camera','Tap Reset to clear power or slide up to reduce it']
+ keys:['A or D to aim','Hold Shift and tap A or D for fine aim','Hold S to draw back','Watch the meter. More power means a faster ball.','Left-click the course to hit','Right-drag to orbit · Scroll to zoom','Q resets power. W eases it back.'],
+ xbox:['Aim with the left stick','Hold LT and aim with the left stick','Pull the right stick down to draw','Watch the meter. More power means a faster ball.','A to hit','Y for camera · Right stick to orbit · LT / RT zoom','X resets power. Push the right stick up to reduce it.'],
+ ps:['Aim with the left stick','Hold L2 and aim with the left stick','Pull the right stick down to draw','Watch the meter. More power means a faster ball.','Cross to hit','Triangle for camera · Right stick to orbit · L2 / R2 zoom','Square resets power. Push the right stick up to reduce it.'],
+ touch:['Swipe sideways to aim','Make a short, slow swipe for fine aim','Pull the left slider down to draw','Watch the meter. More power means a faster ball.','Tap Hit to putt','Drag with two fingers to look around · Pinch to zoom','Tap Reset to clear power or slide up to reduce it']
 }
-export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()=>.16,canvas){
+export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()=>.16,canvas,prefs={}){
  const abort=new AbortController(),ui=document.createElement('section')
  ui.className='ss-shot';ui.hidden=true;host.append(ui)
  ui.innerHTML=`<div class="ss-meter" role="meter" aria-label="Shot power" aria-valuemin="0" aria-valuemax="100"><div><i></i></div><b>0%</b></div>
@@ -20,10 +21,26 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
   <small aria-live="polite"></small>`
  const $=s=>ui.querySelector(s),meter=$('.ss-meter'),count=$('b'),slider=$('.ss-draw'),hint=$('small')
  const held=new Map,prior=new Set,steps=new Map
- let enabled=false,power=0,angle=0,pitch=0,drag=null,mode='',padId='',neutral=false,paused=true,camera=false
+ let enabled=false,power=0,angle=0,drag=null,second=null,mode='',padId='',neutral=false,paused=true,camera=false
  let step=0,meterTime=0,cue='',cueTime=0,frameAge=0,context=false
  const touch=matchMedia('(pointer:coarse)').matches
- const active=()=>enabled&&!document.hidden&&!editable(document.activeElement)&&available()
+ const canLook=()=>!!viewKey&&!document.hidden&&!editable(document.activeElement)&&available()
+ const active=()=>enabled&&canLook()
+ const amount=k=>sensitivity(prefs[k]??50)
+ const fresh=()=>({yaw:0,pitch:.28,zoom:1,manual:false})
+ let view=fresh(),viewKey=''
+ function watch(key){
+  if(key===viewKey)return
+  viewKey=key;view=fresh();suspend();camera=false
+ }
+ function orbit(dx,dy,zoom=0){
+  if(!canLook()||!(dx||dy||zoom))return
+  view.yaw+=dx
+  view.pitch=cap(view.pitch+(prefs.invertY?-dy:dy),0,Math.PI/2)
+  view.zoom=cap(view.zoom*Math.exp(zoom),.4,2.5)
+  view.manual=true
+  if(enabled&&step===5)progress('tilt')
+ }
  const device=()=>mode==='ps'||mode==='xbox'?'pad':mode
  const slot=()=> 'boardwalk.putt.145.'+mode
  function save(v){
@@ -32,7 +49,7 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
  }
  function teach(){
   const tilting=camera&&device()==='pad'
-  const text=tilting?'Camera tilt · '+(mode==='ps'?'Triangle':'Y')+' for power':cue||(step<5?prompts[mode][step]:'')
+  const text=tilting?(mode==='ps'?'Orbit · L2 / R2 zoom · Triangle for power':'Orbit · LT / RT zoom · Y for power'):cue||(step<5?prompts[mode][step]:'')
   if(hint.textContent!==text)hint.textContent=text
   hint.hidden=!text
   meter.classList.toggle('teach',step===3&&!tilting)
@@ -90,8 +107,8 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
  }
  function release(){
   held.clear()
-  const d=drag;drag=null
-  if(d)try{d.node.releasePointerCapture(d.id)}catch{}
+  const contacts=[drag,second];drag=second=null
+  for(const d of contacts)if(d)try{d.node.releasePointerCapture(d.id)}catch{}
  }
  function suspend(){release();paused=true;neutral=false}
  function action(k,n=1,fine=false){
@@ -113,7 +130,7 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
   }else if(k==='left'||k==='right'){
    angle+=(k==='left'?-1:1)*n*rad*(fine?.018:.12);k=fine?'fine':'aim'
   }else if(k==='tilt'){
-   pitch=cap(pitch+n,-1,1)
+   orbit(0,n)
   }else return
   update(k)
  }
@@ -125,15 +142,15 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
    prior.clear();padId=id;camera=false;neutral=false
    if(enabled)label(pad?padMode(pad):touch?'touch':'keys')
   }
-  const ready=active()
+  const ready=canLook()
   if(!ready&&!paused)suspend()
-  const dz=cap(deadzone()||.16,.12,.4)
+  const dz=cap(deadzone()??.16,0,.4)
   const axis=i=>{
    const v=pad?.axes?.[i]||0
    return Math.sign(v)*cap((Math.abs(v)-dz)/(1-dz))**1.55
   }
   const coarse=axis(0),vertical=axis(3)
-  const resting=!(axis(1)||axis(2)||coarse||vertical)
+  const resting=!vertical
   if(paused||swapped)neutral=false
   const pressed=i=>!!(pad?.buttons?.[i]?.pressed||pad?.buttons?.[i]?.value>.4)
   for(const i of [3,2,0]){
@@ -148,21 +165,27 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
     cueTime=2.8;teach()
    }else action(i===2?'reset':'hit')
   }
-  if(!ready||!enabled)return
+  if(!ready)return
   paused=false
   if(resting)neutral=true
-  if(neutral&&(coarse||vertical)){
+  // Viewing has its own controls for the entire swing, flight and replay.
+  // A trigger used for fine aim never alters power or aim in camera mode.
+  if(camera||!enabled){
+   const trigger=i=>pad?.buttons?.[i]?.value??+pressed(i)
+   const zoom=trigger(6)-trigger(7),k=amount('stick')*dt
+   const [x,y]=radial(pad?.axes?.[2]||0,pad?.axes?.[3]||0,dz)
+   orbit(x*k*2.3,y*k*1.5,Math.abs(zoom)>.06?zoom*dt*1.3:0)
+  }else if(neutral&&(coarse||vertical)){
    label(padMode(pad))
    if(coarse){
     const slow=pressed(6)
     angle+=rad*dt*coarse*(slow?.95:24)
     update(slow?'fine':'aim')
    }
-   if(vertical){
-    if(camera)action('tilt',-vertical*dt*1.3)
-    else{power+=vertical*dt*37;update('draw')}
-   }
+   if(vertical){power+=vertical*dt*37;update('draw')}
   }
+  orbit((held.has('ArrowRight')-held.has('ArrowLeft'))*dt*1.85,(held.has('ArrowDown')-held.has('ArrowUp'))*dt)
+  if(!enabled)return
   let turn=0,delta=0
   for(const h of held.values()){
    const t=h.t;h.t+=dt
@@ -182,12 +205,14 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
  for(const type of ['keydown','keyup'])on(window,type,e=>{
   if(!golfKey(e.code))return
   if(type==='keyup')held.delete(e.code)
-  if(!active()||editable(e.target)||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return
+  if(!canLook()||editable(e.target)||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return
   e.preventDefault();e.stopImmediatePropagation()
   if(type!=='keydown'||e.repeat||held.has(e.code))return
   if(e.target===slider&&e.code.startsWith('Arrow')){
    label('touch');action(e.code==='ArrowDown'||e.code==='ArrowRight'?'more':'less');return
   }
+  if(e.code.startsWith('Arrow')){held.set(e.code,{k:'look',t:0});return}
+  if(!enabled)return
   const k=keys[e.code]
   if(!k)return
   label('keys');held.set(e.code,{k,t:0})
@@ -199,24 +224,36 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
  function drawTo(y,d){
   power=cap((y-d.rect.top)*100/d.rect.height,0,100);update('draw')
  }
+ const separation=()=>Math.max(8,Math.hypot(drag.x-second.x,drag.y-second.y))
+ on(window,'wheel',e=>{
+  if(!canLook()||(!world(e.target)&&!meter.contains(e.target))||e.ctrlKey||e.metaKey)return
+  e.preventDefault();e.stopImmediatePropagation()
+  orbit(0,0,-cap(e.deltaY*(e.deltaMode===1?.045:e.deltaMode===2?.48:.0016),-.5,.5))
+ },{passive:false})
  on(window,'pointerdown',e=>{
-  if(!active())return
-  const draw=slider.contains(e.target)
+  if(!canLook())return
+  const draw=enabled&&slider.contains(e.target)
   if(ui.contains(e.target)&&!draw){e.stopImmediatePropagation();return}
   if(!draw&&!world(e.target))return
   e.preventDefault();e.stopImmediatePropagation()
-  if(drag||e.button!==0&&!(e.pointerType==='mouse'&&e.button===2))return
   const mouse=e.pointerType==='mouse'
-  label(mouse&&!draw?'keys':'touch')
-  const k=draw?'draw':mouse?(e.button===2?'tilt':'hit'):'swipe'
+  if(e.button!==0&&!(mouse&&e.button===2))return
+  const k=draw?'draw':!enabled||e.button===2?'orbit':mouse?'hit':'swipe'
+  const d={id:e.pointerId,k,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,time:e.timeStamp,node:e.target,mouse}
+  if(drag&&(mouse||drag.mouse||second||draw||drag.k==='draw'))return
   try{e.target.setPointerCapture?.(e.pointerId)}catch{}
-  drag={id:e.pointerId,k,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,time:e.timeStamp,node:e.target}
+  if(drag){second=d;drag.k='orbit';return}
+  if(enabled)label(mouse&&!draw?'keys':'touch')
+  drag=d
   if(draw){drag.rect=slider.firstElementChild.getBoundingClientRect();drawTo(e.clientY,drag)}
  })
  for(const type of ['pointerup','pointercancel','lostpointercapture'])on(window,type,e=>{
+  if(second?.id===e.pointerId){second=null;e.stopImmediatePropagation();return}
   const d=drag
   if(!d||d.id!==e.pointerId)return
-  drag=null;e.stopImmediatePropagation()
+  drag=second;second=null
+  if(drag)drag.k='orbit'
+  e.stopImmediatePropagation()
   if(!active()||type!=='pointerup')return
   if(d.k==='draw')drawTo(e.clientY,d)
   if(d.k==='hit'&&e.button===0&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<5&&world(document.elementFromPoint(e.clientX,e.clientY)))action('hit')
@@ -228,11 +265,16 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
   if(!e.detail||e.clientX>=box.left&&e.clientX<box.right&&e.clientY>=box.top&&e.clientY<box.bottom)action(b.dataset.k)
  })
  on(window,'pointermove',e=>{
-  const d=drag
-  if(!active()||!d||d.id!==e.pointerId)return
+  const d=second?.id===e.pointerId?second:drag
+  if(!canLook()||!d||d.id!==e.pointerId)return
   e.preventDefault();e.stopImmediatePropagation()
   if(d.k==='draw'){drawTo(e.clientY,d);return}
   const x=e.clientX,y=e.clientY,dx=x-d.x,dy=y-d.y
+  const k=d.mouse?.004*amount('mouse'):.005*amount('touch')
+  if(second){
+   const r=separation();d.x=x;d.y=y
+   orbit(dx*k*.5,dy*k*.5,Math.log(separation()/r));return
+  }
   if(d.k==='swipe'){
    if(Math.max(Math.abs(dx),Math.abs(dy))<2)return
    d.k=Math.abs(dx)>Math.abs(dy)?'aim':'tilt'
@@ -240,12 +282,13 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
   if(d.k==='aim'&&dx){
    const precise=Math.abs(x-d.x0)<46&&Math.abs(dx)/Math.max(1,e.timeStamp-d.time)<.42
    angle+=dx*(precise?.00026:.0019);update(precise?'fine':'aim')
-  }else if(d.k==='tilt'&&dy)action('tilt',-dy/175)
+  }else if(d.k==='tilt')orbit(0,dy*k)
+  else if(d.k==='orbit')orbit(dx*k,dy*k)
   d.x=x;d.y=y;d.time=e.timeStamp
  },{passive:false})
- on(window,'contextmenu',e=>{if(enabled&&(world(e.target)||ui.contains(e.target)))e.preventDefault()})
+ on(window,'contextmenu',e=>{if(viewKey&&(world(e.target)||ui.contains(e.target)))e.preventDefault()})
  function enable(value,a=0){
-  release();enabled=value;ui.hidden=!value;angle=a;power=0;pitch=0;paused=true;neutral=false;camera=false
+  release();enabled=value;ui.hidden=!value;angle=a;power=0;paused=true;neutral=false;camera=false
   if(value){
    mode='';label(padId&&window.BWPad?.mode?.()==='pad'?padMode({id:padId}):touch?'touch':'keys')
    if(step===3||step===4)save(2)
@@ -254,5 +297,5 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
   }
  }
  label(touch?'touch':'keys');update()
- return {enable,tick,action,suspend,get active(){return enabled},get state(){return {angle,power:Math.round(power),pitch}},dispose(){release();abort.abort();ui.remove()}}
+ return {enable,watch,tick,action,suspend,get active(){return enabled},get state(){return {angle,power:Math.round(power),camera:view}},dispose(){release();abort.abort();ui.remove()}}
 }

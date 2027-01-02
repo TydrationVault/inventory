@@ -1053,6 +1053,42 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
   }
  }
  const actor={group,bones,man,dispose,setMastery,crowdPose123,mask123:tint?.mask123,get height(){return height*shape.scale},get clearance(){return height*shape.scale+.095*group.scale.x*data.headFit},voice153:['male','female'].includes(avatar.voice22)?avatar.voice22:body,update,far70:far,
+  // The putting double has a stationary lower body. Fit both soles to
+  // its level local plane before the golfer tilts that plane onto the lie.
+  plantPutt151(){
+   if(closed)return;
+   const feet=(stairProbe707??=groundProbe707(man,soleGeometry707,true))(runway711,group.matrixWorld.elements[13]);
+   const drop=Math.max(feet.leftNear,feet.rightNear);
+   if(!Number.isFinite(drop))return;
+   flex??=flex707();
+   flex(bones,'Left',drop-feet.leftNear);
+   flex(bones,'Right',drop-feet.rightNear);
+   const sole=pair?.update();
+   group.position.y=Number.isFinite(sole)?-sole*group.scale.y:-drop;
+   group.updateWorldMatrix(true,true)
+  },
+  // Re-use the stair contact probes when a heel or toe
+  // reaches a raised kerb. Each knee absorbs only its own step.
+  supportPutt151(surface){
+   if(closed)return;
+   if(surface){
+    const y=group.matrixWorld.elements[13];
+    const feet=stairProbe707(surface,y);
+    flex(bones,'Left',Math.min(feet.leftLift-y,.18));
+    flex(bones,'Right',Math.min(feet.rightLift-y,.18));
+   }
+   pair?.update()
+  },
+  // A putt drives the bones directly. Refit the moving sockets and
+  // garments without stepping the idle clip over the hands or stance.
+  dressPutt151(progress){
+   if(closed)return;
+   const step={time,dt:0,speed:0,action:'idle',progress,shoulders,hair,items,tech:data.tech42};
+   gear?.update(step);
+   shorts?.update?.(step);
+   jacket?.update?.(step);
+   cloth737?.update(step,null,0,!!data.diveKit)
+  },
   setBody(next,drag=false){
    face132?.reset();
    if(!shape.set(next,drag))return false;

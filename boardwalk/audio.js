@@ -10,7 +10,7 @@ import {centerZ,radius} from './dock.js?v=7f56554600';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
 // Base mix gain (-1.94 dB). Apply once before each user slider, including saved settings.
-const baseTrim63=.8;
+const baseTrim63=.8, golfTheme='golf/calypso151';
 // Inverse-square rolloff with a soft near field along the actual sand edge.
 // Keep ambient wash on the open water, duck it under pier activities.
 export function oceanLevel(z,playing=false,x=0){
@@ -490,7 +490,7 @@ export function soundscape(signal,settings,ctx,places=null){
    src.start(0,at!==null?Math.max(0,Date.now()/1000-at)%src.buffer.duration:0)
   }
   for(const [id,l] of loops){
-   const target=id===key?volume*(key===wakeSong?.69:key===tourKey674?.72:key==='tiki-reggae'?.84:key===hallTheme?.5:key===atvTheme?.74:key==='surf-session655'?.70:1):0;
+   const target=id===key?volume*(key===wakeSong?.69:key===tourKey674?.72:key==='tiki-reggae'?.84:key===hallTheme?.5:key===atvTheme?.74:key==='surf-session655'?.70:key===golfTheme?.43:1):0;
    if(target!==l.target){
     l.target=target;
     l.bus.gain.setTargetAtTime(target,t,.54);
@@ -738,7 +738,7 @@ export function soundscape(signal,settings,ctx,places=null){
   }
   const booth=['rings','cans','hoops'].includes(game);
   const near=vicinity(x,z,outside,trainer);
-  const activityTheme=activity==='atv'?atvTheme:activity==='surfboard'?'surf-session655':null;
+  const activityTheme=activity==='golf'?golfTheme:activity==='atv'?atvTheme:activity==='surfboard'?'surf-session655':null;
   wakeMix(t);
   const active=tubeAt!==null?wakeSong:tourAt674!==null?tourKey674:booth?'pier-'+game:fishing?'tackle-shop':menu||activityTheme;
   // Equal power across the approach. Once inside, neither the lobby

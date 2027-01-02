@@ -10,7 +10,8 @@ export const surfaces={metal:[.84,.08],brick:[.71,.18],wood:[.62,.22],stone:[.76
 export const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export const lineTo=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
 const {sqrt,abs,max,min,hypot,sin,cos,PI,atan2}=Math;
-export const velocity=p=>9.16*(p/100)**1.315;
+// Give short putts more control while retaining the full-speed loop approach.
+export const velocity=p=>9.16*(p/100)**1.6;
 export function shoot(h,from,power,angle,phase=0,record=true){
  if(!h||!Number.isFinite(power+angle+phase)||power<=0||power>100||!Array.isArray(from)||!h.enclose(...from))throw Error('Invalid golf shot');
  // Ball centre and spin. wx and wz store contact speeds on the two rolling axes.

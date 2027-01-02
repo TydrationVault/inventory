@@ -1,3 +1,4 @@
+import {greens} from './holes.js'
 import {group,surface,T,mesh,contour,sweep,rng,cedar,walnut,brass,bulb,sin,cos,beam} from './craft.js'
 import {flagstones,beach} from './paving149.js'
 import {grade,stair,alleys,creek,bank} from './promenade145.js'
@@ -20,6 +21,27 @@ export function rockLevel(x,z){
  const terrace=ease((Math.abs(z)-3)/2)*(1-ease((Math.abs(z)-24)/4))*ease((4.18-Math.abs(x))/1.38)*ease((Math.abs(z-5.8)-2.2)/1.65)
  return base+(rise-base)*(1-cut)+r*cut*side+terrace*(shelf-base)+spring(x)*(1-ease((d-1)/2))
 }
+// Cut a flat subgrade under each lane before laying the stone and turf.
+// Use the real plan outline, widened by a soil triangle diagonal so even a
+// coarse terrain facet crossing the edge stays well below the carpet.
+function subgrade(x,z,natural){
+ for(const h of greens){
+  if(Math.abs(h.X-x)>10||Math.abs(h.Z-z)>10)continue
+  const [s,t]=h.inv(x,z)
+  if(s< -h.apron-.66||s>h.run+h.heel+.66)continue
+  const cupGap=Math.hypot(s-h.run,t-h.end[1])
+  if(cupGap<.46)return h.tier-.034
+  const edge=s>h.run?cupGap-h.heel:Math.max(-h.apron-s,Math.abs(t-h.line(s))-h.width(s))
+  if(edge<.66){
+   const pad=h.tier+.014
+   // Blend below the stone wall so the roots of the bordering plantings
+   // keep their original ground contact. Limit even the outer soil vertices.
+   const shoulder=Math.min(natural,h.tier+.034)
+   return pad+(shoulder-pad)*ease((edge+.39)/.18)+(natural-shoulder)*ease((edge-.41)/.25)
+  }
+ }
+ return natural
+}
 export function soil(p,tile){
  const t=surface(p,tile('rough'),350,184,(a,b)=>{
   const x=-45.17+90.17*a,z=(b-.5)*56.2,d=Math.abs(z-5.8)
@@ -28,7 +50,7 @@ export function soil(p,tile){
   const trench=(1-ease((d-2.32)/.31))*ease((4.67-Math.abs(x))/.36)
   const c=rockLevel(x,z)
   const y=c+grass*limit-Math.max(0,c+grass-stair(x)+.247)*trench
-  return [x,y,z,x/3.9,z/3.9]
+  return [x,subgrade(x,z,y),z,x/3.9,z/3.9]
  })
  t.userData.survey='floor'
 }

@@ -175,43 +175,72 @@ function seatGrip(actor,club){
   return release.call(actor)
  }
 }
+// One test per ball position, independent of aim. A clear flat patch
+// needs no per-shoe survey when the player turns or the network updates.
+function unevenLie(h,x,z,reach){
+ if(x-reach<-h.apron||h.ramps.some(([a,b])=>x+reach>a&&x-reach<b))return true
+ for(const b of h.bounds){
+  const u=x-b.ax,v=z-b.az,t=cap((u*b.dx+v*b.dz)*b.inv)
+  if((u-t*b.dx)**2+(v-t*b.dz)**2<reach*reach)return true
+ }
+ return false
+}
 export function address(parent,actor){
  const base=group(parent),A=actor.group,b=actor.bones,scale=actor.height/1.8
  const female=A.userData.avatar70==='female',depth=(female?.365:.412)*scale
- // Neutral sole offsets measured on both skinned base meshes at this knee angle.
- base.add(A);A.position.set(0,-(female?.0053:.0081)*scale,-depth);A.rotation.set(0,0,0)
+ base.add(A);A.position.set(0,0,-depth);A.rotation.set(0,0,0)
  const pivot=group(base,-r-.00001*scale,1.28*scale,0),club=putter(pivot,parent)
  club.scale.setScalar(scale);club.position.y=-1.28*scale+.0007
- const restore=Object.values(b).filter(o=>o?.isBone).map(o=>[o,o.quaternion.clone(),o.position.clone()])
+ base.updateWorldMatrix(true,true)
+ const body=A.getWorldQuaternion(Q())
+ const bend=(bone,amount,axis=axisX)=>{
+  const orig=bone.getWorldQuaternion(Q())
+  const q=Q().setFromAxisAngle(axis.clone().applyQuaternion(body),amount)
+  bone.quaternion.copy(bone.parent.getWorldQuaternion(Q()).invert().multiply(q).multiply(orig));bone.updateWorldMatrix(false,true)
+ }
+ // Plant once after the hip hinge. Preserve those ankle and knee
+ // transforms throughout the stroke, including replayed remote shots.
+ const hinge=.464
+ bend(b.Hips,hinge)
+ for(const side of ['Left','Right']){
+  const s=side==='Left'?1:-1
+  bend(b[side+'UpLeg'],.119-hinge);bend(b[side+'UpLeg'],s*.088,axisZ)
+  bend(b[side+'Leg'],-.237);bend(b[side+'Foot'],.118);bend(b[side+'Foot'],-s*.088,axisZ)
+ }
+ actor.plantPutt151()
+ const restore=[],legs=[]
+ for(const o of Object.values(b))if(o?.isBone){
+  const list=/^(Left|Right)(UpLeg|Leg|Foot)$/.test(o.name)?legs:restore
+  list.push([o,o.quaternion.clone(),o.position.clone()])
+ }
  function pose(rad=0){
   for(let [o,q,p] of restore){o.quaternion.copy(q);o.position.copy(p)}
   pivot.rotation.z=rad
   base.updateWorldMatrix(true,true)
-  const body=A.getWorldQuaternion(Q())
-  const bend=(bone,amount,axis=axisX)=>{
-   const orig=bone.getWorldQuaternion(Q())
-   const q=Q().setFromAxisAngle(axis.clone().applyQuaternion(body),amount)
-   bone.quaternion.copy(bone.parent.getWorldQuaternion(Q()).invert().multiply(q).multiply(orig));bone.updateWorldMatrix(false,true)
-  }
+  A.getWorldQuaternion(body)
   // Hip hinge and soft knees, quiet neck. The shoulders rock on the same
   // pendulum as the club, with a slight trail-side drop for the lower hand.
-  const hinge=.464
-  bend(b.Hips,hinge);bend(b.Spine02,.055);bend(b.Spine01,.048);bend(b.Spine,.041)
+  bend(b.Spine02,.055);bend(b.Spine01,.048);bend(b.Spine,.041)
   bend(b.neck,.224);bend(b.Head,.165)
   bend(b.Spine,.09+rad*.74,axisZ)
   bend(b.neck,-.08-rad*.69,axisZ);bend(b.Head,-.01-rad*.05,axisZ)
   for(let side of ['Left','Right']){
    const s=side==='Left'?1:-1
-   bend(b[side+'UpLeg'],.119-hinge);bend(b[side+'UpLeg'],s*.088,axisZ)
-   bend(b[side+'Leg'],-.237);bend(b[side+'Foot'],.118);bend(b[side+'Foot'],-s*.088,axisZ)
    hold(actor,side,club,s>0?.853:.782,V(s,0,0).transformDirection(club.matrixWorld),.405,1,V(s*.91,-.44,-1))
   }
   A.updateWorldMatrix(true,true)
+  actor.dressPutt151(rad)
  }
- let lastAngle,lastHole,lastX,lastZ,lastHeading
+ let lastAngle,lastHole,lastX,lastZ,lastHeading,uneven=false
  const up=V(0,1,0),normal=V(),heading=Q(),incline=Q()
+ const support={ground:0,sole707(x,z){
+  const top=surface143(x,z,this.ground)?.[0]
+  return top!=null&&top<=this.ground+.26?top:-Infinity
+ }}
  function place(h,pos,angle,rad=0){
-  const [u,v]=pos,moved=lastHole!==h||lastX!==u||lastZ!==v||angle!==lastHeading
+  const [u,v]=pos,newLie=lastHole!==h||lastX!==u||lastZ!==v,moved=newLie||angle!==lastHeading
+  const reset=uneven
+  if(newLie)uneven=unevenLie(h,u,v,.74*scale)
   if(moved){
    lastHole=h;lastX=u;lastZ=v;lastHeading=angle
    const f=h.floor(u,v),c=cos(angle),s=sin(angle)
@@ -222,16 +251,22 @@ export function address(parent,actor){
     if(h.enclose(x,z))return h.floor(x,z)-f
     const [X,Y,Z]=h.world(x,z)
     const surface=surface143(X,Z,Y+f+.009)?.[0]??.055
-    return cap(surface-Y-f-.009,-.145,.145)
+    // Let the knees take a raised edge instead of tipping the club.
+    return cap(surface-Y-f-.009,-.145,0)
    }
    const w=.158*scale,left=at(w,-depth),right=at(-w,-depth)
    normal.set(cap((right-left)/(2*w),-.39,.39),1,cap((right+left)/(2*depth),-.39,.39)).normalize()
    heading.setFromAxisAngle(up,-(h.a+angle));incline.setFromUnitVectors(up,normal)
    base.quaternion.copy(heading).multiply(incline)
    base.position.set(...h.pos(u,v,f+r+.009)).addScaledVector(normal.applyQuaternion(heading),-r)
+   if(reset)for(const [o,q] of legs)o.quaternion.copy(q)
   }
   if(rad!==lastAngle){pose(rad);lastAngle=rad}
   else if(moved)base.updateWorldMatrix(true,true)
+  if(moved&&(uneven||reset)){
+   support.ground=base.matrixWorld.elements[13]
+   actor.supportPutt151(uneven?support:null)
+  }
  }
  pose(0);lastAngle=0;base.updateMatrixWorld(true)
  seatGrip(actor,club)

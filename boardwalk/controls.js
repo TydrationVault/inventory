@@ -526,7 +526,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   },3)
  }
  signal.addEventListener('abort',stopRushPad,{once:true});
- let golfWasLocked=false,waitForSticks=false
+ let golfWasLocked=false
  // A fresh press can precede the first frame after a handoff or putt.
  // Clear the old golf gesture before recording the new movement.
  function releaseGolfInputs(){
@@ -536,7 +536,6 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const course=golf()
   if(course?.grab){
    if(!golfWasLocked){reset();golfWasLocked=true}
-   waitForSticks=true
    return [0,0,0,0,0,0]
   }
   releaseGolfInputs()
@@ -556,11 +555,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const pad=BWPad.current(),index=pad?(pad.index??0):null;
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
   padIndex=index;padRevision=BWPad.revision;
-  // Only the pad that owns the current fetch gesture can change zoom mode.
-  if(waitForSticks){
-   waitForSticks=!!pad&&Array.from(pad.axes||[]).slice(0,4).some(v=>Math.abs(v)>.16)
-   if(waitForSticks)return [0,0,0,0,0,0]
-  }
+  // releasePad latches held buttons and zoom until release. Hand walking
+  // straight back to the usual per-stick deadzones, even during an orbit.
   const aiming24=!!pad&&!vehicle&&!blocked&&visit()?.world?.()?.town?.padHold24?.(index);
   if(racing&&!blocked)startRushPad(pad);
   if(pad){

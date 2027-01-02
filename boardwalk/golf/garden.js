@@ -103,6 +103,13 @@ export function green(p,h,materials,fx){
  xs.push(run-cup)
  for(let k=1;k<=24;k++)xs.push(run-cup*cos(PI*k/24));
  for(let k=1;k<=14;k++)xs.push(run+cup+(heel-cup)*k/14);
+ // Sample the exact ramp knuckles and take short chords on the eased parts.
+ // A 4 cm chord on the steepest bridge stays within .14 mm of the solver.
+ for(const [a,b] of h.ramps){
+  const n=Math.ceil((b-a)/.04)
+  for(let i=0;i<=n;i++)xs.push(a+(b-a)*i/n)
+ }
+ xs.sort((a,b)=>a-b)
  // Share patch cuts with the physics table. Separate strips meet edge to edge,
  // including where a bunker reaches a sloping side wall or the back of a cup.
  const cuts=[...new Set([xs[0],...h.patches.flatMap(([,x,X])=>[x,X]).filter(x=>x>xs[0]&&x<run+heel),run+heel])].sort((a,b)=>a-b)
@@ -120,20 +127,34 @@ export function green(p,h,materials,fx){
     const f=Math.abs(lo+(hi-lo)*v),z=(gap?cz:line(x))*(1-f)+line(x)*f+side*(gap+(edge(x)-gap)*f)
     return [x,floor(x,z)+(water?.005:.009),z,x/(material==='wood'?1.17:2.65),z/2.65]
    })
+   // Adjacent material strips must have the same normal at a shared edge,
+   // including the seam through a ramp and the two sides of the cup.
+   const {position,normal}=section.geometry.attributes
+   for(let i=0;i<position.count;i++){
+    const x=position.getX(i),dx=(floor(x+.0001)-floor(x-.0001))/.0002
+    const inv=1/Math.hypot(1,dx)
+    normal.setXYZ(i,-dx*inv,inv,0)
+   }
    section.userData.survey='floor'
   }
  }
- // Retaining courses extend to the actual grade, including elevated apron sides.
+ // A closed stone plinth beneath the whole lane. The open end of the
+ // apron has a finished face against the lower flagstones, without a rail.
+ surface(p,materials.stone,12,3,(u,v,i,j)=>{
+  const z=h.start[1]+(2*u-1)*toe,y=[-.086,-.004,.005,.009][j]
+  return [-h.apron-[.004,.004,.003,0][j],y,z,z/2.93,y/2.93]
+ }).userData.survey='floor'
  for(const side of [-1,1]){
   surface(p,materials.stone,xs.length-1,2,(u,v,i)=>{
-   const x=xs[i],z=line(x)+edge(x)*side,y=floor(x,z)+.008
-   return [x,-.072+(y+.072)*v,z,x/2.93,y*v/2.93]
+   const x=xs[i],z=line(x)+edge(x)*side,y=floor(x,z)+.009
+   const a=-.086+(y+.086)*v
+   return [x,a,z,x/2.93,a/2.93]
   }).userData.survey='floor'
  }
  const y=floor(cx,cz);
  contour(p,'#161812',cx,y,cz,[[-.093,0],[-.093,cup],[.009,cup]],36);
  contour(p,'#f6ead4',cx,y,cz,[[0,cup-.001],[.0095,cup],[.01,cup+.008]],36);
- edging(p,h)
+ edging(p,h,materials.stone)
  for(const [x,z,X,Z,k,H] of h.shell?[]:h.walls||[]){
   const d=Math.hypot(X-x,Z-z),a=(Z-z)/d,b=(x-X)/d
   for(const [material,profile] of [[k==='metal'?brass:k==='brick'?'#bd7956':materials.wood,[[0,-.025],[0,.91],[.003,.98],[.011,1],[.062,1],[.071,.97],[.074,.88],[.074,-.025]]],['#643c2c',[[.009,1.003],[.014,1.003]]]]){
@@ -223,12 +244,22 @@ function cutStone(){
  })
  return paver=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.89})
 }
-function edging(p,h){
+function edging(p,h,stone){
  const rand=rng(h.id*719),points=h.ring
  const normals=points.map(([x,z],i)=>{
   const a=points[Math.max(i-1,0)],b=points[Math.min(i+1,points.length-1)]
   const nx=b[1]-a[1],nz=a[0]-b[0],d=Math.hypot(nx,nz)
   return [nx/d,nz/d]
+ })
+ // Fit a continuous recessed stone fascia below the rolled coping. The
+ // stone runs to grade even at the apex of the bridge and on raised cups.
+ const along=[0]
+ for(let i=1;i<points.length;i++)along.push(along[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]))
+ const profile=[[.108,-.086],[.108,-.053],[.116,-.046],[.116,-.029]]
+ surface(p,stone,points.length-1,profile.length-1,(u,v,i,j)=>{
+  const [x,z]=points[i],[nx,nz]=normals[i],[w,y]=profile[j]
+  const a=j?y+h.floor(x,z):y
+  return [x+w*nx,a,z+w*nz,along[i]/2.93,a/2.93]
  })
  // Include the inside face, rolled shoulders, outside and foot in each cut.
  const cut=[[0,-.04],[0,.084],[.003,.094],[.012,.10],[.116,.10],[.125,.094],[.128,.084],[.128,-.04]]

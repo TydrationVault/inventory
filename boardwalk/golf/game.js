@@ -1,10 +1,28 @@
-import {controls,golfKey} from './input.js'
+import {controls,golfKey,padMode} from './input.js'
 import {greens} from './holes.js'
 import {shoot,sample} from './shot.js'
 import {tee} from './trail.js'
 import {hudSpace} from './framing.js'
 const sum=a=>a.reduce((s,k)=>s+k,0)
-export function install({host,transport,stage,clock=()=>performance.now(),sound,enter=async()=>true,restore=()=>{},automatic=true,available=()=>true,deadzone,canvas}){
+// Always address the next stretch of green in lane coordinates. A rebound,
+// missed cup or previous player's shot has no bearing on a new address.
+export function initialAim(h,from=h.start){
+ const [x,z]=from,[u,v]=h.end
+ if(Math.hypot(u-x,v-z)<=2.65||x>=u)return Math.atan2(v-z,u-x)
+ if(h.loop&&x<h.loop.x)return Math.atan2(-h.loop.offset-z,h.loop.x-x)
+ const reach=Math.min(u,x+3.2)
+ let aim=Math.atan2(h.line(reach)-z,reach-x)
+ // A short opening with an offset post should face the wider side of the
+ // fairway. Leave the rest of the line, banks and obstacles to the player.
+ for(const [px,pz,r] of h.posts||[]){
+  if(px<x+.45||px>reach)continue
+  const gap=r+.15
+  if(Math.abs(z+Math.tan(aim)*(px-x)-pz)<gap)
+   aim=Math.atan2(pz-z+(h.line(px)<pz?-gap:gap),px-x)
+ }
+ return aim
+}
+export function install({host,transport,stage,clock=()=>performance.now(),sound,enter=async()=>true,restore=()=>{},automatic=true,available=()=>true,deadzone,canvas,prefs}){
  const abort=new AbortController(),options={signal:abort.signal}
  for(const type of ['pointerdown','keydown','touchend'])window.addEventListener(type,e=>{
   if(e.isTrusted)try{sound.resume()}catch{}
@@ -14,7 +32,7 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
  const pad=()=>{try{return window.BWPad?.current?.()||Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected)}catch{return null}}
  const usable=()=>available()&&!document.hidden&&(card.contains(document.activeElement)||!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=textbox]'))
  const shotOpen=()=>!popup&&usable()
- const headings=new Map()
+ let stance='',stancePhase='',address=0
  let pendingShot=false,aimTime=-Infinity,lastAim='',shotClock=-Infinity
  async function hit(angle,power){
   if(pendingShot)return
@@ -26,7 +44,7 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
    if(live?.key===g.key&&live.revision===g.revision&&live.turn===data.id)await send('shot',{angle,power})
   }finally{pendingShot=false}
  }
- const ctrl=controls(host,hit,undefined,shotOpen,deadzone,canvas)
+ const ctrl=controls(host,hit,undefined,shotOpen,deadzone,canvas,prefs)
  const hud=hudSpace(host)
  let last=0,active=false,data={},popup='',prev='',tip='',until=0,over=false,frame=0,menu='',shot=null,follow='',handStart=-9000,here=false,offset=0,staged=false,aimed='',timer,buttons=[],selected=new Set(),entering=false
  const btn=(c,name,style='')=>'<button type="button" class="'+style+'" data-cmd="'+c+'">'+name+'</button>'
@@ -39,8 +57,6 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
   const measured=fresh.now-now+Math.min(100,rtt*.5)
   offset=before&&Math.abs(measured-offset)<180?offset+(measured-offset)*.18:measured
   const g=data.match
-  if(!g||g.key!==before?.key||g.round!==before?.round||g.playoff!==before?.playoff)headings.clear()
-  if(g?.status==='following'&&g.stroke)headings.set(g.turn,g.stroke.angle)
   if(before&&!g){handStart=-9000;stage.release();staged=false;restore();message(before.status==='inviting'?'Invitation closed':'Round closed');popup=''}
   if(g&&!before){selected.clear();popup='';stage.arrive(g)}
   if(g&&g.status!=='inviting'&&!staged){
@@ -130,9 +146,18 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
   if(html&&ctrl.active)ctrl.suspend()
   const activeTurn=inShot&&g.status==='aiming'&&g.turn===data.id
   host.classList.toggle('ss-focus',!!inShot&&g.turn===data.id&&!html)
+  // Do not reset the viewer when 'aiming' becomes 'following', or on
+  // snapshot/aim revisions. A new turn starts in its own address view.
+  const key=inShot?g.key+'/'+g.round+'/'+(g.playoff||0)+'/'+g.turn:''
+  if(inShot&&(key!==stance||g.status==='aiming'&&stancePhase!=='aiming')){
+   address=initialAim(h,g.stroke?.start||player(g.turn).pos)
+   ctrl.watch('')
+  }
+  stance=key;stancePhase=g?.status
+  ctrl.watch(key)
   if(activeTurn){
    const key=g.key+g.round+'/'+g.revision
-   if(aimed!==key&&!active&&!pendingShot){aimed=key;lastAim='';ctrl.enable(true,headings.get(data.id)??0)}
+   if(aimed!==key&&!active&&!pendingShot){aimed=key;lastAim='';ctrl.enable(true,address)}
   }else if(ctrl.active)ctrl.enable(false)
   $('.ss-shot').hidden=!!html||!ctrl.active
   bar.hidden=!!html||!g
@@ -156,7 +181,11 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
    if(arrow.textContent!==label)arrow.textContent=label
   }
   let action=''
-  if(walking&&here)action=g?btn('ready','Play Hole','primary'):btn('home','Golf stand','primary')
+  if(walking&&here){
+   const kind=window.BWPad?.mode?.()||(matchMedia('(pointer:coarse)').matches?'touch':'keys')
+   const hint=kind==='pad'?(padMode(pad()||{})==='ps'?'Cross':'A'):kind==='touch'?'Tap':'E'
+   action=btn(g?'ready':'home','<kbd>'+hint+'</kbd>'+(g?'Play Hole':'Golf stand'),'primary')
+  }
   if(g||here)hud.fit()
   if(walking&&g){
    stage.guide(h,now/1000,here?bottom:arrow,here)
@@ -247,13 +276,13 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
   let speed=0
   if(inShot){
    const s=g.stroke,from=s?.start||player(g.turn).pos
-   const a=s?.angle??(local?pose.angle:g.aim?.angle??headings.get(g.turn)??0),power=s?.power??(local?pose.power:g.aim?.power??0)
+   const a=s?.angle??(local?pose.angle:g.aim?.angle??address),power=s?.power??(local?pose.power:g.aim?.power??0)
    const sec=s?(shotClock=Math.max(shotClock,(t-s.contact)/1000)):-1
    if(shot&&sec>=0&&sec<=shot.duration){
     const a=sample(shot.frames,sec),b=sample(shot.frames,sec-.024)
     if(Math.abs(a[2]-h.floor(a[1],a[3]))<.04)speed=Math.hypot(a[1]-b[1],a[3]-b[3])/.024
    }
-   stage.stroke(h,from,a,power,shot,sec,dt,g.turn,local?pose.pitch:0,local)
+   stage.stroke(h,from,a,power,shot,sec,dt,g.turn,pose.camera,local)
   }else if(hand)stage.hand(age,dt)
   else stage.idle(dt,p)
   sound.mix(speed,g?.round,inShot?shotClock:null,!!inShot)

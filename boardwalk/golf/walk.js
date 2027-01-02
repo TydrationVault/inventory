@@ -38,7 +38,7 @@ export async function walkway(d,onProgress,look={}){
  function stroke(h,from,a,power,shot,t,dt,turn,pitch=0,own=true,peer){
   if(!own)display(dt);else club.visible=false
   golfer.show(true);visible(false)
-  const [eye,target,f]=golfer.frame(h,from,a,power,shot,t,dt,cam.aspect,pitch,own,peer)
+  const [eye,target,f]=golfer.frame(h,from,a,power,shot,t,dt,cam.aspect,pitch,own,peer,turn)
   if(shot?.fail){
    const event=shot.events.find(e=>e.type===shot.fail)
    if(event&&t>=event.t&&t-event.t<.75&&['water','lava'].includes(event.type)){
@@ -49,11 +49,11 @@ export async function walkway(d,onProgress,look={}){
     }dots.attributes.position.needsUpdate=true
    }
   }
-  d.render(eye,target,f,golfer.ball.position.toArray(),t,golfer.player.actor.crown(crown))
+  d.render(eye,target,f,golfer.ball.position.toArray(),t,golfer.player.actor.crown(crown),!!pitch?.manual)
  }
 
  rest()
- return {idle:display,stroke,highlight,
+ return {idle(dt){golfer.reset();display(dt)},stroke,highlight,
   hand(u,dt){
    rest();held=true;club.visible=true
    const head=clerk.bones.Head
@@ -62,7 +62,7 @@ export async function walkway(d,onProgress,look={}){
    if(player.model?.bones?.LeftHand)handover(player.model,clerk,club,u)
   },
   equip(){held=true},arrive(){held=false;rest()},release(){held=wasAir=false;stride=airLift=settle=pace=0;rest()},resume(){held=true},
-  next(){rest()},win(did){held=false;rest();if(did)player.model?.act?.('cheer',0)},
+  next(){golfer.reset();rest()},win(did){held=false;rest();if(did)player.model?.act?.('cheer',0)},
   tick(t,id,phase,near,dt){
    if(!d.m||!near||Math.hypot(d.m.x-64.789,d.m.z+29.48)<19)clerk.update(dt,0,0,null)
    park.tick(t,near,id,phase)

@@ -11,19 +11,25 @@ export function lane(id,name,par,X,Z,angle,run,points,opt={}){
   return mix(p,q,u*u*(3-2*u))+u*(1-u)*(m*(1-u)-n*u)
  }
  const line=x=>profile(x,0),width=x=>profile(x,1);
- const toe=width(0),heel=width(run),apron=opt.floor?.(0,line(0))>.15?2.08:Math.min(1.05,toe);
+ const toe=width(0),heel=width(run),apron=opt.apron??Math.min(1.05,toe);
  const edge=x=>x<0?toe:x>run?Math.sqrt(Math.max(0,heel*heel-(x-run)**2)):width(x);
  const enclose=(x,z)=>x> -apron&&x<run+heel&&Math.abs(z-line(x))<edge(x);
  const pos=(x,z,y=0)=>[X+(x-run/2)*c-z*s,tier+level+y,Z+z*c+(x-run/2)*s];
  const inv=(u,v)=>[(u-X)*c+(v-Z)*s+run/2,(v-Z)*c-(u-X)*s];
  const world=(x,z,h=0)=>{const [u,y,v]=pos(x,z,h);return [center[0]+v,y,center[1]-u]};
- // The apron sits level at the stone joint and blends up to the putting carpet.
- const profileFloor=opt.floor||(()=>0),bounds=[];
- const floor=(x,z)=>{
-  if(x>=-.24)return profileFloor(x,z)
-  const u=cap((x+apron)/(apron-.24));
-  return mix(-.033,profileFloor(x,z),u*u*(3-2*u))
- };
+ // The foundation is level from the apron through the cup. Only these
+ // full-width transitions change it. Both ends have a horizontal tangent.
+ // All distances are local to the lane, never sampled from the landscape.
+ const bounds=[],ramps=opt.ramps||[];
+ const floor=ramps.length?x=>{
+  let y=0;
+  for(const [begin,end,rise] of ramps){
+   if(x<=begin)break;
+   if(x>=end)y+=rise;
+   else{const t=(x-begin)/(end-begin);y+=rise*t*t*(3-2*t);break}
+  }
+  return y
+ }:()=>0;
  function wall(ax,az,bx,bz,kind='stone',height=.095){
   const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
   if(len>.00001)bounds.push({ax,az,bx,bz,dx,dz,inv:1/(len*len),kind,height})
@@ -80,11 +86,9 @@ export function lane(id,name,par,X,Z,angle,run,points,opt={}){
  for(let b of bounds)for(let i=Math.floor((Math.min(b.ax,b.bx)-.06)*2);i<=Math.floor((Math.max(b.ax,b.bx)+.06)*2);i++){
   if(!bins.has(i))bins.set(i,[]);bins.get(i).push(b)
  }
- const h={id,name,par,tier,X,Z,a,run,patches,materialAt,line,width,edge,toe,heel,apron,enclose,pos,world,inv,ring,bins,bounds,railCount,start:[0,line(0)],end:[run,line(run)],...opt,floor};
+ const h={id,name,par,tier,X,Z,a,run,patches,materialAt,line,width,edge,toe,heel,apron,enclose,pos,world,inv,ring,bins,bounds,railCount,start:[0,line(0)],end:[run,line(run)],...opt,ramps,floor};
  greens[id-1]=h;return h
 }
 
-// A broad tilted headland with an offset cup. There is no centre channel.
-export const opening=lane(1,'First Tide',2,-30.1,-21.8,-25,9.95,[[.49,1.15],[.38,1.16],[-.04,1.32],[-.47,1.22],[-.6,1.19],[-.55,1.25],[-.36,1.21]],{
- floor:(x,z)=>x<=1.4||x>=7.23?0:Math.sin(Math.PI*(x-1.4)/5.83)**2*(.169-.046*z)
-});
+// A level opening putt with an offset cup.
+export const opening=lane(1,'First Tide',2,-30.1,-21.8,-25,9.95,[[.49,1.15],[.38,1.16],[-.04,1.32],[-.47,1.22],[-.6,1.19],[-.55,1.25],[-.36,1.21]]);
