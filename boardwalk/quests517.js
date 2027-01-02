@@ -17,6 +17,7 @@ import {market149,trainer149,kiosks,dotStand,dotApproach} from './layout.js?v=07
 import {harborSpeech} from './harbor18.js';
 import {introductions,recommendation,trail16} from './story-path16.js';
 import {markerScale} from './guide-markers18.js';
+import {events159,isEvent,lines as events,css as css159} from './event-quests.js';
 const PI=Math.PI,ORDER=['kai','pip','marlow','dot','coco','mack','juniper','rosie','rook'];
 const prizes=kiosks.find(k=>k.id==='prizes');
 const beside=(k,u,v)=>[k.x+u*k.c+v*k.s,k.z-u*k.s+v*k.c];
@@ -33,6 +34,8 @@ export const folk={
  mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[post689.x,6.36,post689.signZ],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
  rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x-.46,2.88,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, Fetch, treats and adoption inside Salty Paws'},
+ // Hosts the event quests. She stands at the gazebo, but her page works from anywhere.
+ isla:{name:'Isla',role:'Event host',key:'welcome',mark:[7.7,2.5,-3.8],learn:'Every event on the Boardwalk'},
  rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[-43,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
 };
 const newcomers={
@@ -45,6 +48,7 @@ const newcomers={
 // sea: out in the water, the arrow leads to the beach first. deck: only counts
 // up on the pier, never from the sand below it.
 export const stops={
+ cannons:[2.4,30.4,3,'Water cannons','At the very start of the pier, one on each side.','deck'],
  coconut64:[34.88,40.65,1.65,'Coconut palm · Coco #4','On the sand between Coco’s Tiki Bar and the water’s edge.'],
  dotGuide:[...dotApproach,2.6,'Dot · Arcade host','At the center of the Prize Shop counter.','deck'],
  juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the Starter Home.'],
@@ -246,7 +250,7 @@ function crew(env,onReady,town){
 const CALLS={
  fish_cast:'fish_cast',fish_reel:'fish_landed',fish_recover:'fish_landed',fish_kit:'fish_kit kit_taken',bait_daily:'bait_free',
  fish_sell_pearls:'fish_sold gear_level',order_pearl_claim:'goal_claimed gear_level',fish_upgrade:'gear_level gear_bought bait_bought',
- game_finish:'round_done',bw_laser_finish517:'round_done',bw_laser_finish5172:'round_done',bw_laser_finish661:'round_done',bw_wheel516:'wheel',bw_purchase:'prize_bought bait_bought gear_bought',bw_claim_cape515:'cape_claimed prize_bought',
+ game_finish:'round_done',bw_laser_finish517:'round_done',bw_laser_finish5172:'round_done',bw_laser_finish661:'round_done',bw_wheel516:'wheel',bw_dunk140:'round_done',bw_purchase:'prize_bought bait_bought gear_bought',bw_claim_cape515:'cape_claimed prize_bought',
  trainer_lesson:'dog_lesson',dog_train:'trick',dog_practice:'trick trick_practice',dog_feed:'dog_fed',dog_name:'dog_named collar',
  collar_ticket_buy:'collar dog_named',hm_ticket_buy:'dog_adopted home_owned',treat_give153:'treat_given',treat_buy153:'treat_bought treats_bought',
  food_daily:'dog_food food_taken',food_buy:'dog_food food_taken',home_show:'shown unshown',home_armor515:'statue',home_armor524:'statue',home_prefs:'home_style',home_use:'home_moved home_owned',
@@ -322,8 +326,8 @@ export function quests517(kit,first){
   st=d;skew=Date.parse(d.now)-Date.now()||0;remember(d);
   quests=list(d.quests).map(normal);by=new Map(quests.map(q=>[q.id,q]));
   if(pickup64&&!wants64())pickup64=null;
-  choice26=recommendation(by,d.done,d.last_story||recent26);
-  town.questPerson=(tracked()||choice26)?.person||null;
+  choice26=recommendation(new Map([...by].filter(([,q])=>!isEvent(q))),list(d.done).filter(k=>!k.startsWith('isla-')),d.last_story||recent26);
+  {const t=tracked();town.questPerson=(t&&!isEvent(t)?t:choice26)?.person||null}
   // Server stop identities supersede this device's cache, including after a
   // reset or a visit made on another device. Older cards still use the cache.
   for(const q of quests)if(q.state==='active')for(const s of q.steps)if(tour(s)){
@@ -383,6 +387,7 @@ export function quests517(kit,first){
    if(s&&!s.done)for(const w of list(s.ways))kinds.add(w.event);
   return kinds
  };
+ let ev159=null;
  const rawRpc=sb.rpc.bind(sb),before=sb.rpc;
  // Listen to the calls the game already makes. The request itself, its answer
  // and its errors pass through untouched.
@@ -391,6 +396,7 @@ export function quests517(kit,first){
   if(!kinds||typeof call?.then!=='function')return call;
   const then=call.then.bind(call);
   call.then=(ok,no)=>then(r=>{
+   try{if(!r?.error)ev159?.called(name,rest[0],r?.data)}catch{}
    try{if(!r?.error&&r?.data?.ok!==false){const want=waitingKinds();if(kinds.split(' ').some(k=>want.has(k)))soon()}}catch{}
    return ok?ok(r):r
   },no);
@@ -404,7 +410,7 @@ export function quests517(kit,first){
   for(const q of quests){
    const p=old.get(q.id);
    if(!p||p.state!=='active')continue;
-   if(q.state==='ready'){said.push([q.id,'Story done · Go back to '+nameOf(q.person),true]);continue}
+   if(q.state==='ready'){said.push([q.id,isEvent(q)?'Event done · '+q.title+' · Collect in Quests':'Story done · Go back to '+nameOf(q.person),true]);continue}
    for(const s of q.steps){
     const o=p.steps[s.i];
     if(!o||o.done)continue;
@@ -436,7 +442,7 @@ export function quests517(kit,first){
  function tracked(){
   const t=by.get(st?.tracked);
   if(t&&(t.state==='active'||t.state==='ready'))return t;
-  return quests.find(q=>q.state==='ready')||quests.find(q=>q.state==='active'&&!q.optional)||quests.find(q=>q.state==='active')||null
+  return quests.find(q=>q.state==='ready'&&!isEvent(q))||quests.find(q=>q.state==='ready')||quests.find(q=>q.state==='active'&&!q.optional)||quests.find(q=>q.state==='active')||null
  }
  const valid=k=>k&&(Object.hasOwn(town.points,k)||k==='surfer')?k:null;
  // Stories about fish start at the shop until the free rod is in the bag.
@@ -500,7 +506,7 @@ export function quests517(kit,first){
   const k=aim(q);if(k&&k!==S.target)lead517(k)
  }
  function aim(q){
-  if(q.state!=='active')return folk[q.person].key;
+  if(q.state!=='active')return isEvent(q)?null:folk[q.person].key;
   const s=current(q);if(!s)return null;
   // A mission starts at its person. Its own route takes over from there.
   if(idle(s))return folk[s.npc].key;
@@ -531,6 +537,7 @@ export function quests517(kit,first){
   const t=tracked(),errand=kit.errand?.();
   if(t?.state==='ready'){
    const here=close2(t.person);
+   if(isEvent(t))return {q:t,here,title:'Collect your reward',sub:'“'+t.title+'” is done.',key:null};
    return {q:t,here,title:here?'Collect your reward from '+nameOf(t.person):'Go back to '+nameOf(t.person),sub:'“'+t.title+'” is done. Collect your reward.',key:folk[t.person].key}
   }
   if(!t&&errand?.on&&errand.state!=='offer')return {errand:true,title:errand.state==='purchased'?'Bring the twine to Kai':'Help Kai with sail twine',sub:'First errand · Kai pays 15 tickets',key:errand.key};
@@ -538,11 +545,11 @@ export function quests517(kit,first){
    const s=current(t),key=aim(t);
    const destination=({skiLaunch:'the first slip',marina:'the marina'})[key];
    const title=t.id==='rosie-01'&&s?.event==='sit'?'Sit beside Biscuit at the Pet Trainer':s?.discover&&destination?'Find jet skis at '+destination:s?.text||t.title;
-   return {q:t,title,sub:t.title+' · '+nameOf(t.person)+count(s),how:s&&hint(s),key}
+   return {q:t,title,sub:t.title+' · '+(isEvent(t)?ev159?.label(t).name||'Event':nameOf(t.person))+count(s),how:s&&hint(s),key}
   }
   const n=opening();
   if(n)return {q:n,title:n.id==='kai-01'?'Meet Kai at Surf School':nameOf(n.person)+' has a story for you',sub:'Available · Talk to '+nameOf(n.person)+' to accept “'+n.title+'”.',key:folk[n.person].key};
-  const wait=quests.filter(q=>q.state==='wait'&&q.opens_at).sort((a,b)=>opensAt(a)-opensAt(b))[0];
+  const wait=quests.filter(q=>q.state==='wait'&&q.opens_at&&!isEvent(q)).sort((a,b)=>opensAt(a)-opensAt(b))[0];
   if(wait)return {q:wait,title:'“'+wait.title+'” opens soon',sub:'With '+nameOf(wait.person),clock:wait};
   return {title:'Every page is full',sub:st.book?.all_done||'All nine people know your name.'}
  }
@@ -701,6 +708,7 @@ export function quests517(kit,first){
  /* ---------- pieces of the windows ---------- */
  const face=id=>{const n=el('span','q517-face');n.style.setProperty('--n',ORDER.indexOf(id));n.setAttribute('aria-hidden','true');return n};
  const chip=(t,cls='')=>el('span','q517-chip '+cls,t);
+ const isla159=()=>{const n=el('img','q517-face isla159');n.src='boardwalk/isla46.webp';n.alt='';return n};
  function rewards(r){const n=box('q517-pay');for(const t of pay(r).split(' + ').filter(Boolean))n.append(chip(t));return n}
  function clock(q){
   const n=el('b','q517-clock');n.dataset.opens=String(opensAt(q));tickClock(n);return n
@@ -746,7 +754,8 @@ export function quests517(kit,first){
  }
  function story(q,here){
   const n=box('q517-story');n.dataset.state=q.state;n.dataset.quest=q.id;
-  const head=box('q517-head',box('q517-name',el('small','',({active:'In progress',ready:'Ready to collect',open:'New story',wait:'Opens later'})[q.state]||'Story'),el('b','',q.title)),el('span','q517-n',q.n+' / 15'));
+  const mine159=isEvent(q)&&ev159?.label(q);
+  const head=box('q517-head',box('q517-name',el('small','',mine159?mine159.name+' · '+({active:'In progress',ready:'Ready to collect',open:'New'})[q.state]:({active:'In progress',ready:'Ready to collect',open:'New story',wait:'Opens later'})[q.state]||'Story'),el('b','',q.title)),el('span','q517-n',mine159?mine159.part:q.n+' / 15'));
   n.append(head);
   if(q.state==='wait'){
    if(q.needs){
@@ -778,10 +787,10 @@ export function quests517(kit,first){
    if(here)n.append(el('p','q517-say','“'+(q.offer||'I have something for you.')+'”'));
    else if(q.teaches)n.append(text(q.teaches));
    n.append(stepsOf(q,true),rewards(q.reward));
-   if(q.optional)n.append(el('small','q517-opt','Extra story. You can skip it, the next one opens anyway.'));
+   if(q.optional&&!mine159)n.append(el('small','q517-opt','Extra story. You can skip it, the next one opens anyway.'));
    if(here){
-    const start=btn('Accept',e=>accept(q,e.currentTarget),'primary');
-    n.append(box('q517-row',kit.acceptButton?.(start)||guard(start),btn('Not now',close)))
+    const start=btn(mine159?'Start quest':'Accept',e=>accept(q,e.currentTarget),'primary');
+    n.append(box('q517-row',kit.acceptButton?.(start)||guard(start),mine159?btn('Show me first',()=>{track(q.steps[0].where);if(S.panel)close()}):btn('Not now',close)))
    }
    else n.append(btn('Show me the way',()=>{track(folk[q.person].key);if(S.panel)close()},'primary'));
    return n
@@ -789,6 +798,7 @@ export function quests517(kit,first){
   n.append(stepsOf(q),rewards(q.reward));
   if(here&&idle(current(q)))n.append(btn('Go to the mission',()=>{follow(q);kit.missions(q.person)},'primary'));
   else{const row=buttons(q);if(row)n.append(row)}
+  if(mine159)n.append(btn('Put this event back',()=>ev159.drop(q),'q517-drop'));
   return n
  }
  const guard=b=>kit.guarded?kit.guarded(b):b;
@@ -885,6 +895,7 @@ export function quests517(kit,first){
  const titles={kai:'Kai the surfer',mack:'Mack the lifeguard'};
  function talk(id,after){
   if(!st||!folk[id])return;
+  if(id==='isla')return book('events');
   const redo=()=>talk(id);
   const parts=body(id,true);
   if(after)parts.splice(0,1,...after);
@@ -914,16 +925,18 @@ export function quests517(kit,first){
  }
  function book(tab='active'){
   if(!st)return;
-  const pages=[['active','Active'],['people','Characters'],['help','How to Play']];
+  const pages=[['active','Active'],...(ev159?[['events','Events']]:[]),['people','Characters'],['help','How to Play']];
   if(!pages.some(([key])=>tab===key))tab='active';
   const tabs=box('q517-tabs hb18-tabs'),redo=()=>book(tab);
   tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Harbor Book sections');
   for(const [key,title] of pages){
    const b=btn(title,()=>{if(key!==tab)book(key)});
+   if(key==='events'&&(ev159.ready||quests.some(q=>isEvent(q)&&q.state==='ready')))b.append(el('i','dot159'));
    b.dataset.page=key;b.setAttribute('aria-pressed',String(tab===key));tabs.append(b)
   }
   const parts=[tabs],grid=tab==='people';
-  if(tab==='help'){
+  if(tab==='events')parts.push(...ev159.page());
+  else if(tab==='help'){
    const mode=device18();
    const controls=mode==='touch'?'Use the left stick to walk. Drag to look around. Tap the action button to interact.':
     mode==='pad'?'Use the left stick to walk and the right stick to look. Follow the button hint near an activity.':
@@ -942,7 +955,7 @@ export function quests517(kit,first){
     const journey=S.adventure46?.card(redo);if(journey)parts.push(journey);
     const n=guide18(),top=box('q517-next',el('small','',n.q?.state==='active'?'Current quest':'Up next'),el('b','',n.title),n.sub?el('p','',n.sub):null,n.how?el('p','q517-how',n.how):null);
     if(n.clock)top.append(clock(n.clock));
-    if(n.here)top.append(btn('Collect with '+nameOf(n.q.person),()=>talk(n.q.person),'primary'));
+    if(n.here)top.append(btn(isEvent(n.q)?'Collect reward':'Collect with '+nameOf(n.q.person),()=>talk(n.q.person),'primary'));
     else if(n.key||n.step)top.append(btn('Show Me the Way',()=>direct18(n),'primary'));
     parts.push(top)
    }
@@ -958,7 +971,7 @@ export function quests517(kit,first){
     b.append(face(id),info);if(!grid)b.append(el('span','t14-chev','›'));
     (grid||p.unlocked?rows:locked).append(b)
    }
-   parts.push(box('q517-sub',el('b','',grid?'Characters':'Your crew'),el('span','',num(st.done_total)+' of '+num(st.total||135)+' done')),rows);
+   parts.push(box('q517-sub',el('b','',grid?'Characters':'Your crew'),el('span','',num(ORDER.reduce((n,id)=>n+(Number(known(id).done)||0),0))+' of '+num(ORDER.reduce((n,id)=>n+(Number(known(id).total)||15),0))+' done')),rows);
    if(locked.childElementCount){
     const more=el('details','hb18-fold');
     more.append(el('summary','','Upcoming Characters (Locked)'),locked);parts.push(more)
@@ -1043,6 +1056,7 @@ export function quests517(kit,first){
    (Math.hypot(p.x-f.mark[0],p.z-f.mark[2])<=2.6||!!kit.at?.(f.key))
  }
  function close2(id){
+  if(id==='isla')return true;
   if(id==='rook')return !!window.hall516?.inside;
   const p=A.world()?.snapshot?.(),f=folk[id];
   if(!f||!p||p.inside||window.hall516?.inside)return false;
@@ -1069,6 +1083,7 @@ export function quests517(kit,first){
  async function storyAction(q,w,start){
   const atDesk=()=>alive()&&panel===w&&S.panel===w&&(q.id==='showcase'||close2(q.person));
   if(!w||!atDesk())return false;
+  if(isEvent(q))return true;
   busy=true;w.el.style.visibility='hidden';
   try{
    const target=folk[q.person].mark;
@@ -1140,7 +1155,7 @@ export function quests517(kit,first){
     }).catch(()=>{})
    }
   }
-  if(q.id!=='showcase')recent26=q.id;
+  if(isEvent(q))ev159?.claimed(q);else if(q.id!=='showcase')recent26=q.id;
   const island46=q.id==='kai-01'?S.adventure46?.start(true):null;
   moving=true;await pull();moving=false;
   if(!S.target){const t=tracked(),e=kit.errand?.();if(t)lead517(aim(t));else if(e?.on&&e.state!=='offer')kit.aim(e.key)}
@@ -1150,7 +1165,7 @@ export function quests517(kit,first){
   if(handoff&&go?.state==='active'&&!S.target&&!S.surf?.active&&!S.navOff)lead517(aim(go));
   if(S.panel!==w&&S.panel){receipt(r.paid?'+ '+pay(r.paid):'Already in your bag',true);return}
   // The next card leads to its person. Accept appears once you stand there.
-  const next=island46?null:tracked()||go;
+  const next=island46?null:isEvent(q)?(ev159?.pick(q)?.q||null):tracked()||go;
   const free=q.id==='juniper-01'&&!next;
   const forward=island46?()=>{
    const reward=S.panel;
@@ -1160,10 +1175,10 @@ export function quests517(kit,first){
   }:next?()=>{
    const offer=by.get(next.id);
    if(!offer||!['open','active','ready'].includes(offer.state)){book();return}
-   const w=open(nameOf(offer.person)+' · '+folk[offer.person].role,[story(offer,offer.state==='open'&&close2(offer.person))],null,null);
+   const w=open(isEvent(offer)?'Events':nameOf(offer.person)+' · '+folk[offer.person].role,[story(offer,offer.state==='open'&&close2(offer.person))],null,null);
    w?.el.classList.add('hb18-next')
   }:null;
-  const result=celebrate18(q.title,r.paid,forward,free?'Explore the Boardwalk':'Close',{from:q.person,line:bye,to:next&&by.get(next.id)?.state==='open'&&next.person!==q.person?next.person:null});
+  const result=celebrate18(q.title,r.paid,forward,free?'Explore the Boardwalk':'Close',{from:q.person,line:bye,to:next&&!isEvent(next)&&by.get(next.id)?.state==='open'&&next.person!==q.person?next.person:null});
   try{A.world()?.unlock148?.(()=>alive()&&S.panel===result)}catch{}
  }
 
@@ -1176,7 +1191,7 @@ export function quests517(kit,first){
   card.setAttribute('role','status');
   if(paid?.treats_as_tickets)card.append(text(num(paid.treats_as_tickets)+' Tickets for extra treats, including any saved for later.'));
   // The goodbye line sends the player to the next person.
-  if(talk?.line&&folk[talk.from])card.append(box('q517-hello',face(talk.from),box('q517-words',el('b','',nameOf(talk.from)),el('p','q517-line3','“'+talk.line+'”'))));
+  if(talk?.line&&folk[talk.from])card.append(box('q517-hello',talk.from==='isla'?isla159():face(talk.from),box('q517-words',el('b','',nameOf(talk.from)),el('p','q517-line3','“'+talk.line+'”'))));
   if(talk?.to&&folk[talk.to])card.append(text('Next: Meet '+nameOf(talk.to)));
   const action=btn(next?'Continue to Next Quest':finish,()=>{
    if(!next)return close();
@@ -1388,7 +1403,7 @@ export function quests517(kit,first){
   return hit
  }
  // What the player has open right now, by the names the stories use.
- const TITLES={'Map · Choose a stop':'map','Boardwalk Guide':'guide','Players':'players','Boardwalk wallet':'wallet','Activities':'howto','How to play':'howto','Pier Supply':'pipshop','Prize Shop':'prizes','Shore Street':'homes','Wardrobe':'wardrobe','My Character':'wardrobe','Room style':'roomstyle','Home shelves':'shelves','Beach Rentals':'rentals','Food bowls':'dogfood','Dog treats':'treats','Adopt a dog':'dogs','Pet preview':'dogs','My Vault':'myvault','Displays':'displays','Private inbox':'inbox','Sand sculptures':'sand','Guests & privacy':'guests','Ticket exchange':'exchange','Backpack':'bag','Name & collar':'collar'};
+ const TITLES={'Map · Choose a stop':'map','Boardwalk Guide':'guide','Players':'players','Boardwalk wallet':'wallet','Activities':'howto','How to play':'howto','Pier Supply':'pipshop','Prize Shop':'prizes','Shore Street':'homes','Wardrobe':'wardrobe','My Character':'wardrobe','Room style':'roomstyle','Home shelves':'shelves','Beach Rentals':'rentals','Food bowls':'dogfood','Dog treats':'treats','Adopt a dog':'dogs','Pet preview':'dogs','My Vault':'myvault','Displays':'displays','Private inbox':'inbox','Sand sculptures':'sand','Guests & privacy':'guests','Ticket exchange':'exchange','Backpack':'bag','Name & collar':'collar','Pier Pressure':'plaque'};
  const TACKLE={Quests:'fishgoals',Guide:'fishguide',Gear:'gear',Sell:'sell'},SET=['voice','','','controls'];
  function windowsOpen(){
   const out=[],w=S.v.win;
@@ -1550,6 +1565,7 @@ export function quests517(kit,first){
  }
  function wire(m){
   if(!m)return;
+  ev159?.wire(m);
   if(m.t==='act'&&m.k){happened('emote','key',m.k,null,Math.floor(performance.now()/1500));if(m.k==='sit')happened('sit')}
   if(m.t==='say')happened('said_hello')
  }
@@ -1566,6 +1582,12 @@ export function quests517(kit,first){
  if(newName)lessons.welcome=['Welcome Guide','Meet Isla in the blue gazebo beside the binoculars at the pier entrance.','compass','Talk to Isla to see the map, find an activity or learn the controls.'];
  // The shared router handles the entire trip, including beach entries,
  // the pier jump, and the swim to the actual marker.
+ // Only where the account service already knows the event quests.
+ if(list(first?.people).some(p=>p.id==='isla'))ev159=events159({S,A,town,id:S.id,rawRpc,quests:()=>quests,current,pull,alive,counted,redraw,tell,receipt,accept,done:()=>list(st?.done),
+  balance:r=>{S.v.money43?.settle?.(r.tickets);kit.balance(r)},
+  watched:v=>{for(const l of localSteps())if(l.kind==='watched'&&l.match.what===v)report(l,{what:v})},
+  ui:{el,box,btn,text,num,chip,story,show,rewards,follow,track:k=>{if(S.panel)close();track(k)},guard:b=>guard(b),pay}});
+ if(ev159){const style=el('style','',css159);root.append(style)}
  const world=town.env517?crew(town.env517,null,town):null;
  town.people517=world;
  window.addEventListener('bwinputchange',()=>{
@@ -1637,9 +1659,9 @@ export function quests517(kit,first){
   }
   return null
  }
- window.quests517={round26,quick26,indoor24,greet:voices.speak,howto,emote:k=>wire({t:'act',k}),fought,hall,talk,book,windows:windowsOpen};
+ window.quests517={round26,quick26,indoor24,greet:voices.speak,howto,emote:k=>wire({t:'act',k}),fought,hall,talk,book,windows:windowsOpen,net:m=>ev159?.net(m),did:(w,x)=>ev159?.did(w,x),events:()=>book('events')};
  take(first);started=true;last=Date.now();
- return {hud,talk,book,howto,opened,wire,setting,guide18,greet:voices.speak,coconut64,usePalm64,celebrate18,refresh:()=>soon(),
+ return {hud,talk,book,get hasEvents(){return !!ev159},howto,opened,wire,setting,guide18,greet:voices.speak,coconut64,usePalm64,celebrate18,refresh:()=>soon(),
   done:()=>[...list(st?.done)],
   // A player's Sit and Biscuit's Sit cue are separate story actions.
   biscuit27(){
@@ -1722,7 +1744,7 @@ export function quests517(kit,first){
    const want=waitingKinds();if(['friend','friend_asked','trade_done','message_sent','sand_vote','sand_entry','vault_opened','worn'].some(k=>want.has(k))&&Date.now()-last>4000)soon(600)
   },
   stop(){
-   ac.abort();climbing64?.cancel();clearTimeout(timer);clearTimeout(wake);clearInterval(every);clearInterval(sampler);
+   ac.abort();ev159?.stop();climbing64?.cancel();clearTimeout(timer);clearTimeout(wake);clearInterval(every);clearInterval(sampler);
    if(sb.rpc===heard)sb.rpc=before;
    sizes?.disconnect();tray.remove();action26.remove();ring?.remove();root.classList.remove('q517-on');root.style.removeProperty('--q517-y');root.style.removeProperty('--q517-h');
    root.querySelector('.map516')?.classList.remove('q517-dot');
