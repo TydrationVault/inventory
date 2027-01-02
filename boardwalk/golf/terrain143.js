@@ -1,7 +1,7 @@
 import {inPool} from './coves149.js'
 // Player support, solids, overheads and foliage use separate channels. The
 // 5 cm grid is baked in millimetres from the same triangles as the scenery.
-import {center,greens} from './greens.js'
+import {center} from './greens.js'
 import {alleys,stair,creek} from './promenade145.js'
 const W=1808,N=W*1140
 let field
@@ -23,7 +23,7 @@ function deckTop(t){
 }
 export async function loadSurvey(signal){
  if(field)return
- const resp=await fetch(new URL('./feet149.bin',import.meta.url),{signal})
+ const resp=await fetch(new URL('./feet150.bin',import.meta.url),{signal})
  if(!resp.ok)throw Error('Course survey unavailable')
  let buf=await resp.arrayBuffer()
  if(new Uint8Array(buf)[0]===31)buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -31,8 +31,19 @@ export async function loadSurvey(signal){
  if(!signal?.aborted){field=new Uint16Array(buf)}
 }
 const index=(x,z)=>!field||x<53.9||x>110.1||z< -117.5||z> -27.33?-1:Math.floor((x-53.5)*20)*W+Math.floor((-27.3-z)*20)
-const offsets=[]
-for(let x=-5;x<=5;x++)for(let z=-5;z<=5;z++)if(x*x+z*z<=26)offsets.push(z*W+x)
+// Sweep a round stance against the actual cell centres. Rounding the
+// player to a cell as well creates little right-angle catches on a curve.
+const footprint=[],radiusSq=4.35**2
+for(let u=-5;u<=5;u++)for(let v=-5;v<=5;v++)if(u*u+v*v<=26)footprint.push({u,v,off:v*W+u})
+// Allow a normal step over the coping and the short ball deflectors.
+// This is relative to the surface underfoot, including sloped greens.
+export const courseStep=.26
+// The outside of a sloping kerb can stand high above the soil. Allow
+// the gradient across one foot only when already on the solid itself.
+function stepLimit(i,bottom){
+ const solid=field[i],rise=field[i+3*N]+courseStep*1000
+ return solid&&bottom>=solid?Math.max(rise,solid+100):rise
+}
 function floorTop(x,z,i){
  const u=(-27.3-z)*20-.5,v=(x-53.5)*20-.5,ix=Math.floor(u),iz=Math.floor(v)
  const k=3*N+ix+iz*W,y=field[3*N+i]
@@ -59,20 +70,46 @@ export function surface143(x,z,feet){
  const h=y-base
  return [y*.001,Math.abs(u)<4.45||h>=50&&h<=61?'stone':h<39?'sand':'wood',solid>top+147]
 }
-export function clear143(x,z,feet,height){
+// On a descent, a rail or a boulder under the edge of the stance must
+// support the feet until they clear it. Sampling the centre alone allowed
+// the player to fall inside the same obstacle the next stride would reject.
+export function landing143(x,z,feet,floor){
+ const i=index(x,z)
+ if(i<0||!floor||!Number.isFinite(feet))return floor
+ const limit=feet*1000+36, ground=floor[0]*1000
+ const curb=field[i+3*N]+courseStep*1000
+ if(limit<=curb)return floor
+ let y=ground
+ const a=(-27.3-z)*20-.5-(i%W),b=(x-53.5)*20-.5-Math.floor(i/W)
+ for(const {u,v,off} of footprint){
+  const k=i+off
+  if((a-u)**2+(b-v)**2>radiusSq||k<0||k>=N||Math.abs(k%W-i%W)>5)continue
+  const cap=field[k+2*N]
+  const h=cap&&cap<=limit?cap:field[k]
+  if(h<=limit&&h>y)y=h
+ }
+ return y>ground&&y>curb?[y*.001,'wood',true]:floor
+}
+export function clear143(x,z,feet,height,contact){
  const i=index(x,z)
  if(i<0)return true
- if(inPool(-72.5-z,x-82))return false
- const f=field[i+3*N],bottom=(Number.isFinite(feet)?Math.max(feet*1000,f):f)+36
- const top=bottom-36+height*1000
- for(const off of offsets){
+ const moving=Number.isFinite(feet)
+ if(!moving&&inPool(-72.5-z,x-82))return false
+ const f=field[i+3*N],y=moving?Math.max(feet*1000,f):f
+ const bottom=y+36,top=y+height*1000
+ const curb=stepLimit(i,bottom)
+ let closest=Infinity
+ const a=(-27.3-z)*20-.5-(i%W),b=(x-53.5)*20-.5-Math.floor(i/W)
+ for(const {u,v,off} of footprint){
   const k=i+off
-  if(k<0||k>=N||Math.abs(k%W-i%W)>5)continue
-  const y=field[k]
-  if(y>bottom&&y>Math.max(k%W>=904?3432:192,field[k+3*N]+134))return false
-  if(field[k+N]&&top>field[k+N]&&bottom<field[k+N*2])return false
+  if((a-u)**2+(b-v)**2>radiusSq||k<0||k>=N||Math.abs(k%W-i%W)>5)continue
+  if(field[k]>bottom&&field[k]>curb||field[k+N]&&top>field[k+N]&&bottom<field[k+N*2]){
+   if(!contact)return false
+   const d=(a-u)**2+(b-v)**2
+   if(d<closest){closest=d;contact.x=(b-v)*.05;contact.z=(u-a)*.05}
+  }
  }
- return true
+ return closest===Infinity
 }
 export function ceiling143(x,z,y){
  const k=index(x,z)

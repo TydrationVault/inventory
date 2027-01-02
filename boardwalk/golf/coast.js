@@ -49,11 +49,14 @@ function jaws(p,h){
 function tide(p,h){
  const k=h.id===1?1:-1
  for(let i=0;i<2;i++){
-  let x=i?4.08:2.22,d=(i?-1:1)*k,z=h.line(x)+d*(h.width(x)+.51)
-  for(let j=0;j<6;j++)boulder(p,x+.35*cos(j*2.4),.022,z+.22*sin(j*2.4),.247+.072*cos(3*j),j+3,1+.31*sin(j))
-  shrub(p,x+.11,.16,z,.87,true)
-  if(h.id===4||i)continue
-  const shell=group(p,x-.11,.187,z)
+  // First Tide's scallop sits on the grass between the cup and the bend.
+  const scallop=h.id===1&&!i,bed=scallop?group(p,0,-.067):p
+  const x=scallop?7.05:i?4.08:2.22,d=(i?-1:1)*k,z=scallop?1.55:h.line(x)+d*(h.width(x)+.51)
+  for(let j=0;j<6;j++)boulder(bed,x+.35*cos(j*2.4),.022,z+.22*sin(j*2.4),.247+.072*cos(3*j),j+3,1+.31*sin(j))
+  if(scallop)shrub(bed,x+.85,.014,z+.05,.87,true)
+  else shrub(bed,x+.11,.16,z,.87,true)
+  if(!scallop)continue
+  const shell=group(bed,x-.11,.187,z)
   shell.rotation.z=-.35
   // Fluted scallop with a pearlescent inner lip.
   for(let side of [-1,1])surface(shell,side>0?'#d99261':'#f8d9ac',48,12,(u,v)=>{

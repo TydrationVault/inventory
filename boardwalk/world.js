@@ -1756,8 +1756,23 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
    player.position.set(m.x,m.y,m.z);player.pivot.position.copy(player.position)
    onMove(snapshot(),true);return true
   }
+  // A course spawn is initially supported by the coarse hill. Once the
+  // survey arrives, validate the original contact before the first step.
+  // A late download must never rewind someone who has already moved.
+  const settleCourse=()=>{
+   if(signal.aborted||dead||room||!summitPlot(m.x,m.z)||player.air.flying||
+      shores?.playing||board.active)return;
+   const initial=preload&&m.x===me.x&&m.z===me.z&&Number.isFinite(me.y);
+   const y=initial?me.y:m.y;
+   const g=street.support(m.x,m.z,y);
+   if(g&&Math.abs(g[0]-m.y)<.001&&street.valid(m.x,m.z,g[0],player.model?.clearance))return;
+   if(!initial&&street.valid(m.x,m.z,m.y,player.model?.clearance))return;
+   if(relocate({x:m.x,z:m.z,y})){
+    player.position.set(m.x,m.y,m.z);player.pivot.position.copy(player.position)
+   }
+  };
   golfBuild143=import('./golf/boardwalk.js').then(({dock})=>dock({scene,cam,renderer,me,m,player,signal,prefs,others,afterGolfCamera:()=>{tags();bubbles()},watching:()=>!!watch518?.active,remoteGolf:id=>others.get(id),adapter:golf142,enter,place,canOpen,deadzone:()=>prefs.deadzone/100,lite:prefs.light}))
-   .then(value=>{shores=value}).catch(e=>{afterRetry=performance.now()+6500;console.warn('Golf will retry',e.message)}).finally(()=>loadingShores=false)
+   .then(value=>{shores=value;settleCourse()}).catch(e=>{afterRetry=performance.now()+6500;console.warn('Golf will retry',e.message)}).finally(()=>loadingShores=false)
  }
  function draw124(){
     const releaseBuffers=streamFrame124(scene);

@@ -1,4 +1,4 @@
-import {surface143,clear143,ceiling143,trim143} from './golf/terrain143.js';
+import {courseStep,landing143,surface143,clear143,ceiling143,trim143} from './golf/terrain143.js';
 import {summitPlot,summitFront,summitSurface,summitPass,summitRear,trimBanks146} from './summit146.js';
 import {parkFloor} from './beach-park141.js';
 import {techFloor42,tech42} from './tech-layout42.js';
@@ -71,7 +71,9 @@ export function surface(x,z,level=0){
  // off the same bike must agree on the sand and both bridge layers.
  if(!Number.isFinite(x+z)||x>eastEdge146||x<(z>=0?-259.9:westEdge146)||z>fishingT.front)return null;
  if(z< -27.33&&summitPlot(x,z)){
-  if(!summitPass(x,z))return null;
+  // On foot use the surveyed banks, including the flared stair landings.
+  // Keep automated route probes on the designated stair crossing.
+  if(!Number.isFinite(level)&&!summitPass(x,z))return null;
   return surface143(x,z,level)||summitSurface(x,z)
  }
  if(Math.abs(x)>sidewalkEdge&&z<curbZ&&!summitFront(x,z))return null;
@@ -244,7 +246,8 @@ export function airClear671(x,z,y){
 // Sample the top under feet independently of the horizontal movement test.
 // This also keeps remote players visible when their feet are above an object.
 export function support(x,z,feet=0){
- const surfaceHere=walkSurface(x,z,feet),rail=railSupport(x,z,feet);
+ const ground=walkSurface(x,z,feet),rail=railSupport(x,z,feet);
+ const surfaceHere=z< -27.33&&summitPlot(x,z)?landing143(x,z,feet,ground):ground;
  const floor=rail&&rail[0]>(surfaceHere?.[0]??-Infinity)?rail:surfaceHere;
  if(!floor)return null;
  if(x<bermEdge&&feet>2.72)floor[0]=terrain(x,z,feet);
@@ -264,6 +267,12 @@ export function recoverShore150(p){
  // below the bridge and move a dismounted rider off the deck.
  if(p.x<bermEdge&&p.y>=2.72&&onTrack62(p.x,p.z)&&valid(p.x,p.z,p.y))return p;
  if(p.y>1.7&&tikiFloor(p.x,p.z,p.y)>1.6&&valid(p.x,p.z,p.y))return p;
+ // A landing on a raised green or rail is valid at the saved height.
+ // The height-free path probe is deliberately stricter than player motion.
+ if(summitPlot(p.x,p.z)&&Number.isFinite(p.y)){
+  const g=support(p.x,p.z,p.y);
+  if(g&&Math.abs(g[0]-p.y)<=.08&&valid(p.x,p.z,g[0]))return p
+ }
  if(valid(p.x,p.z)||railSupport(p.x,p.z,p.y)&&valid(p.x,p.z,p.y))return p;
  // A saved position on the old 16 m apron may now lie beyond the
  // waterline, further than the general search radius. Keep its bearing
@@ -275,7 +284,7 @@ export function recoverShore150(p){
  // A stale beach or pier save can now be over water. Search for dry ground
  // on the matching level, then use the existing welcome slots.
  if(p.z>=summitRear&&p.z<=fishingT.front+3.66&&p.x>=westEdge146-1&&p.x<=eastEdge146){
-  const up=p.z>60+coastRise689(p.x)||p.y>=1.75;
+  const up=p.z>60+coastRise689(p.x)||(p.y>=1.75&&!summitPlot(p.x,p.z));
   for(let i=1;i<=42;i++)for(let j=0;j<24;j++){
    const x=p.x+i*.3*Math.cos(j*Math.PI/12),z=p.z+i*.3*Math.sin(j*Math.PI/12);
    const f=valid(x,z);
@@ -294,7 +303,19 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
  const player=Number.isFinite(feet);
  const standing=player&&support(p.x,p.z,feet);
  const step=standing&&Math.abs(standing[0]-feet)<.04 ? .123 : 0;
+ const course=player&&summitPlot(p.x,p.z);
  const clear=(x,z)=>{
+  if(course){
+   // Keep the head at its actual height. The generic step probe lifts
+   // the whole body and can clear an edge that cannot support a landing.
+   const floor=valid(x,z,feet,height);
+   if(floor)return floor[0]<=feet+(step?courseStep:.036);
+   if(!step)return false;
+   // A coping strip is often just outside the last turf sample. Its
+   // height above the lawn can be large despite a small step from turf.
+   const edge=surface143(x,z,feet);
+   return edge&&edge[0]>feet&&edge[0]<=feet+courseStep&&valid(x,z,edge[0],height)
+  }
   // Under a low umbrella the extra step must not count as headroom.
   const floor=valid(x,z,feet+step,height)||step&&valid(x,z,feet,height-.05);
   return floor&&(!player||floor[0]<=feet+(step ? .17 : .076))
@@ -306,6 +327,17 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
  for(let i=0;i<count;i++){
   const x=p.x+dx/count,z=p.z+dz/count;
   if(clear(x,z)){p.x=x;p.z=z;continue}
+  if(course){
+   // Project the blocked stride onto the tangent of the closest contact.
+   // Keep the full collision check for the slide itself at inside corners.
+   const normal={};
+   if(!clear143(x,z,feet,height,normal)&&normal.x!=null){
+    const nx=normal.x-dx/count,nz=normal.z-dz/count;
+    const k=(dx*nx+dz*nz)/Math.max(1e-10,nx*nx+nz*nz);
+    const sx=x-nx*k/count,sz=z-nz*k/count;
+    if(k<0&&clear(sx,sz)){p.x=sx;p.z=sz;continue}
+   }
+  }
   if(dx&&dz){
    if(clear(x,p.z))p.x=x;
    else if(clear(p.x,z))p.z=z

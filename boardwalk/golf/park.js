@@ -9,6 +9,14 @@ import {greens,center,level} from './holes.js';
 import {green,shrub,rock,clubhouse} from './garden.js';
 import {obstacles} from './attractions.js';
 
+// The winding walks pinch these three shoulders. Each bed uses the wider
+// patch of soil on the same side. Plant heights are relative to the lane.
+const vergeBeds={
+ 1:{side:1,stone:[5.43,-.038,1.46],plants:[[4.48,-.058,1.59],[4.78,-.062,1.22],[6.015,-.066,1.8],[6.18,-.067,1.31]]},
+ 7:{side:-1,stone:[2.09,-.039,-2.02],plants:[[1.13,-.056,-1.51],[1.35,-.059,-2.02],[2.77,-.067,-2.05],[3.05,-.071,-2.53]]},
+ 17:{side:-1,stone:[5.30,-.049,-2.22],plants:[[4.72,-.064,-2.19],[5.11,-.068,-2.79],[5.88,-.071,-1.98],[6.14,-.074,-2.41]]}
+}
+
 export function createPark(scene,{world=false,progressive=false,lite=false,prebuilt=null}={}){
  const random=rng(5641);
  const root=group(scene);root.name='Shipwreck Shores';
@@ -68,6 +76,12 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
   }
   if(prepared)return;
   for(let s of [-1,1]){
+   const bed=vergeBeds[h.id]
+   if(bed?.side===s){
+    for(const [j,point] of bed.plants.entries())shrub(k,...point,.568+.49*random(),j===1)
+    rock(k,...bed.stone,.34,h.id)
+    continue
+   }
    const x=h.run*(s===1?.22:.68),z=h.line(x)+s*(h.width(x)+.49);
    for(let j=0;j<4;j++){
     const X=x+(j-1.5)*.373,Z=h.line(X)+s*(h.width(X)+.56+.084*sin(j))
