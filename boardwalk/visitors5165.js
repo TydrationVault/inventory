@@ -1,5 +1,6 @@
 import {styleVisitor} from './visitor-closet24.js';
-import {pierY} from './promenade-layout.js';
+import {pierY,promenadeY,westEdge146,eastEdge146} from './promenade-layout.js';
+import {createCycle682,poseCycle682} from './cycle682.js';
 import {vaultTurns,visitorKey} from './visitor-vault22.js';
 import {stepVisitor} from './visitor-motion20.js';
 import {visitors16} from './guests16.js';
@@ -37,7 +38,9 @@ const looks=[
  ['masc','#935133','#251d18','short','#efca4b','#1b4474','tank','shorts','athletic'],
  ['fem','#d99b70','#41271d','ponytail','#fb7353','#132d4a','tank','shorts','athletic'],
  ['masc','#ad6144','#211919','short','#139491','#f1dca1','tee','shorts','average'],
- ['fem','#784325','#251a17','bob','#a257bc','#e0f1ec','tee','shorts','athletic']
+ ['fem','#784325','#251a17','bob','#a257bc','#e0f1ec','tee','shorts','athletic'],
+ ['masc','#a25a3e','#332215','short','#c76832','#2d443e','tee','shorts','athletic'],
+ ['fem','#e9b78e','#52342a','ponytail','#5787a1','#242734','tee','shorts','athletic']
 ];
 function character(scene,signal,id,contact,share){
  const [body,skin,hairColor,hair,topColor,bottomColor,top,bottom,build,s=1]=looks[id];
@@ -495,6 +498,91 @@ function rider(scene,signal,contact,id,side,sea){
   animate(g,t,false,null,kind)
  }
 }
+// Match the four running routes' turn centres, but take a wider arc.
+// The room clock drives both bicycles, including after a late join.
+export function cycleTour146(side){
+ const west=westEdge146+2.9,east=eastEdge146-2.9,R=2.03;
+ const cruise=4.36,slow=1.83,blend=2.4;
+ const delta=cruise-slow,straight=(east-west+blend*delta)/cruise;
+ const turn=PI*R/slow,half=straight+turn,length=2*(east-west+PI*R);
+ const wheelRate=tau*Math.round(length/(.342*tau))/length;
+ const crankRate=tau*Math.round(length*1.55/tau)/length;
+ // Stay on the outside of each runner at both ends and at the two
+ // shorter return loops. Merge beside the kiosks and welcome counter.
+ const front=-3.86+R,back=-3.86-R;
+ const seaward=[
+  [west,front],[west+9,-2.49],[-41,-2.49],[-32,front],[-23,-2.49],
+  [-1,-2.49],[7.65,-3.55],[16.3,front],[18,front],[27,-2.49],[east-9,-2.49],[east,front]
+ ];
+ const landward=[
+  [west,back],[west+9,-5.23],[-124,-5.23],[-112,-6.61],[-104,-6.61],
+  [-92,-5.23],[-80,-4.98],[-72,-4.98],[-62,-5.23],[-41,-5.23],
+  [-32,back],[-28,-5.59],[-22.8,-4.32],[-16.8,-4.32],[-7,-5.23],[8,-5.23],
+  [14,-5.552],[18,back],[27,-5.23],[40,-4.98],[82,-4.98],
+  [94,-5.23],[east-9,-5.23],[east,back]
+ ];
+ function lane(x,dir){
+  const line=dir>0?seaward:landward;
+  let i=1;while(i<line.length-1&&x>line[i][0])i++;
+  const [x0,z0]=line[i-1],[x1,z1]=line[i];
+  return z0+(z1-z0)*smooth((x-x0)/(x1-x0))
+ }
+ return {interval:half*2,at(t,m){
+  const clock=((t+(side<0?half:0))%(half*2)+half*2)%(half*2);
+  const dir=clock<half?1:-1,start=dir>0?west:east,end=dir>0?east:west;
+  const sec=clock%half,corner=sec>=straight;
+  let d;
+  if(corner){
+   const u=(sec-straight)/turn*PI;
+   m.speed=slow;d=east-west+R*u;
+   m.x=end+dir*R*Math.sin(u);m.z=-3.86+dir*R*Math.cos(u);
+   m.yaw=dir*PI/2-u
+  }else{
+   const edge=Math.min(sec,straight-sec),u=Math.min(1,edge/blend);
+   m.speed=slow+delta*u;
+   const travel=edge*m.speed-.5*delta*blend*u*u;
+   d=sec<straight/2?travel:east-west-travel;
+   m.x=start+dir*d;m.z=lane(m.x,dir);
+   m.yaw=dir*PI/2+Math.atan((lane(m.x+.05,dir)-lane(m.x-.05,dir))*10)
+  }
+  const near=corner?1:smooth(1-Math.min(sec,straight-sec)/.32);
+  const arc=d+(dir<0?length*.5:0);
+  m.y=promenadeY;m.steer=-near*Math.atan(1.042/R)/.49;
+  m.lean=-near*Math.atan(slow*slow/(9.81*R));
+  m.crank=(arc*crankRate)%tau;m.roll=(arc*wheelRate)%tau;
+  return m
+ }}
+}
+// Reuse rental bike geometry, the rider's real foot/hand targets and the
+// visitor fitting queue. No rental, player, race or network state is created.
+function cyclist(scene,signal,contact,side){
+ const route=cycleTour146(side),state={alreadyRiding:true};
+ const g=character(scene,signal,side>0?13:14,null);
+ const vehicle=new T.Group();scene.add(vehicle);
+ const cycle=createCycle682(vehicle,signal);
+ vehicle.traverse(o=>{o.castShadow=false});
+ const shade=contact(.71,1.82,.38);
+ vehicle.add(shade);
+ signal.addEventListener('abort',()=>vehicle.removeFromParent(),{once:true});
+ return (t,dt,cam,room)=>{
+  route.at(room,state);
+  g.root.position.set(state.x,state.y,state.z);
+  const range=scene.userData.lightGraphics?.()||mobile()?53:85;
+  const refresh=visible(g,cam,dt,1.75,cam.userData.telescope518?250:range);
+  vehicle.visible=g.root.visible;
+  if(!vehicle.visible)return state;
+  g.root.rotation.set(0,PI-state.yaw,state.lean,'YXZ');
+  // The contact patch follows the bars through a turn but stays flat.
+  shade.position.set(state.x,state.y+.028,state.z);
+  shade.rotation.set(-PI/2,PI-state.yaw,0,'YXZ');
+  cycle.update(state,false,g.model.look123?.island70.stature);
+  if(refresh){
+   poseCycle682(g,state);
+   animate(g,t,false,null,'atv')
+  }
+  return state
+ }
+}
 // Who notices the player, and how. Reads only what is on this screen: a wave, a splash, a catch, a perfect round, a cape, a dog.
 const replies={
  splash:['cheer','laugh','point'],bigcatch:['cheer','clap','point'],catch:['clap','thumbs'],perfect:['cheer','clap'],
@@ -560,6 +648,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
  const drive=transport(scene,contact,parties);
  const riders=[
   rider(scene,signal,contact,11,-1,false),rider(scene,signal,contact,12,1,false)];
+ const bikes=[cyclist(scene,signal,contact,1),cyclist(scene,signal,contact,-1)];
  const surfing=surfVisitors(scene,i=>character(scene,signal,[10,5,3][i]),visible,animate);
  let pending=[],lastParty=-Infinity,localPraise=-Infinity;
  function queue(g,topic,t,delay=0){
@@ -602,6 +691,8 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   if(others)for(const a of others.values()){
    const p=publicPedestrian131(a);if(p)locals.push(p)
   }
+  // Reserve moving space for both cyclists in the pedestrian solver.
+  for(const ride of bikes)locals.push(ride(time,dt,cam,room));
   self?.nudge25?.attach(walkers);
   speech.start(time,quiet,cam,self?!!self.busy||!!self.nudge25?.reacting:quiet,me,self?.dog);
   drive(dt,me,others,time);

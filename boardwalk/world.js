@@ -479,6 +479,7 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),shoreline=shoreMotion(scene,signal),cam=new T.PerspectiveCamera(56,1,.045,sightRange(mobile())),others=new Map();
+ scene.userData.lightGraphics=()=>prefs.light;
  camera123(cam,signal);
  const startVisitors124=holdVisitors124(signal);
  let current=null,tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,course,dead=false,time=0,prev=0,paused=false,delay=0;

@@ -586,6 +586,8 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
  // Saddles share one way on and off. Every other activity keeps its own.
  const saddle=mountStep({group,bones});
  function saddleKind(){
+  // Promenade cyclists enter the scene in motion, already on the saddle.
+  if(data.cycle682?.alreadyRiding)return null;
   if(data.tidalDoll||data.mount673||data.climbProgress||data.bench||data.sail25||data.tech42?.kind==='tydal-sovereign')return null;
   if(data.cycle682)return data.cycle682.passenger?'bike2':'bike';
   if(mode==='atv')return data.ride518?.rear6812?'atv2':'atv';
