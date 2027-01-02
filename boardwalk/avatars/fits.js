@@ -1,3 +1,7 @@
+import {savedTop159,savedBottom159,apparelFit159,apparelRow159} from './vault159.js';
+import {starterFit159,starter159} from './starter159.js';
+import {citySlot158,cityGear158,citySeparate158} from './city-archive158.js';
+import {savedShoes158,shoeFit158,shoeRow158} from './shoes158.js';
 import {gearCity131,gearFits131,savedShoes131,gearRow131} from './gear-stock131.js';
 import {archiveSlot131,archiveSaved131,archiveFit131,archiveRow131} from './archive-apparel131.js';
 // Keep this file free of render dependencies. Shop, wardrobe and worn previews
@@ -5,16 +9,16 @@ import {archiveSlot131,archiveSaved131,archiveFit131,archiveRow131} from './arch
 import {accessories36} from '../accessories36.js';
 import {accessoryFit158,accessoryRow158} from './accessory-fit158.js';
 import {savedTop158,savedBottom158,apparelFit158,apparelRow158} from './fitted158.js';
-const bySku=new Map([...accessories36,...gearCity131].map(p=>[p.sku,p]));
+const bySku=new Map([...accessories36,...gearCity131,...cityGear158].map(p=>[p.sku,p]));
 const fittedCityShoes=new Set(["boardstep","clayshoe","coralarch","coveglow","dunesandal","emberstep","fibresandal","jetshoe","mosswalk","pineslip","reefdive","sandshoe","tansole","tideslip","twillstep","weavesole"]);
 export const shoe70=sku=>fittedCityShoes.has(sku)||!!bySku.get(sku)?.last115;
 const cityTops=new Set(["cvalder","cvaloha","cvarch","cvauroric","cvbay","cvbluff","cvbrass","cvbreak","cvburrow","cvcalm","cvcedar","cvclay","cvcliff","cvcoast","cvcoral","cvcord","cvcove","cvcrest","cvcrop","cvcropcoat","cvcut","cvcypress","cvdaisy","cvdash","cvdawn","cvdive","cveddy","cvember","cvevening","cvferry","cvfield","cvfires","cvflat","cvfrond","cvfrost","cvgale","cvgiant","cvglacier","cvglow","cvgorge","cvgrove","cvgrovefield","cvharbor","cvharvest","cvhaze","cvheadland","cvice","cvjet","cvkite","cvknot","cvlagoon","cvledge","cvloft","cvmire","cvmoon","cvnight","cvocean","cvorchid","cvpalm","cvpeach","cvphoton","cvpier","cvpine","cvplum","cvpoint","cvpool","cvpuff","cvrain","cvray","cvrays","cvreed","cvrelay","cvridge","cvrise","cvrockpool","cvsage","cvsail","cvsailwind","cvsandkey","cvshady","cvshelter","cvsky","cvsnow","cvspray","cvspruce","cvsquall","cvsqualllit","cvstone","cvstormline","cvsugar","cvsummit","cvsunbeam","cvsunkiss","cvsunray","cvsurf","cvsurfside","cvswell","cvtile","cvtrek","cvtropicline","cvtwin","cvwake","cvwalnut","cvwash","cvwest","cvwinter","cvwood","cvxray","cvyard"]);
 const cityBottoms=new Set(["cvbamboo","cvbank","cvbeach","cvbeam","cvbroad","cvcitrus","cvcloud","cvcomet","cvcurl","cvday","cvdenim","cvdock","cvdune","cvdunepath","cvdusk","cvearth","cveaves","cvfern","cvgrey","cviced","cvinlet","cvlava","cvmist","cvpetal","cvrake","cvreef","cvrelax","cvrock","cvrockface","cvrunnel","cvsalt","cvsand","cvsandbar","cvseagrass","cvshoal","cvslate","cvstorm","cvstrand","cvsunset","cvtide","cvturn","cvwalk","cvwashed","cvwork","cvworkman"]);
 const duo106=new Set(["cvapple","cvcanyon","cvcarve","cvcoralsuit","cvcotton","cvdew","cviris","cvisle","cvknotted","cvlace","cvlake","cvlily","cvmango","cvmidnight","cvnoon","cvnova","cvprim","cvsandlace","cvshade","cvshale","cvskylark","cvsuit","cvsummer","cvtiers","cvtoast","cvtropic"]);
-export const twoSlotCity=sku=>duo106.has(sku);
+export const twoSlotCity=sku=>duo106.has(sku)||citySeparate158(sku);
 const citySets=new Set(["cvapple","cvcanyon","cvcarve","cvcoralsuit","cvcotton","cvdew","cviris","cvisle","cvknotted","cvlace","cvlake","cvlily","cvmango","cvmidnight","cvnoon","cvnova","cvprim","cvsandlace","cvshade","cvshale","cvskylark","cvsuit","cvsummer","cvtiers","cvtoast","cvtropic","galaxyfit","spacewalk"]);
-export const garmentSlot703=sku=>citySets.has(sku)||archiveSlot131(sku)==='set'?'set':cityBottoms.has(sku)?'bottom':cityTops.has(sku)?'top':null;
-const supported=new Set(['hat','glasses','back','keychain']);
+export const garmentSlot703=sku=>citySets.has(sku)||archiveSlot131(sku)==='set'?'set':cityBottoms.has(sku)?'bottom':cityTops.has(sku)?'top':citySlot158(sku);
+const supported=new Set(['hat','glasses','back','keychain','neck']);
 const clips=new Map([['snackclip','treat'],['crispclip','treat'],['bagclip','waste'],['glowclip','waste']]);
 const handheld=new Set(['laser-pointer','bubble-jet','pocket-phone','glow-wand','slate-tablet','pulse-saber','sea-scooter','rc-car']);
 export const gearStock=sku=>bySku.get(sku?.sku??sku);
@@ -41,7 +45,7 @@ const fittedPants736=new Map([
 const starterPants736=new Map([['jeans','Jeans'],['chinos','Chinos'],['ripped','Ripped jeans'],['baggy','Baggy jeans']]);
 const joggers={sku:'laserline-joggers',name:'Laserline Joggers',slot:'bottom',cut:'joggers',color:'#182357',source:'wheel'};
 export function savedShorts728(look){
- const row131=archiveSaved131(look,'bottom')||savedBottom158(look);if(row131)return row131;
+ const row131=starter159(look,'bottom')||archiveSaved131(look,'bottom')||savedBottom158(look)||savedBottom159(look);if(row131)return row131;
  const name=look.wear?.bottom;
  if(name){
   if(name===joggers.name)return {...joggers};
@@ -81,7 +85,7 @@ const hoodies734=new Map([
  ['Emberwing Jacket',{sku:'P116',color:'#be2637',source:'vault',cut:'leather',glow:2}]
 ]);
 export function savedHoodie734(look){
- const row131=archiveSaved131(look,'top')||savedTop158(look);if(row131)return row131;
+ const row131=starter159(look,'top')||archiveSaved131(look,'top')||savedTop158(look)||savedTop159(look);if(row131)return row131;
  const name=look.wear?.top;
  if(name){
   const row=hoodies734.get(name);
@@ -113,7 +117,7 @@ const inked=new Map([
  ['Glowstep High Tops',{sku:'glowstep-high-tops',cut:'hightops',glow:.65}],
  ['Walk the Plankton',{sku:'P130',cut:'runners',glow:3}]
 ]);
-export function savedSneakers(look){
+export function savedSneakers(look){const row158=savedShoes158(look);if(row158)return row158;
  const row131=savedShoes131(look);if(row131)return row131;
  const name=look.wear?.shoes,pair=inked.get(name);
  if(pair){
@@ -199,19 +203,19 @@ const accessories131=new Map([
  ["Wind Sock Scarf", ["neck", null]]
 ]);
 const prizeKeys131=new Set(Array.from(accessories131.values(),v=>v[1]).filter(Boolean));
-export function unisex731(kind,key){
+export function unisex731(kind,key){if(starterFit159(kind,key)||shoeFit158(kind,key)||accessoryFit158(kind,key)||kind==='city'&&gearStatus(key,'male').fits)return true;
  if(kind==='prize'&&prizeKeys131.has(key)||kind==='vault'&&accessories131.has(key)&&!accessories131.get(key)[1])return true;
- if(gearFits131(kind,key)||archiveFit131(kind,key)||apparelFit158(kind,key)||accessoryFit158(kind,key))return true;
+ if(gearFits131(kind,key)||archiveFit131(kind,key)||apparelFit158(kind,key)||apparelFit159(kind,key)||accessoryFit158(kind,key))return true;
  if(kind==='prize')return key===joggers.sku||key==='striped-jacket'||key==='laserline-jacket'||key==='glowstep-high-tops'||key==='iceberg-puffer';
  return kind==='shoes'?['sneakers','sandals','slides','runners','skate','clogs','dress'].includes(key):kind==='city'?!!garmentSlot703(key):
   kind==='vault'?vaultShorts728.has(key)||fittedPants736.has(key)||hoodies734.has(key)||inked.has(key):kind==='top'?(key==='hoodie'||key==='tank'||key==='tee'||key==='croptop'||key==='jacket'||key==='leather'||key==='suit'):kind==='bottom'&&(key==='shorts'||key==='skirt'||key==='miniskirt'||starterPants736.has(key))
 }
 export function fittedBottom731(row){
- if(!row)return false;
+ if(!row)return false;if(shoeRow158(row)||accessoryRow158(row))return true;
  if(accessoryRow158(row))return true;
  const accessory=accessories131.get(row.name);
  if(accessory&&!row.basic24&&row.shop!=='city'&&row.slot===accessory[0]&&(!row.key||row.key===accessory[1]))return true;
- if(gearRow131(row)||archiveRow131(row)||apparelRow158(row))return true;
+ if(gearRow131(row)||archiveRow131(row)||apparelRow158(row)||apparelRow159(row))return true;
  if(row.shop==='city')return false;
  if(row.slot==='bottom'&&!row.basic24&&row.name===joggers.name)return !row.key||row.key===joggers.sku;
  if(row.slot==='shoes'){

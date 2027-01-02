@@ -556,6 +556,16 @@ function deformBodyPoint(q,p,x,y,z,profile,code){
   drapeTop(q,x,y,z,profile);
   x=q.x;y=q.y;z=q.z
  }
+ // Let the shirt fall back towards the waist. Keep the rolled lower
+ // edge and both sides of each fabric fold on the same smooth taper.
+ if(p.rise158&&y>.786&&y<1.038&&z<-.028&&Math.abs(x)<.173&&
+    (profile==='fitted'||profile==='rib-tank'||profile==='camp-shirt'||
+     profile==='light-tee'||profile==='long-top'||profile==='guard-over-pants')){
+  const seat=ramp(y,.802,.853)*(1-ramp(y,.889,1.038));
+  const rear=ramp(-z,.028,.154)*(1-ramp(Math.abs(x),.074,.173));
+  const pocket=hill(y,.786,.89,.971)*hill(Math.abs(x),.01,.076,.155);
+  z+=rear*(seat*(profile==='long-top'?.015:profile==='guard-over-pants'?.008:.018)+pocket*.005)
+ }
  if((loose||facing||brief||stock)&&h>.426&&h<.978){
   const ax=Math.abs(x),hem=profile==='thigh-facing'?.722:profile==='short-facing'?.695:.624;
   if(facing||swim){
@@ -637,6 +647,14 @@ function deformBodyPoint(q,p,x,y,z,profile,code){
   q.x*=1-belt*.041;
   q.z-=belt*(q.z+.017)*(.026+.083*front)
  }
+ if(p.rise158&&loose&&y>.764&&y<1.014){
+  // Seat the covered pockets below the shirt tail. The line remains
+  // unchanged over the front fly and below the top of the thigh.
+  const band=ramp(y,.764,.852)*(1-ramp(y,.944,1.014));
+  const side=ramp(Math.abs(x),.096,.146)*ramp(z,-.03,.014);
+  q.x*=1-band*((p.covered?.041:.055)+.023*side);
+  q.z+=band*ramp(-z,.028,.148)*(p.covered?.007:.011)
+ }
  if(!profile||facing||swim||stock)return;
  const ax=Math.abs(x),side=x<0?-1:1;
  const rise=ramp(y,.261,.58);
@@ -691,6 +709,25 @@ function activeOffsets(g){
  }
  return visible.get(I)
 }
+// Preserve hand clearance on the broader silhouettes without stretching
+// the exposed clavicle to the full offset of the upper-arm socket.
+// Resolve a medial and downward displacement along each rig's bind axes,
+// tapering continuously to zero before the wrist. No joint or pose edits.
+function deltoid158(out,f,span,x,y){
+ const side=x<0?-1:1,ax=Math.abs(x);
+ if(y<.95||ax<(f?.073:.078))return;
+ const line=(y-(f?1.277:1.355))-(ax-(f?.14:.176))*(f?.225:.395);
+ const arm=ramp(ax,f?.073:.078,f?.166:.219),rise=ramp(line,-.288,.094);
+ const arc=ramp(ax,f?.085:.12,f?.181:.253);
+ const k=span*rise*arm;
+ const d=k*((f?.65:.695)+.19*hill(line,-.151,-.051,.058)*(1-arc))*(f?1:1-.42*hill(line,-.064,0,.075)*hill(ax,.092,.152,.215));
+ const cusp=hill(line,-.122,0,.098);
+ const drop=span*(rise*arc*(f?.485:.404)+(f?.88:.65)*arm*(1-arc)*cusp);
+ out.x+=side*(-d*(f?.84:.76)+drop*(f?.22:.37));
+ if(f)out.x-=side*span*.18*hill(ax,.074,.127,.188)*hill(line,-.098,-.038,.041);
+ out.y-=d*(f?.13:.36)+drop*(f?.97:.92);
+ out.z+=d*(f?.53:.54)+drop*(f?.11:-.09);
+}
 // Derive normals from the differential of each fitted local patch. This
 // preserves authored seams, the UV topology and the tangents of the fabric.
 function resculpt(src,g,p,wear,hand,profile,drag=false,mask=null){
@@ -701,11 +738,14 @@ function resculpt(src,g,p,wear,hand,profile,drag=false,mask=null){
  if(!drag&&hand?.arm&&B.color){
   B.color.array.set(A.color.array);B.color.needsUpdate=true
  }
+ const width=hand?.arm&&src.userData.open129?p.armOffset+p.s*(p.female?.028:.032):0;
+ const span=Math.min(.055,width)*ramp(width,.019,.047);
  let region;
  function shape(out,x,y,z){
   if(hand&&y>.687&&y<1.122&&Math.abs(x)>(p.female?.267:.339)&&handSection(out,x,y,z,p.female,hand)){
    deformBodyPoint(out,p,out.x,out.y,out.z,profile,region)
   }else deformBodyPoint(out,p,x,y,z,profile,region)
+  if(span>0)deltoid158(out,p.female,span,x,y)
  }
  const offsets=activeOffsets(src),count=offsets?.length??X.length/3;
  // The scan-to-palm correction is independent of all body measurements.
@@ -725,6 +765,7 @@ function resculpt(src,g,p,wear,hand,profile,drag=false,mask=null){
     prep[i]=v.x;prep[i+1]=v.y;prep[i+2]=v.z
    }
    deformBodyPoint(v,p,prep[i],prep[i+1],prep[i+2],profile,region)
+   if(span>0)deltoid158(v,p.female,span,x,y)
   }else shape(v,x,y,z);
   if(v.x===x&&v.y===y&&v.z===z)continue;
   Y[i]=v.x;Y[i+1]=v.y;Y[i+2]=v.z;
@@ -839,6 +880,10 @@ export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108
   const cut=outer&&profileFor(outer,row,false);
   p.covered=!!bottoms?.length&&['light-tee','long-top','camp-shirt','rib-tank','guard-over-pants'].includes(cut)&&
    outer?.userData.item34?.slot==='top';
+  // Keep the existing allowance on pleated skirts and dresses.
+  p.rise158=p.female&&!!bottoms?.length&&row?.slot!=='set'&&
+   (outer?.userData.overRise158||p.covered)&&
+   !/skirt|dress|tiered|maxi|cover|romper/.test([row?.owned108,row?.shape36,row?.sku].join(' '));
   for(const mesh of meshes){
    const src=mesh.geometry;
    const hand=mesh===man?(src.attributes.cuffPigment?{frames,long:src.userData.fullWrist108}:stock):
@@ -866,7 +911,7 @@ export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108
  let pending=false;
  function set(next,drag=false){
   if(!active||!mutable)return false;
-  const prior=p;p=fields(body,next);p.covered=prior.covered;handClearance710(hips,p);
+  const prior=p;p=fields(body,next);p.covered=prior.covered;p.rise158=prior.rise158;handClearance710(hips,p);
   if(prior.key===p.key&&(!pending||drag))return true;
   pending=drag;state.drag=drag;state.face=p.faceActive||prior.faceActive;
   if(garment){

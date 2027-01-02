@@ -5,7 +5,7 @@ import {archivePair,hardwareFit,bootParts} from './owned-shoes.js';
 import {rigidSocket} from './socket-fit.js';
 import {draft115,pair115} from '../last115.js';
 import {cityLast} from './open-footwear.js';
-import {shoe70} from './fits.js';
+import {gearStock,shoe70} from './fits.js';
 import * as T from '../three.js?v=18a1fb25';
 import {plan17,fit17,loom} from '../city-gear17.js';
 import {fitShoes36} from '../gear-coast36.js';
@@ -839,7 +839,9 @@ export function fitFootwear(actor,items,starter){
  const {body,group,man}=actor;
  if((body!=='male'&&body!=='female')||!Array.isArray(items))return null;
  const city=items.find(p=>shoe70(p?.sku)),product=entry[city?.sku];
- const retired=city?product?.retired36&&city:items.find(p=>cityFull158(p?.sku));
+ // The original 16 accessory36 pairs are also retired. They require
+ // their own articulated last and must not enter the print-only path.
+ const retired=city?gearStock(city.sku)?.city158&&city:items.find(p=>cityFull158(p?.sku));
  if(retired){
   // A separate pair overrides the set. Keep the item's sewn trim,
   // pattern number, selected dye and the rancher's original leather.

@@ -18,7 +18,7 @@ export async function make(item,signal,far){
   for(let i=0;i<uv.length;i+=2){uv[i]=.55;uv[i+1]=.57}
   return {...shell,uv,img:art.img,panel,mini:{...mini,
    taperShorts(...args){liner(mini,k,...args)},
-   boxPleat(...args){return wrap(mini.boxPleat(...args),far)},
+   boxPleat(...args){return wrap(mini.boxPleat(...args),far,item,art,panel)},
    attach(...args){attach(mini,...args)}
   }}
  }
@@ -91,6 +91,26 @@ function capris(g,feet){
 // The wrist, thigh and knee animation tracks stay untouched. Articulated
 // details first move in the cloth frame and then follow the limb.
 function detail(shorts,item,far){
+ if(item.sku==='N008'){
+  // Measure each patch from its own leg in bind space. Low-detail
+  // triangles can cross the fly or outseam, so isolate the bib print
+  // from the side tape before interpolating its projected texture.
+  const mat=shorts.material,base=mat.onBeforeCompile;
+  mat.onBeforeCompile=function(shader,r){
+   base.call(this,shader,r);
+   shader.fragmentShader=shader.fragmentShader.replace('vec2 dx710=dFdx(coord),dy710=dFdy(coord);',`
+    vec2 sheet=coord*256.;
+    vec2 patch159=vec2(128.+960.*(abs(tailorRest.x)-.106),24.+254.*(.908-tailorRest.y));
+    vec2 dx710=dFdx(coord),dy710=dFdy(coord);
+    vec2 dx159=dFdx(patch159)/256.,dy159=dFdy(patch159)/256.;
+    if(sheet.x>47.&&sheet.x<209.&&sheet.y>22.&&sheet.y<72.)coord=vec2(.5,.30);
+    if(sheet.x>44.&&sheet.x<212.&&tailorRest.z>.028&&patch159.x>49.&&patch159.x<207.&&patch159.y>22.5&&patch159.y<66.){
+     coord=patch159/256.;dx710=dx159;dy710=dy159;
+    }
+   `)
+  }
+  return
+ }
  if(!shorts.geometry.attributes.flex108)return;
  const m=shorts.material,setup=m.onBeforeCompile;
  const aquarium=item.sku==='P123';
@@ -112,7 +132,40 @@ function detail(shorts,item,far){
    `)
  }
 }
-function wrap(g,far){
+// Transfer the original fourteen strands and weighted tips onto the folds.
+// Let each strand follow its own hem column on a seated or striding skirt.
+function fringe159(g,far,art,panel){
+ const a=g.attributes,n=far?32:128,rows=a.position.count/n;
+ const values=Object.fromEntries(Object.entries(a).filter(([k])=>k!=='normal').map(([k,v])=>[k,Array.from(v.array)]));
+ const base=panel.pos.length/3,offset=a.position.count-base;
+ for(let i=base;i<art.pos.length/3;i++){
+  const x=art.pos[3*i],height=art.pos[3*i+1],z=art.pos[3*i+2];
+  const col=n*(1+x*.773),k=Math.floor(col)%n,t=col-Math.floor(col);
+  const row=Math.min(rows-1,Math.max(0,(.79-height)*26));
+  const at=Math.floor(row)*n+k,next=Math.min(at+n,(rows-1)*n+k);
+  const low=a.cut703.getY(0),rise=Math.max(0,Math.min(1,(height-.652)/.136));
+  let y=1;
+  while(y<rows-1&&a.cut703.getY(y*n)<low+rise*.122)y++;
+  const f=clamp((low+rise*.122-a.cut703.getY((y-1)*n))/Math.max(.00001,a.cut703.getY(y*n)-a.cut703.getY((y-1)*n)),0,1);
+  const v=(y-1)*n+k,w=(y-1)*n+(k+1)%n;
+  const blend=(attr,j)=>{
+   const get=l=>attr.array[attr.itemSize*l+j];
+   return (get(v)*(1-t)+get(w)*t)*(1-f)+(get(v+n)*(1-t)+get(w+n)*t)*f
+  };
+  const d=.005+(1-rise)*.010+(z-.168+.03*rise);
+  const theta=2*Math.PI*col/n;
+  values.position.push(blend(a.position,0)+d*Math.sin(theta),blend(a.position,1)+height-.652-.136*rise,blend(a.position,2)+d*Math.cos(theta));
+  values.cut703.push(blend(a.cut703,0),blend(a.cut703,1),blend(a.cut703,2));
+  values.uv.push(art.uv[2*i],art.uv[2*i+1]);values.shade706.push(1);
+  for(let c=0;c<4;c++){values.skinIndex.push(a.skinIndex.array[4*v+c]);values.skinWeight.push(a.skinWeight.array[4*v+c])}
+ }
+ for(const [k,arr]of Object.entries(values))g.setAttribute(k,new T.BufferAttribute(new a[k].array.constructor(arr),a[k].itemSize));
+ const faces=Array.from(g.index.array);
+ for(let i=panel.idx.length;i<art.idx.length;i++)faces.push(art.idx[i]+offset);
+ g.setIndex(faces);g.deleteAttribute('normal');g.computeVertexNormals()
+}
+
+function wrap(g,far,item,art,panel){
  const {cut703:q}=g.attributes,skirt=g.userData.regular;
  const uv=new Float32Array(q.count*2);
  for(let i=0;i<q.count;i++){
@@ -122,7 +175,7 @@ function wrap(g,far){
   uv[2*i+1]=clamp((.972-h)*(skirt?352:325)+14,1,120)/256
  }
  g.setAttribute('uv',new T.BufferAttribute(uv,2));
- if(!skirt)tie(g,far);
+ if(item.sku==='P008')fringe159(g,far,art,panel);else if(!skirt)tie(g,far);
  return g
 }
 // The stretch lining ends inside the wrap. Keep the turned edge from
@@ -225,7 +278,7 @@ function attach(mini,fit,item,g,far,shorts){
 // including the knee turn. The ink still comes from the original atlas.
 function ornaments(g,A,item,far){
  const {sku}=item;
- if(!['P011','N052','P014','P123','N005','N004'].includes(sku))return;
+ if(!['P011','N052','P014','P123','N005','N004','P007','P015','N139'].includes(sku))return;
  const attrs=g.attributes,q=attrs.cut703,total=q.count,raw=A.art;
  const values={},faces=Array.from(g.index.array);
  for(const [key,a] of Object.entries(attrs))values[key]=Array.from(a.array);
@@ -283,6 +336,17 @@ function ornaments(g,A,item,far){
    if(flex)flex.push(m,t);
    return origin
   }
+  if(sku==='P007'){
+   if(s>0)continue;
+   // Follow the pocket opening with the seven original linked hoops.
+   const n=raw.pos.length/3,offset=values.position.length/3-total;
+   for(let i=total;i<n;i++){
+    const x=raw.pos[3*i],h=raw.pos[3*i+1],z=raw.pos[3*i+2];
+    point(8.3-(x+.105)*46,h-.054,.008+(z-.126),[raw.uv[2*i],raw.uv[2*i+1]])
+   }
+   for(let j=A.idx.length;j<raw.idx.length;j++)faces.push(raw.idx[j]+offset);
+   continue
+  }
   if(sku==='P011'){
    // Four alternating rays grow out of the outseam. A folded channel
    // through each ray catches light as the sail opens on a jump.
@@ -307,7 +371,7 @@ function ornaments(g,A,item,far){
    continue
   }
   const cleanup=sku==='N004',pelican=sku==='N052',aquarium=sku==='P123';
-  const top=pelican?.791:.778;
+  const top=pelican?.791:sku==='P015'?.801:sku==='N139'?.815:.778;
   const panel=(from,to,flap)=>{
    const width=flap?5.84:6.06;
    const cols=far?8:14,rows=flap?(far?3:6):(far?8:13);
@@ -338,13 +402,13 @@ function ornaments(g,A,item,far){
    // receives the same tangent frame and the same thigh weights.
    // The four recovered tools on Beach Cleanup Cargos are sewn into
    // the opening, above the flap rather than over the trouser knee.
-   const centre=pelican?.874:cleanup?.858:.789;
-   const at=pelican?top+.003:cleanup?top-.004:top-.084;
-   const scale=pelican?.82:aquarium?.88:.95;
+   const centre=sku==='P015'?.855:sku==='N139'?.805:pelican?.874:cleanup?.858:.789;
+   const at=sku==='P015'?top-.013:sku==='N139'?top-.074:pelican?top+.003:cleanup?top-.004:top-.084;
+   const scale=sku==='P015'||sku==='N139'?.88:pelican?.82:aquarium?.88:.95;
    const move=raw.motion516?.[4*i]===3;
-   const height=pelican?.033:aquarium?.028:cleanup?.032:.022;
+   const height=sku==='P015'?.024:sku==='N139'?.023:pelican?.033:aquarium?.028:cleanup?.032:.022;
    const k=point(8.52,at,height,[raw.uv[2*i],raw.uv[2*i+1]],1,0,move?2:0,move?scale*raw.motion516[4*i+1]:0);
-   const dx=scale*(x-s*.105),dy=scale*(h-centre),dz=scale*(z-(pelican?.128:.126));
+   const dx=scale*(x-s*.105),dy=scale*(h-centre),dz=scale*(z-(sku==='P015'?.122:sku==='N139'?.137:pelican?.128:.126));
    const angle=s*.116,c=Math.cos(angle),sn=Math.sin(angle);
    // Keep the material's grain and height derivatives well-defined
    // even where the imported colour has a single swatch coordinate.

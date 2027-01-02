@@ -52,7 +52,7 @@ export function boxPleat(A,man,feet,female,far){
   const fold=8*a+.9*(h-.705)*Math.sin(2*a);
   const q=Math.cos(regular?9*a:fold*1.5),lap=smooth(q,-.89,-.32);
   const groove=(1.-smooth(q,-.997,-.08))*lower;
-  const wave=.0031*Math.sin(3*a+1.2)*lower+.0017*Math.cos(11*a+2.7*h);
+  const wave=.0031*Math.sin(3*a+1.2)*lower+.0017*Math.cos(11*a+2.7*h)*(regular?1:lower);
   const depth=(lower*(.011*lap-.006*groove)*(regular?.52:1)+wave)*(.7+.30*f);
   const X=x*(width+.043*f-.045*ease)+Math.sin(a)*depth;
   const Y=(female?.624:.596)+(h-.656)*(female?.881:.942)-.032*f+wave*1.56-(h-height)*.825;

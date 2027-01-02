@@ -465,14 +465,15 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
     signal?.throwIfAborted?.()
    }
    const setRow=items.find(r=>garmentSlot703(r?.sku)==='set');
-   const jacketRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='top')||savedTop;
+   let jacketRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='top')||savedTop;
    // A crop exposes the stock scan's cut-off legs. Give those legs
    // the continuous rise and skin weights of our plain trousers
    // instead of mounting a rigid waistband over the two thigh pieces.
    // Render only. Equipped, saved, and explicitly cleared slots take priority.
-   const crop=cityCrop158(jacketRow?.sku)||jacketRow?.sku==='top/croptop'||['croplaid','boxy','utility'].includes(clothing728[jacketRow?.sku]?.shape36);
-   const shortsRow=setRow||items.find(r=>garmentSlot703(r?.sku)==='bottom')||savedBottom||
+   const crop=jacketRow?.sku==='P058'||cityCrop158(jacketRow?.sku)||jacketRow?.sku==='top/croptop'||['croplaid','boxy','utility'].includes(clothing728[jacketRow?.sku]?.shape36);
+   const shortsRow=jacketRow?.starter159==='dress'?{...jacketRow,slot:'bottom',cut:null}:setRow||items.find(r=>garmentSlot703(r?.sku)==='bottom')||savedBottom||
     (crop?savedShorts728(body==='female'?{bottom:'chinos',bottomColor:'#141f42'}:{bottom:'jeans',bottomColor:'#192638'}):null);
+   if(!jacketRow&&shortsRow?.starter159==='overalls')jacketRow=savedHoodie734({top:'tee',topColor:shortsRow.accent});
    if(!sampler124&&shortsRow){
     const {addShorts}=await part('boardshorts',()=>import('./boardshorts.js'));
     signal?.throwIfAborted?.();
@@ -487,13 +488,18 @@ export async function createAvatar(avatar,signal,{pause124,sampler124=false}={})
      (await part('jacket',()=>import('./jacket.js'))).addJacket;
     signal?.throwIfAborted?.();
     if(pause124){await pause124();signal?.throwIfAborted()}
-    jacket=await addJacket({THREE:T,man,group,body,avatar,bones,far,tailor,signal,pause124},jacketRow);
+    const bib159=shortsRow?.starter159==='overalls';
+    jacket=await addJacket({THREE:T,man,group,body,avatar,bones,far:far&&!bib159,tailor:bib159?null:tailor,signal,pause124},jacketRow);
     signal?.throwIfAborted?.();
     if(!jacket)throw Error('Unable to fit '+jacketRow.sku)
    }
    if(pause124){await pause124();signal?.throwIfAborted()}
    if(!sampler124&&garment)shape.dress([man,...shorts?.layers||[],...jacket?.layers||[]],jacket?.shell,shorts?.layers,clothing728[shortsRow?.sku]||shortsRow);
    if(pause124){await pause124();signal?.throwIfAborted()}
+   if(!sampler124&&shortsRow?.starter159==='overalls'&&jacket?.layers[0]){
+    const {attachOverall159}=await import('./starter-print159.js');
+    await attachOverall159(T,shorts,jacket,shortsRow,signal)
+   }
    if(outfit){
     outfit.print(jacket?.layers[0]);
     outfit.print(shorts?.layers[0])

@@ -1,6 +1,7 @@
 // Use the owner's original sew516 / thread515 print and physical details.
 // The rail's full cuts share the same opening, seam and sleeve topology
 // as City tops, but these older prints are projected from a flat atlas.
+import {cropPattern} from './short-sleeves.js';
 import {catalogCut35} from '../shared-tailor35.js';
 import {ownedTopPrint,apparelPrint158} from '../wardrobe.js';
 import {pullover,racingPanels} from './jacket.js';
@@ -24,7 +25,7 @@ function denim(atlas,cut,female){
 // seam at the inside. A straight projection can put pieces of chest art
 // on the back of an arm or lose the whole crest in the turned cuff.
 function sleeves(T,g,mat,item,female){
- const {sku,cut}=item,cove=sku==='cove-club-jersey';
+ const {sku,cut}=item,palm=sku==='N043',cove=sku==='cove-club-jersey';
  const first=1872+(cut==='polo'?430:0),rows=cut==='blouse'?32:17;
  const uv=g.attributes.uv,arc=new Int8Array(uv.count*2);
  const bands=[44,47,51,55,63,76,87,95,106,115,117,119,127,129,130,131,132];
@@ -46,7 +47,7 @@ function sleeves(T,g,mat,item,female){
   // Patches, buttons and lapels belong to the front of these designs only.
   N038:'if(sheet.y>20.&&sheet.y<118.)sheet.x=sheet.x>128.?104.:min(sheet.x,112.);',
   N041:'if(sheet.y<98.)sheet.x=70.;',
-  N043:'if(sheet.y<86.){sheet.y+=82.;}if(abs(sheet.x-128.)<8.)sheet.x+=18.;',
+  N043:'sheet.y+=256.;',
   N045:'if(sheet.y>24.&&sheet.y<128.)sheet.x=sheet.x>128.?104.:min(sheet.x,112.);',
   P091:'if(sheet.y>46.&&sheet.y<122.&&abs(sheet.x-128.)<36.)sheet.x=82.;',
   N039:'if(sheet.y>28.&&sheet.y<204.)sheet.x=sheet.y>120.&&sheet.y<166.?74.:104.;',
@@ -69,9 +70,11 @@ function sleeves(T,g,mat,item,female){
   shader.fragmentShader='varying vec2 armBand;\n'+shader.fragmentShader.replace('vec2 dx734=dFdx(coord),dy734=dFdy(coord);',`
    vec2 sheet=coord*256.;
    float onArm=dot(armBand,armBand);
+
    if(onArm>.0001){
     float arc=atan(armBand.y,armBand.x);
     ${cove?'sheet.x=(tailorRest.x>0.?218.:38.)+clamp(arc*30.,-21.,21.);':
+      palm?'sheet.x=128.+arc*21.4859;sheet.y+=256.;':
       sku==='P054'?'sheet.x=7.+mod(arc*15.278875+24.,48.);':
       sku==='N042'?'sheet.x=97.+mod(arc*17.825354+28.,56.);sheet.y*=.92;':
       sku==='N076'?'sheet.x=28.+arc*8.41;':'sheet.x=32.;'}
@@ -86,7 +89,7 @@ function sleeves(T,g,mat,item,female){
     ${sku==='N077'?'sheet.y=max(32.,sheet.y);':''}`:''}
    }
    ${sku==='N040'?'if(onArm>.0001)sheet.y=max(60.,sheet.y);else if(sheet.y<44.&&abs(sheet.x-128.)>27.)sheet=vec2(96.,74.);':''}
-   coord=sheet/256.;
+   coord=sheet/${palm?'vec2(256.,512.)':'256.'};
    vec2 dx734=dFdx(coord),dy734=dFdy(coord);
    ${['N076','P054','N040','N038','N041','N043','N045','P091'].includes(sku)?`
    // Keep a jump between non-adjacent parts of the same print from
@@ -122,6 +125,34 @@ function pin(g,start,item,sample){
  const edge=[.003,.014,.034,.048,.051,.047],flare=[.006,.009,.017,.021,.022,.020];
  for(let i=start;i<p.count;i++){
   const x=rest.getX(i),y=rest.getY(i),j=i-start;
+  if(item.sku==='P091'){
+   // The pins belong on the opposite face to the ball. Read the
+   // actual back panel at each height to follow both fitted spines.
+   const col=24-Math.round(x/.025),h=y;
+   let r=1;
+   while(r<33&&rest.getY(48*r+col)>h)r++;
+   const k=48*r+col,f=Math.min(1,Math.max(0,(rest.getY(k-48)-h)/Math.max(.00001,rest.getY(k-48)-rest.getY(k))));
+   const yz=(n)=>p.array[3*(k-48)+n]*(1-f)+p.array[3*k+n]*f;
+   const mid=48*r+24;
+   const u=x*(p.getX(mid-4)-p.getX(mid+4))/.2;
+   const drape=yz(2)-.011+(rest.getZ(i)+.124)*.60;
+   p.setXYZ(i,u,yz(1),drape);
+   for(const attr of [joint,weight])attr.copyAt(i,attr,f>.5?k:k-48);
+   continue
+  }
+  if(item.sku==='P058'){
+   // The bolero fins grow from the cap of each sleeve, not the placket.
+   const sign=Math.sign(x),arm=1872+(x>0?544:0);
+   const root=-.055+(Math.floor(j/16)%4)*.033;
+   let k=arm,dist=Infinity;
+   for(let a=arm;a<arm+32*6;a++){
+    const d=(rest.getX(a)-sign*.194)**2+(rest.getY(a)-1.447)**2+(rest.getZ(a)-root)**2;
+    if(d<dist){k=a;dist=d}
+   }
+   p.setXYZ(i,p.getX(k)+sign*(Math.abs(x)-.179),p.getY(k)+y-1.422,p.getZ(k)+rest.getZ(i)-root);
+   for(const attr of [joint,weight])attr.copyAt(i,attr,k);
+   continue
+  }
   if(loops&&j<96){
    const k=Math.floor(j/8)%6,side=j<48?-1:1,swing=(j%8)*Math.PI/4;
    const ripple=-side*Math.sin(swing),sidewall=Math.cos(swing);
@@ -189,9 +220,9 @@ function pin(g,start,item,sample){
  }
 }
 export function print(T,item,far,female){
- const cut=catalogCut35('top',item.cut);
+ const cut=item.sku==='P058'?cropPattern(catalogCut35('top','tee'),female):catalogCut35('top',item.cut);
  let atlas=item.fit158?apparelPrint158(cut,item.name,!far):ownedTopPrint(cut,item.name,!far);
- if(item.fit158)atlas=attach158({...atlas,names:cut.names},cut.pos.length/3,item.sku,female);
+ if(item.fit158&&item.sku!=='P091')atlas=attach158({...atlas,names:cut.names},cut.pos.length/3,item.sku,female);
  const source=item.cut==='denim'?denim(atlas,cut,female):{...atlas,uv:atlas.uv.slice()};
  const sample=pullover(T,source,item,far,female,false);
  if(source.face)sample.geometry.setAttribute('patchFace',new T.BufferAttribute(source.face,2));

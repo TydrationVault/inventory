@@ -2376,7 +2376,7 @@ export function ownedLensInk(source,name,near=false){
 // Reuse the selected design's own artwork on the Island tailoring panels.
 export function apparelPrint158(source,name,near,zip=false){
  const d=atelier516.get(name),p=piers515.get(name);
- if(d?.newDesign&&['top','bottom'].includes(d.slot))return sew516(source,d,near,zip);
+ if(d?.newDesign&&['top','bottom'].includes(d.slot))return sew516(source,d,near,zip,d.id==='N043');
  if(p&&['top','bottom'].includes(p.slot))return thread515(source,p,near,zip);
  throw Error('Unknown apparel print')
 }
@@ -2408,4 +2408,13 @@ export async function gearArt158(slot,name,near,signal){
     slot==='neck'&&/^(pearls|choker|tie|bowtie|bandana|headphones)$/.test(name))
   return file(slot+'/'+name+'.glb',false,2,signal);
  throw Error('Unlisted accessory')
+}
+
+export function editionSource159(key,signal){
+ if(!['koi-dragon-kimono','violet-storm-bomber','royal-velvet-coat'].includes(key))throw Error('Unknown edition');
+ return file('premium/'+key+'.glb',true,1,signal)
+}
+
+export function overallSource159(signal){
+ return file('bottom/overalls.glb',true,1,signal)
 }

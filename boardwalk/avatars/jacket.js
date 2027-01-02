@@ -702,7 +702,7 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=
    // axial partition is shared by both sides of every UV seam. It also
    // keeps the lower neck independent of the compensated cranium.
    const neckY=female?1.40:1.49;
-   const mask=blend*(1-edgeBlend736((a-(female?.069:.077))/.042));
+   const lining=female?rear*edgeBlend736((1.368-y)/.073):0; const mask=blend*Math.max(lining,1-edgeBlend736((a-(female?.069:.077))/.042));
    if(mask>0&&Math.min(rib,throat,skull)>=0){
     const neck=edgeBlend736((y-neckY+.093)/.14);
     const head=edgeBlend736((y-neckY-.063)/.105);
@@ -1272,12 +1272,12 @@ export function pullover(T,A,item,far,female,lined){
  const pigment=hex=>hex&&(item.source==='classic'||item.cut)?V(...hex.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255)):V();
  const shimmer=new Float32Array(4);
  const material=coastOutfit('top',texture,item.dye?{WEAVE:1,VAULT_DYE21:1}:{WEAVE:1},T.DoubleSide,{
-  lining516:{value:item.lining?pigment(item.lining):V()},glow516:{value:shimmer},base:{value:item.cut?V():pigment(item.color)},accent:{value:pigment(item.accent)},
+  lining516:{value:item.lining?pigment(item.lining):V()},glow516:{value:shimmer},base:{value:item.cut&&!item.starter159?V():pigment(item.color)},accent:{value:pigment(item.accent)},
   bias:{value:0}
  },'uniform float bias; attribute vec3 cutYard; void coastalPose(out vec3 p,out vec3 n){p=position;n=normal;}',fs);
  if(item.dye)material.uniforms.vaultDye21={value:pigment(item.dye)};
  const suit=item.sku==='top/suit'||item.sku==='P059'||item.sku==='P147'||item.fit158&&item.cut==='suit';
- if(item.sku==='P059')material.defines.VELVET659=1;
+ if(item.sku==='P059'||item.sku==='P119')material.defines.VELVET659=1;
  const leather=item.sku==='top/leather'||item.cut==='leather',bomber=leather||item.cut==='denim'||item.sku==='top/jacket'||item.cut==='jacket'||item.cut==='puffer';
  if(bomber||suit||item.cut==='zipup'){
   const trim=new Uint8Array(A.dye34.length);
@@ -1455,9 +1455,9 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  }
  const city=stock?.cloth36&&['canvas','wind','pullover','baja','big'].includes(shape);
  const suit=item?.sku==='top/suit'||item?.sku==='P059'||item?.sku==='P147'||item?.fit158&&item.cut==='suit';
- const puffer=item?.fit158&&item.cut==='puffer'||item?.sku==='N111'||item?.sku==='iceberg-puffer';
+ const puffer=item?.starter159==='puffer'||item?.fit158&&item.cut==='puffer'||item?.sku==='N111'||item?.sku==='iceberg-puffer';
  const leather=item?.sku==='top/leather'||item?.sku==='N107'||item?.sku==='P116',bomber=puffer||suit||leather||item?.fit158&&item.cut==='jacket'||item?.sku==='top/jacket'||item?.sku==='N137'||item?.sku==='N114'||item?.sku==='striped-jacket',hoodie=!bomber&&shape!=='canvas';
- const zip=shape==='wind'||item?.cut==='zipup'&&(item.fit158||['N112','laserline-jacket','N079','P148'].includes(item.sku));
+ const zip=item?.starter159==='zipup'||shape==='wind'||item?.cut==='zipup'&&(item.fit158||['N112','laserline-jacket','N079','P148'].includes(item.sku));
  const short=set||item?.sku==='top/tank'?'tank':item?.sku==='top/tee'?'tee':item?.sku==='top/croptop'?'croptop':null;
  if(!city&&!zip&&!short&&!bomber&&!(item?.fit158&&item.cut==='hoodie')&&!['top/hoodie','N080','N135','moon-jelly-hoodie'].includes(item?.sku))return null;
  signal?.throwIfAborted?.();
@@ -1470,7 +1470,8 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  const cut=city?catalogCut35('top',row.cut,row):set?catalogCut35('top','tank',entry[item.sku]):short==='croptop'?sleeves.cropPattern(catalogCut35('top','tee'),female):short?catalogCut35('top',short):puffer?stormPattern():suit?catalogCut35('top','suit'):zip?catalogCut35('top','zipup'):leather?leatherPattern():bomber?catalogCut35('top','jacket'):catalogCut35('top','hoodie');
  const team=item.sku==='N114'||item.sku==='striped-jacket';
  const print158=item.fit158?(await import('../wardrobe.js')).apparelPrint158:null;
- let A=city?cut:print158?(hoodie&&!zip?print158(cut,item.name,!far):racingPanels(print158(cut,item.name,!far,zip?'zipup':true),cut,...(zip?[item.sku]:suit?['',false,true]:['',puffer]))):sku==='P147'||item.fit158&&suit?racingPanels((await import('../wardrobe.js')).jacketPrint(cut,item.name,!far),cut,'',false,true):
+ const panels=item.edition159||sku==='P131'?await import('./vault-panels159.js'):null;
+ let A=item.edition159?await panels.edition159(item,signal,far,cut,racingPanels):city||item.starter159?cut:print158?(hoodie&&!zip?print158(cut,item.name,!far):racingPanels(print158(cut,item.name,!far,zip?'zipup':true),cut,...(zip?[item.sku]:suit?['',false,true]:['',puffer]))):sku==='P147'||item.fit158&&suit?racingPanels((await import('../wardrobe.js')).jacketPrint(cut,item.name,!far),cut,'',false,true):
   suit?(sku==='P059'?(await import('../wardrobe.js')).velvetPrint(cut,!far):cut):
   team?racingPanels(teamPrint(cut,item.sku,!far),cut,'',true):
   zip?racingPanels((await import('../wardrobe.js')).zipPrint(cut,item.name,!far),cut,item.sku):
@@ -1478,7 +1479,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
   hoodie&&item.source!=='classic'?(await import('../wardrobe.js')).hoodiePrint734(cut,item.name,!far):cut;
  if(item.fit158){
   const base=cut.pos.length/3;
-  A=item.sku==='P131'?tails158({...A,dye34:A.dye34||cut.dye34},base):attach158({...A,names:A.names||cut.names},base,item.sku)
+  A=item.sku==='P131'?panels.opera159(A,cut,tails158):attach158({...A,names:A.names||cut.names},base,item.sku)
  }
  signal?.throwIfAborted?.();
  const shorts=man.parent.children.some(o=>o.userData.shorts728);
@@ -1487,6 +1488,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  if(sku==='P147'||item.fit158&&suit)A.officer=true;
  const sample=city?displayCity19(sku,color).getObjectByProperty('isMesh',true):pullover(T,A,item,far,female,lined);
  const g=sample.geometry;
+ if(sku==='P119'||sku==='P131')panels.coat159(sample);
  if(A.face)g.setAttribute('patchFace',new T.BufferAttribute(A.face,2));
  fit(T,g,A,sk,female,arms,shorts,hoodie,bomber,suit,short,!bomber&&!short);
  if(short)sleeves.dress(T,g,short,female,sample.material,far);
@@ -1511,7 +1513,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
  else if(leather){
   if(cut===orderedLeather)tailor?.(g,body,'top/jacket',catalogCut35('top','jacket'))
  }else if(short){if(far)sleeves.farShell(g,short)}
- else tailor?.(g,body,zip?'zipup':bomber?'top/jacket':hoodie?'hoodie':sku,item.sku==='N080'?cut:null);
+ else tailor?.(g,body,zip?'zipup':bomber?'top/jacket':hoodie?'hoodie':sku,item.sku==='N080'||sku==='P131'?cut:null);
  const shirt=new T.SkinnedMesh(g,sample.material);
  // Open canvas jackets have a raised placket and an inset lining. Use
  // the outer torso contact for harnesses, including their distant bind.

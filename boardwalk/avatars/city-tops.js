@@ -133,7 +133,7 @@ export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause
  const separate=man.parent.children.some(o=>o.userData.shorts728);
  const arms=[1,-1].map(sign=>sleeve(T,sk,female,sign));
  signal?.throwIfAborted?.();
- const owned=saved?await import('./owned-tops.js').catch(()=>{
+ const owned=row.starter159?await import('./starter-print159.js'):saved?await import('./owned-tops.js').catch(()=>{
   signal?.throwIfAborted?.();
   return import('./owned-tops.js?retry='+Date.now())
  }):null;
@@ -144,6 +144,9 @@ export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause
  const g=sample.geometry,A=owned?sample.source:pattern(row,g,collar,span);
  fit(T,g,A,sk,female,arms,separate,!collar,collar,false,short);
  const shirt=new T.SkinnedMesh(g,sample.material);
+ // The uncropped shirt covers a separate waistband. Mark the actual
+ // fitted cut, including saved swatches that have no current rail tag.
+ shirt.userData.overRise158=female&&!crop&&separate&&row.slot==='top';
  shirt.name=sku;shirt.userData.item34=meta;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;
  shirt.castShadow=man.castShadow;shirt.receiveShadow=man.receiveShadow;

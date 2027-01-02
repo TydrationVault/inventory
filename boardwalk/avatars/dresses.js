@@ -273,7 +273,19 @@ export function fabric(shared,item){
 function finish(mesh,item,full){
  const g=mesh.geometry,{far,female,shin}=g.userData;
  g.setAttribute('hemGrain',g.attributes.cut703);
- if(item.city158)fabric158(mesh.material,item,'bottom');
+ if(item.starter159){
+  const mat=mesh.material;
+  mat.customProgramCacheKey=()=>item.starter159+'/'+Number(female)+'/'+shin;
+  mat.onBeforeCompile=s=>{
+   s.vertexShader='attribute vec3 cut703; varying vec3 hemPosition;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n hemPosition=cut703;');
+   s.fragmentShader='varying vec3 hemPosition;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    float h=hemPosition.y;
+    float edge=abs(h-${item.starter159==='dress'?'.514':'.209'});
+    float thread=1.-smoothstep(.00045,.0012+fwidth(h),abs(edge-.006));
+    diffuseColor.rgb*=.98+.13*thread-.19*(1.-smoothstep(.001,.003,abs(h-1.032)));
+   `)
+  };
+ }else if(item.city158)fabric158(mesh.material,item,'bottom');
  else{
  const stock=displayCity19(item.sku,item.color),parts=[];
  stock.traverse(o=>{if(o.isMesh)parts.push(o)});
@@ -281,7 +293,7 @@ function finish(mesh,item,full){
  mesh.material.customProgramCacheKey=()=> (full?'maxi':'pleats')+'/'+Number(female)+'/'+shin;
  for(const m of parts){m.geometry.dispose();m.material.dispose()}
  }
- const mat=finishCityTop(mesh,{...item,noSparks34:true},far,true,female);
+ const mat=item.starter159?mesh.material:finishCityTop(mesh,{...item,noSparks34:true},far,true,female);
  const setup=mat.onBeforeCompile;
  mat.onBeforeCompile=function(s,r){setup.call(this,s,r);pose(s,g,full)};
  if(mesh.castShadow){

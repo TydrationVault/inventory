@@ -690,7 +690,7 @@ function sharedFit(man,source,female,shod,data,tailor,item,A,boot){
  if(high||A.swim)sew(savedFit.cloth,savedFit.legs,female,A.swim);
  if(tailor&&A.owned108)distantPockets(savedFit.cloth,item,A);
  else if(tailor&&item.cityBottom&&['cutoffs','linen','romper','hybrid','wide','knee','chino','bikini','onepiece'].includes(item.shape36))distantPockets(savedFit.cloth,item);
- else if(!A.maxi&&(!item.city158||!['track','skinny','leggings'].includes(item.cut)))tailor?.(savedFit.cloth,female?'female':'male',item.cut==='sweats'?'joggers':item.cut||'cvtide');
+ else if(!A.maxi&&(!(item.city158||item.starter159)||!['track','skinny','leggings'].includes(item.cut)))tailor?.(savedFit.cloth,female?'female':'male',item.cut==='sweats'?'joggers':item.cut||'cvtide');
  savedFit.forget=()=>group.delete(key);group.set(key,savedFit);return savedFit
 }
 // A tucked knee folds 140 degrees and the raised thigh almost reverses
@@ -874,7 +874,7 @@ function textile(shared,item,female,far){
  },'uniform float bias; attribute vec3 cut703; void coastalPose(out vec3 p,out vec3 n){p=position;n=normal;}',fs);
  if(item.dye)mat.uniforms.vaultDye21={value:V(...item.dye.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255))};
  const setup=mat.onBeforeCompile;
- if(item.sku==='bottom/ripped')mat.uniforms.underDenim={value:new T.Color(female?0xf4a483:0xef9d7f)};
+ if(item.sku==='bottom/ripped'||item.sku==='P007')mat.uniforms.underDenim={value:new T.Color(female?0xf4a483:0xef9d7f)};
  mat.onBeforeCompile=function(shader,r){
   setup.call(this,shader,r);
   shader.vertexShader=shader.vertexShader.replace('tailorRest=position;','tailorRest=cut703;cloth706=shade706;panel745=vec2(arc745,1000.*cut703.y);');
@@ -1040,10 +1040,14 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
  const archive=!!citySlot158(item.sku);
  const city=archive||row?.cloth36&&row.shop==='city'&&(row.slot==='bottom'||swim||shape==='romper')&&!row.retired36;
  if(city&&!archive)item={...row,cityBottom:true,swim,cut:row.parts36.bottom==='shorts'?undefined:row.parts36.bottom,color:/^#[a-f0-9]{6}$/i.test(item.color)?item.color:row.color};
- else if(!item.owned108&&item.cut&&item.cut!=='jeans'&&item.cut!=='chinos'&&item.cut!=='baggy'&&item.sku!=='laserline-joggers')item={...item,cut:undefined};
+ else if(!item.starter159&&!item.owned108&&item.cut&&item.cut!=='jeans'&&item.cut!=='chinos'&&item.cut!=='baggy'&&item.sku!=='laserline-joggers')item={...item,cut:undefined};
  let set=shape==='maxi'||shape==='tiered'||shape==='cover'?await import('./dresses.js'):null;
  let A;
- if(archive){
+ if(item.starter159){
+  const pattern=await import('./starter-print159.js');
+  ({A,item,set}=await pattern.trouser(item,signal,far));
+  signal?.throwIfAborted?.()
+ }else if(archive){
   const {bottom158}=await import('./city-archive-cloth158.js');
   ({A,item,set}=await bottom158(item));
   signal?.throwIfAborted?.()
@@ -1079,7 +1083,7 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
  // The actor knows whether the original shoes were replaced. Keep
  // the old City lookup for an older actor already loaded in a tab.
  shod??=!!(group.getObjectByName('coveglow')||group.getObjectByName('pineslip'));
- const boot=shod&&group.children.some(o=>o.userData.item34?.tall158||o.userData.item34?.last115&&o.userData.item34.cut==='hightops');
+ const boot=shod&&group.children.some(o=>o.userData.item34?.tall158||o.userData.item34?.cut==='hightops'||o.name==='sandtrail');
  const source=man.geometry,material=man.material,shared=sharedFit(man,source,female,shod,data,tailor,item,A,boot);
  const objects=[];
  let closed=false,shirt,points;
@@ -1104,6 +1108,7 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
   shorts.userData.item34=tag;shorts.userData.sku=tag.sku;
   if(shared.pleats)A.mini.attach(fit,item,shared.pleats,far,shorts);
   A.owned108?.detail(shorts,item,far);
+  if(item.starter159&&!A.maxi)A.finish159?.(mat,item);
   if(A.maxi)set.shadows(shorts);else if(city)finish34(mat,far||avatar?.light70?{...tag,noSparks34:true}:tag,'fabric',shorts);
   if(city)points=shorts.children.find(o=>o.userData.particles34);
   const lightBounds=points&&followLights(shorts,points,!!item.cut);

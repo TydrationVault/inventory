@@ -49,7 +49,12 @@ export function legacyHead158(T,item,female,far){
  const pad=open?1.05:1;
  mesh.scale.set(rim.x/99*pad,(female?.96:.91),rim.z/119*pad);
  mesh.position.set(0,rim.cy*.001-.151*mesh.scale.y,rim.cz*.001+.006*mesh.scale.z);
- if(open)mesh.userData.ornament111=true;
+ if(open){
+  mesh.userData.ornament111=true;
+  // The band tucks the curls at the temples but leaves the crown open.
+  // Use the shallow pitch of the original band and keep the dome clear.
+  mesh.userData.openBand159={userData:{crown108:{...rim,cy:rim.cy-9,top:285,lift:1,bill:true,open159:true}}};
+ }
  else mesh.userData.crown108=rim;
  if(knit)mesh.userData.knit703=mesh.userData.lowDome=true;
  return mesh

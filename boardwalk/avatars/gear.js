@@ -249,7 +249,7 @@ export function createGear(actor){
    const cut=module[name];
    flow?.dispose();
    flow=cut(T,anchor,group,far,{hat:cover,glasses,back:back||wear?.back,profile,man});
-   if(!female||hat?.userData.crown108){
+   if(!female||hat?.userData.crown108||hat?.userData.openBand159){
     const mats=flow.mesh.material;
     for(const m of Array.isArray(mats)?mats:[mats])style.patch(m)
    }
@@ -268,8 +268,8 @@ export function createGear(actor){
    const bottom=halo.geometry.boundingBox.min.y*halo.scale.y;
    halo.position.y=Math.max(halo.position.y,crown+.021-bottom)
   }
-  if(!female||hair<2||hair===8)style.set({hair:hair===1?1:0,hat:cover,glasses,back});
-  else if(hat?.userData.crown108)style.set({hair:0,hat,hairOnly:true});
+  if(!female||hair<2||hair===8)style.set({hair:hair===1?1:0,hat:hat?.userData.openBand159||cover,glasses,back});
+  else if(hat?.userData.crown108||hat?.userData.openBand159)style.set({hair:0,hat:hat?.userData.openBand159||hat,coils159:hair===13,hairOnly:true});
   if(hat?.name==='Perfect Game Hairpins')seatPins158(female&&hair===8?man:flow?.mesh||man);
   let forge;
   if(['watch','bracelet','earrings'].some(slot=>ownedSetting(slot,profile,wear,items))){

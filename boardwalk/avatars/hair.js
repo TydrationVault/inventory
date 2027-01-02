@@ -29,7 +29,26 @@ export function styleHair(T,man,head,group,female){
    `:''}
    // Ease hair under the band's inner ellipse. Above the seam the
    // shell tapers to a narrower dome. Original bangs remain below it.
-   if(rim108.y>0.){
+   if(rim108.w>2.5){
+    // Keep the volume behind an open band. Sweep only the leading curls
+    // back at the temples so they clear the embroidery and the bill.
+    float side=abs(p.x)/crown70.y;
+    float rise=p.y-crown70.x;
+    float shape=sqrt(max(.10,.87-.68*min(1.,side*side)));
+    float seat=crown70.w+crown70.z*shape;
+    float pressure=smoothstep(-.063,-.018,rise)*(1.-smoothstep(.073,.180,rise));
+    float lock=pressure*(1.-smoothstep(.91,2.0,side));
+    p.z-=lock*max(0.,p.z-seat);
+   }else if(rim108.w>1.5){
+    vec2 offset=p.xz-vec2(0.,crown70.w);
+    vec2 scaled=offset/crown70.yz;
+    float radius=max(.001,length(scaled));
+    float front=smoothstep(.04,.68,scaled.y/radius);
+    float h=p.y-crown70.x;
+    float tuck=smoothstep(-.008-front*.036,.005,h)*(1.-smoothstep(.052,.107,h));
+    float band=mix(.993,.942,front);
+    p.xz-=offset*front*tuck*max(0.,1.-band/radius);
+   }else if(rim108.y>0.){
     vec2 offset=p.xz-vec2(0.,crown70.w);
     vec2 normalised=offset/crown70.yz;
     float radius=max(length(normalised),.0001);
@@ -128,11 +147,11 @@ export function styleHair(T,man,head,group,female){
  }
  let original,mat;
  function fit(rim){uniforms.crown70.value.set(rim.cy*.001,rim.x*.001,rim.z*.001,rim.cz*.001)}
- function set({hair,hat,glasses,back,hairOnly=false}){
+ function set({hair,hat,glasses,back,coils159=false,hairOnly=false}){
   const c=uniforms.crown70.value;
   uniforms.milliner.value=hat?.userData.earcups?1:hat?.userData.lowDome&&!hat?.userData.knit703?2:0;
   const rim=hat?.userData.crown108;
-  uniforms.rim108.value.set(rim?.lift*.001||0,rim?.top*.001||0,rim?.brim||0,rim?.bill?1:0);
+  uniforms.rim108.value.set(rim?.lift*.001||0,rim?.top*.001||0,rim?.brim||0,rim?.open159?(coils159?3:2):rim?.bill?1:0);
   if(rim)fit(rim);
   else if(hat?.userData.knit703)female?c.set(1.568,.096,.111,-.018):c.set(1.665,.080,.097,-.021);
   else if(hat&&!hat.userData.earcups)female?c.set(1.592,.105,.133,-.016):c.set(1.684,.094,.112,-.021);
