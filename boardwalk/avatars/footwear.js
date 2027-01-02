@@ -83,7 +83,11 @@ function tailor(A,female,pine,starter){
   const collar=heel*(female?.014:0)+(pine?.006:0)*(1-front);
   const shape=part*(collar-dip+(female?.010:.005)*tongue)-upper*((female?.009:.010)*front+.004*smooth(ax,.022,.048))*(1-.42*tip);
   xyz[j]=sign*(.12+.04*z+x*(width+(1-width)*.70*throat));
-  xyz[j+1]=y+rise+welt*Math.min(h/.019,1)+shape;
+  // Retain room over the metatarsals and taper towards the toe.
+  // The welt and outsole keep their original contact and bend.
+  const vamp=smooth(z,.047,.112)*(1-.62*smooth(z,.143,.190));
+  const ease=(female?.019:.015)*vamp*smooth(h,.021,.044);
+  xyz[j+1]=y+rise+welt*Math.min(h/.019,1)+shape+ease;
   xyz[j+2]=z+.0021*heel*part-(female?.021:.012)*part*(1-ankle)*(1-front);
   if(starter){
    // Cup the bare ankle with the low pair's turned-back padded collar.
@@ -780,7 +784,7 @@ function request138(product,female,far,signal){
  clearTimeout(retire138);
  if(!maker138){
   try{
-   const w=maker138=new Worker(new URL('./shoe-worker138.js?v=bw-5d9ca241157f',import.meta.url),{type:'module',name:'Boardwalk visitor shoes'});
+   const w=maker138=new Worker(new URL('./shoe-worker138.js?v=bw-2252e7b10369',import.meta.url),{type:'module',name:'Boardwalk visitor shoes'});
    w.onmessage=({data})=>jobs138.get(data.id)?.(data);
    w.onerror=w.onmessageerror=e=>{
     if(maker138!==w)return;

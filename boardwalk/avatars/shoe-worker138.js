@@ -1,13 +1,13 @@
 // Only catalog identifiers and the two fit flags cross into this worker.
 // Both paths run the same last, including the foot panels for open shoes.
 import {lasts115} from '../collection115.js?v=bw-fd3f204967bc';
-import {draft115} from '../last115.js?v=bw-f911382f08aa';
+import {draft115} from '../last115.js?v=bw-4831ef590c06';
 self.onmessage=async({data:{id,sku,female,far}})=>{
  try{
   const product=lasts115.get(sku);
   let raw;
   if(product.open115){
-   const {cityLast}=await import('./open-footwear.js?v=bw-51888cfe0e62');
+   const {cityLast}=await import('./open-footwear.js?v=bw-09beb312fc2a');
    raw=cityLast(female?'female':'male',product,far)()
   }
   const {g,grade,points}=draft115(product,female,far,raw);

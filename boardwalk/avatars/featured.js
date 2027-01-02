@@ -77,8 +77,10 @@ function panel(item,slot,far,man,female,arms,light){
       // Grade the welt over the full seat, including its piping. A shaped
       // lining keeps the hem closed even at the widest hip settings.
       const hem=1-ss(y,.985,1.125);
-      q.x*=1+hem*(eva?.036:female?.212:.125);
-      q.z+=(z*(eva?.071:female?.219:.149)-.013)*hem;
+      // The Galaxy welt already has a folded return. Grade it over the
+      // waistband without adding a second bell to the fabric above it.
+      q.x*=1+hem*(eva?.036:female?.119:.094);
+      q.z+=(z*(eva?.071:female?.104:.101)-(eva?.013:.009))*hem;
       if(eva&&j===0&&y<1.087){
        const ease=1-.083*(1-ss(y,1.042,1.076));
        q.x*=ease;q.z=(q.z+.036)*ease-.036
