@@ -145,7 +145,7 @@ export function playPop({container,close,cue,court,setting}){
   mode='return';hold=1.1;sound('finish');banner.hidden=true;$('#tip').hidden=$('#ammo').hidden=true;court.putBack();put($('#phase'),'Rifle back on the counter')
  }
  function results(){
-  mode='over';const n=stars(total),old=best;
+  mode='over';const n=stars(total),old=best;if(shotCount)window.quests517?.did?.('pop');
   if(total>best){best=total;try{localStorage.setItem(bestKey,String(best))}catch{}}
   $('#intro').hidden=true;$('#done').hidden=false;card.hidden=false;container.closest('.bw513-live')?.removeAttribute('data-playing140');
   [...$('#stars').children].forEach((el,i)=>el.classList.toggle('won',i<n));$('#stars').setAttribute('role','img');$('#stars').setAttribute('aria-label',n+' of 3 stars');

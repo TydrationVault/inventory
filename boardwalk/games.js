@@ -993,7 +993,7 @@ main:has(#over:not([hidden])) #readout{visibility:hidden}
     else balance(null,'Reconnect to check your tickets')
    });
    const sweep=h.points&&score===4&&shots.length===5;
-   court.dunk.result(!!h.points,h.kind,sweep);
+   court.dunk.result(!!h.points,h.kind,sweep);if(h.points)window.quests517?.did?.('splash');
    if(h.points){play('metal');vel.set((h.x-bull.x)*2.4+.5,.7,1.5)}
    else if(h.kind==='cage'){play('rim');vel.set(vel.x*.3+.4,.5,1.9)}
    else if(h.kind==='near')play('rim');

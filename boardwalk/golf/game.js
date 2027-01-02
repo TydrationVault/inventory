@@ -57,6 +57,12 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
   const measured=fresh.now-now+Math.min(100,rtt*.5)
   offset=before&&Math.abs(measured-offset)<180?offset+(measured-offset)*.18:measured
   const g=data.match
+  // Event quests count a player's own finished holes, and the whole round once.
+  const holes=m=>m?.players?.[data.id]?.scores?.length||0
+  if(g&&before&&before.key===g.key&&holes(g)>holes(before)){
+   globalThis.quests517?.did?.('hole')
+   if(g.status==='finished'&&holes(g)>=greens.length){globalThis.quests517?.did?.('golf');if(sum(g.players[data.id].scores)<=sum(greens.map(h=>h.par)))globalThis.quests517?.did?.('golfpar')}
+  }
   if(before&&!g){handStart=-9000;stage.release();staged=false;restore();message(before.status==='inviting'?'Invitation closed':'Round closed');popup=''}
   if(g&&!before){selected.clear();popup='';stage.arrive(g)}
   if(g&&g.status!=='inviting'&&!staged){
