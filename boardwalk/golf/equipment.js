@@ -19,7 +19,7 @@ export const gripPoint=y=>V(-.005,y,-.187-.24*(y-.647))
 const kits=new WeakMap()
 export async function prepareEquipment(root,signal){
  if(kits.has(root))return kits.get(root).visits
- const resp=await fetch(new URL('./equipment152.bin',import.meta.url),{signal})
+ const resp=await fetch(new URL('./equipment153.bin',import.meta.url),{signal})
  if(!resp.ok)throw Error('Retrying putter rack')
  const bytes=await resp.arrayBuffer()
  const raw=new Uint8Array(bytes)[0]===31?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes

@@ -10,7 +10,7 @@ import {center,location,desk,greens,kiosk} from './holes.js'
 
 export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,place,canOpen,deadzone,lite,prefs,others,afterGolfCamera,watching,remoteGolf}){
  const html=document.createElement('div'),style=document.createElement('link')
- style.rel='stylesheet';style.href=new URL('./course152.css',import.meta.url).href
+ style.rel='stylesheet';style.href=new URL('./course153.css',import.meta.url).href
  html.id='ss-stage';html.style.cssText='z-index:2147483634;color:#fff;font:15px/1.4 system-ui,sans-serif;--hud-scale:1'
  let turnPeer,ownShot=true,hiddenPeer,round,base,disposed=false,prior=null,inGame=false,menu=false,dt0=0,park,timer,dt=0,lastScale
  const fit=framing(cam,html)

@@ -1,5 +1,12 @@
 import {radial,amount as sensitivity} from '../controls.js'
 import {cap} from './greens.js'
+import {rollDistance} from './shot.js'
+
+// Round the total first so a foot boundary never reads twelve inches.
+function feet(metres){
+ const inches=Math.max(0,Math.round(metres/.0254))
+ return Math.floor(inches/12)+'′ '+inches%12+'″'
+}
 const rad=Math.PI/180
 const keys={KeyA:'left',KeyD:'right',KeyW:'less',KeyS:'more',KeyQ:'reset',ShiftLeft:'fine',ShiftRight:'fine'}
 // E, Space and arrows are reserved so that the world cannot act on a putt.
@@ -7,19 +14,21 @@ export const golfKey=code=>Object.hasOwn(keys,code)||['KeyE','Space','ArrowLeft'
 export const padMode=p=>/054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)&&!/xbox/i.test(p.id)?'ps':'xbox'
 const editable=el=>!!el?.closest?.('input,textarea,select,[contenteditable=true],[role=textbox]')
 const prompts={
- keys:['A or D to aim','Hold Shift and tap A or D for fine aim','Hold S to draw back','On flat turf, 1% rolls 1% of the remaining distance.','Left-click the course to hit','Right-drag to orbit · Scroll to zoom','Q resets power. W eases it back.'],
- xbox:['Aim with the left stick','Hold LT and aim with the left stick','Pull the right stick down to draw','On flat turf, 1% rolls 1% of the remaining distance.','A to hit','Y for camera · Right stick to orbit · LT / RT zoom','X resets power. Push the right stick up to reduce it.'],
- ps:['Aim with the left stick','Hold L2 and aim with the left stick','Pull the right stick down to draw','On flat turf, 1% rolls 1% of the remaining distance.','Cross to hit','Triangle for camera · Right stick to orbit · L2 / R2 zoom','Square resets power. Push the right stick up to reduce it.'],
- touch:['Swipe sideways to aim','Make a short, slow swipe for fine aim','Pull the left slider down to draw','On flat turf, 1% rolls 1% of the remaining distance.','Tap Hit to putt','Drag with two fingers to look around · Pinch to zoom','Tap Reset to clear power or slide up to reduce it']
+ keys:['A or D to aim','Hold Shift and tap A or D for fine aim','Hold S to draw back','On flat turf, 1% rolls about an inch.','Left-click the course to hit','Right-drag to orbit · Scroll to zoom','Q resets power. W eases it back.'],
+ xbox:['Aim with the left stick','Hold LT and aim with the left stick','Pull the right stick down to draw','On flat turf, 1% rolls about an inch.','A to hit','Y for camera · Right stick to orbit · LT / RT zoom','X resets power. Push the right stick up to reduce it.'],
+ ps:['Aim with the left stick','Hold L2 and aim with the left stick','Pull the right stick down to draw','On flat turf, 1% rolls about an inch.','Cross to hit','Triangle for camera · Right stick to orbit · L2 / R2 zoom','Square resets power. Push the right stick up to reduce it.'],
+ touch:['Swipe sideways to aim','Make a short, slow swipe for fine aim','Pull the left slider down to draw','On flat turf, 1% rolls about an inch.','Tap Hit to putt','Drag with two fingers to look around · Pinch to zoom','Tap Reset to clear power or slide up to reduce it']
 }
 export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()=>.16,canvas,prefs={}){
  const abort=new AbortController(),ui=document.createElement('section')
  ui.className='ss-shot';ui.hidden=true;host.append(ui)
- ui.innerHTML=`<div class="ss-meter" role="meter" aria-label="Shot power" aria-valuemin="0" aria-valuemax="100"><div><i></i></div><b>0%</b></div>
+ ui.innerHTML=`<div class="ss-meter" role="meter" aria-label="Shot power" aria-valuemin="0" aria-valuemax="100"><div><i></i></div><b>0%</b>
+   <span class="ss-distance"><span>Cup<strong></strong></span><span>Roll<strong></strong></span></span></div>
   <div class="ss-draw" role="slider" aria-label="Draw down for more power" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><div><i></i></div></div>
   <div class="ss-tools"><button type="button" data-k="reset"><kbd></kbd>Reset</button><button type="button" data-k="hit"><kbd></kbd>Hit</button></div>
   <small aria-live="polite"></small>`
  const $=s=>ui.querySelector(s),meter=$('.ss-meter'),count=$('b'),slider=$('.ss-draw'),hint=$('small')
+ const [cup,roll]=ui.querySelectorAll('.ss-distance strong')
  const held=new Map,prior=new Set,steps=new Map
  let enabled=false,power=0,angle=0,drag=null,second=null,mode='',padId='',neutral=false,paused=true,camera=false
  let step=0,meterTime=0,cue='',cueTime=0,frameAge=0,context=false
@@ -98,9 +107,14 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
   if(!Number.isFinite(angle))angle=0
   if(Math.abs(angle)>Math.PI)angle=Math.atan2(Math.sin(angle),Math.cos(angle))
   const n=Math.round(power),value=n+'%'
-  if(count.textContent!==value){
+  if(count.textContent!==value||!roll.textContent){
+   roll.textContent=feet(rollDistance(n))
+   meter.toggleAttribute('data-charged',n>0)
    count.textContent=value;ui.style.setProperty('--power',value)
-   for(const el of [meter,slider])el.setAttribute('aria-valuenow',String(n))
+   for(const el of [meter,slider]){
+    el.setAttribute('aria-valuenow',String(n))
+    el.setAttribute('aria-valuetext',value+' · Cup '+cup.textContent+' · Estimated flat roll '+roll.textContent)
+   }
   }
   if(action)progress(action)
   changed(angle,n)
@@ -287,9 +301,13 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
   d.x=x;d.y=y;d.time=e.timeStamp
  },{passive:false})
  on(window,'contextmenu',e=>{if(viewKey&&(world(e.target)||ui.contains(e.target)))e.preventDefault()})
- function enable(value,a=0){
+ function enable(value,a=0,toCup=0){
   release();enabled=value;ui.hidden=!value;angle=a;power=0;paused=true;neutral=false;camera=false
   if(value){
+   // Use the settled ball's position throughout this putt, independent
+   // of camera movement, draw animation and aim direction.
+   cup.textContent=feet(toCup)
+   roll.textContent=''
    mode='';label(padId&&window.BWPad?.mode?.()==='pad'?padMode({id:padId}):touch?'touch':'keys')
    if(step===3||step===4)save(2)
    teach()

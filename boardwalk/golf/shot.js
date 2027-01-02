@@ -30,11 +30,17 @@ function flatRoll(speed,lie){
  }
  return x
 }
-export function velocity(power,gap,lie=lies.turf){
- const target=gap*power/100
+// The draw controls the stroke, independent of the hole, aim or lie.
+// An inch per point near zero gives touch putts room on the meter.
+// Longer backswings progressively add speed for banks and the loop.
+// The HUD quotes carry-free roll on level turf, in metres.
+export function rollDistance(power){
+ const p=cap(power,0,100)
+ return .0254*p+32*(p/100)**4
+}
+export function velocity(power){
+ const target=rollDistance(power),lie=lies.turf
  if(!target)return 0
- // Rolling distance is approximately quadratic in launch speed. Correct
- // for the initial skid, finite timestep and low-speed cut-off as well.
  let speed=sqrt(2*lie[1]*target)
  for(let i=0;i<8;i++){
   const run=flatRoll(speed,lie)
@@ -43,44 +49,10 @@ export function velocity(power,gap,lie=lies.turf){
  }
  return min(11,speed)
 }
-function launch(h,from,power,angle){
- const gap=distance(from,h.end),range=gap*power/100,[x,z]=from
- const dx=cos(angle),dz=sin(angle),gate=h.loop
- const surface=h.materialAt?.(x,z)
- const lie=lies[surface]||lies.turf
- let speed
- if(lie!==lies.turf&&h.materialAt(x+dx*range,z+dz*range)!==surface){
-  // Budget the first patch up to its edge, then normal turf. Avoid a
-  // power jump when another percent would just clear sand or rough.
-  let lo=0,hi=range
-  for(let i=0;i<18;i++){
-   const m=(lo+hi)/2
-   if(h.materialAt(x+dx*m,z+dz*m)===surface)lo=m;else hi=m
-  }
-  speed=hypot(velocity(100,lo,lie),velocity(100,range-lo))
- }else speed=velocity(power,gap,lie)
- // Include the work of a net ascent, starting only at the foot of a ramp.
- // The downhill side, rebounds and actual landings remain fully simulated.
- if(h.ramps?.length){
-  const climb=max(0,min(h.floor(...h.end),h.floor(x+range*dx,z+range*dz))-h.floor(x,z))
-  if(climb>0)speed=sqrt(speed*speed+2*G*climb)
- }
- if(gate&&x<gate.x&&dx>0){
-  // Allow for the vertical circuit only when shooting into the approach.
-  // Build up the extra energy beyond the entrance. Short taps stay linear.
-  const approach=(gate.x-x)/dx
-  if(range>approach&&abs(z+dz*approach+gate.offset)<=gate.half){
-   const t=cap((range-approach)/(h.end[0]-gate.x))
-   const full=6*G*(gate.R-r)+5.2*approach
-   speed=sqrt(speed*speed+max(0,full-speed*speed)*t*t)
-  }
- }
- return min(11,speed)
-}
 export function shoot(h,from,power,angle,phase=0,record=true){
  if(!h||!Number.isFinite(power+angle+phase)||power<=0||power>100||!Array.isArray(from)||!h.enclose(...from))throw Error('Invalid golf shot');
  // Ball centre and spin. wx and wz store contact speeds on the two rolling axes.
- const f=h.floor,[cx,cz]=h.end,events=[],frames=[],start=from.slice(),flat=lies.turf,initial=launch(h,start,power,angle);
+ const f=h.floor,[cx,cz]=h.end,events=[],frames=[],start=from.slice(),flat=lies.turf,initial=velocity(power);
  let [x,z]=start,y=f(x,z)+r,u=initial*cos(angle),v=initial*sin(angle),w=0,wx=0,wz=0,spin=0,air=false,rest=0,creeping=0,fail='',overCup=false,stop=0,holed=false,tick=0,last=-100,sides=0;
  const gate=h.loop
  let riding=null,bank=gate&&from[0]>=gate.x?1:-1

@@ -1,6 +1,6 @@
 import {controls,golfKey,padMode} from './input.js'
 import {greens} from './holes.js'
-import {shoot,sample} from './shot.js'
+import {shoot,sample,distance} from './shot.js'
 import {tee} from './trail.js'
 import {hudSpace} from './framing.js'
 const sum=a=>a.reduce((s,k)=>s+k,0)
@@ -157,7 +157,7 @@ export function install({host,transport,stage,clock=()=>performance.now(),sound,
   ctrl.watch(key)
   if(activeTurn){
    const key=g.key+g.round+'/'+g.revision
-   if(aimed!==key&&!active&&!pendingShot){aimed=key;lastAim='';ctrl.enable(true,address)}
+   if(aimed!==key&&!active&&!pendingShot){aimed=key;lastAim='';ctrl.enable(true,address,distance(me.pos||h.start,h.end))}
   }else if(ctrl.active)ctrl.enable(false)
   $('.ss-shot').hidden=!!html||!ctrl.active
   bar.hidden=!!html||!g
