@@ -9,6 +9,7 @@ import {waterline,swimDepth} from './shore-depth20.js';
 import {sandRise} from './coast-tide.js';
 import {stepsAt,flights,risers,promenadeY,pierY} from './promenade-layout.js';
 import {surface} from './land.js';
+import {summitPlot} from './summit146.js';
 import {crossingX,onTrack62,circuit,bermEdge,bridgeUV,bridgeJump,tables} from './terrain518.js';
 import {approach,pitRadius,garage} from './garage-layout.js';
 import {paths} from './hub-layout.js';
@@ -23,9 +24,9 @@ const mix=(a,b,t)=>a+(b-a)*t;
 // Physics uses a ramp for stairs and a plane below the dunes. For shoe
 // contact sample the cedar tread tops and the indexed dunes instead.
 // Resolve the original layer so walking under the pier stays on the sand.
-// The esplanade has inset asphalt and beveled ramps at the five
+// The esplanade has inset asphalt and beveled ramps at the six
 // crossings. Use the same half-metre curb samples as esplanade.js.
-const crossings707=[-49,-25,0,23,50.9];
+const crossings707=[-49,-25,0,23,50.9,65];
 const mats707=[[-2.694,-39.101,3.94,4.51],[.12,-33.785,1.78,4.2],[2.705,-33.142,1.327,5.18]];
 function curb707(x,far){
  let d=far?abs(x+43)-.84:5;
@@ -73,7 +74,7 @@ function shoeFloor707(x,z){
  if(this.room707)return this.room707(x,z,this.base707);
  // An open patch of dunes has no intersecting timber or traffic layers.
  if(this.ground>.033)return sandRise(x,z)-1/128;
- if(z<=-9.4&&this.base707===0)return street707(x,z);
+ if(z<=-9.4&&this.base707===0&&!summitPlot(x,z))return street707(x,z);
  const f=surface(x,z,this.base707);
  // A deck too high to step onto is a wall beside the shoe, not a floor
  // under it. Otherwise standing against the tiki bar lifts the body 45 cm.
@@ -95,7 +96,7 @@ function shoeFloor707(x,z){
   const top=trackTop707(x,z);
   if(top>0)return y+top-this.base707
  }
- if(f[1]==='sand'&&abs(y)<.01){
+ if(z>0&&f[1]==='sand'&&abs(y)<.01){
   y=sandRise(x,z)-1/128;
   // At the outer lip the same sole can rest partly on a plank. Ease
   // over the last half sample spacing of the rubber contact patch.
@@ -189,7 +190,7 @@ export function shoreMotion(scene,signal){
   // The jump solver already supplies the ballistic height in the pivot.
   const walking=!inside&&!arc&&mode==='idle'&&!floor[2];
   const island=!!data.avatar70;
-  s.ground=walking&&(island||!airborne)&&floor[1]==='sand'&&abs(floor[0])<.01?sandRise(p.x,p.z):0;
+  s.ground=walking&&(island||!airborne)&&p.z>0&&floor[1]==='sand'&&abs(floor[0])<.01?sandRise(p.x,p.z):0;
   // Stepping between props of slightly different height moves the capsule
   // at once. Only the drawn body eases over the difference.
   const prop=!!floor[2],hop=floor[0]-s.base707;
@@ -222,8 +223,14 @@ export function shoreMotion(scene,signal){
   }else if(abs(p.x-post689.x)<.78&&p.z>post689.z-.7&&p.z<post689.foot+.8){
    s.tread14=ease((p.z-post689.z+.7)/.7)*ease((post689.foot+.8-p.z)/.8);s.dip14=.08
   }
+  // The two flights on the golf path meet at a level landing. Relax the
+  // knees there, keeping separate shoe contact with each surveyed tread.
+  if(abs(p.x-87.8)<2.16&&abs(p.z+72.5)<4.95){
+   const d=abs(p.z+72.5);
+   s.tread14=ease((4.95-d)/.65)*ease((d-.21)/.49);s.dip14=.081
+  }
   s.stairs707=s.tread14>0;
-  const grade=floor[1]==='street'||floor[1]==='sand'||floor[1]==='dirt'||floor[1]==='wood'&&
+  const grade=floor[1]==='stone'&&summitPlot(p.x,p.z)||floor[1]==='street'||floor[1]==='sand'||floor[1]==='dirt'||floor[1]==='wood'&&
     (p.z<16||floor[0]!==pierY||s.stairs707||abs(p.z-centerZ)<4.4&&abs(p.x)<4.4);
   s.room707=island&&mode==='idle'&&room?.nearTreads707?.(p.x,p.z)?room.tread707:null;
   s.sole707=island&&(walking&&grade||s.room707)?shoeFloor707:null;

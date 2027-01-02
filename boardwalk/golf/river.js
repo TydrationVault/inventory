@@ -1,3 +1,5 @@
+import {rockLevel} from './terraces146.js'
+import {grade} from './promenade145.js'
 import {alleys,creek as route,bank as depth} from './promenade145.js'
 import {T,group,surface,contour,beam,sweep,cos,sin,PI,tau,rng,brass,walnut,cedar,bulb} from './craft.js'
 import {shrub} from './garden.js'
@@ -13,25 +15,31 @@ export function boulder(p,x,y,z,R,k,h=1){
  })
 }
 const spans=alleys
-export function river(p,wood){
+export function river(p,wood,flush=()=>p){
  const rand=rng(348)
  for(let s of [-1,1]){
-  for(let j=0;j<=203;j++){
-   const x=-19.84+j*.196
-   if(spans.some(k=>Math.abs(k-x)<1.08)||Math.abs(Math.abs(x)-11.24)<1.23)continue
-   const z=bed(x,s)
-   boulder(p,x,.085,z,.174+.16*rand(),j+s*2,.69+rand()*.53)
-   if(j%3===0)boulder(p,x+.097,.093,z-s*.158,.124+rand()*.085,j*3,.8)
-   if(j%7===1)shrub(p,x,.127,z+s*.114,.66+rand()*.34,j%3===0)
+  for(let j=0;j<=362;j++){
+   if(j%92===0&&j)p=flush()
+   const x=-40.45+j*.236
+   if(spans.some(k=>Math.abs(k-x)<1.09))continue
+   const z=bed(x,s),y=rockLevel(x,z)
+   const R=(Math.abs(x)<3||x>40)?.43:.21
+   boulder(p,x,y+.062,z,R+.18*rand(),j+s*2,.69+rand()*.53)
+   if(j%3===0)boulder(p,x+.097,y+.067,z-s*.158,.124+rand()*.085,j*3,.8)
+   if(j%7===1)shrub(p,x,y+.059,z+s*.19,.66+rand()*.34,j%3===0)
+   if(R>.4)for(let k=1;k<=2;k++){
+    let t=z+s*(.52*k+rand()*.34)
+    const r=.49+.39*rand(),top=rockLevel(x,t)
+    const h=Math.max(1.05,(top-rockLevel(x-.56,t))*.87/r)
+    boulder(p,x,top-(h-1.05)*r*.66,t,r,j+2*k,h)
+
+   }
   }
-  for(let layer=0;layer<4;layer++)for(let j=0;j<=4;j++){
-   const x=s*((s>0?19.27:19.75)+.19*layer+.12*cos(j*2.1)),z=route(x)+(j-2)*.34
-   boulder(p,x,.061+layer*.243,z,.456+rand()*.18,j+4*layer,1.03)
-  }
-  for(let i=0;i<9;i++)boulder(p,19.63*s,.075,route(19.63*s)+cos(i)*.83,.325+rand()*.167,i*3)
+  p=flush()
+  for(let i=0;i<10;i++)boulder(p,-40.48,.04,route(-40.48)+s*i*.13,.37+rand()*.22,i*3)
  }
  for(let x of spans){
-  const g=group(p,x,0,route(x)),Y=z=>.07+.113*cos(z*PI/2.68)**2
+  const g=group(p,x,grade(x),route(x)),Y=z=>.07+.113*cos(z*PI/2.68)**2
   for(let k=0;k<18;k++){
    const top=[[-.073,-.043],[-.073,-.006],[-.068,0],[.068,0],[.073,-.006],[.073,-.043]]
    surface(g,wood,4,5,(u,v,i,j)=>{
@@ -58,6 +66,8 @@ export function animateCreek(parent,fx){
  fragmentShader:`varying vec2 st;varying vec3 eye;uniform float clock;
  void main(){
   vec2 q=st;float t=clock;float edge=abs(q.y);
+  float fall=max(1.-smoothstep(.22,1.5,abs(q.x-.14)),1.-smoothstep(.14,1.92,abs(q.x-43.15)));
+  float splash=max(1.-smoothstep(.28,1.25,abs(q.x+.77)),1.-smoothstep(.31,1.42,abs(q.x-42.51)));
   float a=sin(9.*q.x+5.*sin(q.y*2.7+t)+2.*t);
   float b=cos(6.1*q.x-15.*q.y-t*2.7+.8*a);
   float r=sin(q.x*32.+10.*q.y+1.2*b+t*2.)*.33+sin(q.y*22.+a*.89+b+t)*.67;
@@ -66,10 +76,54 @@ export function animateCreek(parent,fx){
   vec3 col=mix(vec3(.008,.114,.133),vec3(.068,.477,.411),smoothstep(.05,1.,edge+.074*r));
   col+=.026*(a*b+r)+vec3(.38,.7,.85)*f+vec3(.28,.54,.61)*smoothstep(.79,1.,r+b*.11);
   col+=.51*smoothstep(.91,1.1,edge+.1*r+.04*a);
+  float jet=.48*sin(48.*q.y+1.48*sin(6.4*q.x+7.*t)+a*.26)+.52*sin(19.*q.y+2.5*a+t*3.);
+  float drift=sin(37.*q.x+sin(q.y*23.)*1.5+t*11.+b*1.3);
+  float froth=smoothstep(-.5,.82,r+.69*jet+.24*b);
+  col=mix(col,vec3(.66,.91,.94),min(.94,fall*(.32+.25*jet+.21*drift+.12*froth)+splash*froth));
   gl_FragColor=vec4(col,1.);
   #include <colorspace_fragment>
  }`})
- const creek=surface(parent,m,216,6,(u,v)=>{let x=(u-.5)*40.14;return [x,.069,bed(x,v*2-1),x,v*2-1]})
+ const creek=surface(parent,m,880,14,(u,v)=>{
+  const x=u*85.54-40.54,z=bed(x,v*2-1)
+  return [x,rockLevel(x,route(x))+.069+.038*Math.exp(-((x-42.76)**2)/.23)-.069*Math.max(0,(x-44.42)/.58),z,x,v*2-1]})
  creek.name='Tidal stream';creek.userData.skip=true
- fx.push(t=>m.uniforms.clock.value=t%3600)
+ creek.onBeforeRender=()=>{m.uniforms.clock.value=(performance.now()*.001)%4096}
+}
+
+// Split faces and iron bands follow each stone in course space.
+// Reuse the existing rough-ground texture, including its filtered mip chain.
+export function weatherStone(grounds,grain){
+ if(!grain)return
+ const swatches=new Set(stones.map(s=>new T.Color(s).getHex()))
+ const sample=new T.Color()
+ grounds.traverse(o=>{
+  if(!o.isMesh||!o.material.vertexColors||o.material.metalness||!o.material.isMeshStandardMaterial)return
+  const c=o.geometry.attributes.color
+  if(!c)return
+  let found=false
+  for(let j=0;j<c.count&&!found;j+=32)found=swatches.has(sample.fromBufferAttribute(c,j).getHex())
+  if(!found)return
+  const mat=o.material
+  mat.customProgramCacheKey=()=>'shores146-worn-bank'
+  mat.onBeforeCompile=shader=>{
+   shader.uniforms.bankGrain={value:grain}
+   shader.vertexShader='varying vec3 courseBank;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n courseBank=position;')
+   shader.fragmentShader='uniform sampler2D bankGrain; varying vec3 courseBank;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    vec3 baseRock=diffuseColor.rgb;
+    float stoneHue=baseRock.r/max(.01,baseRock.g);
+    float stoneMask=step(1.075,stoneHue)*step(stoneHue,1.78)*step(baseRock.b,baseRock.g)*step(baseRock.r,.425);
+    vec3 p146=courseBank;
+    vec2 chip146=p146.xz+vec2(-.61,.745)*p146.y;
+    float coarse146=texture2D(bankGrain,chip146*.612).g;
+    float fine146=texture2D(bankGrain,chip146*2.19+coarse146*.17).g;
+    float stratum146=p146.y+.127*p146.x-.109*p146.z;
+    float band146=3.43*stratum146+1.3*sin(1.44*stratum146+.49*p146.z)+.48*cos(p146.x*3.1+p146.y*3.);
+    band146+=4.7*coarse146+1.76*fine146;
+    float vein146=(1.-smoothstep(.035,.137+fwidth(band146),abs(fract(band146)-.5)))*(1.-smoothstep(.2,1.,fwidth(band146)));
+    float mottled146=clamp(.33+2.21*coarse146+1.93*fine146-.20*vein146,.40,1.24);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.94,.98,1.)*mottled146,stoneMask);
+   `)
+  }
+ })
 }

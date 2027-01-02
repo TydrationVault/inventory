@@ -165,7 +165,7 @@ export function view(root,actor,signal){
   }
   const dir=V(cos(bearing),0,sin(bearing))
   const anchor=ball.position.clone()
-  const floor=level+(h.enclose(p[1],p[3])?h.floor(p[1],p[3]):0)
+  const floor=h.tier+level+(h.enclose(p[1],p[3])?h.floor(p[1],p[3]):0)
   anchor.y=Math.max(floor+.048,anchor.y)
   const back=(3.36+.53*portrait)*(1-blend)+2.55*blend
   const up=(.69+.105*portrait+cap(pitch,-1,1)*(pitch<0?.28:.78))*(1-blend)+2.84*blend
@@ -226,7 +226,7 @@ export function view(root,actor,signal){
   eye.y+=rise
   aperture.focus.copy(ball.position).applyMatrix4(root.matrixWorld)
   // Keep the cup intact during the drop.
-  aperture.radius.value=p[2]<floor-level+.006?0:(.215+.095*blend)*(1-.82*gateView)
+  aperture.radius.value=p[2]<floor-h.tier-level+.006?0:(.215+.095*blend)*(1-.82*gateView)
   return [eye.toArray(),target.toArray(),52+12*portrait-blend*(7+5*portrait)+12*portrait*(1-blend)*cap((650-innerHeight)/80)]
  }
  return {frame,get player(){return player},ball,aim,

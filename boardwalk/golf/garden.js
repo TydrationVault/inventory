@@ -144,7 +144,7 @@ export function green(p,h,materials,fx){
   }
  }
  // Put the front on the line of approach from the preceding cup.
- const prior=greens[h.id-2],approach=prior?prior.pos(...prior.end):[1,0,36.25];
+ const prior=greens[h.id-2],approach=prior?prior.pos(...prior.end):[-43.02,0,-17.211];
  const [u,,v]=h.pos(...h.sign),dir=Math.atan2(approach[0]-u,approach[2]-v)+h.a;
  // The sign has two faces. Split the angle between the approach and the
  // open end so neither the arriving walker nor the player sees a thin edge.
@@ -163,7 +163,7 @@ export function green(p,h,materials,fx){
 
 }
 export function clubhouse(p,wood){
- let g=group(p,1,0,33);
+ let g=group(p,-41,0,-17,-PI/2);
  for(let j=0;j<22;j++)panel(g,wood,0,.04,(j-10.5)*.19,5.6,.105,.181);
  for(let x of [-2.4,2.4])for(let z of [-1.47,1.47]){
   contour(g,cedar,x,0,z,[[0,.17],[.21,.17],[.26,.125],[2.48,.125],[2.59,.162],[2.89,.165]],10);

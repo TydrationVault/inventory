@@ -1,22 +1,23 @@
-import {packed} from './paths145.js'
+import {packed} from './paths146.js'
 import {greens,center} from './holes.js'
 import {alleys,creek,bank,span} from './promenade145.js'
 import {clear143,surface143} from './terrain143.js'
 export const tee=h=>{const [x,,z]=h.pos(...h.start);return [x,z]}
 export function open(x,z){
- if(x< -22.9||x>22.4||z< -30.6||z>37||z>30.35&&Math.abs(x-1)>5.65)return false
- if(Math.abs(x-1)<3.1&&z>30.68&&z<35.69)return false
+ if(x< -44.92||x>38.5||Math.abs(z)>27.65)return false
+ if(Math.abs(z+17)<3.06&&x> -43&&x< -38.6)return false
+ if(Math.abs(x)<4.55&&Math.abs(z-5.8)>1.5)return false
  if(Math.abs(z-creek(x))<bank(x)+.38&&!span(x))return false
  let X=center[0]+z,Z=center[1]-x,y=surface143(X,Z,.05)?.[0]||.05
- if(y>.26||!clear143(X,Z,y,1.86))return false
+ if(Math.abs(x)>=4.55&&y>(x>0?3.5:.26)||!clear143(X,Z,y,1.86))return false
  for(let h of greens){
   if(Math.abs(z-h.Z)>6||Math.abs(x-h.X)>7.7)continue
   let [a,b]=h.inv(x,z);if(h.enclose(a,b)||Math.hypot(a-h.sign[0],b-h.sign[1])<.91)return false
  }
  return true
 }
-const W=122,H=177,cell=.39,clamp=(v,n)=>Math.max(1,Math.min(n-2,Math.round(v))),
-key=(x,z)=>clamp((x+23.4)/cell,W)+clamp((z+31.2)/cell,H)*W,xy=i=>[i%W*cell-23.4,Math.floor(i/W)*cell-31.2]
+const W=234,H=149,cell=.39,clamp=(v,n)=>Math.max(1,Math.min(n-2,Math.round(v))),
+key=(x,z)=>clamp((x+45.4)/cell,W)+clamp((z+28.7)/cell,H)*W,xy=i=>[i%W*cell-45.4,Math.floor(i/W)*cell-28.7]
 // Unpack only the destination in view. Even the longest route takes
 // one byte lookup per step without searching the course every frame.
 const steps=[1,-1,-W,W,1-W,-1-W,W-1,W+1],grid=new Uint8Array(W*H)
@@ -62,7 +63,7 @@ export function route(start,dest){
   }
   if(grid[k])lead.push(xy(k))
  }
- while(grid[k]&&grid[k]!==9&&lead.length<479){
+ while(grid[k]&&grid[k]!==9&&lead.length<779){
   k+=steps[grid[k]-1]
   lead.push(xy(k))
  }

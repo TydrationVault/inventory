@@ -1,5 +1,5 @@
-import {alleys as golfAlleys,rows as golfRows} from './golf/promenade145.js';
-import {center as golfCenter} from './golf/greens.js';
+import {alleys as golfAlleys,rows as golfRows,walkAxis,aisleAxis} from './golf/promenade145.js';
+import {center as golfCenter,desk as golfDesk} from './golf/holes.js';
 import {park141} from './volley-park141.js';
 import {fishingT} from './fishing-pier25.js';
 import {shoreDepth,shelfLength} from './shore-depth20.js';
@@ -236,14 +236,17 @@ function torchFire688(scene,u,signal){
  return fire
 }
 function harborLights(scene,night,legacy,signal,torches){
- const grid=new Uint8Array(480*320);
+ // Preserve the half-metre texels on both promenade ends and the
+ // high fairways. One monochrome texture serves all three elevations.
+ const west=266,north=128,width=920,height=560;
+ const grid=new Uint8Array(width*height);
  function pool(x,z,r,power){
-  const u=2*(x+132)-.5,v=2*(z+8)-.5,h=r*2;
-  for(let j=Math.max(0,Math.ceil(v-h));j<=Math.min(319,v+h);j++){
-   for(let i=Math.max(0,Math.ceil(u-h));i<=Math.min(479,u+h);i++){
+  const u=2*(x+west)-.5,v=2*(z+north)-.5,h=r*2;
+  for(let j=Math.max(0,Math.ceil(v-h));j<=Math.min(height-1,v+h);j++){
+   for(let i=Math.max(0,Math.ceil(u-h));i<=Math.min(width-1,u+h);i++){
     const d=((i-u)**2+(j-v)**2)/(h*h);
     if(d>=1)continue;
-    const k=480*j+i;
+    const k=width*j+i;
     grid[k]=Math.min(255,Math.round(grid[k]+255*power*(1-d)**2))
    }
   }
@@ -259,10 +262,19 @@ function harborLights(scene,night,legacy,signal,torches){
  // Project both sides of the new course into the shared half-metre
  // night texture once. Each bridge takes the same light as its approach.
  const golfPool=(u,v)=>pool(golfCenter[0]+v,golfCenter[1]-u,4.35,.58);
- for(const u of golfAlleys)for(let j=0;j<=18;j++)golfPool(u,golfRows[0]+j*(golfRows.at(-1)-golfRows[0])/18);
- for(const v of golfRows)for(let j=1;j<13;j++)golfPool(golfAlleys[0]+j*(golfAlleys.at(-1)-golfAlleys[0])/13,v);
- for(const u of [-3.46,5.46])for(const v of [32.4,35.8])golfPool(u,v);
- pool(-52.2,32,5.6,.94);
+ for(const u of golfAlleys)for(let j=0;j<=18;j++){
+  const v=golfRows[0]+j*(golfRows.at(-1)-golfRows[0])/18;
+  golfPool(aisleAxis(u,v),v)
+ }
+ for(const v of golfRows)for(const side of [-1,1]){
+  for(let j=1;j<=9;j++){
+   const u=side*(5.9+j*3.1);
+   golfPool(u,walkAxis(u,v))
+  }
+ }
+ for(const u of [-4,-1.25,1.25,4])golfPool(u,5.8);
+ pool(golfDesk[0],golfDesk[2],5.6,.94);
+ for(const v of [-21,-13])golfPool(-41,v);
  pool(-116.5,4.2,6.5,.96);pool(-122.75,6,5.8,.85);
  // Tiki 140 · under the eaves, woven pendants, beach fire and music stage.
  for(const x of [15.18,19.42,24.58,28.05])for(const z of [8.6,13])pool(x,z,4.63,.63);
@@ -280,7 +292,7 @@ function harborLights(scene,night,legacy,signal,torches){
  for(const x of fishingT.xs)pool(x,fishingT.rail,3.91,.54);
  pool(0,centerZ,7.2,.42);
  // Three.js RedFormat and LinearFilter (not re-exported by the thin bundle).
- const map=new T.DataTexture(grid,480,320,1028);
+ const map=new T.DataTexture(grid,width,height,1028);
  map.magFilter=map.minFilter=1006;map.needsUpdate=true;
  const installed=new Map(),key=Symbol.for('boardwalk.harborLights');
  const apply=mat=>{
@@ -289,7 +301,7 @@ function harborLights(scene,night,legacy,signal,torches){
   // shader on teardown, including when a late loader still holds a material.
   const prior=mat.onBeforeCompile,cacheKey=mat.customProgramCacheKey,program=mat.customProgramCacheKey();
   installed.set(mat,()=>{mat.onBeforeCompile=prior;mat.customProgramCacheKey=cacheKey;mat.needsUpdate=true});
-  mat.customProgramCacheKey=()=>program+'-harbor680';
+  mat.customProgramCacheKey=()=>program+'-harbor146';
   mat.onBeforeCompile=(s,renderer)=>{
    prior.call(mat,s,renderer);
    s.uniforms.harborNight=night;s.uniforms.pathLight688=torches;
@@ -301,9 +313,12 @@ function harborLights(scene,night,legacy,signal,torches){
     float amber=harborNight;
     if(harborPoint.x>7.&&harborPoint.x<48.&&harborPoint.z>1.&&harborPoint.z<43.)amber=pathLight688;
     if(amber>.001&&harborPoint.y>=-.02&&harborPoint.y<6.){
-     vec2 pierUV=(harborPoint.xz+vec2(132.,8.))/vec2(240.,160.);
+     vec2 pierUV=(harborPoint.xz+vec2(${west}.,${north}.))/vec2(${width/2}.,${height/2}.);
      float glow=texture2D(harborMap,pierUV).r;
      float deckHeight=(.32+2.83*clamp((harborPoint.z+1.)/16.,0.,1.))*(1.-smoothstep(3.1,5.,abs(harborPoint.x))*(1.-smoothstep(65.,66.,harborPoint.z+(harborPoint.x>0.?5.2:0.))))* (1.-smoothstep(13.,14.,abs(harborPoint.x)));
+     // Relative falloff keeps light on the upper nine and stair treads.
+     if(harborPoint.z<-27.&&harborPoint.x>53.)
+      deckHeight=3.24*clamp((${(golfCenter[1]+4.3).toFixed(3)}-harborPoint.z)/8.6,0.,1.);
      glow*=1.-smoothstep(1.36,3.6,harborPoint.y-deckHeight);
      outgoingLight+=diffuseColor.rgb*vec3(.82,.43,.16)*glow*amber;
     }

@@ -2,9 +2,9 @@
 // line up with the dashed crossings, the curb ramps and the visitor routes.
 import * as T from './three.js?v=18a1fb25';
 import {batch,boxVisible} from './tackle.js?v=2612271115';
-import {streetBeds} from './solids.js?v=0728212e06';
+import {streetBeds,streetRails} from './solids.js?v=0728212e06';
 const ink=0x123247, blue=0x206073,brass=0xcb8842, ivory=0xffedd1, white=0xfff8ea;
-const walks=[-49,-25,0,23,50.9],tau=2*Math.PI;
+const walks=[-49,-25,0,23,50.9,65],tau=2*Math.PI;
 const road=0x373f47;
 
 function path(parent,cx,z,w,d,y,paved){
@@ -66,7 +66,7 @@ function paving(parent,b){
  const paint=batch();
  const stripe=(x,z,w,d,c=0xfff6dc)=>paint.panel([x-w/2,-.017,z-d/2],[x+w/2,-.017,z-d/2],[x+w/2,-.017,z+d/2],[x-w/2,-.017,z+d/2],c);
  // Double centre stripe, white shoulder line and amber reflectors. Leave
- // actual breaks in the paint at all five pedestrian crossings.
+ // actual breaks in the paint at all six pedestrian crossings.
  const stops=[-198,...walks,198];
  for(let i=1;i<stops.length;i++){
   const a=stops[i-1]+1.92,h=stops[i]-1.92;
@@ -119,13 +119,13 @@ function paving(parent,b){
  markings.receiveShadow=true
 }
 function railing(b){
- for(const x of [-60.1,-36,-12.1,11.9,36,59.9]){
-  for(let j=-3;j<=3;j++){
+ for(const [x,end] of streetRails){
+  for(let j=-3;j*2<=end;j++){
    const u=x+j*2;
    b.box(u,.505,-17.6,.099,1.01,.103,ink);
    b.box(u,.064,-17.6,.156,.122,.16,blue);
    b.box(u,1.038,-17.6,.144,.073,.145,brass);
-   if(j===3)continue;
+   if(j*2===end)continue;
    const top=(k,h)=>[u+.1+1.8*k,h+.096*Math.cos(tau*k),-17.6];
    for(let k=0;k<8;k++){
     const a=k/8,c=(k+1)/8;
@@ -181,7 +181,7 @@ function landscape(b){
 function backdrop(b){
  // Vanishing points continue as blocks of hotels beyond the walkable area.
  for(const side of [-1,1]){
-  for(let n=0;n<7;n++){
+  for(let n=side>0?5:0;n<7;n++){
    const x=side*(71+n*9),h=6.7+1.15*((n*5+(side>0?2:0))%7),z=-33.53;
    b.box(x,h*.5,z,8.96,h,11,[0xf9d6a1,0xf3efe5,0xc7dedf,0xd6be95][n%4]);
    b.box(x,h,z,9.08,.31,11.16,ivory);
@@ -193,7 +193,8 @@ function backdrop(b){
    }
    if(n<4)palms(b,x,-16.55,5.7+.91*(n%3),n)
   }
-  b.box(side*161.65,.002,-13.46,190,.045,8.8,0xb9b29f);
+  const corner=side>0?111.46:66.65;
+  b.box(side*(256.65+corner)/2,.002,-13.46,256.65-corner,.045,8.8,0xb9b29f);
  }
 }
 export function avenue(scene,idx){

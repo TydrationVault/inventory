@@ -1,4 +1,5 @@
 import {surface143,clear143,ceiling143,trim143} from './golf/terrain143.js';
+import {summitPlot,summitFront,summitSurface,summitPass,summitRear,trimBanks146} from './summit146.js';
 import {parkFloor} from './beach-park141.js';
 import {techFloor42,tech42} from './tech-layout42.js';
 import {garage} from './garage-layout.js';
@@ -8,7 +9,7 @@ import {sandCaps684} from './beach.js?v=7f56554600';
 import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
 import {coastRise689,onTrack62,terrain,bridgeClear,bridgeUV,bermEdge} from './terrain518.js';
-import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,stairPairs,stepsAt,stepHeight} from './promenade-layout.js';
+import {westEdge146,eastEdge146,deckInset146,pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,stairPairs,stepsAt,stepHeight} from './promenade-layout.js';
 import {amenitySolids,parlorSolids,pavilionSolids} from './amenity-layout.js';
 import {pierPlan,trainerDeck,popDeck,arcadeSeats} from './layout.js?v=0728212e06';
 import {ramps518,swimLadders,courses,beside} from "./courses518.js";
@@ -68,7 +69,12 @@ export function surface(x,z,level=0){
  const upper=level>=pierY-.09,ring=upper?radius:walkRadius;
  // The beach continues to the west hairpin. Riders and people stepping
  // off the same bike must agree on the sand and both bridge layers.
- if(!Number.isFinite(x+z)||x>(z>=0?184:90)||x<(z>=0?-259.9:-124)||Math.abs(x)>sidewalkEdge&&z<curbZ||z>fishingT.front)return null;
+ if(!Number.isFinite(x+z)||x>eastEdge146||x<(z>=0?-259.9:westEdge146)||z>fishingT.front)return null;
+ if(z< -27.33&&summitPlot(x,z)){
+  if(!summitPass(x,z))return null;
+  return surface143(x,z,level)||summitSurface(x,z)
+ }
+ if(Math.abs(x)>sidewalkEdge&&z<curbZ&&!summitFront(x,z))return null;
  // The dirt circuit lies entirely west of the pier, marina, rescue
  // stairs and resort paths. Use the same surveyed deck and beach edge
  // without probing those distant structures for each wheel contact.
@@ -109,7 +115,6 @@ export function surface(x,z,level=0){
   return [0,'sand'];
  if(z>=-1.4&&((Math.abs(x)<=edge&&z<=centerZ)||arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=ring**2)))return [rampHeight(z),'wood'];
  if(z>-.63&&z<60.15+coastRise689(x)&&Math.abs(x)>edge){
-  const course=surface143(x,z,level);if(course)return course;
   const bar=tikiFloor(x,z,level);
   if(bar!=null)return [bar,'wood'];
   if(x<0){const finish=parkFloor(x,z);if(finish)return [.032,finish]}
@@ -135,7 +140,7 @@ function walkSurface(x,z,feet){
    return [promenadeY*clamp(1-(z-a)/(b-a),0,1),'wood'];
  // Join the actual deck lip to the sand. The old route inset left a
  // 75 cm unsupported band and forced a fixed jump arc across the rail.
- if(z> -1.38&&z<=0&&x>=-123.55&&x<=89.55)
+ if(z> -1.38&&z<=0&&x>=westEdge146+deckInset146&&x<=eastEdge146-deckInset146)
   return z<=-1?[promenadeY,'wood']:[0,'sand'];
  return null
 }
@@ -269,7 +274,7 @@ export function recoverShore150(p){
  }
  // A stale beach or pier save can now be over water. Search for dry ground
  // on the matching level, then use the existing welcome slots.
- if(p.z>=-45&&p.z<=fishingT.front+3.66&&p.x>=(p.z>=0?-260:-125)&&p.x<=(p.z>=0?184:90)){
+ if(p.z>=summitRear&&p.z<=fishingT.front+3.66&&p.x>=westEdge146-1&&p.x<=eastEdge146){
   const up=p.z>60+coastRise689(p.x)||p.y>=1.75;
   for(let i=1;i<=42;i++)for(let j=0;j<24;j++){
    const x=p.x+i*.3*Math.cos(j*Math.PI/12),z=p.z+i*.3*Math.sin(j*Math.PI/12);
@@ -344,7 +349,7 @@ const cameraBoxes=[...boxes.filter(cameraSolid),
  ...boatCamera(houseboat.x,houseboat.z,houseboat.yaw,3.901),
  ...boatCamera(54,177,-.515,2.39),
  ...roofs,wheelhouse,[moor.x+moor.stern,moor.x+moor.bow,moor.z-1.98,moor.z+1.98,-.45,moor.height],
- [-124,90,-8.2,-1,.005,promenadeY-.009],...crossing516,
+ [westEdge146,eastEdge146,-8.2,-1,.005,promenadeY-.009],...crossing516,
  [-pierPlan.edge,pierPlan.edge,66,96,pierY-.44,pierY-.01],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,pierY-.44,pierY-.01],
  [pierPlan.stem,pierPlan.edge,popDeck.start,popDeck.end,pierY-.44,pierY-.01],
  [pierPlan.edge,trainerDeck.edge,trainerDeck.start,trainerDeck.end,pierY-.44,pierY-.01],
@@ -446,7 +451,7 @@ export function fraction(a,b,pad=.13,under=false,follow131=false){
   }
   if(lo<=hi)best=lo;
  }
- return Math.min(best,trim143(a,b,pad))
+ return Math.min(best,trim143(a,b,pad),trimBanks146(a,b,pad))
 }
 const axes=[['x',0],['z',2],['y',4]];
 

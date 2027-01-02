@@ -1,6 +1,6 @@
 import {fishingT,castingRails} from './fishing-pier25.js';
 import {pierPlan,arcadeRails,popDeck} from './layout.js?v=0728212e06';
-import {pierY,stairPairs,rampHeight,rampEnd,promenadeY,rails,welcomeArc45} from './promenade-layout.js';
+import {pierY,stairPairs,rampHeight,rampEnd,promenadeY,rails,welcomeArc45,westEdge146,eastEdge146} from './promenade-layout.js';
 import {entranceWidth,pierGate} from './solids.js?v=0728212e06';
 import {railR,steps,turn,polar} from './dock.js?v=7f56554600';
 import {swimLadders} from './courses518.js';
@@ -98,6 +98,9 @@ function near(x,z,feet,pad,landing){
 // support. A wider contact than the barrier avoids a dead band along the lip.
 export const railBlocks=(x,z,feet)=>near(x,z,feet,.184,false)>feet+.074;
 export function railSupport(x,z,feet){
+ // The terminal rails bound the deck. A seaward cap must never give
+ // the bike a landing or a jump target beyond either playable end.
+ if(z<0&&(x<westEdge146||x>eastEdge146))return null;
  const y=near(x,z,feet,.208,true);
  return Number.isFinite(y)?[y,'wood',true]:null
 }

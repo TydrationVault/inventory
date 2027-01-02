@@ -120,11 +120,25 @@ function finish(b,kit){
 }
 export function hangLights(kit){
  const gate=[-1,1].map(s=>[s*pierGate.x,pierGate.z,0,pierGate.sill-.46]);
- for(const [index,rows] of [westStrings,eastStrings].entries()){
+ for(const [index,all] of [westStrings,eastStrings].entries()){
+  // Keep the original inventory over the town. Build the extended runs
+  // in short cullable blocks, sharing the last post of the preceding one.
+  const rows=index?all.slice(0,4):all.slice(-6);
+  const extension=index?all.slice(3):all.slice(0,-5).reverse();
+  for(let i=0;i<extension.length-1;i+=3){
+   const ends=extension.slice(i,i+4);
+   const wing=kit.build('Shore Street • G40 '+index+' • '+i);wing.caster(false);
+   frame(wing,ends.slice(1).flat());
+   for(const side of [0,1]){
+    const run=ends.map(pair=>pair[side]);
+    garland(wing,run,Math.round(Math.abs(run[0][0]-run.at(-1)[0])*.76))
+   }
+   if(ends.at(-1)===extension.at(-1))garland(wing,ends.at(-1),3);
+   finish(wing,kit)
+  }
   const b=kit.build('Shore Street • G40 '+index);b.caster(false);
   frame(b,rows.flat());
   garland(b,rows.map(q=>q[1]),index?58:84);
-  garland(b,index?rows.at(-1):rows[0],3);
   const front=rows.map(q=>q[0]);
   if(index)garland(b,[entryHooks[1],...front],64);
   else{

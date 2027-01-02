@@ -1,5 +1,7 @@
-import {alleys,rows,creek,bank,laneWalk} from './promenade145.js'
-import {river,animateCreek} from './river.js'
+import {soil,walks,staircase,gardens,rockLevel} from './terraces146.js'
+import {grade} from './promenade145.js'
+import {alleys,rows,creek,bank,laneWalk,walkAxis,aisleAxis} from './promenade145.js'
+import {river,animateCreek,weatherStone} from './river.js'
 import {T,group,mesh,mat,surface,bake,grain,panel,cedar,bulb,walnut,beam,cos,sin,V,sweep,contour,rng,dispose} from './craft.js';
 import {greens,center,level} from './holes.js';
 import {green,shrub,palm,rock,lantern,clubhouse} from './garden.js';
@@ -27,59 +29,30 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
   return m
  };
  let time=0;
- // Fitted stone walks with a low chamfered rim. Crossings share a world-space UV.
- function paving(x,z,w,d,y=.054){
-  const t=surface(outer,tile('stone'),Math.max(2,Math.ceil(w)),Math.max(2,Math.ceil(d)),(a,b)=>{
-   const X=x+(a-.5)*w,Z=z+(b-.5)*d;return [X,y,Z,X/4.45,Z/4.45]
-  })
-  t.userData.survey='floor'
- }
  function* ground(){
-  const chunk=()=>{bake(outer);outer=group(grounds)};outer=group(grounds);
-  for(let x of alleys){
-   let mid=creek(x)
-   for(let s of [-1,1]){
-    const a=mid+s*1.29,b=s>0?30.35:-30.42
-    paving(x,(a+b)/2,1.74,Math.abs(a-b))
-   }
-  }
-  for(let z of rows)paving(-.195,z,43.67,1.58,.055)
-  for(let x of [-3.46,5.46])paving(x,32.91,1.75,7.64)
-  paving(1,36.26,9.14,1.39,.059)
-  for(const h of greens){
-   const [x,,z]=h.pos(-h.apron,h.start[1])
-   const X=alleys.reduce((a,b)=>Math.abs(a-x)<Math.abs(b-x)?a:b)
-   paving((x+X)*.5,z,Math.abs(x-X)+.58,h.toe*2+.06,.052)
-  }
-  chunk();yield
-  for(let j of [-1,1])for(let k=0;k<3;k++){
-   const t=surface(outer,tile('rough'),83,47,(a,b)=>{
-    const x=-23.08+45.63*a,v=(k+b)/3,z=creek(x)*(1-v)+j*30.63*v
-    const h=.018+.011*sin(1.23*x+.16*z)*cos(z*.84)+.004*cos(2.51*x+z)
-    return [x,Math.max(.002,h)*Math.min(1,45*a,45*(1-a),47*(1-v)),z,x/3.9,z/3.9]
-   })
-   t.userData.survey='floor';chunk();yield
-  }
-  // Brass-capped timber supports and hand-strung lights along the flower beds.
-  for(let z of [-28.64,-19.58,-9.8,9.35,19.16,28.31]){
-   const posts=[-20.32,-13.57,-6.16,.06,6.04,13.74,20.19]
+  const chunk=()=>{bake(outer);return outer=group(grounds)};outer=group(grounds)
+  soil(outer,tile);chunk();yield
+  walks(outer,tile);staircase(outer,tile);chunk();yield
+  gardens(outer,chunk);chunk();yield
+  for(let side of [-1,1])for(let z of [-25.11,-2.77,2.76,25.09]){
+   const posts=[7.93,14.24,20.7,27.01,33.5,39.46].map(x=>x*side)
+   const base=group(outer,0,grade(side*6))
    for(let i=0;i<posts.length;i++){
     const x=posts[i]
-    if(z>28&&i===3)continue
     const [X,Z]=[x,z]
     const safe=greens.every(h=>{const [u,v]=h.inv(X,Z);return !h.enclose(u,v)&&Math.hypot(u-h.sign[0],v-h.sign[1])>.68})
     if(!safe)continue
-    beam(outer,cedar,[x,0,z],[x,3.82,z],.066,.046,12)
-    contour(outer,'#be9753:metal',x,3.77,z,[[0,.062],[.053,.077],[.081,.038],[.115,0]],14)
-    if(i===0||z>28&&i===4)continue
+    beam(base,cedar,[x,0,z],[x,3.82,z],.066,.046,12)
+    contour(base,'#be9753:metal',x,3.77,z,[[0,.062],[.053,.077],[.081,.038],[.115,0]],14)
+    if(i===0)continue
     const left=posts[i-1]
     if(!greens.every(h=>{const [u,v]=h.inv(left,z);return !h.enclose(u,v)&&Math.hypot(u-h.sign[0],v-h.sign[1])>.68}))continue
     let cord=[]
     for(let j=0;j<=18;j++){
      let t=j/18,y=3.758-.49*sin(t*Math.PI),X=left+(x-left)*t;cord.push([X,y,z])
-     if(j%2===1)contour(outer,bulb,X,y-.116,z,[[0,0],[.025,.041],[.054,.046],[.079,.029],[.106,.014]],9)
+     if(j%2===1)contour(base,bulb,X,y-.116,z,[[0,0],[.025,.041],[.054,.046],[.079,.029],[.106,.014]],9)
     }
-    sweep(outer,walnut,cord,.0095,24,5)
+    sweep(base,walnut,cord,.0095,24,5)
    }
    chunk();yield
   }
@@ -90,16 +63,21 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
    for(let i of [-.79,.79]){for(let j of [-.22,.2])beam(q,'#21343a',[i,.01,j],[i,.45,j*.87],.041);
     beam(q,'#273035',[i,.04,-.17],[i,1,-.36],.035)}
   };
-  river(outer,tile('wood'));chunk();yield
+  river(outer,tile('wood'),chunk);chunk();yield
   // Rope-edged planted islands. Leave the tee, the footway and both sides
   // of every bridge clear. All planting follows the actual final lane outline.
   for(const h of greens){
    for(let side of [-1,1]){
     const [x,,z]=h.pos(h.run*.5,h.line(h.run*.5)+side*3.14)
-    const sideWalk=rows.reduce((a,b)=>Math.abs(a-z)<Math.abs(b-z)?a:b)
-    let d=Math.min(.91,Math.abs(sideWalk-z)-.88,Math.abs(z-creek(x))-bank(x)-.51)
+    // Leave both shoulders free along the entire bent path, including the outer stones.
+    let d=Math.min(.91,Math.abs(z-creek(x))-bank(x)-.51)
+    for(let k=-3;k<=3;k+=.5){
+     const u=x+k*cos(h.a),v=z+k*sin(h.a)
+     for(const row of rows)d=Math.min(d,Math.abs(walkAxis(u,row)-v)-1.07)
+     for(const cross of alleys)d=Math.min(d,Math.abs(aisleAxis(cross,v)-u)-1.08)
+    }
     if(d<.25)continue
-    const bed=group(outer,x,.026,z,-h.a)
+    const bed=group(outer,x,h.tier+.026,z,-h.a)
     const mound=surface(bed,tile('rough'),8,64,(u,v)=>{
      const a=v*6.283,R=1+.08*sin(a*3+.7)
      return [R*3.02*u*cos(a),.207*(1-u*u),R*d*u*sin(a),u*cos(a),u*sin(a)]
@@ -121,27 +99,24 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
      const t=(i-5.5)/6
      const a=2.69*t,b=.36*d*cos(i*2.4);shrub(bed,a,soil(a,b),b,.67+random()*.68,i%4===1)
     }
-    if((h.id+side+2)%3===0&&d>.45)palm(outer,x,z,.97+.38*random())
+    if((h.id+side+2)%3===0&&d>.45){
+     const size=.97+.38*random()
+     if(![1,2,3,14,15,16].includes(h.id))palm(group(outer,0,h.tier),x,z,size)
+    }
     for(let j=0;j<6;j++){const a=(j-2.5)*.86,b=d*side*(.68-.049*(j-2.5)**2);rock(bed,a,soil(a,b),b,.119+random()*.139,j)}
    }
    chunk();yield
   }
-  for(let s of [-1,1]){
-   for(let i=0;i<7;i++){
-    const x=s*14.27+(i-3)*1.77,z=s<0?-2.34:2.35
-    shrub(outer,x,.045,z,1.18,i%3===0)
-    if(i===3)palm(outer,x,z,1.3)
-   }
-   for(let j=0;j<8;j++)shrub(outer,1+s*(3.38+j*.041),.007,31.7+j*.48,.88+random()*.32,j%2===0)
-   palm(outer,1+6*s,30.99,1.24)
-   seat(1+s*7.87,30.94,Math.PI)
-   chunk();yield
+  for(let z of [-6.94,11.88,22.07])seat(-39.23,z,-Math.PI/2)
+  for(let z of [-19.46,-10.31,10.31,19.46]){
+   let plt=outer;outer=group(plt,0,3.24);seat(38.65,z,-Math.PI/2);outer=plt
   }
   clubhouse(outer,tile('wood'));bake(outer)
  }
  function build(h){
   if(holes[h.id])return;
-  const p=group(root,h.X,level,h.Z,-h.a),k=group(p,-h.run/2,0,0);p.name=h.name;
+  if(h.id===1)weatherStone(grounds,tile("rough").map)
+  const p=group(root,h.X,h.tier+level,h.Z,-h.a),k=group(p,-h.run/2,0,0);p.name=h.name;
   holes[h.id]=p;
   const prepared=prebuilt?.lanes?.get(h.id)
   if(prepared){for(let make of prepared.base)make(k,tile)}
@@ -187,7 +162,8 @@ export function createPark(scene,{world=false,progressive=false,lite=false,prebu
   if(h.id===16)sound(16,'surf',o+2.82,.12,.83)
   if(h.id===17)sound(17,'rig',o+3.06,1.36,-.81)
  }
- for(let x=-19;x<=19;x+=2)sound(0,'stream',x,.081,creek(x))
+ for(let x=-39;x<=45;x+=2)sound(0,'stream',x,rockLevel(x,creek(x))+.081,creek(x))
+ for(let x of [-1,42])sound(0,'falls',x,rockLevel(x,creek(x))+.28,creek(x))
  const surfaceWork=ground();
  function groundStep(){if(!surfaceWork.next().done)jobs.unshift(groundStep)}
  jobs.push(...(prebuilt?prebuilt.map(fn=>()=>fn(grounds,tile)):[groundStep]),...greens.map(h=>()=>build(h)));

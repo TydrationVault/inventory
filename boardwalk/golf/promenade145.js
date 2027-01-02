@@ -1,19 +1,19 @@
-// The same centre lines are used for the visible inlay, route and landing tests.
-export const alleys=[-22.03,-7.42,7.19,21.64],rows=[-29.63,-20.72,-10.96,10.54,20.35,29.56]
-export const creek=x=>.54*Math.sin(.38*x)+.34*Math.sin(.75*x+.4)+.16*Math.cos(1.83*x)
-export function bank(x){
- // Unobstructed landing zones on the two rock-free reaches.
- const t=Math.min(1,Math.max(0,(1.2-Math.abs(Math.abs(x)-11.24))/.56))
- const width=.78+.13*Math.sin(x*1.43)+.075*Math.cos(2.28*x)+.35*Math.exp(-((Math.abs(x)-14)**2/4))
- return width+(.615-width)*t*t*(3-2*t)
-}
-// Keep the walking guide clear of the handrails even between adjacent
-// route samples. The physical span still extends to both plank edges.
+// Local +x heads uphill. The two putting platforms have no accumulated grade.
+export const alleys=[-36.9,-21.45,-5.9,5.9,21.45,36.9],rows=[-26.7,-16.4,-4.4,4.4,16.4,26.7]
+const smooth=t=>t<0?0:t>1?1:t*t*(3-2*t)
+export const grade=x=>3.24*smooth((x+4.3)/8.6)
+export const creek=x=>(.66*Math.sin(.38*x)+.35*Math.sin(.75*x+.4)+.16*Math.cos(1.83*x))*smooth((45-x)/6)
+const verge=x=>.79+.112*Math.sin(x*1.43)+.068*Math.cos(2.28*x)+.62*Math.exp(-((x+3)**2)/2.3)+.84*Math.exp(-((x-39.6)**2)/1.8)+.65*Math.exp(-((x+39.3)**2)/1.8)
+export const bank=x=>.81+(verge(x)-.81)*smooth((45-x)/.68)
 export const span=x=>alleys.some(k=>Math.abs(k-x)<.46)
 export const crossing=(x,z)=>alleys.some(k=>Math.abs(k-x)<.965&&Math.abs(z-creek(k))<1.33)
+export const stair=x=>.054+.162*(x< -4.3?0:x<-.7?1+Math.floor((x+4.3)/.36):x<.7?10:x<4.3?11+Math.floor((x-.7)/.36):20)
+export const rim=x=>.53*Math.sin(.29*x)+.167*Math.cos(.66*x)
+export const walkAxis=(x,z)=>z+(z===-4.4?1.26*Math.exp(-((x+31.3)**2)/9):0)-(z===-16.4?2.16*smooth((Math.abs(x)-20)/3.6):0)+(Math.abs(z)>25?.53:1)*rim(x)
+export const aisleAxis=(x,z)=>x-(x===5.9?.88*Math.exp(-((z+9)**2)/4.5):0)+.37*Math.sin(.498*z+x)*smooth((Math.abs(z)-1.75)*.37)
 export function laneWalk(x,z){
- return alleys.some(k=>Math.abs(k-x)<.87)&&z>-29.67&&z<29.6||
- rows.some(k=>Math.abs(k-z)<.79)&&x>=alleys[0]&&x<=alleys.at(-1)||
- z>28.86&&z<36.76&&Math.abs(Math.abs(x-1)-4.46)<.88||
- z>=35.64&&z<36.95&&x>=-3.94&&x<=5.94
+ if(Math.abs(x)<5.9&&Math.abs(z-5.8)<1.7)return true
+ return alleys.some(k=>Math.abs(aisleAxis(k,z)-x)<.81)&&Math.abs(z)<27.3||
+ rows.some(k=>Math.abs(walkAxis(x,k)-z)<.73)&&Math.abs(x)>=5.9&&Math.abs(x)<=36.9||
+ x< -36.6&&x>=-45.17&&(Math.abs(z+17)<4.9||Math.abs(z-5.8)<1.65)
 }

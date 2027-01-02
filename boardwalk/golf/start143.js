@@ -41,7 +41,7 @@ export function teePlates(root,player){
   const e=plateAt(1.5,.012,glow);e.castShadow=e.receiveShadow=e.visible=false
   plates[h.id]=t;edges[h.id]=e
  }
- const marks=new T.BufferGeometry(),dots=new T.BufferAttribute(new Float32Array(480*3),3)
+ const marks=new T.BufferGeometry(),dots=new T.BufferAttribute(new Float32Array(780*3),3)
  marks.setAttribute('position',dots)
  const pearl=canvas(64,64,(g,w,h)=>{
   const r=g.createRadialGradient(32,32,1,32,32,32)

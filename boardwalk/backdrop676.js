@@ -1,5 +1,8 @@
 import * as T from './three.js?v=18a1fb25';
 
+import {ridge146 as ridge,bank146,summitWest,summitEast,summitRear} from './summit146.js';
+import {patchCell146,patchEdge146,summitBanks146} from './summit-banks146.js';
+
 const {abs,sin,cos,PI}=Math,tau=2*PI;
 const ease=t=>{const a=Math.min(1,Math.max(0,t));return a*a*(3-2*a)};
 
@@ -19,13 +22,6 @@ export function dune676(x,z){
   (1+.53*sin(x*.115+.23*z)+.26*sin(.286*x-.128*z)+.19*cos(.337*z+.031*x))
 }
 
-function ridge(x,z){
- const rise=ease((-z-57)/69),back=ease((-z-105)/255);
- const head=.74+.23*cos(x*.0403-z*.0225)+.14*cos(.067*x+.036*z)+.11*sin(.121*x-.042*z);
- const hills=12.7+6.52*cos(.054*x+.096*z)+2.37*sin(.138*x-.166*z);
- const crags=64+34*cos(.0095*x-.023*z)+37*sin(.026*x+.034*z)+23*cos(.045*x-.029*z);
- return -.144+rise*(hills*head+back*crags)
-}
 const route=x=>-22+ease((abs(x)-257)/116)*(-11+8*sin(.017*x)-3*cos(.029*x));
 
 // Shared colour table and indexed triangles keep the outer scenery small.
@@ -69,7 +65,7 @@ export function buildBackdrop676(scene){
  let seed=48172;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const hue=a=>a[Math.floor(rand()*a.length)];
- const land=terrain(scene,'Coastal valley • folded inland ridges');
+ const land=terrain(scene,'Coastal valley • folded inland ridges'),knots=[];
  const xs=[0];
  for(let x=5;x<1785;x+=x<145?6:x<360?13:27)xs.push(x);
  xs.unshift(...xs.slice(1).reverse().map(x=>-x));
@@ -85,10 +81,12 @@ export function buildBackdrop676(scene){
    h<32?[0x428059,0x317557,0x487f50,0x599367]:
    h<65?[0x357267,0x418477,0x557f65,0x487567]:
    [0x485d60,0x57716c,0x637578,0x607f78];
-  const k=land.v([x,h,z],hue(rise)),n=xs.length;
-  if(j&&i)land.index.push(k-n-1,k-n,k,k,k-1,k-n-1)
+  const tint=hue(rise),position=[x,h,z],k=land.v(position,tint),n=xs.length;
+  if(patchEdge146(xs[i],-zs[j]))knots.push({x:xs[i],d:-zs[j],position,color:new T.Color(tint)});
+  if(j&&i&&!patchCell146(xs[i],-zs[j]))land.index.push(k-n-1,k-n,k,k,k-1,k-n-1)
  }
  land.finish();
+ summitBanks146(scene,knots);
  const street=terrain(scene,'Shore Street • coastal highway');
  for(const s of [-1,1]){
   function lane(a,b,l,r,y,color){
@@ -114,6 +112,9 @@ export function buildBackdrop676(scene){
  const leaf=[0x218461,0x437e4c,0x498a35,0x749d45];
  function tree(b,x,y,z,h,r){
   const phase=rand()*tau,top=[x+.19*r,y+h,z],color=hue(greens);
+  // Draw the same seed sequence as the surrounding valley while keeping
+  // the gardens and the upper spring clear of distant backdrop canopies.
+  if(z<0&&x>summitWest-r-9&&x<summitEast+r+9&&z>summitRear-r-14)return;
   // Smooth the facets across the crown. Offset the tips to vary silhouettes.
   const v=b.v(top,color),low=b.v([x,y-.9,z],0x2d5733),rings=[];
   for(let j=0;j<6;j++){
@@ -178,12 +179,13 @@ export function buildBackdrop676(scene){
   }
   for(let j=0;j<331;j++){
    const x=s*(rand()*389),z=-56-rand()*98;
-   tree(b,x,ridge(x,z)-2.65,z,5+rand()*9,2.71+rand()*3.04)
+   tree(b,x,(patchEdge146(x,-z)?bank146(x,z):ridge(x,z))-2.65,z,5+rand()*9,2.71+rand()*3.04)
   }
   for(let j=0;j<27;j++){
    const x=s*(6.8+j*11.4+rand()*2),z=-61.8-rand()*27,h=rand()<.5?4.1:6.97;
-   const base=ridge(x,z),rim=base+h,white=0xfef1da,wall=hue([0xf7cf93,0xc6ebda,0xf4e6cc]);
+   const base=patchEdge146(x,-z)?bank146(x,z):ridge(x,z),rim=base+h,white=0xfef1da,wall=hue([0xf7cf93,0xc6ebda,0xf4e6cc]);
    const roof=hue([0xb55e3e,0x3a7084,0x98654a]),glass=0x345469;
+   if(x>summitWest-5&&x<summitEast+5)continue;
    b.box(x,base+h*.5-1.72,z,7.67,h+3.44,7.02,wall);
    b.box(x,rim,z,8.17,.33,7.52,white);
    for(const d of [-1,1]){

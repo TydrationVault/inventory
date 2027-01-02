@@ -8,6 +8,7 @@ import {lightStation} from './ocean-layout.js';
 import {validTerrace20,poolSwimming20} from './beach-house20.js';
 import {meetKai,schoolDoor,atSchool,schoolSpot} from './school-layout.js';
 import {courtView} from './shore-layout.js';
+import {desk as golfDesk} from './golf/holes.js';
 import {atCounter,till,pickup,service} from './garage-layout.js';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 import {tiki} from './tiki.js?v=2612271115';
@@ -31,6 +32,7 @@ import {bikeLaunch} from './coast-rest.js';
 export const tourHeight=-4;
 const sx=[0,43,22,0],sy=[0,0,0,penthouseDeck],sz=-36;
 export const points={
+ shores146:[golfDesk[0],golfDesk[2]],
  snacks64:[-19.4,-4.7],souvenirs64:[44,-4.7],telescope64:[28,-2.8],volley64:courtView,
  atvTrack64:circuit[0],light64:[lightStation.x-7,lightStation.z],
  tydeTech:tech42.waypoint,saltyPaws:[-27.6,-29.85],citySurf:[-17.4,-29.85],arena:[-43,-26.1],kaiGuide:meetKai,mackGuide:post689.approach,tidal:[100,30.2],rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:bikeLaunch,marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),

@@ -134,7 +134,7 @@ export function golfball(parent,color='#fffefa',root=parent){
 // The counter has two turned oak rails. Rest the sole on the lower ledge,
 // with each rubber grip held in its own pair of sprung brass fingers.
 export function rentals(root,kiosk){
- const kit=kits.get(root),rack=group(root,kiosk[0],0,kiosk[1]-1)
+ const kit=kits.get(root),rack=group(root,kiosk[0]+1,0,kiosk[1],-Math.PI/2)
  const parts=[],slots=[]
  for(let side of [-1,1])for(let j=0;j<5;j++){
   const p=V(1.75*side-.433+.155*j,.2457,1.893)

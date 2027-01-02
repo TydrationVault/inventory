@@ -50,7 +50,7 @@ export function makeAudio(prefs={},signal,{park,cam,m}={}){
  const points=(park?.sources||[]).map(({x,y,z,hole,kind})=>({p:location([x,y,z]),hole,kind}))
  for(const [x,z] of pathLamps)points.push({p:[x,1.93,z],hole:0,kind:'torch'})
  const pool=new Map,effects=new Set,pending=new Map
- const counter=location([kiosk[0]+.213,1.58,kiosk[1]+.012])
+ const counter=location([kiosk[0]-.012,1.58,kiosk[1]+.213])
  let ctx,master,bed,point,token,round,zero,next=0,roll,greeting,voice,dead=false,warm=0,deadline=0
  let ear=counter,active=0,ready=0
  const volume=()=>prefs?.muted||document.hidden?0:clamp((prefs?.master??80)/100)*clamp((prefs?.effects??70)/100)

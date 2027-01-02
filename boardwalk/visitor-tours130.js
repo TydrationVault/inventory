@@ -2,6 +2,7 @@
 // guests are visible. Consecutive outings share an endpoint, so a late join
 // needs one small timetable, never a replay of the day's pedestrian traffic.
 import {kiosks,redemption,market149,wheelStand,itemWheelStand,vaultCenter} from './layout.js?v=0728212e06';
+import {westEdge146,eastEdge146} from './promenade-layout.js';
 export function ticket130(id,cycle){
  let state=(Math.imul(id+1,0x9e3779b1)^Math.imul(cycle,0x85ebca6b))>>>0;
  return ()=>{
@@ -254,7 +255,40 @@ function outing(id,home,goal,round,period,pace,jog){
 // between are independent for each walker, and never depend on page age.
 const promenade=('west post tech arena paws city bench palm chat snacks picnic build team volley beach beachN dune marina boats ferry dock sand spray sun board water tide sunset coast surf school tiki castle ocean overlook gifts east gate pier view rings prizes cans hoops market neck wheel item hub fishR fish stage neck market rings view pier gate snacks').split(' ');
 const trees=new Map(nodes.map(k=>[k,returnTree(k)]));
+// Two runners turn back after crossing the town centre, one on each phone
+// and desktop route from each end. Two more run the full length on desktop.
+// Widen the passing lanes gradually for the U-turns, keeping them clear of
+// the welcome booth and cafe seating in the narrower central passage.
+function shoreRun146(west,east,pace,offset){
+ const radius=1.15,straight=east-west,leg=straight+radius*Math.PI;
+ const interval=leg*2/pace;
+ return {topic:'view',jog139:true,pace,circuit:true,sand673:false,interval,at(t,m){
+  const phase=(t+offset)/interval;
+  const distance=(phase-Math.floor(phase))*leg*2;
+  const dir=distance<leg?1:-1,d=dir===1?distance:distance-leg;
+  const start=dir===1?west:east,end=dir===1?east:west;
+  if(d<straight){
+   const u=Math.max(0,1-Math.min(d,straight-d)/9);
+   const span=.49+(radius-.49)*ease(u);
+   const slope=(radius-.49)*6*u*(1-u)*(d<straight/2?-1:1)/9;
+   m.x=start+dir*d;m.z=-3.86+dir*span;
+   m.yaw=Math.atan2(dir,dir*slope)
+  }else{
+   const a=(d-straight)/radius;
+   m.x=end+dir*radius*Math.sin(a);m.z=-3.86+dir*radius*Math.cos(a);
+   m.yaw=Math.atan2(dir*Math.cos(a),-dir*Math.sin(a))
+  }
+  m.travelYaw=m.yaw;m.jog139=true;m.walk=1;m.browse=0;m.activity=undefined;
+  m.phase=distance*2*Math.PI/1.54;m.remaining=(leg-d)/pace;
+  return m
+ }}
+}
 function tour(start,id){
+ const west=westEdge146+2.9,east=eastEdge146-2.9;
+ if(id===2)return shoreRun146(west,18,2.31,0);
+ if(id===18)return shoreRun146(-32,east,2.23,(east+32+1.15*Math.PI)/2.23);
+ if(id===10)return shoreRun146(west,east,2.35,71);
+ if(id===22)return shoreRun146(west,east,2.27,279);
  const jog139=runners.has(id),period=159+id%7*3,pace=jog139?2.21+.05*(id%4):1.26+.06*(id%5);
  const offset=promenade.indexOf(start),direction=id%2?1:-1;
  const anchor=lap=>promenade[((offset+(3*lap+Math.floor(lap/2))*direction)%promenade.length+promenade.length)%promenade.length];

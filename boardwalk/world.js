@@ -1,3 +1,4 @@
+import {summitPlot,summitFront,summitBase} from './summit146.js'
 import {phoneHud134} from './phone-hud134.js';
 import {guardRide737} from './activity-recovery737.js';
 import {colorSource} from './dropper.js';
@@ -577,7 +578,7 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
  // Signed heights identify the animation on the existing wire. Only a
  // real pickup, gate reset or dismount should snap a remote interpolator.
  const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='kayak'||pose==='rescue';
- const inMap518=p=>p.x>=(p.z>=0?-260.01:-124.01)&&p.x<=(p.z>=0?(p.z<=60.15?184.01:110.01):90.01)&&(p.z>=-27.35||techFloor42(p.x,p.z)||p.x>=-32.7&&p.x<=-12.3&&p.z>=-44.5)&&p.z<=openSeaLimit+.01;
+ const inMap518=p=>summitPlot(p.x,p.z)||summitFront(p.x,p.z)||p.x>=(p.z>=0?-260.01:p.z>=-8.21?-259.51:-124.01)&&p.x<=(p.z>=-8.21?(p.z<=60.15?184.01:110.01):90.01)&&(p.z>=-27.35||techFloor42(p.x,p.z)||p.x>=-32.7&&p.x<=-12.3&&p.z>=-44.5)&&p.z<=openSeaLimit+.01;
  let sentReset=0,spawning14=false,summon26;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
@@ -662,11 +663,11 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
   if(![x,z,yaw].every(Number.isFinite)||Math.abs(yaw)>1e5||
      y!==undefined&&!Number.isFinite(y))return null;
   const ground=street.surface(x,z);
-  if(!ground||!['wood','sand','street'].includes(ground[1])||
+  if(!ground||!['wood','sand','street'].includes(ground[1])&&!(summitPlot(x,z)&&ground[1]==='stone')||
      y!==undefined&&Math.abs(y-ground[0])>.15)return null;
   // The three open shops have adjoining walls. Search only on the saved
   // side of a doorway and in that same shop, never through a dividing wall.
-  const section=(x,z)=>z>=-27.33?0:techFloor42(x,z)?1:x< -22.5?2:3;
+  const section=(x,z)=>z>=-27.33||summitPlot(x,z)?0:techFloor42(x,z)?1:x< -22.5?2:3;
   const area=section(x,z),height=Math.max(2.15,player?.model?.clearance||0);
   const clear=(u,v,h)=>{
    if(section(u,v)!==area)return null;
@@ -1737,7 +1738,7 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
  function golfFrame(preload=false){
   if(!golf142||signal.aborted)return
   if(shores){try{shores.frame()}catch(e){shores.dispose();shores=null;afterRetry=performance.now()+5000;console.warn('Golf paused',e.message)}return}
-  if(loadingShores||performance.now()<afterRetry||!preload&&!golf142.pending?.()&&Math.hypot(m.x+88,m.z-33)>78)return
+  if(loadingShores||performance.now()<afterRetry||!preload&&!golf142.pending?.()&&Math.hypot(Math.max(0,Math.abs(m.x-82)-28.1),Math.max(0,Math.abs(m.z+72.5)-45.17))>74)return
   loadingShores=true
   const canOpen=()=>!dead&&!room&&!current&&!arcade&&!safeWindow676()&&!job&&!spin&&!tour&&!race?.competing&&!isFishing(player.kind)&&!town.training&&!town.petLesson&&!mobility682?.busy()&&!tidal?.busy()&&!launch674?.busy()&&!board.active&&!surf.patrol.riding&&!surf.voyage?.riding&&!tools173.flying&&!tools42?.towing()
   const enter=async()=>{
@@ -1749,7 +1750,7 @@ export async function mountWorld({container,me,golf142=null,waitForEntry138=fals
   // Share one position with the movement controller and the room. The tee
   // placement must be sent ahead of readiness on the same ordered socket.
   const place=(x,z,heading)=>{
-   if(!relocate({x,z,y:0}))return false
+   if(!relocate({x,z,y:summitBase(z)}))return false
    if(Number.isFinite(heading)){m.yaw=player.face=heading;player.pivot.rotation.y=Math.PI-heading}
    player.position.set(m.x,m.y,m.z);player.pivot.position.copy(player.position)
    onMove(snapshot(),true);return true

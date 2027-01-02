@@ -305,17 +305,8 @@ export function visitors16(scene,signal,speech,requestVault,audio){
    if(ball.busy139){score141?.();continue}
    onCourt(rally(now,i,ball),x,z);
    score141?.(ball.blue141,ball.red141);
-   // Only new contacts in earshot. Joining, unmuting or recovering
-   // from an interrupted frame must not replay an earlier hit.
-   const event=ball.n*2+(ball.point139>=0?1:0);
-   if(event!==ball.heard140){
-    const elapsed=ball.point139>=0?ball.point139:ball.sec;
-    if(ball.heard140!=null&&elapsed<.143&&!quiet&&me){
-     const d=Math.hypot(ball.x-me.x,ball.z-me.z);
-     if(d<28)audio?.volley140?.(ball.point139>=0?'sand':ball.kind140,(1-d/28)**1.6)
-    }
-    ball.heard140=event
-   }
+   // Keep rally contacts visual. The shared impact and applause
+   // recordings still belong to the other games.
    if(visible(v.set(ball.x,ball.y,ball.z),cam,range+5)){
     submit(balls,ball.x,ball.y,ball.z,ball.spin140,-pi/2+.49*sin(ball.time687*2*pi*16/rallyLength),.42,1);
     shade(ball.x,0,ball.z,.35+ball.y*.038)

@@ -33,7 +33,11 @@ const rentalHull=(dx,dz)=>{
  return [[-1.97,-1.56,.17],[-1.56,-.96,.35],[-.96,.96,.45],[.96,1.56,.35],[1.56,1.963,.18]]
   .map(([a,b,w])=>[x-w*1.59,x+w*1.59,z+a*1.04,z+b*1.04,0,.53,'wood'])
 };
-export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,0],[-35.14,2.76,6.43],[-29.12,2.48,5.8],[-7.17,2.1,6],[13.03,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
+export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,0],[-35.14,2.76,6.43],[-29.12,2.48,5.8],[-7.17,2.1,6],[13.03,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[58.73,2.71,0],
+ ...[71.5,80,89,98].map((x,i)=>[x,2.71,5.7+.91*(i%3)])];
+// Keep each iron rail and its collider on the same posts. The final
+// section ends before the curb cut for the mountain course.
+export const streetRails=[[-60.1,6],[-36,6],[-12.1,6],[11.9,6],[36,6],[59.9,0]];
  // Match the stage rim with narrow world-space strips. The base
  // keeps its narrow rear lip so the railing closes the last gap in
  // legacy saves. The upper volumes follow the lock and the two posts.
@@ -77,6 +81,9 @@ export default [
   [x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,.427,'street'],
   ...(h?[[x-.222,x+.222,-17.193,-16.755,.36,h+.36]]:[])
  ]),
+ // The first outlying palm now stands on the walkable golf frontage.
+ // Bounds follow its taper and lean from pavement to crown in backdrop676.
+ [100.84,101.23,-15.19,-14.86,0,6.2],
  ...dockSolids,...fairSolids,...sandSolids,
  ...arcadeSeats.flatMap(([x,z,yaw])=>{
   // The seat faces along x. Its back is the narrow strip behind the slats.
@@ -91,7 +98,7 @@ export default [
  ...techSolids42,
  // Velvet ropes on the Arena runner, leaving its full central approach clear.
  ...[-1,1].map(s=>[-43+s*2.61-.13,-43+s*2.61+.13,-26.32,-25.168,0,1.08]),
- [tech42.x+tech42.half,-32.7,-55,-27.42,0,14],[-12.3,66,-55,-27.42,0,14],
+ [tech42.x+tech42.half,-32.7,-55,-27.42,0,14],[-12.3,50.852,-55,-27.42,0,14],
  [-32.7,-12.3,-55,-44.4,0,5.8],
  ...[-32.7,-22.5,-12.3].map(x=>[x-.10,x+.10,-44.5,-28.4,0,4.8]),
  ...Object.values(stores).flatMap(({x})=>[
@@ -99,9 +106,9 @@ export default [
  ]),
  ...fixtures.map(([l,r,t,b])=>[l,r,t,b,0,b-t<1.12?1.10:2.16]),
  // The horizontal rail is at one metre. Its end caps and uprights peak at 1.10.
- ...[-60.1,-36,-12.1,11.9,36,59.9].flatMap(x=>[
-  [x-6,x+6,-17.64,-17.56,0,1,'street'],
-  ...[-6,-4,-2,0,2,4,6].map(t=>[x+t-.051,x+t+.051,-17.65,-17.55,0,1.1,'street'])
+ ...streetRails.flatMap(([x,end])=>[
+  [x-6,x+end,-17.64,-17.56,0,1,'street'],
+  ...[-6,-4,-2,0,2,4,6].filter(t=>t<=end).map(t=>[x+t-.051,x+t+.051,-17.65,-17.55,0,1.1,'street'])
  ]),
  // Three open street rest stops.
  ...restBases,

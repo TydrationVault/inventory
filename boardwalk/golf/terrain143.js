@@ -1,41 +1,9 @@
 // Player support, solids, overheads and foliage use separate channels. The
 // 5 cm grid is baked in millimetres from the same triangles as the scenery.
 import {center,greens} from './greens.js'
-import {alleys,rows,creek} from './promenade145.js'
-const W=960,N=W*1400
+import {alleys,stair,creek} from './promenade145.js'
+const W=1808,N=W*1140
 let field
-// A 5 cm cell can miss the last few millimetres of a stone edge, or land
-// entirely inside a 3 mm joint between bridge boards. Store the authored
-// footprints separately. Build this small index only when the park loads.
-const walks=new Map()
-function buildWalks(){
- walks.clear()
- function add(u,v,w,d,mm){
-  const a=u-w/2,b=u+w/2,c=v-d/2,e=v+d/2
-  const rect={a,b,c,e,mm,v}
-  for(let j=Math.floor(c);j<=Math.floor(e);j++)for(let i=Math.floor(a);i<=Math.floor(b);i++){
-   const k=i+j*64
-   if(!walks.has(k))walks.set(k,[])
-   walks.get(k).push(rect)
-  }
- }
- for(const u of alleys){
-  const mid=creek(u)
-  for(const side of [-1,1]){
-   const lo=mid+side*1.29,hi=side>0?30.35:-30.42
-   add(u,(lo+hi)/2,1.74,Math.abs(hi-lo),54)
-  }
-  add(u,mid,1.92,2.679,0)
- }
- for(const v of rows)add(-.195,v,43.67,1.58,55)
- for(const u of [-3.46,5.46])add(u,32.91,1.75,7.64,54)
- add(1,36.26,9.14,1.39,59)
- for(const h of greens){
-  const [u,,v]=h.pos(-h.apron,h.start[1])
-  const near=alleys.reduce((a,b)=>Math.abs(a-u)<Math.abs(b-u)?a:b)
-  add((u+near)/2,v,Math.abs(u-near)+.58,h.toe*2+.06,52)
- }
-}
 // The board tops in river.js are level across their width, so bilinear
 // interpolation reduces to a blend along the span. A sole straddling a
 // narrow bevel rests on the two adjoining top corners, never the creek bed.
@@ -52,32 +20,22 @@ function deckTop(t){
  const q=(d+(d<0?.081:-.068))/.013
  return corners[left]+(corners[left+1]-corners[left])*q
 }
-function walkTop(x,z){
- const u=center[1]-z,v=x-center[0],cells=walks.get(Math.floor(u)+64*Math.floor(v))
- let top=0
- if(cells)for(const p of cells){
-  if(u<p.a||u>p.b||v<p.c||v>p.e)continue
-  if(!p.mm)return deckTop(v-p.v)
-  top=Math.max(top,p.mm)
- }
- return top
-}
 export async function loadSurvey(signal){
  if(field)return
- const resp=await fetch(new URL('./feet145.bin',import.meta.url),{signal})
+ const resp=await fetch(new URL('./feet146.bin',import.meta.url),{signal})
  if(!resp.ok)throw Error('Course survey unavailable')
  let buf=await resp.arrayBuffer()
  if(new Uint8Array(buf)[0]===31)buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  if(buf.byteLength!==12*N)throw Error('Incomplete course survey')
- if(!signal?.aborted){buildWalks();field=new Uint16Array(buf)}
+ if(!signal?.aborted){field=new Uint16Array(buf)}
 }
-const index=(x,z)=>!field||x<=-119.49||x>=-49.51||z<=9.01||z>=56.99?-1:Math.floor((x+119.5)*20)*W+Math.floor((57-z)*20)
+const index=(x,z)=>!field||x<53.9||x>110.1||z< -117.5||z> -27.33?-1:Math.floor((x-53.5)*20)*W+Math.floor((-27.3-z)*20)
 const offsets=[]
 for(let x=-5;x<=5;x++)for(let z=-5;z<=5;z++)if(x*x+z*z<=26)offsets.push(z*W+x)
 function floorTop(x,z,i){
- const u=(57-z)*20-.5,v=(x+119.5)*20-.5,ix=Math.floor(u),iz=Math.floor(v)
+ const u=(-27.3-z)*20-.5,v=(x-53.5)*20-.5,ix=Math.floor(u),iz=Math.floor(v)
  const k=3*N+ix+iz*W,y=field[3*N+i]
- if(!y||ix<0||ix>=W-1||iz<0||iz>=1399)return y
+ if(!y||ix<0||ix>=W-1||iz<0||iz>=1139)return y
  const s=u-ix,t=v-iz
  const a=field[k],b=field[k+1],c=field[k+W],d=field[k+1+W]
  // Interpolate only continuous surfaces. Never blend a cut edge with sand or a riser.
@@ -88,17 +46,17 @@ export function surface143(x,z,feet){
  const i=index(x,z)
  if(i<0)return null
  let top=floorTop(x,z,i),solid=field[i]
- const walk=walkTop(x,z)
- if(walk>59){
-  top=Math.max(top,walk)
-  // The baked timber itself occupies the low solid channel. Leave posts,
-  // handrails, overheads and the capsule clearance tests independent.
-  if(solid<=183)solid=0
- }else if(walk&&top<=59)top=walk
+ const u=center[1]-z,v=x-center[0],base=u>0?3240:0
+ if(Math.abs(u)<4.45&&Math.abs(v-5.8)<2.03)top=1000*stair(u)
+ for(const j of alleys)if(Math.abs(u-j)<.96&&Math.abs(v-creek(j))<1.34){
+  top=base+deckTop(v-creek(j))
+  if(solid<=base+183)solid=0
+ }
  if(field[i+N*2]&&feet*1000>=field[i+N*2]-55)solid=field[i+N*2]
  const y=Math.max(solid,top)
  if(!y)return null
- return [y*.001,y===54||y===55||y===52||y===59?'stone':y<39?'sand':'wood',solid>top+147]
+ const h=y-base
+ return [y*.001,Math.abs(u)<4.45||h>=50&&h<=61?'stone':h<39?'sand':'wood',solid>top+147]
 }
 export function clear143(x,z,feet,height){
  const i=index(x,z)
@@ -109,7 +67,7 @@ export function clear143(x,z,feet,height){
   const k=i+off
   if(k<0||k>=N||Math.abs(k%W-i%W)>5)continue
   const y=field[k]
-  if(y>bottom&&y>Math.max(192,field[k+3*N]+134))return false
+  if(y>bottom&&y>Math.max(k%W>=904?3432:192,field[k+3*N]+134))return false
   if(field[k+N]&&top>field[k+N]&&bottom<field[k+N*2])return false
  }
  return true
@@ -120,7 +78,7 @@ export function ceiling143(x,z,y){
  return Math.max(0,field[k+N]*.001-y)
 }
 export function trim143(a,b,pad=.13){
- if(!field||Math.max(a.x,b.x)<-120||Math.min(a.x,b.x)>-49||Math.max(a.z,b.z)<9||Math.min(a.z,b.z)>57)return 1
+ if(!field||Math.max(a.x,b.x)<53.5||Math.min(a.x,b.x)>110.5||Math.max(a.z,b.z)<-117.7||Math.min(a.z,b.z)>-27.3)return 1
  const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,n=Math.min(520,Math.max(1,Math.ceil(Math.hypot(dx,dz,dy)*26)))
  const r=pad>.08?2:1,side=r*W
  for(let j=1;j<=n;j++){

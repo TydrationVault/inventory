@@ -1,3 +1,4 @@
+import {westEdge146,eastEdge146,deckInset146} from './promenade-layout.js';
 import * as land from './land.js?v=2612271115';
 import {directions} from './directions.js';
 import {swimLane24} from './seas.js?v=2612271115';
@@ -12,7 +13,11 @@ const tide=.045;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const exits=[-95,-82,-75,-47,-41,-34,-29,-22,-15,-9,9,16,25,38,47,55,59,72,79,86];
 export function landing(x,z){
- if(x>89.6||x< -123.6||z< -26.8||z>178)return;
+ // A launch through either new stair opening can finish on dry sand.
+ // Verify the whole route against the same floor as the other client.
+ if(z>=-8.2&&z<60.15){
+  if(x<westEdge146+deckInset146||x>eastEdge146-deckInset146)return
+ }else if(x>89.6||x< -123.6||z< -26.8||z>178)return;
  const ground=land.valid(x,z);
  if(ground)return {x,y:ground[0],z};
  if(z>=60.18&&!land.surface(x,z)&&swimLane24(x,z))return {x,y:tide,z,swim:true}

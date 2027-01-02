@@ -136,27 +136,14 @@ function palm(b,x,z,h){
   }
  }
 }
-function planter(b,x,z,w){
- const {box,tri}=b;
- box(x,.2,z,w,.41,.92,pearl);box(x,.41,z,w+.1,.08,1,cream);box(x,.455,z,w-.13,.025,.82,pine);
- const count=Math.floor(5*w);
- for(let i=0;i<count;i++){
-  const a=x+(i+.5-count/2)*.19,u=z+.19*Math.cos(4*i);
-  for(const s of [-1,1]){
-   const h=.84+.33*Math.cos(i*3+s*1.6),y=u+.24*s;
-   tri([a-.16,.46,u],[a+.16,.46,u],[a+.27*s,h,y],s<0?0x258257:0x609a57);
-   if(i%3===1)tri([a+.27*s-.065,h-.13,y],[a+.27*s+.065,h-.13,y],[a+.27*s,h+.07,y],i%2?0xff985e:0xe3655a)
-  }
- }
-}
 function boulevard(parent){
  const b=batch(),{box,panel}=b;
- box(0,-.24,-23.875,159,.44,47.75,0xc7b797);
+ box(-14.324,-.24,-23.875,130.352,.44,47.75,0xc7b797);
  // Shore Street paving continues to the garden border.
  // A low planted bank behind the roofs screens the edge of the map.
- box(0,.75,-20,154,1.51,.42,0xe3d6c5);
+ box(-13.074,.75,-20,127.852,1.51,.42,0xe3d6c5);
  let prev;
- for(let x=-77;x<=77;x+=1.75){
+ for(let x=-77;x<=50.852;x+=1.75){
   const h=4.65+1.1*Math.sin(x*1.50)+.92*Math.sin(x*.41),z=-23+Math.cos(1.1*x);
   const p=[[x,0,z+2.2],[x,h*.74,z+1.9],[x,h,z],[x,.02,z-3.3]];
   if(prev){
@@ -166,19 +153,8 @@ function boulevard(parent){
   }
   prev=p
  }
- // The former west garden and its beige street wall are now Tyde Tech.
- {
-  const side=1;
-  for(const i of [0,1,2,3]){
-   const x=side*(56.35+i*3.16);
-   box(x,.69,-3.85,3.27,1.38,.46,0xe3d6c5);
-   box(x,1.42,-3.85,3.29,.17,.54,cream);
-   box(x,1.34,-5.85,3.32,2.68+Math.sin(i)*.24,3.33,i%2?0x528060:0x497c57);
-   palm(b,x,-6.72+i*.29,4.8+2*Math.sin(i*2))
-  }
-  for(const [x,z,h] of [[11.5,-2.75,7.6],[side<0?33.5:32.12,-1.69,6.29],[54.95,-2.68,7.18],[48,-15.1,11.35]])palm(b,x*side,z,h);
-  planter(b,60.35*side,-.63,10.88)
- }
+ // The eastern hedge used to close off the unplayable end of the avenue.
+ for(const [x,z,h] of [[11.5,-2.75,7.6],[32.12,-1.69,6.29],[48,-15.1,11.35]])palm(b,x,z,h);
  finish(b,parent);
 }
 

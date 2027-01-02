@@ -19,8 +19,6 @@ const parts=(x,z,a,w,d,h,y=0)=>{
 };
 const clear=(x,z,w,d)=>{const [a,b]=onBeach(x,z);clearings.push([a-d/2,a+d/2,b-w/2,b+w/2])};
 clear(0,0,25.4,13.9);clear(0,plazaZ,14.3,14.3);
-// One continuous level terrace, including a flat margin for adjacent sand vertices.
-clearings.push([-119,-52.6,10,57]);
 export const canopyZ=-8.97,backZ=10.42;
 for(const s of [-1,1]){
  // Leave both stair landings and the rear pedestrian path unobstructed.

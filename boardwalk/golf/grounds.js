@@ -3,7 +3,7 @@ import {T,mesh} from './craft.js'
 export async function readGarden(signal){
  if(!globalThis.DecompressionStream)return null
  try{
-  // Two cacheable parts, one gzip stream. Retry only the interrupted request.
+  // Cacheable parts, one gzip stream. Retry only the interrupted request.
   async function chunk(file,expected){
    for(let attempt=0;attempt<2;attempt++){
     try{
@@ -19,7 +19,7 @@ export async function readGarden(signal){
     }
    }
   }
-  const parts=await Promise.all([chunk('./park145-a.bin',7034203),chunk('./park145-b.bin',7034202)])
+  const parts=await Promise.all([chunk('./park146-a.bin',6553464),chunk('./park146-b.bin',6553465),chunk('./park146-c.bin',6553465)])
   const raw=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
   const header=new DataView(raw).getUint32(0,true),len=header&0x7fffffff
   // Exact integer deltas on separate byte planes. Convert once, in place,

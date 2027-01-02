@@ -13,7 +13,7 @@ export async function walkway(d,onProgress,look={}){
  const clerk=await newActor({island70:{body:'female',hair:1}},signal)
  const greeting=expression132(clerk.man,'female')
  const clerkPos=clerk.group,club=putter(base)
- base.add(clerkPos);clerkPos.position.set(kiosk[0]+.213,.093,kiosk[1]-.083)
+ base.add(clerkPos);clerkPos.position.set(kiosk[0]+.083,.093,kiosk[1]+.213);clerkPos.rotation.y=-PI/2
  const actor=await newActor(look,signal).catch(e=>{clerk.dispose();throw e})
  await new Promise(resolve=>setTimeout(resolve,0))
  const golfer=view(base,actor,signal),crown=V(),guests=patrons(d,visits)
@@ -64,7 +64,7 @@ export async function walkway(d,onProgress,look={}){
   equip(){held=true},arrive(){held=false;rest()},release(){held=wasAir=false;stride=airLift=settle=pace=0;rest()},resume(){held=true},
   next(){rest()},win(did){held=false;rest();if(did)player.model?.act?.('cheer',0)},
   tick(t,id,phase,near,dt){
-   if(!d.m||!near||Math.hypot(d.m.x+52.98,d.m.z-32.21)<19)clerk.update(dt,0,0,null)
+   if(!d.m||!near||Math.hypot(d.m.x-64.789,d.m.z+29.48)<19)clerk.update(dt,0,0,null)
    park.tick(t,near,id,phase)
    guests.advance(t,id)
   },

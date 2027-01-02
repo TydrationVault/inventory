@@ -3,7 +3,7 @@
 import * as T from './three.js?v=18a1fb25';
 import {coastInk} from './coast-finish.js';
 import {marquee} from './beach.js?v=7f56554600';
-import {flights,risers,promenadeY as y,curbZ,promenadeBack,rails,boothX45,welcomeArc45} from './promenade-layout.js';
+import {flights,risers,promenadeY as y,curbZ,promenadeBack,rails,boothX45,welcomeArc45,deckCuts146 as cuts,curbOpen146,westEdge146,eastEdge146} from './promenade-layout.js';
 import {cedar,pine,navy,gold,dark,baluster,rail,span} from './harbor518.js';
 const sides=[-1,1],tau=2*Math.PI;
 const stains=['wood:#d59a64','wood:#dea367','wood:#dc995a','wood:#e7a968','wood:#d59459','wood:#d89760'];
@@ -88,7 +88,7 @@ function run(kit,left,right,seed){
  }
  // Open the curb to every sidewalk crossing. Only the narrower, tapered
  // ends have a street-side rail.
- if(right<=-66||left>=66){
+ if(!curbOpen146(mid)){
   rail(b,left,near+.092,right,far+.092,y)
  }else{
   const n=Math.round(w/1.203),width=w/n;
@@ -100,8 +100,8 @@ function run(kit,left,right,seed){
   }
   b.box(mid,y-.021,-8.287,w,.022,.052,gold,pitch)
  }
- if(left===-124||right===90){
-  const x=left===-124?left+.095:right-.095;
+ if(left===westEdge146||right===eastEdge146){
+  const x=left===westEdge146?left+.095:right-.095;
   rail(b,x,promenadeBack(x)+.123,x,-1.10,y)
  }
  const group=b.finish();
@@ -109,7 +109,7 @@ function run(kit,left,right,seed){
 }
 
 function stairs(kit){
- const b=kit.build('Promenade • three beach landings');
+ const b=kit.build('Promenade • beach landings');
  b.caster(false);
  for(const [l,r,a,c] of flights){
   const w=r-l,n=Math.ceil(w/3.75),dz=(c-a)/risers;
@@ -135,7 +135,7 @@ function stairs(kit){
 }
 
 export function buildPromenade(kit){
- const cuts=[-124,-88,-66,-38,-5,31,66,90];
- for(let i=1;i<cuts.length;i++)run(kit,cuts[i-1],cuts[i],i);
+ const origin=cuts.indexOf(-124);
+ for(let i=1;i<cuts.length;i++)run(kit,cuts[i-1],cuts[i],(i-origin+102)%102);
  stairs(kit)
 }

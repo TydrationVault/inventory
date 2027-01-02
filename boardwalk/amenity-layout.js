@@ -2,7 +2,7 @@ import {outdoorSeat,sidewalkSeats} from './seat-layout.js';
 import {streetSeats} from './coast-rest.js';
 import {roundSeat} from './dock.js?v=7f56554600';
 // Promenade furniture, prompts, collision and camera all use these anchors.
-// Keep z=-3.7 continuous along the whole 214 m promenade, even at its tips.
+// Keep z=-3.7 continuous along the whole promenade, even at its tips.
 import {promenadeY as y} from './promenade-layout.js';
 const spot=(kind,x,z,label,Y=y,angle=0)=>({kind,x,z,y:Y,label,angle});
 export const stands=[spot('snacks',-19.4,-6.60,'Tide & Sundae'),spot('souvenirs',44,-6.60,'Souvenirs')];
@@ -10,11 +10,11 @@ export const arbors=[-76,53];
 export const seats=[
  [-109,-5.44],[-93,-6.83],[-77.21,-7.15],[-74.79,-7.15],[-65,-7.27],[-46,-7.27],
  [-30,-7.26],[-35.3,-7.26],[9,-7.26],[27,-7.26],[18,-7.26],
- [51.79,-7.15],[54.21,-7.15],[62,-7.24],[78,-5.91]
+ [51.79,-7.15],[54.21,-7.15],[98,-7.24],[78,-5.91]
 ].map(([x,z])=>spot('bench',x,z,'Sit by the sea'));
 export const bins=[
  [-105.9,-5.65],[-71.64,-7.18],[-48.4,-7.26],[-31.46,-7.22],[-26.63,-7.26],
- [6.55,-7.25],[21.169,-7.21],[29.7,-7.25],[48.42,-7.25],[65,-7.25],[80.2,-5.82]
+ [6.55,-7.25],[21.169,-7.21],[29.7,-7.25],[48.42,-7.25],[100.25,-7.25],[80.2,-5.82]
 ].map(([x,z])=>spot('bin',x,z,'Litter bin'));
 export const cycles=[-85,-42,13,58.28].map(x=>spot('rack',x,-6.92,'Bike rack'));
 export const viewers=[-97,-42,-18.12,11,28,48,68].map(x=>spot('scope',x,-1.73,'Look through telescope'));

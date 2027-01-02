@@ -99,8 +99,8 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
    arrive(g){
     document.body.classList.add('ss-playing');inGame=true
     if(g.status==='inviting'||g.status==='walking'&&g.round===1){
-     const [x,,z]=location([kiosk[0]-.211,0,kiosk[1]+1.02])
-     place(x,z,-Math.PI/2)
+     const [x,,z]=location([kiosk[0]-1.02,0,kiosk[1]-.211])
+     place(x,z,0)
     }
     base.arrive()
    },
