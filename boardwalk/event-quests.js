@@ -109,8 +109,7 @@ export function events159(kit){
    if(m.op==='win'||m.op==='paid31')did('rush')
   }else if(m.t==='race518'){if(m.done===true&&m.kind==='atv')did('race')}
   else if(m.t==='mobility682'){
-   const s=m.state||m.s;
-   if(s&&list(s.riders).some(r=>r.id===me))crew=list(s.riders).filter(r=>r.id).length>1?crew||{at:Date.now()}:null
+   for(const s of m.states||(m.s?[m.s]:[]))if(list(s?.riders).some(r=>r.id===me))crew=s.riders.length>1?crew||{at:Date.now()}:null
   }
  }
  function called(name,args,data){
