@@ -8,6 +8,7 @@ import {releaseGarment} from './builds.js';
 import {sleeve,fit,underlay,turnedEdges,finishCityTop} from './jacket.js';
 import {anchorSkin,dress,farShell,bindSkin} from './short-sleeves.js';
 import {sleevePrint} from './city-tops.js';
+import {humanLine} from './human156.js';
 import * as maxi from './maxi.js';
 import * as mini from './miniskirt.js';
 
@@ -420,6 +421,9 @@ export async function addDress({man,body,far,signal,avatar,pause124},item){
  const A=catalogCut35('top',row.cut,row);
  const first=1872+(romper?430:0);
  fit(T,g,A,sk,female,arms,true,!romper,romper,false,short);
+ // Grade the collared playsuit like the men's camp shirt before
+ // gathering the bodice. Keep the collar and shared hip seam intact.
+ if(romper&&!female)humanLine(T,g,sk,{first,span:544,short,tail:true});
  const shirt=new T.SkinnedMesh(g,top.material);
  shirt.name=row.sku;shirt.userData.item34=meta;shirt.userData.sku=row.sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;

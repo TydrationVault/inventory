@@ -784,7 +784,7 @@ function request138(product,female,far,signal){
  clearTimeout(retire138);
  if(!maker138){
   try{
-   const w=maker138=new Worker(new URL('./shoe-worker138.js?v=bw-2252e7b10369',import.meta.url),{type:'module',name:'Boardwalk visitor shoes'});
+   const w=maker138=new Worker(new URL('./shoe-worker138.js?v=bw-c954815b760c',import.meta.url),{type:'module',name:'Boardwalk visitor shoes'});
    w.onmessage=({data})=>jobs138.get(data.id)?.(data);
    w.onerror=w.onmessageerror=e=>{
     if(maker138!==w)return;

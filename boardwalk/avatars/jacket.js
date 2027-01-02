@@ -665,7 +665,11 @@ function underlay(T,source,female,arms,shorts,hoodie,sk,far,bomber,short,hooded=
     const side=edgeBlend736((a-.080)/.054);
     const taper=1+.18*edgeBlend736((a-.141)/.024)*edgeBlend736((.089-Math.abs(z))/.049);
     const tuck=edgeBlend736((y-.824+.009*side)/.088)*taper;
-    P[k]=x*(1-.265*tuck);P[k+1]=y+.018*tuck+.068*edgeBlend736((y-.909)/.073);P[k+2]=z*(1-.335*tuck)
+    // The turned denim facing moves with the hips under a slimmer chest.
+    // Ease only its hidden front into the waist, keeping the visible fly,
+    // side seams and back panel in place as the wearer takes a stride.
+    const facing=edgeBlend736((y-.862)/.064)*edgeBlend736((z-.017)/.053);
+    P[k]=x*(1-.265*tuck);P[k+1]=y+.018*tuck+.068*edgeBlend736((y-.909)/.073);P[k+2]=z*(1-.335*tuck-.158*facing)
    }
   }else if(y>(female?1.155:1.263)){
    // Retain an extra ring below and outside the clavicles, then turn

@@ -441,6 +441,7 @@ export function dress(T,g,short,female,mat,far,city=false){
  if(short==='tank'){
   if(city)scoop(p,female);
   gradeOpen(p,female);
+ easeTank(p,female,city);
   turnArmholes(g,female,city,1872,true)
  }
  if(!city)g.computeVertexNormals();
@@ -518,6 +519,26 @@ function bindStraps(p,female,knit=false){
    }
    for(let i=0;i<38;i++)p.setXYZ(rim[i],smooth[3*i],smooth[3*i+1],smooth[3*i+2])
   }
+ }
+}
+
+// Shape the complete panel before rolling the edge so the visible
+// binding and the cloth follow the same curve, even from far away.
+function easeTank(p,female,city){
+ const armpit=female?(city?1.234:1.216):(city?1.313:1.293);
+ for(let i=0;i<1872;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.abs(x);
+  if(y<armpit-.145)continue;
+  const arm=soft((a-(female?.048:.066))/(female?.054:.066));
+  const shoulder=soft((y-(female?1.323:1.396))/.058);
+  const back=soft((-z-.007)/.042);
+  const front=soft((z+.001)/.050)*bell(y-armpit-.045,.075)*arm;
+  const hollow=bell(y-armpit-.064,.049)*arm;
+  const side=bell(y-armpit,.068)*arm*(1-back);
+  const drop=shoulder*arm*((female?.002:.001)+.003*back);
+  p.setXYZ(i,x-Math.sign(x)*((female?(city?.003:.006):.002)*side+(female?.005:.003)*hollow),
+   y-drop+shoulder*(1-arm)*(female?.006:.001)+.004*front,
+   z-(female?(city?.012:.017):.009)*front+(female?.001:.005)*back*shoulder*arm)
  }
 }
 

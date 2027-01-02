@@ -27,7 +27,7 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
   surface.push(zone,grain,shade,sign*(96+x));
   if(!display){
    ids.push(side,side+2,0,0);wt.push(1-t,t,0,0);
-   if(y<8&&zone!==6)points[side].push({v:V(X,y*.001,z*.001),toe:t})
+   if((y<8||z>145&&(zone===7||zone===9||zone===2)&&y<lift(z)+.8)&&zone!==6)points[side].push({v:V(X,y*.001,z*.001),toe:t})
   }
   return id
  }

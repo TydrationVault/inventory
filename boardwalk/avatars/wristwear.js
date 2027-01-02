@@ -161,14 +161,24 @@ function stockSkin(T,man,bones,female,profile){
  return ()=>{if(man.material===mat)man.material=src;mat.dispose()}
 }
 
-// These are the original twelve stones, with one unscaled local centre
-// per connected component. Equal arc spacing keeps them in contact on a
-// gently oval wrist without flattening a single bead.
+// Keep the twelve original stones rigid and evenly sized on each wrist.
 function beads(p,src,rx,rz){
- const r=.176*(rx+rz),scale=r/.0134,wide=rx+r,deep=rz+r;
+ // The twelve GLB beads share an octagonal equator. Match the actual
+ // facets on the wrist ellipse, keeping the inner clearance at both axes.
+ const chord=(x,z)=>Math.max(x,z)+(Math.SQRT2-1)*Math.min(x,z);
+ let r=.18*(rx+rz),u=Math.PI/6,v=Math.PI/3;
+ // Solve the three contacts in one quadrant only when the fit changes.
+ for(let i=0;i<10;i++){
+  const w=rx+r,d=rz+r;
+  const x=w*Math.sin(u),z=d*Math.cos(u),X=w*Math.sin(v),Z=d*Math.cos(v);
+  const first=chord(x,d-z),last=chord(w-X,Z);
+  const mean=(first+chord(X-x,z-Z)+last)/3;
+  u+=(mean-first)/w;v-=(mean-last)/d;r=mean*.5
+ }
+ const scale=r/.0134,wide=rx+r,deep=rz+r;
+ const half=[0,u,v,Math.PI/2,Math.PI-v,Math.PI-u];
  for(let n=0;n<12;n++){
-  const a=n*Math.PI/6;
-  const t=a-.5*(wide-deep)/(wide+deep)*Math.sin(2*a);
+  const a=n*Math.PI/6,t=half[n%6]+(n<6?0:Math.PI);
   const x=wide*Math.sin(t)-scale*.0467*Math.sin(a);
   const z=deep*Math.cos(t)-scale*.0467*Math.cos(a);
   for(let i=n*26;i<n*26+26;i++)p.setXYZ(i,x+scale*src.getX(i),scale*src.getY(i),z+scale*src.getZ(i))

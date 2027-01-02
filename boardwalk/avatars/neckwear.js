@@ -189,6 +189,10 @@ function attach(T,man,f,row,src){
  mesh.name=mesh.userData.sku=row.sku;mesh.bind(man.skeleton,man.bindMatrix);mesh.frustumCulled=false;
  const {sku}=row,compass=sku==='P142',cuban=sku==='P068'||sku==='neck/cuban',anchor=sku==='P108',pass=!!src.first;
  const design=src.design;
+ // Only uncollared cotton tees have no lapel, hood or trim in this area.
+ const item=shell?.userData.item34;
+ const tee=shell?.name==='top/tee'||(item?.cloth36&&item.cut==='tee');
+ const flatPass=tee&&(sku==='N029'||sku==='P038');
  const {ring,jewels,end,drop}=row.pin?{ring:[],jewels:[],end:0,drop:0}:design||strands(raw,sku,src.first),N=ring.length;
  const V=(...args)=>new T.Vector3(...args),q=V(),q0=V(),q1=V();
  const scale=(f?.919:1)*(compass?.683:anchor?.84:cuban?.77:.79);
@@ -271,13 +275,13 @@ function attach(T,man,f,row,src){
   if(drop<end){
    const wide=scale*(design?.width??(compass?.049:pass?.037:.039)),length=scale*(design?.height??(compass?.14:.105));
    const base=sample(0,axis.y),low=sample(0,axis.y-length);
-   tilt=Math.atan(clamp((base-low)/length,-.24,.37));
+   tilt=Math.atan(clamp((base-low)/length,-.24,f&&flatPass?.60:.37));
    let floor=-1;
    for(let j=0;j<=10;j++){
     const y=-length*j/10,w=wide*(compass?Math.sin(Math.PI*(.114+.85*j/10)):1);
     for(let i=-3;i<=3;i++)floor=Math.max(floor,sample(w*i/3,axis.y+y,1)-y*Math.tan(tilt))
    }
-   axis.z=Math.max(floor+(design?design.seat:anchor?.017:pass?.012:compass?.008:.013),base+clearance)
+   axis.z=Math.max(floor+(flatPass?.004:design?design.seat:anchor?.017:pass?.012:compass?.008:.013),base+clearance)
   }else axis.z=sample(0,axis.y)+clearance;
   if(!shell&&f&&sku==='P038')axis.z+=.012;
   const sides=[];
@@ -398,7 +402,7 @@ function attach(T,man,f,row,src){
    rot.setFromAxisAngle(V(1,0,0),tilt);
    for(let i=drop;i<end;i++){
     q.fromBufferAttribute(raw,i).sub(center[0]).multiplyScalar(scale).applyQuaternion(rot).add(axis);
-    needs[0].z=Math.max(needs[0].z,sample(q.x,q.y,1)-q.z+(pass?.009:.007))
+    needs[0].z=Math.max(needs[0].z,sample(q.x,q.y,1)-q.z+(flatPass?.004:pass?.009:.007))
    }
   }
   for(let i=0;i<N;i++){
@@ -408,6 +412,15 @@ function attach(T,man,f,row,src){
     h.y=Math.max(h.y,w*other.y);h.z=Math.max(h.z,w*other.z)
    }
    pads.push(h)
+  }
+  // The basic Cuban has a thin rear cable. Ease out the lift from its
+  // heavy shoulder links where it crosses the low back of a men's tee.
+  if(tee&&!f&&sku==='neck/cuban')for(let i=0;i<N;i++){
+   const p=at(i);
+   if(p.z<-.067){
+    const seat=crest(p.x,p.z,2)+.0055;
+    pads[i].y-=Math.max(0,p.y-seat)*smooth((-.067-p.z)/.034)
+   }
   }
   for(let i=0;i<N;i++){
    const {point,skin}=station(i);
