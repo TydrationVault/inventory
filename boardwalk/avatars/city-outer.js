@@ -215,7 +215,7 @@ export async function addOuter({THREE:T,man,body,bones,far,signal,avatar,pause12
  const pattern=quilt?{...cut,rain:true}:cut;
  fit(T,g,pattern,sk,female,arms,separate,!outer,outer,false,vest?'tank':null,false,stand);
  contour(g,female,shape,bodice+stand,span);
- hem(T,g,female,!outer,female&&!separate,outer,false,span,stand);
+ hem(T,g,female,!outer,female&&!separate,outer,false,span,stand,{sk,short:vest?'tank':null,thick:shape==='puff'?1:.55});
  const shirt=new T.SkinnedMesh(g,sample.material);
  shirt.name=sku;shirt.userData.item34=row;shirt.userData.sku=sku;
  shirt.bind(sk,man.bindMatrix);shirt.frustumCulled=false;

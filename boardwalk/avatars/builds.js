@@ -467,11 +467,79 @@ function profileFor(mesh,row,bottom){
   const plainShorts=row?.slot==='bottom'&&!row.cut&&!/skirt|dress/.test(row.sku);
   return shape==='board'||shape==='hybrid'||row?.cut==='shorts'||plainShorts?'low-facing':null
  }
- if(!bottom)return 'fitted';
+ if(!bottom){
+  // Only a garment's own tag describes its cut. A layered waistband
+  // or an exposed arm must never inherit the top's pattern.
+  const item=mesh.userData.item34,style=item?.shape36;
+  if(style==='boxy')return 'box-tee';
+  if(style==='croplaid'||style==='utility')return 'crop-coat';
+  if(style==='maxi'||style==='tiered')return 'dress-strap';
+  if(style==='rib'||style==='surfTank')return 'rib-tank';
+  if(item?.cut==='tee'&&!item?.swim)return 'light-tee';
+  if(style==='camp'||style==='breeze'||style==='romper')return 'camp-shirt';
+  if(style==='rash')return row?'guard-over-pants':'long-top';
+  if(item&&/^(cardi|chunky|ombre|big|baja|cord|plaid|quarter|pullover|wind|sherpa|shacket|puff|canvas|vest)$/.test(style))return 'long-top';
+  return 'fitted'
+ }
  const kind=row?.parts36?.bottom||mesh.userData.item34?.cut||row?.cut||'';
  if(/skirt|dress/.test(kind)||/skirt|dress/.test(mesh.name))return 'flared-skirt';
  if(mesh.userData.item34?.swim||/bikini|onepiece|leggings/.test(shape))return 'fitted-seat';
  return /board|scallop|hybrid/.test(shape)||(!mesh.userData.item34?.cut&&!shape)?'board-cut':'relaxed-hang'
+}
+// Shape the cut before applying the player's measurements. Use the same
+// smooth field on both faces of a seam and on the reduced distance mesh.
+// The bind axes here belong to the 1.70 m rig. The taller rig has its
+// own cap, sleeve pitch and hem.
+function drapeTop(q,x,y,z,profile){
+ const box=profile==='box-tee',tee=box||profile==='light-tee';
+ const rib=profile==='rib-tank',camp=profile==='camp-shirt';
+ const crop=box||profile==='crop-coat';
+ const side=x<0?-1:1,ax=Math.abs(x);
+ // At the turned cuff taper about the relaxed upper arm, never the
+ // spine. Leave the shoulder attachment and armpit in place.
+ if((tee||camp)&&ax>.126&&y>1.08&&y<1.36){
+  const run=.49*(ax-.164)-.872*(y-1.27);
+  const gain=(camp?.141:.267)*ramp(run,.002,.091)*ramp(ax,.126,.170)*ramp(y,1.08,1.122);
+  const across=.872*(ax-.164)+.49*(y-1.27);
+  x-=side*.872*across*gain;
+  y-=.49*across*gain;
+  z-=gain*(z+.024+.16*run)
+ }
+ // The lower rib cage and the folded hem have different allowances.
+ // Hold enough depth behind the waistband to clear separate trousers.
+ const panel=1-ramp(ax,.143,.229);
+ // Follow the clavicle from the sternum to the deltoid. Move the
+ // binding and its inner return together, leaving the neck free.
+ if((rib||profile==='dress-strap')&&y>1.24){
+  const neck=hill(y,1.24,1.337,1.41)*(1-ramp(ax,.083,.126));
+  z-=.017*ramp(z,.008,.065)*neck;
+  y-=.004*neck
+ }
+ if(profile==='dress-strap'){q.x=x;q.y=y;q.z=z;return}
+ if(panel&&y>.795&&y<1.391){
+  const front=ramp(z,-.042,.061);
+  const low=ramp(y,.80,.862)*(1-ramp(y,crop?.990:.865,crop?1.13:1.045));
+  const waist=hill(y,.893,1.075,1.25);
+  const shoulder=hill(y,1.25,1.339,1.391);
+  const take=crop?(box?.162:.089):mix(tee?.068:.041,rib?.151:.105,front);
+  // A high-rise waistband and patch pockets sit above the centre-back
+  // fold. Ease the yoke over them, tapering away before the rib cage.
+  const yoke=(crop?0:hill(y,.850,.979,1.087))*(1-front);
+  const release=yoke*(rib?.017:.007);
+  z-=panel*release;
+  z-=(z+.011)*panel*(low*take+waist*(rib?.058:tee?.041:.028)+shoulder*(tee?.085:.028));
+  x*=1-panel*(waist*(rib?.035:.011)+low*(crop?.047:.033)-yoke*(rib?.065:.032));
+  if(!crop){
+   // The wetsuit fabric is cut close. When worn as a separate top it
+   // has to clear a trouser waistband, including its outer pocket seams.
+   const guard=profile==='guard-over-pants';
+   const hip=1-ramp(y,.897,1.028);
+   const width=(1-ramp(ax,.195,.229))*ramp(y,.795,.843);
+   z+=width*hip*(z+.011)*(guard?.133:mix(.035,-.019,front));
+   x*=1+width*hip*(guard?.080:.004)
+  }
+ }
+ q.x=x;q.y=y;q.z=z
 }
 function deformBodyPoint(q,p,x,y,z,profile,code){
  // Correct the actual cut before applying the wearer's measurements.
@@ -482,6 +550,12 @@ function deformBodyPoint(q,p,x,y,z,profile,code){
  const stock=profile==='stock-seat',swim=profile==='swim-facing',brief=profile==='fitted-seat'||swim;
  // The two scans place the same cut 27 mm apart at the upper thigh.
  const f=p.female,h=f?y:y+.027;
+ if(f&&(profile==='light-tee'||profile==='box-tee'||profile==='rib-tank'||
+         profile==='dress-strap'||profile==='camp-shirt'||profile==='long-top'||
+         profile==='guard-over-pants'||profile==='crop-coat')){
+  drapeTop(q,x,y,z,profile);
+  x=q.x;y=q.y;z=q.z
+ }
  if((loose||facing||brief||stock)&&h>.426&&h<.978){
   const ax=Math.abs(x),hem=profile==='thigh-facing'?.722:profile==='short-facing'?.695:.624;
   if(facing||swim){
@@ -519,7 +593,15 @@ function deformBodyPoint(q,p,x,y,z,profile,code){
    const ease=brief?1:board?.76:.87;
    const strength=(f?1:.62)*(stock?.72*(1-ramp(h,.778,.852))*(1-ramp(ax,.175,.221)):1);
    const fullness=Math.max(0,p.hip+.20*Math.max(0,p.glutes));
-   z+=strength*back*(.017*seam*hill(h,.712,.823,.944)
+   // The new shorts already include the seat in the authored pattern.
+   // A second full crest on top of that pattern left a hard ledge
+   // between waist and thigh. Keep the centre seam and pocket volume,
+   // but let the outer panel follow a longer curve into the leg.
+   if(f&&!stock){
+    const crest=hill(h,.667,.822,.970);
+    z+=back*(.007*seam*crest-(.009-.006*fullness)*crown*crest
+     -.003*ease*lower+.004*lift+.009*crest)
+   }else z+=strength*back*(.017*seam*hill(h,.712,.823,.944)
     -(.025-.019*fullness)*crown*arc-.009*ease*lower+.003*lift);
    if(p.glutes>0){
     const carry=p.glutes*(.007+.013*Math.max(0,p.hip));
@@ -548,6 +630,12 @@ function deformBodyPoint(q,p,x,y,z,profile,code){
    const bridge=hill(h,.602,.689,.777)*(.028*Math.max(0,p.leg)+.005*p.strong);
    q.z-=rear*(hill(h,.616,.726,.859)*(.042*p.hip+.007*p.glutes)+bridge)
   }
+ }
+ if(f&&p.covered&&loose&&y>.753){
+  const belt=ramp(y,.753,.857)*(1-ramp(y,1.010,1.085));
+  const front=ramp(z,-.086,.056);
+  q.x*=1-belt*.041;
+  q.z-=belt*(q.z+.017)*(.026+.083*front)
  }
  if(!profile||facing||swim||stock)return;
  const ax=Math.abs(x),side=x<0?-1:1;
@@ -737,11 +825,20 @@ export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108
  const stack=[];
  state.surface=source=>{
   const layer=stack.find(o=>o.src===source);
-  return (layer?.dst||(source===src&&entry?.g))?.attributes.position
+  // A swim strap may sample a temporary contact surface instead of
+  // a dress layer. Return undefined so the caller fits its rest pose.
+  return (layer?.dst??(source===src?entry?.g:null))?.attributes.position
  };
  function dress(meshes,shell,bottoms,row){
   if(!garment)return;
   state.shell=shell;
+  // A long pullover overlaps the top of separate trousers. Let the
+  // covered waistband sit under it rather than flaring the shirt to
+  // accommodate two full layers. Keep exposed rises and sets untouched.
+  const outer=meshes.find(mesh=>mesh.geometry===shell);
+  const cut=outer&&profileFor(outer,row,false);
+  p.covered=!!bottoms?.length&&['light-tee','long-top','camp-shirt','rib-tank','guard-over-pants'].includes(cut)&&
+   outer?.userData.item34?.slot==='top';
   for(const mesh of meshes){
    const src=mesh.geometry;
    const hand=mesh===man?(src.attributes.cuffPigment?{frames,long:src.userData.fullWrist108}:stock):
@@ -769,7 +866,7 @@ export function fitBody(man,body,spec,{mutable=false,garment=false,stockWrist108
  let pending=false;
  function set(next,drag=false){
   if(!active||!mutable)return false;
-  const prior=p;p=fields(body,next);handClearance710(hips,p);
+  const prior=p;p=fields(body,next);p.covered=prior.covered;handClearance710(hips,p);
   if(prior.key===p.key&&(!pending||drag))return true;
   pending=drag;state.drag=drag;state.face=p.faceActive||prior.faceActive;
   if(garment){

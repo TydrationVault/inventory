@@ -78,9 +78,10 @@ function sleeves(T,g,mat,item,female){
     sheet.y+=grade*((sheet.y-center)*${female?'.312':'.093'}-${cove?'6.':'9.'});
     ${sku==='N077'?'sheet.y=max(32.,sheet.y);':''}`:''}
    }
+   ${sku==='N040'?'if(onArm>.0001)sheet.y=max(60.,sheet.y);else if(sheet.y<44.&&abs(sheet.x-128.)>27.)sheet=vec2(96.,74.);':''}
    coord=sheet/256.;
    vec2 dx734=dFdx(coord),dy734=dFdy(coord);
-   ${sku==='N076'||sku==='P054'?`
+   ${sku==='N076'||sku==='P054'||sku==='N040'?`
    // Keep a jump between non-adjacent parts of the same print from
    // mixing unrelated ink into the shoulder, back badge or belt.
    if(${sku==='N076'?'':'onArm<.0001&&'}max(length(dx734),length(dy734))>.046)dx734=dy734=vec2(0.);
@@ -94,7 +95,7 @@ function sleeves(T,g,mat,item,female){
    }`:''}`)
  }
  const key=mat.customProgramCacheKey();
- mat.customProgramCacheKey=()=>key+'/atlas/'+Number(female)
+ mat.customProgramCacheKey=()=>key+'/atlas/'+Number(female)+(sku==='N040'?'/yoke':'')
 }
 
 // Secure the original waist bow and map marker to the same rows and

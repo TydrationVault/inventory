@@ -1,6 +1,7 @@
 import {wristChannels} from './wristwear.js';
 const channels=new WeakMap();
 import {textileRelief} from './drape.js';
+import {humanLine,calmCuff} from './human156.js';
 import {garmentBase,releaseGarment} from './builds.js';
 // Yard hooded canvas jacket. Re-fit the City rail's actual cut on the
 // wearer's bind skeleton, keeping the original swatch, hardware and print.
@@ -856,8 +857,11 @@ function legFolds(p,curve,sign,sleeve,end,female,stock,bomber){
  }
  return [stride,offsets]
 }
-function hem(T,g,female,hoodie,stock,bomber,boardPanel,span=sleeveCount744,stand=hoodie?0:430){
+function hem(T,g,female,hoodie,stock,bomber,boardPanel,span=sleeveCount744,stand=hoodie?0:430,line=null){
  const sleeve=collarRows744+stand,end=sleeve+2*span;
+ // The women's short cuffs take the same pressing. Their shape is set elsewhere.
+ if(line&&female&&line.short&&line.short!=='tank'){calmCuff(g.attributes.position,sleeve,span/32);g.computeVertexNormals()}
+ if(line&&!female)humanLine(T,g,line.sk,{first:sleeve,span,short:line.short,thick:line.thick,band:line.band,tail:line.tail});
  const p=g.attributes.position,low=female?.868:.907;
  const curve=new Float64Array([low+.195,female?.078:.044,
   female?.040:.041,female?.016:-.018,female?.055:.062,low+.314,low+.164]);
@@ -1481,7 +1485,7 @@ export async function addJacket({THREE:T,man,body,bones,far,tailor,signal,avatar
   g.setAttribute('torsoPanel',new T.BufferAttribute(torso,1))
  }
  const boardPanel=female&&hoodie&&man.parent.children.some(o=>o.userData.shorts728&&['N083','N087','N010'].includes(o.name));
- hem(T,g,female,hoodie,female&&!shorts,bomber,boardPanel);
+ hem(T,g,female,hoodie,female&&!shorts,bomber,boardPanel,short==='tank'?7*38:short?17*32:undefined,undefined,{sk,short,thick:puffer?1:suit?.5:short?0:.55,band:short==='tee'||short==='croptop',tail:suit});
  if(city&&tailor){
   const key=zip?'zipup':hoodie?'hoodie':'cvyard';
   // The LED cuts insert four lengths of piping in front of the hood.

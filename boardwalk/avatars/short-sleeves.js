@@ -147,7 +147,7 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCu
   // Both "arms" and "upperArm" include faces above the sleeve hem.
   // Use the same taper and cutoff for both so the hidden edge cannot
   // pierce the rear facing when an arm swings behind the torso.
-  const taper=loose?.72*soft((y-1.190)/.070):.72*soft((y-1.234)/.058);
+  const taper=loose?.72*soft((y-1.190)/.070):.72*soft((y-(f?1.234:1.243))/.058);
   const r=(f?.803:.954)*(tank?1:1-taper);
   arm(p,u,r);lower(p,l,r+.03);
   const spine=f?.848+1.036*(y-.970):.886+1.177*(y-.970);

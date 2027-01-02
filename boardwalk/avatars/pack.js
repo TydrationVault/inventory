@@ -32,6 +32,7 @@ function oscillator(hz,ratio,min,max,bounce=0) {
 function tailor(T,man,group,bake=false) {
  const points=[],mats=man.skeleton.bones.map(()=>new T.Matrix4());
  const shape=buildState(man),source=shape?.shell||shape?.src||man.geometry;
+ const tank=shape?.shell&&man.children.some(o=>o.name==='top/tank'||o.userData.item34?.cut==='tank');
  const attr=source.attributes,index=source.index?.array;
  const P=attr.position,arms=man.skeleton.bones.map(b=>/Arm|Hand/.test(b.name));
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),U=new T.Vector3(),N=new T.Vector3(),Q=new T.Vector3();
@@ -63,6 +64,9 @@ function tailor(T,man,group,bake=false) {
   // Keep straps on the outside of a suit's raised lapels as they
   // cross the clavicle, without catching the moving sleeve.
   const facing=surface.userData?.raisedFacing&&dir.z>.56&&dir.x===0;
+  // The tank armhole turns back under the fabric. A strap must
+  // follow the outer rim, not the inside of the facing.
+  const outside=facing||tank&&surface===source&&dir.x===0&&start.y>1.15;
   let best=Infinity,found;
   // Retry at full precision without the spatial bins if a thin
   // fitted jacket seam falls exactly on an index slice boundary.
@@ -81,7 +85,7 @@ function tailor(T,man,group,bake=false) {
    Q.crossVectors(U,B);
    const v=dir.dot(Q)/det;if(v<0||u+v>1)continue;
    const r=C.dot(Q)/det;
-   if(r>=0&&(!found||(facing?r>best:r<best))){
+   if(r>=0&&(!found||(outside?r>best:r<best))){
     // A long sleeve can be the first cloth hit below the hem.
     // A waist strap cannot follow the elbow when the rider reaches.
     if((waist||facing)&&(arm(a)||arm(b)||arm(c)))continue;
@@ -92,8 +96,9 @@ function tailor(T,man,group,bake=false) {
   // this arc can cross the hair instead of the hidden blazer. Continue
   // the jacket under it using the weights of the back shoulder seam.
   let hidden;
-  // The recovered swim shoulder has no hair geometry in its contact mesh.
-  if(shoulder&&dir.y>.08&&!source.openSwim){
+  // Only the original scan includes hair. A fitted shoulder already
+  // supplies the correct height, including the binding of a tank.
+  if(shoulder&&dir.y>.08&&!shape?.shell){
    const limit=(1.372-start.y)/dir.y;
    if(best>limit){
     hidden=start.clone().addScaledVector(dir,limit);
@@ -108,10 +113,10 @@ function tailor(T,man,group,bake=false) {
   if(!found&&waist&&shape.src&&surface!==shape.src){
    return onCloth(start,dir,shoulder,true,shape.src)
   }
-  // A sleeveless dress can end inside the strap edge. Fit a missed
-  // edge farther along the same row of its garment. Preserve the
-  // shoulder anchor above the seam and keep the waist on the fabric.
-  if(!found&&shape?.shell&&shoulder&&dir.x===0&&Math.abs(start.x)>.060){
+  // A narrow armhole can fall inside the strap edge on either rig.
+  // Sample inboard on the same row, retaining the cloth skin weights.
+  // Keep the hair adjustment independent of the strap width.
+  if(!found&&shape?.shell&&(shoulder||!waist)&&dir.x===0&&Math.abs(start.x)>.060){
    const inset=start.clone();inset.x-=Math.sign(start.x)*.006;
    return onCloth(inset,dir,shoulder)
   }
@@ -511,7 +516,7 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
  const [w,h,d]=bag?.cargoSize||packSize35(bag?.cut||'canvas'),shape={w,h,d,y:0,z:0,f:-1};
  const hooded=man.children.some(o=>o.userData.hoodDown);
  const tile=ripstop(T),dye=bag&&palette(bag.sku,bag.color);
- let hinge,pulse;
+ let hinge,pulse,integral=false;
  if(bag){
  const packB=loom();
  const detail=bag.craft?.(packB,bag,dye,shape,false);
@@ -521,7 +526,8 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
  // Padded load rails sit between webbing and jacket.
  // Compress the pads into the upper back while keeping the load
  // itself outside the folds. The webbing still rides the animated cloth.
- if(!detail?.padded)for(const s of [-1,1])packB.cushion(s*w*.193,0,d*.5+(hooded?.005:0),w*.228,h*.662,hooded?.066:.043,0x21d2831,.55,12);
+ integral=!!detail?.padded;
+ if(!integral)for(const s of [-1,1])packB.cushion(s*w*.193,0,d*.5+(hooded?.005:0),w*.228,h*.662,hooded?.066:.043,0x21d2831,.55,12);
  const body=equipment(T,packB,bag.name,tile,bag);cargo.add(body);
  pulse=detail?.bind?.(T,body);
  hinge=addSocket(T,cargo,'Keychain',hook.X,hook.Y,hook.Z);
@@ -539,10 +545,17 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
   point:sew.onCloth(V(0,female?1.021:1.094,female?-.014:-.038),V(s,0,-.285).normalize()),
   yaw:new T.Quaternion().setFromAxisAngle(V(0,1,0),s*1.85)
  }));
- const rear=[];
- for(const y of female?[.978,1.106,1.234]:[1.09,1.22,1.35]){
-  for(const x of [-.098,0,.098])rear.push(sew.onCloth(V(female?x*.79:x,y,female?-.016:-.04),V(0,0,-1)))
+ // Fit against the contact area of the padding, rather than the
+ // flaring hem below a small load. A towel or foam board has its own
+ // padding and sits directly against the garment.
+ const rear=[],cy=female?1.106:1.22,cz=female?-.016:-.04;
+ const dy=clamp(h*fit*.313,.054,.126),dx=clamp(w*fit*.159,.023,.065);
+ for(const y of [cy-dy,cy,cy+dy]){
+  for(const x of [-dx,0,dx])rear.push(sew.onCloth(V(x,y,cz),V(0,0,-1)))
  }
+ // The forward face of each pad includes its centre offset and half
+ // its depth. The central channel between pads has no extra thickness.
+ const pad=integral?0:fit*(hooded?.038:.0215);
  sew.bind();
  const lift=oscillator(5,.61,-.017,.036),rock=oscillator(4,.66,-.05,.05);
  const swing=oscillator(1.91,.185,-.50,.50,.28),pend=oscillator(1.83,.25,.025,.51,.37);
@@ -568,12 +581,12 @@ export function makePack({THREE:T,group,man,body:sex},bag,key,clips){
   // Respect shoulder width changes while keeping rigid pack dimensions.
   // The sampled jacket already includes pose and shoulder deformation.
   let clearance=0;
-  for(const p of rear)clearance=Math.max(clearance,tmp.subVectors(P,p).dot(N));
+  for(let i=0;i<rear.length;i++)clearance=Math.max(clearance,tmp.subVectors(P,rear[i]).dot(N)+(i%3===1?0:pad));
   const run=action==='run',walk=action==='walk',jump=action.startsWith('jump');
   // Tension the load during locomotion. Keep the same tension through takeoff and landing.
   const target=bag&&(run||walk||jump)?1:0;
   braced=fresh?target:braced+(target-braced)*(1-Math.exp((target?-46:-26)*dt));
-  P.addScaledVector(N,-(d*.5*fit+(hooded?.012:.016)-.004*braced+clearance+(cargo.userData.underlay?(female?.021:.013):0)));
+  P.addScaledVector(N,-(d*.5*fit+.002-.002*braced+clearance+(cargo.userData.underlay?(female?.021:.013):0)));
   q.setFromRotationMatrix(orientation.makeBasis(X,U,N));
   if(fresh){
    lift.reset();rock.reset();swing.reset();pend.reset(.075);

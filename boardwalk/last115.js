@@ -114,7 +114,7 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
    k==='retro'?[[.14,0,2,7],[.27,.7,2,7],[.83,0,2,7],[1,2,2,7]]:
    [[.26,0,k==='trail'?9:7,7],[.38,0,2,7],[.89,1,2,7],[1,2,2,7]];
   let t0=rugged?.155:0,d0=2;
-  grid(N,3,(u,v)=>{const p=band(u*TAU,t0,d0);p.x*=v;p.z=mix(50,p.z,v);p.y=lift(p.z)+t0*thick;return p},k==='trail'?9:7,9,.8);
+  grid(N,3,(u,v)=>{const p=band(u*TAU,t0,d0);p.x*=v;p.z=mix(50,p.z,v);if(v<1)p.y=lift(p.z)+t0*thick;return p},k==='trail'?9:7,9,.8);
   for(const [t,d,zone,gr]of layers){
    grid(N,3,(u,v)=>band(u*TAU,mix(t0,t,v),mix(d0,d,v)-.35*sin(v*PI)),zone,gr,(u,v)=>.69+.27*S(v,0,.46));
    t0=t;d0=d
@@ -147,6 +147,7 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
    grid(N,5,(u,v)=>seat(u*TAU,1).lerp(band(u*TAU,1,d0),v).addScaledVector(V(sin(u*TAU),0,cos(u*TAU)),1.4*sin(PI*v)),2,k==='cork'?10:7);
    if(is('thong','braid'))seam(u=>seat(u*TAU,.94).add(V(0,.25,0)),.53,1,N*2,.7)
   }
+  return d0
  }
  // A rounded-edge ribbon with two faces and real thickness. The local
  // normal follows the curved surface even around a heel or toe.
@@ -179,7 +180,10 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
      [[gap,41,142,14],[-26,43,132,21],[-34,46,116,25],[-41,50,98,27],[-45,52,78,26],[-45,43,66,25],[-44,30,57,24],[-40,18,52,22]];
     const leaf=(t,v)=>{
      const [x,y,z,w]=curve(sections,t),r=(v-.5)*w,fold=sin(PI*t);
-     return V(x+s*r*.56*fold,y-r*.19*fold+1.1*sin(PI*v)-(female?1.55:0)*fold,z+r*(1-.13*fold))
+     // On the worn pair, draw the strip around the ball of the foot.
+     // The leather remains fixed to the original post and side anchors.
+     const ease=foot?S(t,.10,.49)*(1-S(t,.65,1)):0;
+     return V(x+s*(r*.56*fold-ease*(female?4:2.8)),y-r*.19*fold+1.1*sin(PI*v)-(female?1.55:0)*fold-1.1*ease,z+r*(1-.13*fold))
     }
     leather(leaf,30,7,2.08,0,1,s>0?1:.97);
     for(const e of [.08,.92])seam(t=>leaf(t,e).add(V(1.95*s*S(t,.44,.78),2.04*(1-S(t,.51,.84)),0)),.42,1,29,.53)
@@ -208,7 +212,8 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
   if(k==='cork'){band(116,40,0,1,true,2);band(57,43,0,1,true,-4);return}
   if(k==='sport'){
    band(113,27,0,8,true,7);band(42,28,0,8,true,-9);
-   leather((u,v)=>V(-44*cos(PI*u),53+23*v+3*sin(u*PI),8-68*sin(u*PI)),30,4,2.6,0,8);
+   // The heel strap follows the Achilles as it narrows upward.
+   leather((u,v)=>V(-44*cos(PI*u),53+23*v+3*sin(u*PI),8-(68-(foot?4+10*v:0))*sin(u*PI)),30,4,2.6,0,8);
    for(const s of [-1,1]){
     leather((u,v)=>V(s*(40+3*sin(PI*u)),22+49*u,-24+21*u+23*v),12,4,2.8,0,8);
     leather((u,v)=>V(s*(43+9*u),62-39*u+21*v,2+95*u),20,5,2,1,8)
@@ -245,7 +250,7 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
   bind(t=>over(t,151,6),1.63,1,1,26);
   bind(t=>V(-42*cos(PI*t),deckY(-40)+52-6*pow(abs(cos(PI*t)),3),11-69*sin(PI*t)),1.9,1,1,36)
  }
- function closedUpper(){
+ function closedUpper(inset){
   // Pattern stations, heel to crown. Front projection and elevation,
   // metatarsal radius, rear projection, heel radius, throat radius,
   // quarter elevation and back elevation (all in mm).
@@ -281,7 +286,9 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
     for(const j of [2,4,5])r[j]+=(width-end[j])*S(u,j===2?.62:.18,1)
    }
   }
-  const rows=[[toe-2,deckY(toe)-1,ball-2,back+2,heel-2,waist-2,thick-1,deckY(back)-1],...stations];
+  // The first row shares the exact outline and spring of the sole rim.
+  // Match both sides of the seam even when the foot flexes or changes LOD.
+  const rows=[[toe-inset,deckY(toe-inset),ball-inset,back+inset,heel-inset,waist-inset,thick,deckY(back+inset)],...stations];
   const cache=new Map();
   function shell(a,t,d=0){
    let r=cache.get(t);if(!r){r=curve(rows,t);cache.set(t,r)}
@@ -289,6 +296,7 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
    const q=cos(a),c=S(q,-.06,.96),b=S(-q,.02,.92);
    const p=outline(a,front,rear,width,h,w,mix(shape,high?.96:.9,S(t,.24,1)));
    p.y=sy+(fy-sy)*c+(by-sy)*b;
+   if(t<.12)p.y=mix(deckY(p.z),p.y,S(t,0,.12));
    const vamp=S(t,.11,.34)*(1-S(t,high?.54:.79,high?.71:.99));
    if(d){
     const flat=vamp*max(0,q);
@@ -341,7 +349,7 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
   }
   const loop=(front,zone,len=23)=>{
    const a=front?0:PI,pt=shell(a,1);
-   tape(t=>V(0,pt.y-8+len*sin(PI*t),pt.z+(front?1:-1)*(.67+5*sin(PI*t)-3.5*cos(PI*t))),7,1.75,zone,8,22,V(0,0,1))
+   tape(t=>V(0,pt.y-8+len*sin(PI*t),pt.z+(front?1:-1)*(-2.8+8*sin(PI*t)-3.35*cos(PI*t))),7,1.75,zone,8,22,V(0,0,1))
   };
   if(rubber){
    if(k==='chelsea'){
@@ -432,10 +440,10 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
  }
  for(side=0;side<2;side++){
   sign=side?-1:1;
-  bottom();if(open)openUpper();else closedUpper()
+  const inset=bottom();if(open)openUpper();else closedUpper(inset)
  }
+ const startFoot=pos.length/3;
  if(foot){
-  const start=pos.length/3;
   for(let i=0;i<foot.pos.length;i+=3){
    let [x,y,z]=foot.pos.slice(i,i+3).map(v=>v*1000);side=+(x<0);sign=side?-1:1;
    x=abs(x)-120;
@@ -447,7 +455,11 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
     x+=Math.sign(offset)*4.85*S(z,129,138)*(1-S(abs(offset),5,18))
    }
    if(k==='braid')z-=14*S(z,103,173);
-   const join=S(y,54,104);x*=1-.44*join;z*=1-.39*join;
+   // The source foot already tapers below the shin. Take in the heel
+   // gradually, retaining its seated volume and the shape of the arch.
+   const join=S(y,54,104),rear=1-S(z,-18,4);
+   x*=1-.44*mix(join,S(y,37,107),rear);
+   z*=1-.39*mix(join,S(y,33,104),rear);
    if(braid||k==='sport'){const heel=1-S(z,-25,4);x*=1-.13*heel;z+=7.1*heel}
    const base=deckY(z);
    const scale=1-.42*S(z,34,110);
@@ -466,11 +478,22 @@ export function draft115(p,female=false,far=false,foot=null,display=false){
    }
    vertex(V(x,y,z),6,0,.94)
   }
-  for(const i of foot.ix)faces.push(start+i)
+  for(const i of foot.ix)faces.push(startFoot+i)
  }
  const g=new T.BufferGeometry();
  for(const [name,data,n] of [['position',pos,3],['zone115',surface,4],['ids',ids,4],['weights',wt,4]])if(data.length)g.setAttribute(name,new T.Float32BufferAttribute(data,n));
  g.setIndex(faces);g.computeVertexNormals();
+ if(foot){
+  // Aim the skin normals along the shin where it meets this last. Keep
+  // the original cut and normals of the leather, thread and outsole.
+  const shade=V(),shin=V(),normal=g.attributes.normal;
+  for(let i=startFoot;i<normal.count;i++){
+   const j=3*i,t=S(pos[j+1],.042,.075);
+   if(!t)continue;
+   shin.set(pos[j]-Math.sign(pos[j])*.117,.001,pos[j+2]*.67).normalize();
+   shade.fromBufferAttribute(normal,i).lerp(shin,t).normalize().toArray(normal.array,j)
+  }
+ }
  return {g,item34:p,points,grade,users:0}
 }
 // One shareable tile atlas. RG encodes micro normals, B occlusion and
@@ -604,7 +627,12 @@ export function pair115(data,row,pose=''){
      }
     #endif
     float occlusion=micro.b/.843;
-    if(zone==6)occlusion*=.84+.16*smoothstep(21.,66.,a.y);
+    if(zone==6){
+     float ankle=smoothstep(37.,72.,a.y);
+     // Blend out the woven texture at the calf and match the skin tint.
+     micro=mix(micro,vec4(.5,.5,.84,.82),ankle);
+     occlusion=mix(occlusion*(.84+.16*smoothstep(21.,66.,a.y)),.86,ankle);
+    }
     diffuseColor.rgb=tint*(info115.z*occlusion);
   `).replace('#include <roughnessmap_fragment>',`
     float roughnessFactor=zone==5||zone==10?.34:micro.a;

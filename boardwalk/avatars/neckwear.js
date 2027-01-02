@@ -192,7 +192,10 @@ function attach(T,man,f,row,src){
  const {ring,jewels,end,drop}=row.pin?{ring:[],jewels:[],end:0,drop:0}:design||strands(raw,sku,src.first),N=ring.length;
  const V=(...args)=>new T.Vector3(...args),q=V(),q0=V(),q1=V();
  const scale=(f?.919:1)*(compass?.683:anchor?.84:cuban?.77:.79);
- const clearance=design?.gap??(pass?.005:compass?.011:cuban?.019:anchor?.012:sku==='N102'?.0105:.0085);
+ // Cable radius, separate from the rigid mounts. Bulky parts get their
+ // own clearance in support(), without lifting the entire strand.
+ const clearance=sku==='N030'?.0065:sku==='N069'?.005:
+  design?.gap??(pass?.005:compass?.009:cuban?.018:anchor?.010:sku==='N102'?.0085:.0065);
  const center=ring.map(({a,b,parts})=>{
   const point=V();
   const ranges=compass?parts:[[a,b]];
@@ -256,7 +259,7 @@ function attach(T,man,f,row,src){
   }
   const hood=shell?.userData.hoodDown;
   const bareNape=!shell&&!f;
-  const shoulder=sku==='N069'?.006:f&&(anchor||sku==='P068')?.004:0;
+  const shoulder=f&&(anchor||sku==='P068')?.004:0;
   const width=(f?.056:.063)+(!shell&&cuban?.006:0);
   const y0=(f?1.225:1.308)+(design?.level??(pass?-.011:drop<end?-.008:cuban?0:.029));
   const throat=f?1.373:1.449;
@@ -285,13 +288,13 @@ function attach(T,man,f,row,src){
    for(let j=1;j<=24;j++){
     const t=j/24,a=t*Math.PI*.5;
     const x=peak.x*Math.sin(a)**.95,y=axis.y+(peak.y-axis.y)*(1-Math.cos(a));
-    const z=sample(x,y,compass?4:3);
+    const z=sample(x,y,compass?3:2);
     points.push(V(x,y,z+clearance+shoulder*smooth((y-throat+.055)/.05)))
    }
    const upper=(f?1.393:1.474)-(hood?0:.012);
    for(let j=1;j<=6;j++){
     const x=peak.x*(1+.129*j/6),y=peak.y+(upper-peak.y)*j/6;
-    const z=sample(x,y,3);
+    const z=sample(x,y,2);
     if(z<.012)break;
     points.push(V(x,y,z+clearance+shoulder*smooth((y-throat+.055)/.05)))
    }
@@ -302,14 +305,16 @@ function attach(T,man,f,row,src){
     const p=points[i];
     for(let j=0;j<points.length;j++){
      const x=points[j].x-p.x,y=points[j].y-p.y;
-     p.z=Math.max(p.z,rawDepth[j]-(x*x+y*y)/.086)
+     p.z=Math.max(p.z,rawDepth[j]-(x*x+y*y)/.050)
     }
    }
    // Cross each shoulder along the measured top of the garment, then
    // rest on the nape. The hood ridge can sit above the bare trapezius.
-   const turn=points.at(-1),w=peak.x,back=f?-.099:bareNape?(sku==='P068'?-.158:-.151):-.123,start=points.length;
-   const seat=Math.max(turn.y,(f?1.396:1.462)+clearance);
-   const ridge=(x,z)=>Math.max(seat,crest(x,z,3)+clearance)+shoulder*smooth((z+.04)/.065);
+   const turn=points.at(-1),w=peak.x,back=f?-.099:shell&&!hood?-.109:bareNape?(sku==='P068'?-.158:-.151):-.123,start=points.length;
+   // A low collar curves down the back. A fixed plane through the
+   // throat left the nape suspended well above the garment.
+   const seat=turn.y-.032;
+   const ridge=(x,z)=>Math.max(seat,crest(x,z,1)+clearance)+shoulder*smooth((z+.04)/.065);
    // On the original open collar the uncompressed nape meets the back
    // of the skull when the swimmer looks up. Route around the joint.
    const arc=bareNape?(sku==='P068'?Math.max(1.56,.109/Math.abs(w)):cuban?1.56:1.47):1.255;
@@ -326,19 +331,19 @@ function attach(T,man,f,row,src){
     const p=points[i];
     for(let j=start;j<points.length;j++){
      const x=points[j].x-p.x,z=points[j].z-p.z;
-     p.y=Math.max(p.y,support[j]-(x*x+z*z)/.083)
+     p.y=Math.max(p.y,support[j]-(x*x+z*z)/.058)
     }
    }
    for(let j=0;j<3;j++){
     const prior=points.map(p=>p.clone());
     for(let i=1;i<points.length-1;i++)points[i].multiplyScalar(.5).addScaledVector(prior[i-1],.25).addScaledVector(prior[i+1],.25)
    }
-   if(design&&shell){
+   if(shell){
     // Bridge the small central notch of a turned collar. Smooth the
     // last rows together so the two cable halves meet horizontally.
     let seat=0;
-    for(let k=points.length-6;k<points.length;k++)seat=Math.max(seat,points[k].y);
-    for(let k=points.length-6;k<points.length;k++)points[k].y=Math.max(points[k].y,seat-.001)
+    for(let k=points.length-5;k<points.length;k++)seat=Math.max(seat,points[k].y);
+    for(let k=points.length-5;k<points.length;k++)points[k].y=Math.max(points[k].y,seat-.002)
    }
    sides.push(new T.CatmullRomCurve3(points))
   }
@@ -378,8 +383,8 @@ function attach(T,man,f,row,src){
    for(let j=a;j<b;j++){
     q.fromBufferAttribute(raw,j).sub(from).multiplyScalar(size).applyQuaternion(rot).add(point);
     const x=q.x,y=q.y,z=q.z;
-    const lift=z<.068&&y>throat-.024?crest(x,z,1)-y+(cuban?.008:.005):Infinity;
-    const face=z>.019?sample(x,y,1)-z+.0048:Infinity;
+    const lift=z<.068&&y>throat-.024?crest(x,z,1)-y+(cuban?.005:.0025):Infinity;
+    const face=z>.019?sample(x,y,1)-z+.0025:Infinity;
     if(Math.min(lift,face)<=0||!isFinite(Math.min(lift,face)))continue;
     if(lift<face)h.y=Math.max(h.y,Math.min(.018,lift));
     else h.z=Math.max(h.z,Math.min(.018,face))

@@ -151,7 +151,7 @@ export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause
  else if(!owned)sleevePrint(T,g,mat,span);
  turnFacing(g,female,crop,collar,span,separate,row.shape36==='rib',sk.bones.findIndex(b=>b.name==='Hips'));
  if(owned)sample.finish();
- hem(T,g,female,!collar,female&&!separate,collar,false,span);
+ hem(T,g,female,!collar,female&&!separate,collar,false,span,undefined,{sk,short,thick:long?.35:0,band:!collar&&short==='tee',tail:collar});
  if(far)farShell(g,long?'flannel':cut,collar);
  shirt.updateMorphTargets();
  const lining=underlay(T,source,female,arms,separate,!collar,sk,far,collar,exposed);
