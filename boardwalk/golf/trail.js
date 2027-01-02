@@ -1,17 +1,18 @@
-import {packed} from './paths146.js'
+import {inPool} from './coves149.js'
+import {packed} from './paths149.js'
 import {greens,center} from './holes.js'
 import {alleys,creek,bank,span} from './promenade145.js'
 import {clear143,surface143} from './terrain143.js'
 export const tee=h=>{const [x,,z]=h.pos(...h.start);return [x,z]}
 export function open(x,z){
- if(x< -44.92||x>38.5||Math.abs(z)>27.65)return false
+ if(inPool(x,z)||x< -44.92||x>38.5||Math.abs(z)>27.65)return false
  if(Math.abs(z+17)<3.06&&x> -43&&x< -38.6)return false
  if(Math.abs(x)<4.55&&Math.abs(z-5.8)>1.5)return false
  if(Math.abs(z-creek(x))<bank(x)+.38&&!span(x))return false
  let X=center[0]+z,Z=center[1]-x,y=surface143(X,Z,.05)?.[0]||.05
  if(Math.abs(x)>=4.55&&y>(x>0?3.5:.26)||!clear143(X,Z,y,1.86))return false
  for(let h of greens){
-  if(Math.abs(z-h.Z)>6||Math.abs(x-h.X)>7.7)continue
+  if(Math.abs(z-h.Z)>8.8||Math.abs(x-h.X)>8.8)continue
   let [a,b]=h.inv(x,z);if(h.enclose(a,b)||Math.hypot(a-h.sign[0],b-h.sign[1])<.91)return false
  }
  return true

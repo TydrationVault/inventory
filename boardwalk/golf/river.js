@@ -1,10 +1,11 @@
+import {pools,faces149} from './paving149.js'
 import {rockLevel} from './terraces146.js'
 import {grade} from './promenade145.js'
 import {alleys,creek as route,bank as depth} from './promenade145.js'
 import {T,group,surface,contour,beam,sweep,cos,sin,PI,tau,rng,brass,walnut,cedar,bulb} from './craft.js'
 import {shrub} from './garden.js'
 const bed=(x,t)=>route(x)+depth(x)*t
-const stones=['#71665c','#8d7768','#866f5f','#b09981','#756759','#a18e79']
+const stones=['#4c4847','#716959','#635f58','#8b8477','#58504f','#756c62']
 export function boulder(p,x,y,z,R,k,h=1){
  const band=[[-.26,.68],[-.06,1],[.28,.97],[.52,.81],[.73,.61],[.81,.25],[.82,0]]
  const r=rng(1790+k*37),side=.59+r()*.35,turn=r()*tau,lean=r()*.4-.2
@@ -24,12 +25,14 @@ export function river(p,wood,flush=()=>p){
    if(spans.some(k=>Math.abs(k-x)<1.09))continue
    const z=bed(x,s),y=rockLevel(x,z)
    const R=(Math.abs(x)<3||x>40)?.43:.21
+   if(R<.4&&Math.abs(x)>6&&Math.abs(x)<36&&sin(.49*x+s*3.7)>.53&&cos(x*2.7)<.74)continue
    boulder(p,x,y+.062,z,R+.18*rand(),j+s*2,.69+rand()*.53)
    if(j%3===0)boulder(p,x+.097,y+.067,z-s*.158,.124+rand()*.085,j*3,.8)
    if(j%7===1)shrub(p,x,y+.059,z+s*.19,.66+rand()*.34,j%3===0)
    if(R>.4)for(let k=1;k<=2;k++){
     let t=z+s*(.52*k+rand()*.34)
     const r=.49+.39*rand(),top=rockLevel(x,t)
+    if(Math.abs(t-5.8)<2.34+1.19*r)continue
     const h=Math.max(1.05,(top-rockLevel(x-.56,t))*.87/r)
     boulder(p,x,top-(h-1.05)*r*.66,t,r,j+2*k,h)
 
@@ -38,6 +41,15 @@ export function river(p,wood,flush=()=>p){
   p=flush()
   for(let i=0;i<10;i++)boulder(p,-40.48,.04,route(-40.48)+s*i*.13,.37+rand()*.22,i*3)
  }
+ for(const ring of pools){
+  for(let j=2;j<ring.length-2;j+=5){
+   const [x,z]=ring[j],y=grade(x)
+   if(sin(j*7.3)<.18)continue
+   const w=.13+.21*rand()
+   boulder(p,x,y+.022,z,w,j,.84)
+  }
+ }
+ for(let [x,z,r] of [[-28.54,13.35,.57],[-29.11,13.93,.35],[-31.04,8.44,.29],[24.64,16.61,.52],[25.12,16.98,.24]])boulder(p,x,grade(x)+.032,z,r,Math.round(z*3.2),1.02)
  for(let x of spans){
   const g=group(p,x,grade(x),route(x)),Y=z=>.07+.113*cos(z*PI/2.68)**2
   for(let k=0;k<18;k++){
@@ -76,16 +88,56 @@ export function animateCreek(parent,fx){
   vec3 col=mix(vec3(.008,.114,.133),vec3(.068,.477,.411),smoothstep(.05,1.,edge+.074*r));
   col+=.026*(a*b+r)+vec3(.38,.7,.85)*f+vec3(.28,.54,.61)*smoothstep(.79,1.,r+b*.11);
   col+=.51*smoothstep(.91,1.1,edge+.1*r+.04*a);
+  float deep=smoothstep(.03,.94,edge);
+  vec3 lagoon=mix(vec3(.024,.216,.271),vec3(.22,.663,.518),deep);
+  float shoal=.72*(1.-smoothstep(37.,41.,abs(q.x)))*smoothstep(1.,4.,abs(q.x));
+  vec3 sun=mix(lagoon+vec3(.061,.14,.191)*f+.032*(a+b+r),vec3(.72,.94,.86),smoothstep(.9,1.02,edge+.044*r)*.74);
+  col=mix(col,sun,shoal);
   float jet=.48*sin(48.*q.y+1.48*sin(6.4*q.x+7.*t)+a*.26)+.52*sin(19.*q.y+2.5*a+t*3.);
   float drift=sin(37.*q.x+sin(q.y*23.)*1.5+t*11.+b*1.3);
   float froth=smoothstep(-.5,.82,r+.69*jet+.24*b);
-  col=mix(col,vec3(.66,.91,.94),min(.94,fall*(.32+.25*jet+.21*drift+.12*froth)+splash*froth));
+  col=mix(col,vec3(.66,.91,.94),min(.98,fall*(.53+.30*jet+.2*drift+.26*froth)+splash*froth));
   gl_FragColor=vec4(col,1.);
   #include <colorspace_fragment>
  }`})
  const creek=surface(parent,m,880,14,(u,v)=>{
   const x=u*85.54-40.54,z=bed(x,v*2-1)
-  return [x,rockLevel(x,route(x))+.069+.038*Math.exp(-((x-42.76)**2)/.23)-.069*Math.max(0,(x-44.42)/.58),z,x,v*2-1]})
+  // Carry the falling sheet forward of the cliff all the way through its splash pool.
+  // The narrower crest feeds a widening, ribbed curtain as the water drops.
+  const drop=(c,w)=>Math.exp(-(((x-c)/w)**4))
+  const face=drop(42.8,.96)+drop(-.13,1.05)
+  const bow=(.31+.035*cos(v*22)+.016*sin(v*51))*face
+  const y=rockLevel(x,route(x))+.069+.083*face-.069*Math.max(0,(x-44.42)/.58)
+  return [x-bow,y,z+face*(v-.5)*.28,x,v*2-1]})
+ // Still pools use the same moving caustics as the main current, with foam at the actual outline.
+ for(const ring of pools){
+  const pts=ring.slice(0,-1).map(([x,z])=>({x,y:z}))
+  const triangles=faces149[pools.indexOf(ring)]
+  const pos=[],coords=[],idx=[]
+  for(const face of triangles){
+   const n=10
+   for(let a=0;a<=n;a++)for(let b=0;b<=n-a;b++){
+    const A=pts[face[0]],B=pts[face[1]],C=pts[face[2]]
+    const x=A.x+(B.x-A.x)*a/n+(C.x-A.x)*b/n,z=A.y+(B.y-A.y)*a/n+(C.y-A.y)*b/n
+    const i=pos.length/3,down=i+n-a+1
+    pos.push(x,grade(x)+.064,z)
+    let d=2
+    for(let j=1;j<ring.length;j++){
+     const [u,v]=ring[j-1],[aa,bb]=ring[j],dx=aa-u,dz=bb-v
+     const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz||1)))
+     d=Math.min(d,Math.hypot(x-u-t*dx,z-v-t*dz))
+    }
+    coords.push(x+.3*z,Math.max(.02,1-d*.7))
+    if(b<n-a)idx.push(i,i+1,down)
+    if(b<n-a-1)idx.push(down,i+1,down+1)
+   }
+  }
+  const geom=new T.BufferGeometry()
+  geom.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  geom.setAttribute('uv',new T.Float32BufferAttribute(coords,2))
+  geom.setIndex(idx)
+  const pool=new T.Mesh(geom,m);pool.name='Tidal stream';pool.userData.skip=true;parent.add(pool)
+ }
  creek.name='Tidal stream';creek.userData.skip=true
  creek.onBeforeRender=()=>{m.uniforms.clock.value=(performance.now()*.001)%4096}
 }
@@ -112,16 +164,16 @@ export function weatherStone(grounds,grain){
    shader.fragmentShader='uniform sampler2D bankGrain; varying vec3 courseBank;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     vec3 baseRock=diffuseColor.rgb;
     float stoneHue=baseRock.r/max(.01,baseRock.g);
-    float stoneMask=step(1.075,stoneHue)*step(stoneHue,1.78)*step(baseRock.b,baseRock.g)*step(baseRock.r,.425);
+    float stoneMask=step(1.038,stoneHue)*step(stoneHue,1.78)*step(baseRock.b,baseRock.g)*step(baseRock.r,.425);
     vec3 p146=courseBank;
     vec2 chip146=p146.xz+vec2(-.61,.745)*p146.y;
     float coarse146=texture2D(bankGrain,chip146*.612).g;
     float fine146=texture2D(bankGrain,chip146*2.19+coarse146*.17).g;
     float stratum146=p146.y+.127*p146.x-.109*p146.z;
     float band146=3.43*stratum146+1.3*sin(1.44*stratum146+.49*p146.z)+.48*cos(p146.x*3.1+p146.y*3.);
-    band146+=4.7*coarse146+1.76*fine146;
+    band146+=8.8*coarse146+3.94*fine146;
     float vein146=(1.-smoothstep(.035,.137+fwidth(band146),abs(fract(band146)-.5)))*(1.-smoothstep(.2,1.,fwidth(band146)));
-    float mottled146=clamp(.33+2.21*coarse146+1.93*fine146-.20*vein146,.40,1.24);
+    float mottled146=clamp(.33+2.21*coarse146+2.82*fine146-.13*vein146,.40,1.24);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.94,.98,1.)*mottled146,stoneMask);
    `)
   }

@@ -1,5 +1,6 @@
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {openSeaLimit} from './ocean-layout.js';
+import {summitRear} from './summit146.js';
 import {flyGround} from './fly-ground.js';
 import {sandRise} from './coast-tide.js';
 import {treasureSand} from './land.js?v=2612271115';
@@ -277,7 +278,9 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   const pan=clip((f.pitch-1.08)/.38,0,1)*height;
   const fore=z*(k+(1-k)*pan);
   f.at.x=clip(f.at.x+speed*(x*c-fore*s),-260,184);
-  f.at.z=clip(f.at.z+speed*(x*s+fore*c),-80,openSeaLimit+20);
+  // Allow an aerial pass over the source pool behind the upper nine.
+  // The camera margin never changes where a player can land.
+  f.at.z=clip(f.at.z+speed*(x*s+fore*c),summitRear-20,openSeaLimit+20);
   f.at.y=clip(f.at.y+speed*(vert*(jog?1:1.65)+z*Math.sin(f.pitch)*(1-pan)),.33,420)
  }
  function key(e){

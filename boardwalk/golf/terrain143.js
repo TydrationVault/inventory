@@ -1,3 +1,4 @@
+import {inPool} from './coves149.js'
 // Player support, solids, overheads and foliage use separate channels. The
 // 5 cm grid is baked in millimetres from the same triangles as the scenery.
 import {center,greens} from './greens.js'
@@ -22,7 +23,7 @@ function deckTop(t){
 }
 export async function loadSurvey(signal){
  if(field)return
- const resp=await fetch(new URL('./feet146.bin',import.meta.url),{signal})
+ const resp=await fetch(new URL('./feet149.bin',import.meta.url),{signal})
  if(!resp.ok)throw Error('Course survey unavailable')
  let buf=await resp.arrayBuffer()
  if(new Uint8Array(buf)[0]===31)buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -61,6 +62,7 @@ export function surface143(x,z,feet){
 export function clear143(x,z,feet,height){
  const i=index(x,z)
  if(i<0)return true
+ if(inPool(-72.5-z,x-82))return false
  const f=field[i+3*N],bottom=(Number.isFinite(feet)?Math.max(feet*1000,f):f)+36
  const top=bottom-36+height*1000
  for(const off of offsets){

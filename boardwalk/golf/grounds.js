@@ -19,7 +19,7 @@ export async function readGarden(signal){
     }
    }
   }
-  const parts=await Promise.all([chunk('./park146-a.bin',6553464),chunk('./park146-b.bin',6553465),chunk('./park146-c.bin',6553465)])
+  const parts=await Promise.all([chunk('./park149-a.bin',6375740),chunk('./park149-b.bin',6375741),chunk('./park149-c.bin',6375741)])
   const raw=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
   const header=new DataView(raw).getUint32(0,true),len=header&0x7fffffff
   // Exact integer deltas on separate byte planes. Convert once, in place,

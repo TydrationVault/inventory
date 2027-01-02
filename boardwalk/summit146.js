@@ -27,8 +27,8 @@ export function ridge146(x,z){
 // s increases upstream. The spring widens into a small pool above the
 // falls. The lip meets the downstream sheet at exactly 7.74 m.
 export const springX=s=>82+mix(s/3.5)*(.63*Math.sin(s*.48)+.085*s-.36*Math.sin(.84*s));
-export const springWidth=s=>.81+mix(s/2.3)*(.112*Math.sin(s*1.87)-.22*Math.sin(.47*s)+.67*mix((s-11)/4));
-export const springY=s=>7.74+.073*s+1.15*mix((s-1.5)/3.8)+1.78*mix((s-6.1)/4.5)+1.17*mix((s-10.6)/2.3);
+export const springWidth=s=>.81+mix(s/2.3)*(.55+.085*Math.sin(s*1.87)-.12*Math.sin(.47*s)+.47*mix((s-11)/4));
+export const springY=s=>7.74+.069*s+.74*mix((s-1.5)/3.8)+5.86*mix((s-6.9)/1.21)+.60*mix((s-10.6)/2.3);
 // Sample the perimeter in the same coordinates and intervals as the soil
 // mesh. Interpolating these vertices prevents sub-triangle daylight gaps.
 function borderSide(x,z){

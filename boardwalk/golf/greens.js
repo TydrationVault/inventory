@@ -85,6 +85,6 @@ export function lane(id,name,par,X,Z,angle,run,points,opt={}){
 }
 
 // A broad tilted headland with an offset cup. There is no centre channel.
-export const opening=lane(1,'First Tide',2,-29.14,-22.48,5,9.95,[[.49,1.15],[.38,1.16],[-.04,1.32],[-.47,1.22],[-.6,1.19],[-.55,1.25],[-.36,1.21]],{
+export const opening=lane(1,'First Tide',2,-30.1,-21.8,-25,9.95,[[.49,1.15],[.38,1.16],[-.04,1.32],[-.47,1.22],[-.6,1.19],[-.55,1.25],[-.36,1.21]],{
  floor:(x,z)=>x<=1.4||x>=7.23?0:Math.sin(Math.PI*(x-1.4)/5.83)**2*(.169-.046*z)
 });

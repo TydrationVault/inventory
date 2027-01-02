@@ -242,7 +242,10 @@ function headwaters(scene){
    float edge=smoothstep(.54,.97,abs(q.x)+.17*(chop-.5));
    float froth=smoothstep(.49,.815,swell*.39+chop*.41+fine*.20+.16*grade+.078*edge);
    vec3 water=mix(vec3(.005,.097,.127),vec3(.029,.421,.373),edge+.114*swell+.33*grade);
-   diffuseColor.rgb=mix(water+vec3(.058,.137,.172)*(fine+chop)*.65,vec3(.68,.91,.909),froth*froth);
+   float lace=eddy(vec2(q.x*22.+swell,q.y*4.+t*3.6));
+   float crest149=smoothstep(6.28,6.98,q.y)*(1.-smoothstep(8.03,8.49,q.y));
+   float foam149=.83*crest149+.8*(1.-smoothstep(.07,.89,abs(q.y-6.62)));
+   diffuseColor.rgb=mix(water+vec3(.058,.137,.172)*(fine+chop)*.65,vec3(.68,.91,.909),max(froth*froth,clamp(foam149*(.27+.93*lace+.3*fine),0.,1.)));
   `).replace('#include <opaque_fragment>',`
    // The downstream sheet reflects the sky at low viewing angles.
    // Fade to the same Fresnel colour and froth across the final metre.

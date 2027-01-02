@@ -1,4 +1,4 @@
-import {alleys as golfAlleys,rows as golfRows,walkAxis,aisleAxis} from './golf/promenade145.js';
+import {lamps149} from './golf/promenade145.js';
 import {center as golfCenter,desk as golfDesk} from './golf/holes.js';
 import {park141} from './volley-park141.js';
 import {fishingT} from './fishing-pier25.js';
@@ -262,16 +262,7 @@ function harborLights(scene,night,legacy,signal,torches){
  // Project both sides of the new course into the shared half-metre
  // night texture once. Each bridge takes the same light as its approach.
  const golfPool=(u,v)=>pool(golfCenter[0]+v,golfCenter[1]-u,4.35,.58);
- for(const u of golfAlleys)for(let j=0;j<=18;j++){
-  const v=golfRows[0]+j*(golfRows.at(-1)-golfRows[0])/18;
-  golfPool(aisleAxis(u,v),v)
- }
- for(const v of golfRows)for(const side of [-1,1]){
-  for(let j=1;j<=9;j++){
-   const u=side*(5.9+j*3.1);
-   golfPool(u,walkAxis(u,v))
-  }
- }
+ for(const [u,v] of lamps149)golfPool(u,v);
  for(const u of [-4,-1.25,1.25,4])golfPool(u,5.8);
  pool(golfDesk[0],golfDesk[2],5.6,.94);
  for(const v of [-21,-13])golfPool(-41,v);
