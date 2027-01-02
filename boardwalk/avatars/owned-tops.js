@@ -4,6 +4,7 @@
 import {catalogCut35} from '../shared-tailor35.js';
 import {ownedTopPrint} from '../wardrobe.js';
 import {pullover,racingPanels} from './jacket.js';
+import {attach158} from './fitted158.js';
 
 const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 function denim(atlas,cut,female){
@@ -42,6 +43,12 @@ function sleeves(T,g,mat,item,female){
  }
  g.setAttribute('seamArc',new T.BufferAttribute(arc,2,true));
  const backs={
+  // Patches, buttons and lapels belong to the front of these designs only.
+  N038:'if(sheet.y>20.&&sheet.y<118.)sheet.x=sheet.x>128.?104.:min(sheet.x,112.);',
+  N041:'if(sheet.y<98.)sheet.x=70.;',
+  N043:'if(sheet.y<86.){sheet.y+=82.;}if(abs(sheet.x-128.)<8.)sheet.x+=18.;',
+  N045:'if(sheet.y>24.&&sheet.y<128.)sheet.x=sheet.x>128.?104.:min(sheet.x,112.);',
+  P091:'if(sheet.y>46.&&sheet.y<122.&&abs(sheet.x-128.)<36.)sheet.x=82.;',
   N039:'if(sheet.y>28.&&sheet.y<204.)sheet.x=sheet.y>120.&&sheet.y<166.?74.:104.;',
   N040:'if(sheet.y>29.&&sheet.y<99.)sheet=vec2(96.,74.);',
   N078:'if(abs(sheet.x-128.)<7.)sheet.x=118.;',
@@ -81,7 +88,7 @@ function sleeves(T,g,mat,item,female){
    ${sku==='N040'?'if(onArm>.0001)sheet.y=max(60.,sheet.y);else if(sheet.y<44.&&abs(sheet.x-128.)>27.)sheet=vec2(96.,74.);':''}
    coord=sheet/256.;
    vec2 dx734=dFdx(coord),dy734=dFdy(coord);
-   ${sku==='N076'||sku==='P054'||sku==='N040'?`
+   ${['N076','P054','N040','N038','N041','N043','N045','P091'].includes(sku)?`
    // Keep a jump between non-adjacent parts of the same print from
    // mixing unrelated ink into the shoulder, back badge or belt.
    if(${sku==='N076'?'':'onArm<.0001&&'}max(length(dx734),length(dy734))>.046)dx734=dy734=vec2(0.);
@@ -183,7 +190,8 @@ function pin(g,start,item,sample){
 }
 export function print(T,item,far,female){
  const cut=catalogCut35('top',item.cut);
- const atlas=ownedTopPrint(cut,item.name,!far);
+ let atlas=ownedTopPrint(cut,item.name,!far);
+ if(item.fit158)atlas=attach158({...atlas,names:cut.names},cut.pos.length/3,item.sku,female);
  const source=item.cut==='denim'?denim(atlas,cut,female):{...atlas,uv:atlas.uv.slice()};
  const sample=pullover(T,source,item,far,female,false);
  if(source.face)sample.geometry.setAttribute('patchFace',new T.BufferAttribute(source.face,2));

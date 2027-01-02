@@ -124,7 +124,7 @@ export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause
  const saved=item?.ownedTop,row=saved?item:entry[item?.sku];
  if(!saved&&(!row?.cloth36||!['mtees','mshirts','wtees'].includes(row.department33)))return null;
  const {sku,cut}=row,meta={...row,color:item.color||row.color};
- const collar=cut==='polo'||cut==='flannel'||cut==='denim',long=cut==='flannel'||cut==='denim'||cut==='blouse',tank=cut==='tank';
+ const collar=cut==='polo'||cut==='flannel'||cut==='denim',long=cut==='flannel'||cut==='denim'||cut==='blouse'||cut==='sweater',tank=cut==='tank';
  const span=long?32*32:tank?7*38:17*32;
  const crop=row.shape36==='croplaid'||row.shape36==='boxy';
  const short=long?null:tank?'tank':'tee',exposed=crop?'croptop':cut==='blouse'?'blouse':short;
@@ -151,7 +151,7 @@ export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause
  else if(!owned)sleevePrint(T,g,mat,span);
  turnFacing(g,female,crop,collar,span,separate,row.shape36==='rib',sk.bones.findIndex(b=>b.name==='Hips'));
  if(owned)sample.finish();
- hem(T,g,female,!collar,female&&!separate,collar,false,span,undefined,{sk,short,thick:long?.35:0,band:!collar&&short==='tee',tail:collar});
+ hem(T,g,female,!collar,female&&!separate,collar,false,span,undefined,{sk,short,thick:long?.35:0,band:!collar&&(short==='tee'||cut==='sweater'),tail:collar});
  if(far)farShell(g,long?'flannel':cut,collar);
  shirt.updateMorphTargets();
  const lining=underlay(T,source,female,arms,separate,!collar,sk,far,collar,exposed);
