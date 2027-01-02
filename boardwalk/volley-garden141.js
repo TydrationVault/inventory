@@ -1,24 +1,11 @@
-// Pier Pressure memorial. The stone setts, curved beds and stair spurs all
+// Pier Pressure memorial. The stone setts, curved beds and benches all
 // follow the same offsets as the walking surface in beach-park141.
-import {plazaZ as z,courtyard,spurs} from './beach-park141.js';
+import {plazaZ as z,plazaRadius,bedPoint,courtyard} from './beach-park141.js';
 import {timber,plank,lathe,brass,teak,edge,heart} from './tiki-joinery140.js';
 import {heliconia} from './tiki-beach140.js';
 const {PI,cos,sin,round,max,min,hypot}=Math,T=PI*2,sides=[-1,1];
 const slate='stone:#777675',shadow='stone:#aa9484',bluestone='stone:#687880',tile=['stone:#ded1c1','stone:#e4d1b7','stone:#cdbca7','stone:#ddc8b6','stone:#e1c8af'];
 const bronze='metal:#5b4434',dark='metal:#384449',gold='metal:#caa16b',glow='glow:#ffdc91';
-const boards=['wood:#a36949','wood:#bf885e','wood:#ad764e','wood:#af7450'];
-export function gardenLamp(b){
- // Die-cast flared foot, spun shaft, faceted glass and vented crown.
- lathe(b,0,0,10,[[-.02,.115],[.045,.115,dark],[.073,.096,bronze],[.087,.085,gold],[.29,.073,dark],
-  [.32,.081,bronze],[.344,.058,bronze],[.402,.046,gold],[1.73,.034,dark],[1.75,.047,gold],
-  [1.813,.046,dark],[1.884,.12,bronze],[1.901,.121,gold],[2.164,.159,glow],[2.179,.175,bronze],
-  [2.205,.178,dark],[2.211,.196,gold],[2.228,.19,bronze],[2.308,.069,dark],[2.327,.051,gold],
-  [2.34,.03,dark],[2.36,.032,gold],[2.386,.024,gold],[2.406,0,gold]]);
- for(let i=0;i<5;i++){
-  const a=i*T/5,p=(r,y,w)=>[r*sin(a)+w*cos(a),y,r*cos(a)-w*sin(a)];
-  b.quad(p(.124,1.9,-.011),p(.124,1.9,.011),p(.161,2.163,.011),p(.161,2.163,-.011),bronze)
- }
-}
 function bench(b){
  const slat=['wood:#995535','wood:#b46438','wood:#a75d37'];
  // Laminated mahogany following a continuous curved seat pan.
@@ -78,21 +65,21 @@ function understory(b){
  }
 }
 function paving(b){
- const at=(a,r,h)=>[8.67*r*cos(a),h,z+5.59*r*sin(a)];
- const loops=14;
+ const at=(a,r,h)=>[plazaRadius*r*cos(a),h,z+plazaRadius*r*sin(a)];
+ const loops=15;
  for(let row=0;row<loops;row++){
-  const r=row/loops,R=(row+1)/loops,n=max(9,round(88*R)),edge=row===loops-1||row===4||row===11;
+  const r=row/loops,R=(row+1)/loops,n=max(9,round(112*R)),edge=row===loops-1||row===4||row===11;
   for(let j=0;j<n;j++){
    const a=T*(j+row*.5)/n,d=T/n,mid=a+d/2;
-   const dot=(t,p)=>at(a+t*d,p,.027);
+   const dot=(t,p)=>at(a+t*d,p,.032);
    const mat=edge?(row===4?'stone:#b09171':row===11?bluestone:slate):tile[(j*7+row*3+Math.floor(j/3))%5];
    b.quad(at(a,r,.018),at(a+d,r,.018),at(a+d,R,.018),at(a,R,.018),shadow);
    if(row===0)b.tri(dot(.5,0),dot(.99,R-.0013),dot(.01,R-.0013),mat);
    else b.quad(dot(.009,r+.001),dot(.991,r+.001),dot(.991,R-.001),dot(.009,R-.001),mat);
    if(row===loops-1){
-    b.quad(at(a,1,.027),at(a+d,1,.027),at(a+d,1,-.042),at(a,1,-.042),slate);
+    b.quad(at(a,1,.032),at(a+d,1,.032),at(a+d,1,-.042),at(a,1,-.042),slate);
     if(j%4===0){
-     const p=(q,r)=>at(mid+q,r,.032);
+     const p=(q,r)=>at(mid+q,r,.036);
      b.quad(p(-.014,.963),p(0,.943),p(.014,.963),p(0,.986),gold)
     }
    }
@@ -100,7 +87,7 @@ function paving(b){
  }
  // Two concentric bands under the plinth and a compass star in the apron.
  for(let i=0;i<48;i++){
-  const p=(t,r)=>[r*cos((i+t)*T/48),.032,z+.839*r*sin((i+t)*T/48)];
+  const p=(t,r)=>[r*cos((i+t)*T/48),.036,z+r*sin((i+t)*T/48)];
   b.quad(p(.01,1.917),p(.99,1.917),p(.99,2.168),p(.01,2.168),i%2?bluestone:slate);
   b.quad(p(0,2.175),p(1,2.175),p(1,2.225),p(0,2.225),gold);
   if(i%3===0){
@@ -110,28 +97,28 @@ function paving(b){
   }
  }
  for(const s of sides){
-  // Segment the curved planter cap. Die back at the ends to leave the
-  // paths open and allow views of the sculpture from both landings.
-  const pos=(t,u,h)=>[s*(7.04*cos(t)+u*(.4+.684*cos(t*1.45))),h,z+4.55*sin(t)];
-  const leaf=(u,v,a,k)=>b.repeat('Courtyard • red ginger',u,.321,v,a,heliconia,k);
-  for(let i=0;i<19;i++){
-   const a=(i/19-.5)*1.403,d=1.403/19;
-   const p=(u,h,t)=>pos(a+d*t,u,h);
-   b.quad(p(-1,.307,0),p(1,.307,0),p(1,.307,1),p(-1,.307,1),'stone:#755037');
-   for(const k of sides){
-    b.quad(p(k,.023,0),p(k,.023,1),p(k,.352,1),p(k,.352,0),i%2?slate:bluestone);
-    b.quad(p(k*1.045,.35,0),p(k*1.045,.35,1),p(k*1.036,.403,1),p(k*1.036,.403,0),tile[2]);
-    b.quad(p(k*1.036,.403,.009),p(k*1.036,.403,.991),p(k*.849,.403,.991),p(k*.849,.403,.009),tile[i%5])
-   }
-   if(!i||i===18){
-    const t=i===0?0:1;
-    b.quad(p(-1,0,t),p(1,0,t),p(1,.4,t),p(-1,.4,t),bluestone)
-   }
-   const [x,,v]=p(.32*sin(i),0,.46);
-   if(i%2===0)leaf(x,v,i*s*1.36,1.23+.24*cos(i*7));
-   if(i%2===0)for(const k of sides){
-    const [u,,w]=p(k*.53,0,.55+.21*k);
-    b.repeat('Courtyard • sea grape and hibiscus',u,.309,w,s*2.3999*(i+k),understory,.88+.18*sin(k*1.76+i))
+  // Stone joints follow the diagonal planting pockets around the compass.
+  for(const quadrant of sides){
+   const pos=(t,u,h)=>{
+    const [x,v]=bedPoint(s,quadrant,t,u);
+    return [x,h,v]
+   };
+   for(let i=0;i<11;i++){
+    const p=(u,h,t)=>pos((i+t)/11,u,h);
+    b.quad(p(-1,.307,0),p(1,.307,0),p(1,.307,1),p(-1,.307,1),'stone:#755037');
+    for(const k of sides){
+     b.quad(p(k,-.012,0),p(k,-.012,1),p(k,.352,1),p(k,.352,0),i%2?slate:bluestone);
+     b.quad(p(k*1.045,.35,0),p(k*1.045,.35,1),p(k*1.036,.403,1),p(k*1.036,.403,0),tile[2]);
+     b.quad(p(k*1.036,.403,.009),p(k*1.036,.403,.991),p(k*.75,.403,.991),p(k*.75,.403,.009),tile[i%5])
+    }
+    if(!i||i===10){
+     const t=i===0?0:1;
+     b.quad(p(-1,0,t),p(1,0,t),p(1,.4,t),p(-1,.4,t),bluestone)
+    }
+    const [x,,v]=p(.31*sin(i),0,.46);
+    if(i%2===0)b.repeat('Courtyard • red ginger',x,.312,v,i*s*1.36,heliconia,.93+.24*cos(i*7));
+    const [u,,w]=p(-.47*cos(i*2),0,.65);
+    b.repeat('Courtyard • sea grape and hibiscus',u,.309,w,s*2.3999*i,understory,.78+.18*sin(i))
    }
   }
   for(let i=0;i<5;i++){
@@ -142,7 +129,7 @@ function paving(b){
    b.repeat('Courtyard • sea grape and hibiscus',s*(1.937+.084*cos(k)),.026,z-.73+.484*k,s*2.4*k,understory,.634)
   }
   // Brass-capped pennants, stitched borders follow the sail's folds.
-  const x=4.83*s,w=z-4.08;
+  const x=2.91*s,w=z-4.67;
   lathe(b,x,w,9,[[.024,.114],[.134,.114,bluestone],[.18,.087,gold],[.23,.057,bronze],[4.797,.034,dark],
    [4.854,.044,gold],[4.889,.074,gold],[4.938,.071,gold],[4.983,.043,gold],[4.992,0,gold]]);
   for(let j=0;j<10;j++){
@@ -155,28 +142,7 @@ function paving(b){
   }
  }
 }
-function spurs141(b){
- const approach=Array.from({length:15},(_,i)=>[0,-15.08+i*.292,0]);
- for(const path of [...spurs,approach]){
-  const r=path===approach?1.37:1.078;
-  for(let i=1;i<path.length;i++){
-   const [X,Z,c]=path[i-1],[U,V,d]=path[i];
-   const p=(k,x,h)=>{
-    const a=c+(d-c)*k;
-    return [X+(U-X)*k+x*cos(a),h,Z+(V-Z)*k-x*sin(a)]
-   };
-   b.quad(p(0,-r,.008),p(0,r,.008),p(1,r,.008),p(1,-r,.008),heart);
-   // Slip the wood under the stone paving, flush with the original promenade tread.
-   const h=.016;
-   b.quad(p(.014,-r,h),p(.014,r,h),p(.985,r,h),p(.985,-r,h),boards[(i+Math.floor(i/4))%4]);
-   for(const k of sides){
-    b.quad(p(0,k*r,h),p(1,k*r,h),p(1,k*r,-.054),p(0,k*r,-.054),teak);
-    b.quad(p(0,k*r,h+.001),p(1,k*r,h+.001),p(1,k*(r-.064),h+.001),p(0,k*(r-.064),h+.001),heart)
-   }
-  }
- }
-}
 export function plazaGarden(b){
- paving(b);spurs141(b);
- for(const [x,v,a] of courtyard)b.repeat('Promenade • bent iron and mahogany bench',x,.027,v,a,bench)
+ paving(b);
+ for(const [x,v,a] of courtyard)b.repeat('Promenade • bent iron and mahogany bench',x,.032,v,a,bench)
 }

@@ -45,7 +45,7 @@ function mill(p,h,fx){
   }
  }
  beam(rim,brass,[-.16,0,0],[.29,0,0],.137,.135,14);
- fx.push(t=>rim.rotation.x=-t*rate);
+ rim.userData.motion=true;fx.push(t=>rim.rotation.x=-t*rate);
  if(wind){
   beam(p,walnut,[x-.091,H,0],[3.72,H,0],.084)
   for(let k=0;k<8;k++){
@@ -57,9 +57,18 @@ function mill(p,h,fx){
  }
 }
 export function obstacles(p,h,fx,wood){
+ const lane=h,off=h.offset||0
+ if(off){
+  p=group(p,off,0,0)
+  h={...lane,line:x=>lane.line(x+off),width:x=>lane.width(x+off),floor:(x,z)=>lane.floor(x+off,z),
+   posts:lane.posts?.map(([x,...other])=>[x-off,...other]),rotor:lane.rotor&&{...lane.rotor,x:lane.rotor.x-off}}
+ }
  const id=h.id,rand=rng(id+77);
+ if(id===18)p.position.y+=lane.floor(...lane.end)
+
+
  if(h.rotor)mill(p,h,fx);
- detail(p,h,wood);finishings(p,h,wood,fx)
+ detail(p,h,wood,fx);finishings(p,h,wood,fx)
  if(id===2)lagoon(p,h,wood)
  if(id===6)for(const [x,z,r] of h.posts){
   let H=1+rand()*.74;
@@ -90,6 +99,7 @@ export function obstacles(p,h,fx,wood){
   for(let i=0;i<6;i++)beam(k,bulb,[-.84+i*.3,1.22,0],[-.84+i*.3,1.27,0],.028)
  }
  if(id===9){
+  p=group(p,0,.30,0);
   portal(p,3.52,.24,0,.447,.99,.372,tan,.48);
   for(let s of [-1,0,1]){
    let z=.826*s,v=s?0:1.61,H=s?1.78:.78;
@@ -110,10 +120,22 @@ export function obstacles(p,h,fx,wood){
   let q=group(p,2.84,.031,-1.65);
   beachRock(q,0,0,.96,fx);
   for(let k=0;k<3;k++)for(let j=0;j<5;j++)rock(q,(j-2)*.503,.56*k+.05,-.65+cos(j*3)*.078,.665+rand()*.173,k+j)
-  let falls=surface(q,'#7fc5d1',25,16,(u,v)=>[(v-.5)*1.09,1.69-1.64*u*u+.027*sin(14*v),-.24+.86*u+.036*sin(v*33)]);
+  const veil=new T.MeshStandardMaterial({color:0x88dbe4,transparent:true,opacity:.68,depthWrite:false,side:T.DoubleSide,roughness:.13})
+  const tm={value:0}
+  veil.onBeforeCompile=s=>{
+   s.uniforms.tide145=tm;s.fragmentShader='uniform float tide145;varying vec3 fallsPos;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     float line=sin(65.*fallsPos.x+fallsPos.y*3.)*.22+sin(31.*fallsPos.y+13.*tide145+sin(fallsPos.x*22.)*3.)*.14;
+     diffuseColor.rgb+=vec3(.32+line);diffuseColor.a+=line+.11;
+   `)
+   s.vertexShader='varying vec3 fallsPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfallsPos=position;')
+  }
+  fx.push(t=>tm.value=t%240)
+  let falls=surface(q,veil,25,16,(u,v)=>[(v-.5)*1.09,1.69-1.64*u*u+.027*sin(14*v),-.24+.86*u+.036*sin(v*33)]);
+  falls.userData.skip=true
   for(let j=0;j<16;j++){
    let drip=contour(q,'#d5fcff',.92*(rand()-.5),0,0,[[0,.01],[.11,.026]],5);
-   fx.push(t=>{let a=(1.42*t+.217*j)%1;drip.position.y=1.67-1.62*a*a;drip.position.z=-.182+.85*a})
+   drip.userData.skip=true;fx.push(t=>{let a=(1.42*t+.217*j)%1;drip.position.y=1.67-1.62*a*a;drip.position.z=-.182+.85*a})
   }
  }
  if(id===12)for(let i=0;i<h.posts.length;i++){
@@ -171,7 +193,9 @@ export function obstacles(p,h,fx,wood){
    contour(u,'#233d46',0,0,0,[[-.136,.075],[.022,.075],[.108,.074],[.149,0]],9,.79)
    beam(u,brass,[-.041,-.141,-.089],[-.041,-.141,.089],.016)
   }
-  let k=group(q,0,3.1,0);contour(k,brass,0,-.273,-.27,[[0,.101],[.027,.125],[.41,.106],[.439,.054]],14);fx.push(t=>k.rotation.y=t*.91)
+  let k=group(q,0,3.1,0);contour(k,brass,0,-.273,-.27,[[0,.101],[.027,.125],[.41,.106],[.439,.054]],14);const flare=new T.MeshBasicMaterial({color:0xffe2a2,transparent:true,opacity:.082,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide})
+  surface(k,flare,8,22,(u,v)=>[(.09+u*.48)*cos(v*tau),(.09+u*.48)*sin(v*tau),-.3-u*4.96]).userData.skip=true
+  k.userData.motion=true;fx.push(t=>k.rotation.y=t*.91)
  }
  if(id===16){
   // Course itself arches across the lagoon. Rails follow its playing surface.
@@ -184,6 +208,7 @@ export function obstacles(p,h,fx,wood){
   }
  }
  if(id===17){
+  // Laid deck, belaying pins, ratlines and bolt ropes on both masts.
   const ship=group(p,3.06,.05,-.81);ship.rotation.x=.24;
   pond(p,3,-1.21,1.71,.74,fx);
   for(let i=0;i<6;i++)surface(ship,i%2?walnut:cedar,22,3,(u,v)=>{

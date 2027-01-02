@@ -3,7 +3,7 @@
 import {footprint} from './placement.js';
 import {beachAxis} from './garage-layout.js';
 const {PI,cos,sin,abs}=Math;
-export const center=[-39,beachAxis],yaw=-PI/2,plazaZ=-20.5;
+export const center=[-36.5,beachAxis],yaw=-PI/2,plazaZ=-18,plazaRadius=5.95;
 export const onBeach=(u,v,a=0)=>[center[0]-v,center[1]+u,yaw+a];
 export const blocks=[],canopies=[],clearings=[],stalls=[],bleachers=[],courtyard=[],gardens=[],rails=[],lamps=[],palms=[],extras=[];
 const solid=(u,v,w,d,h,y=0,a=0)=>{
@@ -18,7 +18,9 @@ const parts=(x,z,a,w,d,h,y=0)=>{
  }
 };
 const clear=(x,z,w,d)=>{const [a,b]=onBeach(x,z);clearings.push([a-d/2,a+d/2,b-w/2,b+w/2])};
-clear(0,0,25.4,13.9);clear(0,plazaZ,17.62,11.5);clear(0,-13,3,6);
+clear(0,0,25.4,13.9);clear(0,plazaZ,14.3,14.3);
+// One continuous level terrace, including a flat margin for adjacent sand vertices.
+clearings.push([-119,-52.6,10,57]);
 export const canopyZ=-8.97,backZ=10.42;
 for(const s of [-1,1]){
  // Leave both stair landings and the rear pedestrian path unobstructed.
@@ -35,27 +37,29 @@ for(const s of [-1,1]){
   }
   clear(u,r+.76*side,6.3,3.1)
  }
+ // Keep the two entries clear on the axis of the steps. Each quadrant
+ // shares one compass setting for the seat, stone kerb and planted palm.
  for(const k of [-1,1]){
-  const u=s*3.98,v=plazaZ+k*2.88,a=Math.atan2(-u,-k*3.68);
+  const u=s*3.13,v=plazaZ+k*3.13,a=Math.atan2(-u,-k*3.13);
   courtyard.push([u,v,a]);
   extras.push([...onBeach(u,v,a),.465,.85,'Sit by Pier Pressure']);
   parts(u,v,a,2.6,.63,.52);
-  parts(u-.271*sin(a),v-.271*cos(a),a,2.57,.106,1.02)
+  parts(u-.271*sin(a),v-.271*cos(a),a,2.57,.106,1.02);
+  gardens.push([s,k]);
+  for(let i=0;i<9;i++){
+   const [p,q,h]=bedPoint(s,k,(i+.5)/9,0);
+   parts(p,q,h,.39,1.10,.403)
+  }
+  const [p,q,h]=bedPoint(s,k,.5,0);
+  palms.push([p,q,h,1.04]);solid(p,q,.45,.45,5.14);
+  lamps.push([s*2.13,plazaZ+k*4.91])
  }
- for(let j=0;j<11;j++){
-  const a=(j-5)*.127,x=s*7.04*cos(a),z=plazaZ+4.55*sin(a);
-  gardens.push([x,z]);
-  solid(x,z,.8+1.36*cos(a*1.45),.64,.49)
+ for(const [x,z,k] of [[13.36,11.96,1.02],[13.36,-11.96,1.02],[13.9,4.47,.83],[13.9,-4.47,.83]]){
+  const u=s*x;
+  palms.push([u,z,s*1.7,k]);solid(u,z,.48,.51,4.5*k)
  }
- for(const [x,z,k] of [[6.66,-1.55,1.12],[6.41,1.88,.81],[12.93,12.34,.93],[13.14,-12.27,.69]]){
-  const u=s*x,v=z>11||z< -11?z:plazaZ+z;
-  palms.push([u,v,s*1.7,k]);solid(u,v,.48,.51,4.5*k)
- }
- for(const [u,v] of [[1.95,plazaZ+4.56],[5.52,plazaZ-.12],[10.43,-13.05],[13.91,-5.18],[13.91,5.18],[9.09,13.71]]){
-  lamps.push([s*u,v])
- }
- const flagX=4.83*s,flagZ=plazaZ-4.08;
- solid(flagX,flagZ,.165,.165,4.97);
+ for(const [u,v] of [[10.14,-12.19],[14.43,-6.97],[14.43,6.97],[9.55,12.27]])lamps.push([s*u,v]);
+ solid(s*2.91,plazaZ-4.67,.165,.165,4.97);
  // Corner parasols with a matched pair of usable deck chairs.
  const seatYaw=PI,u=s*11.16,v=9.42;
  solid(u,v,.164,.164,2.87);solid(u,v,2.92,2.94,.65,2.24);
@@ -76,33 +80,13 @@ for(const s of [-1,1]){
  solid(2.6*s,11.61,.88,.61,.52);
  solid(2.62*s,-10.31,.61,.61,1.16)
 }
-// Arc-length sampled fan walks. Both start on the existing 2.8 m
-// landings. Their margins have the same tangents as the timber nosings.
-const curves=[[-10.35,-28.54,-10.35,-25.85,-2.83,-27.41,-1.87,-23.81],
- [7.05,-27.69,7.05,-25.73,2.86,-27.11,1.87,-23.81]];
-export const spurs=curves.map(([x,z,a,b,c,d,u,v])=>{
- const at=t=>{
-  const i=1-t,f=(m,n,o,p)=>m*i**3+3*n*i*i*t+3*o*i*t*t+p*t**3;
-  return [f(x,a,c,u),f(z,b,d,v)]
- };
- const points=Array.from({length:81},(_,i)=>at(i/80));
- let total=0;
- const lengths=points.map(([x,z],i)=>{if(i)total+=Math.hypot(x-points[i-1][0],z-points[i-1][1]);return total});
- const n=Math.round(total/.288);
- return Array.from({length:n+1},(_,i)=>{
-  const l=total*i/n,j=Math.max(1,lengths.findIndex(x=>x>=l-.00001)),t=(j-1+(l-lengths[j-1])/(lengths[j]-lengths[j-1]))/80;
-  const [X,Z]=at(t),[a,b]=at(t+.0001),[c,d]=at(t-.0001),angle=Math.atan2(c-a,b-d);
-  return [X,Z,angle]
- })
-});
+// Radius and bearing in metres. The same segmented curve produces
+// the physical retaining wall and its coping in the render pass.
+export function bedPoint(s,k,t,edge){
+ const a=PI/4+.50*(t-.5),r=6.04+edge*(.39+.15*sin(t*PI)),u=s*r*cos(a),v=k*r*sin(a);
+ return [u,plazaZ+v,Math.atan2(u,v)]
+}
 export function parkFloor(x,z){
- if(x< -28.1||x> -9.08||z<15.9||z>37.11)return;
- const u=z-center[1],v=center[0]-x;
- if((u/8.67)**2+((v-plazaZ)/5.59)**2<=1)return 'stone';
- if(abs(u)<1.37&&v>=-15.3&&v<=-10.99)return 'wood';
- if(v> -23.32)return;
- for(const path of spurs)for(let i=0;i<path.length;i+=2){
-  const [p,q]=path[i];
-  if((u-p)**2+(v-q)**2<1.278)return 'wood'
- }
+ const u=z-center[1],v=center[0]-x-plazaZ;
+ if(u*u+v*v<=plazaRadius*plazaRadius)return 'stone'
 }

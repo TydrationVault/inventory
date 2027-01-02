@@ -62,8 +62,8 @@ function tide(p,h){
   })
  }
 }
-function whale(p){
- const q=group(p,3,.015,.35)
+function whale(p,fx){
+ const q=group(p,3,.015,.35);q.userData.motion=true;fx.push(t=>{q.rotation.x=.26*sin(t*1.46);q.position.y=-.12+.143*cos(t*2.92)})
  surface(q,'#34505e',22,26,(u,v)=>{
   const r=.23+.28*(1-u)**2+.076*Math.pow(u,9)
   return [.31*u*u+r*.84*sin(v*tau),1.14*u,r*cos(v*tau)]
@@ -155,12 +155,12 @@ function cargo(p,wood){
   coin.rotation.set(rnd()-.5,0,rnd()-.5)
  }
 }
-export function detail(p,h,wood){
+export function detail(p,h,wood,fx){
  const id=h.id
  if(id===1||id===4)tide(p,h)
  if(id===3)jaws(p,h)
  if(id===5)cottage(p,h,wood)
- if(id===7)whale(p)
+ if(id===7)whale(p,fx)
  if(id===18)cargo(p,wood)
 }
 export function finishings(p,h,wood,fx){
@@ -183,6 +183,7 @@ export function finishings(p,h,wood,fx){
   }
  }
  if(id===9){
+  p=group(p,0,.30,0);
   for(let s of [-1,1]){
    const a=group(p,3.52,.24,s*.826)
    for(let j=0;j<7;j++){
@@ -219,7 +220,7 @@ export function finishings(p,h,wood,fx){
    }
    for(let y of [.25,H-.154])contour(p,stone,x,y,z,[[0,r*1.21],[.017,r*1.24],[.057,r*1.15]],17)
   }
-  for(let j=0;j<9;j++)panel(p,'#685b4a',2.368,2.05,-.78+.239*j,.045,.082,.125)
+  for(let j=0;j<9;j++)panel(p,'#685b4a',4.08,2.05,-.78+.239*j,.045,.082,.125)
  }
  if(id===14){
   for(let y of [2.63,2.88])sweep(p,iron,seq(37,t=>[.568*sin(t*tau)+3,y,.52+.568*cos(t*tau)]),.018,38)
@@ -244,6 +245,15 @@ export function finishings(p,h,wood,fx){
  }
  if(id===17){
   const boat=group(p,3.06,.052,-.81);boat.rotation.x=.24
+  for(let n=-5;n<=5;n++){
+   const z=n*.082,L=1.39*Math.sqrt(1-(z/.51)**2)
+   surface(boat,n%2?cedar:walnut,24,2,(u,v)=>{const x=L*(2*u-1);return [x,.624+.42*(x/1.54)**2,z+(v-.5)*.079]})
+  }
+  for(const m of [-.576,.576])for(const side of [-1,1]){
+   const H=m<0?1.62:2.38
+   for(let n=-2;n<=2;n++)sweep(boat,'#50321f',seq(16,u=>[m+n*.084*u,H-(H-.72)*u-.049*sin(PI*u),side*.46*u]),.008,16,5)
+   for(let n=4;n<13;n++){const t=n/13,y=H-(H-.72)*t-.049*sin(PI*t);beam(boat,cedar,[m-.166*t,y,side*.46*t],[m+.166*t,y,side*.46*t],.008)}
+  }
   for(let s of [-1,1]){
    for(let y of [.35,.63,.793]){
     const w=.27+.324*y

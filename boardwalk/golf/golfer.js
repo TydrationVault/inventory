@@ -1,103 +1,97 @@
-import {T,V,group,mesh,bake,canvas,beam,panel,contour,sweep,iron,brass,cream,cos,sin,PI} from './craft.js';
-import {cap,r,level} from './greens.js';
-import {sample} from './shot.js';
-import {golfball,putter} from './equipment.js'
+import {T,V,group,cos,sin,PI} from './craft.js';
+import {surface143} from './terrain143.js'
+import {cap,r} from './greens.js';
+import {golfball,putter,gripPoint,shaftAxis} from './equipment.js'
 export {golfball,putter}
 const axisX=V(1,0,0),axisZ=V(0,0,1),Q=()=>new T.Quaternion();
+const ease=t=>{const u=cap(t);return u*u*(3-2*u)}
+const digits=['Index','Middle','Ring','Pinky']
+const wristSpace=new WeakMap()
 function turn(b,child,d){
- const v=b.getWorldQuaternion(Q()),a=child.position.clone().applyQuaternion(v).normalize(),adj=Q().setFromUnitVectors(a,d.normalize());
- b.quaternion.copy(b.parent.getWorldQuaternion(Q()).invert().multiply(adj).multiply(v));b.updateWorldMatrix(false,true)
+ const q=b.getWorldQuaternion(Q()),a=child.position.clone().applyQuaternion(q).normalize(),adj=Q().setFromUnitVectors(a,d.normalize());
+ b.quaternion.copy(b.parent.getWorldQuaternion(Q()).invert().multiply(adj).multiply(q));b.updateWorldMatrix(false,true)
 }
-export function grip(actor,side,target,dir,up,across=null){
- const bone=actor.bones,name=side+'Hand',hand=bone[name],arm=bone[side+'Arm'],fore=bone[side+'ForeArm'],sign=side==='Left'?1:-1;
- const basis=(a,b)=>{let y=a.clone().normalize(),x=y.clone().cross(b).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,x.clone().cross(y)))};
- let local=basis(bone[name+'Middle1'].position,bone[name+'Index1'].position.clone().sub(bone[name+'Pinky1'].position));
- let goal=basis(dir,across?across.clone().cross(up).multiplyScalar(1).addScaledVector(up,-.28):up).multiply(local.invert());
- const L=actor.height/1.8,shaft=up.clone().normalize()
- const normal=across?across.clone().multiplyScalar(sign):V().crossVectors(shaft,dir).normalize().multiplyScalar(sign)
- const radial=normal.clone().cross(shaft).normalize().multiplyScalar(across?-sign:sign)
- const center=target.clone().addScaledVector(shaft,(across?0:.010)*L)
- const wrist=center.clone().addScaledVector(normal,(across?.021:.031)*L).addScaledVector(radial,(across?-.002:-.007)*L)
-   .sub(bone[name+'Middle1'].position.clone().applyQuaternion(goal).multiply(hand.getWorldScale(V())))
- const a=arm.getWorldPosition(V()),k=fore.getWorldPosition(V()).distanceTo(a),l=hand.getWorldPosition(V()).distanceTo(fore.getWorldPosition(V())),v=wrist.sub(a),d=cap(v.length(),.08,k+l-.0004),z=v.normalize();
- let pole=across?V(sign*.093,-.42,-.90).applyQuaternion(actor.group.getWorldQuaternion(Q())):V(sign*.83,-.42,-.69).applyQuaternion(actor.group.getWorldQuaternion(Q()));pole.addScaledVector(z,-pole.dot(z)).normalize();
- let along=(k*k+d*d-l*l)/(2*d),off=pole.multiplyScalar(Math.sqrt(Math.max(0,k*k-along*along))).addScaledVector(z,along);
- const down=z.multiplyScalar(d).sub(off);turn(arm,fore,off);turn(fore,hand,down);
- if(across){
-  const pre=fore.getWorldQuaternion(Q()),delta=goal.clone().multiply(pre.clone().invert())
-  const spin=down.clone().normalize()
-  const v=spin.multiplyScalar(spin.dot(V(delta.x,delta.y,delta.z)))
-  const twist=new T.Quaternion(v.x,v.y,v.z,delta.w).normalize()
-  const combined=Q().slerp(twist,.48).multiply(pre)
-  fore.quaternion.copy(arm.getWorldQuaternion(Q()).invert().multiply(combined));fore.updateWorldMatrix(true,true)
+function basis(a,b){
+ const y=a.clone().normalize(),x=y.clone().cross(b).normalize()
+ return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,x.clone().cross(y)))
+}
+// A single rigid gauge drives both hands and the forged shaft. S runs
+// toward the butt, N points out the back of the hand, B follows finger curl.
+function hold(actor,side,club,height,dorsal,angle,weight=1,elbow){
+ if(weight<=0)return
+ const bone=actor.bones,name=side+'Hand',hand=bone[name],arm=bone[side+'Arm'],fore=bone[side+'ForeArm'],sign=side==='Left'?1:-1
+ if(!hand||!bone[name+'Middle1'])return
+ const L=actor.height/1.8,scale=hand.getWorldScale(V()),S=shaftAxis().transformDirection(club.matrixWorld)
+ const center=club.localToWorld(gripPoint(height))
+ const N=dorsal.clone().addScaledVector(S,-dorsal.dot(S)).normalize(),B=V().crossVectors(S,N).multiplyScalar(sign)
+ const contact=ease((weight-.68)/.32)
+ if(weight<1)center.addScaledVector(N,.11*(1-contact)*L)
+ const parts=weight<1?[arm,fore,...Object.keys(bone).filter(n=>n.startsWith(name)).map(k=>bone[k])].map(o=>[o,o.position.clone(),o.quaternion.clone()]):null
+ let shape=wristSpace.get(hand)
+ if(!shape){
+  const middle=bone[name+'Middle1'].position.clone(),spread=bone[name+'Index1'].position.clone().sub(bone[name+'Pinky1'].position)
+  shape={middle,rotation:basis(middle,spread).invert()};wristSpace.set(hand,shape)
  }
- hand.quaternion.copy(fore.getWorldQuaternion(Q()).invert().multiply(goal));
- hand.updateWorldMatrix(true,true)
- for(let n of ['Index','Middle','Ring','Pinky']){
-  const digit=bone[name+n+1],knuckle=digit.getWorldPosition(V())
-  if(across){
-   const i=['Index','Middle','Ring','Pinky'].indexOf(n)
-   // Seat the palm on a slant. Bias the fingertips round the back of the shaft.
-   const contact=center.clone().addScaledVector(normal,[.023,.024,.024,.022][i]*L)
-     .addScaledVector(radial,[-.009,-.004,.001,.005][i]*L)
-     .addScaledVector(shaft,[.021,.005,-.011,-.026][i]*L)
-   digit.position.copy(hand.worldToLocal(contact));digit.updateWorldMatrix(true,true)
-   digit.getWorldPosition(knuckle)
-  }
-  const h=knuckle.clone().sub(center).dot(shaft)
-  const line=center.clone().addScaledVector(shaft,h)
+ const forward=S.clone().multiplyScalar(-cos(angle)).addScaledVector(B,sin(angle)).addScaledVector(N,-.16)
+ const spread=B.clone().multiplyScalar(-cos(angle)).addScaledVector(S,-sin(angle))
+ const goal=basis(forward,spread).multiply(shape.rotation)
+ const wrist=center.clone().addScaledVector(N,.031*L).addScaledVector(B,-.006*L)
+  .sub(shape.middle.clone().multiply(scale).applyQuaternion(goal))
+ const shoulder=arm.getWorldPosition(V()),el=fore.getWorldPosition(V()),k=el.distanceTo(shoulder),l=hand.getWorldPosition(V()).distanceTo(el)
+ const v=wrist.sub(shoulder),d=cap(v.length(),Math.abs(k-l)+.0001,k+l-.00005),z=v.normalize()
+ const pole=(elbow||V(sign*.37,-.55,-1)).applyQuaternion(actor.group.getWorldQuaternion(Q()))
+ pole.addScaledVector(z,-pole.dot(z)).normalize()
+ const along=(k*k+d*d-l*l)/(2*d),off=pole.multiplyScalar(Math.sqrt(Math.max(0,k*k-along*along))).addScaledVector(z,along)
+ const down=z.clone().multiplyScalar(d).sub(off)
+ turn(arm,fore,off);turn(fore,hand,down)
+ // Share rotation with the forearm rather than corkscrewing the wrist.
+ const pre=fore.getWorldQuaternion(Q()),delta=goal.clone().multiply(pre.clone().invert()),spin=down.normalize()
+ spin.multiplyScalar(spin.dot(V(delta.x,delta.y,delta.z)))
+ const twist=new T.Quaternion(spin.x,spin.y,spin.z,delta.w).normalize()
+ const combined=Q().slerp(twist,.58).multiply(pre)
+ fore.quaternion.copy(arm.getWorldQuaternion(Q()).invert().multiply(combined))
+ hand.quaternion.copy(combined.invert().multiply(goal));hand.updateWorldMatrix(true,true)
+ const carry=angle>1,small=actor.group.userData.avatar70==='female'
+ const clearance=carry?((small?-.00042:.00211)+.014*(club.scale.x/L-1)):0
+ const handInv=hand.matrixWorld.clone().invert()
+ // The little finger is nearest the cap, the index points down the shaft.
+ // Flex around the tapered handle at each joint, preserving bone lengths.
+ for(let i=0;i<4;i++){
+  const n=name+digits[i],base=bone[n+'1']
+  const line=center.clone().addScaledVector(S,[-.025,-.006,.013,.031][i]*L)
+  const at=line.clone().addScaledVector(N,([.029,.031,.030,.027][i]+clearance)*L).addScaledVector(B,[-.010,-.006,-.002,.001][i]*L)
+  base.position.copy(at).applyMatrix4(handInv);base.updateWorldMatrix(false,true)
   for(let j=1;j<3;j++){
-   const first=bone[name+n+j],second=bone[name+n+(j+1)]
-   const p=first.getWorldPosition(V()),l=second.getWorldPosition(V()).distanceTo(p)
-   const dx=p.clone().sub(line),x=dx.dot(normal),z=dx.dot(radial)
-   const d=Math.hypot(x,z),radius=(across?(j===1?.0245:.0234):(j===1?.0249:.0228))*L
-   const fall=across?Math.min(.8*l,Math.max(0,Math.sqrt(Math.max(0,l*l-(d-radius)**2))),(.008+['Index','Middle','Ring','Pinky'].indexOf(n)*.001)*L/(j===1?1:1.9)):0
-   const arc=Math.acos(cap((d*d+radius*radius-l*l+fall*fall)/(2*d*radius),-1,1))
-   const a=Math.atan2(z,x)+arc
-   const end=line.clone().addScaledVector(shaft,-fall).addScaledVector(normal,radius*Math.cos(a)).addScaledVector(radial,radius*Math.sin(a))
-   turn(first,second,end.sub(p));line.addScaledVector(shaft,-fall)
+   const first=bone[n+j],second=bone[n+(j+1)],p=first.getWorldPosition(V())
+   const l=second.getWorldPosition(V()).distanceTo(p),offset=p.clone().sub(line)
+   const x=offset.dot(N),z=offset.dot(B),d=Math.hypot(x,z)
+   const radius=((j===1?.0275:.024)+clearance)*L,drop=(j===1?.009:.0035)*L*cos(angle)
+   const a=Math.atan2(z,x)+Math.acos(cap((d*d+radius*radius-l*l+drop*drop)/(2*d*radius),-1,1))
+   line.addScaledVector(S,-drop)
+   const end=line.clone().addScaledVector(N,radius*cos(a)).addScaledVector(B,radius*sin(a))
+   turn(first,second,end.sub(p))
   }
-  const distal=bone[name+n+3]
-  if(across){
-   const p=distal.getWorldPosition(V()).sub(line),a=Math.atan2(p.dot(radial),p.dot(normal))+.44
-   const tip=radial.clone().multiplyScalar(Math.cos(a)).addScaledVector(normal,-Math.sin(a))
-   const orig=distal.getWorldQuaternion(Q())
-   const d=distal.position.clone().applyQuaternion(orig).normalize()
-   distal.quaternion.copy(distal.parent.getWorldQuaternion(Q()).invert().multiply(Q().setFromUnitVectors(d,tip)).multiply(orig))
-  }else distal.quaternion.multiply(Q().setFromAxisAngle(axisX,-.65))
+  const tip=bone[n+'3'],p=tip.getWorldPosition(V()).sub(line),a=Math.atan2(p.dot(B),p.dot(N))+.42
+  distal(tip,B.clone().multiplyScalar(cos(a)).addScaledVector(N,-sin(a)))
  }
- if(!across)for(let i=1;i<=3;i++)bone[name+'Thumb'+i]?.quaternion.multiply(Q().setFromAxisAngle(axisX,[0,-.23,-.41,-.4][i]))
- hand.updateWorldMatrix(true,true)
- // Solve the thumb on the near side of the shaft, separately from finger curl.
+ // Thumb runs down the flat face, opposite the curling fingertips.
  const root=bone[name+'Thumb1'],joint=bone[name+'Thumb2'],end=bone[name+'Thumb3']
- if(across&&root&&joint&&end){
-  // Seat the thumb pad on the front face. Preserve the lengths of
-  // the thumb segments and avoid a sharp flex at the distal joint.
-  const thenar=center.clone().addScaledVector(shaft,.061*L).addScaledVector(normal,.017*L).addScaledVector(radial,-.018*L)
-  root.position.copy(hand.worldToLocal(thenar));root.updateWorldMatrix(true,true)
-  const pad=shaft.clone().negate().addScaledVector(normal,-.34).addScaledVector(radial,-.09)
-  turn(root,joint,pad)
-  turn(joint,end,shaft.clone().negate().addScaledVector(normal,-.23).addScaledVector(radial,-.07))
-  const orig=end.getWorldQuaternion(Q())
-  const d=end.position.clone().applyQuaternion(orig).normalize()
-  const to=shaft.clone().negate().addScaledVector(normal,-.085).normalize()
-  end.quaternion.copy(end.parent.getWorldQuaternion(Q()).invert().multiply(Q().setFromUnitVectors(d,to)).multiply(orig))
- }else if(root&&joint&&end){
-  const p=root.getWorldPosition(V()),w=joint.getWorldPosition(V()),l1=w.distanceTo(p),l2=w.distanceTo(end.getWorldPosition(V()))
-  const a=p.clone().sub(target).dot(shaft),centerline=target.clone().addScaledVector(shaft,a)
-  const tip=centerline.clone().addScaledVector(normal,-.004*L).addScaledVector(radial,-.024*L)
-  const horizontal=p.distanceTo(tip)
-  tip.addScaledVector(shaft,-Math.min(.034*L,Math.sqrt(Math.max(0,(l1+l2-.001)**2-horizontal**2))))
-  const u=tip.clone().sub(p),d=cap(u.length(),Math.abs(l1-l2)+.00001,l1+l2-.00001)
-  u.normalize()
-  const elbow=normal.clone().addScaledVector(radial,-.27)
-  elbow.addScaledVector(u,-u.dot(elbow)).normalize()
-  const along=(d*d+l1*l1-l2*l2)/(2*d)
-  const knuckle=u.multiplyScalar(along).addScaledVector(elbow,Math.sqrt(Math.max(0,l1*l1-along*along)))
-  turn(root,joint,knuckle);turn(joint,end,tip.sub(joint.getWorldPosition(V())))
-
+ if(root&&joint&&end){
+  const pad=center.clone().addScaledVector(S,(carry?-.025:.026)*L).addScaledVector(N,.019*L).addScaledVector(B,(carry?(small?-.0245:-.027):- .024)*L)
+  root.position.copy(pad).applyMatrix4(handInv);root.updateWorldMatrix(false,true)
+  turn(root,joint,S.clone().negate().addScaledVector(N,carry?-1.4:-.54))
+  turn(joint,end,S.clone().negate().addScaledVector(N,carry?-2.2:-.38).addScaledVector(B,.11))
+  distal(end,S.clone().negate().addScaledVector(N,carry?-1.2:-.15))
  }
- hand.updateWorldMatrix(true,true)
+ if(parts)for(const [o,p,q] of parts){
+  const blend=o===arm||o===fore||o===hand?ease(weight/.68):contact
+  o.position.lerp(p,1-blend);o.quaternion.slerp(q,1-blend)
+ }
+ arm.updateWorldMatrix(false,true)
+}
+function distal(tip,direction){
+ const orig=tip.getWorldQuaternion(Q()),v=tip.position.clone().applyQuaternion(orig).normalize()
+ tip.quaternion.copy(tip.parent.getWorldQuaternion(Q()).invert().multiply(Q().setFromUnitVectors(v,direction.normalize())).multiply(orig))
 }
 export async function newActor(look={},signal){
  const {createAvatar}=await import('../avatars/actor.js');
@@ -182,81 +176,125 @@ function seatGrip(actor,club){
  }
 }
 export function address(parent,actor){
- const base=group(parent),A=actor.group,b=actor.bones,scale=actor.height/1.8;
- base.add(A);A.position.set(0,0,-(scale<.975?.436:.459)*scale);A.rotation.set(0,0,0);
- const clubSize=Math.max(.99,scale)
- const pivot=group(base,-r-.00001*clubSize,1.25*scale,0),club=putter(pivot);club.scale.setScalar(clubSize);club.position.y=-1.25*scale+.001;
- const restore=Object.values(b).filter(o=>o?.isBone).map(o=>[o,o.quaternion.clone(),o.position.clone()]);
+ const base=group(parent),A=actor.group,b=actor.bones,scale=actor.height/1.8
+ const female=A.userData.avatar70==='female',depth=(female?.365:.412)*scale
+ // Neutral sole offsets measured on both skinned base meshes at this knee angle.
+ base.add(A);A.position.set(0,-(female?.0053:.0081)*scale,-depth);A.rotation.set(0,0,0)
+ const pivot=group(base,-r-.00001*scale,1.28*scale,0),club=putter(pivot,parent)
+ club.scale.setScalar(scale);club.position.y=-1.28*scale+.0007
+ const restore=Object.values(b).filter(o=>o?.isBone).map(o=>[o,o.quaternion.clone(),o.position.clone()])
  function pose(rad=0){
   for(let [o,q,p] of restore){o.quaternion.copy(q);o.position.copy(p)}
-  pivot.rotation.z=rad;
-  base.updateWorldMatrix(true,true);
+  pivot.rotation.z=rad
+  base.updateWorldMatrix(true,true)
+  const body=A.getWorldQuaternion(Q())
   const bend=(bone,amount,axis=axisX)=>{
-   const orig=bone.getWorldQuaternion(Q());
-   const q=Q().setFromAxisAngle(axis.clone().applyQuaternion(A.getWorldQuaternion(Q())),amount);
-   bone.quaternion.copy(bone.parent.getWorldQuaternion(Q()).invert().multiply(q).multiply(orig));bone.updateWorldMatrix(true,true)
-  };
-  // Hinge from the hips. Counter-rotate the femurs so the stance stays planted.
-  const hinge=scale<.975?.407:.362
-  bend(b.Hips,hinge);bend(b.Spine02,.129);bend(b.Spine01,.172);bend(b.Spine,.112)
-  bend(b.neck,.096);bend(b.Head,.167);bend(b.Spine,.17,axisZ)
-  // Rock the shoulder girdle around the upper sternum, with a quiet head.
-  bend(b.Spine,rad*.58,axisZ);bend(b.Spine01,-rad*.062,axisZ)
-  bend(b.neck,-rad*.712,axisZ);bend(b.Head,rad*.20,axisZ)
+   const orig=bone.getWorldQuaternion(Q())
+   const q=Q().setFromAxisAngle(axis.clone().applyQuaternion(body),amount)
+   bone.quaternion.copy(bone.parent.getWorldQuaternion(Q()).invert().multiply(q).multiply(orig));bone.updateWorldMatrix(false,true)
+  }
+  // Hip hinge and soft knees, quiet neck. The shoulders rock on the same
+  // pendulum as the club, with a slight trail-side drop for the lower hand.
+  const hinge=.464
+  bend(b.Hips,hinge);bend(b.Spine02,.055);bend(b.Spine01,.048);bend(b.Spine,.041)
+  bend(b.neck,.224);bend(b.Head,.165)
+  bend(b.Spine,.09+rad*.74,axisZ)
+  bend(b.neck,-.08-rad*.69,axisZ);bend(b.Head,-.01-rad*.05,axisZ)
   for(let side of ['Left','Right']){
-   let s=side==='Left'?1:-1;
-   bend(b[side+'UpLeg'],.136-hinge);bend(b[side+'UpLeg'],s*.095,axisZ);
-   bend(b[side+'Leg'],-.265);bend(b[side+'Foot'],.129);
-   const gripY=s>0?.838:.773;
-   grip(actor,side,club.localToWorld(V(-.005,gripY,-.187-.24*(gripY-.647))),V(-s*.20,-.99,.24).transformDirection(club.matrixWorld),V(0,1,-.24).transformDirection(club.matrixWorld),V(1,0,0).transformDirection(club.matrixWorld))
+   const s=side==='Left'?1:-1
+   bend(b[side+'UpLeg'],.119-hinge);bend(b[side+'UpLeg'],s*.088,axisZ)
+   bend(b[side+'Leg'],-.237);bend(b[side+'Foot'],.118);bend(b[side+'Foot'],-s*.088,axisZ)
+   hold(actor,side,club,s>0?.853:.782,V(s,0,0).transformDirection(club.matrixWorld),.405,1,V(s*.91,-.44,-1))
   }
   A.updateWorldMatrix(true,true)
  }
- let lastAngle
+ let lastAngle,lastHole,lastX,lastZ,lastHeading
+ const up=V(0,1,0),normal=V(),heading=Q(),incline=Q()
  function place(h,pos,angle,rad=0){
-  const [x,y,z]=h.pos(...pos,h.floor(...pos)+.009);
-  base.position.set(x,y,z);base.rotation.y=-(h.a+angle)
-  // All grip targets are relative to the player's base. The solved
-  // local pose remains valid while aiming or following the ball.
+  const [u,v]=pos,moved=lastHole!==h||lastX!==u||lastZ!==v||angle!==lastHeading
+  if(moved){
+   lastHole=h;lastX=u;lastZ=v;lastHeading=angle
+   const f=h.floor(u,v),c=cos(angle),s=sin(angle)
+   // A stable three-point support plane through both shoes and the ball.
+   // Pivot about the ball centre so a change of lie cannot pull the face away.
+   const at=(a,b)=>{
+    const x=u+a*c-b*s,z=v+a*s+b*c
+    if(h.enclose(x,z))return h.floor(x,z)-f
+    const [X,Y,Z]=h.world(x,z)
+    const surface=surface143(X,Z,Y+f+.009)?.[0]??.055
+    return cap(surface-Y-f-.009,-.145,.145)
+   }
+   const w=.158*scale,left=at(w,-depth),right=at(-w,-depth)
+   normal.set(cap((right-left)/(2*w),-.39,.39),1,cap((right+left)/(2*depth),-.39,.39)).normalize()
+   heading.setFromAxisAngle(up,-(h.a+angle));incline.setFromUnitVectors(up,normal)
+   base.quaternion.copy(heading).multiply(incline)
+   base.position.set(...h.pos(u,v,f+r+.009)).addScaledVector(normal.applyQuaternion(heading),-r)
+  }
   if(rad!==lastAngle){pose(rad);lastAngle=rad}
+  else if(moved)base.updateWorldMatrix(true,true)
  }
- // Align the contact mesh at address before the first backswing.
  pose(0);lastAngle=0;base.updateMatrixWorld(true)
  seatGrip(actor,club)
  return {base,pose,place,club,actor}
 }
 export function swing(t,power){
- const q=cap(power/100),b=.025+.339*q**1.18,n=.34+.16*q;
- // Shoulder pendulum. Take the putter away with quiet wrists and
- // accelerate through contact. The impact instant is shared with the ball.
- const down=.267-.096*q, through=down*1.08
- const ease=u=>.5-.5*cos(PI*cap(u))
- if(t< -down)return -b*ease((t+n+down)/n)
+ const q=cap(power/100),b=.065*q+.308*q**1.17
+ // The player owns every millimetre of the draw. Waiting and network
+ // round-trips leave the held pose untouched until the timed forward arc.
+ const down=.224-.084*q,through=down*1.09
+ if(t<=-down)return -b
  if(t<0)return b*sin(t*PI/(2*down))
- if(t<through)return 1.08*b*sin(t*PI/(2*through))
- return 1.08*b*(1-ease((t-through-.105)/.59))
+ if(t<through)return 1.09*b*sin(t*PI/(2*through))
+ return 1.09*b*(1-ease((t-through-.105)/.59))
 }
-export function ballAt(ball,h,p){
- const [,x,y,z]=p;
- ball.position.set(...h.pos(x,z,y+.009));const prev=ball.userData.place
- if(!p[0]||!prev||prev[0]>=p[0])ball.userData.reset()
- else ball.userData.roll(x-prev[1],z-prev[2],y-h.floor(x,z)>r+.014)
- ball.userData.place=[p[0],x,z]
+export function ballAt(ball,h,p,frames){
+ const [,x,y,z]=p
+ ball.position.set(...h.pos(x,z,y+.009))
+ ball.rotation.y=-h.a
+ ball.userData.roll(p,frames,Math.abs(y-h.floor(x,z)-r)>.014)
 }
-export function handover(actor,clerk,putter,t){
- const board=putter.parent,u=cap((t-.08)/.68),v=u*u*(3-2*u)
- const retreat=cap((t-.58)/.42),b=retreat*retreat*(3-2*retreat)
- const extension=cap((t-.43)/.19)
- const target=V(.008+.12*b,1.326+.093*sin(v*PI)-.367*b,15.153+.523*v+1.114*b)
- putter.rotation.set(-1.32*(1-b),0,0)
- const handoff=V(-.005,.795,-.222)
- putter.position.copy(target).sub(handoff.clone().applyQuaternion(putter.quaternion))
- putter.updateWorldMatrix(true,true)
- const tilt=V(0,1,-.24).transformDirection(putter.matrixWorld)
- for(let [player,receiving] of [[actor,true],[clerk,false]]){
-  const R=player.group.getWorldQuaternion(Q()),g=player.group.localToWorld(V(-.247,1.016,.24))
-  const reach=receiving?cap((t-.08)/.35):1-extension
-  const dest=putter.localToWorld(handoff.clone().add(V(0,receiving?-.052:.051,receiving?.0125:-.0125)))
-  grip(player,'Right',g.lerp(dest,reach),V(.28,-.14,.82).applyQuaternion(R),tilt)
- }
+const upright=Q().setFromUnitVectors(shaftAxis(),V(0,1,0))
+function align(S,N){
+ S.normalize();N.addScaledVector(S,-N.dot(S)).normalize()
+ return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(N,S,N.clone().cross(S))).multiply(upright)
+}
+const receiving=.787,offering=.686
+function carryFrame(actor,pace=0,stride=0,air=0,settle=0){
+ const A=actor.group,body=A.getWorldQuaternion(Q()),scale=actor.height/1.8
+ const chest=A.worldToLocal(actor.bones.Spine.getWorldPosition(V()))
+ const wave=pace*sin(stride),pulse=pace*sin(2*stride-.5)
+ const point=A.localToWorld(chest.add(V(.004+.018*wave,-.179+.012*pulse+.039*air-.023*settle,.234+.022*pace+.019*air).multiplyScalar(scale/A.scale.y)))
+ const S=V(-.526-.036*wave-.062*air,-.87+.021*pulse,.151+.037*wave-.055*air+.036*settle)
+ const N=V(.154-.044*wave,.095,1)
+ return {q:body.multiply(align(S,N)),point}
+}
+function setClub(club,frame,scale){
+ const P=club.parent
+ club.scale.setScalar(scale)
+ club.quaternion.copy(P.getWorldQuaternion(Q()).invert()).multiply(frame.q)
+ club.position.copy(P.worldToLocal(frame.point)).sub(gripPoint(receiving).multiplyScalar(scale).applyQuaternion(club.quaternion))
+ club.visible=true;club.updateWorldMatrix(false,true)
+}
+export function carry(actor,club,pace,stride,air,settle){
+ const frame=carryFrame(actor,pace,stride,air,settle)
+ setClub(club,frame,actor.height/1.8)
+ hold(actor,'Left',club,receiving,axisX.clone().applyQuaternion(frame.q),1.52,1,V(.58,-.92,-.64))
+}
+export function handover(actor,clerk,club,t){
+ const reach=ease((t-.055)/.33),release=1-ease((t-.48)/.15),retreat=ease((t-.61)/.39)
+ const scale=actor.height/1.8,target=carryFrame(actor)
+ // For the transfer the blade faces out over the counter. Both players
+ // take the same handle, with a short overlap before the clerk lets go.
+ const extend=ease(t/.37)
+ const C=clerk.group,point=C.localToWorld(V(-.422,1.186+.053*sin(PI*extend),.397+.16*extend))
+ const q=C.getWorldQuaternion(Q()).multiply(align(V(-1,-.09,.09),V(.08,1,.22)))
+ point.lerp(target.point,retreat);point.y+=.106*sin(PI*retreat)
+ // Sweep outside the face on the way to the shoulder.
+ const side=C.getWorldQuaternion(Q()).multiply(align(V(.10,-.876,.48),V(.134,-.52,-.95)))
+ const mid=q.clone().slerp(side,retreat)
+ q.copy(mid).slerp(side.slerp(target.q,retreat),retreat)
+ setClub(club,{point,q},scale)
+ const N=axisX.clone().applyQuaternion(q)
+ hold(actor,'Left',club,receiving,N,1.52,reach,V(.83,-.76,-.18-.22*retreat))
+ hold(clerk,'Right',club,offering,N,1.52,release,V(-.46,-.81,-.44))
 }

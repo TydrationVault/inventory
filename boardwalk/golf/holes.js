@@ -1,34 +1,80 @@
 import {lane,greens,center,cap,level} from './greens.js';
 export {greens,center,level};
 const {sin,cos,PI,exp,abs,hypot}=Math;
-const shape=(v,w=.91)=>v.map((x,i)=>[x,Array.isArray(w)?w[i]:w*(i===0||i===v.length-1?1.12:1)]);
-const hump=(x,a,w)=>exp(-(((x-a)/w)**2));
+const shape=(v,w=1.1)=>v.map((x,i)=>[x,Array.isArray(w)?w[i]:w*(i===0||i===v.length-1?1.14:1)]);
+// Single planar breaks, with no lateral minimum that steers a missed putt.
+const grade=(z,side)=>.59+.405*Math.tanh(side*z);
 const ramp=(x,a,d)=>cap((x-a)/d);
-function crest(x,a,d,k){return k*sin(PI*ramp(x,a,d))**2}
+const crest=(x,a,d,k)=>k*sin(PI*ramp(x,a,d))**2;
+const step=(x,a,d)=>{let t=ramp(x,a,d);return t*t*(3-2*t)};
+// A raised tee, a crossfall and a run-out. The crossfall has no centre trough.
+const shelf=(x,z,H,L,K)=>H*(1-step(x,.38,L))+crest(x,.4,L,Math.abs(K)*1.8)*(1+Math.sign(K)*.51*z)
 const lip=(x,a,d,H)=>x<a?0:x<a+d?H*((x-a)/d)**1.7:H*cap(1-(x-a-d)*2.7);
-const curve=(a,b,kind)=>[a,-b,a+.34,b,kind,.15]
-lane(2,'Loop the Lagoon',2,-15.55,6.7,-6,5.94,shape([0,0,0,0,0,0,0],[1.21,1.02,.965,.965,.965,1.16,1.21]),{
- loop:{x:2.69,R:.602,offset:.212,half:.17,neck:.68,wing:.12},
- rail:'brick',hint:'Line up with the green entrance. Carry the ball all the way around the loop.'
+const ridge=(x,a,d,H)=>H*(step(x,a,d)-step(x,a+d+.86,d*1.22));
+const bend=(x,z,a,b,c,d)=>crest(x,a,b,1.55*c)*(1+(d<0?-.45:.45)*z);
+lane(2,'Loop the Lagoon',2,-14.74,16.37,-8,10.64,shape([-.315,-.31,-.28,-.05,.18,.32,.35],[1.16,1.17,1.04,1.07,1.17,1.11,1.19]),{
+ loop:{x:5.18,R:.87,offset:.32,half:.259,neck:1.08,wing:.245},rail:'brick',
+ floor:(x,z)=>crest(x,6.83,2.94,.132)*grade(z,-1)
 });
-lane(3,'Shark Bite',2,-17.05,.27,-65,5.15,shape([.22,.09,-.1,0,.16,0]),{walls:[...[-1,1].flatMap(d=>[[3.29,d*.49,4.31,d*.49,'stone',.61],[3.29,d*.49,3.32,d*.89,'stone',.66],[4.31,d*.49,4.29,d*.91,'stone',.66]])],shell:true,floor:(x,z)=>crest(x,1,1.45,.094)*hump(z,-.72,.59)+crest(x,1.66,3.24,.084),hint:'Putt through the jaws or take the right bank.'});
-lane(4,'Crooked Coast',2,-9.1,-.25,154,5.85,shape([-.57,-.7,.35,.73,-.28,-.71,.47],[.77,.81,.85,1,.97,.79,.9]),{rail:'brick',floor:(x,z)=>crest(x,.33,5.12,.263)+crest(x,.68,2.23,.095)*hump(z,-.05,.73)+crest(x,3.16,2.18,.135)*hump(z,-.96,.66),hint:'Play the bends or ricochet off the second wall.'});
-lane(5,'Windmill Wharf',3,-.1,-7.27,189,5.56,shape([.25,.14,.07,-.35,-.14,.28],1.15),{rotor:{x:2.79,z:.14,H:1.48,R:1.473,rate:1.06,n:4},posts:[[3.59,-.66,.2],[3.59,.75,.20]],floor:(x,z)=>crest(x,.56,1.93,.095)*hump(z,.73,.58),hint:'Wait for the sails or aim wide on the left.'});
-lane(6,'Pier Pilings',2,-8.62,-7.5,161,5.56,shape([.2,-.42,.14,-.12,.08],1.18),{posts:[[1.4,.16,.24],[2.25,-.67,.2],[3,.55,.22],[3.65,-.21,.26],[4.33,.87,.24]],rail:'wood',floor:(x,z)=>crest(x,.41,4.68,.13)*(.67+.33*cos(2*z+2*x)),hint:'Thread the pilings or bank along the rail.'});
-lane(7,"Whale’s Wake",3,-17.23,-7.59,-128,5.83,shape([.52,-.33,-1.1,-1.15,-.56,.68],.91),{water:true,hazard:(x,z)=>hypot(x-3,z-.27)<1?'water':null,floor:(x,z)=>lip(x,.67,1.14,.275)*hump(z,.22,.4),hint:'Skirt the lagoon. Use the lip to clear the inlet.'});
-lane(8,"Smuggler’s Cave",2,-15.89,-14.34,9,6.8,shape([.36,.45,-.44,-.32,-.21,.11],1.05),{posts:[[3.88,.44,.29,'stone'],[3.88,-1.11,.26,'stone']],floor:x=>crest(x,1.45,3.85,.245),hint:'Stay high through the cave or ride the side slope.'});
-lane(9,'Sandcastle Siege',3,-5.28,-14.55,2,7.15,shape([.45,-.3,-.27,.22,.07,-.45],1.23),{posts:[[3.5,-.73,.27,'stone'],[3.5,.73,.27,'stone']],floor:x=>.31*ramp(x,2.1,1.25)-.18*ramp(x,4,2.4),hint:'Carry the drawbridge or use the outer bank.'});
-lane(10,'Riptide Spiral',3,5.3,-14.43,8,7.05,shape([.43,.18,-.55,-.5,.21,.85,0],[.86,1,1.05,1.22,1.55,1.47,1.52]),{walls:Array.from({length:22},(_,i)=>{const p=j=>[6.36+cos(j*.183-1.71)*(1.45-j*.034),.28+sin(j*.183-1.71)*(1.45-j*.034)];return [...p(i),...p(i+1),'brick',.18]}),floor:(x,z)=>crest(x,.8,2,.18)+.053*hump(x,4,1)*z,hint:'Follow the outside curve or bank inside the spiral.'});
-lane(11,'Hidden Falls',2,15.48,-14.2,24,6.61,shape([.2,.59,.12,-.5,-.55,.41],1.03),{water:true,hazard:(x,z)=>hypot(x-2.87,z+1.33)<1.04?'water':null,floor:(x,z)=>lip(x,1.2,1.2,.25)*hump(z,-.47,.45),hint:'Follow the dry shore or jump the corner.'});
-lane(12,'Lost Atlantis',3,8.7,-7.12,-16,5.69,shape([-.33,-.52,.22,.46,-.15,.04],1.14),{posts:[[1.45,-.12,.16,'stone'],[2.64,-.62,.184,'stone'],[2.64,1.02,.184,'stone'],[4.22,.24,.21,'stone']],floor:x=>crest(x,.7,2.05,.13),hint:'Bank through the ruins or split the columns.'});
-lane(13,'Molten Mountain',3,17.42,-7.09,51,5.92,shape([.31,-.49,-1.03,-.82,-.13,.44],1.02),{hazard:(x,z)=>hypot(x-3,z-.27)<1?'lava':null, floor:(x,z)=>lip(x,.86,1.24,.32)*hump(z,.02,.59),hint:'Putt around the lava or take the ramp.'});
-lane(14,'Lighthouse Landing',2,17.18,.36,123,5.81,shape([.04,-.42,-1,-.86,.11,.5],.95),{posts:[[3,.52,.68,'stone']],floor:(x,z)=>crest(x,.46,4.98,.143)*(1+.75*z),hint:'Aim above the break around the light.'});
-lane(15,"Captain’s Wheel",3,8.8,-.18,197,5.84,shape([-.32,-.07,-.38,-.04,.26],1.16),{rotor:{x:3,z:.51,H:1.07,R:1.1,rate:.76,n:8},water:true,hazard:(x,z)=>z>.46&&abs(x-3)<.69?'water':null,floor:(x,z)=>crest(x,.54,1.86,.083)*hump(z,-.58,.66),hint:'Use the dry edge or time the paddles.'});
-lane(16,'Breakwater Bridge',3,.06,-.09,161,5.66,shape([.4,.05,-.33,-.07,.27],[1.03,.92,.94,.92,1.04]),{floor:x=>crest(x,.84,4,.59),water:true,hazard:(x,z)=>abs(x-2.88)<.8&&abs(z+.3)>.76?'water':null,rail:'wood',hint:'Ease over the crown or jump the downslope.'});
-lane(17,'The Shipwreck',3,15.02,7.12,-13,6.67,shape([-.34,.12,.61,.5,-.11,.55],1.05),{posts:[[2.55,-.56,.46],[3.94,-.37,.31],[4.61,.56,.23]],walls:[[1.34,.52,1.8,1.08,'wood',.15]],floor:x=>crest(x,2.51,2.48,.205),rail:'wood',hint:'Bank off the bow or cut across the wreck.'});
-lane(18,"Dead Man’s Treasure",3,15,12.7,172,7.19,shape([.22,-.49,.22,.78,.21,-.64,-.29,.13],1.08),{walls:[[2,-1,2.56,-.01,'metal',.135],[4.1,1.18,4.42,.36,'metal',.145]],floor:(x,z)=>lip(x,1.17,1.04,.21)*hump(z,-.44,.48)+crest(x,3.6,2.83,.22),hint:'Use the gold banks or launch for the chest.'});
+lane(3,'Shark Bite',2,-15.73,5.82,185,6.41,shape([.63,.42,.13,0,0,-.32,-.57],[1.07,1.12,1.57,1.72,1.74,1.32,1.18]),{
+ offset:-.35,spill:6.78,water:true,hazard:x=>x>6.78?'water':null,walls:[-1,1].flatMap(d=>[[2.94,d*.49,4.02,d*.49,'stone',1.14],[2.94,d*.49,2.97,d*.9,'stone',1.09],[4.02,d*.49,3.96,d*.9,'stone',1.09]]),shell:true,
+ floor:(x,z)=>shelf(x,z,.365,2.55,-.049)+crest(x,4.1,1.99,.081)*(1+.55*z)
+});
+lane(4,'Crooked Coast',2,0,5.87,-9,9.62,shape([-.81,-.98,.12,1.21,.51,-.86,-.55,.92],[1.05,.97,1.04,1.26,1.12,1.16,1.06,1.12]),{
+ rail:'brick',floor:(x,z)=>crest(x,.72,7.9,.28)+bend(x,z,1.34,3.7,.105,-.2)+bend(x,z,5.1,3.88,.084,.32)
+});
+lane(5,'Windmill Wharf',3,.02,-6.02,175,10.53,shape([.2,.03,.63,.31,-.11,-.83,.46],[1.17,1.32,1.63,1.84,1.72,1.32,1.18]),{
+ offset:1.97,rotor:{x:4.76,z:.14,H:1.48,R:1.473,rate:1.06,n:4},posts:[[5.56,-.66,.25],[5.56,.75,.25]],
+ floor:(x,z)=>crest(x,.57,3.4,.38)*grade(z,1)+.71*step(x,6.39,2.95)+crest(x,6.41,3.39,.23)*grade(z,1)
+});
+lane(6,'Pier Pilings',2,-15.73,-6.47,188,7.42,shape([.42,-.17,.33,.24,-.38,-.03,.58],1.34),{
+ spill:7.82,water:true,hazard:x=>x>7.82?"water":null,posts:[[1.61,.16,.21],[2.81,-.67,.19],[3.86,.55,.23],[4.94,-.21,.26],[5.86,.93,.25]],rail:'wood',
+ floor:(x,z)=>shelf(x,z,.455,3.57,.084)+crest(x,4.16,2.71,.082)*(.91+.48*z)
+});
+lane(7,"Whale’s Wake",3,-14.88,-15.95,6,10.15,shape([.48,.29,-.58,-1.19,-1.23,-.47,.61],1.14),{
+ offset:2,water:true,hazard:(x,z)=>hypot(x-5,z-.27)<1.08?'water':null,floor:(x,z)=>lip(x,1.52,2.19,.63)*grade(z,1)+bend(x,z,5.75,3.91,.12,-.18)+.49*step(x,6.23,3.28)
+});
+lane(8,"Smuggler’s Cave",2,-14.69,-25.63,-5,10.22,shape([.38,.72,-.22,-.35,-.28,.51,.23],1.24),{
+ offset:1.54,posts:[[5.42,.44,.37,'stone'],[5.42,-1.11,.37,'stone']],
+ walls:[-1,1].map(d=>[4.18,-.34+.64*d,6.72,-.34+.64*d,'stone',.87]),shell:true,
+ floor:(x,z)=>.237*(1-step(x,.44,3.01))+crest(x,.83,2.95,.114)*(1+.73*z)+crest(x,7.1,2.58,.19)*(1-.51*z)
+});
+lane(9,'Sandcastle Siege',3,0,-25.77,6,10.9,shape([.63,-.44,-.2,.03,.25,.93,-.38],[1.16,1.35,1.59,1.88,1.55,1.23,1.17]),{
+ offset:1.95,walls:[[7.37,-.33,7.94,.47,'wood',.21]],posts:[[5.49,-.826,.45,'stone'],[5.49,.826,.45,'stone']],floor:(x,z)=>.31*step(x,1.29,2.67)-.31*step(x,6.65,2.1)+crest(x,2.88,1.7,.14)*grade(z,-1)
+});
+lane(10,'Riptide Spiral',3,14.46,-25.32,-3,10.26,shape([.61,-.41,-.73,.03,.76,-.29,-.24,.08],[1.01,1.14,1.15,1.26,1.36,1.62,2.04,1.69]),{
+ walls:Array.from({length:36},(_,i)=>{const p=j=>[10.26+cos(j*.153-1.65)*(1.51-j*.026),.08+sin(j*.153-1.65)*(1.51-j*.026)];return [...p(i),...p(i+1),'brick',.18]}),
+ floor:(x,z)=>crest(x,1.22,5.8,.32)+bend(x,z,5.46,3.64,.11,-.29)+.74*step(x,1.54,6.32)
+});
+lane(11,'Hidden Falls',2,15.25,-15.64,177,5.86,shape([.68,.79,.61,.38,.16,-.37,-.77],1.18),{
+ offset:-.12,spill:6.28,water:true,hazard:(x,z)=>hypot(x-2.72,z+1.39)<1.07||x>6.28?'water':null,
+ floor:(x,z)=>shelf(x,z,.32,2.49,-.092)+crest(x,3.55,1.86,.082)*(1-.52*z)
+});
+lane(12,'Lost Atlantis',3,-.2,-16.02,186,10.79,shape([-.39,-.59,.25,.58,.22,-.57,.19],1.39),{
+ posts:[[1.83,-.15,.22,'stone'],[4.08,-.62,.22,'stone'],[4.08,1.02,.22,'stone'],[6.4,.26,.27,'stone'],[8.32,-.82,.22,'stone']],
+ floor:(x,z)=>shelf(x,z,.27,3.39,-.06)+crest(x,4.71,5.14,.22)*(.87-.31*z)
+});
+lane(13,'Molten Mountain',3,14.24,-6.06,8,10.76,shape([.35,-.29,-.94,-1.18,-.79,.03,.69],1.15),{
+ offset:2.38,hazard:(x,z)=>hypot(x-5.38,z-.27)<1.13?'lava':null,floor:(x,z)=>lip(x,2,2.16,.68)*grade(z,1)+bend(x,z,6.25,3.8,.12,.02)+.78*step(x,6.43,3.65)
+});
+lane(14,'Lighthouse Landing',2,14.35,5.74,175,10.65,shape([.08,-.68,-1.21,-1.26,-.1,.85,.7],1.17),{
+ offset:2.32,posts:[[5.32,.57,.738,'stone']],floor:(x,z)=>shelf(x,z,.22,3.51,.054)+crest(x,6.2,3.9,.27)*(.92-.32*z)
+});
+lane(15,"Captain’s Wheel",3,15.39,15.31,189,6.52,shape([-.24,.24,-.38,-.72,-.03,.38,.18],1.26),{
+ offset:.27,spill:6.9,rotor:{x:3.27,z:.51,H:1.07,R:1.1,rate:.76,n:8},water:true,hazard:(x,z)=>z>.41&&abs(x-3.27)<.83||x>6.9?'water':null,
+ floor:(x,z)=>shelf(x,z,.391,2.23,-.057)+crest(x,4.14,1.91,.084)*grade(z,-1)
+});
+lane(16,'Breakwater Bridge',3,0,15.45,171,10.94,shape([.68,.02,-.52,-.27,.22,.67,-.43],[1.16,1.28,1.15,1.03,1.11,1.25,1.27]),{
+ offset:2.62,floor:(x,z)=>crest(x,1.64,7.45,1.32)+bend(x,z,3.59,4.47,.16,-.18),water:true,hazard:(x,z)=>abs(x-5.44)<1.66&&abs(z+.3)>.92?'water':null,rail:'wood'
+});
+lane(17,'The Shipwreck',3,-.23,25.1,1,10.56,shape([-.42,.32,.87,.62,.01,-.61,.07,.72],1.43),{
+ offset:2.27,posts:[[4.82,-.56,.49],[6.21,-.37,.39],[6.88,.56,.26]],walls:[[3.61,.52,4.07,1.08,'wood',.15]],floor:(x,z)=>shelf(x,z,.295,3.08,.081)+crest(x,7.53,2.17,.24)*grade(z,-1),rail:'wood'
+});
+lane(18,"Dead Man’s Treasure",3,14.33,25.16,-7,10.86,shape([.23,-.63,.29,1.18,.37,-.89,-.42,.13],1.24),{
+ offset:3.67,walls:[[2.9,-1,3.36,.21,'metal',.169],[6.7,1.08,7.21,-.36,'metal',.189],[8.85,-1.7,9.34,-.72,'wood',.135]],floor:(x,z)=>lip(x,1.29,1.46,.32)*grade(z,-1)+ridge(x,3.72,1.91,.625)+.525*step(x,7.31,2.68)+bend(x,z,5,4.31,.083,.22)
+});
 for(const h of greens){
- h.sign=[-.18,h.start[1]+(h.id%2?1:-1)*(h.toe+.62)];
- h.marker=h.world(...h.start);
+ h.sign=[-.16,h.start[1]+(h.id%2?1:-1)*(h.toe+.69)];
+ h.marker=h.world(...h.start,h.floor(...h.start));
 }
-export const kiosk=[0,15],desk=[-60.75,.08,32],location=(p)=>[center[0]+p[2],p[1],center[1]-p[0]];
+export const kiosk=[1,34],desk=[-51.75,.08,32],location=p=>[center[0]+p[2],p[1],center[1]-p[0]];

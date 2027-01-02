@@ -1,28 +1,21 @@
 import {circuit} from './terrain518.js';
-// The open face looks down the sand toward the courts, across the
-// promenade-to-marina footpath. The pickup leads into the near gantry.
-// The court, spur, counter and entrance sign line up on the midpoint
-// between the two long walks. The till sits half a metre off the bay axis.
-export const walkLimits={north:10.72,south:45.1};
-export const beachAxis=(walkLimits.north+walkLimits.south)*.5;
-export const garage={x:-97,z:7.45,yaw:Math.PI/2};
+import {stairPairs} from './promenade-layout.js';
+// The midpoint of the existing stair gaps is the shared axis of the
+// memorial and the net. Service and the race are on a separate apron.
+export const beachAxis=(stairPairs[0].z+stairPairs[1].z)/2;
+export const walkLimits={north:beachAxis-17.2,south:beachAxis+17.2};
+export const garage={x:-116,z:1.32,yaw:0};
 const {x,z,yaw}=garage,c=Math.cos(yaw),s=Math.sin(yaw);
-export const pickup=localBay(-5.9,2.475);
-// One cubic joins the bay to the +Z start tangent. The tread, arrows,
-// pickup orientation and race approach corridor use this same geometry.
-const a1=[-98,17.4],a2=[-108,8.6];
-export const pitYaw=Math.atan2(a1[0]-pickup[0],pickup[1]-a1[1]);
+export const pickup=localBay(-6.75,4.68);
+const dx=circuit[0][0]-pickup[0],dz=circuit[0][1]-pickup[1],len=Math.hypot(dx,dz);
+export const pitYaw=Math.atan2(dx,-dz);
+// One straight tangent for the pickup, tread, race entry and map.
 export function pitCurve(t,d=0){
- const [x,z]=pickup,[u,v]=a1,[m,n]=a2,[X,Z]=circuit[0],a=1-t;
- const value=(p,q,r,s)=>a*a*a*p+3*a*a*t*q+3*a*t*t*r+t*t*t*s;
- const tangent=(p,q,r,s)=>a*a*(q-p)+2*a*t*(r-q)+t*t*(s-r);
- const dx=tangent(x,u,m,X),dz=tangent(z,v,n,Z),h=Math.hypot(dx,dz);
- return [value(x,u,m,X)-d*dz/h,value(z,v,n,Z)+d*dx/h]
+ return [pickup[0]+dx*t-d*dz/len,pickup[1]+dz*t+d*dx/len]
 }
-// Sample the very same curve for tyres, race arrows and the overhead map.
 export const approach=Array.from({length:15},(_,i)=>pitCurve(i/14));
 export const pitRadius=2.29;
-export const parked=[[-3.12,4.68],[2.32,4.68],[4.25,4.68]];
+export const parked=[[5.94,0],[8.04,0],[10.14,0]];
 export function localBay(u,v){return [x+u*c+v*s,z+v*c-u*s]}
 export const till=localBay(-.5,1.71),service=localBay(-.5,2.68);
 export function atCounter(m){
@@ -34,6 +27,7 @@ export function atCounter(m){
 export function bay(l,r,t,b,lo,hi){
  const corners=[localBay(l,t),localBay(l,b),localBay(r,b),localBay(r,t)];
  const left=Math.min(...corners.map(p=>p[0])),right=Math.max(...corners.map(p=>p[0]));
+ if(Math.abs(s)<1e-8)return [[left,right,z+t,z+b,lo,hi]];
  if(Math.abs(c)<1e-8)return [[left,right,z-r,z-l,lo,hi]];
  const n=Math.ceil((right-left)/.30);
  return Array.from({length:n},(_,i)=>{

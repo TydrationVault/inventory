@@ -1,6 +1,7 @@
+import {floods} from './terrain518.js';
 import {canopies,lamps as courtFlames,onBeach} from './beach-park141.js';
 import {raceBoard} from './rush-marquee26.js';
-import {courtStraights,courtBends,courtMask,courtWalk,courtLights} from './court-walk6810.js';
+import {verticalCourtRuns,courtStraights,courtBends,courtMask,courtWalk,courtLights} from './court-walk6810.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {schoolSpot,schoolDeck,schoolSolids,schoolRoof,instructor} from './school-layout.js';
 import {footprint} from './placement.js';
@@ -30,7 +31,7 @@ export const paths=[...resortPaths,...courtStraights,...courtMask];
 // These are tread directions, independent of length. A short connector
 // or a wide landing should never accidentally turn the grain through 90°.
 const straight=[
- ...courtStraights.map((q,i)=>[q,[1,3,5,7].includes(i)]),
+ ...courtStraights.map((q,i)=>[q,verticalCourtRuns.has(i)]),
  [stairLink,true],...mainWalk.map((q,i)=>[q,[1,2,4,6,9].includes(i)])
 ];
 // Split at every branch on either side. A through run owns the entire
@@ -75,7 +76,6 @@ export const towels687=[[11.8,26],[16.2,26],[27.8,26],[32.2,26]];
 // The fourth value is the seat setback from its pole. These waterfront
 // bays leave the marina access, surf launches and rescue lane unobstructed.
 export const beachPairs=[
- [-72.3,54.1,0,2.15,0],[-66.7,54.1,0,2.15,1],
  [-24,53.5,0,3.38,1],[-18,53.5,0,3.38,0],[-12,53.5,0,3.38,1],
  [59,53.8,0,2.15,0],[71,53.8,0,2.15,0]
 ];
@@ -104,9 +104,9 @@ export const pathLamps=[
  [51,19.42],[56.75,15.7],[62.06,15.6],
  ...courtLights,
  ...courtFlames.map(([x,z])=>onBeach(x,z).slice(0,2)),
- // Torch sites are in planted areas or at the outside of the apron.
- ...[-1,1].flatMap(s=>[[7.82*s,9.09],[11.96*s,4.04],[5.3*s,14.4],[20.87*s,-5.9],[20.87*s,5.82],[20.87*s,15.32],[5.3*s,-17.51],[16.3*s,-17.51]]).map(([u,v])=>[v-78,32-u]),
- ...[[-12.8,-3.44],[-5,-3.1],[4,-3.43],[13,-4.42],[-10.94,-11.36],[1.78,-11.12],[11.5,-10.65],[-6.42,2.9],[6.83,3.36],[1.13,5.44]].map(([u,v])=>[v-78,32-u])
+ // Preserve the two lights fixed to the bridge railing. The ground
+ // lights share the beach torch geometry, collision and flicker batch.
+ ...floods.slice(0,-2).map(([x,z])=>[x,z])
 ];
 for(const [x,z] of pathLamps)hubBoxes.push([x-.085,x+.085,z-.085,z+.085,0,1.892]);
 const point=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z+v*Math.cos(a)-u*Math.sin(a)];
@@ -151,7 +151,7 @@ for(const [i,{vertical,lo,hi,a,b,sides}] of deckRuns.entries()){
  for(const s of sides)for(let j=0;j<n;j++){
   const u=(s<0?lo:hi)+s*.377,v=a+(j+(s>0?.375:.625))*(b-a)/n;
   const [x,z]=vertical?[u,v]:[v,u];
-  if(pathLamps.some(([X,Z])=>Math.hypot(X-x,Z-z)<1.15)||
+  if(x< -102.5&&z<4||x< -52.65&&z>10||x< -49.5&&z>27&&z<37||pathLamps.some(([X,Z])=>Math.hypot(X-x,Z-z)<1.15)||
      hubBoxes.some(([l,r,t,d])=>x>=l-.55&&x<=r+.55&&z>=t-.55&&z<=d+.55)||
      paths.some(([l,r,t,d])=>x>=l-.32&&x<=r+.32&&z>=t-.32&&z<=d+.32))continue;
   pathBeds.push([x,z,(vertical?0:-Math.PI/2)+(s<0?Math.PI:0),.52+.08*((i+j)%4)])

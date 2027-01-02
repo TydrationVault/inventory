@@ -1,7 +1,6 @@
+import {alleys,creek as route,bank as depth} from './promenade145.js'
 import {T,group,surface,contour,beam,sweep,cos,sin,PI,tau,rng,brass,walnut,cedar,bulb} from './craft.js'
 import {shrub} from './garden.js'
-const route=x=>-3.93+.155*sin(.8*x)
-const depth=x=>(.57+.087*sin(1.35*x)+.078*cos(2.2*x))*(1+.27*Math.cos(x*2.84))
 const bed=(x,t)=>route(x)+depth(x)*t
 const stones=['#71665c','#8d7768','#866f5f','#b09981','#756759','#a18e79']
 export function boulder(p,x,y,z,R,k,h=1){
@@ -13,23 +12,23 @@ export function boulder(p,x,y,z,R,k,h=1){
   return [x+cos(turn)*f+sin(turn)*b,y+h*R*(band[i][0]+.11*sin(a*2+turn)*band[i][1])+lean*f,z+cos(turn)*b-sin(turn)*f]
  })
 }
-const spans=[-8.55,0,8.55]
+const spans=alleys
 export function river(p,wood){
  const rand=rng(348)
  for(let s of [-1,1]){
-  for(let j=0;j<=123;j++){
-   const x=-12.06+j*.196
-   if(spans.some(k=>Math.abs(k-x)<1.08))continue
+  for(let j=0;j<=203;j++){
+   const x=-19.84+j*.196
+   if(spans.some(k=>Math.abs(k-x)<1.08)||Math.abs(Math.abs(x)-11.24)<1.23)continue
    const z=bed(x,s)
    boulder(p,x,.085,z,.174+.16*rand(),j+s*2,.69+rand()*.53)
    if(j%3===0)boulder(p,x+.097,.093,z-s*.158,.124+rand()*.085,j*3,.8)
    if(j%7===1)shrub(p,x,.127,z+s*.114,.66+rand()*.34,j%3===0)
   }
   for(let layer=0;layer<4;layer++)for(let j=0;j<=4;j++){
-   const x=s*(11.69+.19*layer+.12*cos(j*2.1)),z=route(x)+(j-2)*.34
+   const x=s*((s>0?19.27:19.75)+.19*layer+.12*cos(j*2.1)),z=route(x)+(j-2)*.34
    boulder(p,x,.061+layer*.243,z,.456+rand()*.18,j+4*layer,1.03)
   }
-  for(let i=0;i<9;i++)boulder(p,11.59*s,.075,route(11.59*s)+cos(i)*.83,.325+rand()*.167,i*3)
+  for(let i=0;i<9;i++)boulder(p,19.63*s,.075,route(19.63*s)+cos(i)*.83,.325+rand()*.167,i*3)
  }
  for(let x of spans){
   const g=group(p,x,0,route(x)),Y=z=>.07+.113*cos(z*PI/2.68)**2
@@ -70,7 +69,7 @@ export function animateCreek(parent,fx){
   gl_FragColor=vec4(col,1.);
   #include <colorspace_fragment>
  }`})
- const creek=surface(parent,m,216,6,(u,v)=>{let x=(u-.5)*24.3;return [x,.105,bed(x,v*2-1),x,v*2-1]})
+ const creek=surface(parent,m,216,6,(u,v)=>{let x=(u-.5)*40.14;return [x,.069,bed(x,v*2-1),x,v*2-1]})
  creek.name='Tidal stream';creek.userData.skip=true
  fx.push(t=>m.uniforms.clock.value=t%3600)
 }

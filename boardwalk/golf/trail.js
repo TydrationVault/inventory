@@ -1,38 +1,70 @@
-import {greens} from './holes.js'
-const plants=[[0,5.44,2.42,1.23],[0,7.22,1.1,.44],[-10.94,-11.36],[1.78,-11.12],[11.5,-10.65],[-6.42,2.9], [6.83,3.36]]
-for(let s of [-1,1])plants.push([6.49*s,9.09,2.6,2.09],[6.01*s,14.4,1.5,.94],[11.07*s,4.04,2.05,1],[8.89*s,14.84,1.1,.51],[4.93*s,6.18,1.12,.5])
+import {packed} from './paths145.js'
+import {greens,center} from './holes.js'
+import {alleys,creek,bank,span} from './promenade145.js'
+import {clear143,surface143} from './terrain143.js'
+export const tee=h=>{const [x,,z]=h.pos(...h.start);return [x,z]}
 export function open(x,z){
- if(Math.abs(x)>20.56||z>19.7||z< -17.04||Math.abs(x)<3.19&&z>12.72&&z<16.85)return false
- if(Math.abs(x)<12.94&&Math.abs(z+3.93-.155*Math.sin(.8*x))<1.07&&Math.abs(x)>.63&&Math.abs(Math.abs(x)-8.55)>.63)return false
- for(let [a,b,w=1.42,d=.91] of plants)if(((x-a)/w)**2+((z-b)/d)**2<1)return false
+ if(x< -22.9||x>22.4||z< -30.6||z>37||z>30.35&&Math.abs(x-1)>5.65)return false
+ if(Math.abs(x-1)<3.1&&z>30.68&&z<35.69)return false
+ if(Math.abs(z-creek(x))<bank(x)+.38&&!span(x))return false
+ let X=center[0]+z,Z=center[1]-x,y=surface143(X,Z,.05)?.[0]||.05
+ if(y>.26||!clear143(X,Z,y,1.86))return false
  for(let h of greens){
-  if(Math.hypot(x-h.X,z-h.Z)>6)continue
-  let [a,b]=h.inv(x,z);if(h.enclose(a,b)||Math.hypot(a-h.sign[0],b-h.sign[1])<.34)return false
+  if(Math.abs(z-h.Z)>6||Math.abs(x-h.X)>7.7)continue
+  let [a,b]=h.inv(x,z);if(h.enclose(a,b)||Math.hypot(a-h.sign[0],b-h.sign[1])<.91)return false
  }
  return true
 }
-export const tee=h=>{const [x,,z]=h.pos(...h.start);return [x,z]}
-const W=105,H=94,cell=.4,key=(x,z)=>Math.round((x+20.8)/cell)+Math.round((z+17.2)/cell)*W,xy=i=>[i%W*cell-20.8,Math.floor(i/W)*cell-17.2]
-let grid
-// Find the nearest walkable edge of the green. Never cut across another lane.
+const W=122,H=177,cell=.39,clamp=(v,n)=>Math.max(1,Math.min(n-2,Math.round(v))),
+key=(x,z)=>clamp((x+23.4)/cell,W)+clamp((z+31.2)/cell,H)*W,xy=i=>[i%W*cell-23.4,Math.floor(i/W)*cell-31.2]
+// Unpack only the destination in view. Even the longest route takes
+// one byte lookup per step without searching the course every frame.
+const steps=[1,-1,-W,W,1-W,-1-W,W-1,W+1],grid=new Uint8Array(W*H)
+let target=-1
+const destinations=greens.map(tee)
 export function route(start,dest){
- if(!grid)grid=Uint8Array.from({length:W*H},(_,i)=>+open(...xy(i)))
- const root=key(...start),came=new Int32Array(W*H).fill(-1),q=[root]
- came[root]=root
- let best=Infinity,goal=root
- for(let n=0;n<q.length;n++){
-  let k=q[n],[x,z]=xy(k),d=Math.hypot(x-dest[0],z-dest[1])
-  if(d<best){goal=k;best=d;if(d<1.36)break}
-  for(let j of [1,-1,-W,W,1-W,-1-W,W-1,W+1]){
-   const h=k+j
-   if(!grid[h]||came[h]!==-1)continue
-   if(j!==1&&j!==-1&&Math.abs(j)!==W){
-    let row=Math.sign(j)*W;if(!grid[k+row]||!grid[h-row])continue
+ const id=destinations.findIndex(([x,z])=>Math.abs(x-dest[0])+Math.abs(z-dest[1])<.001)
+ if(id<0)return []
+ if(id!==target){
+  const bytes=atob(packed[id])
+  for(let i=0,k=0;i<bytes.length;i+=2){
+   const end=k+bytes.charCodeAt(i)
+   grid.fill(bytes.charCodeAt(i+1),k,end);k=end
+  }
+  target=id
+ }
+ // Leave through the open end of the apron instead of routing the
+ // first few steps over a shoulder, through a sign or down a steep side.
+ const lead=[]
+ for(const h of greens){
+  if(Math.hypot(h.X-start[0],h.Z-start[1])>8)continue
+  const [x,z]=h.inv(...start)
+  if(x> -h.apron&&x<.33&&Math.abs(z-h.start[1])<.56){
+   const n=Math.ceil((x+h.apron+.22)/.36)
+   for(let i=1;i<=n;i++){
+    const [u,,v]=h.pos(x-(x+h.apron+.22)*i/n,z+(h.start[1]-z)*i/n)
+    lead.push([u,v])
    }
-   came[h]=k;q.push(h)
+   start=lead.at(-1)
+   break
   }
  }
- const path=[]
- while(goal!==root){path.push(xy(goal));goal=came[goal]}
- return path.reverse()
+ const [u,v]=start
+ const j=key(u,v)
+ let k=j
+ if(!grid[k]){
+  let best=Infinity
+  for(let a=-10;a<=10;a++)for(let b=-10;b<=10;b++){
+   const i=j+a+b*W
+   if(!grid[i])continue
+   const [x,z]=xy(i),cost=(x-u)**2+(z-v)**2
+   if(cost<best){best=cost;k=i}
+  }
+  if(grid[k])lead.push(xy(k))
+ }
+ while(grid[k]&&grid[k]!==9&&lead.length<479){
+  k+=steps[grid[k]-1]
+  lead.push(xy(k))
+ }
+ return lead
 }

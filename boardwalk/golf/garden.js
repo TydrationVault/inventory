@@ -4,15 +4,18 @@ import {level,cup,cap,greens} from './greens.js';
 const stone=['#735d51','#645448','#806e61','#928174','#635d57'];
 export function rock(p,x,y,z,r,i=0,k=1){
  const m=contour(p,stone[Math.abs(i)%5],x,y,z,[[-.35,0],[-.16,.91],[.26,.96],[.6,.78],[.775,.41],[.8,0]],9,.85,.128);
- m.scale.set(r,r*k,r);m.rotation.y=i*1.79;return m
+ m.scale.set(r,r*k,r);m.rotation.y=i*1.79;
+ m.geometry.computeBoundingBox()
+ const b=m.geometry.boundingBox;m.position.y=y-r*k*(b.min.y+.26*(b.max.y-b.min.y))
+ return m
 }
 export function shrub(p,x,y,z,k=1,flower=false){
- let m=group(p,x,y,z);m.scale.setScalar(k);
- for(let j=0;j<10;j++){
-  const a=2.4*j,d=.28+.18*sin(j*8),h=.19+.024*j;
-  surface(m,['#25583b','#428040','#598832','#39733a'][j%4],4,2,(t,v)=>{
+ let m=group(p,x,y,z);m.userData.survey="leaf";m.scale.setScalar(k);m.rotation.y=1.85*x+2.61*z;
+ for(let j=0;j<15;j++){
+  const a=2.4*j,d=.28+.18*sin(j*8+z),h=.17+.019*j+.061*sin(j+x);
+  surface(m,['#25583b','#428040','#598832','#39733a'][j%4],6,4,(t,v)=>{
    let R=d*t,w=(v-.5)*sin(PI*t)*.23;
-   return [cos(a)*R+sin(a)*w,sin(t*2)*h-Math.abs(w)*.28,sin(a)*R-cos(a)*w]
+   return [cos(a)*R+sin(a)*w,sin(t*2)*h-Math.abs(w)*.36+.014*sin(17*t+j)*sin(v*PI),sin(a)*R-cos(a)*w]
   })
  }
  if(flower)for(let i=0;i<7;i++){
@@ -22,15 +25,25 @@ export function shrub(p,x,y,z,k=1,flower=false){
   contour(f,'#ffd064',0,.035,0,[[0,.028],[.025,.018],[.035,0]],7);
   surface(f,i%2?'#f65d56':'#fec57b',3,21,(u,v)=>[cos(v*tau)*(.077+.021*sin(v*tau*5))*u,u*.044+sin(v*tau*5)*.014*u,sin(v*tau)*(.077+.021*sin(v*tau*5))*u])
  }
+ m.updateWorldMatrix(true,true)
+ let minY=Infinity
+ const vertex=V()
+ m.traverse(o=>{
+  if(!o.isMesh)return
+  const v=o.geometry.attributes.position
+  for(let i=0;i<v.count;i++)minY=Math.min(minY,vertex.fromBufferAttribute(v,i).applyMatrix4(o.matrixWorld).y)
+ })
+ m.position.y+=y+p.getWorldPosition(vertex).y-minY
+ return m
 }
 export function palm(p,x,z,k=1){
  let m=group(p,x,0,z);m.rotation.y=x;m.scale.setScalar(k);
  let profile=[];for(let i=0;i<22;i++){let v=i*.163,r=.178-i*.003,d=.4*sin(v*.7);profile.push([v,r,d],[v+.05,r+.016,d])}
  contour(m,'#7e5133',0,0,0,profile,8,1,.05);
- for(let i=0;i<13;i++){
-  let a=2.4*i,d=1.58+.38*sin(i),h=1-i*.047;
-  for(let j of [-1,1])surface(m,['#2e653a','#487535','#467c37','#6d943b'][i%4],19,1,(u,v,ii)=>{
-   let t=u+(ii%3===0?.009:-.011)*v,R=d*t-.09*v,W=.34*sin(t*PI)**.65*v*j;
+ const leaves=group(m);leaves.userData.survey="leaf";for(let i=0;i<17;i++){
+  let a=2.4*i,d=1.58+.38*sin(i),h=1-i*.031;
+  for(let j of [-1,1])surface(leaves,['#2e653a','#487535','#467c37','#6d943b'][i%4],35,2,(u,v,ii)=>{
+   let t=u+(ii%3===0?.009:-.011)*v,R=d*t-.09*v,W=.34*sin(t*PI)**.65*v*j*(ii%3===0?.23:1);
    if(!Number.isFinite(W))W=0;
    return [R*sin(a)+W*cos(a),3.43+sin(t*2.85)*h-.094*i*t-.12*v+.044*v*sin(ii*8),.27+R*cos(a)-W*sin(a)]
   })
@@ -86,16 +99,36 @@ export function green(p,h,materials,fx){
  // Split the top around the actual exposed circular throat of the cup.
  const xs=[]
  for(let k=0;k<9;k++)xs.push(-h.apron+h.apron*k/9)
- for(let k=0;k<44;k++)xs.push(run*k/44)
+ for(let k=0;k<88;k++)xs.push(run*k/88)
  xs.push(run-cup)
  for(let k=1;k<=24;k++)xs.push(run-cup*cos(PI*k/24));
  for(let k=1;k<=14;k++)xs.push(run+cup+(heel-cup)*k/14);
+ // Share patch cuts with the physics table. Separate strips meet edge to edge,
+ // including where a bunker reaches a sloping side wall or the back of a cup.
+ const cuts=[...new Set([xs[0],...h.patches.flatMap(([,x,X])=>[x,X]).filter(x=>x>xs[0]&&x<run+heel),run+heel])].sort((a,b)=>a-b)
+ for(let n=1;n<cuts.length;n++){
+  const x0=cuts[n-1],x1=cuts[n],midpoint=(x0+x1)*.5
+  const strip=[x0,...xs.filter(x=>x>x0+1e-6&&x<x1-1e-6),x1]
+  const spans=[...new Set([-1,0,1,...h.patches.filter(([,a,b])=>a<=midpoint&&b>=midpoint).flatMap(w=>w.slice(3))])].sort((a,b)=>a-b)
+  for(let j=1;j<spans.length;j++){
+   const lo=spans[j-1],hi=spans[j],side=lo<0?-1:1
+   const material=h.materialAt(midpoint,line(midpoint)+width(midpoint)*(lo+hi)/2)
+   const water=h.spill&&midpoint>=h.spill
+   const tile=water?materials.pool:materials[material]||turf
+   const section=surface(p,tile,strip.length-1,Math.max(3,Math.ceil(16*(hi-lo))),(u,v,i)=>{
+    const x=strip[i],gap=Math.sqrt(Math.max(0,cup**2-(x-run)**2))
+    const f=Math.abs(lo+(hi-lo)*v),z=(gap?cz:line(x))*(1-f)+line(x)*f+side*(gap+(edge(x)-gap)*f)
+    return [x,floor(x,z)+(water?.005:.009),z,x/(material==='wood'?1.17:2.65),z/2.65]
+   })
+   section.userData.survey='floor'
+  }
+ }
+ // Retaining courses extend to the actual grade, including elevated apron sides.
  for(const side of [-1,1]){
-  surface(p,turf,xs.length-1,9,(u,v,i)=>{
-   const x=xs[i],inCup=Math.abs(x-run)<cup,gap=Math.sqrt(Math.max(0,cup**2-(x-run)**2));
-   const mid=inCup?cz:line(x),z=mid+side*gap+(line(x)+edge(x)*side-mid-side*gap)*v;
-   return [x,floor(x,z)+.009,z,x/2.65,z/2.65]
-  })
+  surface(p,materials.stone,xs.length-1,2,(u,v,i)=>{
+   const x=xs[i],z=line(x)+edge(x)*side,y=floor(x,z)+.008
+   return [x,-.072+(y+.072)*v,z,x/2.93,y*v/2.93]
+  }).userData.survey='floor'
  }
  const y=floor(cx,cz);
  contour(p,'#161812',cx,y,cz,[[-.093,0],[-.093,cup],[.009,cup]],36);
@@ -111,26 +144,26 @@ export function green(p,h,materials,fx){
   }
  }
  // Put the front on the line of approach from the preceding cup.
- const prior=greens[h.id-2],approach=prior?prior.pos(...prior.end):[0,0,17.25];
+ const prior=greens[h.id-2],approach=prior?prior.pos(...prior.end):[1,0,36.25];
  const [u,,v]=h.pos(...h.sign),dir=Math.atan2(approach[0]-u,approach[2]-v)+h.a;
  // The sign has two faces. Split the angle between the approach and the
  // open end so neither the arriving walker nor the player sees a thin edge.
  const front=Math.atan2(-2.72-h.sign[0],h.start[1]-h.sign[1])
  const turn=Math.atan2(sin(2*(front-dir)),cos(2*(front-dir)))/2
- const sign=group(p,h.sign[0],0,h.sign[1],dir+(Math.abs(turn)>.91?turn*.5:0));
+ const sign=group(p,h.sign[0],.018+.011*sin(1.23*u+.16*v)*cos(v*.84)+.004*cos(2.51*u+v)-level,h.sign[1],dir+(Math.abs(turn)>.91?turn*.5:0));
  // Side-mounted, two-sided course chart. Keep the approach free of posts.
  const post=group(sign)
  surface(post,materials.wood,16,6,(u,v,i,j)=>{
   const r=[.082,.083,.077,.073,.072,.067,.054][j],a=u*tau
-  return [r*cos(a),[-.09,.018,.115,.165,.57,.683,.699][j],r*sin(a),u,v]
+  return [r*cos(a),[0,.018,.115,.165,.57,.683,.699][j],r*sin(a),u,v]
  })
- contour(sign,'#463f34:metal',0,0,0,[[-.023,.085],[.111,.085],[.12,.081],[.124,.074]],16)
+ contour(sign,'#463f34:metal',0,0,0,[[0,.085],[.111,.085],[.12,.081],[.124,.074]],16)
  const chart=plaque(sign,h)
  chart.position.y=1.045
 
 }
 export function clubhouse(p,wood){
- let g=group(p,0,0,14);
+ let g=group(p,1,0,33);
  for(let j=0;j<22;j++)panel(g,wood,0,.04,(j-10.5)*.19,5.6,.105,.181);
  for(let x of [-2.4,2.4])for(let z of [-1.47,1.47]){
   contour(g,cedar,x,0,z,[[0,.17],[.21,.17],[.26,.125],[2.48,.125],[2.59,.162],[2.89,.165]],10);
@@ -148,15 +181,28 @@ export function clubhouse(p,wood){
   for(let j=0;j<18;j++)panel(roof,'#276789',.17*(j-8.5),.08,0,.035,.05,4.3);
   for(let t of [-1,1])panel(roof,walnut,0,-.061,t*2.122,3.29,.206,.096);
   for(let x of [1.06,1.56,2.06])beam(g,wood,[k*2.4,1.99,1.47],[x*k,2.93,1.47],.058);
-  for(let j=0;j<6;j++){
-   let x=k*(1.39+j*.142);beam(g,'#cedae3:metal',[x,.14,1.89],[x,1.23,1.8],.014);beam(g,['#cf4d38','#255681','#e6ae27'][j%3],[x,.94,1.824],[x,1.23,1.8],.029);
-  }
   for(let y of [.2,.88])panel(g,walnut,1.75*k,y,1.863,.99,.093,.087);
   lantern(g,k*2.5,1.91,1.98)
  }
- panel(g,brass,0,2.833,2.18,4.93,1.16,.12,.052);badge(g,0,2.83,2.25,4.83,1.09,'SHIPWRECK SHORES','M I N I   G O L F','#42221a');
- beam(g,brass,[0,3.6,-2.21],[0,3.6,2.22],.061);
- for(let j=-7;j<=7;j++)contour(g,bulb,j*.314,2.158,2.19,[[0,0],[.026,.036],[.079,.03],[.1,0]],8);
+ // Keep the entire brass fascia, its pendant lights and the turned
+ // wheel above the tallest supported avatar, including the deck rise.
+ const header=group(g,0,.236,0)
+ panel(header,brass,0,2.833,2.18,4.93,1.16,.12,.052);badge(header,0,2.83,2.25,4.83,1.09,'SHIPWRECK SHORES','M I N I   G O L F','#42221a');
+ beam(header,brass,[0,3.6,-2.21],[0,3.6,2.22],.061);
+ for(let j=-7;j<=7;j++)contour(header,bulb,j*.314,2.158,2.19,[[0,0],[.026,.036],[.079,.03],[.1,0]],8);
+ // Turned eight-spoke helm and a two-ply rope around the fascia.
+ const ring=group(header,0,3.64,2.25)
+ for(const rr of [.284,.34]){
+  sweep(ring,rr>.3?walnut:brass,Array.from({length:49},(_,i)=>[rr*cos(i*tau/48),rr*sin(i*tau/48),.021]),.031,56,9)
+ }
+ for(let j=0;j<8;j++){
+  const hub=group(ring);hub.rotation.z=j*PI/4
+  contour(hub,cedar,0,0,0,[[.03,.024],[.084,.033],[.145,.02],[.21,.014],[.29,.031],[.34,.029],[.372,.019],[.42,.027],[.446,.019],[.453,0]],10)
+ }
+ beam(ring,brass,[0,0,-.043],[0,0,.061],.087,.079,24)
+ for(let sign of [-1,1])for(let j of [0,PI]){
+  sweep(header,j===0?'#c69356':'#f2ce87',Array.from({length:313},(_,i)=>[i*4.91/312-2.455,2.83+.552*sign+.013*cos(i*.867+j),2.251+.012*sin(i*.867+j)]),.017,312,6)
+ }
  for(let j=-4;j<5;j++)panel(g,wood,0,1.1+.26*j,-1.338,4.74,.052,.25)
 }
 
@@ -187,7 +233,7 @@ function edging(p,h){
  // Include the inside face, rolled shoulders, outside and foot in each cut.
  const cut=[[0,-.04],[0,.084],[.003,.094],[.012,.10],[.116,.10],[.125,.094],[.128,.084],[.128,-.04]]
  for(let i=1;i<points.length;){
-  const j=Math.min(i+(i<=44||i>=69?1:0),points.length-1)
+  const j=Math.min(i+(i<=89||i>=125?1:0),points.length-1)
   const slice=[]
   for(let k=i-1;k<=j;k++){
    slice.push([k,0,k===i-1||k===j?.008:0])

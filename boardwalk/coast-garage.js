@@ -1,5 +1,5 @@
 // Open service bay beside the start line. Distances below are in local
-// metres. Local +Z opens toward the beach volleyball courts.
+// metres. Local +Z faces the beach, with the rear against the boardwalk.
 import {garage as location,parked} from './garage-layout.js';
 const pi=Math.PI,tau=2*pi,sides=[-1,1];
 const pine='wood:#ebaf66',oak='wood:#cb834d',cedar='wood:#975437',bark='wood:#743d2f';
@@ -189,11 +189,6 @@ function counter(b){
  for(const y of [.122,.887])b.box(-.5,y,1.757,2.527,.089,.066,oak);
  b.box(-.5,.989,1.41,2.6,.111,.78,pine);
  b.box(-.5,.962,1.784,2.541,.041,.027,brass);
- // Point out of the open east bay into the striped pit lane.
- for(let i=0;i<3;i++)for(const s of sides){
-  const x=-.84+.275*i;
-  beam(b,x,.512,x-.199,.512+s*.206,1.782,.085,.022,i===1?cream:gold)
- }
  // Card reader, stacked waivers and an off-road helmet with a sun peak.
  b.box(.371,1.087,1.388,.251,.08,.281,black);
  b.box(.371,1.183,1.384,.264,.243,.062,iron,-.524);
@@ -318,8 +313,7 @@ function display(b){
  }
 }
 
-// The live rental faces the entry spur. Keep a clear walking aisle
-// between the three forecourt machines, then guide riders out to the right.
+// Keep all three bays to one side, away from the active lane and the till.
 function apron(b){
  function bay(k){
   k.box(0,.007,0,1.73,.022,2.615,iron);
@@ -331,24 +325,7 @@ function apron(b){
   }
  }
  for(const [x,z] of parked)b.repeat('Workshop • striped parking mats',x,0,z,0,bay);
- for(const s of sides)for(let j=0;j<4;j++){
-  const x=4.44+.59*j;
-  b.box(x,.041,2.475+s*.96,.477,.017,.112,j%2?cream:gold);
-  b.box(x,.034,2.475+s*.96,.587,.014,.148,iron)
- }
- // Chevron paint lies flush with the sand. Stay outside the space
- // between the service counter and the two front pillars.
- function paint(k){
-  const p=(x,z,h)=>[x,h,z];
-  for(const s of sides)for(const [w,a,r,h,m] of [[.38,.17,.095,.016,ink],[.315,.126,.081,.022,gold]])
-   k.quad(p(.12+a,0,h),p(.12-a,0,h),p(-.14-r,s*w,h),p(-.14+r,s*w,h),m)
- }
- for(const [x,z,yaw] of [[.89,2.785,0],[1.49,2.785,0],[2.15,2.73,.06],[2.84,2.68,.06],[3.52,2.59,.09],[4.24,2.51,.08]])
-  b.repeat('Workshop • pickup directions',x,.044,z,yaw,paint);
- for(let j=0;j<4;j++){
-  const z=2.475+(j-1.5)*.35;
-  for(const s of sides)b.box(6+s*.663,.044,z,.278,.017,.093,cream)
- }
+
 }
 
 export function buildGarage(kit){

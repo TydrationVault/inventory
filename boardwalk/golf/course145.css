@@ -1,0 +1,132 @@
+
+.ss-private{margin:0;background:#061c2a;color:#f5fbff;font:15px/1.4 system-ui,sans-serif;overflow:hidden}
+#ss-stage{position:fixed;inset:0;z-index:10;pointer-events:none;--unit:clamp(44px,calc(47px * var(--hud-scale,1)),66px);--sea:#0c3346;--gold:#ffe29e;--frost:#93ede0;--edge:max(10px,env(safe-area-inset-bottom));user-select:none;touch-action:none}
+#ss-stage *,#ss-stage *:before{box-sizing:border-box}
+#ss-stage [hidden]{display:none!important}
+#ss-stage :is(button,section,aside,header,dialog){pointer-events:auto}
+#ss-stage button{font:inherit;font-size:clamp(13px,calc(.33 * var(--unit)),20px);font-weight:680;min-height:var(--unit);min-width:var(--unit);border-radius:14px;color:white;border:1px solid #8cc6c981;background:linear-gradient(#174760,#0a293d);padding:5px 11px;cursor:pointer;touch-action:none}
+#ss-stage button:hover,#ss-stage button:focus-visible{outline:2px solid #9cebdc;outline-offset:-2px}
+#ss-stage button:active{transform:translateY(1px);filter:brightness(1.2)}
+#ss-stage button:disabled{opacity:.53;cursor:default}
+#ss-stage button:is(.primary,[data-k=hit]){background:linear-gradient(#ffe7a2,#ffba51);color:#262425;border-color:#ffeac6}
+#ss-stage .ss-load,#ss-stage .ss-card{border:1px solid #a2c5bb8c;background:linear-gradient(135deg,#0f354afc,#061c2bfa);box-shadow:0 18px 60px #06142062;border-radius:22px;position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:min(408px,94%);text-align:center;padding:22px;max-height:84%;overflow:auto;touch-action:pan-y}
+#ss-stage .ss-load{width:min(525px,95%)}
+#ss-stage .ss-card.wide{width:min(665px,96%);padding:14px}
+#ss-stage :is(h1,h2){font-family:Georgia,serif;color:var(--gold);font-weight:500;line-height:1.06;margin:10px 0 16px;font-size:clamp(24px,5vw,36px)}
+#ss-stage :is(.ss-card,.ss-load) small{color:var(--frost);font-size:11px;letter-spacing:.16em;font-weight:750;display:block;margin:2px 0}
+#ss-stage p{color:#d2e3ea;margin:10px 0 18px}
+#ss-stage .ss-card button{display:block;width:100%;margin-top:9px}
+#ss-stage .ss-card label{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;min-height:var(--unit);border-bottom:1px solid #ffffff26}
+#ss-stage .ss-card input{accent-color:#61dcc2;width:22px;height:22px}
+#ss-stage{
+ --safe-top:max(12px,env(safe-area-inset-top,0px));--safe-side:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --stack:max(calc(var(--safe-top) + 1.52 * var(--unit)),var(--obstacle-top,0px));
+ --foot:max(calc(var(--edge) + 1.3 * var(--unit)),var(--obstacle-foot,0px));
+ --side:max(var(--safe-side),var(--obstacle-side,0px));
+ --panel:min(calc(13.5 * var(--unit)),calc(100vw - 2 * var(--side)));
+ --action-h:calc(1.26 * var(--unit));--shot-bottom:calc(var(--foot) + var(--action-h) + 10px);
+ --meter-h:min(calc(5.4 * var(--unit)),max(92px,calc(100dvh - var(--shot-bottom) - max(var(--meter-rail,0px),var(--gutter,0px)) - 4px)));
+ --meter-side:var(--side);
+ --ink:linear-gradient(135deg,#0c334af7,#041d31f7);
+}
+#ss-stage :is(header,.ss-arrow,.ss-msg,.ss-shot small){
+ background:var(--ink);box-shadow:0 5px 20px #0017283b,inset 0 1px 0 #ffffff15;border:1px solid #94cdde9e;
+ border-radius:calc(.37 * var(--unit));pointer-events:none
+}
+#ss-stage header{
+ position:absolute;top:var(--stack);left:50%;transform:translateX(-50%);width:var(--panel);
+ display:flex;gap:calc(.18 * var(--unit));align-items:center;justify-content:space-between;
+ font-size:calc(.45 * var(--unit));padding:calc(.19 * var(--unit));padding-left:calc(.39 * var(--unit));
+}
+#ss-stage header>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#ss-stage header strong{font-weight:800;color:var(--gold);display:block;line-height:1.14;text-wrap:balance}
+#ss-stage header span{color:#c3efec;display:block;font-size:calc(.337 * var(--unit));margin-top:3px;line-height:1.24}
+#ss-stage header button{font-size:calc(.395 * var(--unit));min-height:calc(1.2 * var(--unit));width:calc(2.14 * var(--unit));padding:4px;pointer-events:auto}
+#ss-stage .ss-arrow,#ss-stage aside{pointer-events:none;position:absolute;transform:translate(-50%,-50%);left:50%;top:48%;margin:0;width:max-content;max-width:var(--panel);text-align:center}
+#ss-stage aside button{box-shadow:0 4px 14px #00182485;border-radius:30px;padding-inline:calc(.42 * var(--unit));pointer-events:auto;font-size:calc(.37 * var(--unit))}
+#ss-stage .ss-arrow{font-weight:820;font-size:calc(var(--unit)*.37);border-color:#9fffdc;color:#f9fffa;box-shadow:0 0 16px #63e4b666;padding:7px 14px}
+#ss-stage .ss-arrow[data-side=left]::before{content:'\2039\00a0'}
+#ss-stage .ss-arrow[data-side=right]::after{content:'\00a0\203a'}
+#ss-stage .ss-arrow[data-side=ahead]::after,#ss-stage aside::after{content:'';position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top:8px solid var(--gold)}
+#ss-stage .ss-msg{position:absolute;top:max(30%,var(--gutter,0px));left:50%;transform:translateX(-50%);padding:9px 14px;width:max-content;max-width:var(--panel);font-weight:bold;color:var(--gold);text-align:center}
+#ss-stage .ss-card:not([hidden])~.ss-msg{top:auto;bottom:var(--edge);max-width:92vw}
+#ss-stage .ss-card table{table-layout:fixed;width:100%;overflow-wrap:anywhere}
+#ss-stage .ss-card .current{color:var(--gold);background:#184357}
+#ss-stage .ss-card{overflow-wrap:anywhere;max-height:min(84dvh,calc(100dvh - var(--safe-top) - var(--edge) - 10px));overscroll-behavior:contain}
+#ss-stage .ss-shot{position:absolute;inset:0;pointer-events:none;--power:0%}
+#ss-stage .ss-tools{position:absolute;display:flex;justify-content:space-between;bottom:var(--foot);left:50%;transform:translateX(-50%);width:min(calc(13.2 * var(--unit)),calc(100% - 2 * var(--side)))}
+#ss-stage .ss-tools button{
+ pointer-events:auto;display:flex;gap:calc(.16 * var(--unit));align-items:center;justify-content:center;
+ padding:4px;width:min(42%,calc(3.4 * var(--unit)));height:var(--action-h);
+ font-size:calc(.43 * var(--unit));font-weight:800;border-radius:calc(.45 * var(--unit));box-shadow:0 5px 15px #00112270,inset 0 1px 0 #ffffff65
+}
+#ss-stage .ss-shot kbd{display:inline-grid;place-items:center;font:700 calc(.3 * var(--unit))/1 system-ui;color:inherit;border:1px solid currentColor;border-radius:9px;min-width:calc(.57 * var(--unit));padding:4px 6px}
+#ss-stage .ss-shot kbd:empty{display:none}
+#ss-stage .ss-shot small{
+ display:block;color:#eefeff;position:absolute;bottom:var(--shot-bottom);left:50%;transform:translateX(-50%);text-align:center;
+ width:max-content;max-width:min(calc(12 * var(--unit)),calc(100% - 2 * var(--meter-side) - 2.84 * var(--unit)));
+ padding:7px 13px;font-size:calc(.33 * var(--unit));font-weight:680;line-height:1.24;text-wrap:balance
+}
+#ss-stage :is(.ss-draw,.ss-meter){position:absolute;bottom:var(--shot-bottom);height:var(--meter-h);display:flex;flex-direction:column;align-items:center;gap:5px;width:calc(1.35 * var(--unit))}
+#ss-stage .ss-meter{right:var(--meter-side);font-variant-numeric:tabular-nums}
+#ss-stage .ss-meter b{text-align:center;color:white;line-height:1.25;font-size:min(5.2vw,calc(.359 * var(--unit)));background:#041d31f4;border-radius:10px;min-width:min(19vw,calc(1.34 * var(--unit)));padding:4px 1px;border:1px solid #99d1e296}
+#ss-stage .ss-meter div{position:relative;flex:1;width:calc(.51 * var(--unit));background:#041d31de;border:2px solid #dbf9ffdd;border-radius:999px;box-shadow:0 3px 12px #00101d7d,inset 0 0 4px #0007;overflow:hidden}
+#ss-stage .ss-meter i{position:absolute;inset:0;background:linear-gradient(to top,#277bee,#40cafa 30%,#59e9cd 52%,#ffcb59 76%,#ff7426);clip-path:inset(calc(100% - var(--power)) 0 0)}
+#ss-stage .ss-meter div::after{content:'';position:absolute;left:0;right:0;bottom:clamp(0%,var(--power),calc(100% - 3px));height:3px;background:#fff}
+#ss-stage .ss-meter.teach div{outline:3px solid #ffcf6e;box-shadow:0 0 23px #fcaf2a}
+#ss-stage .ss-meter.teach b{color:#ffe69e;border-color:#ffcf6e}
+#ss-stage .ss-draw{left:var(--meter-side);pointer-events:auto;touch-action:none;cursor:ns-resize;background:var(--ink);border:1px solid #9bd2e6;border-radius:999px;box-shadow:0 4px 15px #0013285e;padding-block:calc(.64 * var(--unit))}
+#ss-stage .ss-draw div{width:7px;position:relative;border-radius:8px;background:#153e53;box-shadow:inset 0 1px 3px #00182f99;flex:1}
+#ss-stage .ss-draw div::before{content:'';display:block;height:var(--power);background:#93ede0;border-radius:8px}
+#ss-stage .ss-draw i{position:absolute;left:50%;top:var(--power);transform:translate(-50%,-50%);width:min(16vw,calc(1.08 * var(--unit)));aspect-ratio:1;border:2px solid #fff8db;border-radius:50%;background:linear-gradient(#ffebac,#ffbc51);box-shadow:0 2px 8px #00102099}
+#ss-stage .ss-draw i::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:45%;height:3px;border-radius:3px;background:#815218;box-shadow:0 6px #815218,0 -6px #815218}
+@media(max-width:835px),(pointer:coarse){
+ #ss-stage header{display:grid;text-align:center;grid-template-columns:1fr 1fr;gap:5px;padding:7px;max-width:420px;font-size:min(calc(.405 * var(--unit)),4.8vw)}
+ #ss-stage header>div{grid-column:span 2}
+ #ss-stage header button{padding:3px 5px;min-width:0;width:100%;font-size:min(calc(.36 * var(--unit)),4.65vw);min-height:var(--unit)}
+ #ss-stage header span{font-size:min(calc(.31 * var(--unit)),3.88vw)}
+ #ss-stage .ss-card th,#ss-stage .ss-card td{padding:3px 1px;font-size:12px}
+ #ss-stage .ss-shot small{padding:6px;font-size:min(calc(.31 * var(--unit)),3.92vw)}
+ #ss-stage .ss-tools button{font-size:min(calc(.426 * var(--unit)),5.65vw)}
+ #ss-stage .ss-shot kbd{font-size:min(calc(.295 * var(--unit)),3.5vw);padding:3px 4px}
+ #ss-stage .ss-tools{max-width:436px}
+}
+@media(pointer:coarse),(max-width:650px){
+ body.ss-playing:has(#ss-stage.ss-putting) #bw :is([data-bw-stick],[data-bw-jump]){visibility:hidden}
+}
+#ss-stage .ss-meter,#ss-stage .ss-draw{max-width:19vw}
+@media(max-width:650px){
+ #ss-stage .ss-tools{width:calc(100% - 2 * var(--safe-side))}
+ #ss-stage .ss-shot small{max-width:calc(100% - 2 * var(--meter-side) - min(40vw,2.91 * var(--unit)))}
+ #ss-stage.ss-tight .ss-shot small{max-width:calc(100% - 2 * var(--side))}
+ #ss-stage.ss-tight .ss-tools{width:calc(100% - 2 * var(--side))}
+ #ss-stage.ss-tight .ss-tools button{width:47%;font-size:min(4.75vw,calc(.426 * var(--unit)))}
+ #ss-stage.ss-tight .ss-shot kbd{display:none}
+ #ss-stage.ss-tight :is(.ss-meter,.ss-draw){bottom:var(--foot);height:min(36vh,max(80px,calc(100dvh - var(--foot) - var(--meter-rail) - 4px)))}
+ #ss-stage.ss-tight .ss-draw{padding-block:calc(.42 * var(--unit))}
+ #ss-stage.ss-tight .ss-draw i{width:calc(.74 * var(--unit))}
+ #ss-stage.ss-tight :is(.ss-meter,.ss-draw){width:min(16vw,var(--unit))}
+ #ss-stage.ss-tight .ss-meter b{font-size:min(4.1vw,calc(.32 * var(--unit)));min-width:0}
+}
+/* These islands of UI must intercept taps even when the label has no action. */
+#ss-stage header,#ss-stage .ss-shot small,#ss-stage .ss-meter,#ss-stage .ss-msg{pointer-events:auto}
+/* Use the finite lane between currency, microphone and menu. Reduced-height
+   displays borrow the side docks only during the local player's shot. */
+@media(max-height:730px),(max-width:650px){
+ body.ss-playing:has(#ss-stage.ss-focus:not([hidden])) #bw .tracker18{visibility:hidden}
+}
+@media(max-width:650px){
+ body.ss-playing:has(#ss-stage.ss-focus:not([hidden])) #bw :is(.quick63,.tools65){visibility:hidden}
+ #ss-stage.ss-focus{--side:var(--safe-side)}
+ #ss-stage.ss-focus header{grid-template-columns:minmax(0,1fr) repeat(2,minmax(62px,19vw));width:min(98%,var(--panel));text-align:left;padding:7px}
+ #ss-stage.ss-focus header>div{grid-column:auto}
+ #ss-stage.ss-focus header button{padding-inline:1px;min-height:max(44px,calc(40px * var(--hud-scale,1)));font-size:min(calc(.36 * var(--unit)),4.34vw)}
+ #ss-stage.ss-focus header span{font-size:min(calc(.31 * var(--unit)),3.6vw)}
+ #ss-stage.ss-focus header strong{font-size:min(calc(.405 * var(--unit)),4.45vw)}
+}
+@media(max-height:650px) and (min-width:651px){
+ #ss-stage.ss-focus{--foot:max(calc(var(--edge) + 8px),var(--obstacle-foot,0px))}
+ #ss-stage.ss-focus header{padding:6px 8px;font-size:min(2.6vw,calc(.405 * var(--unit)))}
+ #ss-stage.ss-focus header button{font-size:min(2.1vw,calc(.365 * var(--unit)));width:min(12vw,calc(2 * var(--unit)));min-height:var(--unit)}
+ #ss-stage.ss-focus header span{font-size:min(1.95vw,calc(.32 * var(--unit)))}
+}

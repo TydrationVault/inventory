@@ -69,7 +69,7 @@ export async function park141(kit,pause){
  const mall=create('Memorial gardens');
  mall.caster(false);
  plazaGarden(mall);
- for(const [x,z,a,k] of palms)mall.repeat('Memorial • fan palms',x,Math.abs(z-plazaZ)<3?.302:-.003,z,a,fanPalm,k);
+ for(const [x,z,a,k] of palms)mall.repeat('Memorial • fan palms',x,Math.abs(z-plazaZ)<5?.302:-.003,z,a,fanPalm,k);
  const garden=finish(mall);
  if(pause)await pause(kit.signal);
  const monument=pierPressure141();

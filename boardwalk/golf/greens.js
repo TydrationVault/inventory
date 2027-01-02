@@ -1,5 +1,5 @@
 // Measurements in metres in the course frame. x advances from start to cup.
-export const center=[-78,32], level=.078, r=.021335, cup=.054, mass=.04593, G=9.80665;
+export const center=[-88,33], level=.078, r=.021335, cup=.054, mass=.04593, G=9.80665;
 export const cap=(x,a=0,b=1)=>Math.max(a,Math.min(x,b)), mix=(a,b,t)=>a+(b-a)*t;
 export const greens=[];
 export function lane(id,name,par,X,Z,angle,run,points,opt={}){
@@ -10,7 +10,7 @@ export function lane(id,name,par,X,Z,angle,run,points,opt={}){
   return mix(p,q,u*u*(3-2*u))+u*(1-u)*(m*(1-u)-n*u)
  }
  const line=x=>profile(x,0),width=x=>profile(x,1);
- const toe=width(0),heel=width(run),apron=id===14?.73:toe;
+ const toe=width(0),heel=width(run),apron=opt.floor?.(0,line(0))>.15?2.08:Math.min(1.05,toe);
  const edge=x=>x<0?toe:x>run?Math.sqrt(Math.max(0,heel*heel-(x-run)**2)):width(x);
  const enclose=(x,z)=>x> -apron&&x<run+heel&&Math.abs(z-line(x))<edge(x);
  const pos=(x,z,y=0)=>[X+(x-run/2)*c-z*s,level+y,Z+z*c+(x-run/2)*s];
@@ -21,15 +21,15 @@ export function lane(id,name,par,X,Z,angle,run,points,opt={}){
  const floor=(x,z)=>{
   if(x>=-.24)return profileFloor(x,z)
   const u=cap((x+apron)/(apron-.24));
-  return mix(-.022,profileFloor(x,z),u*u*(3-2*u))
+  return mix(-.033,profileFloor(x,z),u*u*(3-2*u))
  };
  function wall(ax,az,bx,bz,kind='stone',height=.095){
   const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
   if(len>.00001)bounds.push({ax,az,bx,bz,dx,dz,inv:1/(len*len),kind,height})
  }
- let ring=[];for(let i=0;i<=44;i++){const x=i*run/44;ring.push([x,line(x)-width(x)])}
- for(let i=1;i<24;i++){const b=Math.PI*(i/24-.5);ring.push([run+heel*Math.cos(b),line(run)+heel*Math.sin(b)])}
- for(let i=44;i>=0;i--){const x=i*run/44;ring.push([x,line(x)+width(x)])}
+ let ring=[];for(let i=0;i<=88;i++){const x=i*run/88;ring.push([x,line(x)-width(x)])}
+ for(let i=1;i<36;i++){const b=Math.PI*(i/36-.5);ring.push([run+heel*Math.cos(b),line(run)+heel*Math.sin(b)])}
+ for(let i=88;i>=0;i--){const x=i*run/88;ring.push([x,line(x)+width(x)])}
  // Open polyline, ending at the two shoulders. The apron has no rebound surface.
  ring.unshift([-.105,line(0)-toe]);ring.push([-.105,line(0)+toe]);
  for(let j=1;j<ring.length;j++)wall(...ring[j-1],...ring[j],opt.rail||'stone')
@@ -52,11 +52,38 @@ export function lane(id,name,par,X,Z,angle,run,points,opt={}){
    track.wings.push({side,edge,z,path})
   }
  }
+ // Bunker outlines and wear strips are fractions of the measured cross-section.
+ // The rendered seams and the contact solver share these same boundaries.
+ const patches=({
+  1:[['rough',2.8,4.1,.67,1]], 3:[['stone',2.91,4.09,-1,1]],
+  4:[['sand',2.43,3.84,-1,-.26],['rough',6.32,7.8,.48,1]],
+  5:[['wood',4.04,6.41,-1,1]],6:[['wood',3.12,4.83,-1,1],['rough',5.01,6.11,-1,-.5]],
+  7:[['rough',4.1,6.22,-1,-.59]],8:[['stone',4,6.88,-1,1]],
+  9:[['sand',2.82,4.45,.3,1],['wood',4.94,6.21,-1,1]],
+  10:[['rough',3.36,5.6,-1,-.36]],11:[['stone',1.3,3.44,-1,1]],
+  12:[['sand',5.36,7.32,-1,-.51],['stone',3.02,4.66,-1,1]],
+  13:[['stone',2,4.16,-1,1]],14:[['rough',3.12,6.54,-1,-.49]],
+  15:[['wood',2.6,4.09,-1,1]],16:[['wood',2.44,8.12,-1,1]],
+  17:[['sand',7.24,8.84,.34,1],['wood',3.28,4.47,-1,1]],
+  18:[['stone',3.71,5.96,-1,1],['rough',7.05,9.19,-1,-.53]]
+ })[id]||[];
+ if(opt.spill)patches.push(["pool",opt.spill,run+heel,-1,1]);
+ const materialAt=(x,z)=>{
+  for(const [name,a,b,lo,hi] of patches)if(x>=a&&x<b){
+    const fraction=(z-line(x))/width(x)
+    if(fraction>=lo&&fraction<=hi)return name
+  }
+  return 'turf'
+ }
  const bins=new Map;
  for(let b of bounds)for(let i=Math.floor((Math.min(b.ax,b.bx)-.06)*2);i<=Math.floor((Math.max(b.ax,b.bx)+.06)*2);i++){
   if(!bins.has(i))bins.set(i,[]);bins.get(i).push(b)
  }
- const h={id,name,par,X,Z,a,run,line,width,edge,toe,heel,apron,enclose,pos,world,inv,ring,bins,bounds,railCount,start:[0,line(0)],end:[run,line(run)],...opt,floor};
+ const h={id,name,par,X,Z,a,run,patches,materialAt,line,width,edge,toe,heel,apron,enclose,pos,world,inv,ring,bins,bounds,railCount,start:[0,line(0)],end:[run,line(run)],...opt,floor};
  greens[id-1]=h;return h
 }
-export const opening=lane(1,'First Tide',2,-15.5,12,-25,6.15,[[.3,.89],[.15,.74],[-.22,.83],[-.40,.76],[-.23,.98],[0,1.03]],{floor:(x,z)=>.072*Math.exp(-((x-3.1)**2/1.1+(z-.4)**2/1.2)),hint:'Follow the low left shoulder or cut across the rise.'});
+
+// A broad tilted headland with an offset cup. There is no centre channel.
+export const opening=lane(1,'First Tide',2,-14.78,25.38,176,9.95,[[.49,1.15],[.38,1.16],[-.04,1.32],[-.47,1.22],[-.6,1.19],[-.55,1.25],[-.36,1.21]],{
+ floor:(x,z)=>x<=1.4||x>=7.23?0:Math.sin(Math.PI*(x-1.4)/5.83)**2*(.169-.046*z)
+});

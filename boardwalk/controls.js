@@ -243,6 +243,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if(!e.detail&&ledge&&!paused&&!ascending)jump=true
  });
  on(button,'pointerdown',e=>{
+  if(golfWasLocked&&!golf()?.grab)releaseGolfInputs()
   if(paused||e.button!==0)return;
   e.preventDefault();if(boostMode)boostTap=true;else jump=true;jumpID=e.pointerId;button.style.transform='scale(.92)';button.style.backgroundColor='#195279e0';
   button.setPointerCapture?.(e.pointerId)
@@ -372,6 +373,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  on(window,'keyup',e=>atvKeys.delete(e.code));
  on(window,'keydown',e=>{
   if(golf()?.grab||paused||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
+  if(!e.repeat)releaseGolfInputs()
   if(e.code==='Space'){
    if(e.target.closest?.('button,a[href],[role=button]'))return;
    e.preventDefault();if(!e.repeat&&!pressed.has('Space'))jump=true;
@@ -464,6 +466,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   e.currentTarget.setPointerCapture(e.pointerId);shift(e)
  }
  on(canvas,'pointerdown',e=>{
+  if(golfWasLocked&&!golf()?.grab)releaseGolfInputs()
   if((paused&&!lookHeld140()&&(!followZoom()||e.pointerType!=='touch'))||e.button!==0||onAtv&&e.pointerType==='mouse'&&atvMouse(e.button))return;
   const t=e.pointerType!=='mouse';
   if(freeLook){if(!t)return;releaseLook()}
@@ -524,6 +527,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
  }
  signal.addEventListener('abort',stopRushPad,{once:true});
  let golfWasLocked=false,waitForSticks=false
+ // A fresh press can precede the first frame after a handoff or putt.
+ // Clear the old golf gesture before recording the new movement.
+ function releaseGolfInputs(){
+  if(golfWasLocked){reset();golfWasLocked=false}
+ }
  function poll(dt,vehicle=null,boardStep='',onFoot=false){
   const course=golf()
   if(course?.grab){
@@ -531,7 +539,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    waitForSticks=true
    return [0,0,0,0,0,0]
   }
-  if(golfWasLocked){reset();golfWasLocked=false}
+  releaseGolfInputs()
   const atv=vehicle==='atv',road=vehicle==='road682',ski=vehicle==='ski'||road;
   syncAtvPrefs();
   if(onAtv!==atv){resetAtv();pressed.clear();zoomReady=false}

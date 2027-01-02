@@ -9,7 +9,7 @@ import {sandSolids,sandSign,marquee,pierPiles,rentals,welcome} from "./beach.js?
 import {fairSolids,vaultCenter,pierPlan,arcadeSeats} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 import {hubBoxes,hubRoofs} from './hub-layout.js';
-import {floods,gantry} from './terrain518.js';
+import {gantry} from './terrain518.js';
 import {bay,parked} from './garage-layout.js';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
@@ -69,7 +69,7 @@ export const vaultBounds=(()=>{
   ]
  })();
 export default [
- ...[...floods.slice(0,-2),...gantry].map(([x,z])=>[x-.155,x+.155,z-.155,z+.155,0,4.8]),
+ ...gantry.map(([x,z])=>[x-.155,x+.155,z-.155,z+.155,3.91,9.33]),
  ...amenitySolids,
  // The rim is 41 cm and the soil 43 cm. Flower heads bend under
  // foot. Only the actual palm trunk should obstruct a jump above it.

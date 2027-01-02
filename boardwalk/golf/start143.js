@@ -1,7 +1,9 @@
 import {T,canvas,mesh,surface,rng} from './craft.js'
-import {greens} from './holes.js'
+import {route,tee} from './trail.js'
+import {surface143} from './terrain143.js'
+import {greens,center} from './holes.js'
 // Inlaid, moulded rubber plates. The registration dimple is the simulation's shot origin.
-export function teePlates(root){
+export function teePlates(root,player){
  const random=rng(263)
  const map=canvas(384,512,(g,w,h)=>{
   const img=g.createImageData(w,h)
@@ -39,8 +41,34 @@ export function teePlates(root){
   const e=plateAt(1.5,.012,glow);e.castShadow=e.receiveShadow=e.visible=false
   plates[h.id]=t;edges[h.id]=e
  }
- let prev=0
+ const marks=new T.BufferGeometry(),dots=new T.BufferAttribute(new Float32Array(480*3),3)
+ marks.setAttribute('position',dots)
+ const pearl=canvas(64,64,(g,w,h)=>{
+  const r=g.createRadialGradient(32,32,1,32,32,32)
+  for(const [t,c] of [[0,'#fffde4'],[.19,'#89ffef'],[.32,'#28ffdfc9'],[.57,'#28ffdf58'],[1,'#20b5de00']])r.addColorStop(t,c)
+  g.fillStyle=r;g.fillRect(0,0,w,h)
+ })
+ const trail=new T.Points(marks,new T.PointsMaterial({size:.245,transparent:true,depthWrite:false,map:pearl,opacity:.91}))
+ trail.frustumCulled=false;trail.visible=false;root.add(trail)
+ let prev=0,px=Infinity,pz=Infinity,next=0
+ function lead(id,t){
+  if(!id||!player?.position){trail.visible=false;return}
+  const h=greens[id-1],u=center[1]-player.position.z,v=player.position.x-center[0],dest=tee(h)
+  if(Math.hypot(u-dest[0],v-dest[1])<2.32){trail.visible=false;return}
+  if(prev!==id||t>next&&Math.hypot(u-px,v-pz)>1.1){
+   const way=route([u,v],dest)
+   next=t+.43;px=u;pz=v;let n=0
+   for(const [x,z] of way){
+    const height=surface143(center[0]+z,center[1]-x,.1)?.[0]||.04
+    if(n>=dots.count)break
+    dots.setXYZ(n++,x,height+.064,z)
+   }
+   marks.setDrawRange(0,n);dots.needsUpdate=true;trail.visible=n>0
+  }
+  trail.material.opacity=.78+.21*Math.sin(4.13*t)
+ }
  return (id,t)=>{
+  lead(id,t)
   if(id!==prev){if(edges[prev])edges[prev].visible=false;prev=id;if(edges[id])edges[id].visible=true}
   glow.opacity=.74+.19*Math.sin(t*2.7)
  }

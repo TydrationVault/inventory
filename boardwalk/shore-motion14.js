@@ -9,7 +9,7 @@ import {waterline,swimDepth} from './shore-depth20.js';
 import {sandRise} from './coast-tide.js';
 import {stepsAt,flights,risers,promenadeY,pierY} from './promenade-layout.js';
 import {surface} from './land.js';
-import {onTrack62,circuit,width62,bermEdge,bridgeUV,bridgeJump,tables} from './terrain518.js';
+import {crossingX,onTrack62,circuit,bermEdge,bridgeUV,bridgeJump,tables} from './terrain518.js';
 import {approach,pitRadius,garage} from './garage-layout.js';
 import {paths} from './hub-layout.js';
 import {lookout689 as post689} from './rescue-layout689.js';
@@ -53,7 +53,7 @@ function street707(x,z){
 }
 function trackTop707(x,z){
  const [startX,startZ]=circuit[0];
- if(x>=startX-pitRadius-.4&&x<=approach[0][0]+pitRadius+.4&&z>=1&&z<=approach[0][1]){
+ if(x>=startX-pitRadius-.4&&x<=approach[0][0]+pitRadius+.4&&z>=approach[0][1]-pitRadius&&z<=startZ+pitRadius){
   for(let i=1;i<approach.length;i++){
    const a=approach[i-1],b=approach[i],dx=b[0]-a[0],dz=b[1]-a[1];
    const t=unit(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz));
@@ -62,17 +62,7 @@ function trackTop707(x,z){
    if((x-a[0]-dx*t)**2+(z-a[1]-dz*t)**2<w*w)return .056
   }
  }
- if(abs(x-startX)<=width62&&z>=startZ-.16&&z<=startZ+.48)return .054;
- // The painted lip chevrons sit above the dirt on the jump approaches.
  if(x<bermEdge){
-  for(const r of tables){
-   const f=(x-r.x)*r.dx+(z-r.z)*r.dz;
-   if(f<-.1||f>r.length+.06)continue;
-   const side=abs((z-r.z)*r.dx-(x-r.x)*r.dz);
-   if(side>1.81)continue;
-   const k=side/.301,tip=f+.121*k;
-   if(tip>=.68&&tip<=.931||tip>=1.86&&tip<=2.111||tip>=r.length-.871&&tip<=r.length-.62)return .059
-  }
   if(onTrack62(x,z,-.33))return .019;
   // Narrow band where the track material feathers into the sand.
   if(onTrack62(x,z,.29))return .005
@@ -94,7 +84,7 @@ function shoeFloor707(x,z){
    const [u,v]=bridgeUV(x,z);
    if(abs(u)<=bridgeJump.start&&abs(v)<=4.21)return y-.008-this.base707
   }
-  if(y<.01&&abs(x+124)<10&&abs(z-30)<10){
+  if(y<.01&&abs(x-crossingX)<10&&abs(z-30)<10){
    const [u,v]=bridgeUV(x,z);
    if(abs(u)<6.1){
     const [along,across]=bridgeUV(x,60-z);
@@ -237,14 +227,11 @@ export function shoreMotion(scene,signal){
     (p.z<16||floor[0]!==pierY||s.stairs707||abs(p.z-centerZ)<4.4&&abs(p.x)<4.4);
   s.room707=island&&mode==='idle'&&room?.nearTreads707?.(p.x,p.z)?room.tread707:null;
   s.sole707=island&&(walking&&grade||s.room707)?shoeFloor707:null;
-  // Outline the painted finish and the high edges of the ATV chevrons.
-  // Elsewhere the coarse footprint is enough for the continuous road.
+  // Only the lip strip is painted. The route has no raised arrows.
   s.marker707=false;
-  if(p.x<bermEdge&&walking&&island){
-   s.marker707=abs(p.x-circuit[0][0])<width62+1&&abs(p.z-circuit[0][1])<1.35;
-   for(const r of tables)if(abs(p.x-r.x)<r.length+1&&abs(p.z-r.z)<r.length+1){
-    s.marker707=true;break
-   }
+  if(p.x<bermEdge&&walking&&island)for(const r of tables){
+   const u=(p.x-r.x)*r.dx+(p.z-r.z)*r.dz,v=(p.z-r.z)*r.dx-(p.x-r.x)*r.dz;
+   if(abs(u-r.length)<.75&&abs(v)<4.6){s.marker707=true;break}
   }
   s.grade707=0;
   if(s.dune707){

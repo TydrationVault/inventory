@@ -1,5 +1,5 @@
 import {pitCurve,pitRadius} from './garage-layout.js';
-import {nearLip689,coastRise689,terrain,deck,bridgeJump,bridgeXZ,bridgeUV,floods as lamps,width62,route62,C,S,bridgeAngle,bermEdge} from './terrain518.js';
+import {crossingX,nearLip689,coastRise689,terrain,deck,bridgeJump,bridgeXZ,bridgeUV,floods as lamps,width62,route62,C,S,bridgeAngle,bermEdge} from './terrain518.js';
 import {avatarFinish} from './coast-atlas.js';
 import * as T from './three.js?v=18a1fb25';
 import {courses,ramps518,beside} from './courses518.js';
@@ -130,7 +130,7 @@ function offset(row,u){
  const z=Math.max(.42,Math.min(59.58+coastRise689(x),row.z+row.dx*u));
  // Keep the lower ribbon underneath the bridge instead of stretching
  // its verge onto the upper ramp when it passes a retaining wall.
- const lower=!row.high&&Math.abs(row.x+153)<12&&Math.abs(row.z-30)<10;
+ const lower=!row.high&&Math.abs(row.x-crossingX)<12&&Math.abs(row.z-30)<10;
  return [x,lower?0:floor(x,z,row.high),z]
 }
 function road(kit,rows){
@@ -154,7 +154,7 @@ function road(kit,rows){
    // never over the separate passing lane or the timber bridge sides.
    // Keep the inside edge clear of folds at tight hairpins.
    const sign=Math.sign(u),outside=u*(s.z-30)>0;
-   const expand=outside&&!s.high?(s.x< -170?1:smooth(saturate((s.x+101)/5))):0;
+   const expand=outside&&!s.high?(s.x< -170?1:smooth(saturate((s.x+139)/5))):0;
    const nx=-s.dz*sign,nz=s.dx*sign;
    const roomX=Math.abs(nx)<1e-6?Infinity:((nx>0?bermEdge:-259.52)-s.x)/nx;
    const roomZ=Math.abs(nz)<1e-6?Infinity:((nz>0?59.58+coastRise689(s.x):.42)-s.z)/nz;
@@ -263,8 +263,8 @@ function arch(b){
  for(let i=0;i<20;i++)for(let j=0;j<2;j++){
   const v=x-line+line*(i+.5)/10,mat=(i+j)%2?ink:ivory;
   b.box(v,3.4+.32*j,z,line/10,.32,.206,mat);
-  const mark=(u,V)=>[u,.035,V];
-  const l=z+j*.32-.16,r=l+.32;
+  const mark=(u,V)=>[u,(deck(V)-.004-deck(0))/1.32,V];
+  const l=z+j*.32-.32,r=l+.32;
   b.quad(mark(v-line/20,l),mark(v-line/20,r),mark(v+line/20,r),mark(v+line/20,l),mat)
  }
  for(const s of both){
@@ -422,34 +422,13 @@ function bridge(b){
   }
  }
 }
-function flood(p){
- p.box(0,2.635,0,.206,5.324,.207,oak);
- p.box(0,.296,0,.27,.633,.27,iron);
- for(const y of [.62,4.508,5.184])p.box(0,y,0,.23,.116,.227,brass);
- p.box(0,5.301,0,1.83,.165,.209,timber);
- for(const s of both){
-  p.box(.386*s,4.858,0,.132,1.108,.112,timber,0,0,-s*.786);
-  const x=.486*s;
-  p.box(x,5.552,.121,.765,.477,.216,iron,.481);
-  p.box(x,5.484,.256,.695,.378,.119,zinc,.481);
-  p.box(x,5.459,.312,.626,.313,.098,lit,.481);
-  for(const d of [-.104,.104])p.box(x+d,5.427,.37,.02,.325,.021,iron,.481);
-  p.box(x,5.718,.325,.825,.044,.344,ink,.481)
- }
-}
 function markJump(b,r){
- // Chevron paint beds into the moulded earthen lip, never a second ramp.
+ // Only the checked lip and matching stake pairs mark each jump.
  const {x,z,length,dx,dz,runout}=r,tint='paint:#fff0b6',yaw=-Math.atan2(dz,dx);
  const spot=(u,v,h=0)=>{
   const a=x+u*dx-v*dz,c=z+u*dz+v*dx;
   return [a,floor(a,c)+h,c]
  };
- for(const t of [.68,1.86,length-.871]){
-  for(const side of both)for(let i=0;i<6;i++){
-   const p=(k,d)=>spot(t+d-.121*k,side*.301*k,.059);
-   b.quad(p(i,0),p(i,.251),p(i+1,.251),p(i+1,0),tint)
-  }
- }
  for(const k of both)for(const u of [0,length,length+2.5,length+runout]){
   b.repeat('Tabletop stake',...spot(u,k*4.88),yaw,stake)
  }
@@ -458,7 +437,7 @@ function markJump(b,r){
 function markers(b,rows){
  const random=randomStream(291);
  for(const r of ramps518)markJump(b,r);
- for(const [x,z,u,v] of lamps)b.repeat('Twin floodlights',x,floor(x,z,true),z,Math.atan2(u-x,v-z),flood);
+ // Trackside bamboo torches are batched with the beach fire in the hub.
  for(let i=1;i<gates.length;i++){
   const [u,v]=gates[i];
   let best=Infinity,center;
@@ -467,14 +446,15 @@ function markers(b,rows){
    const score=(row.x-u)**2+(row.z-v)**2;
    if(score<best){best=score;center=row}
   }
-  const t=undefined;
+
   for(const k of both){
    const {dx,dz,width}=center;
    const [x,y,z]=offset(center,k*(width-.32));
-   b.repeat('ATV gate flag',x,t??y,z,Math.atan2(-k*dz,k*dx),flag)
+   if(beside(entry,x,z,2.98))continue;
+   b.repeat('ATV gate flag',x,y,z,Math.atan2(-k*dz,k*dx),flag)
   }
  }
- let edge=2.712,centre=1.63;
+ let edge=2.712;
  for(const q of rows){
   const d=q.distance;
   if(d>=edge){
@@ -490,28 +470,15 @@ function markers(b,rows){
     if(Y<.116&&Z>.86&&Z<59.14+coastRise689(X)&&X< -76.6)b.repeat('ATV grass tuft',X,Y,Z,random()*tau,verge,.71+.31*random())
    }
   }
-  if(d>=centre){
-   centre=d+2.842;
-   if(ramps518.some(r=>nearLip689(r,q.x,q.z,.73))||q.skip)continue;
-   const p=(u,v)=>{
-    const x=q.x+q.dx*u-q.dz*v,z=q.z+q.dz*u+q.dx*v;
-    return [x,floor(x,z,q.high)+.052,z]
-   };
-   b.quad(p(-.49,-.061),p(-.49,.058),p(.49,.059),p(.49,-.06),'paint:#ffe5b3')
-  }
- }
- for(const t of [.11,.155,.355,.405,.61,.655,.817,.87])for(const s of both){
-  const p=(v,d)=>{const [x,z]=pitCurve(t+v,s*d);return [x,floor(x,z)+.104,z]};
-  b.quad(p(0,0),p(-.018,.66),p(-.005,.66),p(.013,0),ivory)
  }
 }
 export function buildTrack(kit){
  const b=kit.build('Sandbar • figure-eight circuit'),rows=ribbon();
  b.caster(false);bridge(b);markers(b,rows);
  const group=b.finish(),dirt=road(kit,rows);group.add(dirt);
- const portal=kit.build('Timber jump • finish',-153,deck(0)+.06,30);arch(portal);
+ const portal=kit.build('Timber jump • finish',crossingX,deck(0),30);arch(portal);
  const frame=portal.finish();frame.rotation.y=bridgeAngle+Math.PI/2;frame.scale.y=1.32;
- frame.position.set(-153,deck(0)+.06,30);group.add(frame);
+ frame.position.set(crossingX,deck(0),30);group.add(frame);
  // The bridge planking already shares the coastal atlas. Bake the same
  // two pools on its instanced surface without a second projected plane.
  const trim=group.children.find(m=>m.geometry?.attributes.coastTile);
@@ -524,7 +491,7 @@ export function buildTrack(kit){
    shader.vertexShader='varying vec3 trackWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntrackWorld=(instanceMatrix*vec4(position,1.)).xyz;');
    shader.fragmentShader='uniform float atvNight;varying vec3 trackWorld;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
     if(atvNight>.001 && trackWorld.y>3.84 && trackWorld.y<4.08){
-     vec2 p=trackWorld.xz-vec2(-153.,30.);
+     vec2 p=trackWorld.xz-vec2(${crossingX.toFixed(3)},30.);
      float u=abs(p.x*${C.toFixed(8)}-p.y*${S.toFixed(8)}),v=p.x*${S.toFixed(8)}+p.y*${C.toFixed(8)};
      float d=(u-5.5)*(u-5.5)+v*v;
      outgoingLight+=diffuseColor.rgb*atvNight*vec3(1.48,.835,.389)*max(0.,1.-d*.032);

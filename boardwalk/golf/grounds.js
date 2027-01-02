@@ -3,10 +3,24 @@ import {T,mesh} from './craft.js'
 export async function readGarden(signal){
  if(!globalThis.DecompressionStream)return null
  try{
-  const resp=await fetch(new URL('./park144.bin',import.meta.url),{signal})
-  if(!resp.ok)return null
-  const bytes=await resp.arrayBuffer()
-  const raw=new Uint8Array(bytes)[0]===31?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes
+  // Two cacheable parts, one gzip stream. Retry only the interrupted request.
+  async function chunk(file,expected){
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     const res=await fetch(new URL(file,import.meta.url),{signal,cache:attempt?'reload':'default'})
+     if(!res.ok)throw Error('Course data unavailable')
+     const data=await res.blob()
+     if(data.size!==expected)throw Error('Incomplete course data')
+     return data
+    }catch(err){
+     if(signal?.aborted||attempt)throw err
+     await new Promise(resolve=>setTimeout(resolve,300))
+     signal?.throwIfAborted()
+    }
+   }
+  }
+  const parts=await Promise.all([chunk('./park145-a.bin',7034203),chunk('./park145-b.bin',7034202)])
+  const raw=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
   const header=new DataView(raw).getUint32(0,true),len=header&0x7fffffff
   // Exact integer deltas on separate byte planes. Convert once, in place,
   // without rounding the floats, changing the mesh or reducing texture size.

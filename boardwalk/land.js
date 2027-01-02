@@ -112,7 +112,7 @@ export function surface(x,z,level=0){
   const course=surface143(x,z,level);if(course)return course;
   const bar=tikiFloor(x,z,level);
   if(bar!=null)return [bar,'wood'];
-  if(x<0){const finish=parkFloor(x,z);if(finish)return [.027,finish]}
+  if(x<0){const finish=parkFloor(x,z);if(finish)return [.032,finish]}
   if(onHubWalk(x,z))return [.027,'wood'];
   return [logFloor(x,z),'sand']
  }
@@ -141,7 +141,7 @@ function walkSurface(x,z,feet){
 }
 const roofWest22=Math.min(...roofs.map(box=>box[0]))-.32;
 export function headroom(x,z,feet=0){
- if(x< -75&&feet<2.72){
+ if(x<bermEdge&&feet<2.72){
   const [u,v]=bridgeUV(x,z);
   if(Math.abs(u)<6.5&&Math.abs(v)<4.75)return 3.44
  }
@@ -242,7 +242,7 @@ export function support(x,z,feet=0){
  const surfaceHere=walkSurface(x,z,feet),rail=railSupport(x,z,feet);
  const floor=rail&&rail[0]>(surfaceHere?.[0]??-Infinity)?rail:surfaceHere;
  if(!floor)return null;
- if(x< -75&&feet>2.72)floor[0]=terrain(x,z,feet);
+ if(x<bermEdge&&feet>2.72)floor[0]=terrain(x,z,feet);
  for(const box of cells.get(cell(x,z))||empty){
   if(floor[0]>=box[5]||floor[0]+1.7<=box[4]||!intersects(x,z,box,walkRadius672(box,feet)))continue;
   const material=topMaterial(box);if(!material)return null;

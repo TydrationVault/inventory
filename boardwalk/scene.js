@@ -1,3 +1,5 @@
+import {alleys as golfAlleys,rows as golfRows} from './golf/promenade145.js';
+import {center as golfCenter} from './golf/greens.js';
 import {park141} from './volley-park141.js';
 import {fishingT} from './fishing-pier25.js';
 import {shoreDepth,shelfLength} from './shore-depth20.js';
@@ -254,8 +256,14 @@ function harborLights(scene,night,legacy,signal,torches){
   for(let i=0;i<o.count;i++)pool(v[16*i+12],v[16*i+14],4.7,.158)
  });
  for(const [x,z] of pathLamps)pool(x,z,x< -15?5.75:3.02,x< -15?1.03:.87);
- for(let u=-19;u<=19;u+=3.5)pool(-95.58,32-u,4.2,.49);
- pool(-61.8,32,5.6,.84);
+ // Project both sides of the new course into the shared half-metre
+ // night texture once. Each bridge takes the same light as its approach.
+ const golfPool=(u,v)=>pool(golfCenter[0]+v,golfCenter[1]-u,4.35,.58);
+ for(const u of golfAlleys)for(let j=0;j<=18;j++)golfPool(u,golfRows[0]+j*(golfRows.at(-1)-golfRows[0])/18);
+ for(const v of golfRows)for(let j=1;j<13;j++)golfPool(golfAlleys[0]+j*(golfAlleys.at(-1)-golfAlleys[0])/13,v);
+ for(const u of [-3.46,5.46])for(const v of [32.4,35.8])golfPool(u,v);
+ pool(-52.2,32,5.6,.94);
+ pool(-116.5,4.2,6.5,.96);pool(-122.75,6,5.8,.85);
  // Tiki 140 · under the eaves, woven pendants, beach fire and music stage.
  for(const x of [15.18,19.42,24.58,28.05])for(const z of [8.6,13])pool(x,z,4.63,.63);
  pool(11.52,13.35,3.14,.98);pool(32.29,13.15,3.56,.81);

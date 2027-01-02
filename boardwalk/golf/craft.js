@@ -61,12 +61,15 @@ export function bake(p){
   const g=o.geometry,ma=o.material;
   if(!g.attributes.position||Array.isArray(ma))return;
   const keyed=!ma.map&&!ma.isShaderMaterial&&!ma.userData.unique;
-  const key=keyed?(ma.isMeshBasicMaterial?'glow':ma.metalness?'metal':'clay'):ma;
+  let mode=o.userData.survey
+  for(let b=o.parent;b&&!mode;b=b.parent)mode=b.userData.survey
+  mode=mode||'solid'
+  const key=mode+'|'+(keyed?(ma.isMeshBasicMaterial?'glow':ma.metalness?'metal' :'clay'):ma.uuid);
   let b=batches.get(key);
   if(!b){
    let material=keyed?ma.clone():ma;
    if(keyed){material.color.set(0xffffff);material.vertexColors=true}
-   batches.set(key,b={keyed,material,P:[],N:[],U:[],C:[],I:[]})
+   batches.set(key,b={mode,keyed,material,P:[],N:[],U:[],C:[],I:[]})
   }
   let M=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld),norm=new T.Matrix3().getNormalMatrix(M),v=new T.Vector3;
   if(!g.attributes.normal)g.computeVertexNormals();
@@ -81,7 +84,7 @@ export function bake(p){
  for(let o of old){o.removeFromParent();o.geometry.dispose()}
  for(let b of batches.values()){
   const g=new T.BufferGeometry();for(let [k,w,n] of [['position',b.P,3],['normal',b.N,3],['color',b.C,3],['uv',b.U,2]])if(w.length)g.setAttribute(k,new T.Float32BufferAttribute(w,n));
-  g.setIndex(b.I);mesh(p,g,b.material)
+  g.setIndex(b.I);mesh(p,g,b.material).userData.survey=b.mode
  }
  for(let child of [...p.children])if(child.isGroup&&!child.children.length)child.removeFromParent();return p
 }
@@ -117,7 +120,7 @@ export function grain(style){
  return new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.96})
 }
 const stagedTiles=new Map()
-export async function preloadTiles(sand=false){
+export async function preloadTiles(sand=true){
  for(const key of ['wood','stone','turf','rough',...(sand?['sand']:[])]){
   if(stagedTiles.has(key))continue
   const el=new Image();el.src=new URL(key+'.webp',import.meta.url).href

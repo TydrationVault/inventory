@@ -1,15 +1,21 @@
 import {G,cap,cup,r,mass} from './greens.js';
 export const hz=600,dt=1/hz;
+// Metres/second at first inward crossing. Neither proximity nor braking
+// while already over the opening can turn a fast pass into a holed putt.
+export const captureLimit=1.12;
+export const captures=(before,after,speed,grounded)=>grounded&&before>=cup&&after<cup&&speed<captureLimit;
+// [sliding friction, deceleration in m/s², restitution on landing]
+export const lies={turf:[.196,.675,.32],rough:[.32,1.52,.15],stone:[.137,.349,.63],wood:[.162,.452,.49],sand:[.49,3.91,.06]};
 export const surfaces={metal:[.84,.08],brick:[.71,.18],wood:[.62,.22],stone:[.76,.14],sand:[.29,.52]};
 export const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export const lineTo=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
 const {sqrt,abs,max,min,hypot,sin,cos,PI,atan2}=Math;
-export const velocity=p=>9.8*(p/100)**1.17;
+export const velocity=p=>9.16*(p/100)**1.315;
 export function shoot(h,from,power,angle,phase=0,record=true){
  if(!h||!Number.isFinite(power+angle+phase)||power<=0||power>100||!Array.isArray(from)||!h.enclose(...from))throw Error('Invalid golf shot');
  // Ball centre and spin. wx and wz store contact speeds on the two rolling axes.
- const f=h.floor,[cx,cz]=h.end,events=[],frames=[],start=from.slice(),mu=.196*G,rolling=.675;
- let [x,z]=start,y=f(x,z)+r,u=velocity(power)*cos(angle),v=velocity(power)*sin(angle),w=0,wx=0,wz=0,spin=0,air=false,rest=0,fail='',fallen=0,stop=0,holed=false,tick=0,last=-100,sides=0;
+ const f=h.floor,[cx,cz]=h.end,events=[],frames=[],start=from.slice(),flat=lies.turf;
+ let [x,z]=start,y=f(x,z)+r,u=velocity(power)*cos(angle),v=velocity(power)*sin(angle),w=0,wx=0,wz=0,spin=0,air=false,rest=0,creeping=0,fail='',overCup=false,stop=0,holed=false,tick=0,last=-100,sides=0;
  const gate=h.loop
  let riding=null,bank=gate&&from[0]>=gate.x?1:-1
  const passages=[]
@@ -94,6 +100,7 @@ export function shoot(h,from,power,angle,phase=0,record=true){
    y+=w*dt
   }else{
    // Sliding contact transitions continuously to rolling a solid sphere, I=2mr²/5.
+   const lie=lies[h.materialAt?.(x,z)]||flat,mu=G*lie[0]
    let slip=hypot(u-wx,v-wz);
    if(slip>1e-7){
     let k=min(1/3.5,mu*dt/slip),a=k*(u-wx),b=k*(v-wz);u-=a;v-=b;wx+=a*2.5;wz+=b*2.5
@@ -101,7 +108,7 @@ export function shoot(h,from,power,angle,phase=0,record=true){
    const gx=(f(x+.002,z)-f(x-.002,z))*250,gz=(f(x,z+.002)-f(x,z-.002))*250,g=G*5/7/(1+gx*gx+gz*gz);
    u-=gx*g*dt;v-=gz*g*dt;
    speed=hypot(u,v);
-   const resist=rolling*(h.rough?.(x,z)||1);
+   const resist=lie[1];
    let k=max(0,1-dt*resist/max(.000001,speed));u*=k;v*=k;
    if(slip<.001){wx=u;wz=v}
    w=u*gx+v*gz;
@@ -124,11 +131,11 @@ export function shoot(h,from,power,angle,phase=0,record=true){
    else y=ground+r
   }
   const hazard=h.hazard?.(x,z);
-  if(hazard&&y<=.041){lose(hazard);continue}
+  if(hazard&&y<=ground+.041){lose(hazard);continue}
   if(air&&y<=ground+r&&h.enclose(x,z)){
    const approach=w-(ground-base)/dt;
    if(approach<-.42)emit('land',-approach);
-   y=ground+r;w=max(0,-approach*.32);
+   y=ground+r;w=max(0,-approach*(lies[h.materialAt?.(x,z)]||flat)[2]);
    if(w<.27)air=false;
   }
   for(let b of h.bins.get(Math.floor(x*2))||[]){
@@ -169,39 +176,44 @@ export function shoot(h,from,power,angle,phase=0,record=true){
    x=oldX;z=oldZ;u*=-.42;v*=-.42;wx=u;wz=v;sides++;
   }
   let d=hypot(x-cx,z-cz);
-  // Time above the opening determines the depth of the ball at the far lip.
-  if(d<cup+r&&y-ground<r+.013){
-   if(d<cup){
-    if(!fallen||!Number.isFinite(fallen)||fallen<0)fallen=0;
-    fallen+=dt;
-    const drop=.5*G*fallen*fallen;
-    y=ground+r-min(drop,.12);
-    if(drop>r*1.25||(speed<.27&&d<cup-.004)){holed=true;break}
-    if(d>cup-r&&speed<1.32){u-=(x-cx)*dt*80;v-=(z-cz)*dt*80}
-   }else if(fallen>0){
-    const depth=.5*G*fallen*fallen,nx=(cx-x)/d,nz=(cz-z)/d;
-    emit('rim',speed);
-    if(depth>.010&&speed<2){
-     u+=nx*speed*.97;v+=nz*speed*.97;u*=.72;v*=.72;x+=nx*.006;z+=nz*.006
-    }else{w=min(.84,speed*.19);air=true}
-    y=ground+r;fallen=0;wx=u;wz=v
-   }
-  }else fallen=0;
+  const before=hypot(oldX-cx,oldZ-cz),entry=hypot(u,v,w);
+  if(captures(before,d,entry,!air&&y-ground<=r+.001)){
+   holed=true;emit('entry',entry);frame();break
+  }
+  if(before>=cup&&d<cup)overCup=true;
+  if(overCup&&d>=cup){
+   overCup=false;
+   if(!air){emit('rim',entry);w=min(.41,entry*.106);air=true}
+  }
+  // Grass fibres hold a creeping ball at rest. Require sustained low
+  // translation AND low contact speed so a turnaround still rolls back.
+  if(!air&&d>cup&&hypot(u,v)<.029&&hypot(wx,wz)<.031&&h.materialAt(x,z)==='turf'){
+   if(++creeping>=Math.round(.32*hz)){wx=wz=spin=0;break}
+  }else creeping=0
   if(!air&&hypot(u,v)<.009&&hypot(wx,wz)<.018&&d>cup){if(++rest>=18)break}else rest=0;
   if(tick%5===0)frame()
  }
  if(holed){
-  emit('cup',1);for(let i=1;i<=24;i++){tick+=5;const a=i/24;x=mixTo(x,cx,.22);z=mixTo(z,cz,.22);y=f(cx,cz)-.107*a;frame()}
+  // Continue with the incoming velocity inside the cup. The inner wall,
+  // not a horizontal spring toward its centre, arrests the ball.
+  emit('cup',1);
+  for(let i=1;i<=24;i++){
+   tick+=5;const a=i/120;
+   const dx=x+u/120-cx,dz=z+v/120-cz,d=hypot(dx,dz)||.000001;
+   const k=min(1,(cup-r)/d);
+   x=cx+dx*k;z=cz+dz*k;
+   if(k<1){const q=max(0,(u*dx+v*dz)/(d*d));u-=1.21*q*dx;v-=1.21*q*dz}
+   y=f(cx,cz)+r-min(.128,.5*G*a*a);frame()
+  }
  }else frame();
  if(tick>=25*hz&&!fail&&!holed){fail='recover';emit('recover')}
  if(![x,y,z,u,v,w].every(Number.isFinite))throw Error('Non-finite golf state');
  return {start,passages,end:fail?start:holed?h.end.slice():[x,z],fail,holed,duration:tick*dt,frames,events,sides}
 }
-function mixTo(a,b,t){return a+(b-a)*t}
 export function sample(frames,t){
  if(t>=frames[frames.length-1][0]-1e-10)return frames[frames.length-1].slice();if(t<=0)return frames[0].slice();
  let a=0,b=frames.length-1;
  while(b-a>1){const n=(a+b)>>1;if(frames[n][0]<=t)a=n;else b=n}
  let p=frames[a],q=frames[b],f=cap((t-p[0])/(q[0]-p[0]||1));
- return p.map((x,i)=>mixTo(x,q[i],f))
+ return p.map((x,i)=>x+(q[i]-x)*f)
 }
