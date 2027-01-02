@@ -8,6 +8,7 @@ function feet(metres){
  return Math.floor(inches/12)+'′ '+inches%12+'″'
 }
 const rad=Math.PI/180
+const fullDrawSeconds=1.5,repeatDelay=.16
 const keys={KeyA:'left',KeyD:'right',KeyW:'less',KeyS:'more',KeyQ:'reset',ShiftLeft:'fine',ShiftRight:'fine'}
 // E, Space and arrows are reserved so that the world cannot act on a putt.
 export const golfKey=code=>Object.hasOwn(keys,code)||['KeyE','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(code)
@@ -196,7 +197,11 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
     angle+=rad*dt*coarse*(slow?.95:24)
     update(slow?'fine':'aim')
    }
-   if(vertical){power+=vertical*dt*37;update('draw')}
+   if(vertical){
+    // Only accelerate a firm pull. Fine changes and easing off retain their sensitivity.
+    const rate=37+(100/fullDrawSeconds-37)*cap(2*vertical-1)
+    power+=vertical*dt*rate;update('draw')
+   }
   }
   orbit((held.has('ArrowRight')-held.has('ArrowLeft'))*dt*1.85,(held.has('ArrowDown')-held.has('ArrowUp'))*dt)
   if(!enabled)return
@@ -207,7 +212,9 @@ export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()
     const move=Math.max(0,h.t-.075)-Math.max(0,t-.075)
     turn+=(h.k==='right'?1:-1)*move
    }else if(h.k==='more'||h.k==='less'){
-    const repeats=x=>Math.floor(Math.max(0,x-.16)*35+1e-7)
+    // Keydown gives one point. Repeat the remaining 99 after the tap delay.
+    const rate=h.k==='more'?99/(fullDrawSeconds-repeatDelay):35
+    const repeats=x=>Math.floor(Math.max(0,x-repeatDelay)*rate+1e-7)
     delta+=(h.k==='less'?-1:1)*(repeats(h.t)-repeats(t))
    }
   }
