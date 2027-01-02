@@ -10,6 +10,7 @@ export function cityLast(body,row,far){
 }
 export async function openLast(body,row,far){
  const {anatomy5165}=await import('../anatomy5165.js?v=519c85d9ec');
+ if(row.grade158)row={...row,openInk158:(await import('./foot-last158.js')).openInk158};
  const female=body==='female',foot=await anatomy5165.body({body:female?'fem':'masc'});
  return ()=>cut(foot,female,row.sku==='shoes/sandals'||row.cut==='sandals',far,row.sku,row.shop==='city'?row:null,row.edition?row:null)
 }
@@ -17,7 +18,7 @@ function cut(body,female,thong,far,sku,city,archive){
  // All exposed feet meet the same shin. Keep each upper’s own material
  // while carrying the calf taper, strap fit and skin finish across all cuts.
  const woven=city?.fabric34==='rope',leather=city?.fabric34==='leather';
- const clog=sku==='shoes/clogs'||archive?.cut==='clogs';
+ const clog=city?.cut==='clogs'||sku==='shoes/clogs'||archive?.cut==='clogs';
  const pos=[],uv=[],ids=[],weights=[],ix=[],points=[[],[]];
  // Table columns carry the wearer's leather, skin, strap shadow, welt,
  // tread and stitching respectively. Rows hold local occlusion.
@@ -303,19 +304,19 @@ function cut(body,female,thong,far,sku,city,archive){
    shade.fromBufferAttribute(normal,i).lerp(toward,t).normalize().toArray(normal.array,j)
   }
  }
- const tex=new T.Texture(swatch);tex.flipY=false;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true;
- return {g,tex,item34:city||{sku,slot:'shoes',color:'#ffffff',cut:thong?'sandals':clog?'clogs':'slides'},points,users:0,finish}
+ const tex=new T.Texture(archive?.grade158?archive.openInk158(g,swatch,archive,female,far):swatch);tex.flipY=false;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true;
+ return {g,tex,item34:city||{sku,slot:'shoes',color:'#ffffff',cut:thong?'sandals':clog?'clogs':'slides'},points,users:0,finish:archive?.grade158?mat=>finish(mat,true):finish}
 }
-function finish(mat){
+function finish(mat,ink=false){
  const base=mat.onBeforeCompile;
  // A positive depth offset pulls the foot forward through the cuff.
  mat.uniforms.bias.value=0;
- mat.customProgramCacheKey=()=>'coastal-open-soles-fitted';
+ mat.customProgramCacheKey=()=>ink?'original-open-shoes158':'coastal-open-soles-fitted';
  mat.onBeforeCompile=function(shader,r){
   base.call(this,shader,r);
   shader.fragmentShader=shader.fragmentShader.replace('#include <metalnessmap_fragment>',`
     #include <metalnessmap_fragment>
-    float skinMask=step(.17,coord.x)*(1.-step(.33,coord.x));
+    float skinMask=${ink?'1.-step(.5,coord.x)':'step(.17,coord.x)*(1.-step(.33,coord.x))'};
     float skinJoin=skinMask*smoothstep(.031,.066,tailorRest.y);
     {
      vec3 rest=tailorRest*1000.;
@@ -328,6 +329,7 @@ function finish(mat){
      diffuseColor.rgb=mix(diffuseColor.rgb,sRGBTransferEOTF(vec4(accent,1.)).rgb*.85,skinJoin);
     }
    `);
+  if(ink)shader.fragmentShader=shader.fragmentShader.replace('if(vMapUv.x<=1.5)pigment=vaultFabric21(', 'if(coord.x>.5)pigment=vaultFabric21(');
   // Keep leather grain and edge lighting off the shared ankle surface.
   shader.fragmentShader=shader.fragmentShader
    .replace('normal,gradient,faceDirection','normal,gradient*(1.-skinJoin),faceDirection')

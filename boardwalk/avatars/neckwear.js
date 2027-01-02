@@ -1,11 +1,22 @@
+import {cityGear158} from './city-archive158.js';
 import {buildState} from './builds.js';
 import {acquireJewelry,jewelryFinish} from './wristwear.js';
 
+const cityNeck158=new Map(cityGear158.filter(r=>r.slot==='neck').map(r=>[r.sku,r]));
 const designers=new Map([
  ['Amethyst Cuban Chain',['amethyst-cuban-chain','P068']],
  ['Chain of the Seven Seas',['chain-of-the-seven-seas','P142']],
  ['Silver Rope Chain',['silver-rope-chain','N102']],
  ['Golden Anchor Chain',['golden-anchor-chain','P108']]
+]);
+const pendants158=new Map([
+ ["Beach Pebble Pendant",["N028",["#417273","#b7c8ca","#dededf"]]],
+ ["Wishing Well Locket",["N142",["#2b5478","#66dafa","#e9b54c"]]],
+ ["Hot Sauce Pendant",["P039",["#870f22","#ff2e1c","#ffea21"]]],
+ ["Riptide Choker",["P040",["#032d5f","#00aefa","#7df7ff"]]],
+ ["Boardwalk Breaker Box",["P086",["#392e56","#80eeff","#ff498e"]]],
+ ["Lost and Flounder",["P087",["#094d7d","#23fdfc","#fbb119"]]],
+ ["Bottle of Bad Weather",["P129",["#102471","#6342fa","#5dfaff"]]]
 ]);
 const ownedNeck=new Map([
  ['Tide Knot Choker','N030'],['Buoy Parade Necklace','N069'],['Room Key Pendant','N070'],
@@ -14,10 +25,20 @@ const ownedNeck=new Map([
 const basics=new Set(['goldchain','silverchain','cuban','pendant','medal']);
 const valid=v=>/^#[0-9a-f]{6}$/i.test(v);
 function choose(profile,wear,items){
- if(items.some(i=>i?.slot==='neck'))return;
+ const selected=items.find(i=>i?.slot==='neck'||!i?.slot&&cityNeck158.has(i?.sku));
+ if(selected){
+  const stock=cityNeck158.get(selected.sku);
+  if(stock)return {...stock,color:valid(selected.color)?selected.color:stock.color};
+  return
+ }
  if(wear?.neck){
   if(wear.neck==='Ferry Pass Lanyard')return {sku:'N029'};
   if(wear.neck==='Balloon Pin')return {sku:'balloon-pin',file:'premium/balloon-pin',pin:true};
+  const saved=pendants158.get(wear.neck);
+  if(saved){
+   const [sku,palette158]=saved,dye=sku.startsWith('P')&&profile.vaultDyes21?.[sku];
+   return {sku,palette158,name:wear.neck,owned:true,dye:valid(dye)?dye:null}
+  }
   const owned=ownedNeck.get(wear.neck);
   if(owned){
    const dye=owned==='P038'&&profile.vaultDyes21?.[owned];
@@ -29,6 +50,10 @@ function choose(profile,wear,items){
   return {file:'premium/'+id,sku,dye:valid(dye)?dye:null}
  }
  const k=profile?.neck;
+ if(['pearls','choker','tie','bowtie','bandana','headphones'].includes(k)){
+  const v=k==='choker'?profile.jewelColor:k==='pearls'?null:profile.accent;
+  return {file:'neck/'+k,sku:'neck/'+k,basic158:true,tint:valid(v)?v:null}
+ }
  if(!basics.has(k))return;
  return {file:'neck/'+k,sku:'neck/'+k,tint:k==='pendant'&&valid(profile.jewelColor)?profile.jewelColor:null}
 }
@@ -264,7 +289,7 @@ function attach(T,man,f,row,src){
   const hood=shell?.userData.hoodDown;
   const bareNape=!shell&&!f;
   const shoulder=f&&(anchor||sku==='P068')?.004:0;
-  const width=(f?.056:.063)+(!shell&&cuban?.006:0);
+  const width=(f?.056:.063)+(!shell&&cuban?.006:0)+(design?.spread||0);
   const y0=(f?1.225:1.308)+(design?.level??(pass?-.011:drop<end?-.008:cuban?0:.029));
   const throat=f?1.373:1.449;
   const shaped=(x,y,z)=>{const p=V(x,y,z);bind?.map(p);return p};
@@ -447,8 +472,25 @@ export function neckwear(T,man,f,profile,wear,items){
  if(!row)return;
  let piece,closed=false,timer,handle;
  function attempt(n){
-  if(row.owned){
-   handle={asset:(n?import('./owned-neck.js?retry='+Date.now()):import('./owned-neck.js')).then(({neckPiece})=>{
+  if(row.city158){
+   handle={asset:(n?import('./city-lei158.js?retry='+Date.now()):import('./city-lei158.js')).then(({garlands158})=>{
+    if(closed)return;
+    const sources=garlands158(row),layers=[];
+    try{
+     for(const src of sources)layers.push(attach(T,man,f,row,src))
+    }catch(e){
+     for(const instance of layers)instance.dispose();
+     for(const src of sources.slice(layers.length))src.material.dispose();
+     throw e
+    }finally{for(const src of sources)src.geometry.dispose()}
+    piece={dispose(){for(const a of layers)a.dispose()},update(step){for(const a of layers)a.update(step)}}
+   }),release(){}}
+  }else if(row.owned){
+   handle={asset:(n?import('./owned-neck.js?retry='+Date.now()):import('./owned-neck.js')).then(async ({neckPiece})=>{
+    if(row.palette158&&!closed){
+     const {gearArt158}=await import('../wardrobe.js');
+     row.source158=await gearArt158('neck',row.name,false)
+    }
     if(!closed)return neckPiece(T,row)
    }),release(){}}
   }else if(row.sku==='N029'){
@@ -457,7 +499,14 @@ export function neckwear(T,man,f,profile,wear,items){
     if(!closed)return (cache=ferryPass(T)).source
    }),release(){cache?.release()}}
   }else handle=acquireJewelry(row.file);
-  return handle.asset.then(src=>{
+  return handle.asset.then(async src=>{
+   if(row.basic158){
+    if(closed)return;
+    const {neckBasics158}=await (n?import('./neck-basics158.js?retry='+Date.now()):import('./neck-basics158.js'));
+    if(!closed)piece=neckBasics158(T,man,f,row,src,impression,jewelryFinish);
+    return
+   }
+   if(row.city158)return;
    if(!closed){
     try{piece=attach(T,man,f,row,src)}
     finally{if(row.owned){src.geometry.dispose();if(!piece)src.material.dispose()}}
@@ -470,5 +519,5 @@ export function neckwear(T,man,f,profile,wear,items){
   })
  }
  const ready=attempt(0);
- return {ready:row.owned||row.pin?ready:null,update(step){piece?.update(step)},dispose(){closed=true;clearTimeout(timer);piece?.dispose();handle?.release()}}
+ return {ready:row.basic158||row.city158||row.owned||row.pin?ready:null,update(step){piece?.update(step)},dispose(){closed=true;clearTimeout(timer);piece?.dispose();handle?.release()}}
 }

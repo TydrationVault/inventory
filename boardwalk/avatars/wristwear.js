@@ -1,3 +1,4 @@
+import {instrument158} from './mounts158.js';
 // Original game GLBs, including the set stones and individual dial details.
 // Request only equipped pieces. Do not hold up the character or room while
 // waiting for an accessory, and never change an item's ownership or slot.
@@ -34,6 +35,8 @@ const castings=new Map([
  ['Twin Tide Pools',['P080','earrings','05567474fcf3fc9d47']]
 ]);
 export function ownedSetting(slot,profile,wear,items){
+ const legacy=instrument158(slot,wear?.[slot]);
+ if(legacy&&!items.some(i=>i?.slot===slot))return {sku:legacy,watch:slot==='watch',slot,legacy158:true};
  const row=castings.get(wear?.[slot]);
  if(!row||row[1]!==slot||items.some(i=>i?.slot===slot))return;
  const [sku,,palette]=row,dye=sku[0]==='P'&&profile?.vaultDyes21?.[sku];
@@ -301,7 +304,7 @@ export function wristwear(T,man,bones,female,profile,wear,items,forge,far){
   if(!row)continue;
   const side=left===row.watch?'Left':'Right',entry={};
   bands.push(entry);
-  if(row.palette){
+  if(row.palette||row.legacy158){
    entry.band=attach(T,man,bones,female,row,side,null,forge.fittedJewel(T,row,female,far));
    continue
   }

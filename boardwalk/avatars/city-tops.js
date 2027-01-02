@@ -1,3 +1,4 @@
+import {swatch158} from './city-archive-print158.js';
 // Surf tees, bound tanks, camp shirts and brushed overshirts. Retain the
 // shop's actual swatch, dye channels, pockets, piping and button layout.
 import {entry} from '../store-layout6817.js';
@@ -13,7 +14,7 @@ const torso=39*48,stand=430;
 // Keep that entire sleeve on the same uncropped grain and limb weights.
 function pattern(row,geometry,collar,span){
  const A=catalogCut35('top',row.cut,row);
- if(!A.exposeWaist36)return A;
+ if(!A.exposeWaist36||row.cut==='croptop')return A;
  const long=row.cut==='flannel';
  const source=catalogCut35('top',row.cut,long?entry.cvbluff:entry.cvwash);
  const first=torso+(collar?stand:0),last=first+2*span;
@@ -121,12 +122,12 @@ export function sleevePrint(T,g,mat,span,first=torso+stand){
 }
 
 export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause124},item){
- const saved=item?.ownedTop,row=saved?item:entry[item?.sku];
- if(!saved&&(!row?.cloth36||!['mtees','mshirts','wtees'].includes(row.department33)))return null;
+ const saved=item?.ownedTop,row=saved||item?.city158?item:entry[item?.sku];
+ if(!saved&&!row?.city158&&(!row?.cloth36||!['mtees','mshirts','wtees'].includes(row.department33)))return null;
  const {sku,cut}=row,meta={...row,color:item.color||row.color};
  const collar=cut==='polo'||cut==='flannel'||cut==='denim',long=cut==='sweater'||cut==='flannel'||cut==='denim'||cut==='blouse',tank=cut==='tank';
  const span=long?32*32:tank?7*38:17*32;
- const crop=row.shape36==='croplaid'||row.shape36==='boxy';
+ const crop=cut==='croptop'||row.shape36==='croplaid'||row.shape36==='boxy';
  const short=long?null:tank?'tank':'tee',exposed=crop?'croptop':cut==='blouse'?'blouse':short;
  const source=man.geometry,sk=man.skeleton,female=body==='female';
  const separate=man.parent.children.some(o=>o.userData.shorts728);
@@ -139,7 +140,7 @@ export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause
  signal?.throwIfAborted?.();
  const anchor=exposed?await anchorSkin(T,body,sk,arms,exposed,far,signal,separate,row.shape36==='boxy'||row.shape36==='wash'?'loose':cut==='blouse'?'flannel':cut,pause124):null;
  signal?.throwIfAborted?.();
- const sample=owned?owned.print(T,item,far,female):displayCity19(sku,meta.color).getObjectByProperty('isMesh',true);
+ const sample=owned?owned.print(T,item,far,female):row.city158?swatch158(meta):displayCity19(sku,meta.color).getObjectByProperty('isMesh',true);
  const g=sample.geometry,A=owned?sample.source:pattern(row,g,collar,span);
  fit(T,g,A,sk,female,arms,separate,!collar,collar,false,short);
  const shirt=new T.SkinnedMesh(g,sample.material);
@@ -148,7 +149,7 @@ export async function addCityTop({THREE:T,man,body,bones,far,signal,avatar,pause
  shirt.castShadow=man.castShadow;shirt.receiveShadow=man.receiveShadow;
  const mat=owned?sample.material:finishCityTop(shirt,meta,far,avatar.light70,female);
  if(!collar&&!long)dress(T,g,short,female,mat,far,!saved);
- else if(!owned)sleevePrint(T,g,mat,span);
+ else if(!owned)sleevePrint(T,g,mat,span,torso+(collar?stand:0));
  turnFacing(g,female,crop,collar,span,separate,row.shape36==='rib'||cut==='sweater',sk.bones.findIndex(b=>b.name==='Hips'));
  if(owned)sample.finish();
  hem(T,g,female,!collar,female&&!separate,collar,false,span,undefined,{sk,short,thick:long?.35:0,band:!collar&&(short==='tee'||cut==='sweater'),tail:collar});

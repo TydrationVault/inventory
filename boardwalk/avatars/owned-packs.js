@@ -32,7 +32,7 @@ export function cargoStyle(city){
  if(!city?.retiredPack&&!city?.cargo131)return city;
  const {name}=city;
  if(city?.retiredPack)return {...city,craft(b,bag,dye){
-  retiredPackShell(b,bag.sku,dye)
+  retiredPackShell(b,bag.cut,dye)
  }};
  const p=packs.get(name);if(!p)return;
  const [sku,inks,w,h,d]=p,premium=sku.startsWith('P');

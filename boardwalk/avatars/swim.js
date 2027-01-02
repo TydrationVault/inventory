@@ -261,7 +261,7 @@ function contact(anchor,female){
 }
 
 export async function addSwim({THREE:T,man,body,bones,far,signal,avatar,pause124},item){
- const row=entry[item.sku],shape=row.shape36;
+ const row=entry[item.sku],shape=row.area26==='wetsuit'?'rash':row.shape36;
  const {sku}=row,meta={...row,color:item.color||row.color};
  const band=shape==='bikini',single=shape==='onepiece',guard=shape==='rash',tank=band||single;
  const source=man.geometry,sk=man.skeleton,female=body==='female';
@@ -275,7 +275,7 @@ export async function addSwim({THREE:T,man,body,bones,far,signal,avatar,pause124
  // The independent lower layer has already been bound by addShorts.
  // Dispose the unused flat swatch without touching its shared pattern.
  rack.traverse(o=>{if(o.isMesh&&o!==sample){o.geometry.dispose();o.material.dispose()}});
- const g=sample.geometry,cut=catalogCut35('top',row.parts36.top,row);
+ const g=sample.geometry,cut=catalogCut35('top',row.parts36?.top||row.cut,row);
  const A=tank||guard?cut:coverSleeves(cut),stand=guard?neckSeal:0;
  const short=tank?'tank':null;
  fit(T,g,A,sk,female,arms,separate,true,false,false,short,false,stand);

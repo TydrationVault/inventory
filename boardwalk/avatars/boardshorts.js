@@ -1,3 +1,4 @@
+import {citySlot158} from './city-archive158.js';
 import {textileRelief} from './drape.js';
 import {garmentBase,releaseGarment} from './builds.js';
 // Share the articulated pattern, dye palette, textile and
@@ -651,7 +652,7 @@ function bootCuff(g,feet,female,cloth){
 function sharedFit(man,source,female,shod,data,tailor,item,A,boot){
  let group=cache.get(source);
  if(!group)cache.set(source,group=new Map());
- const key=(item.cityBottom?item.shape36+'/'+tier34(item):item.sku)+'/'+(boot?'boot':Number(shod))+'/'+Number(!!tailor)+'/'+A.img.width;
+ const key=(!item.city158&&item.cityBottom?item.shape36+'/'+tier34(item):item.sku)+'/'+(boot?'boot':Number(shod))+'/'+Number(!!tailor)+'/'+A.img.width;
  const saved=group.get(key);
  if(saved){saved.users++;return saved}
  const feet=['Left','Right'].map(s=>anchor(man,s));
@@ -689,7 +690,7 @@ function sharedFit(man,source,female,shod,data,tailor,item,A,boot){
  if(high||A.swim)sew(savedFit.cloth,savedFit.legs,female,A.swim);
  if(tailor&&A.owned108)distantPockets(savedFit.cloth,item,A);
  else if(tailor&&item.cityBottom&&['cutoffs','linen','romper','hybrid','wide','knee','chino','bikini','onepiece'].includes(item.shape36))distantPockets(savedFit.cloth,item);
- else if(!A.maxi)tailor?.(savedFit.cloth,female?'female':'male',item.cut==='sweats'?'joggers':item.cut||'cvtide');
+ else if(!A.maxi&&(!item.city158||!['track','skinny','leggings'].includes(item.cut)))tailor?.(savedFit.cloth,female?'female':'male',item.cut==='sweats'?'joggers':item.cut||'cvtide');
  savedFit.forget=()=>group.delete(key);group.set(key,savedFit);return savedFit
 }
 // A tucked knee folds 140 degrees and the raised thigh almost reverses
@@ -1036,12 +1037,17 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
  // A full City catalog row also has a cut for shorts. Only actual
  // trouser cuts may hide the calves. Leave shared item rows intact.
  const row=entry[item.sku],shape=row?.shape36,swim=shape==='bikini'||shape==='onepiece';
- const city=row?.cloth36&&row.shop==='city'&&(row.slot==='bottom'||swim||shape==='romper')&&!row.retired36;
- if(city)item={...row,cityBottom:true,swim,cut:row.parts36.bottom==='shorts'?undefined:row.parts36.bottom,color:/^#[a-f0-9]{6}$/i.test(item.color)?item.color:row.color};
+ const archive=!!citySlot158(item.sku);
+ const city=archive||row?.cloth36&&row.shop==='city'&&(row.slot==='bottom'||swim||shape==='romper')&&!row.retired36;
+ if(city&&!archive)item={...row,cityBottom:true,swim,cut:row.parts36.bottom==='shorts'?undefined:row.parts36.bottom,color:/^#[a-f0-9]{6}$/i.test(item.color)?item.color:row.color};
  else if(!item.owned108&&item.cut&&item.cut!=='jeans'&&item.cut!=='chinos'&&item.cut!=='baggy'&&item.sku!=='laserline-joggers')item={...item,cut:undefined};
- const set=shape==='maxi'||shape==='tiered'||shape==='cover'?await import('./dresses.js'):null;
+ let set=shape==='maxi'||shape==='tiered'||shape==='cover'?await import('./dresses.js'):null;
  let A;
- if(item.owned108){
+ if(archive){
+  const {bottom158}=await import('./city-archive-cloth158.js');
+  ({A,item,set}=await bottom158(item));
+  signal?.throwIfAborted?.()
+ }else if(item.owned108){
   const pattern=await import('./owned-bottoms.js');
   signal?.throwIfAborted?.();
   A=await pattern.make(item,signal,far)
@@ -1073,7 +1079,7 @@ export async function addShorts({man,group,body,signal,avatar,tailor,shod,far=fa
  // The actor knows whether the original shoes were replaced. Keep
  // the old City lookup for an older actor already loaded in a tab.
  shod??=!!(group.getObjectByName('coveglow')||group.getObjectByName('pineslip'));
- const boot=shod&&group.children.some(o=>o.userData.item34?.last115&&o.userData.item34.cut==='hightops');
+ const boot=shod&&group.children.some(o=>o.userData.item34?.tall158||o.userData.item34?.last115&&o.userData.item34.cut==='hightops');
  const source=man.geometry,material=man.material,shared=sharedFit(man,source,female,shod,data,tailor,item,A,boot);
  const objects=[];
  let closed=false,shirt,points;

@@ -1,3 +1,6 @@
+import {legacyPack158} from './legacy-pack.js';
+import {legacyHead158,citySetHat158} from './city-head158.js';
+import {lens158} from './mounts158.js';
 import {savedPack131} from './gear-stock131.js';
 import {seasideOptics126} from '../seaside-optics126.js';
 import {rigidSocket} from './socket-fit.js';
@@ -19,6 +22,10 @@ import {createEarrings} from './earrings.js';
 import {savedFrames,fitFrames,seatTemples129} from './optics.js';
 import {sovereign} from './crown.js';
 
+const readArt158=signal=>import('./island-art158.js').catch(()=>{
+ signal?.throwIfAborted();
+ return import('./island-art158.js?retry='+Date.now())
+});
 const id=p=>p?p.sku+'@'+p.color:'';
 // Body and head scale already travel with the rigid socket. Follow the
 // remaining forehead displacement in bind space, keeping the nape still.
@@ -57,6 +64,10 @@ export function createGear(actor){
  const sockets={head:anchor,clips};
  let refitCrown,fitTemples,hair=0,neck,wrist,earrings,flow,load,loadId='',hat,glasses,back,keychain,priorHead='',priorGlasses='',halo;
  function headItem(item){
+  if(item.city158){
+   const piece=legacyHead158(T,item,female,far);
+   anchor.add(piece);return piece
+  }
   if(item.sku==='tidal-crown'){
    const piece=sovereign(T,female,far);
    anchor.add(piece);return piece
@@ -104,6 +115,38 @@ export function createGear(actor){
   }
   return mesh
  }
+ // Seat one rigid pin cluster against the actual fringe in head bind space.
+ // The built-in curls remain the front layer under the half-up bow.
+ function seatPins158(shell){
+  const p=shell?.geometry?.attributes?.position;
+  if(!p)return;
+  const v=new T.Vector3(female?-.086:-.073,female?1.609:1.709,female?.076:.046);
+  hat.updateMatrix();
+  const local=hat.userData.pinLocal158??=v.clone().applyMatrix4(hat.matrix.clone().invert());
+  const c=Math.cos(.51),s=Math.sin(.51),samples=new Float32Array(6).fill(-.05);
+  for(let i=0;i<p.count;i++){
+   const y=p.getY(i)-v.y;
+   if(y<-.025||y>.036)continue;
+   const x=p.getX(i)-v.x,z=p.getZ(i)-v.z,u=x*c+z*s,d=z*c-x*s;
+   if(Math.abs(u)>.034||d<-.05||d>.082)continue;
+   for(let j=0;j<6;j++){
+    const a=u-.014*(j%3-1),b=y-(j<3?-.010:.017);
+    if(a*a+b*b<.000324)samples[j]=Math.max(samples[j],d-36*(a*a+b*b))
+   }
+  }
+  const [l,m,r,L,M,R]=samples;
+  const lower=(l+2*m+r)/4,upper=(L+2*M+R)/4;
+  const limit=(x,a,b)=>Math.max(a,Math.min(b,x));
+  // Tuck the pins into loose curls. The distant wave shell uses
+  // wider polygons between fewer samples, so ease the tips forward.
+  const ease=!female&&hair===4?-.003:!female&&hair===5?-.0005:female&&far&&hair===10?.009:.0045;
+  const depth=limit(.62*lower+.38*upper+ease,female?-.015:-.026,female?.057:.025);
+  const pitch=limit((upper-lower+.003)/.027,-.46,.64);
+  const yaw=limit((r+R-l-L)/.056,-.45,.52);
+  hat.rotation.set(Math.atan(pitch),-.51-Math.atan(yaw),0,'YXZ');
+  v.x-=depth*s;v.z+=depth*c;
+  hat.position.copy(v).sub(local.clone().multiplyScalar(hat.scale.x).applyQuaternion(hat.quaternion))
+ }
  function syncStraps42(){
   const needs=!!(clips.Left.children.length||clips.Right.children.length);
   const k=back?id(back)+'/'+id(keychain):needs?'straps':'';
@@ -131,9 +174,17 @@ export function createGear(actor){
    const item=gearStock(row);
    if(item&&!(suit&&item.slot==='hat'))look[item.slot]={...item,color:row.color||item.color}
   }
+  look.hat??=citySetHat158(items);
   const fullSet=items.some(i=>i?.slot==='set'&&!twoSlotCity(i.sku));
   if(!look.glasses&&(!fullSet||suit?.sku==='galaxyfit')&&!items.some(i=>i?.slot==='glasses')){
    look.glasses=savedFrames(profile,wear?.glasses);
+   const optical=wear?.glasses||profile?.glasses;
+   const sku=lens158(optical,wear?.glasses);
+   if(!look.glasses&&sku){
+    const {read158,mountFrames158}=await readArt158(signal);
+    const row=await read158('glasses',optical,sku,profile,far,signal);
+    look.glasses={...row,basic:optical,mountFrames:mountFrames158}
+   }
    if(!look.glasses&&wear?.glasses){
     const {ownedFrames}=await import('./owned-optics.js').catch(error=>{
      signal?.throwIfAborted();
@@ -164,7 +215,10 @@ export function createGear(actor){
    look.halo=await savedHat(T,female,far,profile,selectedHead,signal)
   }
   signal?.throwIfAborted();
-  if(!look.back&&!fullSet)look.back=savedPack131(profile,wear);
+  if(!look.back&&!fullSet){
+   look.back=await legacyPack158({...actor,profile,signal},wear?.back)||savedPack131(profile,wear);
+   signal?.throwIfAborted()
+  }
   back=look.back;keychain=look.keychain;
   if(keychain&&!back)blocked.push({...gearStatus(keychain,body,hair),fits:false,reason:'Equip a backpack first'});
   if(id(look.hat)!==priorHead){
@@ -216,6 +270,7 @@ export function createGear(actor){
   }
   if(!female||hair<2||hair===8)style.set({hair:hair===1?1:0,hat:cover,glasses,back});
   else if(hat?.userData.crown108)style.set({hair:0,hat,hairOnly:true});
+  if(hat?.name==='Perfect Game Hairpins')seatPins158(female&&hair===8?man:flow?.mesh||man);
   let forge;
   if(['watch','bracelet','earrings'].some(slot=>ownedSetting(slot,profile,wear,items))){
    forge=await import('./owned-bands.js').catch(()=>{
@@ -223,6 +278,16 @@ export function createGear(actor){
     return import('./owned-bands.js?retry='+Date.now())
    });
    signal?.throwIfAborted()
+  }
+  if(forge){
+   const rows=['earrings','watch','bracelet'].map(slot=>ownedSetting(slot,profile,wear,items)).filter(row=>row?.legacy158);
+   if(rows.length){
+    const {read158,mountJewel158}=await readArt158(signal);
+    const art=new Map(await Promise.all(rows.map(async row=>[row.sku,await read158(row.slot,wear[row.slot],row.sku,profile,far,signal)])));
+    signal?.throwIfAborted();
+    const native=forge.fittedJewel;
+    forge={fittedJewel:(T,row,f,far)=>art.has(row.sku)?mountJewel158(T,art.get(row.sku),f,far):native(T,row,f,far)}
+   }
   }
   // The earring tuck wraps the sleeve shader, so unwind it first.
   earrings?.dispose();wrist?.dispose();neck?.dispose();

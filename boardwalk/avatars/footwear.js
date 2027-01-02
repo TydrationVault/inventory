@@ -1,3 +1,6 @@
+import {seatTrim158} from './trim158.js';
+import {shoeCut158} from './shoes158.js';
+import {cityFull158} from './city-archive158.js';
 import {archivePair,hardwareFit,bootParts} from './owned-shoes.js';
 import {rigidSocket} from './socket-fit.js';
 import {draft115,pair115} from '../last115.js';
@@ -251,7 +254,7 @@ function dress746(g,female,slip=false,runner=false){
 function applyInk(g,row,far,female){
  const pos=g.attributes.position.array,n=pos.length/3,uv=g.attributes.uv.array,tags=g.attributes.dye34.array;
  const atlas=archivePair(row,far,female)||shoeInk({pos:[],nrm:[],uv:[],idx:[],skin:true},row.name,!far);
- if(row.edition){hardwareFit(atlas,row,female);bootParts(atlas,row,female,far)}
+ if(row.edition){hardwareFit(atlas,row,female);bootParts(atlas,row,female,far);if(row.grade158)seatTrim158(atlas,g,row)}
  const high=row.cut==='hightops',plank=row.sku==='P130';
  const paint=atlas.img.getContext('2d'),s=atlas.img.width/256;
  // Solid hardware swatches for laces and eyelets, off the printed panel.
@@ -446,17 +449,18 @@ function burnish(mat,gold){
  }
 }
 function build(sku,female,far,row){
+ if(row.source158)return row.source158;
  const formal=row.gilded||row.oxford;
- const starter=formal||row.ink||['shoes/sneakers','shoes/runners','shoes/skate'].includes(sku);
+ const starter=row.grade158||formal||row.ink||['shoes/sneakers','shoes/runners','shoes/skate'].includes(sku);
  if(!starter&&!shoe70(sku))throw Error('Not a verified SKU');
  // fit17 replaces the entire shoe surface for closed shoes. Its only inherited datum is the name of each foot.
  const x={slot:'shoes',t:[[],[]],e:{},A:{skin:true,joints:[0,1],names:['LeftFoot','RightFoot']}};
  if(starter){
   // Use the exact untinted Classic court last and its own non-luminous
   // piping, laces, metal eyelets and rubber. Only the upper is dyed.
-  const cut=formal||row.ink?row.cut:sku.slice(6);
-  fitShoes36(loom,x,{sku:'basic-'+cut,cut:row.edition==='cowboy'?'skate':cut,edition35:['P049','N033'].includes(sku)?'ink':'',price:0},[.91,.7,.52]);
-  x.item34={sku,slot:'shoes',cut,name:formal||row.ink?row.name:cut==='skate'?'Skate slip-ons':cut==='runners'?'Running shoes':'Sneakers',price:0,color:'#ffffff'}
+  const cut=row.grade158||formal||row.ink?row.cut:sku.slice(6);
+  fitShoes36(loom,x,{sku:'basic-'+cut,cut:row.edition==='cowboy'?'skate':cut==='dress'?'sneakers':cut,edition35:['P049','N033'].includes(sku)?'ink':'',price:0},[.91,.7,.52]);
+  x.item34={sku,slot:'shoes',cut,name:row.grade158||formal||row.ink?row.name:cut==='skate'?'Skate slip-ons':cut==='runners'?'Running shoes':'Sneakers',price:0,color:'#ffffff'}
  }else fit17({parts:[x],skin:[.91,.7,.52]},plan17({city17:[{sku,color:entry[sku].color}]}));
  const {A,item34}=x;
  if(!A.low41&&item34?.cut!=='hightops'||!item34)throw Error('Missing store item');
@@ -464,11 +468,12 @@ function build(sku,female,far,row){
  const last=tailor(A,female,sku==='pineslip',starter);
  // Slips have a bound panel and gussets. Only the ink edition has
  // eyelets. Use the runner opening for the padded high-top collar.
- const slip=row.edition==='cowboy'||row.edition==='loafers'||sku==='shoes/skate'||row.gilded||!starter&&item34.cut==='skate'&&item34.edition35!=='ink';
+ const slip=row.grade158&&row.cut==='skate'||row.edition==='cowboy'||row.edition==='loafers'||sku==='shoes/skate'||row.gilded||!starter&&item34.cut==='skate'&&item34.edition35!=='ink';
  const g=far?last:dress746(last,female,slip,formal||row.ink||['runners','hightops'].includes(item34.cut));
  // A tiny lookup table of discrete dye swatches. Sampling its mips with
  // anisotropic filtering can return black on WebKit or bleed into other
  // swatches. Keep the full palette. The detail maps are independent.
+ if(row.grade158&&row.cut==='dress')polish(g,row,female,far);
  const tex=new T.Texture(formal?polish(g,row,female,far):row.ink?applyInk(g,row,far,female):A.img);tex.flipY=false;
  if(row.ink)tex.anisotropy=4;
  else{tex.generateMipmaps=false;tex.minFilter=T.LinearFilter}
@@ -528,15 +533,22 @@ function panels(mat){
 function instance(shared,row,quiet){
  const {sku}=row,{g,tex}=shared;
  const color=row.color||shared.item34.color;
- const look=row.open||row.ink||row.gilded||row.source==='classic'?null:plan17({city17:[{sku,color}]});
- const item34={...shared.item34,color:look?.shoeColor||color,...quiet?{noSparks34:true}:{}};
+ const look=row.grade158||row.open||row.ink||row.gilded||row.source==='classic'?null:plan17({city17:[{sku,color}]});
+ const item34={...shared.item34,...row.grade158?{sku,name:row.name,cut:row.cut,tall158:row.tall158,slot:"shoes"}:{},color:look?.shoeColor||color,...quiet?{noSparks34:true}:{}};
  const dye=look?look.cityPieces17.shoes.dye.main:parseInt(color.slice(1),16);
  const mat=coastOutfit('shoes',tex,row.open?{FLEX:1}:{FLEX:1,WEAVE:1},T.DoubleSide,{
   lining516:{value:V(1,1,1)},time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
   bones:{value:new Float32Array(336)},base:{value:V((dye>>16&255)/255,(dye>>8&255)/255,(dye&255)/255)},accent:{value:V(.91,.7,.52)},bias:{value:LAYER.shoes}
  },vs,fs);
+ // Restore the original printed City fabric in the foot's own rest coordinates.
+ if(row.printCity158){
+  const p=row.printCity158;
+  mat.defines.CITY17=1;
+  Object.assign(mat.uniforms,{cityColor:{value:V(...p.color)},cityContrast:{value:V(...p.trim)},cityCode:{value:new T.Vector2(p.id,p.slot)}})
+ }
+ if(row.grade158&&row.accent)mat.uniforms.accent.value.set(...row.accent.slice(1).match(/../g).map(n=>parseInt(n,16)/255));
  const mesh=new T.Mesh(g,mat);mesh.name=sku;mesh.frustumCulled=false;
- if(row.ink||row.gilded){
+ if(row.ink||row.gilded||row.grade158&&row.open&&row.edition){
   mat.uniforms.glow516.value[0]=row.glow||0;
   mat.uniforms.accent.value.setScalar(1);
   if(row.dye){
@@ -570,7 +582,7 @@ function instance(shared,row,quiet){
   }
  }
  if(row.open)shared.finish(mat);
- else{finish34(mat,item34,'fabric',mesh);if(row.gilded||row.oxford)burnish(mat,row.gilded);else panels(mat)}
+ else{finish34(mat,item34,'fabric',mesh);if(row.gilded||row.oxford)burnish(mat,row.gilded);else if(shared.finish)shared.finish(mat);else panels(mat)}
  return mesh
 }
 // The two original GLBs include their shoes within the body triangles.
@@ -827,6 +839,33 @@ export function fitFootwear(actor,items,starter){
  const {body,group,man}=actor;
  if((body!=='male'&&body!=='female')||!Array.isArray(items))return null;
  const city=items.find(p=>shoe70(p?.sku)),product=entry[city?.sku];
+ const retired=city?product?.retired36&&city:items.find(p=>cityFull158(p?.sku));
+ if(retired){
+  // A separate pair overrides the set. Keep the item's sewn trim,
+  // pattern number, selected dye and the rancher's original leather.
+  const stock=entry[retired.sku],sku=retired.sku;
+  const look=plan17({city17:[{sku,color:retired.color||stock.color}]});
+  const x={slot:'shoes',t:[],e:{}};
+  fit17({parts:[x]},look);
+  const cut=look.shoes,p=shoeCut158(cut);
+  const row={...p,name:stock.name,sku,slot:'shoes',source:'city',color:look.shoeColor,printCity158:x.city17};
+  return fitFootwear(p.open?{...actor,open:cityLast(body,{...stock,cut},actor.far)}:actor,[],row)
+ }
+ if(starter?.source158===true){
+  const female=body==='female',far=!!actor.far,key=body+starter.sku+(far?'/far':'');
+  if(pairs.has(key))return fitFootwear(actor,[],{...starter,source158:false});
+  return import('./foot-last158.js').catch(()=>{
+   actor.signal?.throwIfAborted?.();
+   return import('./foot-last158.js?retry='+Date.now())
+  }).then(async ({gradeLast158})=>{
+   actor.signal?.throwIfAborted?.();
+   const source=await gradeLast158(starter,female,far,actor.signal);
+   if(!source)return null;
+   if(pairs.has(key)||actor.signal?.aborted){source.g.dispose();source.tex.dispose()}
+   actor.signal?.throwIfAborted?.();
+   return fitFootwear(actor,[],{...starter,source158:source})
+  })
+ }
  if(product?.last115){
   const row={...product,...city,open:product.open115,customLast:true};
   const raw=row.open?cityLast(body,row,actor.far):null;
@@ -846,10 +885,10 @@ export function fitFootwear(actor,items,starter){
   return fitFootwear({...actor,open},[],row)
  }
  const row=city||
-  (starter?.customLast||starter?.ink||starter?.oxford||starter?.gilded||['shoes/sneakers','shoes/runners','shoes/skate'].includes(starter?.sku)||starter?.open&&actor.open?starter:null);
+  (starter?.grade158||starter?.customLast||starter?.ink||starter?.oxford||starter?.gilded||['shoes/sneakers','shoes/runners','shoes/skate'].includes(starter?.sku)||starter?.open&&actor.open?starter:null);
  if(!row)return null;
  const sku=row.sku,female=body==='female',base=man.geometry;
- const tall=row.customLast&&entry[sku]?.cut==='hightops';
+ const tall=row.tall158||row.customLast&&entry[sku]?.cut==='hightops';
  const cache=tall?tuckedBodies:bodies;
  const far=!!actor.far,key=body+sku+(far?'/far':'');
  const shared=pairs.get(key)||(row.open||row.customLast?actor.open():build(sku,female,far,row));
@@ -883,7 +922,7 @@ export function fitFootwear(actor,items,starter){
   // Called after the actor's bone and root transforms are current.
   function update(){
    if(closed)return;
-   if(row.glow){
+   if(row.glow||row.grade158&&mesh.geometry.attributes.motion516){
     const time=performance.now()*.001;
     mesh.material.uniforms.glow516.value[1]=time;
     mesh.material.uniforms.time516.value[0]=time
@@ -905,11 +944,11 @@ export function fitFootwear(actor,items,starter){
    return sole140
   }
   function setSkin(spec){
-   if(!row.open)return;
+   if(!row.open&&!row.inset158)return;
    const skin=/^#[0-9a-f]{6}$/i.test(spec?.skinColor)?parseInt(spec.skinColor.slice(1),16):female?0xf4a483:0xef9d7f;
    mesh.material.uniforms.accent.value.set((skin>>16)/255,(skin>>8&255)/255,(skin&255)/255)
   }
   setSkin(actor.spec);update();
-  return {update,dispose,setSkin:row.open?setSkin:null}
+  return {update,dispose,setSkin:row.open||row.inset158?setSkin:null}
  }catch(e){dispose();throw e}
 }

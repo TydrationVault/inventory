@@ -1,3 +1,4 @@
+import {swatch158} from './city-archive-print158.js';
 // Use the merchandise pattern for the knitwear, utility outerwear and
 // sleeveless quilted vests. Only alter the wearer's copy of each panel.
 import {easeElbow,sleevePrint} from './city-tops.js';
@@ -210,7 +211,7 @@ export async function addOuter({THREE:T,man,body,bones,far,signal,avatar,pause12
   }
   anchor.computeVertexNormals()
  }
- const sample=displayCity19(sku,row.color).getObjectByProperty('isMesh',true);
+ const sample=row.city158?swatch158(row):displayCity19(sku,row.color).getObjectByProperty('isMesh',true);
  const g=sample.geometry,cut=outerPattern(row,g);
  const pattern=quilt?{...cut,rain:true}:cut;
  fit(T,g,pattern,sk,female,arms,separate,!outer,outer,false,vest?'tank':null,false,stand);

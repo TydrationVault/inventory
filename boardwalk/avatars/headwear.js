@@ -307,6 +307,15 @@ export async function savedHat(T,female,far,profile,name,signal){
   g.setAttribute('uv',new T.BufferAttribute(source.uv,2));
   if(source.motion516)g.setAttribute('motion516',new T.BufferAttribute(source.motion516.slice(),4));
   trim(T,g,source,name);
+  // The buoy belongs on the crown under its beacon. Keep the knit
+  // and the light in the same local coordinates.
+  if(name==='Signal Buoy Beanie'){
+   const p=g.attributes.position,m=g.attributes.motion516;
+   for(let i=630;i<p.count;i++){
+    p.setY(i,p.getY(i)-.033);
+    if(m?.getX(i))m.setZ(i,m.getZ(i)-.033)
+   }
+  }
   g.setIndex(new T.BufferAttribute(source.idx,1));
   const mesh=new T.Mesh(g,finish(T,source,key,color,level,dye));
   mesh.name=mesh.userData.sku=sku;
@@ -337,6 +346,21 @@ export async function savedHat(T,female,far,profile,name,signal){
    mesh.userData.ornament111=true
   }else if(key==='hat/headset'||key==='premium/thunder-headphones')earphones(mesh,female,key==='premium/thunder-headphones');
   else shapeHeaddress(mesh,key,female);
+  if(name==='Perfect Game Hairpins'){
+   // Lay the pins along the curved temple with the heads above the fringe.
+   mesh.scale.setScalar(female?.85:.74);
+   mesh.rotation.y=-.51;
+   mesh.position.set(female?.031:.029,female?1.475:1.591,female?.053:.026)
+  }
+  if(name==='Bass Bin Earmuffs'){
+   const {motion516:m,position:p}=g.attributes;
+   // Ear cups are remapped outside the millinery path. Both pulse
+   // centres have to follow that transfer into the head's bind pose.
+   for(let i=0;i<m.count;i++)if(m.getX(i)){
+    const k=female?.893:.817,side=Math.sign(p.getX(i));
+    m.setXYZW(i,8,side*((female?.099:.076)+.0657*k),(female?1.523:1.635)-.0074*k,(female?-.012:-.026)-.002*k)
+   }
+  }
   if(source.motion516&&mesh.userData.crown108)hinge516(g,source,female);
   if(!far&&!source.motion516)detailing(T,mesh,key,source);
   if(key==='hat/durag'||key==='hat/bandana'||key==='hat/propeller'||key==='premium/angler-hat'||key==='hat/bucket')mesh.userData.lowDome=true;

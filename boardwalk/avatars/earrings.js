@@ -99,7 +99,7 @@ export function createEarrings(T,man,anchor,female,profile,wear,items,forge,far)
  const row=ownedSetting('earrings',profile,wear,items),name=row?'bighoops':profile?.earrings;
  if(!row&&(!Object.hasOwn(catalogue,name)||wear?.earrings||items.some(i=>i?.slot==='earrings')))return;
  const gold=/^#[0-9a-f]{6}$/i.test(profile.jewelColor)?profile.jewelColor:'#f2c230';
- const {g,m,update:animate}=row?forge.fittedJewel(T,row,female,far):setting(T,name,gold);
+ const {g,m,other,update:animate}=row?forge.fittedJewel(T,row,female,far):setting(T,name,gold);
  const sku=row?.sku||'earrings/'+name;
  const pair=[];
  // The swept cut replaces the original hoop and lobe. Its donor
@@ -108,7 +108,7 @@ export function createEarrings(T,man,anchor,female,profile,wear,items,forge,far)
  const restore=female&&!swept?tuckHoops(man,name):null;
  const bind=buildState(man);
  for(const side of [-1,1]){
-  const o=new T.Mesh(g,m);o.name=sku+(side<0?'/R':'/L');
+  const o=new T.Mesh(side<0&&other?other:g,m);o.name=sku+(side<0?'/R':'/L');
   o.userData.sku=sku;
   o.scale.x=side;anchor.add(o);pair.push(o)
  }
@@ -162,7 +162,7 @@ export function createEarrings(T,man,anchor,female,profile,wear,items,forge,far)
  }
  update();
  function dispose(){
-  restore?.();for(const o of pair)o.removeFromParent();g.dispose();m.dispose()
+  restore?.();for(const o of pair)o.removeFromParent();g.dispose();other?.dispose();m.dispose()
  }
  return {update,dispose}
 }

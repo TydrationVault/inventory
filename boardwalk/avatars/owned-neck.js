@@ -5,9 +5,9 @@ const palette={
  N070:['#e14855','#f9aed5','#f7cd61'],N071:['#d33345','#fff4d1','#57acb1'],
  P038:['#26113e','#f441ee','#a6f743']
 };
-export function neckPiece(T,{sku,dye}){
- const choker=sku==='N030',buoys=sku==='N069',key=sku==='N070',scarf=sku==='N071',pass=sku==='P038';
- const colors=palette[sku].concat(['#131430','#fff7e7','#e93e47']).map(c=>new T.Color(c));
+export function neckPiece(T,{sku,dye,palette158,source158}){
+ const choker=sku==='N030'||sku==='P040',buoys=sku==='N069',key=sku==='N070',scarf=sku==='N071',pass=sku==='P038';
+ const colors=(palette158||palette[sku]).concat(['#131430','#fff7e7','#e93e47']).map(c=>new T.Color(c));
  if(dye)colors[0].set(dye);
  const {sin,cos,PI}=Math,turn=2*PI,V=(...p)=>new T.Vector3(...p);
  const P=[],C=[],F=[],I=[],count=()=>P.length/3;
@@ -82,6 +82,31 @@ export function neckPiece(T,{sku,dye}){
   float(cable[(i+stations)%stations],1,j%2?1:2);
   jewels.push([start,count(),i])
  }
+ // Retain the original enamel and charm silhouettes. Only the cord is
+ // restrung along the measured collar, using the same 72 seats as N030.
+ function art(first,last,origin,shift){
+  const {idx,pos,uv}=source158,off=count()-first;
+  for(let i=first;i<last;i++){
+   const p=V(1000*pos[i*3],1000*pos[i*3+1],1000*pos[i*3+2]).sub(origin).add(shift);
+   const swatch=Math.floor(16*uv[i*2]);
+   pin(p,swatch,swatch===1?.61:.21,swatch===1?.23:.39)
+  }
+  for(let i=0;i<idx.length;i+=3)if(idx[i]>=first&&idx[i]<last)I.push(idx[i]+off,idx[i+1]+off,idx[i+2]+off)
+ }
+ if(['P040','P086','P129'].includes(sku)){
+  // Each original cord section uses sixteen vertices followed by a
+  // thirty-six vertex bead. Re-seat each bead without stretching it.
+  const qty=choker?4:5;
+  for(let side=0;side<2;side++)for(let i=0;i<qty;i++){
+   if(i===qty-1&&side)continue;
+   const first=(side*qty+i)*52+16,from=V();
+   for(let j=first;j<first+36;j++)from.add(V().fromArray(source158.pos,j*3));
+   from.multiplyScalar(1000/36);
+   const seat=Math.round((qty-i-1)*36/qty)*(side?-1:1),start=count();
+   art(first,first+36,from,cable[(stations+seat)%stations]);
+   jewels.push([start,count(),seat])
+  }
+ }
  const drop=count();moving=1;
  // Rounded pressed face, rolled bezel and inset enamel. The little key
  // has a milled edge and the laminate retains the original three bars.
@@ -110,7 +135,13 @@ export function neckPiece(T,{sku,dye}){
   });
   sweep(path,a=>[g*cos(a),g*sin(a),2,.59,.19],8,true,V(1,0,0))
  }
- if(choker){
+ if(source158){
+  const first=source158.motion516.findIndex((v,i)=>i%4===0&&v>0)/4;
+  if(first<0)throw Error('Missing pendant setting');
+  if(sku==='P087')link(3,-8,2,4,9,2,1.5);
+  if(sku==='N142'||sku==='P086')link(0,-3,3,4,6,1.9,1.6);
+  art(first,source158.pos.length/3,V(0,choker?92:-48,choker?125:152),V(0,0,3))
+ }else if(choker){
   for(const s of [-1,1])link(9*s,-2,6,13,9,3.6,3.9)
  }else if(buoys){
   link(0,-5,3,4.8,8,2.1);
@@ -175,7 +206,7 @@ export function neckPiece(T,{sku,dye}){
  const design={ring,jewels,end:count(),drop,
   gap:scarf?.012:buoys?.015:choker?.014:.007,
   level:choker?.096:scarf?.026:-.007,
-  width:scarf?.088:(pass||key)?.063:.037,height:scarf?.126:pass?.106:key?.098:buoys?.053:.024,
+  width:source158?.052:scarf?.088:(pass||key)?.063:.037,height:source158?.088:scarf?.126:pass?.106:key?.098:buoys?.053:.024,
   seat:scarf?.016:pass?.018:.011,
   slope(t){phase.value[2]=sin(t);phase.value[3]=cos(t)},
   sway({time=0,speed=0}={}){

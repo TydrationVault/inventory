@@ -1,3 +1,4 @@
+import {fabric158} from './city-archive-print158.js';
 // City sundresses, tiered hems and camp-collar playsuits. Both halves
 // use the dye and the precise repeat from the same rail entry.
 import * as T from '../three.js?v=18a1fb25';
@@ -272,11 +273,14 @@ export function fabric(shared,item){
 function finish(mesh,item,full){
  const g=mesh.geometry,{far,female,shin}=g.userData;
  g.setAttribute('hemGrain',g.attributes.cut703);
+ if(item.city158)fabric158(mesh.material,item,'bottom');
+ else{
  const stock=displayCity19(item.sku,item.color),parts=[];
  stock.traverse(o=>{if(o.isMesh)parts.push(o)});
  mesh.material.onBeforeCompile=parts[1].material.onBeforeCompile;
  mesh.material.customProgramCacheKey=()=> (full?'maxi':'pleats')+'/'+Number(female)+'/'+shin;
  for(const m of parts){m.geometry.dispose();m.material.dispose()}
+ }
  const mat=finishCityTop(mesh,{...item,noSparks34:true},far,true,female);
  const setup=mat.onBeforeCompile;
  mat.onBeforeCompile=function(s,r){setup.call(this,s,r);pose(s,g,full)};

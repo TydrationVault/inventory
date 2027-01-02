@@ -2384,3 +2384,28 @@ export function shoeSource158(cut,signal){
  if(!/^(boots|combat|chelsea|cowboy|loafers|flats|heels|lightup|flame)$/.test(cut))throw Error('Unknown shoe cut');
  return file(cut==='flame'?'premium/flame-walkers.glb':'shoes/'+cut+'.glb',true,1,signal)
 }
+
+// Original, unscaled accessories. Only catalogue entries select asset paths.
+const editions158=new Map([
+ ['P065','premium/sapphire-hoops'],['P099','premium/golden-trident-earrings'],
+ ['P101','premium/gold-rim-aviators'],['P137','premium/black-hole-shades'],
+ ['P134','premium/phoenix-wings']
+]);
+export async function gearArt158(slot,name,near,signal){
+ signal?.throwIfAborted();
+ if(!['back','neck','earrings','bracelet','watch','glasses'].includes(slot))throw Error('Invalid accessory');
+ const d=atelier516.get(name);
+ if(d&&d.slot===slot){
+  if(d.solid)return sew516(null,d,near);
+  const pier=piers515.get(name);
+  const key=d.key||editions158.get(d.id)||(pier?.slot===slot?slot+'/'+pier.key:null);
+  if(!key)throw Error('Missing accessory pattern');
+  const source=await file(key+'.glb',false,2,signal);
+  signal?.throwIfAborted();
+  return d.newDesign?sew516(source,d,near):pier?thread515(source,pier,near):source
+ }
+ if(slot==='glasses'&&/^(square|rect|rimless|catseye|sport|ski|threed|monocle|heart)$/.test(name)||
+    slot==='neck'&&/^(pearls|choker|tie|bowtie|bandana|headphones)$/.test(name))
+  return file(slot+'/'+name+'.glb',false,2,signal);
+ throw Error('Unlisted accessory')
+}
