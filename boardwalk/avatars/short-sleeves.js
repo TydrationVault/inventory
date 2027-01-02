@@ -5,12 +5,15 @@ const soft=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const bell=(x,s)=>Math.exp(-(x*x)/(s*s));
 // Keep one index per nearby point on a distant arm. Protect tight folds,
 // bind-space wrist and throat joins with a finer physical tolerance.
-function distant(g,cut,collar=false,openShoulder=false){
+function distant(g,cut,collar=false,openShoulder=false,fold=null){
  const first=1872+(typeof collar==='number'?collar:collar?430:0);
  const p=g.attributes.position,src=g.index.array;
  const set=new Map(),index=[],from=[];
  function slot(i){
   if(!cut){
+   // Opposite sides of a moving underarm can be only millimetres
+   // apart. Keep these distinct instead of welding the fold shut.
+   if(fold?.[i])return -i-1;
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
    // Keep the axilla on the same side of the arm joint. Here a
    // nearby chest and bicep point can travel in opposite directions.
@@ -67,6 +70,57 @@ function distant(g,cut,collar=false,openShoulder=false){
  for(const [name,a]of Object.entries(g.attributes))g.setAttribute(name,clone(a));
  for(const [name,attrs]of Object.entries(g.morphAttributes))g.morphAttributes[name]=attrs.map(clone);
  g.setIndex(index)
+}
+// The last row of the scan's rib cage can jump almost a full bone
+// weight across one edge. Relax just this crease in bind space along
+// connected edges. Blend all four matched joint weights with the skin
+// so the transition stays smooth when the arm rotates.
+const axillaMesh=new WeakMap();
+function easeAxilla(a,used,pos,joints,weights,idx,rib,city){
+ // hm08 has one topology per rig. The extended torso on City cuts
+ // changes the local indexing, so keep a separate stencil for each.
+ let variants=axillaMesh.get(a);
+ if(!variants)axillaMesh.set(a,variants=new Map());
+ let layout=variants.get(city);
+ if(!layout){
+  const byVertex=new Array(used.size);
+  const nodes=[],fold=new Uint8Array(used.size);
+  for(const [i,n] of used){
+   const y=a.pos[i*3+1],x=Math.abs(a.pos[i*3]);
+   if(y>1.225&&y<1.437&&x>.068&&x<.258)fold[n]=1;
+   if(y<1.244||y>1.415||x<.086||x>.21||joints[n*4]!==rib)continue;
+   const w=soft((x-.086)/.044)*soft((.21-x)/.044)*soft((y-1.244)/.059)*soft((1.415-y)/.067);
+   const node={i:n,w,adj:[],v:new Float32Array(7)};
+   nodes.push(node);
+   byVertex[n]=node
+  }
+  for(let k=0;k<idx.length;k+=3)for(let j=0;j<3;j++){
+   const i=idx[k+j],node=byVertex[i];
+   if(!node)continue;
+   const n=idx[k+(j+1)%3];
+   if(joints[n*4]===rib&&joints[n*4+1]===joints[i*4+1])node.adj.push(n)
+  }
+  for(const n of nodes)n.w*=.64/Math.max(1,n.adj.length);
+  layout={nodes,fold};variants.set(city,layout)
+ }
+ const {nodes,fold}=layout;
+ // Scratch is consumed synchronously before the next scheduling point.
+ for(let pass=0;pass<5;pass++){
+  for(const {i,adj,v,w} of nodes){
+   for(let k=0;k<7;k++){
+    const buf=k<3?pos:weights,size=k<3?3:4,start=k<3?k:k-3;
+    const base=buf[i*size+start];
+    let sum=0;
+    for(const n of adj)sum+=buf[n*size+start]-base;
+    v[k]=base+w*sum
+   }
+  }
+  for(const {i,v} of nodes){
+   for(let j=0;j<3;j++)pos[3*i+j]=v[j];
+   for(let j=0;j<4;j++)weights[4*i+j]=v[j+3]
+  }
+ }
+ return fold
 }
 export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCut=null,pause124){
  const coveredArms=cityCut==='flannel',loose=cityCut==='loose';
@@ -137,7 +191,13 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCu
   const [shoulder,upper,elbow,hand]=join[x<0?1:0];
   let armWeight=0;
   for(let r=4*i;r<4*i+4;r++)if(a.jidx[r]>=8&&a.jidx[r]<18)armWeight+=a.wts[r];
-  const amount=soft((ax-.087)/.087+(1.424-y)*1.46)*Math.min(1,armWeight*1.2);
+  let amount=soft((ax-.087)/.087+(1.424-y)*1.46)*Math.min(1,armWeight*1.2);
+  if(tank&&cityCut!=='bikini'&&y>1.253&&y<1.380){
+   // The last shared row on the rib cage follows the rotating arm less
+   // than the inside of the bicep. Ease only the lower side of the fold.
+   const settle=soft((.162-ax)/.018)*soft((1.380-y)/.052)*soft((y-1.253)/.044);
+   amount*=1-(cityCut?(f?.75:.62):.28)*settle
+  }
   const shoulderW=amount;
   const bicep=soft((ax-.118)*7.4+(1.454-y)*5.0);
   const bend=amount*soft((1.243-y+.10*z)/.136);
@@ -185,7 +245,13 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCu
    // Let the ribcage run through the lower turn of the armhole.
    const side=soft((ax-.068)/.064)*(1-soft((ax-.14)/.038));
    const spread=side*bell(y-1.286,.086)*(1-amount);
-   q.x+=s*(f?.019:.022)*spread
+   if(cityCut==='bikini')q.x+=s*(f?.019:.022)*spread;
+   else{
+    // Seat the rib cage just inside the turned facing. The cut of the
+    // shorter rig sits closer to the lower fold at both ends of the seam.
+    q.x+=s*(f?-.005:.004)*spread;
+    q.z-=(q.z+(f?.020:.035))*(f?.18:.06)*spread
+   }
   }
   if(tank){
    const cap=soft((y-1.386)/.054)*soft((ax-.041)/.06)*(1-soft((ax-.135)/.058));
@@ -259,6 +325,8 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCu
      tank&&(region==='torso'&&y>(cityCut?1.18:1.252)||region==='neck'&&y<1.526))idx.push(vertex(A),vertex(B),vertex(C))
  }
  if(pause124&&performance.now()>=deadline)await resume();
+ const crease=tank&&cityCut!=='bikini'?easeAxilla(a,used,pos,joints,weights,idx,rib,!!cityCut):null;
+ if(crease&&pause124&&performance.now()>=deadline)await resume();
  const g=new T.BufferGeometry();
  if(tank)g.userData.open129=true;
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
@@ -285,7 +353,7 @@ export async function anchorSkin(T,body,sk,arms,short,far,signal,separate,cityCu
  try{
   if(far){
    if(pause124&&performance.now()>=deadline)await resume();
-   distant(g,null,false,tank&&!!cityCut)
+   distant(g,null,false,tank&&!!cityCut,crease)
   }
   // Keep the garment cut in a separate task from the skin surface.
   if(pause124)await resume()
@@ -441,8 +509,8 @@ export function dress(T,g,short,female,mat,far,city=false){
  if(short==='tank'){
   if(city)scoop(p,female);
   gradeOpen(p,female);
- easeTank(p,female,city);
-  turnArmholes(g,female,city,1872,true)
+  easeTank(p,female,city);
+  rollBinding(g,female,city,1872,true)
  }
  if(!city)g.computeVertexNormals();
  if(far)return;
@@ -545,6 +613,21 @@ function easeTank(p,female,city){
 // A collar can insert extra rows before the two bound armholes.
 // Leave everything following those 532 vertices, including trims, alone.
 export function turnArmholes(g,female,city=true,first=1872,softKnit=false){
+ // The swim cut has a higher armhole than the underlying tank.
+ // Shape the adjacent side panel with it to keep the rear turn clear
+ // of the lower deltoid while the arm swings.
+ if(softKnit&&!city){
+  const p=g.attributes.position;
+  for(let r=8;r<19;r++)for(let c=0;c<48;c++){
+   const i=48*r+c,u=Math.min(c,48-c),x=p.getX(i);
+   const arc=bell(r-13,2.65)*soft((u-6)/4)*soft((19-u)/4);
+   p.setX(i,x+Math.sign(x)*(female?.008:.004)*arc);
+   p.setY(i,p.getY(i)-(female?.009:.006)*arc)
+  }
+ }
+ rollBinding(g,female,city,first,softKnit)
+}
+function rollBinding(g,female,city,first,softKnit){
  const {position:p,shade706:shade}=g.attributes;
  if(city||softKnit)bindStraps(p,female,softKnit);
  for(let i=first;i<first+2*266;i++){
