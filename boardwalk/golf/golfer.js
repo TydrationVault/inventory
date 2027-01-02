@@ -203,9 +203,21 @@ export function address(parent,actor){
  const hinge=.464
  bend(b.Hips,hinge)
  for(const side of ['Left','Right']){
-  const s=side==='Left'?1:-1
-  bend(b[side+'UpLeg'],.119-hinge);bend(b[side+'UpLeg'],s*.088,axisZ)
-  bend(b[side+'Leg'],-.237);bend(b[side+'Foot'],.118);bend(b[side+'Foot'],-s*.088,axisZ)
+  const s=side==='Left'?1:-1,thigh=b[side+'UpLeg'],shin=b[side+'Leg'],shoe=b[side+'Foot']
+  bend(thigh,.119-hinge);bend(thigh,s*.088,axisZ)
+  bend(shin,-.237);bend(shoe,.118);bend(shoe,-s*.088,axisZ)
+  // The idle pose loads one leg more than the other. Keep each ankle
+  // and sole in place, but direct the knee toward its own toes before
+  // the kerb solver inherits (and amplifies) the bend direction.
+  const hip=thigh.getWorldPosition(V()),knee=shin.getWorldPosition(V()),foot=shoe.getWorldPosition(V())
+  const sole=shoe.getWorldQuaternion(Q()),axis=foot.clone().sub(hip).normalize()
+  const forward=b[side+'ToeBase'].getWorldPosition(V()).sub(foot)
+  forward.addScaledVector(axis,-forward.dot(axis)).normalize()
+  const thighDir=knee.sub(hip),along=axis.dot(thighDir)
+  const offset=thighDir.addScaledVector(axis,-along).length()
+  const goal=hip.clone().addScaledVector(axis,along).addScaledVector(forward,offset)
+  turn(thigh,shin,goal.clone().sub(hip));turn(shin,shoe,foot.sub(goal))
+  shoe.quaternion.copy(shin.getWorldQuaternion(Q()).invert().multiply(sole));shoe.updateWorldMatrix(false,true)
  }
  actor.plantPutt151()
  const restore=[],legs=[]

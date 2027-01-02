@@ -7,10 +7,10 @@ export const golfKey=code=>Object.hasOwn(keys,code)||['KeyE','Space','ArrowLeft'
 export const padMode=p=>/054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)&&!/xbox/i.test(p.id)?'ps':'xbox'
 const editable=el=>!!el?.closest?.('input,textarea,select,[contenteditable=true],[role=textbox]')
 const prompts={
- keys:['A or D to aim','Hold Shift and tap A or D for fine aim','Hold S to draw back','Watch the meter. More power means a faster ball.','Left-click the course to hit','Right-drag to orbit · Scroll to zoom','Q resets power. W eases it back.'],
- xbox:['Aim with the left stick','Hold LT and aim with the left stick','Pull the right stick down to draw','Watch the meter. More power means a faster ball.','A to hit','Y for camera · Right stick to orbit · LT / RT zoom','X resets power. Push the right stick up to reduce it.'],
- ps:['Aim with the left stick','Hold L2 and aim with the left stick','Pull the right stick down to draw','Watch the meter. More power means a faster ball.','Cross to hit','Triangle for camera · Right stick to orbit · L2 / R2 zoom','Square resets power. Push the right stick up to reduce it.'],
- touch:['Swipe sideways to aim','Make a short, slow swipe for fine aim','Pull the left slider down to draw','Watch the meter. More power means a faster ball.','Tap Hit to putt','Drag with two fingers to look around · Pinch to zoom','Tap Reset to clear power or slide up to reduce it']
+ keys:['A or D to aim','Hold Shift and tap A or D for fine aim','Hold S to draw back','On flat turf, 1% rolls 1% of the remaining distance.','Left-click the course to hit','Right-drag to orbit · Scroll to zoom','Q resets power. W eases it back.'],
+ xbox:['Aim with the left stick','Hold LT and aim with the left stick','Pull the right stick down to draw','On flat turf, 1% rolls 1% of the remaining distance.','A to hit','Y for camera · Right stick to orbit · LT / RT zoom','X resets power. Push the right stick up to reduce it.'],
+ ps:['Aim with the left stick','Hold L2 and aim with the left stick','Pull the right stick down to draw','On flat turf, 1% rolls 1% of the remaining distance.','Cross to hit','Triangle for camera · Right stick to orbit · L2 / R2 zoom','Square resets power. Push the right stick up to reduce it.'],
+ touch:['Swipe sideways to aim','Make a short, slow swipe for fine aim','Pull the left slider down to draw','On flat turf, 1% rolls 1% of the remaining distance.','Tap Hit to putt','Drag with two fingers to look around · Pinch to zoom','Tap Reset to clear power or slide up to reduce it']
 }
 export function controls(host,fire,changed=()=>{},available=()=>true,deadzone=()=>.16,canvas,prefs={}){
  const abort=new AbortController(),ui=document.createElement('section')

@@ -10,13 +10,78 @@ export const surfaces={metal:[.84,.08],brick:[.71,.18],wood:[.62,.22],stone:[.76
 export const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export const lineTo=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
 const {sqrt,abs,max,min,hypot,sin,cos,PI,atan2}=Math;
-// Give short putts more control while retaining the full-speed loop approach.
-export const velocity=p=>9.16*(p/100)**1.6;
+// Invert the same slide, roll and stop rules as the two-axis simulation.
+// This one-dimensional calibration runs once per strike, never per frame.
+// No rails, hazards, cup attraction or changes of direction enter the solve.
+function flatRoll(speed,lie){
+ const slide=G*lie[0]*dt,drag=lie[1]*dt
+ let x=0,spin=0,rest=0
+ for(let i=0;i<25*hz;i++){
+  const slip=speed-spin
+  if(abs(slip)>1e-7){
+   const impulse=min(slide,max(0,slip-drag)/3.5)
+   speed-=impulse;spin+=impulse*2.5
+  }
+  speed=max(0,speed-drag)
+  if(abs(slip)<=3.5*slide+drag)spin=speed
+  x+=speed*dt
+  if(!speed&&!spin)break
+  if(speed<.009&&spin<.018){if(++rest>=18)break}else rest=0
+ }
+ return x
+}
+export function velocity(power,gap,lie=lies.turf){
+ const target=gap*power/100
+ if(!target)return 0
+ // Rolling distance is approximately quadratic in launch speed. Correct
+ // for the initial skid, finite timestep and low-speed cut-off as well.
+ let speed=sqrt(2*lie[1]*target)
+ for(let i=0;i<8;i++){
+  const run=flatRoll(speed,lie)
+  if(abs(run-target)<1e-8)break
+  speed=run?speed*sqrt(target/run):speed*1.5
+ }
+ return min(11,speed)
+}
+function launch(h,from,power,angle){
+ const gap=distance(from,h.end),range=gap*power/100,[x,z]=from
+ const dx=cos(angle),dz=sin(angle),gate=h.loop
+ const surface=h.materialAt?.(x,z)
+ const lie=lies[surface]||lies.turf
+ let speed
+ if(lie!==lies.turf&&h.materialAt(x+dx*range,z+dz*range)!==surface){
+  // Budget the first patch up to its edge, then normal turf. Avoid a
+  // power jump when another percent would just clear sand or rough.
+  let lo=0,hi=range
+  for(let i=0;i<18;i++){
+   const m=(lo+hi)/2
+   if(h.materialAt(x+dx*m,z+dz*m)===surface)lo=m;else hi=m
+  }
+  speed=hypot(velocity(100,lo,lie),velocity(100,range-lo))
+ }else speed=velocity(power,gap,lie)
+ // Include the work of a net ascent, starting only at the foot of a ramp.
+ // The downhill side, rebounds and actual landings remain fully simulated.
+ if(h.ramps?.length){
+  const climb=max(0,min(h.floor(...h.end),h.floor(x+range*dx,z+range*dz))-h.floor(x,z))
+  if(climb>0)speed=sqrt(speed*speed+2*G*climb)
+ }
+ if(gate&&x<gate.x&&dx>0){
+  // Allow for the vertical circuit only when shooting into the approach.
+  // Build up the extra energy beyond the entrance. Short taps stay linear.
+  const approach=(gate.x-x)/dx
+  if(range>approach&&abs(z+dz*approach+gate.offset)<=gate.half){
+   const t=cap((range-approach)/(h.end[0]-gate.x))
+   const full=6*G*(gate.R-r)+5.2*approach
+   speed=sqrt(speed*speed+max(0,full-speed*speed)*t*t)
+  }
+ }
+ return min(11,speed)
+}
 export function shoot(h,from,power,angle,phase=0,record=true){
  if(!h||!Number.isFinite(power+angle+phase)||power<=0||power>100||!Array.isArray(from)||!h.enclose(...from))throw Error('Invalid golf shot');
  // Ball centre and spin. wx and wz store contact speeds on the two rolling axes.
- const f=h.floor,[cx,cz]=h.end,events=[],frames=[],start=from.slice(),flat=lies.turf;
- let [x,z]=start,y=f(x,z)+r,u=velocity(power)*cos(angle),v=velocity(power)*sin(angle),w=0,wx=0,wz=0,spin=0,air=false,rest=0,creeping=0,fail='',overCup=false,stop=0,holed=false,tick=0,last=-100,sides=0;
+ const f=h.floor,[cx,cz]=h.end,events=[],frames=[],start=from.slice(),flat=lies.turf,initial=launch(h,start,power,angle);
+ let [x,z]=start,y=f(x,z)+r,u=initial*cos(angle),v=initial*sin(angle),w=0,wx=0,wz=0,spin=0,air=false,rest=0,creeping=0,fail='',overCup=false,stop=0,holed=false,tick=0,last=-100,sides=0;
  const gate=h.loop
  let riding=null,bank=gate&&from[0]>=gate.x?1:-1
  const passages=[]
@@ -101,17 +166,17 @@ export function shoot(h,from,power,angle,phase=0,record=true){
    y+=w*dt
   }else{
    // Sliding contact transitions continuously to rolling a solid sphere, I=2mr²/5.
-   const lie=lies[h.materialAt?.(x,z)]||flat,mu=G*lie[0]
+   const lie=lies[h.materialAt?.(x,z)]||flat,mu=G*lie[0],resist=lie[1]
    let slip=hypot(u-wx,v-wz);
    if(slip>1e-7){
-    let k=min(1/3.5,mu*dt/slip),a=k*(u-wx),b=k*(v-wz);u-=a;v-=b;wx+=a*2.5;wz+=b*2.5
+    let k=min(max(0,1-resist*dt/slip)/3.5,mu*dt/slip),a=k*(u-wx),b=k*(v-wz);u-=a;v-=b;wx+=a*2.5;wz+=b*2.5
    }
    const gx=(f(x+.002,z)-f(x-.002,z))*250,gz=(f(x,z+.002)-f(x,z-.002))*250,g=G*5/7/(1+gx*gx+gz*gz);
    u-=gx*g*dt;v-=gz*g*dt;
    speed=hypot(u,v);
-   const resist=lie[1];
    let k=max(0,1-dt*resist/max(.000001,speed));u*=k;v*=k;
-   if(slip<.001){wx=u;wz=v}
+   // A completed sliding impulse locks the contact patch through rolling drag.
+   if(slip<=(3.5*mu+resist)*dt){wx=u;wz=v}
    w=u*gx+v*gz;
    spin*=.996
   }

@@ -10,7 +10,7 @@ import {center,location,desk,greens,kiosk} from './holes.js'
 
 export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,place,canOpen,deadzone,lite,prefs,others,afterGolfCamera,watching,remoteGolf}){
  const html=document.createElement('div'),style=document.createElement('link')
- style.rel='stylesheet';style.href=new URL('./course151.css',import.meta.url).href
+ style.rel='stylesheet';style.href=new URL('./course152.css',import.meta.url).href
  html.id='ss-stage';html.style.cssText='z-index:2147483634;color:#fff;font:15px/1.4 system-ui,sans-serif;--hud-scale:1'
  let turnPeer,ownShot=true,hiddenPeer,round,base,disposed=false,prior=null,inGame=false,menu=false,dt0=0,park,timer,dt=0,lastScale
  const fit=framing(cam,html)
@@ -154,14 +154,14 @@ export async function dock({scene,cam,renderer,me,m,player,signal,adapter,enter,
     let y=screen.z>1?0:Math.max(-.18,Math.min(narrow?.17:.40,screen.y))
     if(ready&&screen.z<=1){
      // On a straight approach the player can stand directly in front of
-     // the marker. Lift its button just above the head, below the panel.
+     // the marker. Lift its button just above the head and clear of the lower panel.
      head.set(m.x,m.y+(player.model?.height||1.8),m.z).project(cam)
      const unit=Math.min(66,Math.max(44,47*(lastScale||1)))
      if(head.z<=1&&Math.abs(head.x-x)*innerWidth<4*unit)
       y=Math.max(y,head.y+(unit+30)/innerHeight)
     }
     node.style.left='clamp(calc(var(--side) + 12%),'+(50+x*50)+'%,calc(88% - var(--side)))'
-    node.style.top='clamp(calc(var(--gutter,0px) + .66 * var(--unit)),'+(50-y*50)+'%,calc(100% - var(--foot) - 1.1 * var(--unit)))'
+    node.style.top='clamp(calc(var(--gutter,0px) + .66 * var(--unit)),'+(50-y*50)+'%,calc(100% - var(--bar-top) - 1.1 * var(--unit)))'
     node.dataset.side=screen.z>1||Math.abs(side)>.78?(side>0?'right':'left'):'ahead'
    },
    tick(t,id,phase){ember.value=.96+.15*Math.sin(t*4);base.tick(t,id,phase,inGame?0:distance(),dt)}
